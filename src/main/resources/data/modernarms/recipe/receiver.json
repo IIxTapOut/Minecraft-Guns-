@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "ITI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "modernarms:trigger_group"
+    }
+  },
+  "result": {
+    "id": "modernarms:receiver",
+    "count": 1
+  },
+  "group": "gun_parts"
+}

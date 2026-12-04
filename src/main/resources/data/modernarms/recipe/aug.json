@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRB",
+    "SIG"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "B": {
+      "item": "modernarms:barrel"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    }
+  },
+  "result": {
+    "id": "modernarms:aug",
+    "count": 1
+  },
+  "group": "guns"
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRS",
+    "DID"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "S": {
+      "item": "modernarms:short_barrel"
+    },
+    "D": {
+      "item": "minecraft:black_dye"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "modernarms:p90",
+    "count": 1
+  },
+  "group": "guns"
+}

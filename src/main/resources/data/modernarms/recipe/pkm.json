@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WRL",
+    "IGX"
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:wooden_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "L": {
+      "item": "modernarms:long_barrel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "modernarms:pkm",
+    "count": 1
+  },
+  "group": "guns"
+}

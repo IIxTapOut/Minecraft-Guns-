@@ -1,0 +1,466 @@
+package de.modernarms.gun;
+
+import de.modernarms.Config;
+import de.modernarms.ModernArms;
+import de.modernarms.attachment.AttachmentType;
+import de.modernarms.entity.BulletDamageSource;
+import de.modernarms.entity.BulletEntity;
+import de.modernarms.item.AmmoItem;
+import de.modernarms.network.GunActionPayload;
+import de.modernarms.network.RecoilPayload;
+import de.modernarms.network.ReloadStatePayload;
+import de.modernarms.registry.ModItems;
+import de.modernarms.registry.ModSounds;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Authoritative server-side weapon logic: fire rate, fire modes, ammo,
+ * reloading, spread and recoil. The client only sends its inputs.
+ */
+@EventBusSubscriber(modid = ModernArms.MODID)
+public final class GunServerHandler {
+    private static final Map<UUID, ShooterState> STATES = new HashMap<>();
+
+    private GunServerHandler() {}
+
+    static final class ShooterState {
+        boolean trigger;
+        boolean aiming;
+        boolean pendingPress;
+        boolean dryClicked;
+        int burstLeft;
+        float cooldown;
+        int aimTicks;
+        int reloadLeft;
+        int reloadTotal;
+        boolean reloadEmpty;
+        boolean reloadStarted;
+        int cycleIn = -1;
+        SoundEvent cycleSound;
+        boolean cycleEject;
+        int lastSlot = -1;
+        Item lastItem;
+        Vec3 lastPos;
+
+        boolean reloading() {
+            return reloadLeft > 0;
+        }
+    }
+
+    private static ShooterState state(ServerPlayer p) {
+        return STATES.computeIfAbsent(p.getUUID(), u -> new ShooterState());
+    }
+
+    // ------------------------------------------------------------------ input
+
+    public static void handleAction(ServerPlayer sp, GunActionPayload.Action action, boolean value) {
+        ShooterState s = state(sp);
+        ItemStack stack = sp.getMainHandItem();
+        GunStats st = GunHelper.stats(stack);
+        switch (action) {
+            case TRIGGER -> {
+                s.trigger = value;
+                if (value) {
+                    s.pendingPress = true;
+                } else {
+                    s.dryClicked = false;
+                }
+            }
+            case AIM -> s.aiming = value;
+            case RELOAD -> {
+                if (st != null) startReload(sp, s, stack, st);
+            }
+            case FIRE_MODE -> {
+                if (st != null && st.fireModes().size() > 1) {
+                    GunData d = GunHelper.data(stack);
+                    int idx = st.fireModes().indexOf(d.fireMode());
+                    FireMode next = st.fireModes().get((idx + 1) % st.fireModes().size());
+                    GunHelper.setData(stack, d.withFireMode(next));
+                    s.burstLeft = 0;
+                    sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), ModSounds.FIRE_MODE.get(), SoundSource.PLAYERS, 0.6f, 1f);
+                    sp.displayClientMessage(Component.translatable("message.modernarms.fire_mode",
+                            Component.translatable("firemode.modernarms." + next.id()).withStyle(ChatFormatting.YELLOW)), true);
+                }
+            }
+            case STRIP_ATTACHMENTS -> {
+                if (st != null) stripAttachments(sp, s, stack, st);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+        ShooterState s = state(sp);
+        ItemStack stack = sp.getMainHandItem();
+        GunStats st = GunHelper.stats(stack);
+        int slot = sp.getInventory().selected;
+
+        Vec3 pos = sp.position();
+        boolean moving = s.lastPos != null && pos.subtract(s.lastPos).horizontalDistanceSqr() > 0.0009;
+        s.lastPos = pos;
+
+        if (st == null || sp.isSpectator()) {
+            if (s.reloading()) cancelReload(sp, s);
+            s.pendingPress = false;
+            s.burstLeft = 0;
+            s.aimTicks = 0;
+            s.cooldown = 0;
+            s.cycleIn = -1;
+            s.lastItem = null;
+            return;
+        }
+        if (slot != s.lastSlot || stack.getItem() != s.lastItem) {
+            // swapped weapon: cancel reload, short draw time
+            if (s.reloading()) cancelReload(sp, s);
+            s.cooldown = Math.max(s.cooldown, st.gunClass() == GunClass.PISTOL ? 4 : 8);
+            s.aimTicks = 0;
+            s.burstLeft = 0;
+            s.pendingPress = false;
+            s.cycleIn = -1;
+            s.lastSlot = slot;
+            s.lastItem = stack.getItem();
+        }
+
+        GunData d = GunHelper.data(stack);
+        int aimMax = GunHelper.aimTicks(st, d);
+        if (s.aiming && !s.reloading() && !sp.isSprinting()) s.aimTicks = Math.min(aimMax, s.aimTicks + 1);
+        else s.aimTicks = Math.max(0, s.aimTicks - 2);
+
+        s.cooldown -= 1f;
+        if (s.cycleIn >= 0 && --s.cycleIn < 0 && s.cycleSound != null) {
+            sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), s.cycleSound, SoundSource.PLAYERS, 0.8f, 1f);
+            if (s.cycleEject && !s.reloading()) {
+                Vec3 look = sp.getLookAngle();
+                ejectCasing(sp.serverLevel(), sp, st, sp.getEyePosition(), look, look.cross(new Vec3(0, 1, 0)).normalize());
+            }
+        }
+
+        if (s.reloading()) {
+            if (s.pendingPress && st.singleShellReload() && d.ammo() > 0) {
+                cancelReload(sp, s); // shotgun: shooting interrupts shell-by-shell loading
+            } else {
+                s.pendingPress = false;
+                tickReload(sp, s, stack, st);
+                if (s.cooldown < 0) s.cooldown = 0;
+                return;
+            }
+        }
+
+        FireMode mode = st.fireModes().contains(d.fireMode()) ? d.fireMode() : st.fireModes().getFirst();
+        if (mode == FireMode.BURST && s.pendingPress && s.cooldown <= 0 && s.burstLeft == 0) {
+            s.burstLeft = 3;
+            s.pendingPress = false;
+        }
+        boolean wants = switch (mode) {
+            case AUTO -> s.trigger;
+            case SEMI -> s.pendingPress;
+            case BURST -> s.burstLeft > 0;
+        };
+        boolean fired = false;
+        int guard = 0;
+        while (wants && s.cooldown <= 0 && guard++ < 4) {
+            d = GunHelper.data(stack);
+            if (d.ammo() <= 0) {
+                if (!s.dryClicked) {
+                    sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), ModSounds.DRY_FIRE.get(), SoundSource.PLAYERS, 0.8f, 1f);
+                    s.dryClicked = true;
+                    startReload(sp, s, stack, st);
+                }
+                s.burstLeft = 0;
+                s.pendingPress = false;
+                break;
+            }
+            fire(sp, s, stack, st, d, moving);
+            fired = true;
+            s.cooldown += st.ticksPerShot();
+            switch (mode) {
+                case SEMI -> {
+                    s.pendingPress = false;
+                    wants = false;
+                }
+                case BURST -> {
+                    s.burstLeft--;
+                    wants = s.burstLeft > 0;
+                }
+                case AUTO -> wants = s.trigger;
+            }
+        }
+        if (!fired && s.cooldown < 0) s.cooldown = 0;
+    }
+
+    // ------------------------------------------------------------------ firing
+
+    private static void fire(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st, GunData d, boolean moving) {
+        ServerLevel level = sp.serverLevel();
+        RandomSource rnd = sp.getRandom();
+        int aimMax = GunHelper.aimTicks(st, d);
+        float aim = aimMax <= 0 ? 1f : (float) s.aimTicks / aimMax;
+        float spread = GunHelper.spread(st, d, aim, moving, sp.isSprinting(), !sp.onGround(), sp.isCrouching());
+        boolean suppressed = d.has(AttachmentType.SUPPRESSOR);
+
+        Vec3 eye = sp.getEyePosition();
+        Vec3 look = sp.getLookAngle();
+        float damage = GunHelper.damage(st, d);
+        float velocity = st.muzzleVelocity() * (suppressed ? 0.97f : 1f);
+        for (int i = 0; i < st.pellets(); i++) {
+            Vec3 dir = applySpread(look, spread, rnd);
+            BulletEntity bullet = new BulletEntity(level, sp, damage, st.armorPenetration(), st.headshotMultiplier(),
+                    st.effectiveRange(), st.knockback());
+            float v = st.pellets() > 1 ? velocity * (0.95f + rnd.nextFloat() * 0.1f) : velocity;
+            bullet.launch(eye, dir, v);
+            level.addFreshEntity(bullet);
+        }
+        GunHelper.setData(stack, d.withAmmo(d.ammo() - 1));
+
+        // sound
+        SoundEvent sound;
+        float volume;
+        if (suppressed) {
+            boolean small = st.gunClass() == GunClass.PISTOL || st.gunClass() == GunClass.SMG;
+            sound = small ? ModSounds.SUPPRESSED_PISTOL.get() : ModSounds.SUPPRESSED_RIFLE.get();
+            volume = 1.0f;
+        } else {
+            sound = ModSounds.shot(st);
+            volume = st.soundVolume();
+        }
+        level.playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), sound, SoundSource.PLAYERS, volume,
+                0.96f + rnd.nextFloat() * 0.08f);
+
+        // muzzle flash & smoke
+        Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
+        Vec3 muzzle = eye.add(look.scale(1.1)).add(right.scale(0.25)).add(0, -0.15, 0);
+        if (!suppressed) {
+            // muzzle flash is shown to everyone else; the shooter sees the recoil kick instead of particles in the face
+            for (ServerPlayer other : level.players()) {
+                if (other == sp || other.distanceToSqr(muzzle) > 64 * 64) continue;
+                level.sendParticles(other, ParticleTypes.FLAME, true, muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.005);
+                level.sendParticles(other, ParticleTypes.SMOKE, true, muzzle.x, muzzle.y, muzzle.z, 3, 0.04, 0.04, 0.04, 0.01);
+            }
+            // loud shots are heard by sculk and wardens - suppressed shots are not
+            sp.gameEvent(GameEvent.PROJECTILE_SHOOT);
+        } else {
+            level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 1, 0.01, 0.01, 0.01, 0.005);
+        }
+
+        // spent casing flies out of the ejection port (pump/bolt guns eject when cycling)
+        if (!st.boltAction() && !st.pumpAction()) {
+            ejectCasing(level, sp, st, eye, look, right);
+        }
+
+        // recoil
+        float recoilMult = GunHelper.recoilMultiplier(d);
+        if (sp.isCrouching()) recoilMult *= 0.8f;
+        recoilMult *= 1f - 0.2f * aim;
+        float pitch = st.recoilVertical() * recoilMult * (0.85f + rnd.nextFloat() * 0.3f);
+        float yaw = st.recoilHorizontal() * recoilMult * (rnd.nextFloat() * 2f - 1f);
+        de.modernarms.network.ModNetwork.sendTo(sp, new RecoilPayload(pitch, yaw));
+
+        // manual actions
+        if (st.boltAction() || st.pumpAction()) {
+            s.cycleSound = st.boltAction() ? ModSounds.BOLT.get() : ModSounds.PUMP.get();
+            s.cycleIn = st.boltAction() ? 9 : 7;
+            s.cycleEject = true;
+        }
+        sp.setSprinting(false);
+    }
+
+    private static void ejectCasing(ServerLevel level, ServerPlayer sp, GunStats st, Vec3 eye, Vec3 look, Vec3 right) {
+        ItemStack casing = new ItemStack(ModItems.AMMO.get(st.caliber()).get());
+        Vec3 port = eye.add(look.scale(0.5)).add(right.scale(0.3)).add(0, -0.2, 0);
+        Vec3 v = right.scale(0.25).add(0, 0.18, 0).add(look.scale(-0.05));
+        var particle = new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, casing);
+        // only for onlookers: in first person the casing would spawn right in front of the camera
+        for (ServerPlayer other : level.players()) {
+            if (other == sp) continue;
+            level.sendParticles(other, particle, false, port.x, port.y, port.z, 0, v.x, v.y, v.z, 1.0);
+        }
+    }
+
+    private static Vec3 applySpread(Vec3 dir, float spreadDeg, RandomSource rnd) {
+        if (spreadDeg <= 0) return dir;
+        double r = Math.toRadians(spreadDeg * 0.5) * Math.sqrt(rnd.nextDouble());
+        double theta = rnd.nextDouble() * Math.PI * 2;
+        Vec3 up0 = Math.abs(dir.y) > 0.99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+        Vec3 right = dir.cross(up0).normalize();
+        Vec3 up = right.cross(dir).normalize();
+        Vec3 off = right.scale(Math.cos(theta)).add(up.scale(Math.sin(theta)));
+        return dir.scale(Math.cos(r)).add(off.scale(Math.sin(r))).normalize();
+    }
+
+    // ------------------------------------------------------------------ reload
+
+    private static boolean infiniteAmmo(ServerPlayer sp) {
+        return sp.getAbilities().instabuild && Config.CREATIVE_INFINITE_AMMO.get();
+    }
+
+    private static int countAmmo(ServerPlayer sp, Caliber cal) {
+        int n = 0;
+        Inventory inv = sp.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack is = inv.getItem(i);
+            if (is.getItem() instanceof AmmoItem a && a.caliber() == cal) n += is.getCount();
+        }
+        return n;
+    }
+
+    private static int consumeAmmo(ServerPlayer sp, Caliber cal, int wanted) {
+        if (infiniteAmmo(sp)) return wanted;
+        int taken = 0;
+        Inventory inv = sp.getInventory();
+        for (int i = 0; i < inv.getContainerSize() && taken < wanted; i++) {
+            ItemStack is = inv.getItem(i);
+            if (is.getItem() instanceof AmmoItem a && a.caliber() == cal) {
+                int t = Math.min(wanted - taken, is.getCount());
+                is.shrink(t);
+                taken += t;
+            }
+        }
+        return taken;
+    }
+
+    private static void startReload(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st) {
+        if (s.reloading()) return;
+        GunData d = GunHelper.data(stack);
+        int cap = GunHelper.capacity(st, d);
+        if (d.ammo() >= cap) return;
+        if (!infiniteAmmo(sp) && countAmmo(sp, st.caliber()) <= 0) {
+            sp.displayClientMessage(Component.translatable("message.modernarms.no_ammo",
+                    Component.translatable("item.modernarms." + st.caliber().itemId())).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        s.reloadEmpty = d.ammo() == 0;
+        s.reloadStarted = true;
+        s.burstLeft = 0;
+        s.aimTicks = 0;
+        if (st.singleShellReload()) {
+            s.reloadTotal = st.reloadTicks() + 6;
+        } else {
+            s.reloadTotal = GunHelper.reloadTicks(st, d, s.reloadEmpty);
+            SoundEvent out = st.gunClass() == GunClass.LMG ? ModSounds.BELT.get() : ModSounds.MAG_OUT.get();
+            play(sp, out);
+        }
+        s.reloadLeft = s.reloadTotal;
+        de.modernarms.network.ModNetwork.sendTo(sp, new ReloadStatePayload(s.reloadTotal));
+    }
+
+    private static void tickReload(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st) {
+        s.reloadLeft--;
+        GunData d = GunHelper.data(stack);
+        int cap = GunHelper.capacity(st, d);
+        if (!st.singleShellReload()) {
+            int elapsed = s.reloadTotal - s.reloadLeft;
+            int magInAt = Math.round((s.reloadTotal - (s.reloadEmpty ? st.emptyReloadExtraTicks() : 0)) * 0.6f);
+            if (elapsed == magInAt) play(sp, st.gunClass() == GunClass.LMG ? ModSounds.BELT.get() : ModSounds.MAG_IN.get());
+            if (s.reloadEmpty && s.reloadLeft == 4) play(sp, st.boltAction() ? ModSounds.BOLT.get() : ModSounds.CHARGE.get());
+            if (s.reloadLeft <= 0) {
+                int taken = consumeAmmo(sp, st.caliber(), cap - d.ammo());
+                GunHelper.setData(stack, d.withAmmo(d.ammo() + taken));
+                finishReload(sp, s);
+            }
+        } else if (s.reloadLeft <= 0) {
+            int taken = consumeAmmo(sp, st.caliber(), 1);
+            if (taken > 0) {
+                d = d.withAmmo(d.ammo() + 1);
+                GunHelper.setData(stack, d);
+                play(sp, ModSounds.SHELL_INSERT.get());
+            }
+            if (taken > 0 && d.ammo() < cap && (infiniteAmmo(sp) || countAmmo(sp, st.caliber()) > 0)) {
+                s.reloadTotal = st.reloadTicks();
+                s.reloadLeft = s.reloadTotal;
+                de.modernarms.network.ModNetwork.sendTo(sp, new ReloadStatePayload(s.reloadTotal));
+            } else {
+                if (s.reloadEmpty && st.pumpAction()) {
+                    s.cycleSound = ModSounds.PUMP.get();
+                    s.cycleIn = 2;
+                    s.cycleEject = false;
+                    s.cooldown = Math.max(s.cooldown, 6);
+                }
+                finishReload(sp, s);
+            }
+        }
+    }
+
+    private static void finishReload(ServerPlayer sp, ShooterState s) {
+        s.reloadLeft = 0;
+        s.reloadStarted = false;
+        s.dryClicked = false;
+        de.modernarms.network.ModNetwork.sendTo(sp, new ReloadStatePayload(0));
+    }
+
+    private static void cancelReload(ServerPlayer sp, ShooterState s) {
+        s.reloadLeft = 0;
+        s.reloadStarted = false;
+        de.modernarms.network.ModNetwork.sendTo(sp, new ReloadStatePayload(0));
+    }
+
+    private static void play(ServerPlayer sp, SoundEvent sound) {
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), sound, SoundSource.PLAYERS, 0.8f,
+                0.95f + sp.getRandom().nextFloat() * 0.1f);
+    }
+
+    // ------------------------------------------------------------------ attachments
+
+    private static void stripAttachments(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st) {
+        GunData d = GunHelper.data(stack);
+        if (d.attachments().isEmpty()) return;
+        if (s.reloading()) cancelReload(sp, s);
+        for (AttachmentType t : d.attachments()) {
+            ItemStack give = new ItemStack(ModItems.ATTACHMENTS.get(t).get());
+            if (!sp.getInventory().add(give)) sp.drop(give, false);
+        }
+        GunData nd = d.withoutAttachments();
+        int cap = GunHelper.capacity(st, nd);
+        if (nd.ammo() > cap) {
+            int excess = nd.ammo() - cap;
+            nd = nd.withAmmo(cap);
+            if (!infiniteAmmo(sp)) {
+                ItemStack rounds = new ItemStack(ModItems.AMMO.get(st.caliber()).get(), excess);
+                if (!sp.getInventory().add(rounds)) sp.drop(rounds, false);
+            }
+        }
+        GunHelper.setData(stack, nd);
+        play(sp, ModSounds.ATTACH.get());
+    }
+
+    // ------------------------------------------------------------------ misc events
+
+    @SubscribeEvent
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource() instanceof BulletDamageSource bullet && bullet.armorPenetration() > 0) {
+            float pen = Mth.clamp(bullet.armorPenetration(), 0f, 1f);
+            event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> reduction * (1f - pen));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        STATES.remove(event.getEntity().getUUID());
+    }
+}

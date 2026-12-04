@@ -1,0 +1,9 @@
+onboardAccessibility:false
+skipMultiplayerWarning:true
+tutorialStep:none
+renderDistance:6
+simulationDistance:6
+guiScale:2
+pauseOnLostFocus:false
+joinedFirstServer:true
+lang:de_de

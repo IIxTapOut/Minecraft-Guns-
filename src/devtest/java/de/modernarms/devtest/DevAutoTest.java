@@ -1,0 +1,290 @@
+package de.modernarms.devtest;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import de.modernarms.ModernArms;
+import de.modernarms.attachment.AttachmentType;
+import de.modernarms.gun.GunData;
+import de.modernarms.gun.GunHelper;
+import de.modernarms.item.GunItem;
+import de.modernarms.registry.ModItems;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Development-only automated visual/functional test. Enabled with -Dmodernarms.autotest=true.
+ * Creates a flat creative world, equips guns, takes screenshots (hip, ADS, third person,
+ * attachments, inventory) and runs a firing test against mobs, then quits.
+ */
+@EventBusSubscriber(modid = ModernArms.MODID, value = Dist.CLIENT)
+public final class DevAutoTest {
+    private static final Logger LOG = LoggerFactory.getLogger("ModernArmsAutoTest");
+    private static final boolean ENABLED = Boolean.getBoolean("modernarms.autotest");
+    private static final String ONLY = System.getProperty("modernarms.autotest.only", "");
+    private static boolean worldCreated;
+    private static int inWorldTicks;
+    private static final List<Step> steps = new ArrayList<>();
+    private static int stepIndex, wait;
+
+    record Step(int delay, Consumer<Minecraft> action) {}
+
+    private static void step(int delay, Consumer<Minecraft> a) {
+        steps.add(new Step(delay, a));
+    }
+
+    private static void server(Minecraft mc, Consumer<ServerPlayer> a) {
+        var server = mc.getSingleplayerServer();
+        var uuid = mc.player.getUUID();
+        server.execute(() -> a.accept(server.getPlayerList().getPlayer(uuid)));
+    }
+
+    private static void shot(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, "ma_" + name + ".png", mc.getMainRenderTarget(), c -> LOG.info("screenshot {}", name));
+    }
+
+    private static void key(KeyMapping k, boolean down) {
+        KeyMapping.set(k.getKey(), down);
+    }
+
+    private static ItemStack gun(String id, AttachmentType... atts) {
+        GunItem item = ModItems.GUNS.get(id).get();
+        ItemStack s = item.createFull();
+        GunData d = GunHelper.data(s);
+        for (AttachmentType a : atts) d = d.withAttachment(a);
+        d = d.withAmmo(GunHelper.capacity(item.stats(), d));
+        GunHelper.setData(s, d);
+        return s;
+    }
+
+    private static void select(Minecraft mc, int slot) {
+        mc.player.getInventory().selected = slot;
+        server(mc, sp -> sp.getInventory().selected = slot);
+    }
+
+    private static void buildSteps() {
+        String[] hotbar = {"ak47", "m4a1", "glock_17", "mp5", "remington_870", "m24", "barrett_m82", "m249", "p90"};
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            sp.setGameMode(GameType.CREATIVE);
+            sp.teleportTo(lvl, 0.5, -60, 0.5, 0f, 0f);
+            for (int i = 0; i < hotbar.length; i++) sp.getInventory().setItem(i, gun(hotbar[i]));
+            String[] rest = {"m1911", "desert_eagle", "uzi", "aug", "benelli_m4", "svd", "pkm"};
+            for (int i = 0; i < rest.length; i++) sp.getInventory().setItem(9 + i, gun(rest[i]));
+            int s = 18;
+            for (var a : ModItems.AMMO.values()) sp.getInventory().setItem(s++, new ItemStack(a.get(), 64));
+            for (var a : ModItems.ATTACHMENTS.values()) if (s < 36) sp.getInventory().setItem(s++, new ItemStack(a.get()));
+            // a zombie holding an AK, seen from the side, to check the third person pose
+            Mob holder = EntityType.ZOMBIE.create(lvl);
+            holder.moveTo(2.5, -60, 5.5, 90f, 0f);
+            holder.setYHeadRot(90f);
+            holder.setYBodyRot(90f);
+            holder.setNoAi(true);
+            holder.setInvulnerable(true);
+            holder.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+            holder.setItemSlot(EquipmentSlot.MAINHAND, gun("ak47"));
+            lvl.addFreshEntity(holder);
+            // backdrop: wall and targets
+            for (int x = -12; x <= 12; x++)
+                for (int y = -60; y <= -50; y++)
+                    lvl.setBlockAndUpdate(new BlockPos(x, y, 26), (x + y) % 5 == 0 ? Blocks.GLASS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState());
+            for (int i = 0; i < 4; i++) {
+                Mob z = EntityType.HUSK.create(lvl);
+                z.moveTo(i == 3 ? -6.5 : -3 + i * 3 + 0.5, -60, i == 3 ? 22.5 : 14.5, 180f, 0f);
+                z.setNoAi(true);
+                z.setPersistenceRequired();
+                if (i == 2) {
+                    z.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+                    z.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+                    z.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
+                    z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+                    z.setCustomName(net.minecraft.network.chat.Component.literal("Diamond"));
+                }
+                lvl.addFreshEntity(z);
+            }
+        }));
+        step(40, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setXRot(4f);
+            mc.player.setYRot(0f);
+        });
+        for (int i = 0; i < hotbar.length; i++) {
+            final int slot = i;
+            final String id = hotbar[i];
+            if (!ONLY.isEmpty() && !ONLY.contains(id)) continue;
+            step(5, mc -> select(mc, slot));
+            step(25, mc -> shot(mc, "hip_" + id));
+            step(2, mc -> key(mc.options.keyUse, true));
+            step(25, mc -> shot(mc, "ads_" + id));
+            step(2, mc -> key(mc.options.keyUse, false));
+        }
+        // third person
+        step(10, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            select(mc, 0);
+        });
+        step(20, mc -> shot(mc, "tp_front_ak47"));
+        step(5, mc -> select(mc, 6));
+        step(20, mc -> shot(mc, "tp_front_barrett"));
+        step(5, mc -> select(mc, 2));
+        step(20, mc -> shot(mc, "tp_front_glock"));
+        step(5, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            select(mc, 0);
+        });
+        step(20, mc -> shot(mc, "tp_back_ak47"));
+        step(5, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(20f);
+        });
+        step(15, mc -> shot(mc, "tp_side_zombie"));
+        step(2, mc -> mc.player.setXRot(4f));
+        step(5, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        // attachments
+        step(5, mc -> server(mc, sp -> {
+            sp.getInventory().setItem(0, gun("ak47", AttachmentType.RED_DOT, AttachmentType.SUPPRESSOR, AttachmentType.GRIP, AttachmentType.EXTENDED_MAG));
+            sp.getInventory().setItem(1, gun("m4a1", AttachmentType.ACOG, AttachmentType.GRIP));
+        }));
+        step(5, mc -> select(mc, 0));
+        step(20, mc -> shot(mc, "att_hip_ak47"));
+        step(2, mc -> key(mc.options.keyUse, true));
+        step(25, mc -> shot(mc, "att_ads_ak47"));
+        step(2, mc -> key(mc.options.keyUse, false));
+        step(5, mc -> select(mc, 1));
+        step(20, mc -> shot(mc, "att_hip_m4"));
+        step(2, mc -> key(mc.options.keyUse, true));
+        step(25, mc -> shot(mc, "att_ads_m4"));
+        step(2, mc -> key(mc.options.keyUse, false));
+        step(5, mc -> select(mc, 5));
+        step(2, mc -> key(mc.options.keyUse, true));
+        step(25, mc -> shot(mc, "ads_scope_m24"));
+        step(2, mc -> key(mc.options.keyUse, false));
+        // firing test against the zombies (survival so ammo is consumed)
+        step(5, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getInventory().setItem(3, gun("mp5"));
+            sp.serverLevel().getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(40))
+                    .forEach(m -> LOG.info("before: {} hp={} armor={} at z={}", m.getName().getString(), m.getHealth(), m.getArmorValue(), m.getZ()));
+        }));
+        step(5, mc -> {
+            select(mc, 3);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(3.5f);
+        });
+        step(10, mc -> key(mc.options.keyAttack, true));
+        step(6, mc -> shot(mc, "firing_mp5"));
+        step(10, mc -> key(mc.options.keyAttack, false));
+        step(30, mc -> server(mc, sp -> {
+            ItemStack s = sp.getInventory().getItem(3);
+            LOG.info("mp5 ammo after burst: {}", GunHelper.data(s).ammo());
+            sp.serverLevel().getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(40))
+                    .forEach(m -> LOG.info("after: {} hp={} alive={}", m.getName().getString(), m.getHealth(), m.isAlive()));
+        }));
+        // reload test
+        step(5, mc -> {
+            KeyMapping.click(InputConstants.getKey("key.keyboard.r"));
+            de.modernarms.client.ModKeys.RELOAD.setDown(true);
+        });
+        step(2, mc -> de.modernarms.client.ModKeys.RELOAD.setDown(false));
+        step(25, mc -> shot(mc, "reloading_mp5"));
+        step(60, mc -> server(mc, sp -> LOG.info("mp5 ammo after reload: {} reserve9mm={}",
+                GunHelper.data(sp.getInventory().getItem(3)).ammo(),
+                sp.getInventory().countItem(ModItems.AMMO.get(de.modernarms.gun.Caliber.C9X19).get()))));
+        // sniper headshot / armour test
+        step(5, mc -> {
+            select(mc, 6);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(0f);
+        });
+        step(5, mc -> key(mc.options.keyAttack, true));
+        step(3, mc -> key(mc.options.keyAttack, false));
+        step(30, mc -> server(mc, sp -> sp.serverLevel().getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(40))
+                .forEach(m -> LOG.info("after barrett: {} hp={} alive={}", m.getName().getString(), m.getHealth(), m.isAlive()))));
+        // M4 against the diamond-armoured husk (armour penetration test)
+        step(5, mc -> {
+            select(mc, 1);
+            mc.player.setYRot(-12.09f);
+            mc.player.setXRot(2.5f);
+        });
+        step(5, mc -> key(mc.options.keyAttack, true));
+        step(4, mc -> key(mc.options.keyAttack, false));
+        step(30, mc -> server(mc, sp -> sp.serverLevel().getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(40))
+                .forEach(m -> LOG.info("after m4 vs armour: {} hp={} alive={} m4 ammo={}", m.getName().getString(), m.getHealth(), m.isAlive(),
+                        GunHelper.data(sp.getInventory().getItem(1)).ammo()))));
+        // inventory screen
+        step(5, mc -> mc.setScreen(new InventoryScreen(mc.player)));
+        step(15, mc -> shot(mc, "inventory"));
+        step(5, mc -> mc.setScreen(null));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post e) {
+        if (!ENABLED) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (!worldCreated && mc.screen instanceof TitleScreen) {
+            worldCreated = true;
+            String name = "matest" + System.currentTimeMillis();
+            LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.EASY, true,
+                    new GameRules(), WorldDataConfiguration.DEFAULT);
+            mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(1234L, false, false),
+                    ra -> ra.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                    mc.screen);
+            return;
+        }
+        if (mc.player == null || mc.level == null) return;
+        if (steps.isEmpty()) buildSteps();
+        inWorldTicks++;
+        if (inWorldTicks < 40 || stepIndex >= steps.size()) return;
+        if (wait > 0) {
+            wait--;
+            return;
+        }
+        Step s = steps.get(stepIndex++);
+        try {
+            s.action().accept(mc);
+        } catch (Exception ex) {
+            LOG.error("autotest step {} failed", stepIndex, ex);
+        }
+        wait = stepIndex < steps.size() ? steps.get(stepIndex).delay() : 0;
+    }
+
+    private DevAutoTest() {}
+}

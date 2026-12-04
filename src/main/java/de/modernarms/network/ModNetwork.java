@@ -1,0 +1,30 @@
+package de.modernarms.network;
+
+import de.modernarms.client.ClientPacketHandler;
+import de.modernarms.gun.GunServerHandler;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+public final class ModNetwork {
+    private ModNetwork() {}
+
+    /** Sends a payload only if the client negotiated our channel (safe for fake/mock players). */
+    public static void sendTo(ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        if (player.connection != null && player.connection.hasChannel(payload)) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar r = event.registrar("1");
+        r.playToServer(GunActionPayload.TYPE, GunActionPayload.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) {
+                GunServerHandler.handleAction(sp, p.action(), p.state());
+            }
+        });
+        r.playToClient(RecoilPayload.TYPE, RecoilPayload.CODEC, (p, ctx) -> ClientPacketHandler.recoil(p));
+        r.playToClient(HitMarkerPayload.TYPE, HitMarkerPayload.CODEC, (p, ctx) -> ClientPacketHandler.hitMarker(p));
+        r.playToClient(ReloadStatePayload.TYPE, ReloadStatePayload.CODEC, (p, ctx) -> ClientPacketHandler.reload(p));
+    }
+}

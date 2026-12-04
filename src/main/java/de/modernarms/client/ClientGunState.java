@@ -1,0 +1,35 @@
+package de.modernarms.client;
+
+/** Client-side transient weapon state. */
+public final class ClientGunState {
+    public static float aim, prevAim;
+    public static boolean aimHeld, triggerSent, aimSent;
+    public static float pendingPitch, pendingYaw;
+    public static float kick, prevKick;
+    public static int reloadTotal, reloadLeft;
+    public static int hitMarker, hitMarkerMax = 6;
+    public static boolean hitHeadshot, hitKill;
+    public static float spreadVisual;
+
+    private ClientGunState() {}
+
+    public static float aim(float partial) {
+        return prevAim + (aim - prevAim) * partial;
+    }
+
+    public static float kick(float partial) {
+        return prevKick + (kick - prevKick) * partial;
+    }
+
+    public static float reloadProgress(float partial) {
+        if (reloadTotal <= 0 || reloadLeft <= 0) return 0f;
+        return 1f - Math.max(0f, (reloadLeft - partial)) / reloadTotal;
+    }
+
+    public static void reset() {
+        aim = prevAim = 0;
+        pendingPitch = pendingYaw = 0;
+        kick = prevKick = 0;
+        reloadTotal = reloadLeft = 0;
+    }
+}

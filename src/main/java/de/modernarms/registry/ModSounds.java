@@ -1,0 +1,52 @@
+package de.modernarms.registry;
+
+import de.modernarms.ModernArms;
+import de.modernarms.gun.GunStats;
+import de.modernarms.gun.Guns;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public final class ModSounds {
+    public static final DeferredRegister<SoundEvent> REGISTER = DeferredRegister.create(Registries.SOUND_EVENT, ModernArms.MODID);
+
+    private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> SHOTS = new HashMap<>();
+
+    static {
+        for (GunStats s : Guns.ALL.values()) {
+            SHOTS.put(s.id(), reg(s.id() + "_shot"));
+        }
+    }
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> SUPPRESSED_PISTOL = reg("suppressed_pistol");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SUPPRESSED_RIFLE = reg("suppressed_rifle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DISTANT_SHOT = reg("distant_shot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAG_OUT = reg("mag_out");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAG_IN = reg("mag_in");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHARGE = reg("charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOLT = reg("bolt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUMP = reg("pump");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHELL_INSERT = reg("shell_insert");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BELT = reg("belt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRY_FIRE = reg("dry_fire");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_MODE = reg("fire_mode");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HIT_MARKER = reg("hit_marker");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HEADSHOT = reg("headshot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> IMPACT = reg("impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLYBY = reg("flyby");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ATTACH = reg("attach");
+
+    private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {
+        return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(ModernArms.id(name)));
+    }
+
+    public static SoundEvent shot(GunStats s) {
+        return SHOTS.get(s.id()).get();
+    }
+
+    private ModSounds() {}
+}

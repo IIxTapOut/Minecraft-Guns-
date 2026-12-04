@@ -1,0 +1,134 @@
+package de.modernarms.gun;
+
+import de.modernarms.attachment.AttachmentSlot;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static de.modernarms.attachment.AttachmentSlot.*;
+import static de.modernarms.gun.Caliber.*;
+import static de.modernarms.gun.FireMode.*;
+import static de.modernarms.gun.GunClass.*;
+
+/**
+ * All 16 weapons, tuned after their real counterparts (calibre, cyclic rate,
+ * magazine, muzzle velocity). Damage is balanced for Minecraft: clearly stronger
+ * than a bow, but armour still matters.
+ */
+public final class Guns {
+    public static final Map<String, GunStats> ALL = new LinkedHashMap<>();
+
+    // ---------------- Pistols ----------------
+    public static final GunStats GLOCK_17 = add(GunStats.builder("glock_17", PISTOL, C9X19)
+            .damage(5f).rpm(400).mag(17).modes(SEMI).velocity(375)
+            .recoil(2.0f, 0.6f).spread(2.5f, 0.6f).reload(30, 8).range(30)
+            .armorPen(0.10f).zoom(1.15f).aimTicks(3).slots(OPTIC, MUZZLE, MAGAZINE)
+            .volume(3f).build());
+
+    public static final GunStats M1911 = add(GunStats.builder("m1911", PISTOL, C45ACP)
+            .damage(6.5f).rpm(300).mag(7).modes(SEMI).velocity(255)
+            .recoil(2.8f, 0.7f).spread(2.5f, 0.6f).reload(32, 8).range(25)
+            .armorPen(0.10f).zoom(1.15f).aimTicks(3).slots(OPTIC, MUZZLE, MAGAZINE)
+            .volume(3f).knockback(0.08f).build());
+
+    public static final GunStats DESERT_EAGLE = add(GunStats.builder("desert_eagle", PISTOL, C50AE)
+            .damage(11f).rpm(150).mag(7).modes(SEMI).velocity(470)
+            .recoil(6.0f, 1.5f).spread(3.0f, 0.8f).reload(40, 8).range(35)
+            .armorPen(0.30f).zoom(1.15f).aimTicks(4).slots(OPTIC, MAGAZINE)
+            .volume(5f).knockback(0.15f).build());
+
+    // ---------------- SMGs ----------------
+    public static final GunStats MP5 = add(GunStats.builder("mp5", SMG, C9X19)
+            .damage(4.5f).rpm(800).mag(30).modes(SEMI, BURST, AUTO).velocity(400)
+            .recoil(0.9f, 0.4f).spread(3.0f, 0.7f).reload(50, 12).range(35)
+            .armorPen(0.10f).zoom(1.25f).aimTicks(4).volume(3.5f).build());
+
+    public static final GunStats UZI = add(GunStats.builder("uzi", SMG, C9X19)
+            .damage(4f).rpm(600).mag(32).modes(SEMI, AUTO).velocity(400)
+            .recoil(1.1f, 0.6f).spread(4.0f, 1.0f).reload(44, 10).range(25)
+            .armorPen(0.10f).zoom(1.2f).aimTicks(4).slots(OPTIC, MUZZLE, MAGAZINE)
+            .volume(3.5f).build());
+
+    public static final GunStats P90 = add(GunStats.builder("p90", SMG, C57X28)
+            .damage(4.5f).rpm(900).mag(50).modes(SEMI, AUTO).velocity(715)
+            .recoil(0.7f, 0.35f).spread(3.0f, 0.6f).reload(64, 10).range(45)
+            .armorPen(0.45f).zoom(1.25f).aimTicks(4).slots(OPTIC, MUZZLE)
+            .volume(3.5f).build());
+
+    // ---------------- Assault rifles ----------------
+    public static final GunStats AK47 = add(GunStats.builder("ak47", RIFLE, C762X39)
+            .damage(7f).rpm(600).mag(30).modes(SEMI, AUTO).velocity(715)
+            .recoil(1.8f, 0.8f).spread(3.5f, 0.5f).reload(50, 14).range(60)
+            .armorPen(0.30f).zoom(1.3f).aimTicks(6).volume(5f).knockback(0.08f).build());
+
+    public static final GunStats M4A1 = add(GunStats.builder("m4a1", RIFLE, C556)
+            .damage(6f).rpm(800).mag(30).modes(SEMI, BURST, AUTO).velocity(910)
+            .recoil(1.1f, 0.45f).spread(3.0f, 0.35f).reload(46, 12).range(70)
+            .armorPen(0.30f).zoom(1.3f).aimTicks(5).volume(5f).build());
+
+    public static final GunStats AUG = add(GunStats.builder("aug", RIFLE, C556)
+            .damage(6f).rpm(700).mag(30).modes(SEMI, AUTO).velocity(970)
+            .recoil(1.0f, 0.4f).spread(3.0f, 0.3f).reload(52, 12).range(75)
+            .armorPen(0.30f).scope(1.5f).aimTicks(6).slots(MUZZLE, UNDERBARREL, MAGAZINE)
+            .volume(5f).build());
+
+    // ---------------- Shotguns ----------------
+    public static final GunStats REMINGTON_870 = add(GunStats.builder("remington_870", SHOTGUN, G12)
+            .damage(2.5f).pellets(8).rpm(50).mag(6).modes(SEMI).velocity(400)
+            .recoil(5.0f, 1.5f).spread(6.0f, 5.0f).singleShellReload(12).range(15)
+            .armorPen(0.0f).headshot(1.25f).zoom(1.15f).aimTicks(6).slots(OPTIC, MAGAZINE)
+            .pumpAction().volume(6f).knockback(0.06f).build());
+
+    public static final GunStats BENELLI_M4 = add(GunStats.builder("benelli_m4", SHOTGUN, G12)
+            .damage(2.2f).pellets(8).rpm(200).mag(7).modes(SEMI).velocity(400)
+            .recoil(4.0f, 1.2f).spread(6.0f, 4.5f).singleShellReload(10).range(18)
+            .armorPen(0.0f).headshot(1.25f).zoom(1.15f).aimTicks(6).slots(OPTIC, MAGAZINE)
+            .volume(6f).knockback(0.05f).build());
+
+    // ---------------- Marksman / sniper ----------------
+    public static final GunStats SVD = add(GunStats.builder("svd", SNIPER, C762X54R)
+            .damage(12f).rpm(150).mag(10).modes(SEMI).velocity(830)
+            .recoil(3.5f, 1.0f).spread(5.0f, 0.1f).reload(56, 14).range(120)
+            .headshot(2.0f).armorPen(0.50f).scope(4f).aimTicks(8).slots(MUZZLE, MAGAZINE)
+            .movePenalty(0.05f).volume(6f).knockback(0.12f).build());
+
+    public static final GunStats M24 = add(GunStats.builder("m24", SNIPER, C762X51)
+            .damage(16f).rpm(40).mag(5).modes(SEMI).velocity(790)
+            .recoil(5.0f, 1.0f).spread(8.0f, 0.05f).reload(60, 0).range(150)
+            .headshot(2.0f).armorPen(0.55f).scope(8f).aimTicks(10).slots(MUZZLE)
+            .boltAction().movePenalty(0.05f).volume(6f).knockback(0.15f).build());
+
+    public static final GunStats BARRETT_M82 = add(GunStats.builder("barrett_m82", SNIPER, C50BMG)
+            .damage(26f).rpm(60).mag(10).modes(SEMI).velocity(853)
+            .recoil(9.0f, 2.0f).spread(10.0f, 0.05f).reload(80, 20).range(200)
+            .headshot(2.0f).armorPen(0.85f).scope(10f).aimTicks(14).slots()
+            .movePenalty(0.25f).volume(9f).knockback(0.4f).build());
+
+    // ---------------- LMGs ----------------
+    public static final GunStats M249 = add(GunStats.builder("m249", LMG, C556)
+            .damage(5.5f).rpm(800).mag(100).modes(AUTO).velocity(915)
+            .recoil(1.0f, 0.6f).spread(5.0f, 1.2f).reload(120, 0).range(70)
+            .armorPen(0.30f).zoom(1.3f).aimTicks(9).slots(OPTIC, MUZZLE)
+            .movePenalty(0.15f).volume(5.5f).build());
+
+    public static final GunStats PKM = add(GunStats.builder("pkm", LMG, C762X54R)
+            .damage(7.5f).rpm(650).mag(100).modes(AUTO).velocity(825)
+            .recoil(1.4f, 0.8f).spread(5.5f, 1.4f).reload(130, 0).range(90)
+            .armorPen(0.50f).zoom(1.3f).aimTicks(10).slots(OPTIC)
+            .movePenalty(0.2f).volume(6f).knockback(0.08f).build());
+
+    private Guns() {}
+
+    private static GunStats add(GunStats s) {
+        ALL.put(s.id(), s);
+        return s;
+    }
+
+    public static boolean allows(GunStats s, AttachmentSlot slot) {
+        return s.slots().contains(slot);
+    }
+
+    public static void init() {
+        // class-loading hook
+    }
+}

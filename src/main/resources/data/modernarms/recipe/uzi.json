@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IRS",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "S": {
+      "item": "modernarms:short_barrel"
+    }
+  },
+  "result": {
+    "id": "modernarms:uzi",
+    "count": 1
+  },
+  "group": "guns"
+}

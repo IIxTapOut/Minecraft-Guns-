@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WRL",
+    "SD "
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:wooden_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "L": {
+      "item": "modernarms:long_barrel"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "id": "modernarms:m24",
+    "count": 1
+  },
+  "group": "guns"
+}

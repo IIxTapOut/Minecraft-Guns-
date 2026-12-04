@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BBI"
+  ],
+  "key": {
+    "B": {
+      "item": "modernarms:barrel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "modernarms:long_barrel",
+    "count": 1
+  },
+  "group": "gun_parts"
+}

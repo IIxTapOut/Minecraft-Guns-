@@ -1,0 +1,238 @@
+package de.modernarms.entity;
+
+import de.modernarms.Config;
+import de.modernarms.network.HitMarkerPayload;
+import de.modernarms.registry.ModEntities;
+import de.modernarms.registry.ModSounds;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.StainedGlassBlock;
+import net.minecraft.world.level.block.TintedGlassBlock;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Vector3f;
+
+import java.util.Optional;
+
+/**
+ * A fired round. Simulated server side only with continuous ray casting, so even
+ * a .50 BMG travelling 40+ blocks per tick never tunnels through targets.
+ * Real ballistic behaviour: gravity drop, air drag, slowdown in water,
+ * damage falloff beyond the effective range, headshots and armour penetration.
+ */
+public class BulletEntity extends Projectile {
+    /** Real muzzle velocity in m/s is scaled by this to get blocks per tick. */
+    public static final double VELOCITY_SCALE = 1.0 / 20.0 * 0.55;
+    private static final double GRAVITY = 0.045;
+    private static final double DRAG = 0.992;
+    private static final int MAX_LIFE = 120;
+
+    private float damage = 4f;
+    private float armorPen = 0f;
+    private float headshotMult = 1.5f;
+    private float effectiveRange = 40f;
+    private float knockback = 0.05f;
+    private Vec3 origin = Vec3.ZERO;
+    private int life;
+
+    public BulletEntity(EntityType<? extends BulletEntity> type, Level level) {
+        super(type, level);
+        this.noPhysics = true;
+    }
+
+    public BulletEntity(Level level, LivingEntity shooter, float damage, float armorPen, float headshotMult,
+                        float effectiveRange, float knockback) {
+        this(ModEntities.BULLET.get(), level);
+        setOwner(shooter);
+        this.damage = damage;
+        this.armorPen = armorPen;
+        this.headshotMult = headshotMult;
+        this.effectiveRange = effectiveRange;
+        this.knockback = knockback;
+    }
+
+    public void launch(Vec3 from, Vec3 direction, float muzzleVelocity) {
+        setPos(from);
+        origin = from;
+        Vec3 v = direction.normalize().scale(muzzleVelocity * VELOCITY_SCALE);
+        setDeltaMovement(v);
+        double h = v.horizontalDistance();
+        setYRot((float) (Math.atan2(v.x, v.z) * (180F / Math.PI)));
+        setXRot((float) (Math.atan2(v.y, h) * (180F / Math.PI)));
+        yRotO = getYRot();
+        xRotO = getXRot();
+    }
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) {
+            return;
+        }
+        if (++life > MAX_LIFE) {
+            discard();
+            return;
+        }
+        // Up to 3 sub-steps per tick to allow passing through shattered glass
+        Vec3 vel = getDeltaMovement();
+        Vec3 start = position();
+        Vec3 end = start.add(vel);
+        if (!level().isLoaded(BlockPos.containing(end))) {
+            discard();
+            return;
+        }
+        for (int pass = 0; pass < 4; pass++) {
+            BlockHitResult blockHit = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            Vec3 blockEnd = blockHit.getType() != HitResult.Type.MISS ? blockHit.getLocation() : end;
+
+            EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level(), this, start, blockEnd,
+                    new AABB(start, blockEnd).inflate(1.0), this::canHitEntity, 0.15f);
+            if (entityHit != null) {
+                hitEntity(entityHit.getEntity(), start, blockEnd);
+                discard();
+                return;
+            }
+            if (blockHit.getType() == HitResult.Type.BLOCK) {
+                if (tryShatter(blockHit.getBlockPos())) {
+                    start = blockHit.getLocation();
+                    damage *= 0.85f;
+                    continue;
+                }
+                hitBlock(blockHit);
+                discard();
+                return;
+            }
+            break;
+        }
+        setPos(end);
+        // ballistics
+        double drag = DRAG;
+        if (level().getFluidState(blockPosition()).is(FluidTags.WATER)) {
+            drag = 0.55; // rounds lose energy extremely fast in water
+            damage *= 0.7f;
+            if (vel.lengthSqr() < 0.25) {
+                discard();
+                return;
+            }
+        }
+        setDeltaMovement(vel.scale(drag).add(0, -GRAVITY, 0));
+    }
+
+    private boolean tryShatter(BlockPos pos) {
+        if (!Config.BREAK_GLASS.get()) return false;
+        BlockState state = level().getBlockState(pos);
+        boolean glass = state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)
+                || state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)
+                || state.getBlock() instanceof StainedGlassBlock
+                || (state.getBlock() instanceof IronBarsBlock && !state.is(Blocks.IRON_BARS))
+                || state.getBlock() instanceof TransparentBlock && !(state.getBlock() instanceof TintedGlassBlock);
+        if (state.is(BlockTags.ICE) || state.is(Blocks.GLOWSTONE)) glass = true;
+        if (glass && !state.is(Blocks.TINTED_GLASS) && state.getDestroySpeed(level(), pos) >= 0) {
+            level().destroyBlock(pos, false, getOwner());
+            return true;
+        }
+        return false;
+    }
+
+    private void hitBlock(BlockHitResult hit) {
+        ServerLevel sl = (ServerLevel) level();
+        BlockState state = sl.getBlockState(hit.getBlockPos());
+        Vec3 p = hit.getLocation();
+        Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
+        sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), p.x, p.y, p.z, 8,
+                n.x * 0.1, n.y * 0.1, n.z * 0.1, 0.15);
+        sl.sendParticles(ParticleTypes.SMOKE, p.x + n.x * 0.05, p.y + n.y * 0.05, p.z + n.z * 0.05, 2, 0.02, 0.02, 0.02, 0.01);
+        sl.playSound(null, p.x, p.y, p.z, ModSounds.IMPACT.get(), SoundSource.PLAYERS, 0.6f, 0.85f + random.nextFloat() * 0.3f);
+        // ring bells, trigger buttons/targets like an arrow would
+        state.onProjectileHit(sl, state, hit, this);
+    }
+
+    private void hitEntity(Entity target, Vec3 start, Vec3 end) {
+        ServerLevel sl = (ServerLevel) level();
+        Optional<Vec3> exact = target.getBoundingBox().inflate(0.15).clip(start, end);
+        Vec3 hitPos = exact.orElse(target.position().add(0, target.getBbHeight() * 0.5, 0));
+
+        float dist = (float) origin.distanceTo(hitPos);
+        float falloff = 1f;
+        if (dist > effectiveRange) {
+            falloff = Math.max(0.5f, 1f - (dist - effectiveRange) / (effectiveRange * 2f));
+        }
+        boolean headshot = false;
+        if (Config.HEADSHOTS.get() && target instanceof LivingEntity living) {
+            double headBottom = living.getEyeY() - living.getBbHeight() * 0.13;
+            headshot = hitPos.y >= headBottom && living.getBbHeight() > 0.6f;
+        }
+        float dmg = (float) (damage * falloff * (headshot ? headshotMult : 1f) * Config.DAMAGE_MULTIPLIER.get());
+
+        var type = sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(headshot ? ModDamageTypes.HEADSHOT : ModDamageTypes.BULLET);
+        BulletDamageSource source = new BulletDamageSource(type, this, getOwner(), armorPen);
+
+        Vec3 prevMotion = target.getDeltaMovement();
+        boolean wasAlive = target.isAlive();
+        boolean hurt = target.hurt(source, dmg);
+        if (hurt) {
+            if (target instanceof LivingEntity living) {
+                double resist = living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+                Vec3 push = getDeltaMovement().normalize().scale(knockback * (1 - resist));
+                target.setDeltaMovement(prevMotion.add(push.x, Math.max(0, push.y) + (living.onGround() ? 0.02 : 0), push.z));
+                target.hurtMarked = true;
+                sl.sendParticles(new DustParticleOptions(new Vector3f(0.55f, 0f, 0f), 1.2f),
+                        hitPos.x, hitPos.y, hitPos.z, headshot ? 14 : 6, 0.1, 0.1, 0.1, 0.0);
+            }
+            if (getOwner() instanceof ServerPlayer sp) {
+                boolean kill = wasAlive && !target.isAlive();
+                de.modernarms.network.ModNetwork.sendTo(sp, new HitMarkerPayload(headshot, kill));
+            }
+        } else {
+            sl.sendParticles(ParticleTypes.CRIT, hitPos.x, hitPos.y, hitPos.z, 4, 0.1, 0.1, 0.1, 0.1);
+        }
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        if (target == getOwner() && life < 5) return false;
+        return super.canHitEntity(target) && !(target instanceof BulletEntity);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double dist) {
+        return false;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+    }
+}

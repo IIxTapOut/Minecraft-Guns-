@@ -1,0 +1,24 @@
+package de.modernarms;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+public final class Config {
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.DoubleValue DAMAGE_MULTIPLIER = BUILDER
+            .comment("Global multiplier for all bullet damage (1.0 = default balance)")
+            .defineInRange("damageMultiplier", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.BooleanValue HEADSHOTS = BUILDER
+            .comment("Enable headshot damage multipliers")
+            .define("headshots", true);
+    public static final ModConfigSpec.BooleanValue BREAK_GLASS = BUILDER
+            .comment("Bullets shatter glass blocks and panes")
+            .define("bulletsBreakGlass", true);
+    public static final ModConfigSpec.BooleanValue CREATIVE_INFINITE_AMMO = BUILDER
+            .comment("Players in creative mode don't need ammunition to reload")
+            .define("creativeInfiniteAmmo", true);
+
+    public static final ModConfigSpec SPEC = BUILDER.build();
+
+    private Config() {}
+}

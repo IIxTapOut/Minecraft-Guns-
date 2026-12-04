@@ -1,0 +1,30 @@
+package de.modernarms.gun;
+
+/**
+ * Real-world calibers. Muzzle velocity is the typical real value in m/s; the
+ * gun may override it (barrel length matters).
+ */
+public enum Caliber {
+    C9X19("9x19mm", "ammo_9mm"),
+    C45ACP(".45 ACP", "ammo_45acp"),
+    C50AE(".50 AE", "ammo_50ae"),
+    C57X28("5.7x28mm", "ammo_57x28"),
+    C556("5.56x45mm NATO", "ammo_556"),
+    C762X39("7.62x39mm", "ammo_762x39"),
+    C762X54R("7.62x54mmR", "ammo_762x54r"),
+    C762X51("7.62x51mm NATO", "ammo_762x51"),
+    G12("12 Gauge", "ammo_12g"),
+    C50BMG(".50 BMG", "ammo_50bmg");
+
+    private final String display;
+    private final String itemId;
+
+    Caliber(String display, String itemId) {
+        this.display = display;
+        this.itemId = itemId;
+    }
+
+    public String display() { return display; }
+
+    public String itemId() { return itemId; }
+}

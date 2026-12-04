@@ -1,0 +1,18 @@
+package de.modernarms.registry;
+
+import de.modernarms.ModernArms;
+import de.modernarms.recipe.AttachmentRecipe;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModRecipes {
+    public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ModernArms.MODID);
+
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<AttachmentRecipe>> ATTACHMENT =
+            REGISTER.register("attachment", () -> new SimpleCraftingRecipeSerializer<>(AttachmentRecipe::new));
+
+    private ModRecipes() {}
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRB",
+    " IG"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "B": {
+      "item": "modernarms:barrel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    }
+  },
+  "result": {
+    "id": "modernarms:m4a1",
+    "count": 1
+  },
+  "group": "guns"
+}

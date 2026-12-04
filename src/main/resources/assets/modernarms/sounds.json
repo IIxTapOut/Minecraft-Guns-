@@ -1,0 +1,443 @@
+{
+  "glock_17_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/glock_17_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/glock_17_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/glock_17_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "m1911_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/m1911_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m1911_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m1911_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "desert_eagle_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/desert_eagle_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/desert_eagle_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/desert_eagle_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "mp5_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/mp5_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/mp5_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/mp5_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "uzi_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/uzi_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/uzi_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/uzi_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "p90_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/p90_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/p90_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/p90_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ak47_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/ak47_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/ak47_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/ak47_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "m4a1_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/m4a1_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m4a1_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m4a1_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "aug_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/aug_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/aug_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/aug_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "remington_870_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/remington_870_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/remington_870_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/remington_870_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "benelli_m4_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/benelli_m4_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/benelli_m4_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/benelli_m4_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "svd_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/svd_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/svd_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/svd_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "m24_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/m24_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m24_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m24_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "barrett_m82_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/barrett_m82_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/barrett_m82_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/barrett_m82_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "m249_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/m249_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m249_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m249_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "pkm_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/pkm_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/pkm_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/pkm_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "suppressed_pistol": {
+    "subtitle": "subtitles.modernarms.suppressed",
+    "sounds": [
+      {
+        "name": "modernarms:shot/suppressed_pistol_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/suppressed_pistol_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "suppressed_rifle": {
+    "subtitle": "subtitles.modernarms.suppressed",
+    "sounds": [
+      {
+        "name": "modernarms:shot/suppressed_rifle_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/suppressed_rifle_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "distant_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/distant_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "mag_out": {
+    "subtitle": "subtitles.modernarms.reload",
+    "sounds": [
+      {
+        "name": "modernarms:mech/mag_out",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "mag_in": {
+    "subtitle": "subtitles.modernarms.reload",
+    "sounds": [
+      {
+        "name": "modernarms:mech/mag_in",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "charge": {
+    "subtitle": "subtitles.modernarms.reload",
+    "sounds": [
+      {
+        "name": "modernarms:mech/charge",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "bolt": {
+    "subtitle": "subtitles.modernarms.bolt",
+    "sounds": [
+      {
+        "name": "modernarms:mech/bolt",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "pump": {
+    "subtitle": "subtitles.modernarms.pump",
+    "sounds": [
+      {
+        "name": "modernarms:mech/pump",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "shell_insert": {
+    "subtitle": "subtitles.modernarms.reload",
+    "sounds": [
+      {
+        "name": "modernarms:mech/shell_insert",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "belt": {
+    "subtitle": "subtitles.modernarms.reload",
+    "sounds": [
+      {
+        "name": "modernarms:mech/belt",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "dry_fire": {
+    "subtitle": "subtitles.modernarms.dry_fire",
+    "sounds": [
+      {
+        "name": "modernarms:mech/dry_fire",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "fire_mode": {
+    "subtitle": "subtitles.modernarms.fire_mode",
+    "sounds": [
+      {
+        "name": "modernarms:mech/fire_mode",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "attach": {
+    "subtitle": "subtitles.modernarms.attach",
+    "sounds": [
+      {
+        "name": "modernarms:mech/attach",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "hit_marker": {
+    "subtitle": "subtitles.modernarms.hit",
+    "sounds": [
+      {
+        "name": "modernarms:ui/hit_marker",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "headshot": {
+    "subtitle": "subtitles.modernarms.headshot",
+    "sounds": [
+      {
+        "name": "modernarms:ui/headshot",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "impact": {
+    "subtitle": "subtitles.modernarms.impact",
+    "sounds": [
+      {
+        "name": "modernarms:impact/impact_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:impact/impact_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:impact/impact_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "flyby": {
+    "subtitle": "subtitles.modernarms.flyby",
+    "sounds": [
+      {
+        "name": "modernarms:impact/flyby",
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

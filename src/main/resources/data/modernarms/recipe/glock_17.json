@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "RS",
+    "D "
+  ],
+  "key": {
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "S": {
+      "item": "modernarms:short_barrel"
+    },
+    "D": {
+      "item": "minecraft:black_dye"
+    }
+  },
+  "result": {
+    "id": "modernarms:glock_17",
+    "count": 1
+  },
+  "group": "guns"
+}

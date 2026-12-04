@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WRL",
+    "SIG"
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:wooden_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "L": {
+      "item": "modernarms:long_barrel"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    }
+  },
+  "result": {
+    "id": "modernarms:svd",
+    "count": 1
+  },
+  "group": "guns"
+}

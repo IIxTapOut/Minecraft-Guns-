@@ -1,0 +1,9 @@
+build/
+.gradle/
+run/
+*.iml
+.idea/
+out/
+run-test/
+run-gametest/
+!run-test/options.txt

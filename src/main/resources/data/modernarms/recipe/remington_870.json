@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WRL",
+    " P "
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:wooden_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "L": {
+      "item": "modernarms:long_barrel"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "modernarms:remington_870",
+    "count": 1
+  },
+  "group": "guns"
+}
