@@ -115,6 +115,7 @@
   "entity.modernarms.mercenary": "Mercenary",
   "item.modernarms.mercenary_spawn_egg": "Mercenary Spawn Egg",
   "item.modernarms.frag_grenade": "Frag Grenade",
+  "entity.minecraft.villager.modernarms.gunsmith": "Gunsmith",
   "item.modernarms.blueprint_smg": "Blueprint: Submachine Guns & Semi-Auto Shotguns",
   "item.modernarms.blueprint_rifle": "Blueprint: Assault Rifles",
   "item.modernarms.blueprint_marksman": "Blueprint: Precision Rifles",

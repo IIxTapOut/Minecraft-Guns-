@@ -569,4 +569,24 @@ public class GunGameTests {
         }
         h.succeed();
     }
+
+    @GameTest(template = RANGE)
+    public static void gunsmithVillagerHasPoiAndTrades(GameTestHelper h) {
+        var state = de.modernarms.registry.ModBlocks.GUNSMITH_TABLE.get().defaultBlockState();
+        var poi = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state);
+        h.assertTrue(poi.isPresent() && poi.get().is(de.modernarms.registry.ModVillagers.GUNSMITH_POI_KEY), "gunsmith table is the gunsmith job site");
+        var v = h.spawn(net.minecraft.world.entity.EntityType.VILLAGER, 4, 2, 6);
+        v.setVillagerData(v.getVillagerData().setProfession(de.modernarms.registry.ModVillagers.GUNSMITH.get()).setLevel(1));
+        var offers = v.getOffers();
+        h.assertTrue(offers.size() >= 2, "novice gunsmith has trades: " + offers.size());
+        var listings = net.minecraft.world.entity.npc.VillagerTrades.TRADES.get(de.modernarms.registry.ModVillagers.GUNSMITH.get());
+        h.assertTrue(listings != null && listings.size() == 5, "five trade levels registered");
+        boolean ammo = java.util.Arrays.stream(listings.get(1)).map(l -> l.getOffer(v, v.getRandom()))
+                .anyMatch(o -> o != null && o.getResult().getItem() instanceof de.modernarms.item.AmmoItem);
+        h.assertTrue(ammo, "novice gunsmith sells ammunition");
+        boolean blueprint = java.util.Arrays.stream(listings.get(5)).map(l -> l.getOffer(v, v.getRandom()))
+                .anyMatch(o -> o != null && o.getResult().getItem() instanceof de.modernarms.item.BlueprintItem);
+        h.assertTrue(blueprint, "master gunsmith sells blueprints");
+        h.succeed();
+    }
 }

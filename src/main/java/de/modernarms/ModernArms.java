@@ -21,6 +21,8 @@ public class ModernArms {
         ModBlocks.REGISTER.register(modBus);
         ModItems.REGISTER.register(modBus);
         ModMenus.REGISTER.register(modBus);
+        de.modernarms.registry.ModVillagers.POI.register(modBus);
+        de.modernarms.registry.ModVillagers.PROFESSIONS.register(modBus);
         ModRecipes.REGISTER.register(modBus);
         ModTabs.REGISTER.register(modBus);
         modBus.addListener(ModNetwork::register);

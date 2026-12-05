@@ -115,6 +115,7 @@
   "entity.modernarms.mercenary": "Söldner",
   "item.modernarms.mercenary_spawn_egg": "Söldner-Spawn-Ei",
   "item.modernarms.frag_grenade": "Splittergranate",
+  "entity.minecraft.villager.modernarms.gunsmith": "Büchsenmacher",
   "item.modernarms.blueprint_smg": "Bauplan: Maschinenpistolen & Selbstladeflinten",
   "item.modernarms.blueprint_rifle": "Bauplan: Sturmgewehre",
   "item.modernarms.blueprint_marksman": "Bauplan: Präzisionsgewehre",

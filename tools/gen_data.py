@@ -305,6 +305,7 @@ def lang(de):
     L[f'entity.{MOD}.mercenary'] = t('Söldner', 'Mercenary')
     L[f'item.{MOD}.mercenary_spawn_egg'] = t('Söldner-Spawn-Ei', 'Mercenary Spawn Egg')
     L[f'item.{MOD}.frag_grenade'] = t('Splittergranate', 'Frag Grenade')
+    L[f'entity.minecraft.villager.{MOD}.gunsmith'] = t('Büchsenmacher', 'Gunsmith')
     for b, (dn, en) in {'smg': ('Maschinenpistolen & Selbstladeflinten', 'Submachine Guns & Semi-Auto Shotguns'),
                         'rifle': ('Sturmgewehre', 'Assault Rifles'), 'marksman': ('Präzisionsgewehre', 'Precision Rifles'),
                         'lmg': ('Maschinengewehre', 'Machine Guns')}.items():
