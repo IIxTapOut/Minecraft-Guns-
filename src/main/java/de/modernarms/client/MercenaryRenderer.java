@@ -12,7 +12,13 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.resources.ResourceLocation;
 
 public class MercenaryRenderer extends HumanoidMobRenderer<MercenaryEntity, MercenaryRenderer.Model> {
-    private static final ResourceLocation TEX = ModernArms.id("textures/entity/mercenary.png");
+    private static final ResourceLocation[] TEX = new ResourceLocation[de.modernarms.entity.MercenaryRole.values().length];
+
+    static {
+        for (var r : de.modernarms.entity.MercenaryRole.values()) {
+            TEX[r.ordinal()] = ModernArms.id("textures/entity/mercenary" + (r == de.modernarms.entity.MercenaryRole.RIFLEMAN ? "" : "_" + r.id()) + ".png");
+        }
+    }
 
     public MercenaryRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new Model(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5f);
@@ -22,7 +28,7 @@ public class MercenaryRenderer extends HumanoidMobRenderer<MercenaryEntity, Merc
 
     @Override
     public ResourceLocation getTextureLocation(MercenaryEntity e) {
-        return TEX;
+        return TEX[e.role().ordinal()];
     }
 
     /** Holds the gun with both hands, shouldered while in a fight. */

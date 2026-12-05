@@ -280,16 +280,19 @@ public final class DevAutoTest {
             sp.getInventory().setItem(39, new ItemStack(ModItems.BALLISTIC_HELMET.get()));
             sp.getInventory().setItem(38, new ItemStack(ModItems.PLATE_CARRIER.get()));
             sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(de.modernarms.registry.ModGear.BLEEDING, 2000));
-            float[] yaws = {180f, 0f, 135f};
-            for (int i = 0; i < 3; i++) {
+            var roles = de.modernarms.entity.MercenaryRole.values();
+            for (int i = 0; i < roles.length; i++) {
                 var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
-                m.moveTo(-2.5 + i * 2.5, -60, 4.5, yaws[i], 0f);
-                m.setYHeadRot(yaws[i]);
-                m.setYBodyRot(yaws[i]);
+                m.moveTo(-4 + i * 2.0, -60, 4.5, 180f, 0f);
+                m.setRole(roles[i]);
+                m.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.EVENT, null);
+                m.setYHeadRot(180f);
+                m.setYBodyRot(180f);
                 m.setNoAi(true);
-                m.setItemSlot(EquipmentSlot.MAINHAND, gun(i == 1 ? "ak47" : "m4a1"));
-                m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.BALLISTIC_HELMET.get()));
-                m.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.PLATE_CARRIER.get()));
+                if (i == 0) {
+                    m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.BALLISTIC_HELMET.get()));
+                    m.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.PLATE_CARRIER.get()));
+                }
                 lvl.addFreshEntity(m);
             }
             for (int x = -6; x <= 6; x++) lvl.setBlockAndUpdate(new BlockPos(x, -60, 7), ModItems.SANDBAGS.get().getBlock().defaultBlockState());

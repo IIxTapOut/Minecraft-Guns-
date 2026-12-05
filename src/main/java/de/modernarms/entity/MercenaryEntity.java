@@ -60,6 +60,11 @@ public class MercenaryEntity extends Monster {
     private static final List<String> RIFLES = List.of("ak47", "m4a1", "aug");
     private static final List<String> SHOTGUNS = List.of("remington_870", "benelli_m4");
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ROLE =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(MercenaryEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private boolean roleFixed;
+    private net.minecraft.core.BlockPos raidCenter;
+    private int bandages;
     private int ammo;
     private int grenades;
 
@@ -78,8 +83,60 @@ public class MercenaryEntity extends Monster {
     }
 
     @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(ROLE, 0);
+    }
+
+    public MercenaryRole role() {
+        return MercenaryRole.byId(entityData.get(ROLE));
+    }
+
+    /** Sets the role before the spawn is finalized (raids, structures); finalizeSpawn then equips it accordingly. */
+    public void setRole(MercenaryRole role) {
+        entityData.set(ROLE, role.ordinal());
+        roleFixed = true;
+        applyRoleAttributes();
+    }
+
+    private void applyRoleAttributes() {
+        MercenaryRole r = role();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(r.health);
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(r.speed);
+        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(r == MercenaryRole.SNIPER ? 72.0 : 40.0);
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(r == MercenaryRole.HEAVY ? 0.4 : 0.0);
+        if (getHealth() > getMaxHealth() || tickCount == 0) setHealth(getMaxHealth());
+    }
+
+    public net.minecraft.core.BlockPos raidCenter() {
+        return raidCenter;
+    }
+
+    public void setRaidCenter(net.minecraft.core.BlockPos center) {
+        this.raidCenter = center;
+    }
+
+    public int bandages() {
+        return bandages;
+    }
+
+    /** OFFICER: radios the target to every mercenary in earshot. */
+    void alertSquad(LivingEntity target) {
+        if (!(level() instanceof ServerLevel sl)) return;
+        int n = 0;
+        for (MercenaryEntity m : sl.getEntitiesOfClass(MercenaryEntity.class, getBoundingBox().inflate(32))) {
+            if (m != this && m.getTarget() == null) {
+                m.setTarget(target);
+                n++;
+            }
+        }
+        if (n > 0) level().playSound(null, getX(), getY(), getZ(), SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 1f, 0.8f);
+    }
+
+    @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new MedicGoal(this));
         goalSelector.addGoal(2, new GunAttackGoal(this));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12f));
@@ -87,6 +144,9 @@ public class MercenaryEntity extends Monster {
         targetSelector.addGoal(1, new HurtByTargetGoal(this, MercenaryEntity.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.npc.AbstractVillager.class, 10, true, false,
+                e -> raidCenter != null));
+        goalSelector.addGoal(4, new RaidMoveGoal(this));
     }
 
     // ------------------------------------------------------------------ equipment
@@ -97,14 +157,24 @@ public class MercenaryEntity extends Monster {
         // garrisons placed with a structure stay put, like the guards of a pillager outpost
         if (reason == MobSpawnType.STRUCTURE) setPersistenceRequired();
         RandomSource rnd = level.getRandom();
-        if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, randomGun(rnd));
+        if (!roleFixed) entityData.set(ROLE, (reason == MobSpawnType.STRUCTURE || reason == MobSpawnType.EVENT ? MercenaryRole.random(rnd)
+                : rnd.nextFloat() < 0.7f ? MercenaryRole.RIFLEMAN : MercenaryRole.random(rnd)).ordinal());
+        applyRoleAttributes();
+        MercenaryRole role = role();
+        if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, role.guns == null ? randomGun(rnd) : roleGun(role, rnd));
+        if (role == MercenaryRole.MEDIC) bandages = 3;
         setDropChance(EquipmentSlot.MAINHAND, 0.06f);
         float hard = difficulty.getSpecialMultiplier();
         if (rnd.nextFloat() < 0.25f + 0.15f * hard) {
             setItemSlot(EquipmentSlot.HEAD, new ItemStack(rnd.nextFloat() < 0.6f ? ModItems.BALLISTIC_HELMET.get() : Items.IRON_HELMET));
             setDropChance(EquipmentSlot.HEAD, 0.05f);
         }
-        if (rnd.nextFloat() < 0.08f + 0.12f * hard) {
+        if (role == MercenaryRole.HEAVY) {
+            setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.BALLISTIC_HELMET.get()));
+            setDropChance(EquipmentSlot.HEAD, 0.05f);
+        }
+        if (role == MercenaryRole.SNIPER || role == MercenaryRole.OFFICER) setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        if (role == MercenaryRole.HEAVY || rnd.nextFloat() < 0.08f + 0.12f * hard) {
             setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.PLATE_CARRIER.get()));
             setDropChance(EquipmentSlot.CHEST, 0.04f);
         }
@@ -125,6 +195,24 @@ public class MercenaryEntity extends Monster {
             AttachmentType[] options = {AttachmentType.RED_DOT, AttachmentType.SUPPRESSOR, AttachmentType.GRIP, AttachmentType.FLASHLIGHT};
             AttachmentType t = options[rnd.nextInt(options.length)];
             if (t.fits(st)) d = d.withAttachment(t);
+        }
+        GunHelper.setData(gun, d.withAmmo(GunHelper.capacity(st, d)));
+        return gun;
+    }
+
+    private static ItemStack roleGun(MercenaryRole role, RandomSource rnd) {
+        String id = role.guns.get(rnd.nextInt(role.guns.size()));
+        ItemStack gun = ModItems.GUNS.get(id).get().createFull();
+        GunStats st = GunHelper.stats(gun);
+        GunData d = GunHelper.data(gun);
+        AttachmentType[] wanted = switch (role) {
+            case SNIPER -> new AttachmentType[]{AttachmentType.VARIABLE_SCOPE, AttachmentType.ACOG};
+            case OFFICER -> new AttachmentType[]{AttachmentType.RED_DOT, AttachmentType.LASER};
+            case HEAVY -> new AttachmentType[]{AttachmentType.BIPOD};
+            default -> new AttachmentType[]{AttachmentType.FLASHLIGHT};
+        };
+        for (AttachmentType t : wanted) {
+            if (t.fits(st) && d.inSlot(t.slot()) == null && rnd.nextFloat() < 0.7f) d = d.withAttachment(t);
         }
         GunHelper.setData(gun, d.withAmmo(GunHelper.capacity(st, d)));
         return gun;
@@ -154,7 +242,7 @@ public class MercenaryEntity extends Monster {
         Vec3 eye = getEyePosition();
         Vec3 aim = target.getEyePosition().add(0, -0.35, 0);
         Vec3 look = aim.subtract(eye).normalize();
-        float spread = Math.max(st.adsSpread(), 0.4f) * 1.5f + 2.2f + (moving ? 1.0f : 0f);
+        float spread = (Math.max(st.adsSpread(), 0.4f) * 1.5f + 2.2f) * role().spread + (moving ? 1.0f : 0f);
         if (st.gunClass() == GunClass.SHOTGUN) spread = Math.max(spread, st.adsSpread());
         float damage = GunHelper.damage(st, d) * Config.MERCENARY_DAMAGE.get().floatValue();
         for (int i = 0; i < Math.max(1, st.pellets()); i++) {
@@ -215,7 +303,11 @@ public class MercenaryEntity extends Monster {
         if (grenades > 0 && rnd.nextFloat() < 0.5f) spawnAtLocation(new ItemStack(ModItems.FRAG_GRENADE.get()));
         // rarely a blueprint for the kind of gun it carried (only when killed by a player)
         de.modernarms.gun.Blueprint bp = st == null ? null : de.modernarms.gun.Blueprint.forGun(st.id());
-        if (bp != null && recentlyHit && rnd.nextFloat() < 0.05f) spawnAtLocation(new ItemStack(ModItems.BLUEPRINTS.get(bp).get()));
+        float bpChance = role() == MercenaryRole.OFFICER ? 0.2f : 0.05f;
+        if (bp != null && recentlyHit && rnd.nextFloat() < bpChance) spawnAtLocation(new ItemStack(ModItems.BLUEPRINTS.get(bp).get()));
+        if (role() == MercenaryRole.MEDIC && bandages > 0) spawnAtLocation(new ItemStack(ModItems.BANDAGE.get(), 1 + rnd.nextInt(bandages)));
+        if (role() == MercenaryRole.MEDIC && rnd.nextFloat() < 0.15f) spawnAtLocation(new ItemStack(ModItems.MEDKIT.get()));
+        if (role() == MercenaryRole.OFFICER && rnd.nextFloat() < 0.5f) spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.EMERALD, 1 + rnd.nextInt(3)));
     }
 
     @Override
@@ -223,6 +315,9 @@ public class MercenaryEntity extends Monster {
         super.addAdditionalSaveData(tag);
         tag.putInt("Ammo", ammo);
         tag.putInt("Grenades", grenades);
+        tag.putString("Role", role().id());
+        tag.putInt("Bandages", bandages);
+        if (raidCenter != null) tag.putLong("RaidCenter", raidCenter.asLong());
     }
 
     @Override
@@ -230,6 +325,14 @@ public class MercenaryEntity extends Monster {
         super.readAdditionalSaveData(tag);
         ammo = tag.getInt("Ammo");
         grenades = tag.getInt("Grenades");
+        bandages = tag.getInt("Bandages");
+        raidCenter = tag.contains("RaidCenter") ? net.minecraft.core.BlockPos.of(tag.getLong("RaidCenter")) : null;
+        for (MercenaryRole r : MercenaryRole.values()) {
+            if (r.id().equals(tag.getString("Role"))) {
+                entityData.set(ROLE, r.ordinal());
+                roleFixed = true;
+            }
+        }
     }
 
     @Override
@@ -278,6 +381,7 @@ public class MercenaryEntity extends Monster {
         @Override
         public void start() {
             target = mob.getTarget();
+            if (mob.role() == MercenaryRole.OFFICER && target != null) mob.alertSquad(target);
             mob.setAggressive(true);
             cooldown = 12 + mob.getRandom().nextInt(10); // reaction time
             grenadeCooldown = 60;
@@ -302,7 +406,11 @@ public class MercenaryEntity extends Monster {
                 case PISTOL -> new float[]{6, 14};
                 case SMG -> new float[]{5, 13};
                 case SHOTGUN -> new float[]{3, 7};
-                default -> new float[]{10, 24};
+                default -> switch (mob.role()) {
+                    case SNIPER -> new float[]{22, 50};
+                    case HEAVY -> new float[]{9, 22};
+                    default -> new float[]{10, 24};
+                };
             };
         }
 
@@ -381,13 +489,20 @@ public class MercenaryEntity extends Monster {
                 cooldown--;
                 return;
             }
-            if (!sees || seeTime < 5 || dist > Math.min(40, st.effectiveRange() * 1.4)) return;
+            boolean sniper = mob.role() == MercenaryRole.SNIPER;
+            if (sniper && sees && seeTime < 30 && seeTime % 6 == 0 && mob.level() instanceof ServerLevel sl) {
+                // scope glint: the tell that someone is lining up a shot
+                Vec3 g = mob.getEyePosition().add(target.getEyePosition().subtract(mob.getEyePosition()).normalize().scale(0.5));
+                sl.sendParticles(ParticleTypes.END_ROD, g.x, g.y, g.z, 1, 0, 0, 0, 0);
+            }
+            double maxRange = sniper ? 72 : Math.min(40, st.effectiveRange() * 1.4);
+            if (!sees || seeTime < (sniper ? 30 : 5) || dist > maxRange) return;
             boolean moving = mob.getDeltaMovement().horizontalDistanceSqr() > 0.002;
             mob.shoot(target, moving);
             int interval = Math.max(2, Math.round(1200f / st.rpm()));
             boolean auto = st.fireModes().contains(FireMode.AUTO);
             if (auto) {
-                if (burstLeft <= 0) burstLeft = 3 + mob.getRandom().nextInt(4);
+                if (burstLeft <= 0) burstLeft = mob.role() == MercenaryRole.HEAVY ? 7 + mob.getRandom().nextInt(8) : 3 + mob.getRandom().nextInt(4);
                 burstLeft--;
                 cooldown = burstLeft > 0 ? interval : 14 + mob.getRandom().nextInt(16);
             } else if (st.boltAction() || st.pumpAction()) {
@@ -396,6 +511,107 @@ public class MercenaryEntity extends Monster {
             } else {
                 cooldown = Math.max(interval, 7) + mob.getRandom().nextInt(7);
             }
+        }
+    }
+
+    /** MEDIC: runs to a badly hurt squad mate (or itself) and bandages it, even mid-fight. */
+    static class MedicGoal extends Goal {
+        private final MercenaryEntity mob;
+        private MercenaryEntity patient;
+        private int time, work;
+
+        MedicGoal(MercenaryEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.role() != MercenaryRole.MEDIC || mob.bandages <= 0 || (mob.tickCount + mob.getId()) % 10 != 0) return false;
+            patient = null;
+            double best = Double.MAX_VALUE;
+            for (MercenaryEntity m : mob.level().getEntitiesOfClass(MercenaryEntity.class, mob.getBoundingBox().inflate(16))) {
+                if (!m.isAlive() || m.getHealth() > m.getMaxHealth() * 0.6f) continue;
+                double d = m.distanceToSqr(mob);
+                if (d < best) {
+                    best = d;
+                    patient = m;
+                }
+            }
+            return patient != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return patient != null && patient.isAlive() && mob.bandages > 0 && time < 200
+                    && patient.getHealth() < patient.getMaxHealth() * 0.95f;
+        }
+
+        @Override
+        public void start() {
+            time = work = 0;
+        }
+
+        @Override
+        public void stop() {
+            patient = null;
+            mob.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            time++;
+            mob.getLookControl().setLookAt(patient, 30f, 30f);
+            if (patient != mob && mob.distanceToSqr(patient) > 2.5 * 2.5) {
+                mob.getNavigation().moveTo(patient, 1.25);
+                work = 0;
+                return;
+            }
+            mob.getNavigation().stop();
+            if (patient != mob) patient.getNavigation().stop();
+            if (++work >= 25) {
+                patient.heal(10f);
+                mob.bandages--;
+                work = 0;
+                mob.swing(net.minecraft.world.InteractionHand.OFF_HAND);
+                mob.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.HOSTILE, 1f, 1.1f);
+                if (mob.level() instanceof ServerLevel sl) {
+                    sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
+                }
+            }
+        }
+    }
+
+    /** Raiders without a target push into the village. */
+    static class RaidMoveGoal extends Goal {
+        private final MercenaryEntity mob;
+
+        RaidMoveGoal(MercenaryEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return mob.raidCenter != null && mob.getTarget() == null && !mob.raidCenter.closerToCenterThan(mob.position(), 6);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse() && !mob.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            var c = mob.raidCenter;
+            var p = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosTowards(mob, 16, 7, net.minecraft.world.phys.Vec3.atBottomCenterOf(c), Math.PI / 2);
+            if (p == null) p = net.minecraft.world.phys.Vec3.atBottomCenterOf(c);
+            mob.getNavigation().moveTo(p.x, p.y, p.z, 1.0);
         }
     }
 }

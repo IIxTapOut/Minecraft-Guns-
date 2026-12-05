@@ -743,4 +743,77 @@ public class GunGameTests {
             });
         });
     }
+
+    private static de.modernarms.entity.MercenaryEntity merc(GameTestHelper h, de.modernarms.entity.MercenaryRole role, int x, int z) {
+        var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(h.getLevel());
+        var pos = h.absolutePos(new BlockPos(x, 2, z));
+        m.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        m.setRole(role);
+        m.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(pos), net.minecraft.world.entity.MobSpawnType.EVENT, null);
+        h.getLevel().addFreshEntity(m);
+        return m;
+    }
+
+    @GameTest(template = RANGE)
+    public static void mercenaryRolesHaveTheirKit(GameTestHelper h) {
+        var R = de.modernarms.entity.MercenaryRole.class;
+        var sniper = merc(h, de.modernarms.entity.MercenaryRole.SNIPER, 1, 2);
+        h.assertTrue(java.util.List.of("svd", "m24").contains(sniper.gun().id()), "sniper carries a marksman rifle: " + sniper.gun().id());
+        var heavy = merc(h, de.modernarms.entity.MercenaryRole.HEAVY, 3, 2);
+        h.assertTrue(java.util.List.of("m249", "pkm").contains(heavy.gun().id()), "heavy carries a machine gun");
+        h.assertTrue(heavy.getMaxHealth() > 30 && heavy.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(ModItems.PLATE_CARRIER.get())
+                && heavy.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(ModItems.BALLISTIC_HELMET.get()), "heavy is armoured");
+        var medic = merc(h, de.modernarms.entity.MercenaryRole.MEDIC, 5, 2);
+        h.assertValueEqual(medic.bandages(), 3, "medic carries bandages");
+        var officer = merc(h, de.modernarms.entity.MercenaryRole.OFFICER, 7, 2);
+        h.assertTrue(officer.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(), "officer wears a beret, no helmet");
+        var tag = new net.minecraft.nbt.CompoundTag();
+        officer.saveWithoutId(tag);
+        var copy = de.modernarms.registry.ModEntities.MERCENARY.get().create(h.getLevel());
+        copy.load(tag);
+        h.assertValueEqual(copy.role(), de.modernarms.entity.MercenaryRole.OFFICER, "role is saved");
+        for (var m : new de.modernarms.entity.MercenaryEntity[]{sniper, heavy, medic, officer}) m.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 200)
+    public static void medicBandagesWoundedSquadMate(GameTestHelper h) {
+        var medic = merc(h, de.modernarms.entity.MercenaryRole.MEDIC, 2, 2);
+        var hurt = merc(h, de.modernarms.entity.MercenaryRole.RIFLEMAN, 6, 9);
+        hurt.setNoAi(true);
+        hurt.setHealth(4f);
+        h.succeedWhen(() -> {
+            h.assertTrue(hurt.getHealth() >= 14f, "patient bandaged: " + hurt.getHealth());
+            h.assertTrue(medic.bandages() < 3, "bandage used");
+            medic.discard();
+            hurt.discard();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 100)
+    public static void raidSquadAttacksAndDefendersAreRewarded(GameTestHelper h) {
+        var level = h.getLevel();
+        var center = h.absolutePos(new BlockPos(4, 2, 6));
+        var player = h.makeMockServerPlayerInLevel();
+        player.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        var raid = de.modernarms.entity.MercenaryRaids.start(level, center);
+        h.assertTrue(raid.total >= 4, "squad size " + raid.total);
+        java.util.Set<de.modernarms.entity.MercenaryRole> roles = new java.util.HashSet<>();
+        for (var id : raid.members) {
+            var m = (de.modernarms.entity.MercenaryEntity) level.getEntity(id);
+            roles.add(m.role());
+            h.assertTrue(center.equals(m.raidCenter()) && m.isPersistenceRequired(), "raider heads for the village");
+        }
+        h.assertTrue(roles.contains(de.modernarms.entity.MercenaryRole.OFFICER) && roles.contains(de.modernarms.entity.MercenaryRole.HEAVY), "led by an officer, with a machine gunner");
+        h.assertTrue(raid.bar.getPlayers().contains(player), "defender sees the raid bar");
+        h.runAfterDelay(5, () -> {
+            for (var id : raid.members) level.getEntity(id).kill();
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(raid.finished && raid.won, "raid won");
+            h.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE), "hero of the village");
+            player.discard();
+        });
+    }
 }

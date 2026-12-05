@@ -37,6 +37,13 @@ public final class Config {
             .comment("Players hit by bullets or shrapnel can start bleeding (stopped by bandages and medkits)")
             .define("bleeding", true);
 
+    public static final ModConfigSpec.BooleanValue MERCENARY_RAIDS = BUILDER
+            .comment("Squads of mercenaries now and then attack the village a player is staying in")
+            .define("mercenaryRaids", true);
+    public static final ModConfigSpec.DoubleValue RAID_CHANCE = BUILDER
+            .comment("Chance per 30 seconds spent in a village that a raid starts (at most one per player every 3 days)")
+            .defineInRange("raidChance", 0.04, 0.0, 1.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

@@ -99,11 +99,70 @@ def leg(face, x, y, w, h, ax, ay):
     return camo(ax, ay)
 
 
-box(0, 0, 8, 8, 8, head)
-box(32, 0, 8, 8, 8, hat)
-box(16, 16, 8, 12, 4, body)
-box(40, 16, 4, 12, 4, arm)
-box(0, 16, 4, 12, 4, leg)
-os.makedirs(os.path.dirname(OUT), exist_ok=True)
-img.save(OUT)
-print('mercenary texture generated')
+ROLE = 'rifleman'
+GHILLIE = [(58, 70, 36), (74, 88, 44), (92, 96, 56), (70, 60, 38), (48, 56, 30)]
+CROSS = (190, 30, 30)
+
+
+def ghillie(ax, ay):
+    r = random.Random(ax * 131 + ay * 17)
+    return GHILLIE[r.randrange(len(GHILLIE))]
+
+
+def role_paint(part, base):
+    """Wraps a base painter with the visual identity of each mercenary role."""
+    def paint(face, x, y, w, h, ax, ay):
+        c = base(face, x, y, w, h, ax, ay)
+        if ROLE == 'sniper':
+            # ghillie suit over everything but the face and the boots
+            if part == 'hat' and face != 'bottom':
+                return ghillie(ax, ay) if not (face == 'front' and y >= 5) else None
+            if part in ('body', 'arm', 'leg') and not (part == 'leg' and y >= h - 2 and face != 'top'):
+                return ghillie(ax, ay)
+        elif ROLE == 'heavy':
+            if c is not None and part in ('body', 'arm', 'leg') and c not in (BELT, GLOVE, BOOT):
+                return tuple(int(v * 0.62) for v in c[:3])
+            if part == 'hat' and c is not None:
+                return (40, 42, 40) if face != 'front' or y < 2 else (24, 24, 24)
+        elif ROLE == 'medic':
+            if part == 'arm' and face in ('front', 'right', 'left', 'back') and 1 <= y <= 3:
+                return CROSS if (y == 2 and x in (1, 2)) or (x == (1 if face != 'right' else 2) and y in (1, 3)) else (236, 236, 230)
+            if part == 'body' and face == 'back' and 2 <= y <= 6 and 2 <= x <= 5:
+                return CROSS if x in (3, 4) or y == 4 else (236, 236, 230)
+        elif ROLE == 'officer':
+            if part == 'hat':
+                if face == 'top' or (face != 'bottom' and y <= 1):
+                    return (110, 24, 28) if not (face == 'right' and y <= 1 and x >= 5) else (80, 18, 20)
+                if face == 'left' and y == 2 and x <= 3:
+                    return (110, 24, 28)      # beret drapes to one side
+                if face == 'front' and y == 2 and x in (1, 2):
+                    return (210, 180, 60)     # badge
+                return None
+            if part == 'head':
+                if face == 'top': return (52, 40, 30)
+                if face != 'bottom' and y <= 1: return (52, 40, 30)
+                if face == 'front' and y == 6 and x in (2, 3, 4, 5): return (140, 96, 76)
+                if face == 'front' and y == 3 and x in (1, 2, 5, 6): return c
+                return SKIN
+        return c
+    return paint
+
+
+def build(role, out):
+    global ROLE, img
+    ROLE = role
+    img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    random.seed(7)
+    box(0, 0, 8, 8, 8, role_paint('head', head))
+    box(32, 0, 8, 8, 8, role_paint('hat', hat))
+    box(16, 16, 8, 12, 4, role_paint('body', body))
+    box(40, 16, 4, 12, 4, role_paint('arm', arm))
+    box(0, 16, 4, 12, 4, role_paint('leg', leg))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    img.save(out)
+
+
+build('rifleman', OUT)
+for r in ('sniper', 'heavy', 'medic', 'officer'):
+    build(r, OUT.replace('mercenary.png', f'mercenary_{r}.png'))
+print('mercenary textures generated')
