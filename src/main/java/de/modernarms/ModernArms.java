@@ -25,6 +25,7 @@ public class ModernArms {
         ModTabs.REGISTER.register(modBus);
         modBus.addListener(ModNetwork::register);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 
     public static ResourceLocation id(String path) {

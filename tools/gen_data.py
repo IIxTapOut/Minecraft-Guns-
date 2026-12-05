@@ -261,8 +261,8 @@ def lang(de):
     L[f'tooltip.{MOD}.slots'] = t('Aufsatzplätze', 'Attachment slots')
     L[f'tooltip.{MOD}.none'] = t('keine', 'none')
     L[f'tooltip.{MOD}.shift'] = t('[Shift] für Details', '[Shift] for details')
-    L[f'tooltip.{MOD}.controls'] = t('LMB Schießen · RMB Zielen · R Nachladen · V Feuermodus · B Munitionsart · L Licht · G Aufsätze abnehmen',
-                                     'LMB fire · RMB aim · R reload · V fire mode · B ammo type · L light · G remove attachments')
+    L[f'tooltip.{MOD}.controls'] = t('LMB Schießen · RMB Zielen · R Nachladen · V Feuermodus · B Munitionsart · L Licht · G Aufsätze abnehmen · K Arme',
+                                     'LMB fire · RMB aim · R reload · V fire mode · B ammo type · L light · G remove attachments · K arms')
     L[f'tooltip.{MOD}.attach_hint'] = t('An der Waffenwerkbank anbringen (oder mit der Waffe ins Handwerksraster legen)', 'Fit it at a Gunsmith Table (or combine with a gun in a crafting grid)')
     for k, (d, e) in {'semi': ('Einzelfeuer', 'Semi-auto'), 'burst': ('Feuerstoß (3)', 'Burst (3)'), 'auto': ('Dauerfeuer', 'Full-auto')}.items():
         L[f'firemode.{MOD}.{k}'] = t(d, e)
@@ -272,10 +272,13 @@ def lang(de):
     L[f'message.{MOD}.no_other_ammo'] = t('Keine andere Munitionsart dabei', 'No other ammo type in inventory')
     L[f'key.{MOD}.ammo_type'] = t('Munitionsart wechseln', 'Switch ammo type')
     L[f'key.{MOD}.flashlight'] = t('Waffenlicht an/aus', 'Weapon light on/off')
+    L[f'key.{MOD}.arms_mode'] = t('Arme beim Zielen ein-/ausblenden', 'Arms while aiming on/off')
+    L[f'message.{MOD}.arms_mode.always'] = t('Arme: immer sichtbar', 'Arms: always visible')
+    L[f'message.{MOD}.arms_mode.hide_when_aiming'] = t('Arme: beim Zielen nur die Waffe', 'Arms: weapon only while aiming')
     kinds = {
         'ball': ('Standard', 'Ball', 'Vollmantel, Allrounder', 'Full metal jacket, all-rounder'),
-        'ap': ('AP', 'AP', '+30% Rüstungsdurchschlag, durchschlägt 1 Holz-/weichen Block, -10% Schaden',
-               '+30% armor penetration, pierces 1 wooden/soft block, -10% damage'),
+        'ap': ('AP', 'AP', '+30% Rüstungsdurchschlag, bis +35% Schaden gegen gepanzerte Ziele, nutzt Rüstung doppelt ab, durchschlägt 1 Holz-/weichen Block, -10% Schaden gegen Ungepanzerte',
+               '+30% armor penetration, up to +35% damage against armored targets, wears armor twice as fast, pierces 1 wooden/soft block, -10% damage against unarmored targets'),
         'tracer': ('Leuchtspur', 'Tracer', 'Sichtbare Flugbahn, kann Ziele und Brennbares entzünden, -5% Schaden',
                    'Visible trajectory, can set targets and flammable blocks alight, -5% damage'),
         'slug': ('Slug', 'Slug', 'Ein schweres Geschoss statt Schrot: präzise bis ~45 m, +20% Rüstungsdurchschlag',

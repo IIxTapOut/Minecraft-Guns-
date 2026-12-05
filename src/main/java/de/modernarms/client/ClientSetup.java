@@ -17,6 +17,24 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public final class ClientSetup {
     private ClientSetup() {}
 
+    /** Rounds left in the magazine as a number in the slot corner (guns have no durability, so no bar). */
+    @SubscribeEvent
+    public static void decorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent e) {
+        for (var gun : de.modernarms.registry.ModItems.GUNS.values()) {
+            e.register(gun.get(), (g, font, stack, x, y) -> {
+                var st = de.modernarms.gun.GunHelper.stats(stack);
+                if (st == null) return false;
+                int ammo = de.modernarms.gun.GunHelper.data(stack).ammo();
+                String txt = String.valueOf(ammo);
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 200);
+                g.drawString(font, txt, x + 17 - font.width(txt), y + 9, ammo == 0 ? 0xFF5555 : 0xFFE9C46A, true);
+                g.pose().popPose();
+                return true;
+            });
+        }
+    }
+
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent e) {
         e.register(ModKeys.RELOAD);
@@ -24,6 +42,7 @@ public final class ClientSetup {
         e.register(ModKeys.STRIP);
         e.register(ModKeys.AMMO_TYPE);
         e.register(ModKeys.FLASHLIGHT);
+        e.register(ModKeys.ARMS_MODE);
     }
 
     @SubscribeEvent

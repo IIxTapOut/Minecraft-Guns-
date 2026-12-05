@@ -88,6 +88,37 @@ public class GunGameTests {
     }
 
     @GameTest(template = RANGE)
+    public static void apRoundsHitArmorHarder(GameTestHelper h) {
+        Mob a = target(h, EntityType.HUSK, new BlockPos(2, 2, 9));
+        Mob b = target(h, EntityType.HUSK, new BlockPos(6, 2, 9));
+        for (Mob m : new Mob[]{a, b}) {
+            m.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+            m.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+            m.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
+            m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+        }
+        fire(h, new Vec3(2.5, 2.9, 1.5), new Vec3(2.5, 2.9, 9.5), 10f, 0.6f, 1f, de.modernarms.gun.AmmoKind.BALL);
+        fire(h, new Vec3(6.5, 2.9, 1.5), new Vec3(6.5, 2.9, 9.5), 10f, 0.6f, 1f, de.modernarms.gun.AmmoKind.AP);
+        h.succeedWhen(() -> {
+            float lossBall = 20f - a.getHealth();
+            float lossAp = 20f - b.getHealth();
+            int wearBall = a.getItemBySlot(EquipmentSlot.CHEST).getDamageValue();
+            int wearAp = b.getItemBySlot(EquipmentSlot.CHEST).getDamageValue();
+            h.assertTrue(lossBall > 0 && lossAp > lossBall * 1.25f, "AP should do ~35% more vs full diamond: " + lossBall + " vs " + lossAp);
+            h.assertTrue(wearAp > wearBall, "AP should wear armour faster: " + wearBall + " vs " + wearAp);
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void gunsHaveNoDurability(GameTestHelper h) {
+        for (var gun : de.modernarms.registry.ModItems.GUNS.values()) {
+            ItemStack s = new ItemStack(gun.get());
+            h.assertFalse(s.isDamageableItem(), s.getHoverName().getString() + " must not wear out");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
     public static void bulletsShatterGlassAndContinue(GameTestHelper h) {
         h.setBlock(new BlockPos(4, 2, 5), net.minecraft.world.level.block.Blocks.GLASS);
         h.setBlock(new BlockPos(4, 3, 5), net.minecraft.world.level.block.Blocks.GLASS);

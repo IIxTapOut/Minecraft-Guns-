@@ -54,6 +54,8 @@ public class BulletEntity extends Projectile {
 
     private float damage = 4f;
     private float armorPen = 0f;
+    /** Extra damage of AP rounds against a fully armoured target. */
+    public static final float AP_ARMOR_BONUS = 0.35f;
     private float headshotMult = 1.5f;
     private float effectiveRange = 40f;
     private float knockback = 0.05f;
@@ -338,6 +340,10 @@ public class BulletEntity extends Projectile {
             headshot = hitPos.y >= headBottom && living.getBbHeight() > 0.6f;
         }
         float dmg = (float) (damage * falloff * (headshot ? headshotMult : 1f) * Config.DAMAGE_MULTIPLIER.get());
+        // armour piercing: the hardened core gains damage against armoured targets (up to +35% at full diamond / netherite)
+        int armor = target instanceof LivingEntity l ? l.getArmorValue() : 0;
+        boolean apVsArmor = kind == de.modernarms.gun.AmmoKind.AP && armor > 0;
+        if (apVsArmor) dmg *= 1f + AP_ARMOR_BONUS * Math.min(1f, armor / 20f);
 
         var type = sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(fragment ? ModDamageTypes.SHRAPNEL : headshot ? ModDamageTypes.HEADSHOT : ModDamageTypes.BULLET);
@@ -349,6 +355,16 @@ public class BulletEntity extends Projectile {
         if (hurt) {
             if (kind == de.modernarms.gun.AmmoKind.TRACER && random.nextFloat() < 0.25f) {
                 target.igniteForSeconds(2);
+            }
+            if (apVsArmor && target instanceof LivingEntity living) {
+                // ...and wears the armour down twice as fast (vanilla already applies one round of wear)
+                int wear = Math.max(1, (int) (dmg / 4f));
+                for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[]{
+                        net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                        net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+                    var piece = living.getItemBySlot(slot);
+                    if (!piece.isEmpty() && piece.isDamageableItem()) piece.hurtAndBreak(wear, living, slot);
+                }
             }
             if (target instanceof LivingEntity living) {
                 double resist = living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);

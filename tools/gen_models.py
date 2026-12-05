@@ -378,10 +378,10 @@ g.round(0.5, 10.0, 10.2, 2.2, 'od_green')
 g.b(0.0, 0.6, 4.5, 10.5, 2.7, 'rubber')
 g.b(6.4, 9.6, -2.0, 4.6, 1.6, 'glass', mag=True)             # translucent magazine
 g.stripes(6.8, 9.2, 0.0, 4.4, 1.65, 'brass', 1, gap=0.4, mag=True)
-g.b(11.0, 13.5, 0.0, 4.5, 2.0, 'od_green', tilt=-22.5, pivot=(12.2, 4.5))  # pistol grip
+g.b(11.6, 14.1, 0.0, 4.5, 2.0, 'od_green', tilt=-22.5, pivot=(12.8, 4.5))  # pistol grip
 g.b(11.0, 21.0, -0.6, 0.4, 2.0, 'od_green')                  # enclosed guard bottom
 g.b(18.0, 20.5, -1.2, 4.5, 2.0, 'od_green', tilt=-22.5, pivot=(19.2, 4.5))  # fore grip
-g.b(14.0, 14.6, 2.0, 3.6, 0.4, 'black_metal')                # trigger
+g.b(14.6, 15.2, 2.0, 3.6, 0.4, 'black_metal')                # trigger
 g.b(20.0, 27.0, 7.5, 10.5, 2.2, 'black_metal')               # barrel housing
 g.round(24.0, 36.0, 9.1, 0.9, 'black_metal')                 # barrel
 g.round(36.0, 39.5, 9.1, 1.2, 'black_metal')                 # flash hider
@@ -392,7 +392,7 @@ g.round(14.5, 16.0, 12.25, 1.8, 'black_metal')               # eyepiece
 g.b(25.45, 25.55, 11.5, 13.0, 1.5, 'glass')
 g.b(14.42, 14.5, 11.5, 13.0, 1.4, 'glass')
 g.b(22.0, 23.0, 9.0, 9.6, 0.6, 'black_metal', z=-1.4)        # charging handle
-g.sight = (14.5, 12.25, 0); g.grip = (12.2, 3.0)
+g.sight = (14.5, 12.25, 0); g.grip = (12.8, 3.0)
 g.muzzle = (39.5, 9.1); g.under = (31.0, 8.6); g.bore_d = 1.2
 g.mag = (6.4, 9.6, -2.0, 1.6, 0, 0, None)
 g.support = (19.4, 1.5, 0)
@@ -853,7 +853,7 @@ def element(p, fr):
     el['_mat'] = p.mat
     if p.tilt:
         px, py = q.pivot
-        el['rotation'] = {'angle': -p.tilt, 'axis': 'x', 'origin': [8.0 + q.z, round(py + fr.yoff, 4), round(MODEL_REAR - (px - xm), 4)]}
+        el['rotation'] = {'angle': p.tilt, 'axis': 'x', 'origin': [8.0 + q.z, round(py + fr.yoff, 4), round(MODEL_REAR - (px - xm), 4)]}
     elif p.roll:
         yc = (y0m + y1m) / 2
         el['rotation'] = {'angle': 45, 'axis': 'z', 'origin': [8.0 + q.z, round(yc, 4), round((z0m + z1m) / 2, 4)]}
@@ -1011,8 +1011,19 @@ def rig_row(g, fr, s, sight, mags):
         m = fr.point(x, y, z)
         return tuple((m[i] - sight[i]) * s / 16.0 for i in range(3))
 
-    grip = hp(g.grip[0], g.grip[1], 0)
+    def follow(x, y):
+        """A hold point given on an unrotated (tilted) grip moves with that grip's rotation."""
+        for p in g.parts:
+            if p.tilt and not p.mag and p.x0 <= x <= p.x1 and p.y0 <= y <= p.y1:
+                t = math.radians(p.tilt)
+                px, py = p.pivot
+                dx, dy = x - px, y - py
+                return px + dx * math.cos(t) - dy * math.sin(t), py + dx * math.sin(t) + dy * math.cos(t)
+        return x, y
+
+    grip = hp(*follow(g.grip[0], g.grip[1]), 0)
     sup = g.support or (g.under[0], g.under[1], 0) if (g.support or g.under) else (g.grip[0] + 8, g.grip[1] + 2, 0)
+    sup = (*follow(sup[0], sup[1]), sup[2])
     support = hp(*sup)
     vgrip = hp(g.under[0], g.under[1] - 3.2, 0) if g.under else support
     has_mag = bool(mags)
@@ -1090,7 +1101,7 @@ def small_model(name, parts, length_hint=None, flat_gui=False, hand=1.0):
         el['faces'] = {f: {'uv': uv, 'texture': '#0'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}
         if p.tilt:
             px, py = p.pivot
-            el['rotation'] = {'angle': -p.tilt, 'axis': 'x', 'origin': [8 + p.z, py, 16 - px]}
+            el['rotation'] = {'angle': p.tilt, 'axis': 'x', 'origin': [8 + p.z, py, 16 - px]}
         elif p.roll:
             el['rotation'] = {'angle': 45, 'axis': 'z', 'origin': [8 + p.z, (p.y0 + p.y1) / 2, 16 - (p.x0 + p.x1) / 2]}
         els.append(el)

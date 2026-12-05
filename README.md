@@ -22,6 +22,7 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | **B** | Munitionsart wechseln (Standard / AP / Leuchtspur / Slug) |
 | **L** | Waffenlicht an/aus |
 | **G** | Alle Aufsätze abnehmen |
+| **K** | Arm-Ansicht wechseln: Arme immer sichtbar / beim Zielen nur die Waffe |
 | Mausrad (beim Zielen) | Vergrößerung des variablen Zielfernrohrs 2–8× |
 | Rechtsklick halten (Granate) | Granate „kochen“, Loslassen wirft; geduckt = rollen |
 
@@ -68,6 +69,9 @@ Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
 * **Nachladeanimation**: Die Waffe wird zur Seite gekippt, das Magazin rutscht heraus, die Stützhand
   holt ein neues und setzt es ein. Nach einem leeren Magazin wird zusätzlich durchgeladen.
 * Schrotflinten und das M24 werden Patrone für Patrone über die Ladeöffnung gefüllt.
+* Zwei Ansichten, umschaltbar mit **K** (wird gespeichert): *beim Zielen nur die Waffe* (Standard,
+  wie in den meisten Shootern – die Arme gleiten beim Anlegen aus dem Bild) oder *Arme immer sichtbar*.
+* Waffen nutzen sich nicht ab. Die Zahl unten rechts im Inventarplatz zeigt die Patronen im Magazin.
 
 ### Sounds
 * Echte Aufnahmen von Schüssen, Nachladen, Verschlüssen und Explosionen (CC0/Public Domain, siehe unten).
@@ -81,7 +85,7 @@ Mit **B** wechselst du zwischen den Munitionsarten, die du dabei hast.
 | Art | Wirkung | Rezept |
 |---|---|---|
 | Standard (Vollmantel) | Allrounder | siehe Munitionstabelle |
-| AP (panzerbrechend) | +30 % Rüstungsdurchschlag, durchschlägt 1 Holz-/weichen Block, −10 % Schaden | 8 Patronen + Eisenbarren → 8 |
+| AP (panzerbrechend) | +30 % Rüstungsdurchschlag, bis +35 % Schaden gegen gepanzerte Ziele (je nach Rüstungswert, volle Diamant-/Netheritrüstung = +35 %), nutzt Rüstung doppelt so schnell ab, durchschlägt 1 Holz-/weichen Block, −10 % Schaden gegen Ungepanzerte | 8 Patronen + Eisenbarren → 8 |
 | Leuchtspur | Sichtbare Flugbahn, kann Ziele und Brennbares entzünden, −5 % Schaden | 8 Patronen + Glowstonestaub → 8 |
 | 12 Gauge Slug | Ein schweres Geschoss statt Schrot, präzise bis ca. 45 m, +20 % Rüstungsdurchschlag | Papier, Kupfer, Schwarzpulver, Eisenbarren → 6 |
 
@@ -172,6 +176,9 @@ Je länger du hältst, desto weiter fliegt sie; geduckt wird sie gerollt. Granat
 * `mercenaryDamageMultiplier`: Schadensfaktor für Söldner-Waffen (Standard 0.6)
 * `mercenarySpawns`: Söldner spawnen natürlich (Standard an)
 
+`config/modernarms-client.toml`:
+* `armsMode`: `HIDE_WHEN_AIMING` (beim Zielen nur die Waffe, Standard) oder `ALWAYS` (Arme immer sichtbar)
+
 ## Waffenwerte per Datapack
 Alle Werte jeder Waffe liegen als JSON in `data/modernarms/modernarms_guns/<waffe>.json`
 (z. B. `m4a1.json`). Ein Datapack kann sie überschreiben, auch nur einzelne Felder:
@@ -209,7 +216,7 @@ AugustSandberg, mahecic, qubodup, barryshamir, straget, klangfabrik, jackthemurr
 Zott820, vabadus, craigsmith, modusmogulus und loganzsound.
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 20 Spieltests (Schaden, Rüstung, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 22 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Strukturkisten, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen

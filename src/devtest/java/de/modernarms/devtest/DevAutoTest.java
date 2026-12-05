@@ -101,6 +101,26 @@ public final class DevAutoTest {
     }
 
     private static void armScenes() {
+        // side view of the models in item frames (checks grip / magazine angles)
+        String[] framed = {"glock_17", "desert_eagle", "mp5", "ak47", "m4a1", "aug", "m249", "svd"};
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int x = -4; x <= 4; x++)
+                for (int y = -60; y <= -58; y++) lvl.setBlockAndUpdate(new BlockPos(x, y, -6), Blocks.WHITE_CONCRETE.defaultBlockState());
+            for (int i = 0; i < framed.length; i++) {
+                BlockPos pos = new BlockPos(-3 + (i % 4) * 2, i < 4 ? -58 : -59, -5);
+                var frame = new net.minecraft.world.entity.decoration.ItemFrame(lvl, pos, net.minecraft.core.Direction.SOUTH);
+                frame.setItem(gun(framed[i]), false);
+                lvl.addFreshEntity(frame);
+            }
+            sp.teleportTo(lvl, 0.5, -60, -1.2, 180f, 18f);
+        }));
+        step(25, mc -> shot(mc, "frames_side"));
+        step(5, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), 0.5, -60, 0.5, 0f, 4f)));
+        step(10, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(4f);
+        });
         String[][] guns = {{"m4a1", "50"}, {"glock_17", "36"}, {"ak47", "52"}, {"remington_870", "12"}, {"m249", "100"},
                 {"p90", "50"}, {"m24", "60"}};
         float[] phases = {0.08f, 0.25f, 0.45f, 0.75f, 0.92f};
@@ -121,6 +141,19 @@ public final class DevAutoTest {
             }
             step(1, mc -> reloadAt(total, 0f, 0));
         }
+        // arms mode: always visible while aiming (default hides them while aiming)
+        step(5, mc -> server(mc, sp -> sp.getInventory().setItem(8, gun("m4a1", AttachmentType.RED_DOT))));
+        step(5, mc -> de.modernarms.ClientConfig.ARMS_MODE.set(de.modernarms.ClientConfig.ArmsMode.ALWAYS));
+        step(2, mc -> key(mc.options.keyUse, true));
+        step(25, mc -> shot(mc, "arms_ads_always"));
+        step(2, mc -> {
+            key(mc.options.keyUse, false);
+            de.modernarms.ClientConfig.ARMS_MODE.set(de.modernarms.ClientConfig.ArmsMode.HIDE_WHEN_AIMING);
+        });
+        step(3, mc -> key(mc.options.keyUse, true));
+        step(2, mc -> shot(mc, "arms_ads_transition"));
+        step(20, mc -> shot(mc, "arms_ads_clean"));
+        step(2, mc -> key(mc.options.keyUse, false));
         // empty reload: charging handle
         step(5, mc -> server(mc, sp -> {
             ItemStack s = gun("m4a1", AttachmentType.GRIP);

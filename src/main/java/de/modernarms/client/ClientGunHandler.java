@@ -82,6 +82,10 @@ public final class ClientGunHandler {
         while (ModKeys.STRIP.consumeClick()) if (usable) send(Action.STRIP_ATTACHMENTS, true);
         while (ModKeys.AMMO_TYPE.consumeClick()) if (usable) send(Action.AMMO_TYPE, true);
         while (ModKeys.FLASHLIGHT.consumeClick()) if (usable) send(Action.FLASHLIGHT, true);
+        while (ModKeys.ARMS_MODE.consumeClick()) {
+            var mode = de.modernarms.ClientConfig.toggleArmsMode();
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.modernarms.arms_mode." + mode.name().toLowerCase(java.util.Locale.ROOT)), true);
+        }
 
         // aim-down-sights interpolation
         if (st != null) {

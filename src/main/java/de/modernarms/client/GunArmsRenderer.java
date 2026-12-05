@@ -107,6 +107,13 @@ public final class GunArmsRenderer {
         ps.popPose();
 
         if (p.isInvisible()) return;
+        // "clean" mode: the arms drop out of view while aiming down sights (not while reloading)
+        float drop = 0f;
+        if (de.modernarms.ClientConfig.armsMode() == de.modernarms.ClientConfig.ArmsMode.HIDE_WHEN_AIMING
+                && ClientGunState.reloadProgress(partial) <= 0f) {
+            drop = ease(ClientGunState.aim(partial) / 0.6f);
+            if (drop >= 0.999f) return;
+        }
         EntityRenderer<? super LocalPlayer> r = mc.getEntityRenderDispatcher().getRenderer(p);
         if (!(r instanceof PlayerRenderer pr)) return;
         Vector3f grip = handToView.transformPosition(vec(rig.grip()));
@@ -114,6 +121,10 @@ public final class GunArmsRenderer {
         float side = right ? 1f : -1f;
         Vector3f mainShoulder = new Vector3f(MAIN_SHOULDER.x * side, MAIN_SHOULDER.y, MAIN_SHOULDER.z);
         Vector3f supportShoulder = new Vector3f(SUPPORT_SHOULDER.x * side, SUPPORT_SHOULDER.y, SUPPORT_SHOULDER.z);
+        if (drop > 0f) {
+            Vector3f away = new Vector3f(0f, -0.55f * drop, 0.12f * drop);
+            for (Vector3f v : new Vector3f[]{grip, support, mainShoulder, supportShoulder}) v.add(away);
+        }
         renderArm(ps, buf, light, p, pr, right, grip, mainShoulder);
         renderArm(ps, buf, light, p, pr, !right, support, supportShoulder);
     }

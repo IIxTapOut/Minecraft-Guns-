@@ -88,7 +88,7 @@ public class GunItem extends Item {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return true;
+        return false; // guns never wear out; the rounds left are shown as a number in the slot instead
     }
 
     @Override
