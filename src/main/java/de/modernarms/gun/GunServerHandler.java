@@ -81,6 +81,8 @@ public final class GunServerHandler {
         ShooterState s = state(sp);
         ItemStack stack = sp.getMainHandItem();
         GunStats st = GunHelper.stats(stack);
+        // the driver's hands are on the wheel (passengers may shoot)
+        if (value && sp.getVehicle() instanceof de.modernarms.vehicle.VehicleEntity v && v.getControllingPassenger() == sp) return;
         switch (action) {
             case TRIGGER -> {
                 s.trigger = value;

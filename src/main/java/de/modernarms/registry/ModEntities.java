@@ -41,5 +41,26 @@ public final class ModEntities {
                     .updateInterval(2)
                     .build("supply_drop"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.vehicle.ShellEntity>> SHELL = REGISTER.register("shell",
+            () -> EntityType.Builder.<de.modernarms.vehicle.ShellEntity>of(de.modernarms.vehicle.ShellEntity::new, MobCategory.MISC)
+                    .sized(0.2f, 0.2f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("shell"));
+
+    public static final java.util.Map<de.modernarms.vehicle.VehicleType, DeferredHolder<EntityType<?>, EntityType<de.modernarms.vehicle.VehicleEntity>>> VEHICLES =
+            new java.util.EnumMap<>(de.modernarms.vehicle.VehicleType.class);
+
+    static {
+        for (de.modernarms.vehicle.VehicleType t : de.modernarms.vehicle.VehicleType.values()) {
+            VEHICLES.put(t, REGISTER.register(t.id, () -> EntityType.Builder.<de.modernarms.vehicle.VehicleEntity>of(
+                            (type, level) -> new de.modernarms.vehicle.VehicleEntity(type, level, t), MobCategory.MISC)
+                    .sized(t.width, t.height)
+                    .clientTrackingRange(10)
+                    .updateInterval(2)
+                    .build(t.id)));
+        }
+    }
+
     private ModEntities() {}
 }

@@ -41,5 +41,14 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("supply_crate", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.supply.SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
 
+    /** Turns biomass into diesel while heated. */
+    public static final DeferredBlock<de.modernarms.vehicle.RefineryBlock> REFINERY = REGISTER.registerBlock("refinery",
+            de.modernarms.vehicle.RefineryBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
+                    .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 11 : 0));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.vehicle.RefineryBlockEntity>> REFINERY_BE =
+            BLOCK_ENTITIES.register("refinery", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.vehicle.RefineryBlockEntity::new, REFINERY.get()).build(null));
+
     private ModBlocks() {}
 }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WIW",
+    "XEX",
+    "WIW"
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:wheel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    }
+  },
+  "result": {
+    "id": "modernarms:jeep",
+    "count": 1
+  }
+}

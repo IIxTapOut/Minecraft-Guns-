@@ -34,6 +34,16 @@ public final class ModTabs {
                 out.accept(ModItems.MERCENARY_SPAWN_EGG);
                 ModItems.PARTS.forEach(out::accept);
                 ModItems.BLUEPRINTS.values().forEach(out::accept);
+                out.accept(ModItems.REFINERY);
+                out.accept(ModItems.JERRY_CAN);
+                out.accept(de.modernarms.vehicle.JerryCanItem.full());
+                out.accept(ModItems.TOOLKIT);
+                out.accept(ModItems.ENGINE);
+                out.accept(ModItems.WHEEL);
+                out.accept(ModItems.ARMOR_PLATE);
+                out.accept(ModItems.GRENADE_40MM);
+                ModItems.VEHICLES.values().forEach(out::accept);
+                ModItems.UPGRADES.values().forEach(out::accept);
             })
             .build());
 

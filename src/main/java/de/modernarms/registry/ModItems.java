@@ -106,6 +106,35 @@ public final class ModItems {
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> MERCENARY_SPAWN_EGG = REGISTER.registerItem("mercenary_spawn_egg",
             p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.MERCENARY, 0x5C5A3E, 0x1E1E1E, p), new Item.Properties());
 
+    // ------------------------------------------------------------------ vehicles
+    public static final DeferredItem<Item> ENGINE = REGISTER.registerSimpleItem("engine", new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> WHEEL = REGISTER.registerSimpleItem("wheel", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> TOOLKIT = REGISTER.registerSimpleItem("toolkit", new Item.Properties().durability(40));
+    public static final DeferredItem<de.modernarms.vehicle.JerryCanItem> JERRY_CAN = REGISTER.register("jerry_can",
+            () -> new de.modernarms.vehicle.JerryCanItem(new Item.Properties().stacksTo(1).component(ModComponents.FUEL.get(), 0)));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> REFINERY = REGISTER.registerSimpleBlockItem(ModBlocks.REFINERY);
+    public static final Map<de.modernarms.vehicle.VehicleType, DeferredItem<de.modernarms.vehicle.VehicleItem>> VEHICLES =
+            new EnumMap<>(de.modernarms.vehicle.VehicleType.class);
+
+    static {
+        for (de.modernarms.vehicle.VehicleType t : de.modernarms.vehicle.VehicleType.values()) {
+            VEHICLES.put(t, REGISTER.registerItem(t.itemId(), p -> new de.modernarms.vehicle.VehicleItem(p, t),
+                    new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+        }
+    }
+
+    public static final DeferredItem<Item> ARMOR_PLATE = REGISTER.registerSimpleItem("armor_plate", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> GRENADE_40MM = REGISTER.registerSimpleItem("grenade_40mm", new Item.Properties().stacksTo(32));
+    public static final Map<de.modernarms.vehicle.VehicleUpgrade, DeferredItem<Item>> UPGRADES =
+            new EnumMap<>(de.modernarms.vehicle.VehicleUpgrade.class);
+
+    static {
+        for (de.modernarms.vehicle.VehicleUpgrade u : de.modernarms.vehicle.VehicleUpgrade.values()) {
+            UPGRADES.put(u, REGISTER.registerItem(u.itemId, p -> new de.modernarms.vehicle.UpgradeItem(p, u),
+                    new Item.Properties().stacksTo(1)));
+        }
+    }
+
     private static DeferredItem<Item> part(String name) {
         DeferredItem<Item> item = REGISTER.registerSimpleItem(name, new Item.Properties());
         PARTS.add(item);

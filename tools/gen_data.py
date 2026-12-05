@@ -425,8 +425,8 @@ write(f'data/{MOD}/loot_table/blocks/sandbags.json', {'type': 'minecraft:block',
     'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('sandbags')}],
     'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 write('data/minecraft/tags/block/mineable/shovel.json', {'replace': False, 'values': [M('sandbags')]})
-write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': [M('barbed_wire'), M('claymore')]})
-for b in ('barbed_wire', 'claymore'):
+write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': [M('barbed_wire'), M('claymore'), M('refinery')]})
+for b in ('barbed_wire', 'claymore', 'refinery'):
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 write(f'data/{MOD}/damage_type/barbed_wire.json', {'message_id': f'{MOD}.barbed_wire', 'exhaustion': 0.1, 'scaling': 'never'})
@@ -551,3 +551,119 @@ write(f'data/{MOD}/loot_table/chests/supply_drop.json', {'type': 'minecraft:ches
     {'rolls': {'type': 'minecraft:uniform', 'min': 2, 'max': 3}, 'entries': [cache_ref('arms_cache_large')]},
     {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': [cache_ref('bunker_ammo')]},
     {'rolls': {'type': 'minecraft:uniform', 'min': 3, 'max': 5}, 'entries': drop_gear}]})
+
+# ------------------------------------------------------------------ vehicles
+EN = 'minecraft:'
+shaped('engine', ['IPI', 'RFR', 'IBI'], {'I': I, 'P': 'minecraft:piston', 'R': 'minecraft:redstone', 'F': 'minecraft:furnace',
+                                         'B': 'minecraft:iron_block'}, M('engine'), group='vehicle_parts')
+shaped('wheel', ['KKK', 'KIK', 'KKK'], {'K': 'minecraft:dried_kelp', 'I': I}, M('wheel'), group='vehicle_parts')
+shaped('armor_plate', ['ICI', 'IXI', 'ICI'], {'I': I, 'C': '#minecraft:coals', 'X': X}, M('armor_plate'), 2, group='vehicle_parts')
+shaped('toolkit', [' NI', ' SN', 'S  '], {'N': N, 'I': I, 'S': 'minecraft:stick'}, M('toolkit'))
+shaped('jerry_can', ['NI', 'IB'], {'N': N, 'I': I, 'B': 'minecraft:bucket'}, M('jerry_can'))
+shaped('refinery', ['IBI', 'ICI', 'SFS'], {'I': I, 'B': 'minecraft:bucket', 'C': 'minecraft:cauldron', 'F': 'minecraft:furnace',
+                                          'S': 'minecraft:bricks'}, M('refinery'))
+shaped('jeep', ['WIW', 'XEX', 'WIW'], {'W': M('wheel'), 'I': I, 'X': X, 'E': M('engine')}, M('jeep'))
+shapeless('grenade_40mm', [C, 'minecraft:tnt', I], M('grenade_40mm'), 8)
+P = M('armor_plate')
+shaped('jeep_armor_kit', ['PBP', 'P P'], {'P': P, 'B': 'minecraft:iron_bars'}, M('jeep_armor_kit'), group='vehicle_upgrades')
+shaped('grenade_launcher_mount', ['HRG', ' I '], {'H': HB, 'R': R, 'G': GS, 'I': X}, M('grenade_launcher_mount'), group='vehicle_upgrades')
+shaped('searchlight', ['ILI', ' R '], {'I': I, 'L': 'minecraft:redstone_lamp', 'R': 'minecraft:lever'}, M('searchlight'), group='vehicle_upgrades')
+shaped('fuel_rack', ['CIC'], {'C': M('jerry_can'), 'I': I}, M('fuel_rack'), group='vehicle_upgrades')
+shaped('bullbar', ['B B', 'III'], {'B': 'minecraft:iron_bars', 'I': I}, M('bullbar'), group='vehicle_upgrades')
+
+write(f'data/{MOD}/tags/item/biomass.json', {'values': [
+    '#minecraft:saplings', '#minecraft:leaves', 'minecraft:wheat', 'minecraft:wheat_seeds', 'minecraft:beetroot_seeds',
+    'minecraft:pumpkin_seeds', 'minecraft:melon_seeds', 'minecraft:torchflower_seeds', 'minecraft:sugar_cane', 'minecraft:kelp',
+    'minecraft:dried_kelp', 'minecraft:potato', 'minecraft:poisonous_potato', 'minecraft:carrot', 'minecraft:beetroot',
+    'minecraft:sweet_berries', 'minecraft:glow_berries', 'minecraft:melon_slice', 'minecraft:cactus', 'minecraft:bamboo',
+    'minecraft:short_grass', 'minecraft:tall_grass', 'minecraft:fern', 'minecraft:large_fern', 'minecraft:vine',
+    'minecraft:lily_pad', 'minecraft:seagrass', 'minecraft:rotten_flesh', 'minecraft:apple', 'minecraft:cocoa_beans',
+    'minecraft:nether_wart', 'minecraft:moss_block', '#c:seeds']})
+write(f'data/{MOD}/tags/item/biomass_dense.json', {'values': [
+    'minecraft:hay_block', 'minecraft:dried_kelp_block', 'minecraft:pumpkin', 'minecraft:melon', 'minecraft:carved_pumpkin']})
+write(f'data/{MOD}/damage_type/run_over.json', {'message_id': f'{MOD}.run_over', 'exhaustion': 0.1, 'scaling': 'never'})
+
+with open(os.path.join(ROOT, f'assets/{MOD}/sounds.json'), encoding='utf-8') as f:
+    sounds = json.load(f)
+snd('vehicle_hmg', [f'vehicle/hmg_{i}' for i in range(1, 4)], 'vehicle_hmg')
+for s_ in sounds['vehicle_hmg']['sounds']: s_['attenuation_distance'] = 64
+snd('vehicle_gl', ['vehicle/gl_1', 'vehicle/gl_2'], 'vehicle_gl')
+sounds['engine_jeep'] = {'subtitle': f'subtitles.{MOD}.engine', 'sounds': [{'name': f'{MOD}:vehicle/engine_jeep', 'attenuation_distance': 32}]}
+sounds['engine_start'] = {'subtitle': f'subtitles.{MOD}.engine_start', 'sounds': [{'name': f'{MOD}:vehicle/engine_start', 'attenuation_distance': 24}]}
+sounds['refuel'] = {'subtitle': f'subtitles.{MOD}.refuel', 'sounds': ['minecraft:item/bucket/empty1', 'minecraft:item/bucket/empty2']}
+snd('armor_ricochet', ['vehicle/ricochet_1', 'vehicle/ricochet_2'], 'ricochet')
+write(f'assets/{MOD}/sounds.json', sounds)
+
+VEH = {
+    'item.modernarms.jeep': ('Geländewagen', 'Utility Truck'),
+    'entity.modernarms.jeep': ('Geländewagen', 'Utility Truck'),
+    'entity.modernarms.shell': ('Granate', 'Shell'),
+    'item.modernarms.engine': ('Dieselmotor', 'Diesel Engine'),
+    'item.modernarms.wheel': ('Geländereifen', 'Off-Road Wheel'),
+    'item.modernarms.toolkit': ('Werkzeugkasten', 'Toolkit'),
+    'item.modernarms.jerry_can': ('Kanister', 'Jerry Can'),
+    'item.modernarms.armor_plate': ('Panzerstahlplatte', 'Armour Plate'),
+    'item.modernarms.grenade_40mm': ('40-mm-Granate', '40 mm Grenade'),
+    'block.modernarms.refinery': ('Diesel-Destille', 'Diesel Still'),
+    'item.modernarms.jeep_armor_kit': ('Panzerungssatz (Geländewagen)', 'Armour Kit (Utility Truck)'),
+    'item.modernarms.grenade_launcher_mount': ('Granatmaschinenwerfer Mk 19', 'Mk 19 Grenade Launcher Mount'),
+    'item.modernarms.searchlight': ('Suchscheinwerfer', 'Searchlight'),
+    'item.modernarms.fuel_rack': ('Kanisterhalterung', 'Jerry Can Rack'),
+    'item.modernarms.bullbar': ('Rammschutz', 'Bull Bar'),
+    'vehicle_weapon.modernarms.hmg': ('.50 BMG sMG', '.50 cal HMG'),
+    'vehicle_weapon.modernarms.gl40': ('Mk 19 40 mm', 'Mk 19 40 mm'),
+    'tooltip.modernarms.jerry_can': ('Diesel: %s / %s L', 'Diesel: %s / %s L'),
+    'tooltip.modernarms.jerry_can.hint': ('An der Diesel-Destille füllen, Fahrzeug damit rechtsklicken', 'Fill at a diesel still, right-click a vehicle to refuel'),
+    'tooltip.modernarms.vehicle.state': ('Zustand %s %% · Diesel %s L', 'Condition %s%% · Diesel %s L'),
+    'tooltip.modernarms.vehicle.hint': ('Auf den Boden setzen; Schleichen + leere Hand hebt es wieder auf', 'Place on the ground; sneak with an empty hand to pick it up again'),
+    'tooltip.modernarms.upgrade.for': ('Für: %s', 'For: %s'),
+    'tooltip.modernarms.upgrade.jeep_armor_kit': ('Türplatten + MG-Schild: hält Gewehrfeuer ab, schützt die Besatzung, etwas langsamer', 'Door plates + gun shield: stops rifle fire, shields the crew, a bit slower'),
+    'tooltip.modernarms.upgrade.grenade_launcher_mount': ('Ersetzt das sMG: Sprenggranaten im Bogen (Munition: 40-mm-Granaten)', 'Replaces the HMG: arcing explosive rounds (ammo: 40 mm grenades)'),
+    'tooltip.modernarms.upgrade.searchlight': ('Licht nach vorn, an/aus mit der Taschenlampen-Taste', 'Lights the way ahead, toggle with the flashlight key'),
+    'tooltip.modernarms.upgrade.fuel_rack': ('+40 L Tankinhalt', '+40 L fuel capacity'),
+    'tooltip.modernarms.upgrade.bullbar': ('Stärkeres Rammen, kein Aufprallschaden, bricht durch Laub', 'Harder rams, no crash damage, breaks through leaves'),
+    'message.modernarms.vehicle.weapon': ('Waffe: %s', 'Weapon: %s'),
+    'message.modernarms.vehicle.can_empty': ('Der Kanister ist leer', 'The jerry can is empty'),
+    'message.modernarms.vehicle.tank_full': ('Der Tank ist voll', 'The tank is full'),
+    'message.modernarms.vehicle.refuelled': ('%s L getankt (%s / %s L)', 'Added %s L (%s / %s L)'),
+    'message.modernarms.vehicle.ammo_full': ('Munitionskasten ist voll', 'Ammo box is full'),
+    'message.modernarms.vehicle.loaded': ('%s Schuss für %s geladen (%s / %s)', 'Loaded %s rounds for the %s (%s / %s)'),
+    'message.modernarms.vehicle.intact': ('Das Fahrzeug ist unbeschädigt', 'The vehicle is undamaged'),
+    'message.modernarms.vehicle.repaired': ('Repariert: %s %%', 'Repaired: %s%%'),
+    'message.modernarms.vehicle.too_damaged': ('Zu beschädigt zum Aufheben - erst reparieren', 'Too damaged to pick up - repair it first'),
+    'message.modernarms.vehicle.no_space': ('Hier ist nicht genug Platz', 'There is not enough room here'),
+    'message.modernarms.vehicle.upgrade_wrong': ('Passt nicht an dieses Fahrzeug', 'Does not fit this vehicle'),
+    'message.modernarms.vehicle.upgrade_present': ('Schon eingebaut', 'Already installed'),
+    'message.modernarms.vehicle.upgrade_installed': ('Eingebaut: %s', 'Installed: %s'),
+    'message.modernarms.vehicle.upgrade_removed': ('Ausgebaut: %s', 'Removed: %s'),
+    'message.modernarms.vehicle.no_upgrades': ('Keine Umbauten zum Ausbauen', 'No modifications to remove'),
+    'message.modernarms.refinery.fuel_full': ('Die Feuerung ist voll', 'The firebox is full'),
+    'message.modernarms.refinery.biomass_full': ('Der Kessel ist voll', 'The still is full'),
+    'message.modernarms.refinery.can_full': ('Der Kanister ist voll', 'The jerry can is full'),
+    'message.modernarms.refinery.empty': ('Noch kein Diesel in der Destille', 'No diesel in the still yet'),
+    'message.modernarms.refinery.filled': ('%s L abgefüllt (%s / %s L)', 'Filled %s L (%s / %s L)'),
+    'message.modernarms.refinery.status': ('Diesel %s/%s L · Biomasse %s/%s · %s', 'Diesel %s/%s L · Biomass %s/%s · %s'),
+    'message.modernarms.refinery.hot': ('beheizt', 'heated'),
+    'message.modernarms.refinery.cold': ('kalt - Kohle nachlegen oder auf Feuer stellen', 'cold - add coal or set it over a fire'),
+    'hud.modernarms.vehicle.hull': ('Rumpf', 'Hull'),
+    'hud.modernarms.vehicle.fuel': ('Diesel %s L', 'Fuel %s L'),
+    'hud.modernarms.vehicle.no_fuel': ('Kein Diesel - mit einem vollen Kanister rechtsklicken', 'Out of fuel - right-click with a full jerry can'),
+    'hud.modernarms.vehicle.no_ammo': ('Keine Munition - Fahrzeug mit %s rechtsklicken', 'No ammo - right-click the vehicle with %s'),
+    'death.attack.modernarms.run_over': ('%1$s wurde überfahren', '%1$s was run over'),
+    'death.attack.modernarms.run_over.player': ('%1$s wurde von %2$s überfahren', '%1$s was run over by %2$s'),
+    'subtitles.modernarms.vehicle_hmg': ('Schweres MG feuert', 'Heavy MG fires'),
+    'subtitles.modernarms.vehicle_gl': ('Granatwerfer feuert', 'Grenade launcher fires'),
+    'subtitles.modernarms.engine': ('Motor läuft', 'Engine runs'),
+    'subtitles.modernarms.engine_start': ('Motor springt an', 'Engine starts'),
+    'subtitles.modernarms.refuel': ('Fahrzeug wird betankt', 'Vehicle refuels'),
+    'subtitles.modernarms.ricochet': ('Querschläger an Panzerung', 'Ricochet off armour'),
+    'key.modernarms.flashlight': ('Taschenlampe / Scheinwerfer', 'Flashlight / searchlight'),
+    'key.modernarms.fire_mode': ('Feuermodus / Fahrzeugwaffe wechseln', 'Fire mode / vehicle weapon'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in VEH.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

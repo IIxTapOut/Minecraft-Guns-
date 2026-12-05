@@ -59,7 +59,8 @@ public final class ClientGunHandler {
             ClientGunState.aim = ClientGunState.prevAim = 0;
         }
 
-        boolean usable = st != null && mc.screen == null && !player.isSpectator() && mc.getOverlay() == null;
+        boolean usable = st != null && mc.screen == null && !player.isSpectator() && mc.getOverlay() == null
+                && de.modernarms.client.vehicle.VehicleClient.driven() == null;
         boolean reloading = ClientGunState.reloadLeft > 0;
         boolean trigger = usable && mc.options.keyAttack.isDown();
         boolean aim = usable && mc.options.keyUse.isDown() && !(reloading && st.singleShellReload() == false);
@@ -127,7 +128,7 @@ public final class ClientGunHandler {
     /** Left click shoots and right click aims while a gun is held: suppress vanilla attack/use. */
     @SubscribeEvent
     public static void onInteraction(InputEvent.InteractionKeyMappingTriggered e) {
-        if (heldGun() != null && (e.isAttack() || e.isUseItem())) {
+        if (heldGun() != null && de.modernarms.client.vehicle.VehicleClient.driven() == null && (e.isAttack() || e.isUseItem())) {
             e.setSwingHand(false);
             e.setCanceled(true);
         }

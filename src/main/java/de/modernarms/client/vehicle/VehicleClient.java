@@ -1,0 +1,247 @@
+package de.modernarms.client.vehicle;
+
+import de.modernarms.ModernArms;
+import de.modernarms.client.ModKeys;
+import de.modernarms.network.VehicleActionPayload;
+import de.modernarms.network.VehicleActionPayload.Action;
+import de.modernarms.registry.ModSounds;
+import de.modernarms.vehicle.VehicleEntity;
+import de.modernarms.vehicle.VehicleUpgrade;
+import de.modernarms.vehicle.VehicleWeapon;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Driver controls, chase camera, engine sounds and the vehicle HUD. */
+@EventBusSubscriber(modid = ModernArms.MODID, value = Dist.CLIENT)
+public final class VehicleClient {
+    private static boolean fireSent;
+    private static CameraType cameraBefore;
+    private static VehicleEntity lastVehicle;
+    private static final Map<Integer, EngineSound> ENGINES = new HashMap<>();
+
+    private VehicleClient() {}
+
+    /** The vehicle the local player is driving, or null. */
+    public static VehicleEntity driven() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p != null && p.getVehicle() instanceof VehicleEntity v && v.getControllingPassenger() == p) return v;
+        return null;
+    }
+
+    private static VehicleEntity riding() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        return p != null && p.getVehicle() instanceof VehicleEntity v ? v : null;
+    }
+
+    private static void send(Action a, boolean state) {
+        PacketDistributor.sendToServer(new VehicleActionPayload(a, state));
+    }
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Pre e) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null) {
+            ENGINES.clear();
+            lastVehicle = null;
+            return;
+        }
+        VehicleEntity ride = riding();
+        // chase camera while aboard, back to whatever it was afterwards
+        if (ride != lastVehicle) {
+            if (ride != null && lastVehicle == null) {
+                cameraBefore = mc.options.getCameraType();
+                if (cameraBefore == CameraType.FIRST_PERSON) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            } else if (ride == null && cameraBefore != null) {
+                mc.options.setCameraType(cameraBefore);
+                cameraBefore = null;
+            }
+            lastVehicle = ride;
+        }
+        VehicleEntity v = driven();
+        if (v != null) {
+            v.inputForward = p.input.forwardImpulse;
+            v.inputSteer = p.input.leftImpulse;
+            v.inputBrake = p.input.jumping;
+            boolean fire = mc.screen == null && mc.options.keyAttack.isDown();
+            if (fire != fireSent) {
+                send(Action.FIRE, fire);
+                fireSent = fire;
+            }
+            while (ModKeys.FIRE_MODE.consumeClick()) send(Action.SWITCH_WEAPON, true);
+            while (ModKeys.FLASHLIGHT.consumeClick()) send(Action.LIGHT, true);
+        } else if (fireSent) {
+            fireSent = false;
+        }
+        tickEngines(mc);
+    }
+
+    private static void tickEngines(Minecraft mc) {
+        ENGINES.values().removeIf(EngineSound::isStopped);
+        if (mc.level == null) return;
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof VehicleEntity v && v.engineRunning() && !ENGINES.containsKey(v.getId())
+                    && v.distanceToSqr(mc.player) < 64 * 64) {
+                EngineSound s = new EngineSound(v);
+                ENGINES.put(v.getId(), s);
+                mc.getSoundManager().play(new SimpleSoundInstance(ModSounds.ENGINE_START.get(), SoundSource.NEUTRAL, 0.9f, 1f,
+                        v.getRandom(), v.getX(), v.getY(), v.getZ()));
+                mc.getSoundManager().playDelayed(s, 14);
+            }
+        }
+    }
+
+    /** Left click fires the mounted weapon, right click zooms: nothing of that may reach the world. */
+    @SubscribeEvent
+    public static void onInteraction(InputEvent.InteractionKeyMappingTriggered e) {
+        if (driven() != null && (e.isAttack() || e.isUseItem() || e.isPickBlock())) {
+            e.setSwingHand(false);
+            e.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFov(ComputeFovModifierEvent e) {
+        if (driven() != null && Minecraft.getInstance().options.keyUse.isDown()) e.setNewFovModifier(e.getNewFovModifier() / 2.2f);
+    }
+
+    @SubscribeEvent
+    public static void onCamera(CalculateDetachedCameraDistanceEvent e) {
+        VehicleEntity v = riding();
+        if (v != null) e.setDistance(v.type.cameraDistance * (Minecraft.getInstance().options.keyUse.isDown() && driven() != null ? 0.6f : 1f));
+    }
+
+    // ------------------------------------------------------------------ HUD
+
+    public static void renderHud(GuiGraphics g, DeltaTracker dt) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui) return;
+        VehicleEntity v = riding();
+        if (v == null) return;
+        boolean driver = v == driven();
+        Font font = mc.font;
+        int w = g.guiWidth(), h = g.guiHeight();
+        float pt = dt.getGameTimeDeltaPartialTick(true);
+
+        if (driver) drawAim(g, mc, v, pt, w, h);
+
+        int x = 10, y = h - 62;
+        g.fill(x - 4, y - 4, x + 128, y + 54, 0x70000000);
+        Component name = Component.translatable("item.modernarms." + v.type.itemId());
+        g.drawString(font, name, x, y, 0xFFE8C547, true);
+        int kmh = Math.round((float) v.measuredSpeed * 20f * 3.6f);
+        String speed = kmh + " km/h";
+        g.drawString(font, speed, x + 124 - font.width(speed), y, 0xFFFFFFFF, true);
+        float hp = v.getHealth() / v.maxHealth();
+        bar(g, font, x, y + 12, Component.translatable("hud.modernarms.vehicle.hull"), hp,
+                hp > 0.5f ? 0xFF5FBF4A : hp > 0.25f ? 0xFFE0A030 : 0xFFE04030);
+        float fuel = v.getFuel() / v.fuelCapacity();
+        bar(g, font, x, y + 24, Component.translatable("hud.modernarms.vehicle.fuel", Math.round(v.getFuel())), fuel,
+                fuel > 0.15f ? 0xFFD9B44A : 0xFFE04030);
+        VehicleWeapon wpn = v.currentWeapon();
+        int ammo = v.getAmmo(wpn);
+        Component wname = Component.translatable("vehicle_weapon.modernarms." + wpn.id);
+        g.drawString(font, wname, x, y + 38, 0xFFDDDDDD, true);
+        String a = ammo + " / " + wpn.capacity;
+        g.drawString(font, a, x + 124 - font.width(a), y + 38, ammo == 0 ? 0xFFFF4040 : 0xFFFFFFFF, true);
+        if (driver) {
+            Component hint = null;
+            if (v.getFuel() <= 0) hint = Component.translatable("hud.modernarms.vehicle.no_fuel");
+            else if (ammo == 0) hint = Component.translatable("hud.modernarms.vehicle.no_ammo", Component.translatable("item.modernarms." + wpn.ammoItem));
+            if (hint != null) g.drawCenteredString(font, hint, w / 2, h - 72, 0xFFFF6040);
+            if (v.has(VehicleUpgrade.JEEP_SEARCHLIGHT) && v.lightOn()) g.drawString(font, "☀", x + 124 - 8, y + 12, 0xFFFFF0A0, true);
+        }
+    }
+
+    private static void bar(GuiGraphics g, Font font, int x, int y, Component label, float frac, int color) {
+        g.drawString(font, label, x, y, 0xFFBBBBBB, false);
+        int bx = x + 56, bw = 68;
+        g.fill(bx, y + 1, bx + bw, y + 7, 0xFF202020);
+        g.fill(bx, y + 1, bx + Math.round(bw * Mth.clamp(frac, 0f, 1f)), y + 7, color);
+    }
+
+    /**
+     * Fixed crosshair where the driver looks, plus a circle where the weapon actually points: the turret lags behind
+     * the view while it traverses, so you wait until both line up before firing.
+     */
+    private static void drawAim(GuiGraphics g, Minecraft mc, VehicleEntity v, float pt, int w, int h) {
+        LocalPlayer p = mc.player;
+        int cx = w / 2, cy = h / 2;
+        g.fill(cx - 5, cy, cx - 1, cy + 1, 0xC0FFFFFF);
+        g.fill(cx + 2, cy, cx + 6, cy + 1, 0xC0FFFFFF);
+        g.fill(cx, cy - 5, cx + 1, cy - 1, 0xC0FFFFFF);
+        g.fill(cx, cy + 2, cx + 1, cy + 6, 0xC0FFFFFF);
+        float yawDiff = Mth.wrapDegrees(Mth.rotLerp(pt, v.prevTurretYaw, v.turretYaw) - p.getViewYRot(pt));
+        float pitchDiff = Mth.lerp(pt, v.prevGunPitch, v.gunPitch) - p.getViewXRot(pt);
+        double fov = Math.toRadians(mc.options.fov().get() * 0.5);
+        double scale = (h / 2.0) / Math.tan(fov);
+        int mx = cx + (int) Math.round(Math.tan(Math.toRadians(Mth.clamp(yawDiff, -80, 80))) * scale);
+        int my = cy + (int) Math.round(Math.tan(Math.toRadians(Mth.clamp(pitchDiff, -80, 80))) * scale);
+        boolean aligned = Math.abs(mx - cx) < 3 && Math.abs(my - cy) < 3;
+        int col = aligned ? 0xE060FF60 : 0xE0FFB030;
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            int px = mx + (int) Math.round(Math.cos(a) * 7), py = my + (int) Math.round(Math.sin(a) * 7);
+            g.fill(px, py, px + 1, py + 1, col);
+        }
+    }
+
+    // ------------------------------------------------------------------ engine sound
+
+    private static final class EngineSound extends AbstractTickableSoundInstance {
+        private final VehicleEntity v;
+
+        EngineSound(VehicleEntity v) {
+            super(ModSounds.ENGINE_JEEP.get(), SoundSource.NEUTRAL, v.getRandom());
+            this.v = v;
+            this.looping = true;
+            this.delay = 0;
+            this.volume = 0.01f;
+            this.x = v.getX();
+            this.y = v.getY();
+            this.z = v.getZ();
+        }
+
+        @Override
+        public void tick() {
+            if (v.isRemoved() || !v.engineRunning()) {
+                stop();
+                return;
+            }
+            x = v.getX();
+            y = v.getY() + 0.8;
+            z = v.getZ();
+            float load = (float) Mth.clamp(v.measuredSpeed / v.maxSpeed(), 0, 1.2);
+            boolean throttle = v.isControlledByLocalInstance() && v.inputForward != 0;
+            float target = 0.62f + load * 0.75f + (throttle ? 0.1f : 0f);
+            pitch += (target - pitch) * 0.15f;
+            volume += ((0.55f + load * 0.45f) - volume) * 0.2f;
+        }
+
+        @Override
+        public boolean canStartSilent() {
+            return true;
+        }
+    }
+}

@@ -286,10 +286,82 @@ def impacts_and_grenades():
     save('grenade/pin', master(seg('grenade_pin', pin[0] - 0.02, 0.35), peak=0.7, drive=1.0))
 
 
+def engine_loop(f0, secs, seed, rough=0.35):
+    """Seamless diesel loop: one combustion knock per firing interval (f0 Hz) through a resonant exhaust."""
+    rng = np.random.default_rng(seed)
+    period = int(round(SR / f0))
+    pulses = int(round(secs * f0))
+    n = period * pulses
+    x = np.zeros(n + period * 4)
+    t = np.arange(period * 3) / SR
+    for i in range(pulses + 4):
+        amp = 1.0 + rough * rng.standard_normal() * 0.5
+        burst = rng.standard_normal(len(t)) * np.exp(-t * 90) * 0.6 + np.sin(2 * np.pi * f0 * 2 * t) * np.exp(-t * 40)
+        a = i * period + int(rng.integers(0, period // 12))
+        x[a:a + len(t)] += amp * burst[: len(x) - a]
+    body = filt(x, 'lowpass', 420, 4)
+    exhaust = filt(filt(x, 'bandpass', [f0 * 5, f0 * 9], 2), 'lowpass', 900)
+    hiss = filt(rng.standard_normal(len(x)), 'bandpass', [1800, 4200], 2) * 0.03
+    y = mix((body, 1.0), (exhaust, 0.45), (hiss, 0.25))
+    # crossfade the overhang into the start so the loop has no seam
+    f = period * 4
+    out = y[:n].copy()
+    w = np.linspace(0, 1, f)
+    out[:f] = out[:f] * w + y[n:n + f] * (1 - w)
+    out = filt(out, 'highpass', 30)
+    return 0.8 * out / np.abs(out).max()
+
+
+def vehicles():
+    on = loudest_shots('cal50', 3)
+    for i, o in enumerate(on, 1):
+        x = shelf(seg('cal50', o - 0.002, 0.6), 120, 5)
+        save(f'vehicle/hmg_{i}', master(x, peak=0.95, drive=1.7, decay=0.09, hold=0.025))
+    # Mk 19: a hollow low "thunk" - the .50 recording pitched far down and dulled, plus the bolt slam
+    for i, r in enumerate([0.42, 0.46], 1):
+        thump = filt(pitch(seg('cal50', on[0] - 0.002, 0.5), r), 'lowpass', 900)
+        slam = seg('bolt', 0.3, 0.2)
+        save(f'vehicle/gl_{i}', master(mix((thump, 1.0), (slam, 0.35)), peak=0.9, drive=1.3, decay=0.12, hold=0.02))
+    loop = engine_loop(30, 2.0, 3)
+    from scipy.io import wavfile  # noqa: F401 - imported by save
+    save_loop('vehicle/engine_jeep', loop)
+    # starter: whirring crank that catches and revs once
+    rng = np.random.default_rng(9)
+    crank_t = np.arange(int(0.9 * SR)) / SR
+    crank = np.sin(2 * np.pi * 7 * crank_t) ** 8 * rng.standard_normal(len(crank_t)) * 0.4
+    crank = filt(crank, 'bandpass', [180, 1200]) + 0.15 * np.sin(2 * np.pi * (380 + 40 * np.sin(2 * np.pi * 7 * crank_t)) * crank_t)
+    run = engine_loop(30, 1.2, 4, rough=0.6)
+    env = np.minimum(1, np.arange(len(run)) / (0.15 * SR)) * (1 + 0.6 * np.exp(-np.arange(len(run)) / (0.3 * SR)))
+    start = np.concatenate([crank * 0.6, run * env])
+    save('vehicle/engine_start', master(start, peak=0.8, drive=1.2, hp=40))
+    # ricochet off armour plate
+    for i, (f1, f2) in enumerate([(3400, 1700), (2600, 1500)], 1):
+        t = np.arange(int(0.45 * SR)) / SR
+        f = f2 + (f1 - f2) * np.exp(-t * 9)
+        ping = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 9)
+        click = rng.standard_normal(len(t)) * np.exp(-t * 300)
+        save(f'vehicle/ricochet_{i}', master(mix((ping, 0.7), (click, 1.0)), peak=0.75, drive=1.1, hp=300))
+
+
+def save_loop(name, x):
+    """Like save() but without the fades that would put a click into a looping sound."""
+    path = os.path.join(OUT, name + '.ogg')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
+        from scipy.io import wavfile
+        wavfile.write(tmp.name, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+    subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-i', tmp.name, '-ac', '1', '-c:a', 'libvorbis', '-q:a', '5',
+                    path], check=True)
+    os.unlink(tmp.name)
+
+
 def main():
     import sys
     if sys.argv[1:] == ['early']:
         early_guns()
+        return
+    if sys.argv[1:] == ['vehicles']:
+        vehicles()
         return
     G = guns()
     early_guns()
@@ -297,6 +369,7 @@ def main():
     distant(G)
     mech()
     impacts_and_grenades()
+    vehicles()
     print('real sounds generated')
 
 

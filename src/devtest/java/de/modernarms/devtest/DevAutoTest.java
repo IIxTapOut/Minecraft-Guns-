@@ -218,6 +218,143 @@ public final class DevAutoTest {
         });
     }
 
+    // ------------------------------------------------------------------ vehicles
+    private static de.modernarms.vehicle.VehicleEntity spawnJeep(ServerLevel lvl, double x, double z, float yaw, de.modernarms.vehicle.VehicleUpgrade... ups) {
+        var v = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.JEEP).get().create(lvl);
+        v.moveTo(x, -60, z, yaw, 0f);
+        v.turretYaw = v.prevTurretYaw = yaw;
+        int mask = 0;
+        for (var u : ups) mask |= u.bit();
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("Upgrades", mask);
+        tag.putFloat("Fuel", 60f);
+        var ammo = new net.minecraft.nbt.CompoundTag();
+        ammo.putInt("ammo_50bmg", 400);
+        ammo.putInt("grenade_40mm", 48);
+        tag.put("Ammo", ammo);
+        v.loadState(tag);
+        v.setHealth(v.maxHealth());
+        lvl.addFreshEntity(v);
+        return v;
+    }
+
+    private static void vehicleScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnJeep(lvl, 0.5, 8.5, 210f);
+                spawnJeep(lvl, 8.5, 8.5, 150f, de.modernarms.vehicle.VehicleUpgrade.JEEP_ARMOR, de.modernarms.vehicle.VehicleUpgrade.JEEP_SEARCHLIGHT,
+                        de.modernarms.vehicle.VehicleUpgrade.JEEP_FUEL_RACK, de.modernarms.vehicle.VehicleUpgrade.JEEP_BULLBAR);
+                spawnJeep(lvl, -8.5, 8.5, 250f, de.modernarms.vehicle.VehicleUpgrade.JEEP_GRENADE_LAUNCHER);
+                // the still on a campfire, already producing
+                lvl.setBlockAndUpdate(new BlockPos(4, -60, 1), Blocks.CAMPFIRE.defaultBlockState());
+                lvl.setBlockAndUpdate(new BlockPos(4, -59, 1), de.modernarms.registry.ModBlocks.REFINERY.get().defaultBlockState()
+                        .setValue(de.modernarms.vehicle.RefineryBlock.FACING, net.minecraft.core.Direction.SOUTH));
+                if (lvl.getBlockEntity(new BlockPos(4, -59, 1)) instanceof de.modernarms.vehicle.RefineryBlockEntity be)
+                    be.feed(sp, new ItemStack(net.minecraft.world.item.Items.HAY_BLOCK, 10));
+                look(sp, 0.5, -60, -1.5, 0.5, -59.5, 8.5);
+            });
+        });
+        step(40, mc -> shot(mc, "veh_plain"));
+        step(5, mc -> server(mc, sp -> look(sp, 12.0, -58.8, 4.0, 8.5, -59.4, 8.5)));
+        step(25, mc -> shot(mc, "veh_upgraded"));
+        step(5, mc -> server(mc, sp -> look(sp, 5.5, -58.6, 12.5, 8.5, -59.4, 8.5)));
+        step(25, mc -> shot(mc, "veh_upgraded_rear"));
+        step(5, mc -> server(mc, sp -> look(sp, -5.0, -58.8, 6.5, -8.5, -59.2, 8.5)));
+        step(25, mc -> shot(mc, "veh_gl"));
+        step(5, mc -> server(mc, sp -> look(sp, 4.5, -58.6, 4.2, 4.5, -59.2, 1.5)));
+        step(25, mc -> shot(mc, "veh_refinery"));
+        // a course: a step, a slope and a target wall
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int x = -3; x <= 3; x++) {
+                for (int z = 22; z <= 30; z++) lvl.setBlockAndUpdate(new BlockPos(x, -60, z), Blocks.STONE.defaultBlockState());
+                for (int z = 31; z <= 34; z++) lvl.setBlockAndUpdate(new BlockPos(x, -60, z), Blocks.STONE_SLAB.defaultBlockState());
+                for (int y = -60; y <= -55; y++) lvl.setBlockAndUpdate(new BlockPos(x + 10, y, 60), Blocks.TARGET.defaultBlockState());
+            }
+        }));
+        step(5, mc -> server(mc, sp -> {
+            var v = sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(30),
+                    e -> e.upgrades() == 0).getFirst();
+            v.moveTo(0.5, -60, 14.5, 0f, 0f);
+            sp.teleportTo(sp.serverLevel(), 0.5, -60, 12.0, 0f, 0f);
+        }));
+        step(10, mc -> server(mc, sp -> sp.startRiding(sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class,
+                sp.getBoundingBox().inflate(30), e -> e.upgrades() == 0).getFirst(), true)));
+        step(10, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setYRot(0f);
+            mc.player.setXRot(12f);
+            server(mc, sp -> sp.setGameMode(GameType.SURVIVAL));
+        });
+        step(30, mc -> shot(mc, "veh_driver_idle"));
+        step(2, mc -> key(mc.options.keyUp, true));
+        step(22, mc -> shot(mc, "veh_drive_step"));
+        step(8, mc -> shot(mc, "veh_drive_step2"));
+        step(10, mc -> shot(mc, "veh_drive_slab"));
+        step(25, mc -> shot(mc, "veh_drive_far"));
+        step(2, mc -> key(mc.options.keyUp, false));
+        step(2, mc -> key(mc.options.keyJump, true));
+        step(30, mc -> key(mc.options.keyJump, false));
+        step(5, mc -> {
+            LOG.info("jeep at {} health {} fuel {}", mc.player.getVehicle().position(),
+                    ((de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle()).getHealth(),
+                    ((de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle()).getFuel());
+            mc.player.setYRot(mc.player.getVehicle().getYRot() + 60f);
+            mc.player.setXRot(5f);
+        });
+        step(3, mc -> shot(mc, "veh_turret_lag"));
+        step(25, mc -> shot(mc, "veh_turret_on"));
+        step(2, mc -> {
+            var v = mc.player.getVehicle();
+            var t = new net.minecraft.world.phys.Vec3(10.5, -57.5, 60);
+            var d = t.subtract(v.position().add(0, 2.2, 0));
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        });
+        step(30, mc -> key(mc.options.keyAttack, true));
+        step(12, mc -> shot(mc, "veh_firing"));
+        step(1, mc -> server(mc, sp -> LOG.info("bullets in flight/landed: {}", sp.serverLevel().getEntitiesOfClass(
+                de.modernarms.entity.BulletEntity.class, sp.getBoundingBox().inflate(200)).size())));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(2, mc -> key(mc.options.keyLeft, true));
+        step(2, mc -> key(mc.options.keyUp, true));
+        step(20, mc -> shot(mc, "veh_turning"));
+        step(2, mc -> {
+            key(mc.options.keyLeft, false);
+            key(mc.options.keyUp, false);
+        });
+        // night drive with the searchlight
+        step(20, mc -> server(mc, sp -> {
+            sp.stopRiding();
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(18000);
+            var v = lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80),
+                    e -> e.has(de.modernarms.vehicle.VehicleUpgrade.JEEP_SEARCHLIGHT)).getFirst();
+            v.moveTo(0.5, -60, 40.5, 0f, 0f);
+            sp.teleportTo(lvl, 0.5, -60, 38.0, 0f, 0f);
+        }));
+        step(10, mc -> server(mc, sp -> sp.startRiding(sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class,
+                sp.getBoundingBox().inflate(30), e -> e.has(de.modernarms.vehicle.VehicleUpgrade.JEEP_SEARCHLIGHT)).getFirst(), true)));
+        step(10, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(15f);
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new de.modernarms.network.VehicleActionPayload(
+                    de.modernarms.network.VehicleActionPayload.Action.LIGHT, true));
+        });
+        step(30, mc -> shot(mc, "veh_night_light"));
+        step(5, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     // ------------------------------------------------------------------ military structures in a generated world
     private static final net.minecraft.world.level.levelgen.structure.BoundingBox[] found = new net.minecraft.world.level.levelgen.structure.BoundingBox[1];
 
@@ -415,6 +552,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("early")) {
             earlyScenes();
+            return;
+        }
+        if (SCENE.equals("vehicles")) {
+            vehicleScenes();
             return;
         }
         String[] hotbar = {"ak47", "m4a1", "glock_17", "mp5", "remington_870", "m24", "barrett_m82", "m249", "p90"};

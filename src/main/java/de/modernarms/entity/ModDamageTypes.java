@@ -10,5 +10,7 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> SHRAPNEL = ResourceKey.create(Registries.DAMAGE_TYPE, ModernArms.id("shrapnel"));
     public static final ResourceKey<DamageType> HEADSHOT = ResourceKey.create(Registries.DAMAGE_TYPE, ModernArms.id("headshot"));
 
+    public static final ResourceKey<DamageType> RUN_OVER = ResourceKey.create(Registries.DAMAGE_TYPE, ModernArms.id("run_over"));
+
     private ModDamageTypes() {}
 }

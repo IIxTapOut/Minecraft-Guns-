@@ -1,0 +1,164 @@
+{
+  "variants": {
+    "facing=north,level=0,lit=false": {
+      "model": "modernarms:block/refinery_off_0",
+      "y": 0
+    },
+    "facing=east,level=0,lit=false": {
+      "model": "modernarms:block/refinery_off_0",
+      "y": 90
+    },
+    "facing=south,level=0,lit=false": {
+      "model": "modernarms:block/refinery_off_0",
+      "y": 180
+    },
+    "facing=west,level=0,lit=false": {
+      "model": "modernarms:block/refinery_off_0",
+      "y": 270
+    },
+    "facing=north,level=1,lit=false": {
+      "model": "modernarms:block/refinery_off_1",
+      "y": 0
+    },
+    "facing=east,level=1,lit=false": {
+      "model": "modernarms:block/refinery_off_1",
+      "y": 90
+    },
+    "facing=south,level=1,lit=false": {
+      "model": "modernarms:block/refinery_off_1",
+      "y": 180
+    },
+    "facing=west,level=1,lit=false": {
+      "model": "modernarms:block/refinery_off_1",
+      "y": 270
+    },
+    "facing=north,level=2,lit=false": {
+      "model": "modernarms:block/refinery_off_2",
+      "y": 0
+    },
+    "facing=east,level=2,lit=false": {
+      "model": "modernarms:block/refinery_off_2",
+      "y": 90
+    },
+    "facing=south,level=2,lit=false": {
+      "model": "modernarms:block/refinery_off_2",
+      "y": 180
+    },
+    "facing=west,level=2,lit=false": {
+      "model": "modernarms:block/refinery_off_2",
+      "y": 270
+    },
+    "facing=north,level=3,lit=false": {
+      "model": "modernarms:block/refinery_off_3",
+      "y": 0
+    },
+    "facing=east,level=3,lit=false": {
+      "model": "modernarms:block/refinery_off_3",
+      "y": 90
+    },
+    "facing=south,level=3,lit=false": {
+      "model": "modernarms:block/refinery_off_3",
+      "y": 180
+    },
+    "facing=west,level=3,lit=false": {
+      "model": "modernarms:block/refinery_off_3",
+      "y": 270
+    },
+    "facing=north,level=4,lit=false": {
+      "model": "modernarms:block/refinery_off_4",
+      "y": 0
+    },
+    "facing=east,level=4,lit=false": {
+      "model": "modernarms:block/refinery_off_4",
+      "y": 90
+    },
+    "facing=south,level=4,lit=false": {
+      "model": "modernarms:block/refinery_off_4",
+      "y": 180
+    },
+    "facing=west,level=4,lit=false": {
+      "model": "modernarms:block/refinery_off_4",
+      "y": 270
+    },
+    "facing=north,level=0,lit=true": {
+      "model": "modernarms:block/refinery_on_0",
+      "y": 0
+    },
+    "facing=east,level=0,lit=true": {
+      "model": "modernarms:block/refinery_on_0",
+      "y": 90
+    },
+    "facing=south,level=0,lit=true": {
+      "model": "modernarms:block/refinery_on_0",
+      "y": 180
+    },
+    "facing=west,level=0,lit=true": {
+      "model": "modernarms:block/refinery_on_0",
+      "y": 270
+    },
+    "facing=north,level=1,lit=true": {
+      "model": "modernarms:block/refinery_on_1",
+      "y": 0
+    },
+    "facing=east,level=1,lit=true": {
+      "model": "modernarms:block/refinery_on_1",
+      "y": 90
+    },
+    "facing=south,level=1,lit=true": {
+      "model": "modernarms:block/refinery_on_1",
+      "y": 180
+    },
+    "facing=west,level=1,lit=true": {
+      "model": "modernarms:block/refinery_on_1",
+      "y": 270
+    },
+    "facing=north,level=2,lit=true": {
+      "model": "modernarms:block/refinery_on_2",
+      "y": 0
+    },
+    "facing=east,level=2,lit=true": {
+      "model": "modernarms:block/refinery_on_2",
+      "y": 90
+    },
+    "facing=south,level=2,lit=true": {
+      "model": "modernarms:block/refinery_on_2",
+      "y": 180
+    },
+    "facing=west,level=2,lit=true": {
+      "model": "modernarms:block/refinery_on_2",
+      "y": 270
+    },
+    "facing=north,level=3,lit=true": {
+      "model": "modernarms:block/refinery_on_3",
+      "y": 0
+    },
+    "facing=east,level=3,lit=true": {
+      "model": "modernarms:block/refinery_on_3",
+      "y": 90
+    },
+    "facing=south,level=3,lit=true": {
+      "model": "modernarms:block/refinery_on_3",
+      "y": 180
+    },
+    "facing=west,level=3,lit=true": {
+      "model": "modernarms:block/refinery_on_3",
+      "y": 270
+    },
+    "facing=north,level=4,lit=true": {
+      "model": "modernarms:block/refinery_on_4",
+      "y": 0
+    },
+    "facing=east,level=4,lit=true": {
+      "model": "modernarms:block/refinery_on_4",
+      "y": 90
+    },
+    "facing=south,level=4,lit=true": {
+      "model": "modernarms:block/refinery_on_4",
+      "y": 180
+    },
+    "facing=west,level=4,lit=true": {
+      "model": "modernarms:block/refinery_on_4",
+      "y": 270
+    }
+  }
+}

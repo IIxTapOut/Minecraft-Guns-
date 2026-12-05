@@ -1,0 +1,80 @@
+package de.modernarms.vehicle;
+
+import de.modernarms.registry.ModEntities;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/** A vehicle in item form: placed on the ground with right click, picked up again by sneaking with an empty hand. */
+public class VehicleItem extends Item {
+    public final VehicleType type;
+
+    public VehicleItem(Properties p, VehicleType type) {
+        super(p);
+        this.type = type;
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        Player player = ctx.getPlayer();
+        BlockPos pos = ctx.getClickedPos();
+        Vec3 at = ctx.getClickLocation();
+        if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) at = new Vec3(at.x, Math.max(at.y, pos.getY() + level.getBlockState(pos).getCollisionShape(level, pos).max(net.minecraft.core.Direction.Axis.Y)), at.z);
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        VehicleEntity v = ModEntities.VEHICLES.get(type).get().create(level);
+        if (v == null) return InteractionResult.FAIL;
+        float yaw = player != null ? player.getYRot() : 0f;
+        v.moveTo(at.x, at.y, at.z, yaw, 0f);
+        v.turretYaw = v.prevTurretYaw = yaw;
+        if (!level.noCollision(v, v.fullBounds().deflate(0.1))) {
+            if (player != null) player.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_space"), true);
+            return InteractionResult.FAIL;
+        }
+        ItemStack st = ctx.getItemInHand();
+        CustomData data = st.get(DataComponents.CUSTOM_DATA);
+        CompoundTag saved = data == null ? null : data.copyTag().getCompound(VehicleEntity.ITEM_TAG);
+        if (saved != null && !saved.isEmpty()) v.loadState(saved);
+        else v.initNew();
+        level.addFreshEntity(v);
+        level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.NEUTRAL, 0.5f, 0.6f);
+        level.gameEvent(player, GameEvent.ENTITY_PLACE, v.position());
+        if (player == null || !player.getAbilities().instabuild) st.shrink(1);
+        if (level instanceof ServerLevel) return InteractionResult.CONSUME;
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack st, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
+        CustomData data = st.get(DataComponents.CUSTOM_DATA);
+        CompoundTag t = data == null ? new CompoundTag() : data.copyTag().getCompound(VehicleEntity.ITEM_TAG);
+        float hp = t.contains("Health") ? t.getFloat("Health") : type.maxHealth;
+        float fuel = t.contains("Fuel") ? t.getFloat("Fuel") : Math.min(10f, type.fuelCapacity);
+        tip.add(Component.translatable("tooltip.modernarms.vehicle.state", Math.round(100 * hp / type.maxHealth), Math.round(fuel))
+                .withStyle(ChatFormatting.GRAY));
+        int upg = t.getInt("Upgrades");
+        for (VehicleUpgrade u : VehicleUpgrade.values()) {
+            if (u.type == type && (upg & u.bit()) != 0) {
+                tip.add(Component.literal("+ ").append(Component.translatable(u.item().getDescriptionId())).withStyle(ChatFormatting.DARK_GREEN));
+            }
+        }
+        tip.add(Component.translatable("tooltip.modernarms.vehicle.hint").withStyle(ChatFormatting.DARK_GRAY));
+    }
+}

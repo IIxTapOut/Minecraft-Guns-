@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HRG",
+    " I "
+  ],
+  "key": {
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "modernarms:grenade_launcher_mount",
+    "count": 1
+  },
+  "group": "vehicle_upgrades"
+}

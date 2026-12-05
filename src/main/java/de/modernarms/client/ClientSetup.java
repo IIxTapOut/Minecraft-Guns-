@@ -20,6 +20,18 @@ public final class ClientSetup {
     /** Rounds left in the magazine as a number in the slot corner (guns have no durability, so no bar). */
     @SubscribeEvent
     public static void decorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent e) {
+        // litres in a jerry can (the bar alone is hard to read)
+        e.register(ModItems.JERRY_CAN.get(), (g, font, stack, x, y) -> {
+            int l = de.modernarms.vehicle.JerryCanItem.fuel(stack);
+            if (l <= 0) return false;
+            String txt = l + "L";
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            g.pose().scale(0.5f, 0.5f, 1f);
+            g.drawString(font, txt, (x + 16) * 2 - font.width(txt), y * 2 + 2, 0xFFE0A030, true);
+            g.pose().popPose();
+            return false;
+        });
         for (var gun : de.modernarms.registry.ModItems.GUNS.values()) {
             e.register(gun.get(), (g, font, stack, x, y) -> {
                 var st = de.modernarms.gun.GunHelper.stats(stack);
@@ -51,6 +63,14 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.GRENADE.get(), GrenadeRenderer::new);
         e.registerEntityRenderer(ModEntities.MERCENARY.get(), MercenaryRenderer::new);
         e.registerEntityRenderer(ModEntities.SUPPLY_DROP.get(), SupplyDropRenderer::new);
+        e.registerEntityRenderer(ModEntities.SHELL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        ModEntities.VEHICLES.forEach((type, holder) -> e.registerEntityRenderer(holder.get(),
+                ctx -> new de.modernarms.client.vehicle.VehicleRenderer(ctx, type)));
+    }
+
+    @SubscribeEvent
+    public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        de.modernarms.client.vehicle.VehicleRenderer.registerLayers(e);
     }
 
     @SubscribeEvent
@@ -70,6 +90,7 @@ public final class ClientSetup {
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("scope"), GunHud::renderScope);
         e.registerAbove(VanillaGuiLayers.CROSSHAIR, ModernArms.id("gun_crosshair"), GunHud::renderCrosshair);
         e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("ammo"), GunHud::renderAmmo);
+        e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("vehicle"), de.modernarms.client.vehicle.VehicleClient::renderHud);
         e.registerAboveAll(ModernArms.id("flash"), FlashOverlay::render);
     }
 }

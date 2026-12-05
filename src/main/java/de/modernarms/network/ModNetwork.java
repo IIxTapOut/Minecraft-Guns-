@@ -23,6 +23,9 @@ public final class ModNetwork {
                 GunServerHandler.handleAction(sp, p.action(), p.state());
             }
         });
+        r.playToServer(VehicleActionPayload.TYPE, VehicleActionPayload.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) VehicleActionPayload.handle(sp, p);
+        });
         r.playToClient(RecoilPayload.TYPE, RecoilPayload.CODEC, (p, ctx) -> ClientPacketHandler.recoil(p));
         r.playToClient(HitMarkerPayload.TYPE, HitMarkerPayload.CODEC, (p, ctx) -> ClientPacketHandler.hitMarker(p));
         r.playToClient(ImpactPayload.TYPE, ImpactPayload.CODEC, (p, ctx) -> ClientPacketHandler.impact(p));

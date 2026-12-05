@@ -50,6 +50,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FLYBY = reg("flyby");
     public static final DeferredHolder<SoundEvent, SoundEvent> ATTACH = reg("attach");
     public static final DeferredHolder<SoundEvent, SoundEvent> PLANE = reg("plane");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VEHICLE_HMG = reg("vehicle_hmg");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VEHICLE_GL = reg("vehicle_gl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_JEEP = reg("engine_jeep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_START = reg("engine_start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REFUEL = reg("refuel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARMOR_RICOCHET = reg("armor_ricochet");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {
         return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(ModernArms.id(name)));
