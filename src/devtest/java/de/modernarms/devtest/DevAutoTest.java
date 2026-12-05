@@ -275,6 +275,8 @@ public final class DevAutoTest {
             sp.getInventory().setItem(2, new ItemStack(ModItems.MEDKIT.get(), 2));
             sp.getInventory().setItem(3, new ItemStack(ModItems.BALLISTIC_PLATE.get(), 3));
             sp.getInventory().setItem(4, new ItemStack(ModItems.SANDBAGS.get(), 32));
+            sp.getInventory().setItem(5, new ItemStack(ModItems.BARBED_WIRE.get(), 16));
+            sp.getInventory().setItem(6, new ItemStack(ModItems.CLAYMORE.get(), 4));
             sp.getInventory().setItem(39, new ItemStack(ModItems.BALLISTIC_HELMET.get()));
             sp.getInventory().setItem(38, new ItemStack(ModItems.PLATE_CARRIER.get()));
             sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(de.modernarms.registry.ModGear.BLEEDING, 2000));
@@ -291,9 +293,22 @@ public final class DevAutoTest {
                 lvl.addFreshEntity(m);
             }
             for (int x = -6; x <= 6; x++) lvl.setBlockAndUpdate(new BlockPos(x, -60, 7), ModItems.SANDBAGS.get().getBlock().defaultBlockState());
+            for (int x = -6; x <= 6; x++) lvl.setBlockAndUpdate(new BlockPos(x, -60, 6), de.modernarms.registry.ModBlocks.BARBED_WIRE.get().defaultBlockState());
+            for (int x = -1; x <= 2; x += 3) lvl.setBlockAndUpdate(new BlockPos(x, -60, 2), de.modernarms.registry.ModBlocks.CLAYMORE.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, x < 0 ? net.minecraft.core.Direction.NORTH : net.minecraft.core.Direction.EAST));
+            for (int x = -1; x <= 2; x += 3) ((de.modernarms.block.ClaymoreBlockEntity) lvl.getBlockEntity(new BlockPos(x, -60, 2))).setOwner(sp.getUUID());
         }));
         step(40, mc -> mc.options.hideGui = false);
         step(20, mc -> shot(mc, "gear_mercs"));
+        step(5, mc -> server(mc, sp -> {
+            sp.getAbilities().flying = true;
+            sp.teleportTo(sp.serverLevel(), 3.5, -56.5, -1.5, 25f, 38f);
+        }));
+        step(30, mc -> {
+            shot(mc, "gear_defences");
+            server(mc, sp -> LOG.info("claymores: {} / {}", sp.serverLevel().getBlockState(new BlockPos(-1, -60, 2)), sp.serverLevel().getBlockState(new BlockPos(2, -60, 2))));
+        });
+        step(5, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), 0.5, -60, 0.5, 0f, 10f)));
         step(5, mc -> mc.setScreen(new InventoryScreen(mc.player)));
         step(20, mc -> shot(mc, "gear_inventory"));
         step(5, mc -> mc.setScreen(null));

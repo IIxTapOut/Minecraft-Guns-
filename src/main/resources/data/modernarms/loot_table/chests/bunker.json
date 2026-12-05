@@ -236,6 +236,26 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:barbed_wire",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:claymore",
+          "weight": 1
         }
       ]
     }

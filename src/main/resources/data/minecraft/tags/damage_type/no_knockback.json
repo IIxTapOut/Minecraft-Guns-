@@ -3,6 +3,7 @@
     "modernarms:bullet",
     "modernarms:headshot",
     "modernarms:shrapnel",
-    "modernarms:bleeding"
+    "modernarms:bleeding",
+    "modernarms:barbed_wire"
   ]
 }

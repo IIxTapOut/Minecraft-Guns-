@@ -701,4 +701,46 @@ public class GunGameTests {
         h.assertValueEqual(adv.tree().get(de.modernarms.ModernArms.id("long_shot")).root().holder().id(), de.modernarms.ModernArms.id("root"), "tree root");
         h.succeed();
     }
+
+    @GameTest(template = RANGE, timeoutTicks = 80)
+    public static void barbedWireSlowsAndCuts(GameTestHelper h) {
+        h.setBlock(4, 2, 6, de.modernarms.registry.ModBlocks.BARBED_WIRE.get());
+        var z = h.spawn(EntityType.HUSK, 4.5f, 2, 6.5f);
+        float hp = z.getHealth();
+        var type = de.modernarms.registry.ModBlocks.BARBED_WIRE.get().getBlockPathType(
+                de.modernarms.registry.ModBlocks.BARBED_WIRE.get().defaultBlockState(), h.getLevel(), h.absolutePos(new BlockPos(4, 2, 6)), z);
+        h.assertValueEqual(type, net.minecraft.world.level.pathfinder.PathType.DAMAGE_OTHER, "mobs avoid barbed wire");
+        h.runAfterDelay(45, () -> {
+            h.assertTrue(z.getHealth() < hp, "wire hurts: " + z.getHealth());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 120)
+    public static void claymoreFiresForwardOnlyAtEnemies(GameTestHelper h) {
+        var owner = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var north = de.modernarms.registry.ModBlocks.CLAYMORE.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.NORTH);
+        BlockPos mine = new BlockPos(4, 2, 9);
+        h.setBlock(mine, north);
+        ((de.modernarms.block.ClaymoreBlockEntity) h.getBlockEntity(mine)).setOwner(owner.getUUID());
+        // the owner standing in front and a zombie behind do not set it off
+        owner.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 2, 6.5)));
+        h.getLevel().addFreshEntity(owner);
+        var behind = h.spawn(EntityType.HUSK, 4.5f, 2, 11.5f);
+        behind.setNoAi(true);
+        h.runAfterDelay(75, () -> {
+            h.assertBlockPresent(de.modernarms.registry.ModBlocks.CLAYMORE.get(), mine);
+            owner.discard();
+            var front = h.spawn(EntityType.HUSK, 4.5f, 2, 5.5f);
+            front.setNoAi(true);
+            float hp = front.getHealth();
+            h.runAfterDelay(15, () -> {
+                h.assertBlockNotPresent(de.modernarms.registry.ModBlocks.CLAYMORE.get(), mine);
+                h.assertTrue(!front.isAlive() || front.getHealth() < hp - 6, "zombie in front is shredded: " + front.getHealth());
+                h.assertTrue(behind.getHealth() > behind.getMaxHealth() - 8, "zombie behind is mostly spared: " + behind.getHealth());
+                h.succeed();
+            });
+        });
+    }
 }

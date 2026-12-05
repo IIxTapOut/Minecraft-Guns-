@@ -90,6 +90,8 @@ public final class ModItems {
             p -> new de.modernarms.gear.MedicalItem(p, 4f, 30, false), new Item.Properties().stacksTo(16));
     public static final DeferredItem<de.modernarms.gear.MedicalItem> MEDKIT = REGISTER.registerItem("medkit",
             p -> new de.modernarms.gear.MedicalItem(p, 12f, 80, true), new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> BARBED_WIRE = REGISTER.registerSimpleBlockItem(ModBlocks.BARBED_WIRE);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> CLAYMORE = REGISTER.registerSimpleBlockItem(ModBlocks.CLAYMORE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
             REGISTER.registerSimpleBlockItem(ModBlocks.SANDBAGS);
 

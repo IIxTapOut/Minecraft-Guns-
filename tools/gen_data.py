@@ -124,6 +124,8 @@ shapeless('ballistic_plate', [I, I, I, 'minecraft:brick'], M('ballistic_plate'))
 shaped('plate_carrier', ['L L', 'PWP', 'LPL'], {'L': 'minecraft:leather', 'P': M('ballistic_plate'), 'W': '#minecraft:wool'}, M('plate_carrier'))
 shapeless('bandage', ['#minecraft:wool', 'minecraft:string'], M('bandage'), 3)
 shapeless('medkit', [M('bandage')] * 3 + ['minecraft:glistering_melon_slice', 'minecraft:honey_bottle', 'minecraft:leather'], M('medkit'))
+shaped('barbed_wire', ['N N', ' I ', 'N N'], {'N': N, 'I': I}, M('barbed_wire'), 3)
+shaped('claymore', [' T ', 'IGI'], {'T': 'minecraft:tripwire_hook', 'G': M('frag_grenade'), 'I': I}, M('claymore'))
 shapeless('sandbags', ['#minecraft:wool'] + ['#c:sands'] * 4, M('sandbags'), 4)
 shaped('laser', ['IRA'], {'I': I, 'R': 'minecraft:redstone', 'A': 'minecraft:amethyst_shard'}, M('laser'))
 write(f'data/{MOD}/recipe/attach_attachment.json', {'type': f'{MOD}:attachment', 'category': 'equipment'})
@@ -186,7 +188,7 @@ write('data/minecraft/tags/damage_type/bypasses_armor.json', {'values': [f'{MOD}
 write('data/minecraft/tags/damage_type/no_impact.json', {'values': [f'{MOD}:bleeding']})
 dt = [f'{MOD}:bullet', f'{MOD}:headshot', f'{MOD}:shrapnel']
 write('data/minecraft/tags/damage_type/bypasses_cooldown.json', {'values': dt})
-write('data/minecraft/tags/damage_type/no_knockback.json', {'values': dt + [f'{MOD}:bleeding']})
+write('data/minecraft/tags/damage_type/no_knockback.json', {'values': dt + [f'{MOD}:bleeding', f'{MOD}:barbed_wire']})
 write('data/minecraft/tags/damage_type/is_player_attack.json', {'values': []})
 os.remove(os.path.join(ROOT, 'data/minecraft/tags/damage_type/is_player_attack.json'))
 
@@ -336,6 +338,10 @@ def lang(de):
     L[f'death.attack.{MOD}.shrapnel.item'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
     L[f'block.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
     L[f'block.{MOD}.sandbags'] = t('Sandsäcke', 'Sandbags')
+    L[f'block.{MOD}.barbed_wire'] = t('Stacheldraht', 'Barbed Wire')
+    L[f'block.{MOD}.claymore'] = t('Claymore-Mine', 'Claymore Mine')
+    L[f'death.attack.{MOD}.barbed_wire'] = t('%1$s hat sich im Stacheldraht verfangen', '%1$s got tangled in barbed wire')
+    L[f'death.attack.{MOD}.barbed_wire.player'] = t('%1$s hat sich auf der Flucht vor %2$s im Stacheldraht verfangen', '%1$s got tangled in barbed wire whilst fleeing %2$s')
     L[f'item.{MOD}.ballistic_helmet'] = t('Ballistischer Helm', 'Ballistic Helmet')
     L[f'item.{MOD}.plate_carrier'] = t('Plattenträger', 'Plate Carrier')
     L[f'item.{MOD}.ballistic_plate'] = t('Schutzplatte', 'Ballistic Plate')
@@ -394,6 +400,11 @@ write(f'data/{MOD}/loot_table/blocks/sandbags.json', {'type': 'minecraft:block',
     'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('sandbags')}],
     'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 write('data/minecraft/tags/block/mineable/shovel.json', {'replace': False, 'values': [M('sandbags')]})
+write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': [M('barbed_wire'), M('claymore')]})
+for b in ('barbed_wire', 'claymore'):
+    write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
+        'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+write(f'data/{MOD}/damage_type/barbed_wire.json', {'message_id': f'{MOD}.barbed_wire', 'exhaustion': 0.1, 'scaling': 'never'})
 
 # ------------------------------------------------------------------ military structure loot (see gen_structures.py)
 supplies = [item_entry('minecraft:bread', 5, 2, 5), item_entry('minecraft:cooked_beef', 3, 2, 4),
@@ -402,7 +413,8 @@ supplies = [item_entry('minecraft:bread', 5, 2, 5), item_entry('minecraft:cooked
             item_entry('minecraft:copper_ingot', 3, 2, 6), item_entry('minecraft:paper', 2, 2, 5),
             item_entry('minecraft:torch', 3, 4, 12), item_entry('minecraft:leather', 2, 1, 3),
             item_entry('minecraft:string', 2, 2, 5), item_entry(M('sandbags'), 2, 4, 12),
-            item_entry(M('bandage'), 4, 1, 3), item_entry(M('medkit'), 1), item_entry(M('ballistic_plate'), 1, 1, 2)]
+            item_entry(M('bandage'), 4, 1, 3), item_entry(M('medkit'), 1), item_entry(M('ballistic_plate'), 1, 1, 2),
+            item_entry(M('barbed_wire'), 2, 3, 8), item_entry(M('claymore'), 1)]
 ammo_mix = [item_entry(M(a), 3, 8, 32) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28']] \
     + [item_entry(M(a), 1, 6, 16) for a in ('ammo_556_ap', 'ammo_762x39_ap', 'ammo_556_tracer', 'ammo_12g_slug')] \
     + [item_entry(M('frag_grenade'), 1, 1, 3)]

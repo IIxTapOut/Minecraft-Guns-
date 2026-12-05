@@ -20,5 +20,19 @@ public final class ModBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.Block> SANDBAGS = REGISTER.registerSimpleBlock("sandbags",
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.2f, 6.0f).sound(SoundType.SAND));
 
+    public static final DeferredBlock<de.modernarms.block.BarbedWireBlock> BARBED_WIRE = REGISTER.registerBlock("barbed_wire",
+            de.modernarms.block.BarbedWireBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f, 1.0f)
+                    .sound(SoundType.CHAIN).noOcclusion().noCollission().requiresCorrectToolForDrops()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
+    public static final DeferredBlock<de.modernarms.block.ClaymoreBlock> CLAYMORE = REGISTER.registerBlock("claymore",
+            de.modernarms.block.ClaymoreBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.6f, 0.5f)
+                    .sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
+
+    public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES =
+            net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, ModernArms.MODID);
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.block.ClaymoreBlockEntity>> CLAYMORE_BE =
+            BLOCK_ENTITIES.register("claymore", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.block.ClaymoreBlockEntity::new, CLAYMORE.get()).build(null));
+
     private ModBlocks() {}
 }

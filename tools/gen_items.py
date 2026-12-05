@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Flat 16x16 item textures + item/generated models for survival items (blueprints, ...)."""
-import json, os
+import json, math, os
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -390,3 +390,88 @@ if __name__ == '__main__':
         save_tex(name, icon(rows, pal))
     bleeding_icon()
     print('gear generated')
+
+
+# ------------------------------------------------------------------ barbed wire (cross model) + claymore
+def barbed_wire_tex():
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    metal, dark, spike = (150, 150, 146, 255), (92, 92, 90, 255), (190, 190, 186, 255)
+    # two overlapping coils seen from the side: ellipses that repeat along the width
+    for cx in (3.5, 9.5, 15.5):
+        for t in range(0, 360, 6):
+            a = math.radians(t)
+            x = int(round(cx + 3.4 * math.cos(a)))
+            y = int(round(8.5 + 6.2 * math.sin(a)))
+            if 0 <= x < 16 and 0 <= y < 16:
+                px[x, y] = metal if math.sin(a) < 0.3 else dark
+    for x, y in ((1, 3), (6, 2), (11, 4), (14, 13), (4, 14), (9, 13), (2, 9), (12, 8), (7, 7)):
+        px[x, y] = spike
+        if x + 1 < 16: px[x + 1, y] = dark
+    return img
+
+
+def claymore_tex():
+    import random
+    rnd = random.Random(31)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            px[x, y] = jitter(rnd, OLIVE, 5)
+    # raised lettering band "FRONT TOWARD ENEMY" as two light rows of dashes on the front area (x 0..7, y 0..4)
+    for x in range(1, 7):
+        if x % 2: px[x, 1] = jitter(rnd, OLIVE_L, 3)
+        if x % 3: px[x, 3] = jitter(rnd, OLIVE_L, 3)
+    for x in range(8, 16):                    # darker back/side area
+        for y in range(0, 6):
+            px[x, y] = jitter(rnd, OLIVE_D, 4)
+    for y in range(8, 16):                    # legs: dark steel
+        for x in range(0, 4):
+            px[x, y] = jitter(rnd, (60, 60, 58), 4)
+    px[12, 10] = (40, 40, 40, 255)            # detonator well
+    px[13, 10] = (40, 40, 40, 255)
+    return img
+
+
+def claymore_model():
+    # front faces north (-z). uv on the 16x16 texture: front band 0..8 x 0..5, sides/back 8..16, legs 0..4 x 8..16
+    body = {'from': [4, 1.5, 7], 'to': [12, 6.5, 9],
+            'faces': {'north': {'uv': [0, 0, 8, 5], 'texture': '#0'}, 'south': {'uv': [8, 0, 16, 5], 'texture': '#0'},
+                      'east': {'uv': [8, 6, 10, 11], 'texture': '#0'}, 'west': {'uv': [8, 6, 10, 11], 'texture': '#0'},
+                      'up': {'uv': [8, 0, 16, 2], 'texture': '#0'}, 'down': {'uv': [8, 0, 16, 2], 'texture': '#0'}}}
+    # the curved face: two angled wings on either side of the flat centre
+    wing_l = dict(body, **{'from': [3, 1.5, 7.4], 'to': [5, 6.5, 9.2],
+                           'rotation': {'angle': -22.5, 'axis': 'y', 'origin': [5, 4, 8]}})
+    wing_r = dict(body, **{'from': [11, 1.5, 7.4], 'to': [13, 6.5, 9.2],
+                           'rotation': {'angle': 22.5, 'axis': 'y', 'origin': [11, 4, 8]}})
+    cap = {'from': [11.5, 6.5, 7.6], 'to': [12.5, 7.3, 8.4],
+           'faces': {f: {'uv': [12, 10, 13, 11], 'texture': '#0'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}
+    legs = []
+    for x, rot in ((5, 22.5), (10.5, -22.5)):
+        for z0, z1, ang in ((8.6, 9.1, 22.5), (6.9, 7.4, -22.5)):
+            legs.append({'from': [x, 0, z0], 'to': [x + 0.5, 2.5, z1],
+                         'rotation': {'angle': ang, 'axis': 'x', 'origin': [x, 1.5, 8]},
+                         'faces': {f: {'uv': [0, 8, 1, 12], 'texture': '#0'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}})
+    return {'parent': 'minecraft:block/block', 'textures': {'0': 'modernarms:block/claymore', 'particle': 'modernarms:block/claymore'},
+            'elements': [body, wing_l, wing_r, cap] + legs,
+            'display': {'gui': {'rotation': [30, 200, 0], 'translation': [0, 2, 0], 'scale': [1.4, 1.4, 1.4]},
+                        'ground': {'translation': [0, 3, 0], 'scale': [0.6, 0.6, 0.6]},
+                        'fixed': {'scale': [1.2, 1.2, 1.2]},
+                        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.6, 0.6, 0.6]},
+                        'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 2, 0], 'scale': [0.6, 0.6, 0.6]}}}
+
+
+if __name__ == '__main__':
+    import math  # noqa
+    save_block_tex('barbed_wire', barbed_wire_tex())
+    wjson('models/block/barbed_wire.json', {'parent': 'minecraft:block/cross', 'render_type': 'minecraft:cutout',
+                                            'textures': {'cross': 'modernarms:block/barbed_wire'}})
+    wjson('models/item/barbed_wire.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'modernarms:block/barbed_wire'}})
+    wjson('blockstates/barbed_wire.json', {'variants': {'': {'model': 'modernarms:block/barbed_wire'}}})
+    save_block_tex('claymore', claymore_tex())
+    wjson('models/block/claymore.json', claymore_model())
+    wjson('models/item/claymore.json', {'parent': 'modernarms:block/claymore'})
+    wjson('blockstates/claymore.json', {'variants': {f'facing={d}': {'model': 'modernarms:block/claymore', 'y': r}
+                                                     for d, r in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    print('defences generated')
