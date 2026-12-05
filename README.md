@@ -2,10 +2,13 @@
 
 16 realistische Waffen nach echten Vorbildern, 10 echte Kaliber, Projektilballistik,
 Rückstoß, Feuermodi, Aufsätze mit echtem Nutzen und vollständig über Vanilla-Rezepte craftbar.
+Dazu kommen echte Waffensounds mit Fern-Echo, Ego-Arme mit sichtbarem Magazinwechsel, Spezialmunition,
+eine Waffenwerkbank, Granaten, bewaffnete Söldner, Waffenkisten in Strukturen und per Datapack
+anpassbare Waffenwerte.
 
 ## Installation
 1. Minecraft **1.21.1** mit **NeoForge 21.1.x** installieren.
-2. `modernarms-1.0.0.jar` (aus `build/libs/`) in den `mods`-Ordner legen.
+2. `modernarms-1.0.0.jar` (fertig gebaut in `dist/`) in den `mods`-Ordner legen.
 
 Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`.
 
@@ -16,7 +19,11 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | Rechtsklick (halten) | Zielen über Kimme/Korn bzw. Optik (Zoom, weniger Streuung) |
 | **R** | Nachladen |
 | **V** | Feuermodus wechseln (Einzel / 3er-Feuerstoß / Dauerfeuer) |
+| **B** | Munitionsart wechseln (Standard / AP / Leuchtspur / Slug) |
+| **L** | Waffenlicht an/aus |
 | **G** | Alle Aufsätze abnehmen |
+| Mausrad (beim Zielen) | Vergrößerung des variablen Zielfernrohrs 2–8× |
+| Rechtsklick halten (Granate) | Granate „kochen“, Loslassen wirft; geduckt = rollen |
 
 Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
 
@@ -53,6 +60,30 @@ Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
 * Kugeln zerschlagen Glas und Eis und lösen Knöpfe, Zielblöcke und Glocken aus.
 * Ungedämpfte Schüsse sind für Sculk-Sensoren und Wärter hörbar.
 * Trefferanzeige (weiß), Kopftreffer (gelb), Kill (rot).
+* Einschusslöcher an Blöcken und Funken/Splitter je nach Material.
+
+### Ego-Ansicht und Nachladen
+* Beide Arme halten die Waffe (mit deinem eigenen Skin): Schusshand am Griff, Stützhand am
+  Handschutz bzw. am Vordergriff.
+* **Nachladeanimation**: Die Waffe wird zur Seite gekippt, das Magazin rutscht heraus, die Stützhand
+  holt ein neues und setzt es ein. Nach einem leeren Magazin wird zusätzlich durchgeladen.
+* Schrotflinten und das M24 werden Patrone für Patrone über die Ladeöffnung gefüllt.
+
+### Sounds
+* Echte Aufnahmen von Schüssen, Nachladen, Verschlüssen und Explosionen (CC0/Public Domain, siehe unten).
+* Jede Waffe hat einen Nah- und einen Fern-Sound: Weiter weg hört man ein dumpfes Echo aus der
+  Richtung des Schützen – Pistolen bis ca. 140, Gewehre 240 und die .50 BMG bis 320 Blöcke.
+* Schalldämpfer klingen wirklich gedämpft, vorbeifliegende Kugeln zischen.
+
+## Spezialmunition
+Mit **B** wechselst du zwischen den Munitionsarten, die du dabei hast.
+
+| Art | Wirkung | Rezept |
+|---|---|---|
+| Standard (Vollmantel) | Allrounder | siehe Munitionstabelle |
+| AP (panzerbrechend) | +30 % Rüstungsdurchschlag, durchschlägt 1 Holz-/weichen Block, −10 % Schaden | 8 Patronen + Eisenbarren → 8 |
+| Leuchtspur | Sichtbare Flugbahn, kann Ziele und Brennbares entzünden, −5 % Schaden | 8 Patronen + Glowstonestaub → 8 |
+| 12 Gauge Slug | Ein schweres Geschoss statt Schrot, präzise bis ca. 45 m, +20 % Rüstungsdurchschlag | Papier, Kupfer, Schwarzpulver, Eisenbarren → 6 |
 
 ## Munition (shapeless, Werkbank)
 Hülse = Kupferbarren, Treibladung = Schwarzpulver, Geschoss = Eisennugget.
@@ -87,21 +118,49 @@ Die Waffen werden aus diesen Teilen zusammengesetzt. Automatikwaffen brauchen
 ein Gasdrucklader-System, Scharfschützengewehre ein Fernrohr (Optik) und Diamant
 oder Netherit (Barrett). Alle Rezepte stehen im Rezeptbuch (JEI/EMI kompatibel).
 
+## Waffenwerkbank
+Rezept: `I I I` / `B W B` / `B _ B` (Eisen, Bretter, Werkbank in der Mitte).
+Rechtsklick öffnet die Werkbank: Waffe in den mittleren Platz legen, dann Aufsätze in die
+Plätze Optik, Mündung, Unterlauf, Magazin und Seitenschiene legen oder herausnehmen.
+Daneben siehst du live, wie sich Schaden, Rückstoß, Streuung, Zoom, Magazin und Nachladezeit ändern
+(grün = besser, rot = schlechter). Plätze, die die Waffe nicht hat, sind gesperrt.
+
+Aufsätze lassen sich weiterhin auch ins Handwerksraster legen (**Waffe + Aufsatz**), mit **G**
+nimmst du alle ab.
+
 ## Aufsätze
-Aufsätze bringst du an, indem du **Waffe + Aufsatz** zusammen in die Werkbank legst.
-Mehrere Aufsätze auf einmal gehen auch. Mit **G** nimmst du sie wieder ab.
-Pro Platz ist nur ein Aufsatz möglich, die Waffe muss den Platz unterstützen
-(Tooltip mit Shift).
+Pro Platz ist nur ein Aufsatz möglich, die Waffe muss den Platz unterstützen (Tooltip mit Shift).
+Alle Aufsätze werden am Waffenmodell angezeigt.
 
 | Aufsatz | Platz | Wirkung | Rezept |
 |---|---|---|---|
 | Rotpunktvisier | Optik | Leichter Zoom, −30 % Streuung beim Zielen, schnelleres Anlegen | Glasscheibe / Eisen Redstone Eisen |
 | ACOG 4× | Optik | 4-fach Zoom mit Absehen, −50 % Streuung, langsameres Anlegen (nicht auf Pistolen/Schrot) | Fernrohr / Eisen Redstone Eisen |
-| Schalldämpfer | Mündung | Viel leiser, kein Mündungsfeuer, löst keine Sculk-Vibration aus, −15 % Rückstoß, −10 % Schaden | `I W I` ×2 (Eisen, Wolle) |
+| Variables Zielfernrohr 2–8× | Optik | Zoom per Mausrad, −60 % Streuung beim Zielen, langsames Anlegen (Sturmgewehre, LMGs) | Amethyst Glas Amethyst / Eisen Redstone Eisen |
+| Schalldämpfer | Mündung | Viel leiser, kein Mündungsfeuer, für Wärter unhörbar, −15 % Rückstoß, −10 % Schaden | `I W I` ×2 (Eisen, Wolle) |
 | Vordergriff | Unterlauf | −30 % Rückstoß, −20 % Hüftstreuung | `I I` / Leder |
+| Zweibein | Unterlauf | Geduckt und stillstehend: −60 % Rückstoß, −50 % Streuung | `I I I` / `Stock _ Stock` |
 | Erweitertes Magazin | Magazin | +50 % Kapazität (Schrotflinte +2), +15 % Nachladezeit | `I Haken I` / `I I I` |
+| Waffenlicht | Seite | Beleuchtet wirklich, worauf du zielst (**L**), verhindert dort Monster-Spawns | Eisen Glowstone Glasscheibe |
+| Laser-Zielmodul | Seite | −40 % Streuung aus der Hüfte, sichtbarer Laserpunkt (auch für andere Spieler) | Eisen Redstone Amethyst |
 
-Aufsätze werden am Waffenmodell angezeigt.
+## Granaten
+| Granate | Wirkung | Rezept |
+|---|---|---|
+| Splittergranate | Explosion + 40 Splitter, Deckung schützt; Zünder 4 s | `_ N _` / `I S I` / `I S I` → 2 (Nugget, Eisen, Schwarzpulver) |
+| Blendgranate | Blendet Spieler, die hinsehen (weißer Bildschirm + Pfeifen), betäubt Monster; Zünder 2 s | `_ N _` / `I S I` / `I G I` → 2 (G = Glowstonestaub) |
+
+Rechtsklick halten zieht den Stift, der Zünder läuft ab dann („kochen“) – zu lange halten ist keine gute Idee.
+Je länger du hältst, desto weiter fliegt sie; geduckt wird sie gerollt. Granaten prallen von Wänden ab.
+
+## Söldner und Beute
+* **Söldner** spawnen selten unter freiem Himmel in der Oberwelt, bei Tag und Nacht (Gruppen von 1–3).
+  Sie tragen zufällig Pistole, MP, Sturmgewehr oder Schrotflinte (manchmal mit Aufsatz),
+  halten Abstand, weichen seitlich aus, schießen in Feuerstößen, laden nach und werfen Granaten.
+* Beute: Munition, Waffenteile, gelegentlich Aufsätze und Granaten.
+* **Waffenkisten** in Strukturen: Verliese, Minen, Schiffswracks, Waffenschmiede, Tempel,
+  vergrabene Schätze, Portalruinen (klein) sowie Plünderer-Außenposten, Waldanwesen, Festungen,
+  antike Städte, Bastionen und Endstädte (groß) enthalten Munition, Waffenteile, Aufsätze und Granaten.
 
 ## Konfiguration
 `config/modernarms-common.toml`:
@@ -109,16 +168,49 @@ Aufsätze werden am Waffenmodell angezeigt.
 * `headshots`: Kopftreffer an/aus
 * `bulletsBreakGlass`: Kugeln zerbrechen Glas
 * `creativeInfiniteAmmo`: im Kreativmodus ohne Munition nachladen
+* `grenadeBlockDamage`: Splittergranaten zerstören Blöcke (Standard aus)
+* `mercenaryDamageMultiplier`: Schadensfaktor für Söldner-Waffen (Standard 0.6)
+* `mercenarySpawns`: Söldner spawnen natürlich (Standard an)
+
+## Waffenwerte per Datapack
+Alle Werte jeder Waffe liegen als JSON in `data/modernarms/modernarms_guns/<waffe>.json`
+(z. B. `m4a1.json`). Ein Datapack kann sie überschreiben, auch nur einzelne Felder:
+
+```json
+// data/modernarms/modernarms_guns/m4a1.json in deinem Datapack
+{ "damage": 7.0, "rpm": 750, "magazine": 30 }
+```
+
+Felder: `damage`, `rpm`, `magazine`, `fire_modes`, `muzzle_velocity`, `recoil_vertical`,
+`recoil_horizontal`, `hip_spread`, `ads_spread`, `reload_ticks`, `empty_reload_extra_ticks`,
+`effective_range`, `pellets`, `headshot_multiplier`, `armor_penetration`, `ads_zoom`, `aim_ticks`,
+`attachment_slots`, `sound_volume`, `knockback`. Werte werden auf sinnvolle Bereiche begrenzt,
+`/reload` wendet Änderungen sofort an und die Werte werden an alle Spieler übertragen.
 
 ## Assets neu erzeugen
-Modelle, Texturen, Sounds, Rezepte und Sprachdateien werden per Skript erzeugt:
+Modelle, Texturen, Sounds, Rezepte und Sprachdateien werden per Skript erzeugt (Python 3 mit
+Pillow, numpy, scipy, ffmpeg). Reihenfolge:
 ```
-python3 tools/gen_models.py   # 3D-Waffenmodelle, Aufsätze, Texturen, ADS-Daten
-python3 tools/gen_sounds.py   # synthetische Sounds (numpy, scipy, ffmpeg)
-python3 tools/gen_data.py     # Rezepte, Sprachdateien, Schadenstypen, sounds.json
+python3 tools/gen_models.py        # 3D-Waffenmodelle, Aufsätze, Texturen, ADS- und Arm-Daten
+python3 tools/gen_sounds.py        # Grund-Sounds (synthetisch, z. B. Granate, UI)
+python3 tools/fetch_sounds.py      # lädt die CC0-Originalaufnahmen nach tools/sounds_src/
+python3 tools/gen_sounds_real.py   # schneidet/mischt daraus die echten Waffensounds + Fern-Sounds
+python3 tools/gen_gunsmith.py      # Waffenwerkbank: Block, Texturen, GUI
+python3 tools/gen_mercenary.py     # Söldner-Skin
+python3 tools/gen_data.py          # Rezepte, Sprachdateien, Loot, Spawns, sounds.json
 ```
 Die Modelle sind normale Vanilla-JSON-Modelle und lassen sich in Blockbench öffnen und weiter verfeinern.
 
-## Automatischer Test (Entwicklung)
-`./gradlew runClientTest` startet eine Testwelt, macht Screenshots aller Waffen
-(Hüfte, Zielen, Third-Person, Aufsätze, Inventar) und führt einen Schusstest gegen Zombies durch.
+## Sound-Credits
+Alle Originalaufnahmen stammen von freesound.org und sind CC0 bzw. Public Domain
+(Aufnahmen von US-Regierungsvideos). Die vollständige Liste mit Autoren und Links steht in
+[`tools/sounds_src/CREDITS.md`](tools/sounds_src/CREDITS.md). Danke an areniporgen, cheesepuff,
+AugustSandberg, mahecic, qubodup, barryshamir, straget, klangfabrik, jackthemurray, TotallyPhilip,
+Zott820, vabadus, craigsmith, modusmogulus und loganzsound.
+
+## Automatische Tests (Entwicklung)
+* `./gradlew runGameTestServer` – 20 Spieltests (Schaden, Rüstung, Kopftreffer, Aufsätze, Werkbank,
+  Granaten, Söldner, Strukturkisten, Datapack-Werte …).
+* `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
+  Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
+  Schusstest durch. `-Parms=true` testet nur Arme/Nachladen.
