@@ -281,6 +281,10 @@
       {
         "name": "modernarms:shot/suppressed_pistol_2",
         "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/suppressed_pistol_3",
+        "attenuation_distance": 16
       }
     ]
   },
@@ -294,14 +298,104 @@
       {
         "name": "modernarms:shot/suppressed_rifle_2",
         "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/suppressed_rifle_3",
+        "attenuation_distance": 16
       }
     ]
   },
-  "distant_shot": {
-    "subtitle": "subtitles.modernarms.shot",
+  "distant_pistol": {
+    "subtitle": "subtitles.modernarms.distant_shot",
     "sounds": [
       {
-        "name": "modernarms:shot/distant_1",
+        "name": "modernarms:shot/distant_pistol_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/distant_pistol_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/distant_pistol_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "distant_rifle": {
+    "subtitle": "subtitles.modernarms.distant_shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/distant_rifle_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/distant_rifle_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/distant_rifle_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "distant_heavy": {
+    "subtitle": "subtitles.modernarms.distant_shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/distant_heavy_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/distant_heavy_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/distant_heavy_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "slide_release": {
+    "subtitle": "subtitles.modernarms.reload",
+    "sounds": [
+      {
+        "name": "modernarms:mech/slide_release",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "grenade_explosion": {
+    "subtitle": "subtitles.modernarms.explosion",
+    "sounds": [
+      {
+        "name": "modernarms:grenade/explosion_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:grenade/explosion_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:grenade/explosion_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "flashbang": {
+    "subtitle": "subtitles.modernarms.flashbang",
+    "sounds": [
+      {
+        "name": "modernarms:grenade/flashbang",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "grenade_pin": {
+    "subtitle": "subtitles.modernarms.grenade_pin",
+    "sounds": [
+      {
+        "name": "modernarms:grenade/pin",
         "attenuation_distance": 16
       }
     ]

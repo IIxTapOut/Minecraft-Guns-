@@ -24,7 +24,13 @@ public final class ModSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SUPPRESSED_PISTOL = reg("suppressed_pistol");
     public static final DeferredHolder<SoundEvent, SoundEvent> SUPPRESSED_RIFLE = reg("suppressed_rifle");
-    public static final DeferredHolder<SoundEvent, SoundEvent> DISTANT_SHOT = reg("distant_shot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DISTANT_PISTOL = reg("distant_pistol");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DISTANT_RIFLE = reg("distant_rifle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DISTANT_HEAVY = reg("distant_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIDE_RELEASE = reg("slide_release");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRENADE_EXPLOSION = reg("grenade_explosion");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLASHBANG = reg("flashbang");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRENADE_PIN = reg("grenade_pin");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAG_OUT = reg("mag_out");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAG_IN = reg("mag_in");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHARGE = reg("charge");

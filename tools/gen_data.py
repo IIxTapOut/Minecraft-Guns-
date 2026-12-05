@@ -111,9 +111,14 @@ def snd(name, files, subtitle):
                     'sounds': [{'name': f'{MOD}:{f}', 'attenuation_distance': 16} for f in files]}
 for g in GUNS:
     snd(f'{g}_shot', [f'shot/{g}_{i}' for i in range(1, 4)], 'shot')
-snd('suppressed_pistol', [f'shot/suppressed_pistol_{i}' for i in range(1, 3)], 'suppressed')
-snd('suppressed_rifle', [f'shot/suppressed_rifle_{i}' for i in range(1, 3)], 'suppressed')
-snd('distant_shot', ['shot/distant_1'], 'shot')
+snd('suppressed_pistol', [f'shot/suppressed_pistol_{i}' for i in range(1, 4)], 'suppressed')
+snd('suppressed_rifle', [f'shot/suppressed_rifle_{i}' for i in range(1, 4)], 'suppressed')
+for c in ('pistol', 'rifle', 'heavy'):
+    snd(f'distant_{c}', [f'shot/distant_{c}_{i}' for i in range(1, 4)], 'distant_shot')
+snd('slide_release', ['mech/slide_release'], 'reload')
+snd('grenade_explosion', [f'grenade/explosion_{i}' for i in range(1, 4)], 'explosion')
+snd('flashbang', ['grenade/flashbang'], 'flashbang')
+snd('grenade_pin', ['grenade/pin'], 'grenade_pin')
 for n, sub in [('mag_out', 'reload'), ('mag_in', 'reload'), ('charge', 'reload'), ('bolt', 'bolt'),
                ('pump', 'pump'), ('shell_insert', 'reload'), ('belt', 'reload'), ('dry_fire', 'dry_fire'),
                ('fire_mode', 'fire_mode'), ('attach', 'attach')]:
@@ -200,7 +205,9 @@ def lang(de):
             'pump': ('Pumpaktion', 'Shotgun pumps'), 'dry_fire': ('Leeres Klicken', 'Dry fire click'),
             'fire_mode': ('Feuermodus gewechselt', 'Fire mode switched'), 'attach': ('Aufsatz', 'Attachment'),
             'hit': ('Treffer', 'Hit'), 'headshot': ('Kopftreffer', 'Headshot'), 'impact': ('Einschlag', 'Bullet impact'),
-            'flyby': ('Kugel fliegt vorbei', 'Bullet whizzes')}
+            'flyby': ('Kugel fliegt vorbei', 'Bullet whizzes'), 'distant_shot': ('Entfernter Schuss', 'Distant gunshot'),
+            'explosion': ('Granate explodiert', 'Grenade explodes'), 'flashbang': ('Blendgranate detoniert', 'Flashbang detonates'),
+            'grenade_pin': ('Sicherungsstift gezogen', 'Grenade pin pulled')}
     for k, (d, e) in subs.items(): L[f'subtitles.{MOD}.{k}'] = t(d, e)
     return L
 

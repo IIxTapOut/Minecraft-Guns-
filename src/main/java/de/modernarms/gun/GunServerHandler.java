@@ -250,8 +250,7 @@ public final class GunServerHandler {
             sound = ModSounds.shot(st);
             volume = st.soundVolume();
         }
-        level.playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), sound, SoundSource.PLAYERS, volume,
-                0.96f + rnd.nextFloat() * 0.08f);
+        playShotSound(level, sp, st, sound, volume, suppressed, 0.96f + rnd.nextFloat() * 0.08f);
 
         // muzzle flash & smoke
         Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
@@ -289,6 +288,39 @@ public final class GunServerHandler {
             s.cycleEject = true;
         }
         sp.setSprinting(false);
+    }
+
+    /**
+     * Close sound for everyone near the shooter, plus a muffled, echoing distant variant for players further
+     * away (a rifle is heard far beyond the 16 * volume blocks the close sound reaches).
+     */
+    private static void playShotSound(ServerLevel level, ServerPlayer sp, GunStats st, SoundEvent close, float volume,
+                                      boolean suppressed, float pitch) {
+        double closeRange = 16.0 * Math.max(1.0f, volume);
+        level.playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), close, SoundSource.PLAYERS, volume, pitch);
+        if (suppressed) return;
+        SoundEvent far = switch (st.gunClass()) {
+            case PISTOL, SMG -> ModSounds.DISTANT_PISTOL.get();
+            case SNIPER, LMG -> st.caliber() == Caliber.C50BMG || st.gunClass() == GunClass.LMG
+                    ? ModSounds.DISTANT_HEAVY.get() : ModSounds.DISTANT_RIFLE.get();
+            default -> ModSounds.DISTANT_RIFLE.get();
+        };
+        double farRange = switch (st.gunClass()) {
+            case PISTOL, SMG -> 140;
+            case SHOTGUN -> 160;
+            default -> st.caliber() == Caliber.C50BMG ? 320 : 240;
+        };
+        var holder = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(far);
+        for (ServerPlayer other : level.players()) {
+            double d = other.distanceTo(sp);
+            if (d < closeRange * 0.75 || d > farRange) continue;
+            // place the sound 12 blocks from the listener in the shooter's direction, scale volume by distance
+            Vec3 dir = sp.getEyePosition().subtract(other.getEyePosition()).normalize();
+            Vec3 at = other.getEyePosition().add(dir.scale(Math.min(12.0, d)));
+            float vol = (float) Math.max(0.08, 1.0 - d / farRange);
+            other.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(holder,
+                    SoundSource.PLAYERS, at.x, at.y, at.z, vol, pitch * 0.97f, level.random.nextLong()));
+        }
     }
 
     private static void ejectCasing(ServerLevel level, ServerPlayer sp, GunStats st, Vec3 eye, Vec3 look, Vec3 right) {
@@ -378,7 +410,8 @@ public final class GunServerHandler {
             int elapsed = s.reloadTotal - s.reloadLeft;
             int magInAt = Math.round((s.reloadTotal - (s.reloadEmpty ? st.emptyReloadExtraTicks() : 0)) * 0.6f);
             if (elapsed == magInAt) play(sp, st.gunClass() == GunClass.LMG ? ModSounds.BELT.get() : ModSounds.MAG_IN.get());
-            if (s.reloadEmpty && s.reloadLeft == 4) play(sp, st.boltAction() ? ModSounds.BOLT.get() : ModSounds.CHARGE.get());
+            if (s.reloadEmpty && s.reloadLeft == 4) play(sp, st.boltAction() ? ModSounds.BOLT.get()
+                    : st.gunClass() == GunClass.PISTOL ? ModSounds.SLIDE_RELEASE.get() : ModSounds.CHARGE.get());
             if (s.reloadLeft <= 0) {
                 int taken = consumeAmmo(sp, st.caliber(), cap - d.ammo());
                 GunHelper.setData(stack, d.withAmmo(d.ammo() + taken));

@@ -96,5 +96,9 @@
   "subtitles.modernarms.hit": "Treffer",
   "subtitles.modernarms.headshot": "Kopftreffer",
   "subtitles.modernarms.impact": "Einschlag",
-  "subtitles.modernarms.flyby": "Kugel fliegt vorbei"
+  "subtitles.modernarms.flyby": "Kugel fliegt vorbei",
+  "subtitles.modernarms.distant_shot": "Entfernter Schuss",
+  "subtitles.modernarms.explosion": "Granate explodiert",
+  "subtitles.modernarms.flashbang": "Blendgranate detoniert",
+  "subtitles.modernarms.grenade_pin": "Sicherungsstift gezogen"
 }

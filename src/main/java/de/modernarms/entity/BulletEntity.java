@@ -58,6 +58,7 @@ public class BulletEntity extends Projectile {
     private float knockback = 0.05f;
     private Vec3 origin = Vec3.ZERO;
     private int life;
+    private final it.unimi.dsi.fastutil.ints.IntOpenHashSet flewBy = new it.unimi.dsi.fastutil.ints.IntOpenHashSet(2);
 
     public BulletEntity(EntityType<? extends BulletEntity> type, Level level) {
         super(type, level);
@@ -132,6 +133,7 @@ public class BulletEntity extends Projectile {
             }
             break;
         }
+        flyby(start, end);
         setPos(end);
         // ballistics
         double drag = DRAG;
@@ -144,6 +146,27 @@ public class BulletEntity extends Projectile {
             }
         }
         setDeltaMovement(vel.scale(drag).add(0, -GRAVITY, 0));
+    }
+
+    /** Players the round passes close to hear it crack past them (only they hear it). */
+    private void flyby(Vec3 a, Vec3 b) {
+        ServerLevel sl = (ServerLevel) level();
+        Vec3 ab = b.subtract(a);
+        double len2 = ab.lengthSqr();
+        if (len2 < 1e-6) return;
+        for (ServerPlayer p : sl.players()) {
+            if (p == getOwner() || flewBy.contains(p.getId())) continue;
+            Vec3 eye = p.getEyePosition();
+            double t = Math.max(0, Math.min(1, eye.subtract(a).dot(ab) / len2));
+            Vec3 closest = a.add(ab.scale(t));
+            if (closest.distanceToSqr(eye) < 3.0 * 3.0 && t > 0 && t < 1) {
+                flewBy.add(p.getId());
+                p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                        net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.FLYBY.get()),
+                        SoundSource.PLAYERS, closest.x, closest.y, closest.z, 0.9f, 0.9f + random.nextFloat() * 0.25f,
+                        random.nextLong()));
+            }
+        }
     }
 
     private boolean tryShatter(BlockPos pos) {

@@ -1,0 +1,272 @@
+"""Builds the gun sounds from the real CC0 recordings in tools/sounds_src (see CREDITS.md there).
+
+Run tools/fetch_sounds.py first. Overwrites the synthesized shot/, mech/ and impact/ files that have a real
+recording; UI sounds, the belt rattle and the fire-mode switch stay synthesized (tools/gen_sounds.py).
+Everything is written mono, because Minecraft only positions mono sounds in 3D.
+"""
+import os
+import subprocess
+import tempfile
+
+import numpy as np
+from scipy import signal
+
+HERE = os.path.dirname(__file__)
+SRC = os.path.join(HERE, 'sounds_src')
+OUT = os.path.join(HERE, '..', 'src', 'main', 'resources', 'assets', 'modernarms', 'sounds')
+SR = 44100
+_cache = {}
+
+
+def load(key):
+    if key not in _cache:
+        raw = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', os.path.join(SRC, key + '.ogg'), '-ac', '1',
+                              '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).astype(np.float64)
+        _cache[key] = x - np.mean(x)
+    return _cache[key]
+
+
+def seg(key, start, length):
+    x = load(key)
+    a = max(0, int(start * SR))
+    return x[a:a + int(length * SR)].copy()
+
+
+def onsets(key, rel=0.3, gap=0.05):
+    """Times where the envelope jumps above rel * max (transients of single shots)."""
+    x = load(key)
+    w = int(0.002 * SR)
+    e = np.sqrt(np.convolve(x * x, np.ones(w) / w, 'same'))
+    thr = rel * e.max()
+    out = []
+    i = w
+    while i < len(e):
+        if e[i] > thr and e[i - w] < thr * 0.7:
+            out.append(max(0.0, i / SR - 0.004))
+            i += int(gap * SR)
+        else:
+            i += 1
+    return out
+
+
+def loudest_shots(key, n, rel=0.3, gap=0.05):
+    """The n onsets with the strongest first 40 ms, i.e. the shots and not the clicks between them."""
+    x = load(key)
+    on = onsets(key, rel, gap)
+    pw = [(np.sqrt(np.mean(x[int(o * SR):int((o + 0.04) * SR)] ** 2)), o) for o in on]
+    return sorted(o for _, o in sorted(pw, reverse=True)[:n])
+
+
+def trim_start(x, rel=0.08):
+    """Cut leading silence so the transient starts after 2 ms."""
+    i = np.argmax(np.abs(x) > rel * np.abs(x).max())
+    return x[max(0, i - int(0.002 * SR)):]
+
+
+def fade(x, fin=0.001, fout=0.08):
+    x = x.copy()
+    a, b = int(fin * SR), min(len(x), int(fout * SR))
+    if a: x[:a] *= np.linspace(0, 1, a)
+    if b: x[-b:] *= np.linspace(1, 0, b) ** 2
+    return x
+
+
+def filt(x, kind, fc, order=2):
+    sos = signal.butter(order, fc, kind, fs=SR, output='sos')
+    return signal.sosfilt(sos, x)
+
+
+def shelf(x, fc, gain_db, kind='low'):
+    """Simple shelf via mixing a filtered copy."""
+    g = 10 ** (gain_db / 20) - 1
+    part = filt(x, 'lowpass' if kind == 'low' else 'highpass', fc)
+    return x + g * part
+
+
+def pitch(x, ratio):
+    """Resample: ratio > 1 = higher and shorter (smaller gun / shorter barrel)."""
+    if abs(ratio - 1) < 1e-4:
+        return x
+    n = int(len(x) / ratio)
+    return signal.resample_poly(x, n, len(x)) if len(x) < 400000 else np.interp(
+        np.arange(n) * ratio, np.arange(len(x)), x)
+
+
+def tail(x, rt, mix, lp=3500, seed=1):
+    """Adds an outdoor-ish reflection tail (exponentially decaying filtered noise IR)."""
+    rng = np.random.default_rng(seed)
+    n = int(rt * 1.5 * SR)
+    t = np.arange(n) / SR
+    ir = rng.standard_normal(n) * np.exp(-t * 6.9 / rt)
+    ir = filt(ir, 'lowpass', lp)
+    ir[: int(0.012 * SR)] *= np.linspace(0, 1, int(0.012 * SR))
+    ir /= np.sqrt(np.sum(ir ** 2))
+    wet = signal.fftconvolve(x, ir)[: len(x) + n]
+    out = np.zeros(len(wet))
+    out[: len(x)] += x
+    return out + mix * wet * (np.abs(x).max() / (np.abs(wet).max() + 1e-9))
+
+
+def mix(*parts):
+    n = max(len(p) for p, _ in parts)
+    out = np.zeros(n)
+    for p, g in parts:
+        out[: len(p)] += g * p / (np.abs(p).max() + 1e-9)
+    return out
+
+
+def master(x, peak=0.9, drive=1.4, hp=35, length=None, decay=None, hold=0.03):
+    if length:
+        x = x[: int(length * SR)]
+    if decay:
+        # transient shaper: phone recorders pump the tail up (AGC); real shots die away fast, and a short
+        # tail keeps fast automatic fire from turning into mush
+        t = np.arange(len(x)) / SR
+        x = x * np.where(t < hold, 1.0, np.exp(-(t - hold) / decay))
+    x = filt(x, 'highpass', hp)
+    x = x / (np.abs(x).max() + 1e-9)
+    x = np.tanh(drive * x) / np.tanh(drive)  # gentle limiter, keeps the crack loud
+    return fade(x * peak, fout=min(0.15, len(x) / SR * 0.3))
+
+
+def save(name, x):
+    path = os.path.join(OUT, name + '.ogg')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
+        from scipy.io import wavfile
+        wavfile.write(tmp.name, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+    subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-i', tmp.name, '-ac', '1', '-c:a', 'libvorbis', '-q:a', '5',
+                    path], check=True)
+    os.unlink(tmp.name)
+
+
+def shot(key, start, length):
+    return trim_start(seg(key, start, length + 0.05))
+
+
+# ------------------------------------------------------------------ per gun
+def guns():
+    v = [0.985, 1.0, 1.015]  # tiny pitch spread between the 3 variants
+    G = {}
+
+    glock = shot('glock', 0, 1.1)
+    G['glock_17'] = [master(pitch(glock, r), length=1.0, decay=0.22) for r in v]
+
+    m1911 = loudest_shots('m1911', 3, gap=0.4)
+    G['m1911'] = [master(shelf(pitch(shot('m1911', o, 1.0), 0.97), 200, 3), length=1.0, decay=0.25) for o in m1911]
+
+    de1 = shot('deagle2', 0, 1.4)
+    de2 = shot('deagle', 1.0, 1.6)
+    G['desert_eagle'] = [master(shelf(de1, 180, 4), length=1.3), master(de2, length=1.3),
+                         master(shelf(pitch(de1, 0.97), 180, 4), length=1.3)]
+
+    burst = [shot('rifle_burst', o, 0.095) for o in (0.0, 0.1, 0.2)]
+    # SMGs: 9mm pistol body (same cartridge) + short rifle transient, tighter tail for the fast cyclic rate
+    G['mp5'] = [master(tail(mix((pitch(glock, 1.04 * r)[: int(0.5 * SR)], 1.0), (burst[i], 0.35)), 0.35, 0.3),
+                       length=0.6, decay=0.12) for i, r in enumerate(v)]
+    G['uzi'] = [master(shelf(tail(mix((pitch(glock, 0.95 * r)[: int(0.45 * SR)], 1.0), (burst[i], 0.25)), 0.3, 0.3),
+                             400, 3), length=0.55, decay=0.12) for i, r in enumerate(v)]
+    G['p90'] = [master(tail(filt(pitch(b, 1.12), 'highpass', 150), 0.45, 0.55, lp=5000, seed=i), length=0.6, decay=0.12)
+                for i, b in enumerate(burst)]
+
+    G['ak47'] = [master(shot('ak47_a', 0, 1.6), length=1.4, decay=0.22), master(shot('ak47_b', 0, 1.6), length=1.4, decay=0.22),
+                 master(pitch(shot('ak47_a', 0, 1.6), 0.98), length=1.4, decay=0.22)]
+
+    m4 = shot('m4a1', 0, 1.6)
+    G['m4a1'] = [master(pitch(m4, r), length=1.3, decay=0.18) for r in v]
+    G['aug'] = [master(shelf(mix((pitch(m4, 1.035 * r), 1.0), (burst[i], 0.3)), 2500, 2, 'high'), length=1.2, decay=0.17)
+                for i, r in enumerate(v)]
+
+    G['remington_870'] = [master(shelf(shot('shotgun_dod', o, 1.0), 150, 3), length=1.0, decay=0.3)
+                          for o in loudest_shots('shotgun_dod', 3, gap=0.5)]
+    G['benelli_m4'] = [master(shot('shotgun_uts', o, 1.1), length=0.9, decay=0.18)
+                       for o in loudest_shots('shotgun_uts', 3, gap=0.5)]
+
+    sn = loudest_shots('sniper', 3, gap=0.5)
+    G['svd'] = [master(pitch(shot('sniper', o, 1.5), 1.03), length=1.5, decay=0.45) for o in sn]
+    G['m24'] = [master(tail(shot('rifle_65', 0.5, 1.8), 0.9, 0.25), length=1.8),
+                master(shot('sniper_esr', 0, 1.5), length=1.5),
+                master(pitch(shot('sniper', sn[0], 1.6), 0.97), length=1.6)]
+
+    cal50 = shot('cal50', 0, 0.11)
+    G['barrett_m82'] = [master(shelf(tail(mix((pitch(shot('sniper', o, 1.8), 0.84), 1.0),
+                                              (filt(pitch(cal50, 0.9), 'lowpass', 900), 0.6)), 1.4, 0.3, lp=1500),
+                                     120, 5), length=2.0, drive=1.8, decay=0.6) for o in sn]
+
+    mg = loudest_shots('mg_burst', 6, rel=0.35, gap=0.07)
+    G['m249'] = [master(tail(shot('mg_burst', o, 0.11), 0.6, 0.5, seed=i), length=0.8, decay=0.16)
+                 for i, o in enumerate(mg[1:4])]
+    af = loudest_shots('auto_fire', 3, gap=0.15)
+    G['pkm'] = [master(shelf(tail(pitch(shot('auto_fire', o, 0.24), 0.94), 0.7, 0.45, seed=i), 150, 3), length=0.9, decay=0.18)
+                for i, o in enumerate(af)]
+
+    for gid, xs in G.items():
+        for i, x in enumerate(xs, 1):
+            save(f'shot/{gid}_{i}', x)
+    return G
+
+
+def suppressed():
+    for i, o in enumerate(loudest_shots('p226_supp', 3, gap=0.3), 1):
+        save(f'shot/suppressed_pistol_{i}', master(shot('p226_supp', o, 0.5), peak=0.8, length=0.5))
+    for i, o in enumerate(loudest_shots('supp_sniper', 3, gap=0.5), 1):
+        save(f'shot/suppressed_rifle_{i}', master(shot('supp_sniper', o, 0.6), peak=0.8, length=0.6))
+
+
+def distant(G):
+    """What a shot sounds like 60-250 blocks away: high frequencies are gone, the attack is smeared and
+    the terrain throws back a few echoes."""
+    groups = {'pistol': G['glock_17'], 'rifle': G['m4a1'], 'heavy': G['barrett_m82']}
+    lps = {'pistol': 1100, 'rifle': 900, 'heavy': 600}
+    for name, xs in groups.items():
+        for i, x in enumerate(xs, 1):
+            y = filt(x, 'lowpass', lps[name], order=4)
+            smear = np.hanning(int(0.025 * SR))
+            y = np.convolve(y, smear / smear.sum())
+            out = np.zeros(len(y) + int(2.2 * SR))
+            out[: len(y)] += y
+            rng = np.random.default_rng(i)
+            for d, g in [(0.22, 0.45), (0.55, 0.3), (1.05, 0.18), (1.6, 0.1)]:
+                d += rng.uniform(-0.05, 0.05)
+                out[int(d * SR): int(d * SR) + len(y)] += g * filt(y, 'lowpass', 600)
+            out = tail(out, 1.6, 0.35, lp=700, seed=10 + i)
+            save(f'shot/distant_{name}_{i}', master(out, peak=0.85, drive=1.2, length=3.0))
+
+
+def mech():
+    rr = 'rifle_reload'
+    save('mech/mag_out', master(seg(rr, 0.03, 0.45), peak=0.7, drive=1.0))
+    save('mech/mag_in', master(seg(rr, 1.36, 0.3), peak=0.75, drive=1.0))
+    save('mech/charge', master(seg(rr, 1.62, 0.25), peak=0.75, drive=1.0))
+    save('mech/bolt', master(seg('bolt', 0.3, 1.25), peak=0.75, drive=1.0))
+    on = onsets('r870_pump', 0.35, 0.12)
+    save('mech/pump', master(seg('r870_pump', on[0] - 0.03, 0.6), peak=0.8, drive=1.0))
+    save('mech/shell_insert', master(seg('cal50_round', 0.0, 0.2), peak=0.7, drive=1.0))
+    save('mech/dry_fire', master(seg('dry_click', 0.08, 0.1), peak=0.7, drive=1.0, hp=200))
+    save('mech/slide_release', master(seg('slide_rel', 0.06, 0.22), peak=0.75, drive=1.0))
+
+
+def impacts_and_grenades():
+    for i, o in enumerate(loudest_shots('impacts', 3, gap=0.4), 1):
+        save(f'impact/impact_{i}', master(seg('impacts', o, 0.35), peak=0.7, drive=1.0))
+    ex = trim_start(load('explosion'), 0.2)
+    for i, r in enumerate([1.0, 0.94, 1.06], 1):
+        save(f'grenade/explosion_{i}', master(shelf(pitch(ex, r), 150, 4), peak=0.95, drive=1.8, length=3.5))
+    fb = trim_start(load('flashbang'), 0.3)
+    save('grenade/flashbang', master(fb, peak=0.95, drive=2.0, length=3.0))
+    pin = onsets('grenade_pin', 0.4, 0.3)
+    save('grenade/pin', master(seg('grenade_pin', pin[0] - 0.02, 0.35), peak=0.7, drive=1.0))
+
+
+def main():
+    G = guns()
+    suppressed()
+    distant(G)
+    mech()
+    impacts_and_grenades()
+    print('real sounds generated')
+
+
+if __name__ == '__main__':
+    main()

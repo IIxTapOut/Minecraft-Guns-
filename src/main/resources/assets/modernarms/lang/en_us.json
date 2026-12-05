@@ -96,5 +96,9 @@
   "subtitles.modernarms.hit": "Hit",
   "subtitles.modernarms.headshot": "Headshot",
   "subtitles.modernarms.impact": "Bullet impact",
-  "subtitles.modernarms.flyby": "Bullet whizzes"
+  "subtitles.modernarms.flyby": "Bullet whizzes",
+  "subtitles.modernarms.distant_shot": "Distant gunshot",
+  "subtitles.modernarms.explosion": "Grenade explodes",
+  "subtitles.modernarms.flashbang": "Flashbang detonates",
+  "subtitles.modernarms.grenade_pin": "Grenade pin pulled"
 }
