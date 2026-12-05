@@ -110,6 +110,21 @@ public class GunGameTests {
     }
 
     @GameTest(template = RANGE)
+    public static void gunshotsAttractMobsSuppressorDoesNot(GameTestHelper h) {
+        Mob far = h.spawn(EntityType.ZOMBIE, new BlockPos(1, 2, 11));
+        Mob near = h.spawn(EntityType.ZOMBIE, new BlockPos(7, 2, 11));
+        Mob shooter = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(4, 2, 1));
+        var st = de.modernarms.gun.Guns.ALL.get("m4a1");
+        // suppressed: 10 blocks, the zombies are further away
+        de.modernarms.gun.NoiseHandler.gunshot(h.getLevel(), shooter, st, true);
+        h.assertFalse(far.getPersistentData().contains(de.modernarms.gun.NoiseHandler.TAG), "suppressed shot must not be heard 10+ blocks away");
+        de.modernarms.gun.NoiseHandler.gunshot(h.getLevel(), shooter, st, false);
+        h.assertTrue(far.getPersistentData().contains(de.modernarms.gun.NoiseHandler.TAG) && near.getPersistentData().contains(de.modernarms.gun.NoiseHandler.TAG),
+                "loud shot should make both zombies investigate");
+        h.succeedWhen(() -> h.assertTrue(far.distanceToSqr(shooter) < 10 * 10, "zombie should walk towards the shot, dist " + far.distanceTo(shooter)));
+    }
+
+    @GameTest(template = RANGE)
     public static void gunsHaveNoDurability(GameTestHelper h) {
         for (var gun : de.modernarms.registry.ModItems.GUNS.values()) {
             ItemStack s = new ItemStack(gun.get());

@@ -149,6 +149,7 @@ public class GrenadeEntity extends ThrowableItemProjectile {
         if (!(level() instanceof ServerLevel sl)) return;
         if (kind() == Kind.FLASH) flash(sl);
         else frag(sl);
+        de.modernarms.gun.NoiseHandler.noise(sl, getOwner() instanceof LivingEntity le ? le : null, position(), kind() == Kind.FLASH ? 40 : 56);
     }
 
     private void frag(ServerLevel sl) {

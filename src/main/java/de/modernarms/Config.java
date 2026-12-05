@@ -26,6 +26,12 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue MERCENARY_SPAWNS = BUILDER
             .comment("Armed mercenaries spawn naturally in the overworld")
             .define("mercenarySpawns", true);
+    public static final ModConfigSpec.BooleanValue GUNSHOT_NOISE = BUILDER
+            .comment("Gunshots and explosions attract hostile mobs (suppressors reduce the range to a few blocks)")
+            .define("gunshotNoise", true);
+    public static final ModConfigSpec.DoubleValue NOISE_RANGE = BUILDER
+            .comment("Multiplier for how far gunfire is heard by mobs (pistol 32, rifle 48, sniper 64, .50 BMG 80 blocks)")
+            .defineInRange("noiseRangeMultiplier", 1.0, 0.0, 4.0);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

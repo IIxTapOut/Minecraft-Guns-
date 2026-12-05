@@ -313,6 +313,7 @@ public final class GunServerHandler {
                                       boolean suppressed, float pitch) {
         double closeRange = 16.0 * Math.max(1.0f, volume);
         level.playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), close, sp instanceof ServerPlayer ? SoundSource.PLAYERS : SoundSource.HOSTILE, volume, pitch);
+        NoiseHandler.gunshot(level, sp, st, suppressed);
         if (suppressed) return;
         SoundEvent far = switch (st.gunClass()) {
             case PISTOL, SMG -> ModSounds.DISTANT_PISTOL.get();
