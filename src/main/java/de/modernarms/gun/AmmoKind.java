@@ -63,9 +63,9 @@ public enum AmmoKind {
         return switch (this) {
             case BALL -> true;
             case AP -> c == Caliber.C556 || c == Caliber.C762X39 || c == Caliber.C762X54R || c == Caliber.C762X51
-                    || c == Caliber.C50BMG || c == Caliber.C57X28;
+                    || c == Caliber.C50BMG || c == Caliber.C57X28 || c == Caliber.C46X30 || c == Caliber.C545X39 || c == Caliber.C338LM;
             case TRACER -> c == Caliber.C556 || c == Caliber.C762X39 || c == Caliber.C762X54R || c == Caliber.C762X51
-                    || c == Caliber.C50BMG;
+                    || c == Caliber.C50BMG || c == Caliber.C545X39 || c == Caliber.C338LM;
             case SLUG -> c == Caliber.G12;
         };
     }

@@ -190,6 +190,51 @@
         },
         {
           "type": "minecraft:item",
+          "name": "modernarms:ammo_545x39",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:ammo_46x30",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:ammo_338lm",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "name": "modernarms:ammo_556_ap",
           "weight": 1,
           "functions": [
@@ -346,6 +391,21 @@
         {
           "type": "minecraft:item",
           "name": "modernarms:mosin_nagant",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:ak74",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:mp7",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:spas_12",
           "weight": 1
         },
         {

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRS",
+    " D ",
+    " Z "
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "S": {
+      "item": "modernarms:short_barrel"
+    },
+    "D": {
+      "item": "minecraft:black_dye"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_smg"
+    }
+  },
+  "result": {
+    "id": "modernarms:mp7",
+    "count": 1
+  },
+  "group": "guns"
+}

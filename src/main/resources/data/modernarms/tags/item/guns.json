@@ -21,6 +21,13 @@
     "modernarms:mosin_nagant",
     "modernarms:rpg7",
     "modernarms:m72_law",
-    "modernarms:m320"
+    "modernarms:m320",
+    "modernarms:mp7",
+    "modernarms:ak74",
+    "modernarms:g36",
+    "modernarms:scar_h",
+    "modernarms:spas_12",
+    "modernarms:awm",
+    "modernarms:rpk"
   ]
 }

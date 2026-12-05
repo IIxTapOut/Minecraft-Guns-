@@ -395,6 +395,16 @@ public final class DevAutoTest {
         });
     }
 
+    private static void stage2Scenes() {
+        // -Ponly=<gun> for a quick look at one gun without the reload frames
+        gunScenes("stage2", !ONLY.isEmpty() ? new String[]{ONLY} : new String[]{"mp7", "ak74", "g36", "scar_h", "spas_12", "awm", "rpk"},
+                !ONLY.isEmpty() ? new int[]{0} : new int[]{58, 64, 60, 64, 15, 80, 100});
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void gunScenes(String prefix, String[] ids, int[] totals) {
         step(20, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
@@ -402,14 +412,15 @@ public final class DevAutoTest {
             lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
             lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
             sp.setGameMode(GameType.CREATIVE);
-            for (int x = -4; x <= 4; x++)
+            int n = ids.length;
+            for (int x = -n - 1; x <= n + 1; x++)
                 for (int y = -60; y <= -58; y++) lvl.setBlockAndUpdate(new BlockPos(x, y, -6), Blocks.WHITE_CONCRETE.defaultBlockState());
-            for (int i = 0; i < ids.length; i++) {
-                var frame = new net.minecraft.world.entity.decoration.ItemFrame(lvl, new BlockPos(-2 + i * 2, -59, -5), net.minecraft.core.Direction.SOUTH);
+            for (int i = 0; i < n; i++) {
+                var frame = new net.minecraft.world.entity.decoration.ItemFrame(lvl, new BlockPos(-(n - 1) + i * 2, -59, -5), net.minecraft.core.Direction.SOUTH);
                 frame.setItem(gun(ids[i]), false);
                 lvl.addFreshEntity(frame);
             }
-            sp.teleportTo(lvl, 0.5, -60, -2.2, 180f, 10f);
+            sp.teleportTo(lvl, 0.5, -60, -2.2 + Math.max(0, n - 3) * 1.6, 180f, 10f);
         }));
         step(25, mc -> shot(mc, prefix + "_frames"));
         step(5, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), 0.5, -60, 0.5, 0f, 4f)));
@@ -909,6 +920,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear")) {
             gearScenes();
+            return;
+        }
+        if (SCENE.equals("stage2")) {
+            stage2Scenes();
             return;
         }
         if (SCENE.equals("early")) {

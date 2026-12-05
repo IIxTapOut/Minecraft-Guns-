@@ -88,6 +88,8 @@ public final class ModVillagers {
         t.get(3).addAll(List.of(
                 blueprint(Blueprint.SMG, 12, 15),
                 sell(2, ammo(Caliber.C762X39, ball, 16), 12, 10),
+                sell(2, ammo(Caliber.C545X39, ball, 16), 12, 10),
+                sell(2, ammo(Caliber.C46X30, ball, 20), 12, 10),
                 sell(3, of(ModItems.FRAG_GRENADE.get(), 1), 8, 10),
                 sell(6, att(AttachmentType.GRIP), 6, 10),
                 sell(8, att(AttachmentType.SUPPRESSOR), 4, 15),
@@ -109,6 +111,7 @@ public final class ModVillagers {
                 blueprint(Blueprint.ARMOR, 32, 30),
                 sell(16, att(AttachmentType.VARIABLE_SCOPE), 3, 30),
                 sell(6, ammo(Caliber.C50BMG, ball, 8), 6, 20),
+                sell(5, ammo(Caliber.C338LM, ball, 8), 6, 20),
                 sell(20, of(ModItems.PLATE_CARRIER.get(), 1), 3, 30),
                 sell(14, of(ModItems.SIGNAL_FLARE.get(), 1), 2, 30)));
     }

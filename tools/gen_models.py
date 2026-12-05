@@ -715,6 +715,268 @@ g.muzzle = (46.0, 9.8); g.bore_d = 1.2
 g.support = (30.0, 7.6, 0)
 
 
+# ================================================================== STAGE 2 GUNS
+g = gun('mp7', 540, 'smg')
+g.b(0.0, 0.5, 5.6, 11.0, 2.9, 'rubber')                      # butt pad
+g.b(0.5, 1.4, 5.6, 11.0, 2.8, 'polymer')                     # butt plate
+g.b(0.5, 10.0, 9.1, 9.7, 0.45, 'black_metal', z=1.3)         # collapsed stock rods
+g.b(0.5, 10.0, 9.1, 9.7, 0.45, 'black_metal', z=-1.3)
+g.b(4.6, 6.2, 8.0, 11.2, 2.3, 'polymer')                     # receiver end cap
+g.b(6.0, 22.0, 8.6, 11.2, 2.3, 'polymer')                    # upper receiver
+g.b(6.0, 22.0, 11.2, 11.7, 1.5, 'black_metal')               # full length top rail
+g.stripes(6.2, 21.8, 11.6, 11.72, 1.55, 'rubber', 14)
+g.b(6.5, 7.7, 11.7, 12.7, 1.2, 'black_metal')                # flip-up rear sight
+g.b(6.7, 7.5, 12.35, 12.72, 0.35, 'rubber')
+g.b(20.6, 21.6, 11.7, 12.6, 1.0, 'black_metal')              # flip-up front sight
+g.b(20.95, 21.25, 12.5, 13.0, 0.3, 'black_metal')
+g.b(5.2, 6.2, 10.1, 11.0, 1.9, 'black_metal')                # T-charging handle
+g.b(8.0, 17.0, 6.8, 8.6, 2.1, 'polymer')                     # lower receiver
+g.b(9.0, 10.0, 7.9, 8.5, 2.35, 'black_metal')                # selector
+g.b(9.0, 12.6, 1.6, 6.8, 2.3, 'polymer', tilt=-22.5, pivot=(10.8, 6.8))   # grip (magazine inside)
+g.b(9.3, 12.3, -2.4, 1.7, 1.7, 'black_metal', tilt=-22.5, pivot=(10.8, 6.8), mag=True)  # 40 rd magazine
+g.b(9.2, 12.4, -2.8, -2.3, 1.9, 'black_metal', tilt=-22.5, pivot=(10.8, 6.8), mag=True)
+g.b(9.5, 12.1, 1.7, 6.6, 1.5, 'black_metal', tilt=-22.5, pivot=(10.8, 6.8), only=True)
+g.b(12.4, 16.0, 5.0, 5.5, 1.0, 'polymer')                    # trigger guard
+g.b(15.5, 16.1, 5.0, 6.8, 1.0, 'polymer')
+g.b(13.3, 13.8, 5.6, 6.8, 0.45, 'steel')                     # trigger
+g.b(16.0, 22.0, 7.6, 8.6, 2.2, 'polymer')                    # front lower
+g.b(17.0, 21.6, 7.0, 7.6, 1.4, 'polymer')                    # folded fore grip
+g.b(17.4, 21.0, 8.8, 9.4, 2.35, 'black_metal')               # side rails
+g.round(22.0, 25.2, 9.6, 0.9, 'black_metal')                 # barrel
+g.round(25.0, 26.0, 9.6, 1.1, 'black_metal')                 # muzzle thread cap
+g.b(14.0, 17.0, 9.8, 10.6, 0.5, 'gunmetal', z=1.1)           # ejection port
+g.sight = (7.1, 12.6, 0); g.grip = (10.8, 4.2); g.rail = (14.0, 11.7, 0)
+g.muzzle = (26.0, 9.6); g.under = (19.3, 7.0); g.bore_d = 0.9
+g.mag = (9.3, 12.3, -2.4, 1.7, 0, -22.5, (10.8, 6.8))
+g.support = (19.3, 7.0, 0)
+
+g = gun('ak74', 943, 'rifle')
+g.b(0.0, 5.0, 5.0, 9.2, 2.0, 'polymer')                      # AK-74M solid polymer stock
+g.b(4.0, 9.5, 6.5, 10.0, 1.9, 'polymer')
+g.b(8.5, 10.0, 7.8, 10.6, 1.8, 'polymer')
+g.b(0.0, 0.5, 5.0, 9.2, 2.1, 'rubber')                       # butt pad
+g.b(1.5, 4.0, 6.5, 8.0, 2.05, 'rubber')                      # stock cut-out
+g.b(9.0, 24.0, 8.0, 11.2, 2.3, 'black_metal')                # receiver
+g.round(9.5, 23.5, 11.1, 1.9, 'black_metal')                 # ribbed dust cover
+g.stripes(10.5, 13.0, 10.9, 11.95, 1.95, 'gunmetal', 3)
+g.b(12.0, 19.0, 9.0, 10.4, 0.5, 'black_metal', z=-1.35)      # side optic rail (left)
+g.b(24.0, 27.0, 10.9, 12.0, 1.6, 'black_metal')              # rear sight block
+g.b(25.0, 26.5, 12.0, 12.6, 1.4, 'black_metal')
+g.b(25.3, 26.2, 12.3, 12.62, 0.35, 'rubber')
+g.b(24.0, 33.0, 8.2, 10.8, 2.5, 'polymer')                   # ribbed polymer handguard
+g.stripes(25.0, 32.5, 8.15, 8.3, 2.0, 'rubber', 6)
+g.b(26.5, 33.0, 10.8, 12.0, 1.8, 'polymer')
+g.round(33.0, 35.2, 11.3, 1.1, 'black_metal')                # gas tube
+g.b(35.0, 36.5, 9.0, 12.0, 1.4, 'black_metal')               # 90 deg gas block
+g.round(33.0, 41.5, 9.9, 0.85, 'black_metal')                # barrel
+g.b(33.0, 40.5, 8.7, 9.1, 0.35, 'steel')                     # cleaning rod
+g.b(39.0, 40.5, 10.3, 11.6, 1.0, 'black_metal')              # front sight
+g.b(39.2, 40.3, 11.4, 13.0, 0.3, 'black_metal', z=0.5)
+g.b(39.2, 40.3, 11.4, 13.0, 0.3, 'black_metal', z=-0.5)
+g.b(39.6, 39.9, 11.4, 12.6, 0.25, 'black_metal')
+g.round(41.3, 45.3, 9.9, 1.3, 'black_metal')                 # two-chamber muzzle brake
+g.b(42.0, 42.8, 9.4, 10.4, 1.35, 'rubber')
+g.b(43.6, 44.4, 9.4, 10.4, 1.35, 'rubber')
+g.b(21.4, 22.6, 10.0, 10.6, 0.8, 'steel', z=1.55)            # charging handle
+g.b(12.0, 19.5, 9.6, 10.2, 0.3, 'black_metal', z=1.25)       # selector lever
+g.b(14.0, 19.5, 5.8, 6.3, 0.9, 'black_metal')                # trigger guard
+g.b(19.0, 19.6, 5.8, 8.0, 0.9, 'black_metal')
+g.b(15.5, 16.2, 6.4, 8.0, 0.5, 'steel')
+g.b(10.5, 13.5, 1.0, 8.0, 2.1, 'polymer', tilt=-22.5, pivot=(12.0, 8.0))   # pistol grip
+ak74_mag = g.chain(21.4, 8.2, 3.0, 1.55, [(3.4, 0), (3.6, 22.5)], 'bakelite', mag=True)   # plum 5.45 mag
+g.b(22.6, 23.1, 7.9, 8.2, 1.7, 'black_metal')                # mag catch
+g.sight = (25.75, 12.6, 0); g.grip = (12.0, 4.5); g.rail = (16.0, 11.6, 0)
+g.muzzle = (45.3, 9.9); g.under = (30.0, 8.2); g.bore_d = 1.0
+g.mag = ak74_mag
+g.support = (30.0, 8.0, 0)
+
+g = gun('g36', 999, 'rifle')
+g.b(0.0, 0.5, 5.0, 11.0, 2.1, 'rubber')                      # butt pad
+g.b(0.5, 1.6, 5.0, 11.0, 2.0, 'polymer')                     # skeleton stock
+g.b(0.5, 10.0, 10.0, 11.0, 1.8, 'polymer')
+g.b(0.5, 9.0, 5.0, 6.0, 1.8, 'polymer')
+g.b(1.6, 9.5, 6.0, 7.0, 1.6, 'polymer', tilt=22.5, pivot=(1.6, 6.0))
+g.b(8.5, 10.5, 5.5, 11.0, 1.9, 'polymer')                    # stock hinge
+g.b(10.0, 24.0, 7.2, 11.2, 2.3, 'polymer')                   # receiver
+g.b(11.0, 23.0, 11.2, 11.8, 1.6, 'polymer')                  # carry handle base
+g.b(11.0, 12.6, 11.8, 14.9, 1.5, 'polymer')                  # handle posts
+g.b(21.4, 23.0, 11.8, 14.9, 1.5, 'polymer')
+g.round(12.0, 22.6, 13.4, 1.4, 'black_metal')                # 3x optic inside the handle
+g.b(11.0, 23.0, 14.6, 15.3, 1.7, 'polymer')                  # handle top
+g.round(10.2, 11.2, 13.4, 1.5, 'rubber')                     # eye cup
+g.b(22.95, 23.05, 12.8, 14.0, 1.2, 'glass')
+g.b(10.12, 10.2, 12.8, 14.0, 1.2, 'glass')
+g.b(19.5, 20.5, 11.0, 11.6, 2.4, 'black_metal')              # cocking lever under the handle
+g.b(12.5, 15.3, 2.0, 7.2, 2.1, 'polymer', tilt=-22.5, pivot=(13.9, 7.2))  # grip
+g.b(14.6, 18.6, 5.4, 5.9, 1.0, 'polymer')                    # big trigger guard
+g.b(18.0, 18.6, 5.4, 7.2, 1.0, 'polymer')
+g.b(15.6, 16.1, 5.9, 7.2, 0.45, 'steel')
+g.b(11.5, 12.4, 7.8, 8.6, 2.4, 'black_metal')                # selector
+g.b(19.0, 23.0, 5.4, 7.2, 2.2, 'polymer')                    # mag well
+g36_mag = g.chain(21.0, 5.6, 3.2, 1.6, [(3.6, 0), (3.0, 22.5)], 'glass', mag=True)   # translucent magazine
+g.b(24.0, 33.0, 8.0, 11.0, 2.4, 'polymer')                   # handguard
+g.stripes(24.6, 32.4, 9.6, 10.5, 2.45, 'rubber', 6, gap=0.4)   # vent holes
+g.round(33.0, 41.5, 9.6, 0.85, 'black_metal')                # barrel
+g.b(36.5, 37.5, 8.9, 10.4, 1.2, 'black_metal')               # bayonet lug / gas
+g.round(41.5, 44.0, 9.6, 1.15, 'black_metal')                # flash hider
+g.stripes(41.8, 43.8, 9.0, 10.2, 1.2, 'rubber', 3)
+g.sight = (10.2, 13.4, 0); g.grip = (13.9, 4.8)
+g.muzzle = (44.0, 9.6); g.under = (29.0, 8.0); g.bore_d = 1.1
+g.mag = g36_mag
+g.support = (29.0, 7.8, 0)
+
+g = gun('scar_h', 965, 'rifle')
+g.b(0.0, 0.5, 6.2, 11.4, 2.1, 'rubber')                      # butt pad
+g.b(0.5, 7.0, 6.2, 11.4, 2.0, 'tan')                         # folding stock
+g.b(1.0, 6.5, 7.4, 9.6, 2.05, 'polymer')                     # stock cut-out
+g.b(1.0, 7.0, 11.4, 12.3, 1.6, 'tan')                        # cheek riser
+g.b(7.0, 10.0, 8.2, 11.2, 1.6, 'tan')                        # hinge
+g.b(10.0, 34.0, 9.6, 12.0, 2.3, 'tan')                       # aluminium upper
+g.b(10.0, 34.0, 12.0, 12.5, 1.5, 'black_metal')              # top rail
+g.stripes(10.2, 33.8, 12.4, 12.52, 1.55, 'rubber', 20)
+g.b(11.0, 22.0, 7.0, 9.6, 2.2, 'tan')                        # polymer lower
+g.b(17.0, 22.0, 5.0, 7.0, 2.1, 'tan')                        # mag well
+g.b(17.5, 21.5, 0.4, 5.2, 1.7, 'black_metal', mag=True)      # 20 rd 7.62 magazine
+g.b(17.3, 21.7, 0.0, 0.5, 1.9, 'black_metal', mag=True)
+g.b(17.6, 21.4, 5.2, 7.0, 1.6, 'black_metal', only=True)
+g.b(12.0, 14.8, 2.0, 7.0, 2.0, 'polymer', tilt=-22.5, pivot=(13.4, 7.0))  # grip
+g.b(14.5, 17.4, 5.6, 6.0, 0.8, 'tan')                        # trigger guard
+g.b(16.9, 17.5, 5.6, 7.0, 0.8, 'tan')
+g.b(15.2, 15.7, 6.0, 7.0, 0.4, 'steel')
+g.b(12.0, 13.0, 8.4, 9.2, 2.35, 'black_metal')               # selector
+g.b(22.0, 34.0, 8.4, 9.6, 2.0, 'tan')                        # lower rail section
+g.stripes(22.4, 33.6, 8.3, 8.45, 1.4, 'rubber', 9)
+g.b(23.0, 33.0, 10.2, 11.2, 2.4, 'black_metal')              # side rails
+g.b(24.0, 25.0, 10.4, 11.2, 0.6, 'black_metal', z=-1.5)      # forward charging handle (left)
+g.b(23.9, 25.1, 10.2, 11.4, 0.7, 'black_metal', z=-2.0)
+g.b(33.5, 35.0, 9.4, 11.4, 1.4, 'black_metal')               # gas block
+g.round(34.0, 41.0, 10.4, 0.9, 'black_metal')                # barrel
+g.round(41.0, 43.5, 10.4, 1.2, 'black_metal')                # flash hider
+g.stripes(41.3, 43.3, 9.8, 11.0, 1.25, 'rubber', 3)
+g.b(32.4, 33.4, 12.5, 13.6, 1.0, 'black_metal')              # folding front sight
+g.b(32.75, 33.05, 13.4, 14.0, 0.3, 'black_metal')
+g.b(10.5, 11.8, 12.5, 13.6, 1.2, 'black_metal')              # folding rear sight
+g.b(10.7, 11.6, 13.2, 13.62, 0.35, 'rubber')
+g.b(18.0, 21.0, 10.4, 11.2, 0.5, 'gunmetal', z=1.15)         # ejection port
+g.sight = (11.15, 13.5, 0); g.grip = (13.4, 4.8); g.rail = (17.0, 12.5, 0)
+g.muzzle = (43.5, 10.4); g.under = (29.0, 8.4); g.bore_d = 1.2
+g.mag = (17.5, 21.5, 0.4, 1.7, 0, 0, None)
+g.support = (28.0, 8.2, 0)
+
+g = gun('spas_12', 1041, 'shotgun')
+g.b(0.0, 1.0, 5.2, 10.8, 2.3, 'rubber')                      # butt plate
+g.b(1.0, 12.0, 9.8, 10.4, 0.5, 'black_metal', z=0.95)        # skeleton stock arms
+g.b(1.0, 12.0, 9.8, 10.4, 0.5, 'black_metal', z=-0.95)
+g.b(1.0, 11.0, 6.0, 6.6, 0.5, 'black_metal', z=0.95)
+g.b(1.0, 11.0, 6.0, 6.6, 0.5, 'black_metal', z=-0.95)
+g.b(0.8, 3.6, 4.6, 5.2, 0.8, 'black_metal')                  # forearm hook
+g.b(3.0, 3.6, 5.2, 6.0, 0.8, 'black_metal')
+g.b(11.0, 12.2, 6.0, 10.8, 2.3, 'black_metal')               # stock hinge
+g.b(12.0, 24.0, 7.6, 11.4, 2.4, 'black_metal')               # receiver
+g.b(13.0, 14.0, 11.4, 12.3, 1.2, 'black_metal')              # rear sight
+g.b(13.15, 13.85, 11.9, 12.32, 0.4, 'rubber')
+g.b(11.5, 14.3, 2.4, 7.6, 2.1, 'polymer', tilt=-22.5, pivot=(12.9, 7.6))  # pistol grip
+g.b(14.3, 18.0, 6.0, 6.5, 0.9, 'black_metal')                # trigger guard
+g.b(17.5, 18.1, 6.0, 7.6, 0.9, 'black_metal')
+g.b(15.3, 15.8, 6.5, 7.6, 0.45, 'steel')
+g.b(16.5, 19.5, 9.6, 10.6, 0.4, 'gunmetal', z=1.2)           # ejection port
+g.b(19.0, 20.4, 8.0, 8.8, 0.6, 'steel', z=-1.3)              # action release
+g.round(24.0, 46.0, 10.6, 0.95, 'black_metal')               # barrel
+g.b(24.0, 40.0, 9.9, 11.7, 1.6, 'black_metal')               # perforated heat shield
+g.stripes(24.6, 39.4, 10.3, 11.3, 1.65, 'rubber', 10, gap=0.35)
+g.round(24.0, 42.0, 8.85, 1.3, 'black_metal')                # 8 round magazine tube
+g.round(42.0, 43.0, 8.85, 1.4, 'gunmetal')                   # tube cap / sling swivel
+g.b(25.0, 35.0, 7.2, 10.0, 2.5, 'polymer')                   # big pump forend
+g.stripes(25.5, 34.5, 7.1, 7.25, 2.1, 'rubber', 8)
+g.b(44.8, 45.8, 11.0, 12.3, 0.4, 'black_metal')              # front blade
+g.sight = (13.5, 12.32, 0); g.grip = (12.9, 4.8); g.rail = (18.0, 11.4, 0)
+g.muzzle = (46.0, 10.6); g.bore_d = 1.0
+g.mag = (42.0, 44.5, 8.2, 1.3, 0, 0, None)
+g.support = (30.0, 7.2, 0); g.port = (18.0, 7.6, 0)
+
+g = gun('awm', 1200, 'sniper')
+g.b(0.0, 0.6, 4.6, 10.6, 2.1, 'rubber')                      # recoil pad
+g.b(0.6, 9.0, 4.6, 10.6, 2.0, 'od_green')                    # thumbhole stock
+g.b(2.0, 7.5, 6.0, 8.6, 2.05, 'polymer')                     # stock cut-out
+g.b(1.5, 9.0, 10.6, 11.6, 1.8, 'od_green')                   # adjustable cheek piece
+g.b(4.0, 4.6, 10.6, 11.6, 1.85, 'black_metal')               # cheek piece post
+g.b(5.0, 6.0, 3.0, 4.6, 0.8, 'black_metal')                  # rear monopod
+g.b(4.6, 6.4, 2.6, 3.0, 1.2, 'rubber')
+g.b(9.0, 15.0, 8.4, 10.6, 1.9, 'od_green')                   # wrist
+g.b(4.0, 12.0, 4.6, 5.8, 1.8, 'od_green')
+g.b(11.5, 14.0, 4.0, 8.4, 1.9, 'od_green', tilt=-22.5, pivot=(12.75, 8.4))   # thumbhole grip
+g.b(15.0, 34.0, 7.6, 10.4, 2.3, 'od_green')                  # aluminium chassis / forend
+g.stripes(25.0, 33.0, 8.2, 9.6, 2.35, 'polymer', 4, gap=0.4)
+g.b(15.0, 25.0, 10.4, 11.8, 1.7, 'black_metal')              # action
+g.b(13.8, 15.0, 10.6, 11.6, 1.2, 'black_metal')              # bolt shroud
+g.b(16.5, 17.1, 10.6, 11.2, 1.4, 'black_metal', z=1.4)       # bolt handle
+g.b(16.3, 17.3, 9.8, 10.8, 0.9, 'black_metal', z=2.3)        # bolt knob
+g.b(19.0, 23.0, 5.2, 7.6, 1.6, 'black_metal', mag=True)      # 5 rd detachable box
+g.b(18.8, 23.2, 4.8, 5.3, 1.8, 'black_metal', mag=True)
+g.b(15.5, 18.5, 5.8, 6.3, 0.8, 'black_metal')                # trigger guard
+g.b(18.0, 18.6, 5.8, 7.6, 0.8, 'black_metal')
+g.b(16.4, 16.9, 6.3, 7.6, 0.4, 'steel')
+g.round(25.0, 42.0, 10.75, 1.15, 'black_metal')              # fluted heavy barrel
+g.stripes(26.0, 40.0, 10.15, 11.35, 1.2, 'gunmetal', 7)
+g.b(42.0, 45.5, 9.8, 11.7, 1.7, 'black_metal')               # muzzle brake
+g.b(42.6, 43.4, 10.0, 11.5, 1.75, 'rubber')
+g.b(44.0, 44.8, 10.0, 11.5, 1.75, 'rubber')
+g.b(17.5, 18.5, 11.8, 12.9, 1.4, 'black_metal')              # scope rings
+g.b(22.5, 23.5, 11.8, 12.9, 1.4, 'black_metal')
+g.round(14.5, 28.0, 13.4, 1.3, 'black_metal')                # scope tube
+g.round(26.0, 30.0, 13.4, 2.1, 'black_metal')                # objective bell
+g.round(12.5, 15.5, 13.4, 1.8, 'black_metal')                # eyepiece
+g.b(19.5, 21.0, 14.0, 15.1, 1.0, 'black_metal')              # turrets
+g.b(19.5, 21.0, 12.8, 13.9, 0.9, 'black_metal', z=1.05)
+g.b(30.0, 30.08, 12.5, 14.3, 1.8, 'glass')
+g.b(12.42, 12.5, 12.6, 14.2, 1.5, 'glass')
+g.b(30.0, 37.0, 7.0, 7.5, 0.4, 'black_metal', z=0.6)         # folded bipod
+g.b(30.0, 37.0, 7.0, 7.5, 0.4, 'black_metal', z=-0.6)
+g.b(29.5, 31.0, 7.0, 7.6, 1.8, 'black_metal')
+g.sight = (12.5, 13.4, 0); g.grip = (12.9, 6.2)
+g.muzzle = (45.5, 10.75); g.bore_d = 1.1
+g.support = (27.0, 7.4, 0); g.port = (20.5, 11.8, 0.9)
+
+g = gun('rpk', 1040, 'lmg')
+g.b(0.0, 5.0, 4.0, 9.2, 2.0, 'wood')                         # club-foot buttstock
+g.b(4.0, 9.5, 6.3, 10.0, 1.9, 'wood')
+g.b(8.5, 10.0, 7.8, 10.6, 1.8, 'wood')
+g.b(0.0, 0.4, 4.0, 9.2, 2.1, 'black_metal')                  # butt plate
+g.b(9.0, 24.0, 8.0, 11.2, 2.3, 'black_metal')                # receiver
+g.round(9.5, 23.5, 11.1, 1.9, 'black_metal')
+g.stripes(10.5, 13.0, 10.9, 11.95, 1.95, 'gunmetal', 3)
+g.b(24.0, 27.0, 10.9, 12.0, 1.6, 'black_metal')              # rear sight block
+g.b(25.0, 26.5, 12.0, 12.6, 1.4, 'black_metal')
+g.b(25.3, 26.2, 12.3, 12.62, 0.35, 'rubber')
+g.b(24.0, 32.0, 8.2, 10.8, 2.5, 'wood')                      # handguard
+g.b(26.5, 32.0, 10.8, 12.0, 1.8, 'wood_dark')
+g.round(32.0, 34.2, 11.3, 1.1, 'black_metal')                # gas tube
+g.b(34.0, 35.5, 9.0, 12.0, 1.4, 'black_metal')
+g.round(32.0, 47.0, 9.9, 1.05, 'black_metal')                # long heavy barrel
+g.b(37.0, 44.0, 8.65, 9.15, 0.4, 'black_metal', z=0.6)       # folded bipod
+g.b(37.0, 44.0, 8.65, 9.15, 0.4, 'black_metal', z=-0.6)
+g.b(36.4, 37.6, 9.0, 10.8, 1.5, 'black_metal')               # bipod clamp
+g.b(44.5, 45.8, 10.3, 11.7, 1.0, 'black_metal')              # front sight
+g.b(44.6, 45.7, 11.5, 13.0, 0.3, 'black_metal', z=0.5)
+g.b(44.6, 45.7, 11.5, 13.0, 0.3, 'black_metal', z=-0.5)
+g.b(45.0, 45.3, 11.5, 12.6, 0.25, 'black_metal')
+g.round(46.8, 48.2, 9.9, 1.15, 'black_metal')                # slant muzzle nut
+g.b(21.4, 22.6, 10.0, 10.6, 0.8, 'steel', z=1.55)            # charging handle
+g.b(12.0, 19.5, 9.6, 10.2, 0.3, 'black_metal', z=1.25)       # selector
+g.b(14.0, 19.5, 5.8, 6.3, 0.9, 'black_metal')                # trigger guard
+g.b(19.0, 19.6, 5.8, 8.0, 0.9, 'black_metal')
+g.b(15.5, 16.2, 6.4, 8.0, 0.5, 'steel')
+g.b(10.5, 13.5, 1.0, 8.0, 2.1, 'wood_dark', tilt=-22.5, pivot=(12.0, 8.0))   # pistol grip
+g.b(20.6, 23.2, 6.6, 8.2, 1.6, 'bakelite', mag=True)         # drum neck
+g.b(19.1, 25.1, 0.4, 6.4, 2.6, 'bakelite', mag=True)         # 75 rd drum (octagon)
+g.b(19.64, 24.56, 0.94, 5.86, 2.58, 'bakelite', tilt=45, pivot=(22.1, 3.4), mag=True)
+g.b(20.8, 23.4, 2.1, 4.7, 3.0, 'black_metal', mag=True)      # winding key
+g.b(22.6, 23.1, 7.9, 8.2, 1.7, 'black_metal')                # mag catch
+g.sight = (25.75, 12.6, 0); g.grip = (12.0, 4.5); g.rail = (16.0, 11.6, 0)
+g.muzzle = (48.2, 9.9); g.under = (30.0, 8.2); g.bore_d = 1.1
+g.support = (29.0, 8.0, 0)
+
+
 # ================================================================== LAUNCHERS
 g = gun('rpg7', 1300, 'launcher')
 g.round(0.0, 3.6, 10.0, 3.2, 'black_metal')                  # flared venturi
@@ -962,6 +1224,9 @@ GUN_SLOTS = {
     'benelli_m4': ['OPTIC', 'MAGAZINE', 'SIDE'], 'svd': ['MUZZLE', 'MAGAZINE', 'UNDERBARREL'], 'm24': ['MUZZLE', 'UNDERBARREL'],
     'barrett_m82': ['UNDERBARREL'], 'sw_686': [], 'double_barrel': [], 'mosin_nagant': ['MUZZLE'], 'm249': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'], 'pkm': ['OPTIC', 'UNDERBARREL'],
     'rpg7': [], 'm72_law': [], 'm320': [],
+    'mp7': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'ak74': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
+    'g36': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'scar_h': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
+    'spas_12': ['OPTIC', 'MAGAZINE', 'SIDE'], 'awm': ['MUZZLE', 'UNDERBARREL'], 'rpk': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'],
 }
 NO_ACOG = ('pistol', 'shotgun')
 
@@ -1334,6 +1599,9 @@ AMMO = {
     'ammo_762x39': (3.9, 1.15, 2.6, 0.8, 'od_green', None, 3),
     'ammo_762x54r': (5.4, 1.2, 3.2, 0.85, 'brass', None, 3),
     'ammo_762x51': (5.1, 1.2, 3.1, 0.85, 'brass', None, 3),
+    'ammo_46x30': (2.3, 0.75, 1.6, 0.5, 'brass', 'steel', 4),
+    'ammo_545x39': (3.9, 1.0, 2.5, 0.6, 'od_green', None, 4),
+    'ammo_338lm': (6.9, 1.5, 4.0, 0.9, 'brass', None, 2),
     'ammo_50bmg': (9.9, 2.0, 5.8, 1.3, 'brass', 'red', 2),
 }
 
@@ -1369,9 +1637,11 @@ def build_small():
     # AP (black tip) and tracer (red tip) variants of the rifle calibers, 5.7 AP gets a black tip too
     for name, (cl, cd, bl, bd, cm, tip, n) in AMMO.items():
         for kind, tipmat in (('ap', 'black_metal'), ('tracer', 'red')):
-            if kind == 'ap' and name not in ('ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg', 'ammo_57x28'):
+            if kind == 'ap' and name not in ('ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg', 'ammo_57x28',
+                                             'ammo_46x30', 'ammo_545x39', 'ammo_338lm'):
                 continue
-            if kind == 'tracer' and name not in ('ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg'):
+            if kind == 'tracer' and name not in ('ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg',
+                                                 'ammo_545x39', 'ammo_338lm'):
                 continue
             parts = []
             total = cl + bl

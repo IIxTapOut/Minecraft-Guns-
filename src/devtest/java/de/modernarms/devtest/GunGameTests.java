@@ -195,6 +195,57 @@ public class GunGameTests {
         });
     }
 
+    /** The second wave of guns: each is gated by a blueprint, loads from empty with its own calibre and fires. */
+    @GameTest(template = RANGE, timeoutTicks = 220)
+    public static void stageTwoGunsReloadAndFire(GameTestHelper h) {
+        String[] ids = {"mp7", "ak74", "g36", "scar_h", "spas_12", "awm", "rpk"};
+        ServerPlayer[] ps = new ServerPlayer[ids.length];
+        int[] startAmmo = new int[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            GunStats st = Guns.ALL.get(ids[i]);
+            h.assertTrue(de.modernarms.gun.Blueprint.forGun(ids[i]) != null, ids[i] + " needs a blueprint");
+            h.assertTrue(ModItems.AMMO_KINDS.get(st.caliber()).containsKey(de.modernarms.gun.AmmoKind.AP)
+                    || st.caliber() == Caliber.G12, ids[i] + " calibre has AP rounds");
+            ServerPlayer p = h.makeMockServerPlayerInLevel();
+            p.setGameMode(GameType.SURVIVAL);
+            Vec3 pos = h.absoluteVec(new Vec3(1.5 + i * 0.5, 2.0, 1.5));
+            p.moveTo(pos.x, pos.y, pos.z, 180f, -60f);
+            p.getInventory().selected = 0;
+            p.getInventory().setItem(0, new ItemStack(ModItems.GUNS.get(ids[i]).get()));
+            p.getInventory().setItem(1, new ItemStack(ModItems.AMMO.get(st.caliber()).get(), 64));
+            p.getInventory().setItem(2, new ItemStack(ModItems.AMMO.get(st.caliber()).get(), 64));
+            ps[i] = p;
+        }
+        // physics sanity: the .338 sits between the 7.62 bolt gun and the .50, the battle rifle out-hits the 5.56
+        h.assertTrue(Guns.AWM.damage() > Guns.M24.damage() && Guns.AWM.damage() < Guns.BARRETT_M82.damage(), "AWM between M24 and M82");
+        h.assertTrue(Guns.SCAR_H.damage() > Guns.M4A1.damage() && Guns.SCAR_H.recoilVertical() > Guns.M4A1.recoilVertical(), "SCAR-H hits and kicks harder");
+        h.assertTrue(Guns.AK74.recoilVertical() < Guns.AK47.recoilVertical(), "AK-74 recoils less than the AK-47");
+        int[] tick = {0};
+        h.onEachTick(() -> {
+            tick[0]++;
+            for (ServerPlayer p : ps) GunServerHandler.onPlayerTick(new PlayerTickEvent.Post(p));
+            if (tick[0] == 5) for (ServerPlayer p : ps) GunServerHandler.handleAction(p, GunActionPayload.Action.RELOAD, true);
+            if (tick[0] == 150) {
+                for (int i = 0; i < ids.length; i++) {
+                    GunStats st = Guns.ALL.get(ids[i]);
+                    int ammo = GunHelper.data(ps[i].getMainHandItem()).ammo();
+                    h.assertTrue(ammo == st.magazine(), ids[i] + " loaded to " + st.magazine() + " but has " + ammo);
+                    startAmmo[i] = ammo;
+                    GunServerHandler.handleAction(ps[i], GunActionPayload.Action.TRIGGER, true);
+                }
+            }
+            if (tick[0] == 151) for (ServerPlayer p : ps) GunServerHandler.handleAction(p, GunActionPayload.Action.TRIGGER, false);
+            if (tick[0] == 165) {
+                for (int i = 0; i < ids.length; i++) {
+                    int ammo = GunHelper.data(ps[i].getMainHandItem()).ammo();
+                    h.assertTrue(ammo < startAmmo[i] && ammo >= startAmmo[i] - 3, ids[i] + " fired (" + startAmmo[i] + " -> " + ammo + ")");
+                }
+                for (ServerPlayer p : ps) p.discard();
+                h.succeed();
+            }
+        });
+    }
+
     @GameTest(template = RANGE)
     public static void gunsHaveNoDurability(GameTestHelper h) {
         for (var gun : de.modernarms.registry.ModItems.GUNS.values()) {
@@ -828,7 +879,7 @@ public class GunGameTests {
     public static void mercenaryRolesHaveTheirKit(GameTestHelper h) {
         var R = de.modernarms.entity.MercenaryRole.class;
         var sniper = merc(h, de.modernarms.entity.MercenaryRole.SNIPER, 1, 2);
-        h.assertTrue(java.util.List.of("svd", "m24", "mosin_nagant").contains(sniper.gun().id()), "sniper carries a marksman rifle: " + sniper.gun().id());
+        h.assertTrue(de.modernarms.entity.MercenaryRole.SNIPER.guns.contains(sniper.gun().id()), "sniper carries a marksman rifle: " + sniper.gun().id());
         var heavy = merc(h, de.modernarms.entity.MercenaryRole.HEAVY, 3, 2);
         h.assertTrue(java.util.List.of("m249", "pkm").contains(heavy.gun().id()), "heavy carries a machine gun");
         h.assertTrue(heavy.getMaxHealth() > 30 && heavy.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(ModItems.PLATE_CARRIER.get())

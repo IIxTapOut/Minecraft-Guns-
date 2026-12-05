@@ -44,6 +44,36 @@
           }
         ]
       }
+    },
+    "ak74": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:ak74"
+          }
+        ]
+      }
+    },
+    "g36": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:g36"
+          }
+        ]
+      }
+    },
+    "scar_h": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:scar_h"
+          }
+        ]
+      }
     }
   },
   "parent": "modernarms:blueprint",
@@ -51,7 +81,10 @@
     [
       "ak47",
       "m4a1",
-      "aug"
+      "aug",
+      "ak74",
+      "g36",
+      "scar_h"
     ]
   ]
 }

@@ -10,10 +10,13 @@ public enum Caliber {
     C357(".357 Magnum", "ammo_357"),
     C50AE(".50 AE", "ammo_50ae"),
     C57X28("5.7x28mm", "ammo_57x28"),
+    C46X30("4.6x30mm", "ammo_46x30"),
     C556("5.56x45mm NATO", "ammo_556"),
+    C545X39("5.45x39mm", "ammo_545x39"),
     C762X39("7.62x39mm", "ammo_762x39"),
     C762X54R("7.62x54mmR", "ammo_762x54r"),
     C762X51("7.62x51mm NATO", "ammo_762x51"),
+    C338LM(".338 Lapua Magnum", "ammo_338lm"),
     G12("12 Gauge", "ammo_12g"),
     C50BMG(".50 BMG", "ammo_50bmg"),
     /** RPG-7 rocket grenade (85 mm warhead). */
@@ -31,6 +34,9 @@ public enum Caliber {
             case C357 -> 9.1f;
             case C50AE -> 12.7f;
             case C57X28 -> 5.7f;
+            case C46X30 -> 4.65f;
+            case C545X39 -> 5.6f;
+            case C338LM -> 8.6f;
             case C556 -> 5.6f;
             case C762X39, C762X54R, C762X51 -> 7.8f;
             case G12 -> 8.4f;

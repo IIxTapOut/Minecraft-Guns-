@@ -62,6 +62,12 @@ public final class Guns {
             .armorPen(0.45f).zoom(1.25f).aimTicks(4).slots(OPTIC, MUZZLE, SIDE)
             .volume(3.5f).build());
 
+    /** HK MP7: compact PDW, 4.6 mm armour piercing round, very fast and flat shooting. */
+    public static final GunStats MP7 = add(GunStats.builder("mp7", SMG, C46X30)
+            .damage(4.2f).rpm(950).mag(40).modes(SEMI, AUTO).velocity(735)
+            .recoil(0.6f, 0.3f).spread(2.8f, 0.5f).reload(46, 12).range(45)
+            .armorPen(0.5f).zoom(1.25f).aimTicks(4).volume(3.5f).build());
+
     // ---------------- Assault rifles ----------------
     public static final GunStats AK47 = add(GunStats.builder("ak47", RIFLE, C762X39)
             .damage(7f).rpm(600).mag(30).modes(SEMI, AUTO).velocity(715)
@@ -79,6 +85,25 @@ public final class Guns {
             .armorPen(0.30f).scope(1.5f).aimTicks(6).slots(MUZZLE, UNDERBARREL, MAGAZINE, SIDE)
             .volume(5f).build());
 
+    /** AK-74: the AK in 5.45 mm. The big muzzle brake keeps it flat, softer hitting than the 7.62. */
+    public static final GunStats AK74 = add(GunStats.builder("ak74", RIFLE, C545X39)
+            .damage(6.2f).rpm(650).mag(30).modes(SEMI, AUTO).velocity(900)
+            .recoil(1.15f, 0.5f).spread(3.2f, 0.4f).reload(50, 14).range(70)
+            .armorPen(0.35f).zoom(1.3f).aimTicks(6).volume(5f).build());
+
+    /** HK G36: light polymer rifle with its built-in 3x carry handle optic. */
+    public static final GunStats G36 = add(GunStats.builder("g36", RIFLE, C556)
+            .damage(6f).rpm(750).mag(30).modes(SEMI, BURST, AUTO).velocity(920)
+            .recoil(1.0f, 0.4f).spread(3.0f, 0.3f).reload(48, 12).range(75)
+            .armorPen(0.30f).scope(3f).aimTicks(7).slots(MUZZLE, UNDERBARREL, MAGAZINE, SIDE)
+            .volume(5f).build());
+
+    /** FN SCAR-H: battle rifle in 7.62x51, hits like a marksman rifle, kicks accordingly. */
+    public static final GunStats SCAR_H = add(GunStats.builder("scar_h", RIFLE, C762X51)
+            .damage(9f).rpm(600).mag(20).modes(SEMI, AUTO).velocity(790)
+            .recoil(2.3f, 0.9f).spread(3.5f, 0.3f).reload(52, 12).range(85)
+            .armorPen(0.55f).zoom(1.3f).aimTicks(7).volume(6f).knockback(0.1f).build());
+
     // ---------------- Shotguns ----------------
     public static final GunStats REMINGTON_870 = add(GunStats.builder("remington_870", SHOTGUN, G12)
             .damage(2.5f).pellets(8).rpm(50).mag(6).modes(SEMI).velocity(400)
@@ -91,6 +116,13 @@ public final class Guns {
             .recoil(4.0f, 1.2f).spread(6.0f, 4.5f).singleShellReload(10).range(18)
             .armorPen(0.0f).headshot(1.25f).zoom(1.15f).aimTicks(6).slots(OPTIC, MAGAZINE, SIDE)
             .volume(6f).knockback(0.05f).build());
+
+    /** Franchi SPAS-12: heavy pump gun with an 8 round tube, the hardest kicking shotgun. */
+    public static final GunStats SPAS_12 = add(GunStats.builder("spas_12", SHOTGUN, G12)
+            .damage(2.5f).pellets(9).rpm(60).mag(8).modes(SEMI).velocity(400)
+            .recoil(5.2f, 1.5f).spread(6.5f, 4.8f).singleShellReload(11).range(16)
+            .armorPen(0.0f).headshot(1.25f).zoom(1.15f).aimTicks(6).slots(OPTIC, MAGAZINE, SIDE)
+            .pumpAction().volume(6.5f).knockback(0.07f).build());
 
     /** Early survival side-by-side: two quick shots, then a slow break-open reload. */
     public static final GunStats DOUBLE_BARREL = add(GunStats.builder("double_barrel", SHOTGUN, G12)
@@ -124,6 +156,13 @@ public final class Guns {
             .recoil(9.0f, 2.0f).spread(10.0f, 0.05f).reload(80, 20).range(200)
             .headshot(2.0f).armorPen(0.85f).scope(10f).aimTicks(14).slots(UNDERBARREL)
             .movePenalty(0.25f).volume(9f).knockback(0.4f).build());
+
+    /** Accuracy International AWM in .338 Lapua: bolt action, flattest and longest reaching rifle short of the .50. */
+    public static final GunStats AWM = add(GunStats.builder("awm", SNIPER, C338LM)
+            .damage(21f).rpm(40).mag(5).modes(SEMI).velocity(936)
+            .recoil(6.5f, 1.2f).spread(9.0f, 0.04f).reload(64, 16).range(180)
+            .headshot(2.0f).armorPen(0.70f).scope(10f).aimTicks(12).slots(MUZZLE, UNDERBARREL)
+            .boltAction().movePenalty(0.1f).volume(7.5f).knockback(0.2f).build());
 
     // ---------------- Launchers ----------------
     /** RPG-7: reloadable rocket launcher, rockets boost after launch. Mind the backblast. */
@@ -159,6 +198,13 @@ public final class Guns {
             .recoil(1.4f, 0.8f).spread(5.5f, 1.4f).reload(130, 0).range(90)
             .armorPen(0.50f).zoom(1.3f).aimTicks(10).slots(OPTIC, UNDERBARREL)
             .movePenalty(0.2f).volume(6f).knockback(0.08f).build());
+
+    /** RPK: long, heavy-barrelled AK with a 75 round drum, fed like a rifle. */
+    public static final GunStats RPK = add(GunStats.builder("rpk", LMG, C762X39)
+            .damage(7f).rpm(600).mag(75).modes(SEMI, AUTO).velocity(745)
+            .recoil(1.5f, 0.7f).spread(4.5f, 0.8f).reload(85, 15).range(80)
+            .armorPen(0.30f).zoom(1.3f).aimTicks(8).slots(OPTIC, MUZZLE, UNDERBARREL, SIDE)
+            .movePenalty(0.12f).volume(5.5f).knockback(0.08f).build());
 
     private Guns() {}
 

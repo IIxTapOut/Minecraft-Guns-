@@ -234,6 +234,35 @@ def early_guns():
                                         (pitch(seg('bolt', 0.82, 0.25), 0.9), 0.5)), peak=0.8, drive=1.1))
 
 
+def stage2():
+    """Second wave of guns, derived from the same recordings (only these files are written)."""
+    v = [0.985, 1.0, 1.015]
+    G = {}
+    burst = [shot('rifle_burst', o, 0.095) for o in (0.0, 0.1, 0.2)]
+    # MP7: tiny high pressure 4.6 mm, a sharp snap with little body
+    G['mp7'] = [master(tail(filt(pitch(b, 1.05 * v[i]), 'highpass', 220), 0.4, 0.5, lp=5500, seed=50 + i), length=0.55, decay=0.11)
+                for i, b in enumerate(burst)]
+    # AK-74: the AK action, but the big brake makes it sharper and louder to the sides
+    ak = [shot('ak47_a', 0, 1.6), shot('ak47_b', 0, 1.6), pitch(shot('ak47_a', 0, 1.6), 0.98)]
+    G['ak74'] = [master(shelf(pitch(x, 1.05), 2500, 3, 'high'), length=1.3, decay=0.2) for x in ak]
+    # RPK: same family, longer barrel: a little deeper and rounder
+    G['rpk'] = [master(shelf(tail(pitch(x, 0.95), 0.6, 0.35, seed=60 + i), 160, 2), length=1.3, decay=0.2) for i, x in enumerate(ak)]
+    m4 = shot('m4a1', 0, 1.6)
+    G['g36'] = [master(tail(pitch(m4, 0.97 * r), 0.5, 0.3, lp=4500, seed=70 + i), length=1.3, decay=0.18) for i, r in enumerate(v)]
+    # SCAR-H: full power 7.62x51 from a short barrel: heavy, with a lot of blast
+    sn = loudest_shots('sniper', 3, gap=0.5)
+    G['scar_h'] = [master(shelf(mix((pitch(m4, 0.86 * v[i]), 0.8), (pitch(shot('sniper', o, 1.2), 1.08), 0.6)), 150, 3),
+                          length=1.4, drive=1.4, decay=0.25) for i, o in enumerate(sn)]
+    # AWM: .338 Lapua, between the M24 and the Barrett, long rolling tail
+    G['awm'] = [master(shelf(tail(pitch(shot('sniper', o, 1.8), 0.9), 1.3, 0.3, lp=2500, seed=80 + i), 130, 4),
+                       length=2.0, drive=1.5, decay=0.55) for i, o in enumerate(sn)]
+    G['spas_12'] = [master(shelf(pitch(shot('shotgun_dod', o, 1.0), 0.96), 140, 4), length=1.1, drive=1.3, decay=0.3)
+                    for o in loudest_shots('shotgun_dod', 3, gap=0.5)]
+    for gid, xs in G.items():
+        for i, x in enumerate(xs, 1):
+            save(f'shot/{gid}_{i}', x)
+
+
 def suppressed():
     for i, o in enumerate(loudest_shots('p226_supp', 3, gap=0.3), 1):
         save(f'shot/suppressed_pistol_{i}', master(shot('p226_supp', o, 0.5), peak=0.8, length=0.5))
@@ -549,11 +578,15 @@ def main():
     if sys.argv[1:] == ['artillery']:
         artillery()
         return
+    if sys.argv[1:] == ['stage2']:
+        stage2()
+        return
     if sys.argv[1:] == ['helicopter']:
         helicopter()
         return
     G = guns()
     early_guns()
+    stage2()
     suppressed()
     distant(G)
     mech()

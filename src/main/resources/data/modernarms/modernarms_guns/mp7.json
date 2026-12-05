@@ -1,0 +1,33 @@
+{
+  "class": "smg",
+  "caliber": "c46x30",
+  "damage": 4.2,
+  "rpm": 950,
+  "magazine": 40,
+  "fire_modes": [
+    "semi",
+    "auto"
+  ],
+  "muzzle_velocity": 735.0,
+  "recoil_vertical": 0.6,
+  "recoil_horizontal": 0.3,
+  "hip_spread": 2.8,
+  "ads_spread": 0.5,
+  "reload_ticks": 46,
+  "empty_reload_extra_ticks": 12,
+  "effective_range": 45.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.5,
+  "ads_zoom": 1.25,
+  "aim_ticks": 4,
+  "attachment_slots": [
+    "optic",
+    "muzzle",
+    "underbarrel",
+    "magazine",
+    "side"
+  ],
+  "sound_volume": 3.5,
+  "knockback": 0.05
+}

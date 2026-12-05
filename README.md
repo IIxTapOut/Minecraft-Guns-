@@ -1,12 +1,12 @@
 # Modern Arms – moderne Schusswaffen für Minecraft 1.21.1 (NeoForge)
 
-16 realistische Waffen nach echten Vorbildern, 10 echte Kaliber, Projektilballistik,
+26 realistische Schusswaffen und 3 Werfer nach echten Vorbildern, 13 echte Kaliber, Projektilballistik,
 Rückstoß, Feuermodi, Aufsätze mit echtem Nutzen und vollständig über Vanilla-Rezepte craftbar.
 Dazu kommen echte Waffensounds mit Fern-Echo, Ego-Arme mit sichtbarem Magazinwechsel, Spezialmunition,
 eine Waffenwerkbank, Granaten, bewaffnete Söldner, Militärstrukturen (Söldnerlager, Checkpoints,
 Bunker), Baupläne, ein Büchsenmacher-Dorfbewohner, Schutzausrüstung, Sanität, ein eigener
 Fortschrittsbaum, per Datapack anpassbare Waffenwerte sowie craftbare Fahrzeuge (Geländewagen,
-Kampfpanzer, Schützenpanzer) mit Treibstoff, Munition und sichtbaren Umbauten. Ausgelegt dafür, sich nahtlos in ein
+Kampfpanzer, Schützenpanzer, Raketenwerfer, Kampfhubschrauber) mit Treibstoff, Munition und sichtbaren Umbauten. Ausgelegt dafür, sich nahtlos in ein
 normales Vanilla-Survival einzufügen.
 
 ## Installation
@@ -50,6 +50,27 @@ Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
 | Barrett M82A1 | Anti-Material | .50 BMG | 26 | 60 | 10 | 853 |
 | FN M249 | LMG | 5,56×45 mm | 5,5 | 800 | 100 | 915 |
 | PKM | LMG | 7,62×54R | 7,5 | 650 | 100 | 825 |
+| **Frühe Waffen** (ohne Bauplan) | | | | | | |
+| S&W Model 686 | Revolver | .357 Magnum | 8,5 | 180 | 6 (einzeln laden) | 440 |
+| Doppelflinte | Schrotflinte | 12 Gauge | 9 × 2,6 | 2 Schüsse kurz nacheinander | 2 (Kipplauf) | 410 |
+| Mosin-Nagant M91/30 | Repetierer | 7,62×54R | 13 | 35 | 5 (Ladestreifen) | 865 |
+| **Stufe 2** | | | | | | |
+| HK MP7A1 | MP / PDW | 4,6×30 mm | 4,2 | 950 | 40 | 735 |
+| AK-74M | Sturmgewehr | 5,45×39 mm | 6,2 | 650 | 30 | 900 |
+| HK G36 | Sturmgewehr | 5,56×45 mm | 6 | 750 | 30 | 920 |
+| FN SCAR-H | Kampfgewehr | 7,62×51 mm | 9 | 600 | 20 | 790 |
+| Franchi SPAS-12 | Schrotflinte | 12 Gauge | 9 × 2,5 | 60 (Pump) | 8 | 400 |
+| AI AWM | Scharfschützengewehr | .338 Lapua Magnum | 21 | 40 (Repetierer) | 5 | 936 |
+| RPK | LMG | 7,62×39 mm | 7 | 600 | 75 (Trommel) | 745 |
+
+Die Stufe-2-Waffen haben jeweils eine eigene Nische:
+* **MP7**: kleines, schnelles 4,6-mm-Geschoss mit 50 % Rüstungsdurchschlag, kaum Rückstoß, 40-Schuss-Magazin im Griff.
+* **AK-74**: die AK in 5,45 mm; die große Mündungsbremse macht sie deutlich ruhiger als die AK-47, dafür etwas weniger Schaden.
+* **G36**: eingebaute 3×-Optik im Tragegriff, Feuerstoß-Modus, durchsichtiges Magazin.
+* **SCAR-H**: 7,62 × 51 mm im Sturmgewehr-Format, trifft fast wie ein DMR, tritt aber kräftig; nur 20 Schuss.
+* **SPAS-12**: die schwerste Pumpflinte, 8 Patronen im Röhrenmagazin, 9 Schrotkugeln pro Schuss.
+* **AWM**: .338 Lapua zwischen M24 und Barrett, 180 m effektive Reichweite, 10×-Zielfernrohr, 70 % Durchschlag.
+* **RPK**: lange, schwere AK mit 75-Schuss-Trommel; schießt die verbreitete 7,62×39 und lädt wie ein Gewehr, also schneller als Gurt-MGs.
 
 Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
 
@@ -107,6 +128,9 @@ Hülse = Kupferbarren, Treibladung = Schwarzpulver, Geschoss = Eisennugget.
 | 7,62×51 mm | 2 Kupfer, 2 Schwarzpulver, 3 Nuggets | 16 |
 | 12 Gauge | Papier, Kupfer, Schwarzpulver, 3 Nuggets | 12 |
 | .50 BMG | 3 Kupfer, 3 Schwarzpulver, Eisenbarren | 8 |
+| 4,6×30 mm | Kupfer, Schwarzpulver, Nugget, Feuerstein | 30 |
+| 5,45×39 mm | Kupfer, 2 Schwarzpulver, Nugget | 24 |
+| .338 Lapua Magnum | 2 Kupfer, 3 Schwarzpulver, 3 Nuggets | 10 |
 
 ## Waffenteile
 | Teil | Rezept |
@@ -131,10 +155,10 @@ einen **Bauplan**, der im Rezept in der dritten Reihe in der Mitte liegt und dab
 
 | Bauplan | Waffen |
 |---|---|
-| MP | MP5, Uzi, P90, Benelli M4 |
-| Sturmgewehr | AK-47, M4A1, AUG |
-| Präzision | SWD, M24, Barrett M82 |
-| MG | M249, PKM |
+| MP | MP5, Uzi, P90, MP7, Benelli M4, SPAS-12 |
+| Sturmgewehr | AK-47, M4A1, AUG, AK-74, G36, SCAR-H |
+| Präzision | SWD, M24, Barrett M82, AWM |
+| MG | M249, PKM, RPK |
 
 Baupläne findet man in Waffenkisten und Militärstrukturen, kauft sie beim Büchsenmacher oder
 (selten) beim fahrenden Händler, und Söldner lassen sie mit 5 % fallen. Kopieren: Bauplan +

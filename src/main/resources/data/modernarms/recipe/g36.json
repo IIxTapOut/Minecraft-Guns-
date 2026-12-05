@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRB",
+    "SDG",
+    " Z "
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "B": {
+      "item": "modernarms:barrel"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "D": {
+      "item": "minecraft:black_dye"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_rifle"
+    }
+  },
+  "result": {
+    "id": "modernarms:g36",
+    "count": 1
+  },
+  "group": "guns"
+}

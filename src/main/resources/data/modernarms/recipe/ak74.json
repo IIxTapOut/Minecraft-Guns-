@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRB",
+    " IG",
+    " Z "
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "B": {
+      "item": "modernarms:barrel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_rifle"
+    }
+  },
+  "result": {
+    "id": "modernarms:ak74",
+    "count": 1
+  },
+  "group": "guns"
+}

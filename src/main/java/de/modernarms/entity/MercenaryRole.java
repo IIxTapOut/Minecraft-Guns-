@@ -16,10 +16,10 @@ import java.util.List;
  */
 public enum MercenaryRole {
     RIFLEMAN(55, null, 24, 0.30, 1.0f),
-    SNIPER(11, List.of("svd", "m24", "mosin_nagant"), 22, 0.30, 0.45f),
-    HEAVY(12, List.of("m249", "pkm"), 36, 0.25, 1.15f),
+    SNIPER(11, List.of("svd", "m24", "mosin_nagant", "awm"), 22, 0.30, 0.45f),
+    HEAVY(12, List.of("m249", "pkm", "rpk"), 36, 0.25, 1.15f),
     MEDIC(12, List.of("mp5", "glock_17", "uzi"), 24, 0.32, 1.0f),
-    OFFICER(10, List.of("m1911", "desert_eagle", "m4a1", "aug"), 28, 0.30, 0.85f);
+    OFFICER(10, List.of("m1911", "desert_eagle", "m4a1", "aug", "scar_h"), 28, 0.30, 0.85f);
 
     public final int weight;
     /** null = the general random weapon pool */

@@ -4,13 +4,10 @@
   "pattern": [
     "  I",
     " I ",
-    "X  "
+    "I  "
   ],
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "X": {
       "item": "minecraft:iron_ingot"
     }
   },

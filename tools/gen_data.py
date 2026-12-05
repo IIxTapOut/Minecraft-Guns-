@@ -14,7 +14,8 @@ def write(path, obj):
 
 GUNS = ['glock_17', 'm1911', 'desert_eagle', 'mp5', 'uzi', 'p90', 'ak47', 'm4a1', 'aug',
         'remington_870', 'benelli_m4', 'svd', 'm24', 'barrett_m82', 'm249', 'pkm',
-        'sw_686', 'double_barrel', 'mosin_nagant', 'rpg7', 'm72_law', 'm320']
+        'sw_686', 'double_barrel', 'mosin_nagant', 'rpg7', 'm72_law', 'm320',
+        'mp7', 'ak74', 'g36', 'scar_h', 'spas_12', 'awm', 'rpk']
 
 # ------------------------------------------------------------------ recipes
 def shaped(name, pattern, keys, result, count=1, group=None):
@@ -76,10 +77,18 @@ gun_recipes = {
     'rpg7':          (['WLS', ' TI'], {'W': WS, 'L': LB, 'S': SG, 'T': M('trigger_group'), 'I': I}),
     'm72_law':       (['IRI', ' H '], {'I': I, 'R': M('rocket_66mm'), 'H': 'minecraft:tripwire_hook'}),
     'm320':          (['IBT', ' P '], {'I': I, 'B': SB, 'T': M('trigger_group'), 'P': PS}),
+    # stage 2
+    'mp7':           (['PRS', ' D '], {'P': PS, 'R': R, 'S': SB, 'D': D}),
+    'ak74':          (['PRB', ' IG'], {'P': PS, 'R': R, 'B': B, 'I': I, 'G': GS}),
+    'g36':           (['PRB', 'SDG'], {'P': PS, 'R': R, 'B': B, 'S': SG, 'D': D, 'G': GS}),
+    'scar_h':        (['PRL', 'IGI'], {'P': PS, 'R': R, 'L': LB, 'I': I, 'G': GS}),
+    'spas_12':       (['IRL', ' GP'], {'I': I, 'R': R, 'L': LB, 'G': GS, 'P': PS}),
+    'awm':           (['PRH', 'SDI'], {'P': PS, 'R': R, 'H': HB, 'S': SG, 'D': 'minecraft:diamond', 'I': I}),
+    'rpk':           (['WRL', 'IGI'], {'W': WS, 'R': R, 'L': LB, 'I': I, 'G': GS}),
 }
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
-BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'benelli_m4'], 'rifle': ['ak47', 'm4a1', 'aug'],
-              'marksman': ['svd', 'm24', 'barrett_m82'], 'lmg': ['m249', 'pkm'],
+BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'mp7', 'benelli_m4', 'spas_12'], 'rifle': ['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h'],
+              'marksman': ['svd', 'm24', 'barrett_m82', 'awm'], 'lmg': ['m249', 'pkm', 'rpk'],
               'launcher': ['rpg7', 'm72_law', 'm320'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
@@ -106,12 +115,15 @@ ammo = {
     'ammo_762x51':  ([C, C, G, G, N, N, N], 16),
     'ammo_12g':     (['minecraft:paper', C, G, N, N, N], 12),
     'ammo_50bmg':   ([C, C, C, G, G, G, I], 8),
+    'ammo_46x30':   ([C, G, N, F], 30),
+    'ammo_545x39':  ([C, G, G, N], 24),
+    'ammo_338lm':   ([C, C, G, G, G, N, N, N], 10),
 }
 for name, (ing, count) in ammo.items():
     shapeless(name, ing, M(name), count, group='ammo')
 # variants: AP = hardened steel core (iron + flint), tracer = glowstone pyrotechnic charge in the base
-AP_CALS = ['ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg', 'ammo_57x28']
-TRACER_CALS = ['ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg']
+AP_CALS = ['ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg', 'ammo_57x28', 'ammo_46x30', 'ammo_545x39', 'ammo_338lm']
+TRACER_CALS = ['ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg', 'ammo_545x39', 'ammo_338lm']
 for name in AP_CALS:
     shapeless(f'{name}_ap', [M(name)] * 8 + [I], M(f'{name}_ap'), 8, group='ammo_ap')
 for name in TRACER_CALS:
@@ -166,11 +178,13 @@ small = ([item_entry(M(p), 5) for p in PART_IDS]
          + [item_entry(M('bandage'), 3, 1, 3)]
          + [{'type': 'minecraft:empty', 'weight': 14}])
 large = ([item_entry(M(p), 4) for p in PART_IDS]
-         + [item_entry(M(a), 3, 8, 24) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28']]
+         + [item_entry(M(a), 3, 8, 24) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28', 'ammo_545x39', 'ammo_46x30']]
+         + [item_entry(M('ammo_338lm'), 1, 4, 10)]
          + [item_entry(M(a), 1, 4, 12) for a in ('ammo_556_ap', 'ammo_762x39_tracer', 'ammo_12g_slug')]
          + [item_entry(M('frag_grenade'), 3, 1, 3), item_entry(M('flashbang'), 2, 1, 2)]
          + [item_entry(M(a), 2) for a in ('red_dot', 'acog', 'grip', 'suppressor', 'extended_mag', 'laser', 'flashlight', 'bipod')]
-         + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870', 'sw_686', 'double_barrel', 'mosin_nagant')]
+         + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870', 'sw_686', 'double_barrel', 'mosin_nagant',
+                                          'ak74', 'mp7', 'spas_12')]
          + [item_entry(M('blueprint_' + b), 2 if b in ('smg', 'rifle') else 1) for b in BLUEPRINTS]
          + [item_entry(M('medkit'), 2), item_entry(M('ballistic_helmet'), 1), item_entry(M('plate_carrier'), 1)]
          + [item_entry(M('m72_law'), 1), item_entry(M('rocket_pg7'), 1, 1, 2), item_entry(M('grenade_40mm'), 2, 2, 6)]
@@ -243,11 +257,14 @@ names_de = {
     'm24': 'M24 SWS', 'barrett_m82': 'Barrett M82A1', 'm249': 'FN M249', 'pkm': 'PKM',
     'sw_686': 'S&W Model 686', 'mosin_nagant': 'Mosin-Nagant M91/30',
     'rpg7': 'RPG-7', 'm72_law': 'M72 LAW', 'm320': 'HK M320',
+    'mp7': 'HK MP7A1', 'ak74': 'AK-74M', 'g36': 'HK G36', 'scar_h': 'FN SCAR-H', 'spas_12': 'Franchi SPAS-12',
+    'awm': 'Accuracy International AWM', 'rpk': 'RPK',
 }
 ammo_names = {
     'ammo_9mm': '9×19mm', 'ammo_45acp': '.45 ACP', 'ammo_357': '.357 Magnum', 'ammo_50ae': '.50 AE', 'ammo_57x28': '5,7×28mm',
     'ammo_556': '5,56×45mm NATO', 'ammo_762x39': '7,62×39mm', 'ammo_762x54r': '7,62×54mmR',
     'ammo_762x51': '7,62×51mm NATO', 'ammo_12g': '12 Gauge', 'ammo_50bmg': '.50 BMG',
+    'ammo_46x30': '4,6×30mm', 'ammo_545x39': '5,45×39mm', 'ammo_338lm': '.338 Lapua Magnum',
 }
 ammo_names_en = {k: v.replace(',', '.') for k, v in ammo_names.items()}
 
@@ -509,8 +526,9 @@ ADV += [
      'Bewaffnet', 'Armed', 'Besorge dir eine Schusswaffe', 'Get your hands on a gun', False),
     ('blueprint', 'first_gun', 'blueprint_rifle', 'task', {'b': has(f'#{MOD}:blueprints')}, None, 0,
      'Geheime Pläne', 'Classified', 'Finde oder kaufe einen Bauplan', 'Find or buy a blueprint', False),
-    ('assault_rifle', 'blueprint', 'm4a1', 'task', {g: has(M(g)) for g in ('ak47', 'm4a1', 'aug')}, [['ak47', 'm4a1', 'aug']], 0,
-     'Sturmgewehr', 'Assault Rifle', 'Besorge ein AK-47, M4A1 oder AUG', 'Obtain an AK-47, M4A1 or AUG', False),
+    ('assault_rifle', 'blueprint', 'm4a1', 'task', {g: has(M(g)) for g in ('ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h')},
+     [['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h']], 0,
+     'Sturmgewehr', 'Assault Rifle', 'Besorge ein Sturmgewehr (AK, M4A1, AUG, G36 oder SCAR)', 'Obtain an assault rifle (AK, M4A1, AUG, G36 or SCAR)', False),
     ('heavy_hitter', 'assault_rifle', 'barrett_m82', 'challenge', {'b': has(M('barrett_m82'))}, None, 100,
      'Anti-Material', 'Anti-Materiel', 'Besorge eine Barrett M82', 'Obtain a Barrett M82', False),
     ('first_kill', 'first_gun', 'ammo_9mm', 'task', {'k': kill(blow=gunfire)}, None, 0,

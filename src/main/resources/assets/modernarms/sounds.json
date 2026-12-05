@@ -373,6 +373,125 @@
       }
     ]
   },
+  "mp7_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/mp7_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/mp7_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/mp7_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ak74_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/ak74_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/ak74_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/ak74_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "g36_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/g36_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/g36_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/g36_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "scar_h_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/scar_h_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/scar_h_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/scar_h_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "spas_12_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/spas_12_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/spas_12_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/spas_12_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "awm_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/awm_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/awm_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/awm_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rpk_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/rpk_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/rpk_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/rpk_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "suppressed_pistol": {
     "subtitle": "subtitles.modernarms.suppressed",
     "sounds": [
