@@ -3,8 +3,10 @@
 16 realistische Waffen nach echten Vorbildern, 10 echte Kaliber, Projektilballistik,
 Rückstoß, Feuermodi, Aufsätze mit echtem Nutzen und vollständig über Vanilla-Rezepte craftbar.
 Dazu kommen echte Waffensounds mit Fern-Echo, Ego-Arme mit sichtbarem Magazinwechsel, Spezialmunition,
-eine Waffenwerkbank, Granaten, bewaffnete Söldner, Waffenkisten in Strukturen und per Datapack
-anpassbare Waffenwerte.
+eine Waffenwerkbank, Granaten, bewaffnete Söldner, Militärstrukturen (Söldnerlager, Checkpoints,
+Bunker), Baupläne, ein Büchsenmacher-Dorfbewohner, Schutzausrüstung, Sanität, ein eigener
+Fortschrittsbaum und per Datapack anpassbare Waffenwerte. Ausgelegt dafür, sich nahtlos in ein
+normales Vanilla-Survival einzufügen.
 
 ## Installation
 1. Minecraft **1.21.1** mit **NeoForge 21.1.x** installieren.
@@ -122,6 +124,26 @@ Die Waffen werden aus diesen Teilen zusammengesetzt. Automatikwaffen brauchen
 ein Gasdrucklader-System, Scharfschützengewehre ein Fernrohr (Optik) und Diamant
 oder Netherit (Barrett). Alle Rezepte stehen im Rezeptbuch (JEI/EMI kompatibel).
 
+## Baupläne
+Pistolen, Schrotflinte (Remington) und das Grundzubehör sind frei craftbar. Stärkere Waffen brauchen
+einen **Bauplan**, der im Rezept in der dritten Reihe in der Mitte liegt und dabei **erhalten bleibt**:
+
+| Bauplan | Waffen |
+|---|---|
+| MP | MP5, Uzi, P90, Benelli M4 |
+| Sturmgewehr | AK-47, M4A1, AUG |
+| Präzision | SWD, M24, Barrett M82 |
+| MG | M249, PKM |
+
+Baupläne findet man in Waffenkisten und Militärstrukturen, kauft sie beim Büchsenmacher oder
+(selten) beim fahrenden Händler, und Söldner lassen sie mit 5 % fallen. Kopieren: Bauplan +
+3 Papier + blauer Farbstoff ergibt eine zweite Kopie.
+
+## Büchsenmacher (Dorfbewohner)
+Ein Dorfbewohner mit einer **Waffenwerkbank** als Arbeitsplatz wird zum Büchsenmacher. Er kauft
+Schwarzpulver und Kupfer und verkauft je nach Stufe Munition, Verbände, Waffenteile, Aufsätze,
+Granaten, Sanitätskästen, Schutzausrüstung, AP-Munition und Baupläne.
+
 ## Waffenwerkbank
 Rezept: `I I I` / `B W B` / `B _ B` (Eisen, Bretter, Werkbank in der Mitte).
 Rechtsklick öffnet die Werkbank: Waffe in den mittleren Platz legen, dann Aufsätze in die
@@ -157,11 +179,41 @@ Alle Aufsätze werden am Waffenmodell angezeigt.
 Rechtsklick halten zieht den Stift, der Zünder läuft ab dann („kochen“) – zu lange halten ist keine gute Idee.
 Je länger du hältst, desto weiter fliegt sie; geduckt wird sie gerollt. Granaten prallen von Wänden ab.
 
+## Schutzausrüstung und Sanität
+| Gegenstand | Rezept | Wirkung |
+|---|---|---|
+| Ballistischer Helm | `III` / `I Leder I` | Rüstung 2, hält **50 %** des Schadens von Kopftreffern ab |
+| Schutzplatte | 3 Eisen + Ziegel (formlos) | Zutat |
+| Plattenträger | `L _ L` / `Platte Wolle Platte` / `L Platte L` | Rüstung 6, hält **40 %** von Körpertreffern und 25 % von Splittern ab, 5 % langsamer |
+| Verband | Wolle + Faden → 3 | 1,5 s anlegen: stoppt Blutung, heilt 2 Herzen |
+| Sanitätskasten | 3 Verbände + glitzernde Melone + Honigflasche + Leder | 4 s: stoppt Blutung und Gift, heilt 6 Herzen + Regeneration |
+
+AP-Munition kommt doppelt so oft durch die Schutzausrüstung, jeder abgefangene Treffer kostet
+zusätzlich Haltbarkeit. Spieler, die von Kugeln oder Splittern getroffen werden, können **bluten**
+(½ Herz alle 2 Sekunden, ignoriert Rüstung), bis ein Verband angelegt wird oder der Effekt ausläuft.
+Ein Plattenträger senkt die Gefahr stark. Verbände und Sanitätskästen werden nur benutzt, wenn man
+verletzt ist.
+
 ## Söldner und Beute
 * **Söldner** spawnen selten unter freiem Himmel in der Oberwelt, bei Tag und Nacht (Gruppen von 1–3).
   Sie tragen zufällig Pistole, MP, Sturmgewehr oder Schrotflinte (manchmal mit Aufsatz),
   halten Abstand, weichen seitlich aus, schießen in Feuerstößen, laden nach und werfen Granaten.
-* Beute: Munition, Waffenteile, gelegentlich Aufsätze und Granaten.
+* Manche tragen einen ballistischen Helm oder einen Plattenträger.
+* Beute: Munition, Waffenteile, gelegentlich Aufsätze, Granaten und Baupläne.
+* **Lärm:** Schüsse und Explosionen locken feindliche Monster im Umkreis an (Pistole 32, Gewehr 48,
+  Scharfschützengewehr 64, .50 BMG 80 Blöcke). Mit Schalldämpfer hört man dich nur noch auf wenige Blöcke.
+
+## Militärstrukturen
+Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
+halten Abstand zu Dörfern.
+* **Söldnerlager:** Zelte mit Feldbetten, Waffenwerkbank, Lagerfeuer, Wachturm und Sandsackring,
+  4 Söldner, solange das Lager steht kommen Verstärkungen nach (wie beim Plünderer-Außenposten).
+* **Checkpoint:** Straßensperre mit Schranke, Wachhaus und Sandsack-Stellungen, 4 Söldner.
+* **Bunker:** getarnter Betonbunker mit Schießscharten und Panzertür (Knopf drücken). Darunter eine
+  Waffenkammer mit Werkbank, Kisten und Munitionsfässern sowie ein Mannschaftsraum mit
+  Etagenbetten, 4 Söldner. Die reichste Beute.
+* Die Wachen bleiben dauerhaft (verschwinden nicht), Kisten haben eigene Loot-Tabellen.
+* **Sandsäcke** (Wolle + 4 Sand → 4): mit der Schaufel schnell abbaubar, aber so explosionsfest wie Stein.
 * **Waffenkisten** in Strukturen: Verliese, Minen, Schiffswracks, Waffenschmiede, Tempel,
   vergrabene Schätze, Portalruinen (klein) sowie Plünderer-Außenposten, Waldanwesen, Festungen,
   antike Städte, Bastionen und Endstädte (groß) enthalten Munition, Waffenteile, Aufsätze und Granaten.
@@ -175,9 +227,19 @@ Je länger du hältst, desto weiter fliegt sie; geduckt wird sie gerollt. Granat
 * `grenadeBlockDamage`: Splittergranaten zerstören Blöcke (Standard aus)
 * `mercenaryDamageMultiplier`: Schadensfaktor für Söldner-Waffen (Standard 0.6)
 * `mercenarySpawns`: Söldner spawnen natürlich (Standard an)
+* `gunshotNoise`: Schüsse locken Monster an (Standard an), `noiseRangeMultiplier`: Reichweite dafür
+* `bleeding`: Treffer können Spieler bluten lassen (Standard an)
+
+Die Militärstrukturen lassen sich per Datapack abschalten (eigene `worldgen/structure_set/*.json` mit
+leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).
 
 `config/modernarms-client.toml`:
 * `armsMode`: `HIDE_WHEN_AIMING` (beim Zielen nur die Waffe, Standard) oder `ALWAYS` (Arme immer sichtbar)
+
+## Fortschritte
+Ein eigener Tab „Modern Arms“: Waffenwerkbank → erste Waffe → Bauplan → Sturmgewehr → Barrett,
+erster Abschuss → Kopfschuss → Schuss über 150 Blöcke, Söldner besiegt → Militärstruktur betreten →
+alle drei gefunden, Schutzausrüstung → Sanitäter, Handel mit dem Büchsenmacher.
 
 ## Waffenwerte per Datapack
 Alle Werte jeder Waffe liegen als JSON in `data/modernarms/modernarms_guns/<waffe>.json`
@@ -204,7 +266,9 @@ python3 tools/fetch_sounds.py      # lädt die CC0-Originalaufnahmen nach tools/
 python3 tools/gen_sounds_real.py   # schneidet/mischt daraus die echten Waffensounds + Fern-Sounds
 python3 tools/gen_gunsmith.py      # Waffenwerkbank: Block, Texturen, GUI
 python3 tools/gen_mercenary.py     # Söldner-Skin
-python3 tools/gen_data.py          # Rezepte, Sprachdateien, Loot, Spawns, sounds.json
+python3 tools/gen_items.py         # Baupläne, Sandsäcke, Schutzausrüstung, Sanität, Büchsenmacher-Kleidung
+python3 tools/gen_structures.py    # Söldnerlager, Checkpoint, Bunker (NBT + Worldgen-JSON)
+python3 tools/gen_data.py          # Rezepte, Sprachdateien, Loot, Spawns, Fortschritte, sounds.json
 ```
 Die Modelle sind normale Vanilla-JSON-Modelle und lassen sich in Blockbench öffnen und weiter verfeinern.
 
@@ -216,8 +280,10 @@ AugustSandberg, mahecic, qubodup, barryshamir, straget, klangfabrik, jackthemurr
 Zott820, vabadus, craigsmith, modusmogulus und loganzsound.
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 22 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
-  Granaten, Söldner, Strukturkisten, Datapack-Werte …).
+* `./gradlew runGameTestServer` – 29 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+  Granaten, Söldner, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
+  Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
-  Schusstest durch. `-Parms=true` testet nur Arme/Nachladen.
+  Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
+  normale Welt und fotografiert die generierten Militärstrukturen, `-Pscene=gear` die Schutzausrüstung.
