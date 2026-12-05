@@ -17,6 +17,11 @@ public final class ModTabs {
             .displayItems((params, out) -> {
                 out.accept(ModItems.GUNSMITH_TABLE);
                 out.accept(ModItems.SANDBAGS);
+                out.accept(ModItems.BALLISTIC_HELMET);
+                out.accept(ModItems.PLATE_CARRIER);
+                out.accept(ModItems.BALLISTIC_PLATE);
+                out.accept(ModItems.BANDAGE);
+                out.accept(ModItems.MEDKIT);
                 ModItems.GUNS.values().forEach(g -> out.accept(g.get().createFull()));
                 ModItems.AMMO_KINDS.values().forEach(m -> m.values().forEach(out::accept));
                 ModItems.ATTACHMENTS.values().forEach(out::accept);

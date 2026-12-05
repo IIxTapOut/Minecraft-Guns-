@@ -33,6 +33,10 @@ public final class Config {
             .comment("Multiplier for how far gunfire is heard by mobs (pistol 32, rifle 48, sniper 64, .50 BMG 80 blocks)")
             .defineInRange("noiseRangeMultiplier", 1.0, 0.0, 4.0);
 
+    public static final ModConfigSpec.BooleanValue BLEEDING = BUILDER
+            .comment("Players hit by bullets or shrapnel can start bleeding (stopped by bandages and medkits)")
+            .define("bleeding", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

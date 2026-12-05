@@ -119,6 +119,11 @@ shaped('flashlight', ['IGP'], {'I': I, 'G': 'minecraft:glowstone_dust', 'P': 'mi
 shaped('frag_grenade', [' N ', 'IGI', 'IGI'], {'N': N, 'I': I, 'G': G}, M('frag_grenade'), 2)
 shaped('flashbang', [' N ', 'IGI', 'ILI'], {'N': N, 'I': I, 'G': G, 'L': 'minecraft:glowstone_dust'}, M('flashbang'), 2)
 shaped('gunsmith_table', ['III', 'PTP', 'P P'], {'I': I, 'T': 'minecraft:crafting_table', 'P': '#minecraft:planks'}, M('gunsmith_table'))
+shaped('ballistic_helmet', ['III', 'ILI'], {'I': I, 'L': 'minecraft:leather'}, M('ballistic_helmet'))
+shapeless('ballistic_plate', [I, I, I, 'minecraft:brick'], M('ballistic_plate'))
+shaped('plate_carrier', ['L L', 'PWP', 'LPL'], {'L': 'minecraft:leather', 'P': M('ballistic_plate'), 'W': '#minecraft:wool'}, M('plate_carrier'))
+shapeless('bandage', ['#minecraft:wool', 'minecraft:string'], M('bandage'), 3)
+shapeless('medkit', [M('bandage')] * 3 + ['minecraft:glistering_melon_slice', 'minecraft:honey_bottle', 'minecraft:leather'], M('medkit'))
 shapeless('sandbags', ['#minecraft:wool'] + ['#c:sands'] * 4, M('sandbags'), 4)
 shaped('laser', ['IRA'], {'I': I, 'R': 'minecraft:redstone', 'A': 'minecraft:amethyst_shard'}, M('laser'))
 write(f'data/{MOD}/recipe/attach_attachment.json', {'type': f'{MOD}:attachment', 'category': 'equipment'})
@@ -144,6 +149,7 @@ small = ([item_entry(M(p), 5) for p in PART_IDS]
          + [item_entry(M('frag_grenade'), 2, 1, 2), item_entry(M('flashbang'), 1)]
          + [item_entry(M(a), 1) for a in ('red_dot', 'grip', 'suppressor', 'flashlight')]
          + [item_entry(M('blueprint_smg'), 1), item_entry(M('blueprint_rifle'), 1)]
+         + [item_entry(M('bandage'), 3, 1, 3)]
          + [{'type': 'minecraft:empty', 'weight': 14}])
 large = ([item_entry(M(p), 4) for p in PART_IDS]
          + [item_entry(M(a), 3, 8, 24) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28']]
@@ -152,6 +158,7 @@ large = ([item_entry(M(p), 4) for p in PART_IDS]
          + [item_entry(M(a), 2) for a in ('red_dot', 'acog', 'grip', 'suppressor', 'extended_mag', 'laser', 'flashlight', 'bipod')]
          + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870')]
          + [item_entry(M('blueprint_' + b), 2 if b in ('smg', 'rifle') else 1) for b in BLUEPRINTS]
+         + [item_entry(M('medkit'), 2), item_entry(M('ballistic_helmet'), 1), item_entry(M('plate_carrier'), 1)]
          + [{'type': 'minecraft:empty', 'weight': 6}])
 write(f'data/{MOD}/loot_table/chests/arms_cache_small.json', {'type': 'minecraft:chest', 'pools': [
     {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': small}]})
@@ -174,9 +181,12 @@ write('data/neoforge/loot_modifiers/global_loot_modifiers.json', {
 write(f'data/{MOD}/damage_type/bullet.json', {'message_id': f'{MOD}.bullet', 'exhaustion': 0.1, 'scaling': 'never'})
 write(f'data/{MOD}/damage_type/shrapnel.json', {'message_id': f'{MOD}.shrapnel', 'exhaustion': 0.1, 'scaling': 'never'})
 write(f'data/{MOD}/damage_type/headshot.json', {'message_id': f'{MOD}.headshot', 'exhaustion': 0.1, 'scaling': 'never'})
+write(f'data/{MOD}/damage_type/bleeding.json', {'message_id': f'{MOD}.bleeding', 'exhaustion': 0.0, 'scaling': 'never'})
+write('data/minecraft/tags/damage_type/bypasses_armor.json', {'values': [f'{MOD}:bleeding']})
+write('data/minecraft/tags/damage_type/no_impact.json', {'values': [f'{MOD}:bleeding']})
 dt = [f'{MOD}:bullet', f'{MOD}:headshot', f'{MOD}:shrapnel']
 write('data/minecraft/tags/damage_type/bypasses_cooldown.json', {'values': dt})
-write('data/minecraft/tags/damage_type/no_knockback.json', {'values': dt})
+write('data/minecraft/tags/damage_type/no_knockback.json', {'values': dt + [f'{MOD}:bleeding']})
 write('data/minecraft/tags/damage_type/is_player_attack.json', {'values': []})
 os.remove(os.path.join(ROOT, 'data/minecraft/tags/damage_type/is_player_attack.json'))
 
@@ -326,6 +336,19 @@ def lang(de):
     L[f'death.attack.{MOD}.shrapnel.item'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
     L[f'block.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
     L[f'block.{MOD}.sandbags'] = t('Sandsäcke', 'Sandbags')
+    L[f'item.{MOD}.ballistic_helmet'] = t('Ballistischer Helm', 'Ballistic Helmet')
+    L[f'item.{MOD}.plate_carrier'] = t('Plattenträger', 'Plate Carrier')
+    L[f'item.{MOD}.ballistic_plate'] = t('Schutzplatte', 'Ballistic Plate')
+    L[f'item.{MOD}.bandage'] = t('Verband', 'Bandage')
+    L[f'item.{MOD}.medkit'] = t('Sanitätskasten', 'Medkit')
+    L[f'tooltip.{MOD}.ballistic.helmet'] = t('Hält 50 % des Schadens von Kopftreffern ab', 'Stops 50% of headshot damage')
+    L[f'tooltip.{MOD}.ballistic.carrier'] = t('Hält 40 % des Schadens von Körpertreffern und 25 % von Splittern ab', 'Stops 40% of body hit and 25% of shrapnel damage')
+    L[f'tooltip.{MOD}.ballistic.ap'] = t('Panzerbrechende Munition kommt doppelt so oft durch', 'Armour piercing rounds get through twice as often')
+    L[f'tooltip.{MOD}.bandage'] = t('Stoppt Blutungen, heilt %s Herzen (%s s)', 'Stops bleeding, heals %s hearts (%ss)')
+    L[f'tooltip.{MOD}.medkit'] = t('Stoppt Blutungen und Gift, heilt %s Herzen + Regeneration (%s s)', 'Stops bleeding and poison, heals %s hearts + regeneration (%ss)')
+    L[f'effect.{MOD}.bleeding'] = t('Blutung', 'Bleeding')
+    L[f'death.attack.{MOD}.bleeding'] = t('%1$s ist verblutet', '%1$s bled out')
+    L[f'death.attack.{MOD}.bleeding.player'] = t('%1$s ist im Kampf gegen %2$s verblutet', '%1$s bled out whilst fighting %2$s')
     L[f'container.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
     L[f'gui.{MOD}.gunsmith.help'] = t('Lege eine Waffe in den großen Platz. Ziehe Aufsätze in die Plätze drumherum, um sie anzubringen, oder nimm sie heraus. Hier siehst du dann, wie sich die Werte ändern.',
                                       'Put a gun into the big slot. Drag attachments into the slots around it to fit them, or take them out. The effect on the weapon stats is shown here.')
@@ -378,7 +401,8 @@ supplies = [item_entry('minecraft:bread', 5, 2, 5), item_entry('minecraft:cooked
             item_entry('minecraft:iron_nugget', 3, 3, 9), item_entry('minecraft:gunpowder', 4, 2, 6),
             item_entry('minecraft:copper_ingot', 3, 2, 6), item_entry('minecraft:paper', 2, 2, 5),
             item_entry('minecraft:torch', 3, 4, 12), item_entry('minecraft:leather', 2, 1, 3),
-            item_entry('minecraft:string', 2, 2, 5), item_entry(M('sandbags'), 2, 4, 12)]
+            item_entry('minecraft:string', 2, 2, 5), item_entry(M('sandbags'), 2, 4, 12),
+            item_entry(M('bandage'), 4, 1, 3), item_entry(M('medkit'), 1), item_entry(M('ballistic_plate'), 1, 1, 2)]
 ammo_mix = [item_entry(M(a), 3, 8, 32) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28']] \
     + [item_entry(M(a), 1, 6, 16) for a in ('ammo_556_ap', 'ammo_762x39_ap', 'ammo_556_tracer', 'ammo_12g_slug')] \
     + [item_entry(M('frag_grenade'), 1, 1, 3)]

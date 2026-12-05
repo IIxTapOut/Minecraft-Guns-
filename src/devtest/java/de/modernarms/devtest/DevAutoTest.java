@@ -261,9 +261,61 @@ public final class DevAutoTest {
         });
     }
 
+    private static void gearScenes() {
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().invulnerable = true;
+            sp.teleportTo(lvl, 0.5, -60, 0.5, 0f, 10f);
+            sp.getInventory().setItem(0, gun("m4a1"));
+            sp.getInventory().setItem(1, new ItemStack(ModItems.BANDAGE.get(), 8));
+            sp.getInventory().setItem(2, new ItemStack(ModItems.MEDKIT.get(), 2));
+            sp.getInventory().setItem(3, new ItemStack(ModItems.BALLISTIC_PLATE.get(), 3));
+            sp.getInventory().setItem(4, new ItemStack(ModItems.SANDBAGS.get(), 32));
+            sp.getInventory().setItem(39, new ItemStack(ModItems.BALLISTIC_HELMET.get()));
+            sp.getInventory().setItem(38, new ItemStack(ModItems.PLATE_CARRIER.get()));
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(de.modernarms.registry.ModGear.BLEEDING, 2000));
+            float[] yaws = {180f, 0f, 135f};
+            for (int i = 0; i < 3; i++) {
+                var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                m.moveTo(-2.5 + i * 2.5, -60, 4.5, yaws[i], 0f);
+                m.setYHeadRot(yaws[i]);
+                m.setYBodyRot(yaws[i]);
+                m.setNoAi(true);
+                m.setItemSlot(EquipmentSlot.MAINHAND, gun(i == 1 ? "ak47" : "m4a1"));
+                m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.BALLISTIC_HELMET.get()));
+                m.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.PLATE_CARRIER.get()));
+                lvl.addFreshEntity(m);
+            }
+            for (int x = -6; x <= 6; x++) lvl.setBlockAndUpdate(new BlockPos(x, -60, 7), ModItems.SANDBAGS.get().getBlock().defaultBlockState());
+        }));
+        step(40, mc -> mc.options.hideGui = false);
+        step(20, mc -> shot(mc, "gear_mercs"));
+        step(5, mc -> mc.setScreen(new InventoryScreen(mc.player)));
+        step(20, mc -> shot(mc, "gear_inventory"));
+        step(5, mc -> mc.setScreen(null));
+        step(5, mc -> select(mc, 2));
+        step(5, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        });
+        step(30, mc -> shot(mc, "gear_player_front"));
+        step(5, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void buildSteps() {
         if (SCENE.equals("structures")) {
             structureScenes();
+            return;
+        }
+        if (SCENE.equals("gear")) {
+            gearScenes();
             return;
         }
         String[] hotbar = {"ak47", "m4a1", "glock_17", "mp5", "remington_870", "m24", "barrett_m82", "m249", "p90"};

@@ -75,7 +75,8 @@ public final class ModVillagers {
                 buy(of(Items.GUNPOWDER, 8), 16, 2),
                 buy(of(Items.COPPER_INGOT, 6), 16, 2),
                 sell(1, ammo(Caliber.C9X19, ball, 16), 16, 1),
-                sell(1, ammo(Caliber.C45ACP, ball, 12), 16, 1)));
+                sell(1, ammo(Caliber.C45ACP, ball, 12), 16, 1),
+                sell(1, of(ModItems.BANDAGE.get(), 3), 12, 1)));
         t.get(2).addAll(List.of(
                 sell(2, ammo(Caliber.G12, ball, 10), 12, 5),
                 sell(2, ammo(Caliber.C556, ball, 16), 12, 5),
@@ -88,19 +89,22 @@ public final class ModVillagers {
                 sell(3, of(ModItems.FRAG_GRENADE.get(), 1), 8, 10),
                 sell(6, att(AttachmentType.GRIP), 6, 10),
                 sell(8, att(AttachmentType.SUPPRESSOR), 4, 15),
-                sell(4, of(ModItems.GAS_SYSTEM.get(), 1), 6, 10)));
+                sell(4, of(ModItems.GAS_SYSTEM.get(), 1), 6, 10),
+                sell(5, of(ModItems.MEDKIT.get(), 1), 6, 10)));
         t.get(4).addAll(List.of(
                 blueprint(Blueprint.RIFLE, 18, 20),
                 sell(10, att(AttachmentType.ACOG), 4, 20),
                 sell(8, att(AttachmentType.EXTENDED_MAG), 4, 20),
                 sell(6, att(AttachmentType.LASER), 4, 15),
                 sell(6, att(AttachmentType.FLASHLIGHT), 4, 15),
-                sell(4, ammo(Caliber.C556, AmmoKind.AP, 12), 8, 15)));
+                sell(4, ammo(Caliber.C556, AmmoKind.AP, 12), 8, 15),
+                sell(12, of(ModItems.BALLISTIC_HELMET.get(), 1), 3, 20)));
         t.get(5).addAll(List.of(
                 blueprint(Blueprint.MARKSMAN, 24, 30),
                 blueprint(Blueprint.LMG, 24, 30),
                 sell(16, att(AttachmentType.VARIABLE_SCOPE), 3, 30),
-                sell(6, ammo(Caliber.C50BMG, ball, 8), 6, 20)));
+                sell(6, ammo(Caliber.C50BMG, ball, 8), 6, 20),
+                sell(20, of(ModItems.PLATE_CARRIER.get(), 1), 3, 30)));
     }
 
     @SubscribeEvent

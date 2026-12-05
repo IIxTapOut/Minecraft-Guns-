@@ -99,8 +99,14 @@ public class MercenaryEntity extends Monster {
         RandomSource rnd = level.getRandom();
         if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, randomGun(rnd));
         setDropChance(EquipmentSlot.MAINHAND, 0.06f);
-        if (rnd.nextFloat() < 0.2f + 0.1f * difficulty.getSpecialMultiplier()) {
-            setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        float hard = difficulty.getSpecialMultiplier();
+        if (rnd.nextFloat() < 0.25f + 0.15f * hard) {
+            setItemSlot(EquipmentSlot.HEAD, new ItemStack(rnd.nextFloat() < 0.6f ? ModItems.BALLISTIC_HELMET.get() : Items.IRON_HELMET));
+            setDropChance(EquipmentSlot.HEAD, 0.05f);
+        }
+        if (rnd.nextFloat() < 0.08f + 0.12f * hard) {
+            setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.PLATE_CARRIER.get()));
+            setDropChance(EquipmentSlot.CHEST, 0.04f);
         }
         grenades = rnd.nextFloat() < 0.45f ? 1 + (rnd.nextFloat() < 0.3f ? 1 : 0) : 0;
         GunStats st = gun();

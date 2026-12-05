@@ -195,3 +195,198 @@ if __name__ == '__main__':
     wjson('models/item/sandbags.json', {'parent': 'modernarms:block/sandbags'})
     wjson('blockstates/sandbags.json', {'variants': {'': {'model': 'modernarms:block/sandbags'}}})
     print('sandbags generated')
+
+
+# ------------------------------------------------------------------ ballistic gear + medical items
+OLIVE = (98, 103, 62); OLIVE_D = (72, 76, 44); OLIVE_L = (122, 127, 82); STRAP = (52, 54, 38)
+
+
+def jitter(rnd, col, j=7):
+    return tuple(max(0, min(255, c + rnd.randint(-j, j))) for c in col[:3]) + (255,)
+
+
+def ballistic_layer():
+    import random
+    rnd = random.Random(21)
+    img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+    px = img.load()
+
+    def fill(rect, col, rows=None, cols=None):
+        x, y, w, h = rect
+        for j in range(h):
+            if rows is not None and j not in rows: continue
+            for i in range(w):
+                if cols is not None and i not in cols: continue
+                px[x + i, y + j] = jitter(rnd, col)
+
+    # helmet: shell over the top half of the head, ear cut-outs, rail and NVG mount at the front
+    h = box_faces(0, 0, 8, 8, 8)
+    fill(h['top'], OLIVE)
+    for f in ('right', 'left', 'back'):
+        fill(h[f], OLIVE, rows=range(0, 4))
+        x, y, w, _ = h[f]
+        for i in range(w): px[x + i, y + 4] = jitter(rnd, OLIVE_D)
+    fill(h['front'], OLIVE, rows=range(0, 2))
+    fx, fy, _, _ = h['front']
+    for i in range(8): px[fx + i, fy + 2] = jitter(rnd, OLIVE_D)
+    for i in (3, 4):
+        px[fx + i, fy] = (40, 40, 40, 255)
+        px[fx + i, fy + 1] = (55, 55, 55, 255)
+    for f in ('right', 'left'):                    # side rails
+        x, y, w, _ = h[f]
+        for i in range(1, w - 1): px[x + i, y + 2] = jitter(rnd, STRAP)
+    # plate carrier: front/back plates, cummerbund on the sides, magazine pouches in front
+    b = box_faces(16, 16, 8, 12, 4)
+    fill(b['top'], OLIVE, cols=(0, 1, 6, 7))
+    for f in ('front', 'back'):
+        fill(b[f], OLIVE, rows=range(0, 9))
+        x, y, w, _ = b[f]
+        for j in range(9):
+            for i in (0, w - 1):
+                px[x + i, y + j] = jitter(rnd, OLIVE_D)
+        for i in range(w):
+            px[x + i, y + 8] = jitter(rnd, STRAP)
+    for f in ('right', 'left'):
+        fill(b[f], OLIVE_D, rows=range(3, 9))
+    fx, fy, _, _ = b['front']
+    for k in range(3):                                 # three rifle magazine pouches with flaps
+        x0 = fx + 1 + k * 2
+        for j in range(4, 8):
+            px[x0, fy + j] = jitter(rnd, OLIVE_L if j == 4 else OLIVE)
+        px[x0, fy + 3] = jitter(rnd, STRAP)
+    for i in range(2, 6):                              # admin pouch strip
+        px[fx + i, fy + 1] = jitter(rnd, OLIVE_L)
+    bx, by, _, _ = b['back']
+    for i in (3, 4):
+        px[bx + i, by] = jitter(rnd, STRAP)            # drag handle
+    path = os.path.join(RES, 'textures', 'models', 'armor', 'ballistic_layer_1.png')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+
+
+def icon(rows, pal, seed=5):
+    import random
+    rnd = random.Random(seed)
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                px[x, y] = jitter(rnd, pal[ch], 5)
+    return img
+
+
+ICONS = {
+    'ballistic_helmet': ([
+        "................",
+        "................",
+        ".....######.....",
+        "...##LLLLLL##...",
+        "..#LLLLMMLLLL#..",
+        "..#LLLLMMLLLLL#.",
+        ".#LLLLLLLLLLLL#.",
+        ".#OOOOOOOOOOOO#.",
+        ".#OSSSSSSSSSSO#.",
+        ".#OO#......#OO#.",
+        ".#OO#......#OO#.",
+        "..##........##..",
+        "....S......S....",
+        ".....S....S.....",
+        "......SSSS......",
+        "................"], {'#': OLIVE_D, 'L': OLIVE_L, 'O': OLIVE, 'S': STRAP, 'M': (50, 50, 50)}),
+    'plate_carrier': ([
+        "................",
+        "...SS......SS...",
+        "...SS......SS...",
+        "..#OO######OO#..",
+        "..#OOOOOOOOOO#..",
+        "..#OLLLLLLLLO#..",
+        "..#OOOOOOOOOO#..",
+        "..#OOOOOOOOOO#..",
+        "..#PP#PP#PP#O#..",
+        "..#PP#PP#PP#O#..",
+        "..#PP#PP#PP#O#..",
+        "..#OOOOOOOOOO#..",
+        "..SSSSSSSSSSSS..",
+        "..#OOOOOOOOOO#..",
+        "...##########...",
+        "................"], {'#': OLIVE_D, 'L': OLIVE_L, 'O': OLIVE, 'S': STRAP, 'P': (84, 90, 52)}),
+    'ballistic_plate': ([
+        "................",
+        "................",
+        "....########....",
+        "...#GGGGGGGG#...",
+        "..#GGLLLLLLGG#..",
+        "..#GLLLLLLLLG#..",
+        "..#GLLLLLLLLG#..",
+        "..#GLLLLLLLLG#..",
+        "..#GLLLLLLLLG#..",
+        "..#GLLLLLLLLG#..",
+        "..#GGLLLLLLGG#..",
+        "..#GGGGGGGGGG#..",
+        "...##########...",
+        "................",
+        "................",
+        "................"], {'#': (60, 62, 66), 'G': (120, 124, 128), 'L': (156, 160, 164)}),
+    'bandage': ([
+        "................",
+        "................",
+        "................",
+        "....######......",
+        "...#WWWWWW#.....",
+        "..#WWWWWWWW#....",
+        "..#WWWBBWWW#....",
+        "..#WWBBBBWW#WWW.",
+        "..#WWBBBBWWWWWWW",
+        "..#WWWBBWWW#WWW.",
+        "..#WWWWWWWW#....",
+        "...#WWWWWW#.....",
+        "....######......",
+        "................",
+        "................",
+        "................"], {'#': (170, 160, 140), 'W': (236, 230, 214), 'B': (196, 186, 160)}),
+    'medkit': ([
+        "................",
+        "......####......",
+        ".....#....#.....",
+        "..############..",
+        ".#RRRRRRRRRRRR#.",
+        ".#RRRRRWWRRRRR#.",
+        ".#RRRRRWWRRRRR#.",
+        ".#RRRWWWWWWRRR#.",
+        ".#RRRWWWWWWRRR#.",
+        ".#RRRRRWWRRRRR#.",
+        ".#RRRRRWWRRRRR#.",
+        ".#DDDDDDDDDDDD#.",
+        ".#RRRRRRRRRRRR#.",
+        "..############..",
+        "................",
+        "................"], {'#': (70, 20, 20), 'R': (176, 34, 34), 'D': (130, 26, 26), 'W': (240, 240, 240)}),
+}
+
+
+def bleeding_icon():
+    img = Image.new('RGBA', (18, 18), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(18):
+        for x in range(18):
+            # drop: circle at the bottom, cone to the top
+            cx, cy, r = 8.5, 11.0, 5.0
+            in_circle = (x - cx) ** 2 + (y - cy) ** 2 <= r * r
+            in_cone = 2 <= y <= 11 and abs(x - cx) <= (y - 2) * 0.55
+            if in_circle or in_cone:
+                shade = 1.0 - 0.35 * (y / 17)
+                c = (int(200 * shade), int(20 * shade), int(24 * shade), 255)
+                if (x - 6.5) ** 2 + (y - 9.5) ** 2 < 2.2: c = (255, 140, 140, 255)
+                px[x, y] = c
+    path = os.path.join(RES, 'textures', 'mob_effect', 'bleeding.png')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+
+
+if __name__ == '__main__':
+    ballistic_layer()
+    for name, (rows, pal) in ICONS.items():
+        save_tex(name, icon(rows, pal))
+    bleeding_icon()
+    print('gear generated')

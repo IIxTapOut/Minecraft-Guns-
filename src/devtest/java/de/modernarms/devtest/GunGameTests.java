@@ -634,4 +634,58 @@ public class GunGameTests {
         }
         h.succeed();
     }
+
+    private static float damageTaken(GameTestHelper h, int x, net.minecraft.world.item.Item chest, net.minecraft.world.item.Item head,
+                                     net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> type, boolean ap) {
+        var z = h.spawn(EntityType.HUSK, x, 2, 2);
+        for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) z.setItemSlot(slot, ItemStack.EMPTY);
+        if (chest != null) z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(chest));
+        if (head != null) z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(head));
+        var holder = h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(type);
+        float before = z.getHealth();
+        z.hurt(new de.modernarms.entity.BulletDamageSource(holder, null, null, 0f, ap), 10f);
+        float taken = before - z.getHealth();
+        z.discard();
+        return taken;
+    }
+
+    @GameTest(template = RANGE)
+    public static void ballisticGearStopsBullets(GameTestHelper h) {
+        var B = de.modernarms.entity.ModDamageTypes.BULLET;
+        var HS = de.modernarms.entity.ModDamageTypes.HEADSHOT;
+        float iron = damageTaken(h, 1, Items.IRON_CHESTPLATE, null, B, false);
+        float carrier = damageTaken(h, 2, ModItems.PLATE_CARRIER.get(), null, B, false);
+        float carrierAp = damageTaken(h, 3, ModItems.PLATE_CARRIER.get(), null, B, true);
+        h.assertTrue(carrier < iron * 0.7f, "plate carrier stops far more than an iron chestplate: " + carrier + " vs " + iron);
+        h.assertTrue(carrierAp > carrier * 1.2f, "AP rounds get through the plates more: " + carrierAp + " vs " + carrier);
+        float bare = damageTaken(h, 4, null, null, HS, false);
+        float helmet = damageTaken(h, 5, null, ModItems.BALLISTIC_HELMET.get(), HS, false);
+        h.assertTrue(helmet < bare * 0.55f, "helmet stops half of a headshot: " + helmet + " vs " + bare);
+        float helmetBody = damageTaken(h, 6, null, ModItems.BALLISTIC_HELMET.get(), B, false);
+        h.assertTrue(helmetBody > bare * 0.85f, "a helmet does not protect against body hits: " + helmetBody);
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
+    public static void bleedingHurtsAndBandageStopsIt(GameTestHelper h) {
+        var z = h.spawn(EntityType.HUSK, 3, 2, 3);
+        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        float hp = z.getHealth();
+        de.modernarms.registry.ModGear.BLEEDING.get().applyEffectTick(z, 0);
+        h.assertValueEqual(z.getHealth(), hp - 1f, "bleeding ignores armour");
+        var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        p.setHealth(8f);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(de.modernarms.registry.ModGear.BLEEDING, 200));
+        h.assertTrue(ModItems.BANDAGE.get().needsTreatment(p, false), "a bleeding player can bandage");
+        ModItems.BANDAGE.get().treat(p);
+        h.assertFalse(p.hasEffect(de.modernarms.registry.ModGear.BLEEDING), "bandage stops the bleeding");
+        h.assertValueEqual(p.getHealth(), 12f, "bandage heals two hearts");
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200));
+        ModItems.MEDKIT.get().treat(p);
+        h.assertFalse(p.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "medkit cures poison");
+        h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "medkit gives regeneration");
+        p.setHealth(p.getMaxHealth());
+        h.assertFalse(de.modernarms.gear.MedicalItem.needsTreatment(p, true), "a healthy player does not waste a medkit");
+        h.succeed();
+    }
 }

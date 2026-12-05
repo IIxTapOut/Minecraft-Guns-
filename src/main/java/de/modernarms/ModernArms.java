@@ -19,6 +19,8 @@ public class ModernArms {
         ModSounds.REGISTER.register(modBus);
         ModEntities.REGISTER.register(modBus);
         ModBlocks.REGISTER.register(modBus);
+        de.modernarms.registry.ModGear.ARMOR_MATERIALS.register(modBus);
+        de.modernarms.registry.ModGear.EFFECTS.register(modBus);
         ModItems.REGISTER.register(modBus);
         ModMenus.REGISTER.register(modBus);
         de.modernarms.registry.ModVillagers.POI.register(modBus);

@@ -79,6 +79,17 @@ public final class ModItems {
 
     public static final DeferredItem<net.minecraft.world.item.BlockItem> GUNSMITH_TABLE =
             REGISTER.registerSimpleBlockItem(ModBlocks.GUNSMITH_TABLE);
+    public static final DeferredItem<de.modernarms.gear.BallisticArmorItem> BALLISTIC_HELMET = REGISTER.registerItem("ballistic_helmet",
+            p -> new de.modernarms.gear.BallisticArmorItem(ModGear.BALLISTIC, net.minecraft.world.item.ArmorItem.Type.HELMET, p, 0f),
+            new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.HELMET.getDurability(18)));
+    public static final DeferredItem<de.modernarms.gear.BallisticArmorItem> PLATE_CARRIER = REGISTER.registerItem("plate_carrier",
+            p -> new de.modernarms.gear.BallisticArmorItem(ModGear.BALLISTIC, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, p, 0.05f),
+            new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE.getDurability(18)));
+    public static final DeferredItem<Item> BALLISTIC_PLATE = REGISTER.registerSimpleItem("ballistic_plate", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<de.modernarms.gear.MedicalItem> BANDAGE = REGISTER.registerItem("bandage",
+            p -> new de.modernarms.gear.MedicalItem(p, 4f, 30, false), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<de.modernarms.gear.MedicalItem> MEDKIT = REGISTER.registerItem("medkit",
+            p -> new de.modernarms.gear.MedicalItem(p, 12f, 80, true), new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
             REGISTER.registerSimpleBlockItem(ModBlocks.SANDBAGS);
 

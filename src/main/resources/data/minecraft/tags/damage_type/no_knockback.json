@@ -2,6 +2,7 @@
   "values": [
     "modernarms:bullet",
     "modernarms:headshot",
-    "modernarms:shrapnel"
+    "modernarms:shrapnel",
+    "modernarms:bleeding"
   ]
 }

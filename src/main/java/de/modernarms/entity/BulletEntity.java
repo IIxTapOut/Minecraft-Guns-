@@ -347,7 +347,7 @@ public class BulletEntity extends Projectile {
 
         var type = sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(fragment ? ModDamageTypes.SHRAPNEL : headshot ? ModDamageTypes.HEADSHOT : ModDamageTypes.BULLET);
-        BulletDamageSource source = new BulletDamageSource(type, this, getOwner(), armorPen);
+        BulletDamageSource source = new BulletDamageSource(type, this, getOwner(), armorPen, kind == de.modernarms.gun.AmmoKind.AP);
 
         Vec3 prevMotion = target.getDeltaMovement();
         boolean wasAlive = target.isAlive();
@@ -364,6 +364,15 @@ public class BulletEntity extends Projectile {
                         net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
                     var piece = living.getItemBySlot(slot);
                     if (!piece.isEmpty() && piece.isDamageableItem()) piece.hurtAndBreak(wear, living, slot);
+                }
+            }
+            if (target instanceof net.minecraft.world.entity.player.Player player && Config.BLEEDING.get() && !player.isCreative()) {
+                // a round that got past the plates (or a fragment) may open a wound; it takes a bandage to stop it
+                boolean covered = !headshot && !fragment && de.modernarms.gear.BallisticProtection.wears(player,
+                        net.minecraft.world.entity.EquipmentSlot.CHEST, de.modernarms.registry.ModItems.PLATE_CARRIER.get());
+                float chance = (fragment ? 0.35f : 0.3f) * (covered ? 0.3f : 1f) * Math.min(1f, dmg / 4f);
+                if (random.nextFloat() < chance) {
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(de.modernarms.registry.ModGear.BLEEDING, 200, 0));
                 }
             }
             if (target instanceof LivingEntity living) {
