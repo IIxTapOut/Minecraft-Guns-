@@ -205,7 +205,7 @@ public final class VehicleClient {
 
     private static void bar(GuiGraphics g, Font font, int x, int y, Component label, float frac, int color) {
         g.drawString(font, label, x, y, 0xFFBBBBBB, false);
-        int bx = x + 56, bw = 68;
+        int bx = x + 74, bw = 90; // label column fits "Diesel 200 L"
         g.fill(bx, y + 1, bx + bw, y + 7, 0xFF202020);
         g.fill(bx, y + 1, bx + Math.round(bw * Mth.clamp(frac, 0f, 1f)), y + 7, color);
     }
