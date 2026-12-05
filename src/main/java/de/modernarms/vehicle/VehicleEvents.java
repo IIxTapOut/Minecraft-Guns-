@@ -7,9 +7,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-/** Crew protection: armoured vehicles catch part of the fire aimed at the people inside. */
+/**
+ * Crew protection (armoured vehicles catch part or all of the fire aimed at the people inside), camouflage nets and
+ * smoke screens.
+ */
 @EventBusSubscriber(modid = ModernArms.MODID)
 public final class VehicleEvents {
     private VehicleEvents() {}
@@ -20,10 +25,18 @@ public final class VehicleEvents {
         if (!(rider.getVehicle() instanceof VehicleEntity v) || rider.level().isClientSide) return;
         Entity attacker = e.getSource().getEntity();
         if (attacker != null && attacker.getRootVehicle() == v) return; // own crew
-        float cover = v.crewCover(rider);
-        if (cover <= 0f) return;
         boolean bullet = e.getSource() instanceof BulletDamageSource;
         boolean blast = e.getSource().is(DamageTypeTags.IS_EXPLOSION);
+        if (v.enclosed(rider)) {
+            // inside the hull: whatever hits from outside hits the vehicle instead
+            if (bullet || blast || e.getSource().getDirectEntity() != null || attacker != null) {
+                if (!blast) v.hurt(e.getSource(), e.getAmount());
+                e.setCanceled(true);
+            }
+            return;
+        }
+        float cover = v.crewCover(rider);
+        if (cover <= 0f) return;
         if (bullet && rider.getRandom().nextFloat() < cover) {
             // the round hits the door plate / gun shield instead
             v.hurt(e.getSource(), e.getAmount());
@@ -31,5 +44,20 @@ public final class VehicleEvents {
         } else if (blast) {
             e.setAmount(e.getAmount() * (1f - cover * 0.6f));
         }
+    }
+
+    /** A camouflaged vehicle that stands still is spotted at a fraction of the usual distance. */
+    @SubscribeEvent
+    public static void onVisibility(LivingEvent.LivingVisibilityEvent e) {
+        if (e.getEntity().getVehicle() instanceof VehicleEntity v && v.hidden()) e.modifyVisibility(0.3);
+    }
+
+    /** Mobs do not pick targets they can only see through a smoke screen. */
+    @SubscribeEvent
+    public static void onTarget(LivingChangeTargetEvent e) {
+        LivingEntity mob = e.getEntity();
+        LivingEntity target = e.getNewAboutToBeSetTarget();
+        if (target == null || mob.level().isClientSide) return;
+        if (SmokeScreenEntity.blocksSight(mob.level(), mob.getEyePosition(), target.getEyePosition())) e.setCanceled(true);
     }
 }

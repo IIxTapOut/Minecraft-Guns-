@@ -3,6 +3,7 @@
     "modernarms:blueprint_smg",
     "modernarms:blueprint_rifle",
     "modernarms:blueprint_marksman",
-    "modernarms:blueprint_lmg"
+    "modernarms:blueprint_lmg",
+    "modernarms:blueprint_armor"
   ]
 }

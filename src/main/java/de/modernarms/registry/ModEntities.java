@@ -48,6 +48,14 @@ public final class ModEntities {
                     .updateInterval(1)
                     .build("shell"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.vehicle.SmokeScreenEntity>> SMOKE_SCREEN = REGISTER.register("smoke_screen",
+            () -> EntityType.Builder.<de.modernarms.vehicle.SmokeScreenEntity>of(de.modernarms.vehicle.SmokeScreenEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(10)
+                    .updateInterval(10)
+                    .noSave()
+                    .build("smoke_screen"));
+
     public static final java.util.Map<de.modernarms.vehicle.VehicleType, DeferredHolder<EntityType<?>, EntityType<de.modernarms.vehicle.VehicleEntity>>> VEHICLES =
             new java.util.EnumMap<>(de.modernarms.vehicle.VehicleType.class);
 

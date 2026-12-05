@@ -70,6 +70,34 @@ class Part:
             p.b(cx - half, cx + half, cy - r, cy + r, cz - length / 2, cz + length / 2, mat)
         return holder
 
+    def beam(self, name, x0, x1, a, b, t, mat):
+        """Plate between two (z, y) points, thickness t (glacis plates, track runs around sprockets)."""
+        (za, ya), (zb, yb) = a, b
+        zm, ym = (za + zb) / 2, (ya + yb) / 2
+        length = math.hypot(zb - za, yb - ya)
+        rx = -math.degrees(math.atan2(yb - ya, zb - za))
+        c = self.child(name, (0, ym, zm), (rx, 0, 0))
+        c.b(x0, x1, ym - t / 2, ym + t / 2, zm - length / 2, zm + length / 2, mat)
+        return c
+
+    def star(self, name, cx, cy, cz, r, t, w, mat, n=4):
+        """n thin bars through the axle: sprocket teeth / spokes (2n tips)."""
+        holder = self.child(name, (cx, cy, cz))
+        for k in range(n):
+            p = holder.child(f'{name}_s{k}', (cx, cy, cz), (k * 180.0 / n + 90.0 / n, 0, 0))
+            p.b(cx - w / 2, cx + w / 2, cy - r, cy + r, cz - t / 2, cz + t / 2, mat)
+        return holder
+
+    def yplate(self, name, a, b, y0, y1, t, mat):
+        """Vertical plate along the (x, z) line a -> b, t thick towards +local x (negative t: the other way)."""
+        (xa, za), (xb, zb) = a, b
+        xm, zm = (xa + xb) / 2, (za + zb) / 2
+        length = math.hypot(xb - xa, zb - za)
+        ry = math.degrees(math.atan2(xb - xa, zb - za))
+        c = self.child(name, (xm, (y0 + y1) / 2, zm), (0, ry, 0))
+        c.b(xm + min(0, t), xm + max(0, t), y0, y1, zm - length / 2, zm + length / 2, mat)
+        return c
+
     def walk(self):
         yield self
         for c in self.children:
@@ -344,9 +372,25 @@ def java_part(p, parent, uv, lines, var_of, counter):
         java_part(c, p, uv, lines, var_of, counter)
 
 
+def part_paths(root):
+    out = []
+
+    def rec(p, path):
+        for c in p.children:
+            if c.name.endswith(tuple(f'_s{k}' for k in range(12))):
+                continue
+            q = path + [c.name]
+            out.append('/'.join(q))
+            rec(c, q)
+    rec(root, [])
+    return out
+
+
 def write_java(vehicles):
     methods = []
+    paths = []
     for vid, root, uv, tw, th in vehicles:
+        paths.append(f'        PATHS.put("{vid}", new String[]{{' + ', '.join(f'"{x}"' for x in part_paths(root)) + '});')
         lines = []
         java_part(root, None, uv, lines, {}, [0])
         methods.append(f'''    public static LayerDefinition {vid}() {{
@@ -368,6 +412,16 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 @SuppressWarnings("unused")
 public final class VehicleModels {{
     private VehicleModels() {{}}
+
+    /** Mesh per vehicle id. */
+    public static final java.util.Map<String, java.util.function.Supplier<LayerDefinition>> LAYERS = new java.util.HashMap<>();
+    /** Slash-separated paths (below the mesh root) of every named part, for the renderer's animation lookup. */
+    public static final java.util.Map<String, String[]> PATHS = new java.util.HashMap<>();
+
+    static {{
+{chr(10).join(f'        LAYERS.put("{v[0]}", VehicleModels::{v[0]});' for v in vehicles)}
+{chr(10).join(paths)}
+    }}
 
 {chr(10).join(methods)}}}
 '''
@@ -573,7 +627,331 @@ def jeep():
     return root, Painter('jeep', 'olive')
 
 
-VEHICLES = {'jeep': jeep}
+TREAD_PITCH = 0.1875   # blocks between track cleats (the renderer slides the cleats by distance mod pitch)
+
+
+def running_gear(root, body, x0, x1, wheels, wr, wy, drive, idler, rear_drive):
+    """Tracks for both sides: road wheels, drive sprocket, idler, the track belt and sliding cleats.
+
+    wheels: z of the road wheels; drive / idler: (z, y, r). Part names wheel_l*/wheel_r* spin with their side's track,
+    tread_l/tread_r slide along with it.
+    """
+    xm, w = (x0 + x1) / 2, x1 - x0
+    zs, ys, rs = drive
+    zi, yi, ri = idler
+    zb0, zb1 = min(wheels) - wr * 0.6, max(wheels) + wr * 0.6   # bottom run
+    zf, zr = (zs, zi) if not rear_drive else (zi, zs)
+    yf, rf = (ys, rs) if not rear_drive else (yi, ri)
+    yr, rr = (yi, ri) if not rear_drive else (ys, rs)
+    ztop = max(rf, rr)
+    for side, sgn in (('l', -1), ('r', 1)):
+        X0, X1 = sorted((sgn * x0, sgn * x1))
+        # belt: bottom run, front and rear runs around sprocket/idler, top run
+        body.b(X0, X1, 0.0, 0.08, zb0, zb1, 'track')
+        body.beam(f'belt_{side}_f1', X0, X1, (zb1, 0.04), (zf + rf, yf), 0.08, 'track')
+        body.beam(f'belt_{side}_f2', X0, X1, (zf + rf, yf), (zf, yf + rf), 0.08, 'track')
+        body.beam(f'belt_{side}_r1', X0, X1, (zb0, 0.04), (zr - rr, yr), 0.08, 'track')
+        body.beam(f'belt_{side}_r2', X0, X1, (zr - rr, yr), (zr, yr + rr), 0.08, 'track')
+        ytop = max(yf + rf, yr + rr)
+        body.b(X0, X1, ytop - 0.08, ytop, zr, zf, 'track')
+        # cleats on the bottom run (slide backwards when driving forwards)
+        tr = root.child(f'tread_{side}', (0, 0, 0))
+        z = zb0 + TREAD_PITCH * 0.5
+        while z < zb1 - TREAD_PITCH * 0.5:
+            tr.b(X0 - 0.03, X1 + 0.03, -0.0, 0.05, z - 0.04, z + 0.04, 'dark')
+            z += TREAD_PITCH
+        # road wheels: dual rubber-tyred discs with a hub
+        for i, zw in enumerate(wheels):
+            wh = root.child(f'wheel_{side}{i}', (sgn * xm, wy, zw))
+            for k, f in enumerate((0.22, 0.78)):
+                xx = sgn * (x0 + w * f)
+                wh.cyl_x(f'wheel_{side}{i}_t{k}', xx, wy, zw, wr, w * 0.34, 'rubber', n=6)
+                wh.cyl_x(f'wheel_{side}{i}_d{k}', xx + sgn * 0.01, wy, zw, wr * 0.78, w * 0.34, 'paint', n=4)
+            wh.cyl_x(f'wheel_{side}{i}_hub', sgn * (x1 - 0.02), wy, zw, wr * 0.3, 0.06, 'dark', n=2)
+            wh.star(f'wheel_{side}{i}_sp', sgn * (x1 - 0.03), wy, zw, wr * 0.7, 0.05, 0.04, 'dark', n=3)
+        # drive sprocket (teeth) and idler
+        sp = root.child(f'wheel_{side}_spr', (sgn * xm, ys, zs))
+        sp.cyl_x(f'wheel_{side}_spr_c', sgn * xm, ys, zs, rs * 0.82, w * 0.8, 'dark', n=6)
+        sp.star(f'wheel_{side}_spr_t', sgn * xm, ys, zs, rs, 0.07, w * 0.9, 'dark', n=6)
+        sp.cyl_x(f'wheel_{side}_spr_h', sgn * (x1 - 0.02), ys, zs, rs * 0.35, 0.06, 'steel', n=3)
+        idl = root.child(f'wheel_{side}_idl', (sgn * xm, yi, zi))
+        idl.cyl_x(f'wheel_{side}_idl_c', sgn * xm, yi, zi, ri, w * 0.8, 'paint', n=6)
+        idl.cyl_x(f'wheel_{side}_idl_h', sgn * (x1 - 0.02), yi, zi, ri * 0.35, 0.06, 'dark', n=3)
+
+
+def smoke_dischargers(part, x, y, z, sgn, name):
+    """Four launcher tubes on a bracket, angled up and out."""
+    g = part.child(name, (x, y, z), (-28, sgn * 25, 0))
+    g.b(x - 0.18, x + 0.18, y - 0.06, y + 0.02, z - 0.2, z + 0.06, 'dark')
+    for i in range(4):
+        xx = x - 0.135 + i * 0.09
+        g.b(xx - 0.04, xx + 0.04, y + 0.02, y + 0.1, z - 0.18, z + 0.14, 'dark')
+        g.b(xx - 0.03, xx + 0.03, y + 0.03, y + 0.09, z + 0.14, z + 0.15, 'black')
+    return g
+
+
+def camo_net(part, name, x0, x1, y, z0, z1, seed, drape=0.35):
+    """Camouflage net draped over a deck: overlapping ragged sheets that hang down the sides."""
+    rng = random.Random(seed)
+    g = part.child(name)
+    z = z0
+    while z < z1:
+        dz = rng.uniform(0.45, 0.8)
+        lift = rng.uniform(0.02, 0.12)
+        g.b(x0 - 0.05, x1 + 0.05, y + lift, y + lift + 0.04, z, min(z1, z + dz), 'net')
+        for sx in (x0 - 0.05, x1 + 0.01):
+            hang = drape * rng.uniform(0.5, 1.1)
+            g.b(sx, sx + 0.04, y + lift - hang, y + lift + 0.04, z + 0.05, min(z1, z + dz) - 0.05, 'net')
+        if rng.random() < 0.6:   # bunched-up fold
+            fx = rng.uniform(x0 + 0.2, x1 - 0.5)
+            g.b(fx, fx + rng.uniform(0.3, 0.6), y + lift, y + lift + 0.14, z + 0.1, z + dz * 0.7, 'net')
+        z += dz * 0.85
+    return g
+
+
+def tank():
+    """Main battle tank: tracked, welded turret with wedge armour, 120 mm smoothbore, coax MG."""
+    root = Part('root')
+    body = root.child('body')
+    running_gear(root, body, 1.06, 1.6, [-2.25, -1.45, -0.65, 0.15, 0.95, 1.75], 0.3, 0.32,
+                 drive=(-2.95, 0.66, 0.3), idler=(2.75, 0.62, 0.27), rear_drive=True)
+    # lower hull between the tracks, sponsons over them
+    body.b(-1.06, 1.06, 0.28, 1.06, -3.05, 2.55, 'paint')
+    body.b(-1.68, 1.68, 1.04, 1.34, -3.2, 2.3, 'armor')
+    # glacis: upper plate up to the turret ring, lower plate down to the belly
+    body.beam('glacis_u', -1.08, 1.08, (2.3, 1.3), (3.3, 1.04), 0.1, 'armor')
+    body.beam('glacis_l', -1.06, 1.06, (3.28, 1.06), (2.55, 0.3), 0.1, 'armor')
+    body.b(-1.06, 1.06, 0.3, 1.06, 2.5, 2.9, 'paint')
+    body.sym(1.08, 1.66, 1.0, 1.08, 2.3, 3.25, 'paint')           # front mudguards
+    body.sym(1.08, 1.66, 1.0, 1.08, -3.35, -3.2, 'paint')
+    # side skirts with an armoured front section
+    body.sym(1.66, 1.73, 0.46, 1.08, -3.0, 2.05, 'armor')
+    body.sym(1.66, 1.76, 0.4, 1.08, 2.05, 2.95, 'armor')
+    for z in (-2.2, -1.2, -0.2, 0.8, 1.8):
+        body.sym(1.73, 1.75, 0.5, 1.04, z - 0.02, z + 0.02, 'dark')  # skirt seams
+    # front details: headlight guards, driver hatch and periscopes, spare track links, tow hooks
+    body.sym(1.2, 1.5, 1.08, 1.3, 2.3, 2.42, 'dark')
+    body.sym(1.26, 1.44, 1.12, 1.26, 2.42, 2.44, 'light')
+    body.b(-0.35, 0.35, 1.3, 1.38, 1.75, 2.2, 'paint')
+    body.b(-0.3, 0.3, 1.38, 1.46, 1.9, 1.98, 'dark')
+    body.b(-0.26, 0.26, 1.4, 1.44, 1.98, 2.0, 'glass')
+    for i in range(3):
+        x = -0.65 + i * 0.65
+        body.beam(f'spare_link{i}', x - 0.28, x + 0.28, (2.95, 1.15), (3.15, 1.09), 0.06, 'track')
+    body.sym(0.5, 0.64, 0.26, 0.42, 2.85, 3.05, 'dark')
+    # engine deck: raised grilles, access panels, exhausts, rear plate
+    body.b(-1.2, 1.2, 1.34, 1.42, -3.15, -1.7, 'paint')
+    for i in range(7):
+        z = -3.0 + i * 0.19
+        body.b(-1.0, -0.15, 1.42, 1.44, z, z + 0.1, 'black')
+        body.b(0.15, 1.0, 1.42, 1.44, z, z + 0.1, 'black')
+    body.b(-0.08, 0.08, 1.42, 1.48, -3.1, -1.75, 'dark')
+    body.b(-1.2, 1.2, 0.7, 1.3, -3.25, -3.2, 'dark')                # rear grille
+    for i in range(5):
+        y = 0.78 + i * 0.1
+        body.b(-1.1, 1.1, y, y + 0.04, -3.27, -3.25, 'black')
+    body.sym(1.25, 1.55, 1.1, 1.24, -3.26, -3.2, 'redlight')
+    body.sym(0.5, 0.66, 0.4, 0.56, -3.25, -3.05, 'dark')
+    body.b(1.3, 1.62, 1.34, 1.52, -3.05, -2.5, 'can')               # stowage box on the right sponson
+    body.b(-1.62, -1.3, 1.34, 1.5, -2.95, -2.15, 'dark')            # tool box
+    body.b(-1.66, -1.6, 1.1, 1.14, -2.0, 1.6, 'dark')               # tow cable along the left side
+    body.sym(1.5, 1.56, 1.34, 1.36, -1.6, 1.9, 'dark')             # hand rails
+    # turret: wedge front, flat sides, bustle with a stowage basket
+    tc = (0, 1.34, -0.3)
+    tur = root.child('turret', tc)
+    tur.b(-1.15, 1.15, 1.34, 2.04, -1.75, 0.95, 'armor')
+    tur.b(-1.12, 1.12, 2.04, 2.08, -1.7, 0.9, 'paint')              # roof plate
+    tur.yplate('cheek_l', (-1.15, 0.95), (-0.42, 1.9), 1.34, 2.04, 0.7, 'armor')
+    tur.yplate('cheek_r', (1.15, 0.95), (0.42, 1.9), 1.34, 2.04, -0.7, 'armor')
+    tur.b(-0.45, 0.45, 1.36, 1.5, 0.9, 1.9, 'armor')                # chin under the mantlet
+    tur.b(-1.0, 1.0, 1.42, 1.98, -2.6, -1.75, 'armor')               # bustle
+    tur.b(-1.02, 1.02, 1.98, 2.0, -2.55, -1.75, 'paint')
+    for x in (-0.95, -0.32, 0.32, 0.95):                             # basket rails
+        tur.b(x - 0.03, x + 0.03, 1.5, 1.92, -3.0, -2.6, 'dark')
+    tur.b(-1.0, 1.0, 1.86, 1.92, -3.02, -2.96, 'dark')
+    tur.b(-1.0, 1.0, 1.5, 1.56, -3.02, -2.96, 'dark')
+    tur.b(-0.9, 0.2, 1.56, 1.86, -2.95, -2.62, 'canvas')             # rolled tarp and kit in the basket
+    tur.b(0.3, 0.88, 1.56, 1.8, -2.92, -2.65, 'can')
+    # roof: commander cupola with periscopes, loader hatch, gunner sight, antennas
+    tur.b(0.27, 0.83, 2.08, 2.22, -1.03, -0.47, 'paint')
+    tur.b(0.32, 0.78, 2.22, 2.3, -0.98, -0.52, 'dark')
+    for k in range(4):
+        z = -0.98 + k * 0.15
+        tur.b(0.25, 0.27, 2.12, 2.18, z, z + 0.08, 'glass')
+        tur.b(0.83, 0.85, 2.12, 2.18, z, z + 0.08, 'glass')
+    tur.b(0.32, 0.78, 2.12, 2.18, -0.47, -0.45, 'glass')
+    tur.b(-0.85, -0.3, 2.08, 2.13, -1.1, -0.55, 'paint')             # loader hatch
+    tur.b(-0.8, -0.35, 2.13, 2.15, -1.0, -0.95, 'dark')
+    tur.b(0.4, 0.8, 2.04, 2.3, 0.15, 0.6, 'paint')                   # gunner primary sight
+    tur.b(0.44, 0.76, 2.1, 2.26, 0.6, 0.62, 'glass')
+    tur.b(0.44, 0.76, 2.26, 2.32, 0.2, 0.66, 'dark')
+    tur.b(-0.95, -0.9, 2.0, 3.1, -2.5, -2.45, 'dark')
+    tur.b(0.9, 0.95, 2.0, 2.9, -2.5, -2.45, 'dark')
+    tur.b(-0.98, -0.88, 2.0, 2.06, -2.53, -2.42, 'dark')
+    tur.b(0.88, 0.98, 2.0, 2.06, -2.53, -2.42, 'dark')
+    tur.sym(1.15, 1.2, 1.5, 1.9, -1.2, 0.2, 'dark')                  # side stowage rails
+    tur.b(1.2, 1.42, 1.5, 1.82, -1.1, -0.4, 'can')                   # ammo box on the right side
+    tur.b(-1.38, -1.2, 1.52, 1.86, -1.4, -0.3, 'canvas')            # bedroll on the left side
+    # main gun: mantlet, barrel with thermal sleeve and bore evacuator; the barrel recoils into the turret
+    gp = (0, 1.72, 1.55)
+    gun = tur.child('gun', gp)
+    gun.b(-0.38, 0.38, 1.46, 1.98, 1.35, 2.0, 'armor')
+    gun.b(-0.3, 0.3, 1.5, 1.94, 2.0, 2.06, 'dark')
+    gun.b(0.22, 0.32, 1.58, 1.68, 2.0, 2.1, 'black')                 # coax port
+    rec = gun.child('recoil', gp)
+    rec.cyl_z('barrel', 0, 1.72, 3.5, 0.085, 3.0, 'dark', n=4)
+    rec.cyl_z('sleeve1', 0, 1.72, 2.5, 0.11, 0.8, 'paint', n=4)
+    rec.cyl_z('evacuator', 0, 1.72, 3.2, 0.14, 0.45, 'paint', n=4)
+    rec.cyl_z('sleeve2', 0, 1.72, 3.95, 0.105, 0.9, 'paint', n=4)
+    rec.b(-0.05, 0.05, 1.82, 1.88, 4.86, 4.98, 'dark')               # muzzle reference sensor
+    rec.cyl_z('muzzle', 0, 1.72, 4.97, 0.1, 0.06, 'black', n=4)
+    # ---- upgrades
+    era = root.child('upg_era')
+    for z in (-2.7, -2.15, -1.6, -1.05, -0.5, 0.05, 0.6, 1.15, 1.7, 2.25):
+        era.sym(1.75, 1.85, 0.6, 1.0, z, z + 0.5, 'armor')
+    for x in (-0.8, -0.27, 0.27, 0.8):
+        era.beam(f'era_g{int(x * 100)}', x - 0.25, x + 0.25, (2.5, 1.32), (3.2, 1.12), 0.22, 'armor')
+    era_t = tur.child('upg_era_t')
+    era_t.yplate('era_cl', (-1.25, 0.9), (-0.55, 1.8), 1.42, 1.98, -0.12, 'armor')
+    era_t.yplate('era_cr', (1.25, 0.9), (0.55, 1.8), 1.42, 1.98, 0.12, 'armor')
+    for z in (-1.5, -0.95, -0.4):
+        era_t.sym(1.15, 1.25, 1.42, 1.96, z, z + 0.5, 'armor')
+    rws = tur.child('upg_rws')
+    rws.b(-0.7, -0.3, 2.08, 2.2, -0.45, -0.05, 'dark')               # base on the loader's side
+    rws.b(-0.56, -0.44, 2.2, 2.4, -0.3, -0.2, 'dark')
+    rp = rws.child('pitch_rws', (-0.5, 2.48, -0.25))
+    rp.b(-0.72, -0.28, 2.38, 2.6, -0.55, 0.05, 'paint')             # cradle
+    rp.b(-0.72, -0.56, 2.38, 2.62, 0.05, 0.25, 'dark')               # sensor head
+    rp.b(-0.7, -0.58, 2.44, 2.56, 0.25, 0.27, 'glass')
+    rp.b(-0.28, -0.08, 2.36, 2.56, -0.5, -0.15, 'can')               # ammo box
+    rp.cyl_z('rws_barrel', -0.44, 2.5, 0.55, 0.035, 1.1, 'dark', n=2)
+    rp.cyl_z('rws_jacket', -0.44, 2.5, 0.15, 0.06, 0.3, 'dark', n=4)
+    smoke = tur.child('upg_smoke')
+    smoke_dischargers(smoke, -1.1, 1.98, 0.5, -1, 'smk_l')
+    smoke_dischargers(smoke, 1.1, 1.98, 0.5, 1, 'smk_r')
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_deck', -1.6, 1.6, 1.44, -3.2, -1.6, 5, drape=0.3)
+    camo_net(camo, 'camo_front', -1.6, 1.6, 1.34, 1.4, 2.3, 6, drape=0.25)
+    camo_t = tur.child('upg_camo_t')
+    camo_net(camo_t, 'camo_turret', -1.2, 1.2, 2.08, -2.6, 0.6, 7, drape=0.45)
+    eng = root.child('upg_engine')
+    eng.sym(0.95, 1.45, 1.42, 1.82, -2.95, -2.2, 'paint')            # extra air filter housings
+    eng.sym(1.0, 1.4, 1.82, 1.86, -2.9, -2.25, 'black')
+    eng.sym(1.05, 1.35, 1.52, 1.56, -2.21, -2.19, 'black')
+    eng.cyl_z('exh_l', -0.7, 1.05, -3.42, 0.1, 0.35, 'dark', n=4)    # big exhaust outlets
+    eng.cyl_z('exh_r', 0.7, 1.05, -3.42, 0.1, 0.35, 'dark', n=4)
+    eng.b(-1.0, 1.0, 0.9, 1.2, -3.32, -3.26, 'steel')
+    return root, Painter('tank', 'nato')
+
+
+def ifv():
+    """Infantry fighting vehicle: tracked, front engine, rear troop door, two-man turret with a 25 mm autocannon."""
+    root = Part('root')
+    body = root.child('body')
+    running_gear(root, body, 0.98, 1.44, [-2.05, -1.3, -0.55, 0.2, 0.95, 1.7], 0.27, 0.29,
+                 drive=(2.5, 0.6, 0.27), idler=(-2.6, 0.52, 0.25), rear_drive=False)
+    body.b(-0.98, 0.98, 0.26, 1.0, -2.85, 2.2, 'paint')
+    body.b(-1.52, 1.52, 0.98, 1.56, -2.95, 1.75, 'armor')
+    body.beam('glacis_u', -1.52, 1.52, (1.75, 1.54), (2.95, 0.98), 0.1, 'armor')
+    body.beam('glacis_l', -0.98, 0.98, (2.95, 1.0), (2.45, 0.28), 0.1, 'armor')
+    body.b(-0.98, 0.98, 0.3, 1.0, 2.2, 2.65, 'paint')
+    body.sym(0.98, 1.52, 0.98, 1.04, 1.75, 3.0, 'paint')             # front mudguards
+    # side skirts
+    body.sym(1.52, 1.58, 0.48, 1.0, -2.85, 2.6, 'armor')
+    for z in (-1.9, -0.9, 0.1, 1.1, 2.0):
+        body.sym(1.58, 1.6, 0.52, 0.96, z - 0.02, z + 0.02, 'dark')
+    # engine grilles on the front right, driver hatch front left
+    for i in range(5):
+        z = 1.0 + i * 0.15
+        body.b(0.2, 1.3, 1.56, 1.58, z, z + 0.08, 'black')
+    body.b(-1.2, -0.5, 1.56, 1.62, 0.9, 1.5, 'paint')
+    body.b(-1.15, -0.55, 1.62, 1.66, 1.45, 1.5, 'glass')
+    body.sym(1.1, 1.4, 1.2, 1.38, 2.25, 2.3, 'dark')                 # headlight guards on the glacis
+    body.sym(1.16, 1.34, 1.24, 1.34, 2.3, 2.32, 'light')
+    body.beam('trim_vane', -1.3, 1.3, (2.2, 1.28), (2.6, 1.06), 0.04, 'paint')  # folded trim vane
+    body.sym(0.5, 0.62, 0.26, 0.4, 2.6, 2.8, 'dark')
+    # roof hatches over the troop compartment, rear door with vision block, stowage
+    body.b(-0.9, -0.1, 1.56, 1.6, -2.6, -1.3, 'paint')
+    body.b(0.1, 0.9, 1.56, 1.6, -2.6, -1.3, 'paint')
+    body.b(-0.9, 0.9, 1.6, 1.62, -1.98, -1.92, 'dark')
+    body.b(-0.62, 0.62, 0.34, 1.45, -3.0, -2.95, 'paint')            # troop door
+    body.b(-0.58, 0.58, 0.38, 1.41, -3.02, -3.0, 'armor')
+    body.b(-0.12, 0.12, 1.05, 1.25, -3.04, -3.02, 'glass')
+    body.b(0.3, 0.4, 0.8, 0.9, -3.05, -3.02, 'dark')                 # door handle
+    body.sym(1.0, 1.45, 1.0, 1.5, -3.1, -2.95, 'can')                # stowage boxes either side of the door
+    body.sym(1.1, 1.35, 1.2, 1.3, -3.11, -3.1, 'redlight')
+    body.sym(0.4, 0.55, 0.3, 0.45, -3.05, -2.85, 'dark')
+    body.sym(1.45, 1.5, 1.56, 1.62, -2.6, 1.5, 'dark')               # roof edge rails
+    body.b(-1.5, -1.38, 1.56, 1.72, -1.2, -0.4, 'canvas')            # bedroll
+    body.b(1.32, 1.5, 1.56, 1.78, -2.9, -2.4, 'can')                 # water cans
+    # turret: two-man, sloped front, panoramic sight mast
+    tc = (0, 1.56, 0.0)
+    tur = root.child('turret', tc)
+    tur.b(-0.88, 0.88, 1.56, 2.08, -1.0, 0.55, 'armor')
+    tur.b(-0.84, 0.84, 2.08, 2.12, -0.95, 0.5, 'paint')
+    tur.beam('tur_front', -0.88, 0.88, (0.55, 2.08), (1.0, 1.62), 0.12, 'armor')
+    tur.b(-0.88, 0.88, 1.56, 1.66, 0.55, 1.0, 'armor')
+    tur.yplate('tur_cl', (-0.88, -1.0), (-0.7, -1.3), 1.6, 2.04, 0.3, 'armor')
+    tur.b(-0.8, 0.8, 1.62, 2.02, -1.35, -1.0, 'armor')               # small bustle
+    tur.b(-0.75, -0.25, 2.12, 2.16, -0.8, -0.3, 'paint')             # commander hatch
+    tur.b(0.25, 0.7, 2.12, 2.16, -0.6, -0.15, 'paint')               # gunner hatch
+    tur.b(0.4, 0.7, 2.08, 2.3, 0.15, 0.45, 'paint')                  # gunner sight
+    tur.b(0.43, 0.67, 2.14, 2.26, 0.45, 0.47, 'glass')
+    tur.b(-0.5, -0.4, 2.12, 2.5, -0.55, -0.45, 'dark')               # commander panoramic sight
+    tur.b(-0.6, -0.3, 2.5, 2.72, -0.65, -0.35, 'paint')
+    tur.b(-0.56, -0.34, 2.55, 2.67, -0.35, -0.33, 'glass')
+    tur.b(0.75, 0.79, 2.1, 3.0, -1.3, -1.26, 'dark')                 # antenna
+    tur.sym(0.88, 0.92, 1.7, 1.95, -0.9, 0.3, 'dark')                # side rails
+    # autocannon with muzzle brake; coax beside it
+    gp = (0, 1.86, 0.9)
+    gun = tur.child('gun', gp)
+    gun.b(-0.24, 0.24, 1.7, 2.02, 0.75, 1.15, 'armor')
+    gun.b(0.24, 0.36, 1.76, 1.88, 0.9, 1.15, 'dark')                 # coax
+    gun.b(0.27, 0.33, 1.79, 1.85, 1.15, 1.3, 'black')
+    rec = gun.child('recoil', gp)
+    rec.cyl_z('ac_barrel', 0, 1.86, 2.25, 0.05, 2.2, 'dark', n=4)
+    rec.cyl_z('ac_jacket', 0, 1.86, 1.35, 0.08, 0.4, 'dark', n=4)
+    rec.b(-0.08, 0.08, 1.78, 1.94, 3.25, 3.42, 'dark')               # muzzle brake
+    rec.b(-0.09, 0.09, 1.82, 1.9, 3.28, 3.39, 'black')
+    # ---- upgrades
+    slat = root.child('upg_slat')
+    for sgn, nm in ((-1, 'l'), (1, 'r')):
+        xo = sgn * 1.68
+        for i, y in enumerate((0.62, 0.86, 1.1, 1.34, 1.56)):
+            slat.b(min(xo, xo + sgn * 0.04), max(xo, xo + sgn * 0.04), y, y + 0.04, -2.8, 1.7, 'dark')
+        for z in (-2.8, -1.9, -1.0, -0.1, 0.8, 1.66):
+            slat.b(min(xo, xo + sgn * 0.06), max(xo, xo + sgn * 0.06), 0.58, 1.62, z, z + 0.06, 'dark')
+            slat.b(min(sgn * 1.52, xo), max(sgn * 1.52, xo), 1.2, 1.25, z, z + 0.05, 'dark')   # brackets
+    for i, y in enumerate((0.95, 1.2, 1.45)):
+        slat.b(-1.45, 1.45, y, y + 0.04, -3.32, -3.28, 'dark')       # rear cage, clear of the door
+    for x in (-1.45, -0.68, 0.68, 1.45):
+        slat.b(x - 0.03, x + 0.03, 0.9, 1.52, -3.34, -3.26, 'dark')
+        slat.b(x - 0.03, x + 0.03, 1.46, 1.52, -3.3, -2.95, 'dark')
+    atgm = tur.child('upg_atgm')
+    atgm.b(-0.98, -0.88, 1.7, 1.86, -0.5, -0.2, 'dark')              # mounting arm
+    ap = atgm.child('pitch_atgm', (-1.1, 1.92, -0.2))
+    ap.b(-1.32, -0.9, 1.74, 2.12, -0.75, 0.55, 'paint')              # twin launcher box
+    ap.b(-1.3, -0.92, 1.92, 1.94, -0.75, 0.55, 'dark')
+    ap.b(-1.28, -1.13, 1.77, 1.91, 0.55, 0.57, 'dark')
+    ap.b(-1.09, -0.94, 1.77, 1.91, 0.55, 0.57, 'dark')
+    ap.b(-1.28, -1.13, 1.95, 2.09, 0.55, 0.57, 'dark')
+    ap.b(-1.09, -0.94, 1.95, 2.09, 0.55, 0.57, 'dark')
+    smoke = tur.child('upg_smoke')
+    smoke_dischargers(smoke, -0.72, 2.12, 0.35, -1, 'smk_l')
+    smoke_dischargers(smoke, 0.72, 2.12, 0.1, 1, 'smk_r')
+    lamp = tur.child('upg_light')
+    lamp.b(0.52, 0.6, 2.3, 2.42, 0.25, 0.35, 'dark')
+    lamp.cyl_z('lamp_body', 0.56, 2.5, 0.35, 0.1, 0.22, 'dark', n=4)
+    lamp.b(0.48, 0.64, 2.42, 2.58, 0.46, 0.48, 'light')
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_deck', -1.5, 1.5, 1.62, -2.95, -1.1, 8, drape=0.35)
+    camo_net(camo, 'camo_front', -1.5, 1.5, 1.58, 0.95, 1.75, 9, drape=0.3)
+    camo_t = tur.child('upg_camo_t')
+    camo_net(camo_t, 'camo_turret', -0.9, 0.9, 2.16, -1.3, 0.5, 10, drape=0.35)
+    return root, Painter('ifv', 'olive')
+
+
+VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv}
 
 if __name__ == '__main__':
     built = []

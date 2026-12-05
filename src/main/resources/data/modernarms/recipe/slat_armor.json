@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BBB",
+    "BPB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "P": {
+      "item": "modernarms:armor_plate"
+    }
+  },
+  "result": {
+    "id": "modernarms:slat_armor",
+    "count": 1
+  },
+  "group": "vehicle_upgrades"
+}

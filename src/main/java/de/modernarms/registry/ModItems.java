@@ -125,12 +125,19 @@ public final class ModItems {
 
     public static final DeferredItem<Item> ARMOR_PLATE = REGISTER.registerSimpleItem("armor_plate", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> GRENADE_40MM = REGISTER.registerSimpleItem("grenade_40mm", new Item.Properties().stacksTo(32));
-    public static final Map<de.modernarms.vehicle.VehicleUpgrade, DeferredItem<Item>> UPGRADES =
-            new EnumMap<>(de.modernarms.vehicle.VehicleUpgrade.class);
+    public static final DeferredItem<Item> TRACK_SEGMENT = REGISTER.registerSimpleItem("track_segment", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> CANNON_BARREL = REGISTER.registerSimpleItem("cannon_barrel", new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> TANK_SHELL_AP = REGISTER.registerSimpleItem("tank_shell_ap", new Item.Properties().stacksTo(8));
+    public static final DeferredItem<Item> TANK_SHELL_HE = REGISTER.registerSimpleItem("tank_shell_he", new Item.Properties().stacksTo(8));
+    public static final DeferredItem<Item> AUTOCANNON_25MM = REGISTER.registerSimpleItem("autocannon_25mm", new Item.Properties().stacksTo(64));
+    public static final DeferredItem<Item> ATGM_MISSILE = REGISTER.registerSimpleItem("atgm_missile", new Item.Properties().stacksTo(2));
+    public static final DeferredItem<Item> SMOKE_CANISTER = REGISTER.registerSimpleItem("smoke_canister", new Item.Properties().stacksTo(16));
+    /** Upgrade kits by kit id (a kit can fit several vehicles). */
+    public static final Map<String, DeferredItem<Item>> UPGRADES = new java.util.LinkedHashMap<>();
 
     static {
-        for (de.modernarms.vehicle.VehicleUpgrade u : de.modernarms.vehicle.VehicleUpgrade.values()) {
-            UPGRADES.put(u, REGISTER.registerItem(u.itemId, p -> new de.modernarms.vehicle.UpgradeItem(p, u),
+        for (String kit : de.modernarms.vehicle.VehicleUpgrade.kitIds()) {
+            UPGRADES.put(kit, REGISTER.registerItem(kit, p -> new de.modernarms.vehicle.UpgradeItem(p, kit),
                     new Item.Properties().stacksTo(1)));
         }
     }

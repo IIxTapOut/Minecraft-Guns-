@@ -64,6 +64,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.MERCENARY.get(), MercenaryRenderer::new);
         e.registerEntityRenderer(ModEntities.SUPPLY_DROP.get(), SupplyDropRenderer::new);
         e.registerEntityRenderer(ModEntities.SHELL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        e.registerEntityRenderer(ModEntities.SMOKE_SCREEN.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         ModEntities.VEHICLES.forEach((type, holder) -> e.registerEntityRenderer(holder.get(),
                 ctx -> new de.modernarms.client.vehicle.VehicleRenderer(ctx, type)));
     }

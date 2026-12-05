@@ -6,37 +6,72 @@ import de.modernarms.gun.NoiseHandler;
 import de.modernarms.registry.ModEntities;
 import de.modernarms.registry.ModItems;
 import de.modernarms.registry.ModSounds;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 
-/** Explosive projectile fired by vehicle weapons: flies a ballistic arc and detonates on impact. */
+import java.util.function.Supplier;
+
+/**
+ * Projectile fired by vehicle weapons: flies a ballistic arc (or, for the missile, follows the gunner's aim) and hits
+ * with a direct-hit damage that armour may or may not stop, plus a blast for the explosive kinds.
+ */
 public class ShellEntity extends ThrowableItemProjectile {
     public enum Kind {
         /** 40 mm grenade: small blast and a ring of fragments. */
-        HE_40MM(2.0f, 14, 6f, 0.03f);
+        HE_40MM(2.0f, 14, 6f, 0.03f, 0.3f, 0, () -> ModItems.GRENADE_40MM.get()),
+        /** 120 mm APFSDS: no explosive, all kinetic energy - goes through any armour. */
+        AP_120(0f, 0, 110f, 0.004f, 2.0f, 0, () -> ModItems.TANK_SHELL_AP.get()),
+        /** 120 mm HE: house-clearing blast and fragments, bounces off heavy armour. */
+        HE_120(3.6f, 28, 40f, 0.008f, 0.6f, 0, () -> ModItems.TANK_SHELL_HE.get()),
+        /** 25 mm HE-T: small blast, enough to defeat light armour. */
+        HE_25MM(1.2f, 5, 14f, 0.006f, 0.9f, 0, () -> ModItems.AUTOCANNON_25MM.get()),
+        /** Guided anti-tank missile with a shaped charge. */
+        ATGM(2.2f, 6, 150f, 0f, 2.6f, 0, () -> ModItems.ATGM_MISSILE.get()),
+        /** Smoke grenade from a vehicle discharger: bursts into a smoke screen after a short flight. */
+        SMOKE(0f, 0, 0f, 0.035f, 0f, 14, () -> ModItems.SMOKE_CANISTER.get());
 
         public final float blast;
         public final int fragments;
-        /** Extra damage to whatever the round hits directly, gravity per tick. */
-        public final float directDamage, gravity;
+        /** Damage to whatever the round hits directly, gravity per tick, armour penetration. */
+        public final float directDamage, gravity, penetration;
+        /** Bursts after this many ticks in flight (0 = on impact only). */
+        public final int fuse;
+        private final Supplier<Item> item;
 
-        Kind(float blast, int fragments, float directDamage, float gravity) {
+        Kind(float blast, int fragments, float directDamage, float gravity, float penetration, int fuse, Supplier<Item> item) {
             this.blast = blast;
             this.fragments = fragments;
             this.directDamage = directDamage;
             this.gravity = gravity;
+            this.penetration = penetration;
+            this.fuse = fuse;
+            this.item = item;
+        }
+
+        public Item item() {
+            return item.get();
+        }
+
+        /** Rockets and missiles: what slat armour is made for. */
+        public boolean rocket() {
+            return this == ATGM;
         }
     }
 
@@ -58,7 +93,16 @@ public class ShellEntity extends ThrowableItemProjectile {
         setXRot((float) Math.toDegrees(Math.atan2(velocity.y, h)));
         yRotO = getYRot();
         xRotO = getXRot();
-        setItem(new ItemStack(getDefaultItem()));
+        setItem(new ItemStack(kind.item()));
+    }
+
+    /** The kind travels to the client as the displayed item. */
+    public Kind kind() {
+        if (level().isClientSide) {
+            Item it = getItem().getItem();
+            for (Kind k : Kind.values()) if (k.item() == it) return k;
+        }
+        return kind;
     }
 
     @Override
@@ -68,22 +112,82 @@ public class ShellEntity extends ThrowableItemProjectile {
 
     @Override
     protected double getDefaultGravity() {
-        return kind.gravity;
+        return kind == null ? 0.03 : kind.gravity;
     }
 
     @Override
     public void tick() {
+        Vec3 before = position();
+        if (!level().isClientSide && kind == Kind.ATGM) guide();
         super.tick();
-        if (++life > 400) discard();
-        if (level().isClientSide && life > 1) {
-            Vec3 p = position();
-            level().addParticle(ParticleTypes.SMOKE, p.x, p.y, p.z, 0, 0, 0);
+        if (isRemoved()) return;
+        life++;
+        if (life > (kind == Kind.ATGM ? 240 : 400)) {
+            if (!level().isClientSide && kind.blast > 0) detonate(position());
+            discard();
+            return;
         }
+        if (!level().isClientSide && kind.fuse > 0 && life >= kind.fuse) {
+            burstSmoke();
+            return;
+        }
+        if (level().isClientSide && life > 1) trail(before);
+    }
+
+    private void trail(Vec3 before) {
+        Vec3 now = position();
+        switch (kind()) {
+            case ATGM -> {
+                level().addParticle(ParticleTypes.FLAME, before.x, before.y, before.z, 0, 0, 0);
+                for (int i = 0; i < 3; i++) {
+                    Vec3 p = before.lerp(now, i / 3.0);
+                    level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0, 0.004, 0);
+                }
+            }
+            case SMOKE -> level().addParticle(ParticleTypes.WHITE_SMOKE, now.x, now.y, now.z, 0, 0, 0);
+            case AP_120, HE_120 -> {
+                for (int i = 0; i < 4; i++) {
+                    Vec3 p = before.lerp(now, i / 4.0);
+                    level().addParticle(ParticleTypes.SMOKE, p.x, p.y, p.z, 0, 0, 0);
+                }
+                level().addParticle(ParticleTypes.SMALL_FLAME, now.x, now.y, now.z, 0, 0, 0);
+            }
+            default -> level().addParticle(ParticleTypes.SMOKE, now.x, now.y, now.z, 0, 0, 0);
+        }
+    }
+
+    /** Wire guidance: turn towards whatever the gunner is looking at, accelerating to full speed after launch. */
+    private void guide() {
+        Vec3 v = getDeltaMovement();
+        double speed = Math.min(2.4, v.length() + 0.09);
+        Vec3 dir = v.normalize();
+        if (getOwner() instanceof LivingEntity gunner && gunner.isAlive() && gunner.distanceTo(this) < 260) {
+            Vec3 eye = gunner.getEyePosition();
+            Vec3 look = gunner.getLookAngle();
+            BlockHitResult hit = level().clip(new ClipContext(eye, eye.add(look.scale(260)), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, gunner));
+            Vec3 aim = hit.getLocation();
+            Vec3 want = aim.subtract(position());
+            if (want.lengthSqr() > 1) {
+                want = want.normalize();
+                double cos = Mth.clamp(dir.dot(want), -1, 1);
+                double angle = Math.acos(cos);
+                double max = Math.toRadians(5);
+                dir = angle <= max ? want : slerp(dir, want, max / angle);
+            }
+        }
+        setDeltaMovement(dir.scale(speed));
+    }
+
+    private static Vec3 slerp(Vec3 a, Vec3 b, double t) {
+        return a.scale(1 - t).add(b.scale(t)).normalize();
     }
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        if (target instanceof BulletEntity || target instanceof ShellEntity || !super.canHitEntity(target)) return false;
+        if (target instanceof BulletEntity || target instanceof ShellEntity || target instanceof SmokeScreenEntity
+                || !super.canHitEntity(target)) return false;
+        if (kind.fuse > 0) return false; // smoke grenades just fly through
         Entity owner = getOwner();
         if (owner != null && owner.isPassenger()) {
             Entity t = target instanceof PartEntity<?> part ? part.getParent() : target;
@@ -95,17 +199,41 @@ public class ShellEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         Entity owner = getOwner();
-        hit.getEntity().hurt(damageSources().explosion(this, owner), kind.directDamage);
+        Entity target = hit.getEntity() instanceof PartEntity<?> part ? part.getParent() : hit.getEntity();
+        if (target instanceof VehicleEntity v) v.shellHit(this, kind, owner);
+        else if (kind.directDamage > 0) target.hurt(damageSources().explosion(this, owner), kind.directDamage);
     }
 
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!(level() instanceof ServerLevel sl) || isRemoved()) return;
+        if (kind.fuse > 0) {
+            if (result.getType() == HitResult.Type.BLOCK) burstSmoke();
+            return;
+        }
         Vec3 c = result.getLocation();
         // pull back a little so the blast happens in front of the wall, not inside it
-        Vec3 back = getDeltaMovement().normalize().scale(-0.25);
-        c = c.add(back);
+        c = c.add(getDeltaMovement().normalize().scale(-0.25));
+        if (kind.blast > 0) {
+            detonate(c);
+        } else {
+            // kinetic penetrator: a cloud of dust and debris, a crack - and a gouge in soft blocks
+            if (result instanceof BlockHitResult bh) {
+                var state = sl.getBlockState(bh.getBlockPos());
+                sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), c.x, c.y, c.z, 30, 0.3, 0.3, 0.3, 0.2);
+                if (Config.GRENADE_BLOCK_DAMAGE.get() && state.getDestroySpeed(sl, bh.getBlockPos()) >= 0
+                        && state.getDestroySpeed(sl, bh.getBlockPos()) < 3f) sl.destroyBlock(bh.getBlockPos(), true, this);
+            }
+            sl.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+            sl.playSound(null, c.x, c.y, c.z, ModSounds.SHELL_IMPACT.get(), SoundSource.NEUTRAL, 3f, 0.9f + random.nextFloat() * 0.2f);
+            NoiseHandler.noise(sl, getOwner() instanceof LivingEntity le ? le : null, c, 40);
+        }
+        discard();
+    }
+
+    private void detonate(Vec3 c) {
+        if (!(level() instanceof ServerLevel sl)) return;
         sl.explode(this, null, null, c.x, c.y, c.z, kind.blast, false,
                 Config.GRENADE_BLOCK_DAMAGE.get() ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE,
                 ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, ModSounds.GRENADE_EXPLOSION);
@@ -121,8 +249,17 @@ public class ShellEntity extends ThrowableItemProjectile {
             frag.launch(c.add(dir.scale(0.2)), dir, 350f + random.nextFloat() * 200f);
             sl.addFreshEntity(frag);
         }
-        sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 0.3, c.z, 12, 0.5, 0.3, 0.5, 0.02);
-        NoiseHandler.noise(sl, shooter, c, 56);
+        int smoke = (int) (6 + kind.blast * 6);
+        sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 0.3, c.z, smoke, kind.blast * 0.25, 0.3, kind.blast * 0.25, 0.02);
+        NoiseHandler.noise(sl, shooter, c, kind.blast >= 3 ? 80 : 56);
+    }
+
+    private void burstSmoke() {
+        if (level() instanceof ServerLevel sl) {
+            SmokeScreenEntity cloud = new SmokeScreenEntity(sl, position());
+            sl.addFreshEntity(cloud);
+            sl.playSound(null, getX(), getY(), getZ(), ModSounds.GRENADE_BOUNCE.get(), SoundSource.NEUTRAL, 1f, 0.6f);
+        }
         discard();
     }
 
@@ -130,6 +267,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putString("Kind", kind.name());
+        tag.putInt("Life", life);
     }
 
     @Override
@@ -139,5 +277,6 @@ public class ShellEntity extends ThrowableItemProjectile {
             kind = Kind.valueOf(tag.getString("Kind"));
         } catch (IllegalArgumentException ignored) {
         }
+        life = tag.getInt("Life");
     }
 }

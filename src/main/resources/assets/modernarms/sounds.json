@@ -702,5 +702,75 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "engine_tank": {
+    "subtitle": "subtitles.modernarms.engine",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/engine_tank",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tank_cannon": {
+    "subtitle": "subtitles.modernarms.tank_cannon",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/cannon_1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "modernarms:vehicle/cannon_2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "autocannon": {
+    "subtitle": "subtitles.modernarms.autocannon",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/autocannon_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "modernarms:vehicle/autocannon_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "modernarms:vehicle/autocannon_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "atgm_launch": {
+    "subtitle": "subtitles.modernarms.atgm_launch",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/atgm_launch",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "smoke_launch": {
+    "subtitle": "subtitles.modernarms.smoke_launch",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/smoke_launch",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "shell_impact": {
+    "subtitle": "subtitles.modernarms.shell_impact",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/shell_impact_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "modernarms:vehicle/shell_impact_2",
+        "attenuation_distance": 64
+      }
+    ]
   }
 }

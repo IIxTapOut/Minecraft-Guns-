@@ -5,7 +5,8 @@ Rückstoß, Feuermodi, Aufsätze mit echtem Nutzen und vollständig über Vanill
 Dazu kommen echte Waffensounds mit Fern-Echo, Ego-Arme mit sichtbarem Magazinwechsel, Spezialmunition,
 eine Waffenwerkbank, Granaten, bewaffnete Söldner, Militärstrukturen (Söldnerlager, Checkpoints,
 Bunker), Baupläne, ein Büchsenmacher-Dorfbewohner, Schutzausrüstung, Sanität, ein eigener
-Fortschrittsbaum und per Datapack anpassbare Waffenwerte. Ausgelegt dafür, sich nahtlos in ein
+Fortschrittsbaum, per Datapack anpassbare Waffenwerte sowie craftbare Fahrzeuge (Geländewagen,
+Kampfpanzer, Schützenpanzer) mit Treibstoff, Munition und sichtbaren Umbauten. Ausgelegt dafür, sich nahtlos in ein
 normales Vanilla-Survival einzufügen.
 
 ## Installation
@@ -217,6 +218,62 @@ halten Abstand zu Dörfern.
 * **Waffenkisten** in Strukturen: Verliese, Minen, Schiffswracks, Waffenschmiede, Tempel,
   vergrabene Schätze, Portalruinen (klein) sowie Plünderer-Außenposten, Waldanwesen, Festungen,
   antike Städte, Bastionen und Endstädte (groß) enthalten Munition, Waffenteile, Aufsätze und Granaten.
+
+## Fahrzeuge
+Alle Fahrzeuge werden gecraftet, brauchen **Diesel** und **Munition** und lassen sich mit sichtbaren
+Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen sich mit dem Gelände.
+
+| Fahrzeug | Plätze | Waffen | Panzerung | Tank |
+|---|---|---|---|---|
+| **Geländewagen** | 4 | .50 BMG (alternativ 40-mm-Granatwerfer) | keine (Bausatz möglich) | 60 l |
+| **Kampfpanzer** | Fahrer im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | schwer | 200 l |
+| **Schützenpanzer** | 5, alle geschützt im Innenraum | 25-mm-Maschinenkanone, koaxiales MG | mittel | 150 l |
+
+**Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
+Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
+(AP ↔ HE kostet eine Nachladezeit), **R** feuert die Nebelwurfanlage ab, **L** schaltet den Suchscheinwerfer.
+Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
+
+**Versorgung**
+* **Diesel:** in der **Raffinerie** aus Biomasse (Pflanzen, Setzlinge, Laub, Ernte, verrottetes Fleisch …)
+  gebrannt; sie braucht Brennstoff oder Lagerfeuer, Feuer, Lava bzw. Magmablock darunter und lässt sich per Trichter befüllen.
+  Mit dem **Kanister** (20 l) abfüllen und per Rechtsklick ins Fahrzeug kippen.
+* **Munition:** Munitionsitem in die Hand nehmen und das Fahrzeug rechtsklicken
+  (Panzergranaten AP/HE, 25-mm-Gurt, Panzerabwehrlenkrakete, .50 BMG, 7,62×51, 40-mm-Granaten).
+* **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
+
+**Panzerung:** Gewehrkugeln prallen an Panzern ab. Entscheidend ist der Durchschlag: AP-Granaten und
+Lenkraketen gehen durch, HE-Granaten und 25 mm schaffen den Kampfpanzer kaum, dafür zerlegen sie
+leichte Ziele und Infanterie. Insassen unter Panzerschutz sind gegen Beschuss geschützt.
+
+**Waffen im Detail**
+* **AP-Granate:** flache Flugbahn, sehr hoher Durchschlag, zerschlägt weiche Blöcke.
+* **HE-Granate:** große Sprengwirkung und Splitter gegen Infanterie und Gebäude.
+* **25-mm-Maschinenkanone:** schnelle Feuerstöße mit kleinen Sprenggeschossen.
+* **Panzerabwehrlenkrakete** (Schützenpanzer mit Werfer): folgt deinem Fadenkreuz bis ins Ziel.
+* **Nebelwurfbecher:** 3 Salven, jede legt eine Nebelwand vor den Turm. Monster und Söldner verlieren
+  durch den Nebel das Ziel. Nachladen mit Nebelkanistern.
+
+**Umbauten** (Bausatz in die Hand nehmen, Fahrzeug rechtsklicken; jeder ist am Modell sichtbar)
+| Fahrzeug | Umbau | Wirkung |
+|---|---|---|
+| Geländewagen | Panzerungssatz | Türplatten, Scheibenrahmen, MG-Schild: hält Gewehrfeuer ab, etwas langsamer |
+| Geländewagen | Granatwerfer-Lafette | Mk-19-Granatwerfer statt .50 |
+| Geländewagen | Suchscheinwerfer | leuchtet die Straße aus |
+| Geländewagen | Kanisterhalter | +40 l Reichweite |
+| Geländewagen | Rammbügel | stärkeres Rammen, kein Unfallschaden, räumt Laub weg |
+| Kampfpanzer | Reaktivpanzerung | Kacheln an Schürzen, Bug und Turm: Granaten und Raketen verlieren den Großteil ihrer Wirkung |
+| Kampfpanzer | Waffenstation | fernbedientes .50-MG auf dem Turmdach als zusätzliche Waffe |
+| Kampfpanzer / Schützenpanzer | Nebelwurfanlage | Nebelwände auf Knopfdruck (R) |
+| Kampfpanzer / Schützenpanzer | Tarnnetz | stehend oder langsam fahrend wirst du viel später entdeckt |
+| Kampfpanzer | Kraftpaket | schneller und spritziger, aber durstiger |
+| Schützenpanzer | Gitterpanzerung | lässt Raketen vor der Wanne zünden |
+| Schützenpanzer | Lenkraketenwerfer | Doppelstarter am Turm, feuert Panzerabwehrlenkraketen |
+| Schützenpanzer | Suchscheinwerfer | am Turm, folgt der Kanone |
+
+**Bau:** Motor, Räder, Panzerplatten, Kettenglieder und Kanonenrohr sind Zwischenteile.
+Kampf- und Schützenpanzer brauchen den Bauplan **Panzerfahrzeuge** (beim Büchsenmacher auf Meisterstufe,
+bleibt beim Craften erhalten). Wird ein Fahrzeug zerstört, bleiben Teile als Schrott zurück.
 
 ## Konfiguration
 `config/modernarms-common.toml`:

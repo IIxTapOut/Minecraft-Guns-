@@ -343,6 +343,61 @@ def vehicles():
         save(f'vehicle/ricochet_{i}', master(mix((ping, 0.7), (click, 1.0)), peak=0.75, drive=1.1, hp=300))
 
 
+def armour():
+    """Tank cannon, autocannon, missile launch, smoke dischargers, shell impacts and the tracked engine loop."""
+    rng = np.random.default_rng(21)
+    on = loudest_shots('cal50', 3)
+    ex = trim_start(load('explosion'), 0.2)
+    he = trim_start(load('he_blast'), 0.2)
+    # 120 mm: a deep pressure wave (explosion pitched down), the muzzle crack on top, a long rolling echo
+    for i, r in enumerate([0.62, 0.68], 1):
+        boom = shelf(pitch(ex, r), 120, 8)
+        crack = shelf(seg('cal50', on[i - 1] - 0.002, 0.4), 2000, 3)
+        x = mix((boom, 1.0), (crack, 0.45), (pitch(he, 0.8), 0.4))
+        save(f'vehicle/cannon_{i}', master(tail(x, 2.2, 0.5, lp=1200, seed=i), peak=0.98, drive=2.2, length=4.0))
+    # 25 mm: thumping "dum" - a short low blast with a sharp crack
+    for i, r in enumerate([1.05, 1.0, 0.95], 1):
+        thump = filt(pitch(he, 1.25 * r), 'lowpass', 1400)
+        crack = seg('cal50', on[(i - 1) % 3] - 0.002, 0.35)
+        x = mix((thump[: int(0.6 * SR)], 1.0), (pitch(crack, 0.8 * r), 0.7))
+        save(f'vehicle/autocannon_{i}', master(x, peak=0.95, drive=1.8, decay=0.14, hold=0.03))
+    # missile: ejection pop, then the motor lights with a roaring hiss that fades into the distance
+    t = np.arange(int(2.2 * SR)) / SR
+    pop = filt(pitch(seg('cal50', on[0] - 0.002, 0.3), 0.5), 'lowpass', 900)
+    roar = filt(rng.standard_normal(len(t)), 'bandpass', [400, 5000], 2)
+    roar *= np.clip((t - 0.12) / 0.06, 0, 1) * np.exp(-np.clip(t - 0.3, 0, None) * 1.6)
+    crackle = filt(rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.004), 'lowpass', 3000)
+    save('vehicle/atgm_launch', master(mix((pop, 1.0), (roar, 0.8), (crackle * np.exp(-t * 2), 0.3)), peak=0.9, drive=1.5, hp=60))
+    # smoke dischargers: six quick hollow pops
+    pops = np.zeros(int(1.2 * SR))
+    gl = filt(pitch(seg('cal50', on[1] - 0.002, 0.3), 0.6), 'lowpass', 1500)
+    for k in range(6):
+        a = int((0.02 + k * 0.07 + rng.uniform(0, 0.02)) * SR)
+        g = gl[: len(pops) - a] * (0.8 + 0.2 * rng.random())
+        pops[a:a + len(g)] += g
+    save('vehicle/smoke_launch', master(pops, peak=0.85, drive=1.3, hp=80))
+    # shell striking armour / ground: hard crack and metallic ring
+    for i, (f1, r) in enumerate([(820, 1.4), (640, 1.25)], 1):
+        tt = np.arange(int(1.0 * SR)) / SR
+        ring = (np.sin(2 * np.pi * f1 * tt) + 0.6 * np.sin(2 * np.pi * f1 * 2.76 * tt)) * np.exp(-tt * 6)
+        hit = pitch(he, r)[: len(tt)]
+        save(f'vehicle/shell_impact_{i}', master(mix((hit, 1.0), (ring, 0.35)), peak=0.92, drive=1.8, hp=50))
+    # tracked engine: deep V8/V12 diesel plus the clatter of the track links, built seamless
+    loop = engine_loop(17, 2.4, 11, rough=0.25)
+    n = len(loop)
+    clank = np.zeros(n)
+    click = filt(rng.standard_normal(int(0.03 * SR)), 'bandpass', [900, 3500]) * np.exp(-np.arange(int(0.03 * SR)) / SR * 160)
+    step = n / 26.0  # 26 link impacts per loop
+    for k in range(26):
+        a = int(k * step + rng.uniform(-0.01, 0.01) * SR) % n
+        g = click * (0.6 + 0.4 * rng.random())
+        idx = (a + np.arange(len(g))) % n  # wrap around: the loop stays seamless
+        clank[idx] += g
+    whine = np.sin(2 * np.pi * np.cumsum(np.full(n, 610.0)) / SR) * 0.05
+    out = loop / np.abs(loop).max() + 0.35 * clank / np.abs(clank).max() + whine
+    save_loop('vehicle/engine_tank', 0.8 * out / np.abs(out).max())
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -363,6 +418,9 @@ def main():
     if sys.argv[1:] == ['vehicles']:
         vehicles()
         return
+    if sys.argv[1:] == ['armour']:
+        armour()
+        return
     G = guns()
     early_guns()
     suppressed()
@@ -370,6 +428,7 @@ def main():
     mech()
     impacts_and_grenades()
     vehicles()
+    armour()
     print('real sounds generated')
 
 

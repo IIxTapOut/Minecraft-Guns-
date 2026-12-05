@@ -57,6 +57,12 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Integer> WEAPON = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> HURT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LIGHT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> SMOKE = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> RELOAD = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** Entity events: main gun / autocannon recoil. */
+    private static final byte EVENT_RECOIL_BIG = 60, EVENT_RECOIL_SMALL = 61;
+    /** Smoke salvos the dischargers hold. */
+    public static final int SMOKE_SALVOS = 3;
 
     public static final String ITEM_TAG = "Vehicle";
 
@@ -73,10 +79,18 @@ public class VehicleEntity extends Entity {
     public float turretYaw, prevTurretYaw, gunPitch, prevGunPitch;
     // client visuals
     public float wheelSpin, prevWheelSpin, steer, prevSteer, tiltPitch, prevTiltPitch, tiltRoll, prevTiltRoll;
+    /** Tracked vehicles: distance each track has run (blocks), for wheel spin and the sliding cleats. */
+    public float trackLeft, prevTrackLeft, trackRight, prevTrackRight;
+    /** Gun recoil, 1 right after the shot, back to 0 as the barrel runs out again. */
+    public float recoil, prevRecoil;
+    private float recoilKick;
     public double visualY, prevVisualY;
     private boolean visualInit;
     // server
     private boolean firing;
+    private VehicleWeapon lastMainGun;
+    private boolean turretInit;
+    private int smokeCooldown;
     private float shotTimer;
     private int shotsFired;
     private Vec3 lastPos;
@@ -130,6 +144,8 @@ public class VehicleEntity extends Entity {
         b.define(WEAPON, 0);
         b.define(HURT, 0);
         b.define(LIGHT, false);
+        b.define(SMOKE, 0);
+        b.define(RELOAD, 0);
     }
 
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
@@ -155,7 +171,32 @@ public class VehicleEntity extends Entity {
     /** Armour class against bullets: the jeep's armour kit stops ordinary rifle rounds, not AP or .50 cal. */
     public float armorClass() { return has(VehicleUpgrade.JEEP_ARMOR) ? Math.max(type.armorClass, 0.6f) : type.armorClass; }
 
-    public double maxSpeed() { return type.maxSpeed * (has(VehicleUpgrade.JEEP_ARMOR) ? 0.9 : 1.0); }
+    public double maxSpeed() {
+        double f = 1.0;
+        if (has(VehicleUpgrade.JEEP_ARMOR)) f *= 0.9;
+        if (has(VehicleUpgrade.TANK_ERA)) f *= 0.95;
+        if (has(VehicleUpgrade.IFV_SLAT)) f *= 0.95;
+        if (has(VehicleUpgrade.TANK_ENGINE)) f *= 1.2;
+        return type.maxSpeed * f;
+    }
+
+    private double accel() { return type.accel * (has(VehicleUpgrade.TANK_ENGINE) ? 1.4 : 1.0); }
+
+    private float fuelUse() { return type.fuelPerTick * (has(VehicleUpgrade.TANK_ENGINE) ? 1.35f : 1f); }
+
+    public boolean hasLight() { return has(VehicleUpgrade.JEEP_SEARCHLIGHT) || has(VehicleUpgrade.IFV_SEARCHLIGHT); }
+
+    public boolean hasSmoke() { return has(VehicleUpgrade.TANK_SMOKE) || has(VehicleUpgrade.IFV_SMOKE); }
+
+    public boolean hasCamo() { return has(VehicleUpgrade.TANK_CAMO) || has(VehicleUpgrade.IFV_CAMO); }
+
+    /** Camouflaged and (nearly) still: the crew is hard to spot. */
+    public boolean hidden() { return hasCamo() && measuredSpeed < 0.08; }
+
+    public int smokeSalvos() { return entityData.get(SMOKE); }
+
+    /** Ticks until the main gun is loaded again (synced for the HUD). */
+    public int reloadTicks() { return entityData.get(RELOAD); }
 
     public boolean has(VehicleUpgrade u) { return u.type == type && u.in(upgrades()); }
 
@@ -173,6 +214,11 @@ public class VehicleEntity extends Entity {
 
     public List<VehicleWeapon> weapons() {
         if (has(VehicleUpgrade.JEEP_GRENADE_LAUNCHER)) return List.of(VehicleWeapon.GL40);
+        if (has(VehicleUpgrade.TANK_RWS) || has(VehicleUpgrade.IFV_ATGM)) {
+            List<VehicleWeapon> w = new java.util.ArrayList<>(type.weapons);
+            w.add(type == VehicleType.TANK ? VehicleWeapon.HMG : VehicleWeapon.ATGM);
+            return w;
+        }
         return type.weapons;
     }
 
@@ -214,7 +260,20 @@ public class VehicleEntity extends Entity {
     }
 
     public Vec3 muzzlePos() {
-        return worldPoint(type.gunPivot).add(gunDirection().scale(type.muzzle));
+        return muzzlePos(currentWeapon());
+    }
+
+    /** Muzzle of a weapon: its mount turns with the turret around the turret ring, the barrel follows the gun. */
+    public Vec3 muzzlePos(VehicleWeapon w) {
+        VehicleType.Mount m = type.mountFor(w);
+        Vec3 ring = worldPoint(type.turretRing);
+        Vec3 pivot = ring.add(rotate(m.pivot().subtract(type.turretRing), turretYaw));
+        return pivot.add(gunDirection().scale(m.muzzle()));
+    }
+
+    /** A design-space point on the turret (given for the turret facing forward) in the world. */
+    public Vec3 turretPoint(Vec3 design) {
+        return worldPoint(type.turretRing).add(rotate(design.subtract(type.turretRing), turretYaw));
     }
 
     private AABB partBox(VehiclePart p, float yaw, double dx, double dy, double dz) {
@@ -294,8 +353,8 @@ public class VehicleEntity extends Entity {
         boolean engine = getFuel() > 0 && !engineDrowned() && getControllingPassenger() != null;
         float throttle = engine ? inputForward : 0f;
         double max = maxSpeed(), maxRev = max * 0.4;
-        if (throttle > 0) speed += (speed < 0 ? type.brake : type.accel * (1.0 - 0.5 * Math.max(0, speed) / max)) * throttle;
-        else if (throttle < 0) speed += (speed > 0 ? type.brake : type.accel * 0.6) * throttle;
+        if (throttle > 0) speed += (speed < 0 ? type.brake : accel() * (1.0 - 0.5 * Math.max(0, speed) / max)) * throttle;
+        else if (throttle < 0) speed += (speed > 0 ? type.brake : accel() * 0.6) * throttle;
         else speed = approach(speed * 0.992, 0, 0.0025);
         if (inputBrake) speed = approach(speed, 0, type.brake * 1.4);
         if (isInWater()) speed = Mth.clamp(speed * 0.93, -0.12, 0.18);
@@ -348,6 +407,12 @@ public class VehicleEntity extends Entity {
     }
 
     private void updateTurret() {
+        if (!turretInit) {
+            // a client learns about the vehicle without its turret angle: start aligned with the hull
+            turretInit = true;
+            if (level().isClientSide) turretYaw = getYRot();
+            yRotO = getYRot();
+        }
         prevTurretYaw = turretYaw;
         prevGunPitch = gunPitch;
         Entity d = getControllingPassenger();
@@ -370,9 +435,24 @@ public class VehicleEntity extends Entity {
         prevTiltPitch = tiltPitch;
         prevTiltRoll = tiltRoll;
         prevVisualY = visualY;
+        prevTrackLeft = trackLeft;
+        prevTrackRight = trackRight;
+        prevRecoil = recoil;
         double fwdSpeed = isControlledByLocalInstance() ? speed
                 : measuredSpeed * Math.signum(forward(getYRot()).dot(new Vec3(getX() - xo, 0, getZ() - zo)) + 1e-9);
         wheelSpin += (float) (fwdSpeed / type.wheelRadius * Mth.RAD_TO_DEG);
+        if (type.tracked) {
+            // turning on the spot runs the tracks in opposite directions (yaw grows when turning right)
+            double turn = Mth.wrapDegrees(getYRot() - yRotO) * Mth.DEG_TO_RAD * type.halfTrack;
+            trackLeft += (float) (fwdSpeed + turn);
+            trackRight += (float) (fwdSpeed - turn);
+        }
+        // the barrel slams back and runs out again; a big gun rocks the whole hull
+        recoil = Math.max(0f, recoil - (recoil > 0.5f ? 0.12f : 0.07f));
+        if (recoilKick > 0) {
+            tiltPitch += recoilKick;
+            recoilKick = 0;
+        }
         float steerTarget = isControlledByLocalInstance() ? -inputSteer * 28f : Mth.clamp((getYRot() - yRotO) * 6f, -28f, 28f);
         steer += (steerTarget - steer) * 0.35f;
         // smooth out the step-ups so the hull and the camera glide over block edges
@@ -390,8 +470,8 @@ public class VehicleEntity extends Entity {
         tiltPitch += (Mth.clamp(tp, -32f, 32f) - tiltPitch) * 0.3f;
         tiltRoll += (Mth.clamp(tr, -28f, 28f) - tiltRoll) * 0.3f;
         // exhaust and damage smoke
-        if (engineRunning() && tickCount % 3 == 0) {
-            Vec3 ex = worldPoint(new Vec3(type.halfTrack * 0.8, 0.55, -type.length / 2 + 0.1));
+        if (engineRunning() && tickCount % (has(VehicleUpgrade.TANK_ENGINE) ? 2 : 3) == 0) {
+            Vec3 ex = worldPoint(exhaust());
             boolean hard = Math.abs(inputForward) > 0 && isControlledByLocalInstance();
             level().addParticle(hard ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.03, 0);
         }
@@ -401,6 +481,45 @@ public class VehicleEntity extends Entity {
             level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.06, 0);
             if (hp < 0.2f && random.nextFloat() < 0.2f) level().addParticle(ParticleTypes.FLAME, eng.x, eng.y, eng.z, 0, 0.02, 0);
         }
+    }
+
+    private Vec3 exhaust() {
+        return switch (type) {
+            case TANK -> new Vec3(random.nextBoolean() ? 0.7 : -0.7, 1.05, -3.35);
+            case IFV -> new Vec3(1.45, 1.45, 1.1);
+            default -> new Vec3(type.halfTrack * 0.8, 0.55, -type.length / 2 + 0.1);
+        };
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EVENT_RECOIL_BIG || id == EVENT_RECOIL_SMALL) {
+            boolean big = id == EVENT_RECOIL_BIG;
+            recoil = big ? 1f : 0.5f;
+            if (big) recoilKick = -4.5f * Mth.cos(Mth.wrapDegrees(turretYaw - getYRot()) * Mth.DEG_TO_RAD);
+            Vec3 m = muzzlePos(big ? VehicleWeapon.CANNON_AP : currentWeapon());
+            Vec3 d = gunDirection();
+            for (int i = 0; i < (big ? 14 : 3); i++) {
+                double s = random.nextDouble() * (big ? 0.6 : 0.2);
+                level().addParticle(ParticleTypes.FLAME, m.x + d.x * s, m.y + d.y * s, m.z + d.z * s,
+                        d.x * 0.3 + random.nextGaussian() * 0.05, d.y * 0.3 + random.nextGaussian() * 0.05, d.z * 0.3 + random.nextGaussian() * 0.05);
+            }
+            if (big) {
+                // blast wave kicks up dust around the muzzle and the hull
+                for (int i = 0; i < 24; i++) {
+                    double a = random.nextDouble() * Math.PI * 2;
+                    level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, m.x + Math.cos(a) * 0.4, m.y, m.z + Math.sin(a) * 0.4,
+                            Math.cos(a) * 0.08 + d.x * 0.15, 0.01, Math.sin(a) * 0.08 + d.z * 0.15);
+                }
+                for (int i = 0; i < 16; i++) {
+                    double a = random.nextDouble() * Math.PI * 2;
+                    level().addParticle(ParticleTypes.POOF, getX() + Math.cos(a) * type.width * 0.7, getY() + 0.2,
+                            getZ() + Math.sin(a) * type.width * 0.7, Math.cos(a) * 0.15, 0.02, Math.sin(a) * 0.15);
+                }
+            }
+            return;
+        }
+        super.handleEntityEvent(id);
     }
 
     /** Height of the ground under a design-space point, relative to the vehicle's position. */
@@ -416,12 +535,14 @@ public class VehicleEntity extends Entity {
 
     private void serverTick() {
         if (entityData.get(HURT) > 0) entityData.set(HURT, entityData.get(HURT) - 1);
+        if (smokeCooldown > 0) smokeCooldown--;
         if (engineRunning()) {
             float load = (float) Mth.clamp(smoothSpeed / maxSpeed(), 0, 1.3);
-            setFuel(getFuel() - type.idleFuel - type.fuelPerTick * load);
+            setFuel(getFuel() - type.idleFuel - fuelUse() * load);
         }
         if (!firing || getControllingPassenger() == null) shotTimer = Math.max(0f, shotTimer - 1f);
         else tickWeapons();
+        entityData.set(RELOAD, currentWeapon().singleShot() ? (int) Math.ceil(shotTimer) : 0);
         smoothSpeed += (measuredSpeed - smoothSpeed) * 0.35;
         if (smoothSpeed > 0.18 && tickCount % 2 == 0) ram();
         if (isInLava()) hurt(damageSources().lava(), 4f);
@@ -452,14 +573,15 @@ public class VehicleEntity extends Entity {
     }
 
     private void tickLight() {
-        boolean on = lightOn() && has(VehicleUpgrade.JEEP_SEARCHLIGHT) && getControllingPassenger() != null;
+        boolean on = lightOn() && hasLight() && getControllingPassenger() != null;
         if (!on) {
             clearLight();
             return;
         }
         if (tickCount % 2 != 0) return;
-        Vec3 from = worldPoint(new Vec3(0.55, 2.0, 0.95));
-        Vec3 dir = Vec3.directionFromRotation(Math.max(8f, getXRot()), getYRot());
+        Vec3 from = type.lampOnTurret ? turretPoint(type.lamp) : worldPoint(type.lamp);
+        Vec3 dir = type.lampOnTurret ? Vec3.directionFromRotation(Math.max(2f, gunPitch), turretYaw)
+                : Vec3.directionFromRotation(8f, getYRot());
         Vec3 end = from.add(dir.scale(22));
         net.minecraft.world.phys.BlockHitResult hit = level().clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         BlockPos target = hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos().relative(hit.getDirection()) : BlockPos.containing(end);
@@ -480,7 +602,7 @@ public class VehicleEntity extends Entity {
     }
 
     public void toggleLight(Player p) {
-        if (!has(VehicleUpgrade.JEEP_SEARCHLIGHT)) return;
+        if (!hasLight()) return;
         entityData.set(LIGHT, !lightOn());
         level().playSound(null, getX(), getY() + 1.5, getZ(), SoundEvents.LEVER_CLICK, SoundSource.NEUTRAL, 0.5f, lightOn() ? 1.6f : 1.2f);
     }
@@ -517,10 +639,44 @@ public class VehicleEntity extends Entity {
 
     public void cycleWeapon(Player p) {
         if (weapons().size() < 2) return;
+        VehicleWeapon before = currentWeapon();
         entityData.set(WEAPON, Math.floorMod(entityData.get(WEAPON) + 1, weapons().size()));
+        VehicleWeapon now = currentWeapon();
         p.displayClientMessage(Component.translatable("message.modernarms.vehicle.weapon",
-                Component.translatable("vehicle_weapon.modernarms." + currentWeapon().id)), true);
-        shotTimer = Math.max(shotTimer, 6f);
+                Component.translatable("vehicle_weapon.modernarms." + now.id)), true);
+        firing = false;
+        // a different main gun round means unloading the breech and ramming the new one
+        if (before.mainGun() && now.mainGun()) {
+            shotTimer = Math.max(shotTimer, now.ticksPerShot() * 0.8f);
+            playSound(ModSounds.BOLT.get(), 1f, 0.6f);
+        } else if (now.mainGun() && lastMainGun != null && lastMainGun != now) {
+            shotTimer = Math.max(shotTimer, now.ticksPerShot() * 0.8f);
+        } else {
+            shotTimer = Math.max(shotTimer, 6f);
+        }
+        if (now.mainGun()) lastMainGun = now;
+    }
+
+    /** Smoke dischargers: a fan of smoke grenades in front of the turret. */
+    public void launchSmoke(Player p) {
+        if (!hasSmoke() || !(level() instanceof ServerLevel sl)) return;
+        boolean infinite = p instanceof ServerPlayer sp && GunServerHandler.infiniteAmmo(sp);
+        if (smokeSalvos() <= 0 && !infinite) {
+            p.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_smoke"), true);
+            playSound(ModSounds.DRY_FIRE.get(), 1f, 0.7f);
+            return;
+        }
+        if (smokeCooldown > 0) return;
+        if (!infinite) entityData.set(SMOKE, smokeSalvos() - 1);
+        smokeCooldown = 30;
+        LivingEntity shooter = getControllingPassenger();
+        for (int i = 0; i < 6; i++) {
+            float yaw = turretYaw + (i - 2.5f) * 14f;
+            Vec3 from = turretPoint(new Vec3((i < 3 ? -1 : 1) * type.width * 0.3, type.turretRing.y + 0.7, type.turretRing.z + 0.4));
+            Vec3 vel = Vec3.directionFromRotation(-18f, yaw).scale(1.25 + random.nextDouble() * 0.2);
+            sl.addFreshEntity(new ShellEntity(sl, shooter, ShellEntity.Kind.SMOKE, from, vel));
+        }
+        sl.playSound(null, getX(), getY() + 2, getZ(), ModSounds.SMOKE_LAUNCH.get(), SoundSource.PLAYERS, 2.5f, 1f);
     }
 
     private void tickWeapons() {
@@ -535,29 +691,61 @@ public class VehicleEntity extends Entity {
         }
         fire(w);
         shotTimer += w.ticksPerShot();
+        if (w.singleShot()) firing = false; // one round per pull of the trigger
     }
 
     private void fire(VehicleWeapon w) {
         if (!(level() instanceof ServerLevel sl) || !(getControllingPassenger() instanceof LivingEntity driver)) return;
         boolean infinite = driver instanceof ServerPlayer sp && GunServerHandler.infiniteAmmo(sp);
         if (!infinite) setAmmo(w, getAmmo(w) - 1);
-        Vec3 muzzle = muzzlePos();
+        Vec3 muzzle = muzzlePos(w);
         Vec3 dir = GunServerHandler.applySpread(gunDirection(), w.spread, random);
         if (w.shell != null) {
             sl.addFreshEntity(new ShellEntity(sl, driver, w.shell, muzzle, dir.scale(w.velocity)));
-            sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.VEHICLE_GL.get(), SoundSource.PLAYERS, 3f, 0.95f + random.nextFloat() * 0.1f);
-            sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.05, 0.05, 0.05, 0.02);
-            de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 48);
+            float pitch = 0.95f + random.nextFloat() * 0.1f;
+            float kick;
+            switch (w) {
+                case CANNON_AP, CANNON_HE -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.TANK_CANNON.get(), SoundSource.PLAYERS, 12f, pitch);
+                    sl.sendParticles(ParticleTypes.EXPLOSION, muzzle.x, muzzle.y, muzzle.z, 2, 0.1, 0.1, 0.1, 0);
+                    sl.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 16, 0.4, 0.3, 0.4, 0.04);
+                    level().broadcastEntityEvent(this, EVENT_RECOIL_BIG);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 128);
+                    kick = 3.5f;
+                }
+                case AUTOCANNON -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.AUTOCANNON.get(), SoundSource.PLAYERS, 7f, pitch);
+                    sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.08, 0.08, 0.08, 0.02);
+                    level().broadcastEntityEvent(this, EVENT_RECOIL_SMALL);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 80);
+                    kick = 0.7f;
+                }
+                case ATGM -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ATGM_LAUNCH.get(), SoundSource.PLAYERS, 5f, pitch);
+                    sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 12, 0.3, 0.2, 0.3, 0.02);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 64);
+                    kick = 0.3f;
+                }
+                default -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.VEHICLE_GL.get(), SoundSource.PLAYERS, 3f, pitch);
+                    sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.05, 0.05, 0.05, 0.02);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 48);
+                    kick = 0.8f;
+                }
+            }
             if (driver instanceof ServerPlayer sp) de.modernarms.network.ModNetwork.sendTo(sp,
-                    new de.modernarms.network.RecoilPayload(0.8f, (random.nextFloat() - 0.5f) * 0.4f));
+                    new de.modernarms.network.RecoilPayload(kick, (random.nextFloat() - 0.5f) * 0.4f));
             return;
         }
+        boolean coax = w == VehicleWeapon.COAX;
         BulletEntity b = new BulletEntity(sl, driver, w.damage, w.armorPen, 1.5f, w.range, 0.25f);
-        b.setDiameter(12.7f);
-        if (shotsFired++ % 4 == 0) b.setKind(AmmoKind.TRACER);
+        b.setDiameter(coax ? 7.62f : 12.7f);
+        if (shotsFired++ % (coax ? 5 : 4) == 0) b.setKind(AmmoKind.TRACER);
         b.launch(muzzle, dir, w.velocity);
         sl.addFreshEntity(b);
-        GunServerHandler.playShotSound(sl, driver, Guns.BARRETT_M82, ModSounds.VEHICLE_HMG.get(), 7f, false,
+        if (coax) GunServerHandler.playShotSound(sl, driver, Guns.PKM, ModSounds.shot(Guns.PKM), 4f, false,
+                0.95f + random.nextFloat() * 0.1f);
+        else GunServerHandler.playShotSound(sl, driver, Guns.BARRETT_M82, ModSounds.VEHICLE_HMG.get(), 7f, false,
                 0.95f + random.nextFloat() * 0.1f);
         sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.03, 0.03, 0.03, 0.01);
         sl.sendParticles(ParticleTypes.SMALL_FLAME, muzzle.x, muzzle.y, muzzle.z, 1, 0.02, 0.02, 0.02, 0.0);
@@ -585,12 +773,48 @@ public class VehicleEntity extends Entity {
                 sl.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.05, 0.05, 0.05, 0.25);
             }
         }
+        return applyDamage(source, dmg);
+    }
+
+    private boolean applyDamage(DamageSource source, float dmg) {
         if (dmg <= 0f) return false;
         setHealth(getHealth() - dmg);
         entityData.set(HURT, 8);
-        gameEvent(net.minecraft.world.level.gameevent.GameEvent.ENTITY_DAMAGE, attacker);
+        gameEvent(net.minecraft.world.level.gameevent.GameEvent.ENTITY_DAMAGE, source.getEntity());
         if (getHealth() <= 0f) destroy(source);
         return true;
+    }
+
+    /**
+     * Direct hit by a vehicle round or missile. Penetrators and shaped charges that beat the armour class do full
+     * damage, anything weaker mostly splashes off; reactive armour and slat cages take the edge off the big ones.
+     */
+    public void shellHit(ShellEntity shell, ShellEntity.Kind kind, @Nullable Entity owner) {
+        if (level().isClientSide || isRemoved() || wrecked || kind.directDamage <= 0) return;
+        float cls = armorClass();
+        float f = cls <= 0.1f || kind.penetration >= cls ? 1f : 0.3f * kind.penetration / cls;
+        boolean defeated = false;
+        if (has(VehicleUpgrade.TANK_ERA) && (kind == ShellEntity.Kind.AP_120 || kind == ShellEntity.Kind.ATGM || kind == ShellEntity.Kind.HE_120)) {
+            f *= 0.55f;
+            defeated = true;
+        }
+        if (has(VehicleUpgrade.IFV_SLAT) && kind.rocket()) {
+            f *= 0.35f;
+            defeated = true;
+        }
+        if (level() instanceof ServerLevel sl) {
+            Vec3 at = shell.position();
+            if (defeated) {
+                // the reactive brick / slat cage goes off on the outside
+                sl.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+                sl.playSound(null, at.x, at.y, at.z, ModSounds.GRENADE_EXPLOSION.get(), SoundSource.NEUTRAL, 2f, 1.3f);
+            }
+            if (f < 0.5f) {
+                playSound(ModSounds.ARMOR_RICOCHET.get(), 1.5f, 0.6f + random.nextFloat() * 0.2f);
+                sl.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 12, 0.1, 0.1, 0.1, 0.4);
+            }
+        }
+        applyDamage(damageSources().explosion(shell, owner), kind.directDamage * f);
     }
 
     public float damageFactor(DamageSource source) {
@@ -605,10 +829,17 @@ public class VehicleEntity extends Entity {
 
     /** Chance that a bullet aimed at this rider is stopped by the vehicle (door plates, gun shield, hull). */
     public float crewCover(LivingEntity rider) {
-        if (type.tracked) return 1f;
-        if (!has(VehicleUpgrade.JEEP_ARMOR)) return 0f;
         int seat = getPassengers().indexOf(rider);
+        if (seat >= 0 && seat < type.enclosedSeats) return 1f;
+        if (type.tracked) return 0.2f; // riding on the deck: the hull shields from below, not much else
+        if (!has(VehicleUpgrade.JEEP_ARMOR)) return 0f;
         return seat <= 1 ? 0.6f : 0.4f;
+    }
+
+    /** Whether this rider sits inside the hull (not drawn, cannot be hit). */
+    public boolean enclosed(Entity rider) {
+        int seat = getPassengers().indexOf(rider);
+        return seat >= 0 && seat < type.enclosedSeats;
     }
 
     /**
@@ -631,8 +862,12 @@ public class VehicleEntity extends Entity {
             sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 40, type.width * 0.4, 0.6, type.width * 0.4, 0.05);
             sl.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 30, type.width * 0.4, 0.4, type.width * 0.4, 0.05);
             // salvage: some scrap metal and, with luck, the engine
-            spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 4 + random.nextInt(6)));
+            spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, (type.tracked ? 10 : 4) + random.nextInt(6)));
             if (random.nextFloat() < 0.35f) spawnAtLocation(new ItemStack(ModItems.ENGINE.get()));
+            if (type.tracked) {
+                spawnAtLocation(new ItemStack(ModItems.ARMOR_PLATE.get(), 2 + random.nextInt(3)));
+                spawnAtLocation(new ItemStack(ModItems.TRACK_SEGMENT.get(), 1 + random.nextInt(3)));
+            }
         }
         discard();
     }
@@ -653,13 +888,17 @@ public class VehicleEntity extends Entity {
             if (!client) refuel(player, st);
             return InteractionResult.sidedSuccess(client);
         }
+        if (st.is(ModItems.SMOKE_CANISTER.get()) && hasSmoke()) {
+            if (!client) loadSmoke(player, st);
+            return InteractionResult.sidedSuccess(client);
+        }
         VehicleWeapon ammoFor = weaponForAmmo(st);
         if (ammoFor != null) {
             if (!client) loadAmmo(player, st, ammoFor);
             return InteractionResult.sidedSuccess(client);
         }
         if (st.getItem() instanceof UpgradeItem up) {
-            if (!client) install(player, st, up.upgrade);
+            if (!client) install(player, st, VehicleUpgrade.forItem(type, up.kitId));
             return InteractionResult.sidedSuccess(client);
         }
         if (st.is(ModItems.TOOLKIT.get())) {
@@ -719,8 +958,19 @@ public class VehicleEntity extends Entity {
                 Component.translatable("vehicle_weapon.modernarms." + w.id), getAmmo(w), w.capacity), true);
     }
 
-    private void install(Player player, ItemStack st, VehicleUpgrade u) {
-        if (u.type != type) {
+    private void loadSmoke(Player player, ItemStack st) {
+        if (smokeSalvos() >= SMOKE_SALVOS) {
+            player.displayClientMessage(Component.translatable("message.modernarms.vehicle.ammo_full"), true);
+            return;
+        }
+        entityData.set(SMOKE, smokeSalvos() + 1);
+        if (!player.getAbilities().instabuild) st.shrink(1);
+        playSound(ModSounds.MAG_IN.get(), 1f, 0.7f);
+        player.displayClientMessage(Component.translatable("message.modernarms.vehicle.smoke_loaded", smokeSalvos(), SMOKE_SALVOS), true);
+    }
+
+    private void install(Player player, ItemStack st, @Nullable VehicleUpgrade u) {
+        if (u == null || u.type != type) {
             player.displayClientMessage(Component.translatable("message.modernarms.vehicle.upgrade_wrong"), true);
             return;
         }
@@ -765,6 +1015,11 @@ public class VehicleEntity extends Entity {
             entityData.set(UPGRADES, upgrades() | last.bit());
         }
         entityData.set(UPGRADES, upgrades() & ~last.bit());
+        if (!hasSmoke() && smokeSalvos() > 0) {
+            ItemStack cans = new ItemStack(ModItems.SMOKE_CANISTER.get(), smokeSalvos());
+            if (!player.getInventory().add(cans)) spawnAtLocation(cans);
+            entityData.set(SMOKE, 0);
+        }
         entityData.set(WEAPON, 0);
         setFuel(getFuel());
         setHealth(hpShare * maxHealth());
@@ -943,6 +1198,7 @@ public class VehicleEntity extends Entity {
         tag.putInt("Upgrades", upgrades());
         tag.putInt("Weapon", entityData.get(WEAPON));
         tag.putBoolean("Light", lightOn());
+        tag.putInt("Smoke", smokeSalvos());
     }
 
     public void loadState(CompoundTag tag) {
@@ -952,6 +1208,7 @@ public class VehicleEntity extends Entity {
         entityData.set(AMMO, tag.getCompound("Ammo").copy());
         entityData.set(WEAPON, tag.getInt("Weapon"));
         entityData.set(LIGHT, tag.getBoolean("Light"));
+        entityData.set(SMOKE, tag.getInt("Smoke"));
     }
 
     @Override

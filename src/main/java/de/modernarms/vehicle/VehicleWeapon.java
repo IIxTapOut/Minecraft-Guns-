@@ -5,10 +5,20 @@ package de.modernarms.vehicle;
  * the matching ammo items).
  */
 public enum VehicleWeapon {
-    /** Pintle-mounted .50 cal heavy machine gun. */
+    /** Pintle-mounted .50 cal heavy machine gun (also the tank's remote weapon station). */
     HMG("hmg", "ammo_50bmg", 400, 550, 13f, 0.85f, 890f, 0.9f, 120f, null),
     /** Mk 19 automatic grenade launcher: slow, arcing 40 mm high-explosive rounds. */
-    GL40("gl40", "grenade_40mm", 48, 110, 0f, 0f, 4.2f, 0.6f, 0f, ShellEntity.Kind.HE_40MM);
+    GL40("gl40", "grenade_40mm", 48, 110, 0f, 0f, 4.2f, 0.6f, 0f, ShellEntity.Kind.HE_40MM),
+    /** 120 mm armour-piercing fin-stabilised dart: flat, fast, goes through armour, no blast. */
+    CANNON_AP("cannon_ap", "tank_shell_ap", 20, 12, 0f, 0f, 11f, 0.08f, 0f, ShellEntity.Kind.AP_120),
+    /** 120 mm high-explosive round: big blast and fragments against infantry and buildings, weak against armour. */
+    CANNON_HE("cannon_he", "tank_shell_he", 20, 12, 0f, 0f, 7f, 0.15f, 0f, ShellEntity.Kind.HE_120),
+    /** 7.62 mm coaxial machine gun beside the main gun. */
+    COAX("coax", "ammo_762x51", 600, 700, 9f, 0.5f, 830f, 0.7f, 90f, null),
+    /** 25 mm autocannon: explosive rounds in quick succession, chews through light armour. */
+    AUTOCANNON("autocannon", "autocannon_25mm", 150, 200, 0f, 0f, 6.5f, 0.35f, 0f, ShellEntity.Kind.HE_25MM),
+    /** Wire-guided anti-tank missile: follows the gunner's aim point, defeats heavy armour. */
+    ATGM("atgm", "atgm_missile", 4, 12, 0f, 0f, 0.9f, 0f, 0f, ShellEntity.Kind.ATGM);
 
     public final String id;
     /** Ammo item id (modernarms namespace) and how many rounds the vehicle can store. */
@@ -36,5 +46,15 @@ public enum VehicleWeapon {
 
     public float ticksPerShot() {
         return 1200f / rpm;
+    }
+
+    /** Slow weapons are loaded by hand: one shot per trigger pull, the HUD shows the reload. */
+    public boolean singleShot() {
+        return rpm <= 60;
+    }
+
+    /** Main gun rounds share the breech: switching between them means unloading and reloading. */
+    public boolean mainGun() {
+        return this == CANNON_AP || this == CANNON_HE;
     }
 }

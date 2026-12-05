@@ -91,6 +91,7 @@ public final class VehicleClient {
             }
             while (ModKeys.FIRE_MODE.consumeClick()) send(Action.SWITCH_WEAPON, true);
             while (ModKeys.FLASHLIGHT.consumeClick()) send(Action.LIGHT, true);
+            while (ModKeys.RELOAD.consumeClick()) send(Action.SMOKE, true);
         } else if (fireSent) {
             fireSent = false;
         }
@@ -110,6 +111,12 @@ public final class VehicleClient {
                 mc.getSoundManager().playDelayed(s, 14);
             }
         }
+    }
+
+    /** Crew inside the hull is not drawn. */
+    @SubscribeEvent
+    public static void onRenderLiving(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) {
+        if (e.getEntity().getVehicle() instanceof VehicleEntity v && v.enclosed(e.getEntity())) e.setCanceled(true);
     }
 
     /** Left click fires the mounted weapon, right click zooms: nothing of that may reach the world. */
@@ -146,13 +153,15 @@ public final class VehicleClient {
 
         if (driver) drawAim(g, mc, v, pt, w, h);
 
-        int x = 10, y = h - 62;
-        g.fill(x - 4, y - 4, x + 128, y + 54, 0x70000000);
+        int x = 10, y = h - 72;
+        boolean extra = v.hasSmoke() || v.hasCamo();
+        int pw = 150; // panel width
+        g.fill(x - 4, y - 4, x + pw + 4, y + (extra ? 64 : 54), 0x70000000);
         Component name = Component.translatable("item.modernarms." + v.type.itemId());
         g.drawString(font, name, x, y, 0xFFE8C547, true);
         int kmh = Math.round((float) v.measuredSpeed * 20f * 3.6f);
         String speed = kmh + " km/h";
-        g.drawString(font, speed, x + 124 - font.width(speed), y, 0xFFFFFFFF, true);
+        g.drawString(font, speed, x + pw - font.width(speed), y, 0xFFFFFFFF, true);
         float hp = v.getHealth() / v.maxHealth();
         bar(g, font, x, y + 12, Component.translatable("hud.modernarms.vehicle.hull"), hp,
                 hp > 0.5f ? 0xFF5FBF4A : hp > 0.25f ? 0xFFE0A030 : 0xFFE04030);
@@ -164,13 +173,29 @@ public final class VehicleClient {
         Component wname = Component.translatable("vehicle_weapon.modernarms." + wpn.id);
         g.drawString(font, wname, x, y + 38, 0xFFDDDDDD, true);
         String a = ammo + " / " + wpn.capacity;
-        g.drawString(font, a, x + 124 - font.width(a), y + 38, ammo == 0 ? 0xFFFF4040 : 0xFFFFFFFF, true);
+        g.drawString(font, a, x + pw - font.width(a), y + 38, ammo == 0 ? 0xFFFF4040 : 0xFFFFFFFF, true);
+        // main gun: loading bar under the weapon name
+        int reload = v.reloadTicks();
+        if (wpn.singleShot()) {
+            float frac = reload <= 0 ? 1f : 1f - reload / wpn.ticksPerShot();
+            g.fill(x, y + 48, x + pw, y + 50, 0xFF202020);
+            g.fill(x, y + 48, x + Math.round(pw * Mth.clamp(frac, 0f, 1f)), y + 50, reload <= 0 ? 0xFF60D060 : 0xFFE0A030);
+            if (driver && reload > 0) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.loading"), w / 2, h / 2 + 14, 0xFFE0A030);
+        }
+        if (v.hasSmoke()) {
+            String sm = Component.translatable("hud.modernarms.vehicle.smoke", v.smokeSalvos()).getString();
+            g.drawString(font, sm, x, y + 54, v.smokeSalvos() > 0 ? 0xFFBBBBBB : 0xFFFF6040, true);
+        }
+        if (v.hidden()) {
+            Component hid = Component.translatable("hud.modernarms.vehicle.hidden");
+            g.drawString(font, hid, x + pw - font.width(hid), y + 54, 0xFF8FBF6A, true);
+        }
         if (driver) {
             Component hint = null;
             if (v.getFuel() <= 0) hint = Component.translatable("hud.modernarms.vehicle.no_fuel");
             else if (ammo == 0) hint = Component.translatable("hud.modernarms.vehicle.no_ammo", Component.translatable("item.modernarms." + wpn.ammoItem));
             if (hint != null) g.drawCenteredString(font, hint, w / 2, h - 72, 0xFFFF6040);
-            if (v.has(VehicleUpgrade.JEEP_SEARCHLIGHT) && v.lightOn()) g.drawString(font, "☀", x + 124 - 8, y + 12, 0xFFFFF0A0, true);
+            if (v.hasLight() && v.lightOn()) g.drawString(font, "☀", x + pw - 8, y + 12, 0xFFFFF0A0, true);
         }
     }
 
@@ -213,7 +238,7 @@ public final class VehicleClient {
         private final VehicleEntity v;
 
         EngineSound(VehicleEntity v) {
-            super(ModSounds.ENGINE_JEEP.get(), SoundSource.NEUTRAL, v.getRandom());
+            super(v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(), SoundSource.NEUTRAL, v.getRandom());
             this.v = v;
             this.looping = true;
             this.delay = 0;
@@ -234,7 +259,7 @@ public final class VehicleClient {
             z = v.getZ();
             float load = (float) Mth.clamp(v.measuredSpeed / v.maxSpeed(), 0, 1.2);
             boolean throttle = v.isControlledByLocalInstance() && v.inputForward != 0;
-            float target = 0.62f + load * 0.75f + (throttle ? 0.1f : 0f);
+            float target = (0.62f + load * 0.75f + (throttle ? 0.1f : 0f)) * v.type.enginePitch;
             pitch += (target - pitch) * 0.15f;
             volume += ((0.55f + load * 0.45f) - volume) * 0.2f;
         }

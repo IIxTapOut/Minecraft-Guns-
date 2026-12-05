@@ -11,7 +11,9 @@ public enum Blueprint {
     SMG("smg", List.of("mp5", "uzi", "p90", "benelli_m4")),
     RIFLE("rifle", List.of("ak47", "m4a1", "aug")),
     MARKSMAN("marksman", List.of("svd", "m24", "barrett_m82")),
-    LMG("lmg", List.of("m249", "pkm"));
+    LMG("lmg", List.of("m249", "pkm")),
+    /** Armoured vehicles: main battle tank and infantry fighting vehicle. */
+    ARMOR("armor", List.of("tank", "ifv"));
 
     private final String id;
     private final List<String> guns;

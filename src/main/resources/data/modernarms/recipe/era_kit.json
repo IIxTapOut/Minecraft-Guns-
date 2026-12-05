@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PTP",
+    "TPT"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    }
+  },
+  "result": {
+    "id": "modernarms:era_kit",
+    "count": 1
+  },
+  "group": "vehicle_upgrades"
+}

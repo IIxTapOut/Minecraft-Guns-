@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HXX"
+  ],
+  "key": {
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "modernarms:cannon_barrel",
+    "count": 1
+  },
+  "group": "vehicle_parts"
+}

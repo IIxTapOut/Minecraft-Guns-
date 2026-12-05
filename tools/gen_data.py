@@ -75,7 +75,7 @@ gun_recipes = {
 }
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
 BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'benelli_m4'], 'rifle': ['ak47', 'm4a1', 'aug'],
-              'marksman': ['svd', 'm24', 'barrett_m82'], 'lmg': ['m249', 'pkm']}
+              'marksman': ['svd', 'm24', 'barrett_m82'], 'lmg': ['m249', 'pkm'], 'armor': ['tank', 'ifv']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
     if gun in GUN_BLUEPRINT:
@@ -332,7 +332,8 @@ def lang(de):
     L[f'entity.minecraft.villager.{MOD}.gunsmith'] = t('Büchsenmacher', 'Gunsmith')
     for b, (dn, en) in {'smg': ('Maschinenpistolen & Selbstladeflinten', 'Submachine Guns & Semi-Auto Shotguns'),
                         'rifle': ('Sturmgewehre', 'Assault Rifles'), 'marksman': ('Präzisionsgewehre', 'Precision Rifles'),
-                        'lmg': ('Maschinengewehre', 'Machine Guns')}.items():
+                        'lmg': ('Maschinengewehre', 'Machine Guns'),
+                        'armor': ('Panzerfahrzeuge', 'Armoured Vehicles')}.items():
         L[f'item.{MOD}.blueprint_{b}'] = t('Bauplan: ' + dn, 'Blueprint: ' + en)
     L[f'tooltip.{MOD}.blueprint.for'] = t('Nötig zum Bau von:', 'Needed to build:')
     L[f'tooltip.{MOD}.blueprint.kept'] = t('Bleibt beim Herstellen erhalten. Kopie: + 3 Papier + blauer Farbstoff',
@@ -570,6 +571,24 @@ shaped('grenade_launcher_mount', ['HRG', ' I '], {'H': HB, 'R': R, 'G': GS, 'I':
 shaped('searchlight', ['ILI', ' R '], {'I': I, 'L': 'minecraft:redstone_lamp', 'R': 'minecraft:lever'}, M('searchlight'), group='vehicle_upgrades')
 shaped('fuel_rack', ['CIC'], {'C': M('jerry_can'), 'I': I}, M('fuel_rack'), group='vehicle_upgrades')
 shaped('bullbar', ['B B', 'III'], {'B': 'minecraft:iron_bars', 'I': I}, M('bullbar'), group='vehicle_upgrades')
+# armour: tank and infantry fighting vehicle (need the armour blueprint, which is kept)
+shaped('track_segment', ['IBI', 'III'], {'I': I, 'B': 'minecraft:iron_bars'}, M('track_segment'), group='vehicle_parts')
+shaped('cannon_barrel', ['HXX'], {'H': HB, 'X': X}, M('cannon_barrel'), group='vehicle_parts')
+ZA = M('blueprint_armor')
+shaped('tank', ['PCP', 'TET', 'PZP'], {'P': P, 'C': M('cannon_barrel'), 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('tank'))
+shaped('ifv', ['PHP', 'TET', 'PZP'], {'P': P, 'H': HB, 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('ifv'))
+shapeless('tank_shell_ap', [C, G, G, I, I, I], M('tank_shell_ap'), 2)
+shapeless('tank_shell_he', [C, 'minecraft:tnt', 'minecraft:tnt', I], M('tank_shell_he'), 2)
+shapeless('autocannon_25mm', [C, G, 'minecraft:tnt', N], M('autocannon_25mm'), 12)
+shaped('atgm_missile', [' T ', 'CRC', 'IGI'], {'T': 'minecraft:tnt', 'C': C, 'R': 'minecraft:redstone', 'I': I, 'G': G}, M('atgm_missile'))
+shapeless('smoke_canister', [I, G, '#minecraft:coals', 'minecraft:paper'], M('smoke_canister'), 2)
+shaped('era_kit', ['PTP', 'TPT'], {'P': P, 'T': 'minecraft:tnt'}, M('era_kit'), group='vehicle_upgrades')
+shaped('rws_mount', ['HRS', ' X '], {'H': HB, 'R': R, 'S': 'minecraft:spyglass', 'X': X}, M('rws_mount'), group='vehicle_upgrades')
+shaped('smoke_launcher', ['ISI', 'I I'], {'I': I, 'S': M('smoke_canister')}, M('smoke_launcher'), group='vehicle_upgrades')
+shaped('camo_net', ['SLS', 'LSL', 'SLS'], {'S': 'minecraft:string', 'L': '#minecraft:leaves'}, M('camo_net'), group='vehicle_upgrades')
+shaped('power_pack', ['PRP', 'IEI'], {'P': 'minecraft:piston', 'R': 'minecraft:redstone_block', 'I': I, 'E': M('engine')}, M('power_pack'), group='vehicle_upgrades')
+shaped('slat_armor', ['BBB', 'BPB'], {'B': 'minecraft:iron_bars', 'P': P}, M('slat_armor'), group='vehicle_upgrades')
+shaped('atgm_launcher', ['IDI', 'CRC'], {'I': I, 'D': 'minecraft:dispenser', 'C': C, 'R': 'minecraft:comparator'}, M('atgm_launcher'), group='vehicle_upgrades')
 
 write(f'data/{MOD}/tags/item/biomass.json', {'values': [
     '#minecraft:saplings', '#minecraft:leaves', 'minecraft:wheat', 'minecraft:wheat_seeds', 'minecraft:beetroot_seeds',
@@ -592,6 +611,16 @@ sounds['engine_jeep'] = {'subtitle': f'subtitles.{MOD}.engine', 'sounds': [{'nam
 sounds['engine_start'] = {'subtitle': f'subtitles.{MOD}.engine_start', 'sounds': [{'name': f'{MOD}:vehicle/engine_start', 'attenuation_distance': 24}]}
 sounds['refuel'] = {'subtitle': f'subtitles.{MOD}.refuel', 'sounds': ['minecraft:item/bucket/empty1', 'minecraft:item/bucket/empty2']}
 snd('armor_ricochet', ['vehicle/ricochet_1', 'vehicle/ricochet_2'], 'ricochet')
+sounds['engine_tank'] = {'subtitle': f'subtitles.{MOD}.engine', 'sounds': [{'name': f'{MOD}:vehicle/engine_tank', 'attenuation_distance': 48}]}
+snd('tank_cannon', ['vehicle/cannon_1', 'vehicle/cannon_2'], 'tank_cannon')
+for s_ in sounds['tank_cannon']['sounds']: s_['attenuation_distance'] = 160
+snd('autocannon', ['vehicle/autocannon_1', 'vehicle/autocannon_2', 'vehicle/autocannon_3'], 'autocannon')
+for s_ in sounds['autocannon']['sounds']: s_['attenuation_distance'] = 96
+snd('atgm_launch', ['vehicle/atgm_launch'], 'atgm_launch')
+for s_ in sounds['atgm_launch']['sounds']: s_['attenuation_distance'] = 64
+snd('smoke_launch', ['vehicle/smoke_launch'], 'smoke_launch')
+snd('shell_impact', ['vehicle/shell_impact_1', 'vehicle/shell_impact_2'], 'shell_impact')
+for s_ in sounds['shell_impact']['sounds']: s_['attenuation_distance'] = 64
 write(f'assets/{MOD}/sounds.json', sounds)
 
 VEH = {
@@ -659,6 +688,55 @@ VEH = {
     'subtitles.modernarms.ricochet': ('Querschläger an Panzerung', 'Ricochet off armour'),
     'key.modernarms.flashlight': ('Taschenlampe / Scheinwerfer', 'Flashlight / searchlight'),
     'key.modernarms.fire_mode': ('Feuermodus / Fahrzeugwaffe wechseln', 'Fire mode / vehicle weapon'),
+    'key.modernarms.reload': ('Nachladen / Nebelwurf (Fahrzeug)', 'Reload / smoke (vehicle)'),
+    'item.modernarms.tank': ('Kampfpanzer', 'Main Battle Tank'),
+    'entity.modernarms.tank': ('Kampfpanzer', 'Main Battle Tank'),
+    'item.modernarms.ifv': ('Schützenpanzer', 'Infantry Fighting Vehicle'),
+    'entity.modernarms.ifv': ('Schützenpanzer', 'Infantry Fighting Vehicle'),
+    'entity.modernarms.smoke_screen': ('Nebelwand', 'Smoke Screen'),
+    'item.modernarms.track_segment': ('Kettenstrang', 'Track Segment'),
+    'item.modernarms.cannon_barrel': ('Kanonenrohr', 'Cannon Barrel'),
+    'item.modernarms.tank_shell_ap': ('120-mm-Pfeilgeschoss (AP)', '120 mm Sabot Round (AP)'),
+    'item.modernarms.tank_shell_he': ('120-mm-Sprenggranate (HE)', '120 mm High-Explosive Round (HE)'),
+    'item.modernarms.autocannon_25mm': ('25-mm-Patrone', '25 mm Cannon Round'),
+    'item.modernarms.atgm_missile': ('Panzerabwehrlenkrakete', 'Anti-Tank Guided Missile'),
+    'item.modernarms.smoke_canister': ('Nebelwurfkörper', 'Smoke Canister'),
+    'item.modernarms.era_kit': ('Reaktivpanzerung', 'Reactive Armour Kit'),
+    'item.modernarms.rws_mount': ('Waffenstation .50 BMG', '.50 cal Remote Weapon Station'),
+    'item.modernarms.smoke_launcher': ('Nebelmittelwurfanlage', 'Smoke Grenade Dischargers'),
+    'item.modernarms.camo_net': ('Tarnnetz', 'Camouflage Net'),
+    'item.modernarms.power_pack': ('Leistungsgesteigertes Triebwerk', 'Uprated Power Pack'),
+    'item.modernarms.slat_armor': ('Gitterpanzerung', 'Slat Armour'),
+    'item.modernarms.atgm_launcher': ('Lenkflugkörper-Starter', 'ATGM Launcher'),
+    'vehicle_weapon.modernarms.cannon_ap': ('120 mm Pfeil (AP)', '120 mm Sabot (AP)'),
+    'vehicle_weapon.modernarms.cannon_he': ('120 mm Spreng (HE)', '120 mm HE'),
+    'vehicle_weapon.modernarms.coax': ('7,62 mm Koax-MG', '7.62 mm Coax MG'),
+    'vehicle_weapon.modernarms.autocannon': ('25 mm Maschinenkanone', '25 mm Autocannon'),
+    'vehicle_weapon.modernarms.atgm': ('Lenkrakete', 'Guided Missile'),
+    'tooltip.modernarms.upgrade.era_kit': ('Sprengplatten an Ketten, Bug und Turm: Treffer von Panzergranaten und Raketen richten nur etwa halb so viel Schaden an, etwas langsamer',
+                                          'Explosive tiles on skirts, glacis and turret: tank rounds and missiles do about half damage, slightly slower'),
+    'tooltip.modernarms.upgrade.rws_mount': ('Fernbedienbares .50-MG auf dem Turmdach als zusätzliche Waffe (Munition: .50 BMG)',
+                                            'Remote .50 cal on the turret roof as an extra weapon (ammo: .50 BMG)'),
+    'tooltip.modernarms.upgrade.smoke_launcher': ('Nebelwand vor dem Turm mit der Nachlade-Taste (R). Mobs verlieren die Sicht. Nachfüllen mit Nebelwurfkörpern',
+                                                 'Smoke screen in front of the turret with the reload key (R). Mobs lose sight. Refill with smoke canisters'),
+    'tooltip.modernarms.upgrade.camo_net': ('Steht das Fahrzeug still (oder kriecht), wird die Besatzung viel später entdeckt',
+                                           'While the vehicle stands still (or crawls), the crew is spotted much later'),
+    'tooltip.modernarms.upgrade.power_pack': ('+20 % Höchstgeschwindigkeit, spritzigere Beschleunigung, aber 35 % mehr Verbrauch',
+                                             '+20% top speed, quicker acceleration, but 35% more fuel'),
+    'tooltip.modernarms.upgrade.slat_armor': ('Gitterkäfig um den Rumpf: Raketen und Lenkflugkörper zünden zu früh und richten kaum Schaden an',
+                                             'Cage around the hull: rockets and missiles go off early and do little damage'),
+    'tooltip.modernarms.upgrade.atgm_launcher': ('Zwei Lenkraketen am Turm, folgen deinem Zielpunkt (Munition: Panzerabwehrlenkraketen)',
+                                                'Twin guided missiles on the turret, they follow your aim (ammo: anti-tank guided missiles)'),
+    'message.modernarms.vehicle.no_smoke': ('Keine Nebelwurfkörper geladen', 'No smoke canisters loaded'),
+    'message.modernarms.vehicle.smoke_loaded': ('Nebelwurfanlage: %s / %s Salven', 'Smoke dischargers: %s / %s salvos'),
+    'hud.modernarms.vehicle.loading': ('Lädt...', 'Loading...'),
+    'hud.modernarms.vehicle.smoke': ('Nebel: %s', 'Smoke: %s'),
+    'hud.modernarms.vehicle.hidden': ('Getarnt', 'Camouflaged'),
+    'subtitles.modernarms.tank_cannon': ('Panzerkanone feuert', 'Tank cannon fires'),
+    'subtitles.modernarms.autocannon': ('Maschinenkanone feuert', 'Autocannon fires'),
+    'subtitles.modernarms.atgm_launch': ('Lenkrakete startet', 'Missile launches'),
+    'subtitles.modernarms.smoke_launch': ('Nebelwurfanlage feuert', 'Smoke dischargers fire'),
+    'subtitles.modernarms.shell_impact': ('Geschoss schlägt ein', 'Round impacts'),
 }
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')

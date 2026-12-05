@@ -78,11 +78,13 @@ public final class ClientGunHandler {
             player.setSprinting(false);
         }
 
-        while (ModKeys.RELOAD.consumeClick()) if (usable) send(Action.RELOAD, true);
-        while (ModKeys.FIRE_MODE.consumeClick()) if (usable) send(Action.FIRE_MODE, true);
-        while (ModKeys.STRIP.consumeClick()) if (usable) send(Action.STRIP_ATTACHMENTS, true);
-        while (ModKeys.AMMO_TYPE.consumeClick()) if (usable) send(Action.AMMO_TYPE, true);
-        while (ModKeys.FLASHLIGHT.consumeClick()) if (usable) send(Action.FLASHLIGHT, true);
+        if (de.modernarms.client.vehicle.VehicleClient.driven() == null) { // the driver's keys belong to the vehicle
+            while (ModKeys.RELOAD.consumeClick()) if (usable) send(Action.RELOAD, true);
+            while (ModKeys.FIRE_MODE.consumeClick()) if (usable) send(Action.FIRE_MODE, true);
+            while (ModKeys.STRIP.consumeClick()) if (usable) send(Action.STRIP_ATTACHMENTS, true);
+            while (ModKeys.AMMO_TYPE.consumeClick()) if (usable) send(Action.AMMO_TYPE, true);
+            while (ModKeys.FLASHLIGHT.consumeClick()) if (usable) send(Action.FLASHLIGHT, true);
+        }
         while (ModKeys.ARMS_MODE.consumeClick()) {
             var mode = de.modernarms.ClientConfig.toggleArmsMode();
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.modernarms.arms_mode." + mode.name().toLowerCase(java.util.Locale.ROOT)), true);

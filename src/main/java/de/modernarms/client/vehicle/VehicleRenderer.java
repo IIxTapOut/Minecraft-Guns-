@@ -20,27 +20,47 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 /**
  * Draws a vehicle from its generated mesh (see tools/gen_vehicles.py): hull tilted to the terrain, turret and gun
- * aimed, wheels spinning and steering, upgrade parts shown only when installed.
+ * aimed, the barrel recoiling, wheels spinning and steering, track cleats running, upgrade parts shown only when
+ * installed. Animated parts are found by naming convention: turret, gun, recoil, pitch_* (elevate with the gun),
+ * wheel_* (spin), tread_l / tread_r (slide), upg_* / alt_* (toggled).
  */
 public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
-    public static final ModelLayerLocation JEEP = new ModelLayerLocation(ModernArms.id("jeep"), "main");
+    private static final Map<VehicleType, ModelLayerLocation> LAYERS = new EnumMap<>(VehicleType.class);
+    /** Must match TREAD_PITCH in gen_vehicles.py (blocks). */
+    private static final float TREAD_PITCH = 0.1875f;
+    private static final float UNITS = 32f; // mesh units per block
+
+    static {
+        for (VehicleType t : VehicleType.values()) LAYERS.put(t, new ModelLayerLocation(ModernArms.id(t.id), "main"));
+    }
 
     private final VehicleType type;
-    private final ModelPart root, turret, gun;
-    private final ModelPart[] wheels;
+    private final ModelPart root, turret, gun, recoilPart;
+    private final float recoilZ, recoilLength;
+    private final List<ModelPart> pitchParts = new ArrayList<>();
+    private final List<Wheel> wheels = new ArrayList<>();
+    private final List<Tread> treads = new ArrayList<>();
     /** Parts that are only drawn in some configurations. */
     private final List<Toggle> toggles = new ArrayList<>();
     private final ResourceLocation texture;
 
     private record Toggle(ModelPart part, Predicate<VehicleEntity> visible) {}
 
+    /** side: -1 left track, 1 right track, 0 wheeled (steer = front wheel). */
+    private record Wheel(ModelPart part, int side, boolean steer) {}
+
+    private record Tread(ModelPart part, int side, float z0) {}
+
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) {
-        e.registerLayerDefinition(JEEP, VehicleModels::jeep);
+        for (VehicleType t : VehicleType.values()) e.registerLayerDefinition(LAYERS.get(t), VehicleModels.LAYERS.get(t.id));
     }
 
     public VehicleRenderer(EntityRendererProvider.Context ctx, VehicleType type) {
@@ -48,27 +68,39 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         this.type = type;
         this.shadowRadius = type.width * 0.55f;
         this.texture = ModernArms.id("textures/entity/vehicle/" + type.id + ".png");
-        ModelPart mesh = ctx.bakeLayer(JEEP);
-        root = mesh.getChild("root");
-        turret = root.getChild("turret");
-        gun = turret.getChild("gun");
-        wheels = new ModelPart[]{root.getChild("wheel_fl"), root.getChild("wheel_fr"), root.getChild("wheel_rl"), root.getChild("wheel_rr")};
+        root = ctx.bakeLayer(LAYERS.get(type)).getChild("root");
+        Map<String, ModelPart> byName = new HashMap<>();
+        for (String path : VehicleModels.PATHS.get(type.id)) {
+            ModelPart p = root;
+            for (String seg : path.split("/")) p = p.getChild(seg);
+            String name = path.substring(path.lastIndexOf('/') + 1);
+            byName.put(name, p);
+            boolean top = path.indexOf('/') < 0;
+            if (name.startsWith("pitch_")) pitchParts.add(p);
+            if (top && name.startsWith("wheel_")) {
+                int side = !type.tracked ? 0 : name.startsWith("wheel_l") ? -1 : 1;
+                wheels.add(new Wheel(p, side, !type.tracked && name.startsWith("wheel_f")));
+            }
+            if (top && name.startsWith("tread_")) treads.add(new Tread(p, name.equals("tread_l") ? -1 : 1, p.z));
+        }
+        turret = byName.get("turret");
+        gun = byName.get("gun");
+        recoilPart = byName.get("recoil");
+        recoilZ = recoilPart != null ? recoilPart.z : 0f;
+        recoilLength = switch (type) {
+            case TANK -> 0.45f * UNITS;
+            case IFV -> 0.14f * UNITS;
+            default -> 0f;
+        };
         for (VehicleUpgrade u : VehicleUpgrade.values()) {
             if (u.type != type) continue;
             for (String name : u.parts) {
-                ModelPart p = find(name);
+                ModelPart p = byName.get(name);
                 if (p != null) toggles.add(new Toggle(p, v -> v.has(u)));
             }
         }
-        ModelPart mg = find("alt_mg");
+        ModelPart mg = byName.get("alt_mg");
         if (mg != null) toggles.add(new Toggle(mg, v -> v.currentWeapon() == VehicleWeapon.HMG));
-    }
-
-    private ModelPart find(String name) {
-        if (root.hasChild(name)) return root.getChild(name);
-        if (gun.hasChild(name)) return gun.getChild(name);
-        if (turret.hasChild(name)) return turret.getChild(name);
-        return null;
     }
 
     @Override
@@ -85,17 +117,30 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         pose.mulPose(Axis.XP.rotationDegrees(-pitch));
         pose.mulPose(Axis.ZP.rotationDegrees(roll));
         int hurt = v.hurtTicks();
-        if (hurt > 0) pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin((hurt - pt) * 2.2f) * hurt * 0.12f));
+        if (hurt > 0) pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin((hurt - pt) * 2.2f) * hurt * (type.tracked ? 0.05f : 0.12f)));
         pose.scale(-0.5f, -0.5f, 0.5f); // mesh units are 1/32 block, ModelPart works in 1/16
 
         float turretYaw = Mth.rotLerp(pt, v.prevTurretYaw, v.turretYaw);
-        turret.yRot = Mth.wrapDegrees(turretYaw - yaw) * Mth.DEG_TO_RAD;
-        gun.xRot = -Mth.lerp(pt, v.prevGunPitch, v.gunPitch) * Mth.DEG_TO_RAD;
+        if (turret != null) turret.yRot = Mth.wrapDegrees(turretYaw - yaw) * Mth.DEG_TO_RAD;
+        float gunPitch = -Mth.lerp(pt, v.prevGunPitch, v.gunPitch) * Mth.DEG_TO_RAD;
+        if (gun != null) gun.xRot = gunPitch;
+        for (ModelPart p : pitchParts) p.xRot = gunPitch;
+        if (recoilPart != null) {
+            float r = Mth.lerp(pt, v.prevRecoil, v.recoil);
+            recoilPart.z = recoilZ - r * r * recoilLength;
+        }
         float spin = Mth.lerp(pt, v.prevWheelSpin, v.wheelSpin) * Mth.DEG_TO_RAD;
         float steer = Mth.lerp(pt, v.prevSteer, v.steer) * Mth.DEG_TO_RAD;
-        for (int i = 0; i < wheels.length; i++) {
-            wheels[i].xRot = -spin;
-            wheels[i].yRot = i < 2 ? steer : 0f;
+        float left = Mth.lerp(pt, v.prevTrackLeft, v.trackLeft), right = Mth.lerp(pt, v.prevTrackRight, v.trackRight);
+        for (Wheel w : wheels) {
+            float a = w.side == 0 ? spin : (float) ((w.side < 0 ? left : right) / type.wheelRadius);
+            w.part.xRot = -a;
+            w.part.yRot = w.steer ? steer : 0f;
+        }
+        for (Tread t : treads) {
+            float d = t.side < 0 ? left : right;
+            // the bottom run stands still on the ground, so it slides backwards relative to the hull
+            t.part.z = t.z0 - (d - (float) Math.floor(d / TREAD_PITCH) * TREAD_PITCH) * UNITS;
         }
         for (Toggle t : toggles) t.part.visible = t.visible.test(v);
 

@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Driver input that is not movement: trigger, weapon switch, searchlight - and crashes, which only the driver's client sees. */
 public record VehicleActionPayload(Action action, boolean state, float value) implements CustomPacketPayload {
-    public enum Action { FIRE, SWITCH_WEAPON, LIGHT, CRASH }
+    public enum Action { FIRE, SWITCH_WEAPON, LIGHT, CRASH, SMOKE }
 
     public VehicleActionPayload(Action action, boolean state) {
         this(action, state, 0f);
@@ -35,6 +35,7 @@ public record VehicleActionPayload(Action action, boolean state, float value) im
             case FIRE -> v.setFiring(p.state());
             case SWITCH_WEAPON -> v.cycleWeapon(sp);
             case LIGHT -> v.toggleLight(sp);
+            case SMOKE -> v.launchSmoke(sp);
             case CRASH -> {
                 if (Float.isFinite(p.value()) && p.value() > 0.3f) v.crash(p.value());
             }

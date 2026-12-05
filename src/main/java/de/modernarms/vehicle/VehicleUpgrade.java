@@ -3,12 +3,16 @@ package de.modernarms.vehicle;
 import de.modernarms.registry.ModItems;
 import net.minecraft.world.item.Item;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Field modifications. Each one is a craftable kit that is installed by right-clicking the vehicle, is visible on the
  * model (the listed model parts are only drawn while it is installed) and changes how the vehicle plays.
- * Sneak-right-click with a toolkit removes the most recent one again.
+ * Sneak-right-click with a toolkit removes the most recent one again. Some kits (searchlight, smoke launcher,
+ * camouflage net) fit several vehicles.
  */
 public enum VehicleUpgrade {
     /** Steel door plates, armoured windscreen frame and a gun shield: stops rifle fire, protects the crew, a bit slower. */
@@ -20,7 +24,27 @@ public enum VehicleUpgrade {
     /** Jerry can rack on the tailgate: +40 litres range. */
     JEEP_FUEL_RACK(VehicleType.JEEP, 3, "fuel_rack", List.of("upg_fuel")),
     /** Bull bar: harder rams, no crash damage, clears leaves out of the way. */
-    JEEP_BULLBAR(VehicleType.JEEP, 4, "bullbar", List.of("upg_bullbar"));
+    JEEP_BULLBAR(VehicleType.JEEP, 4, "bullbar", List.of("upg_bullbar")),
+
+    /** Explosive reactive armour bricks on skirts, glacis and turret: shells and missiles lose most of their punch. */
+    TANK_ERA(VehicleType.TANK, 0, "era_kit", List.of("upg_era", "upg_era_t")),
+    /** Remote weapon station with a .50 cal on the turret roof: a second machine gun against infantry and light vehicles. */
+    TANK_RWS(VehicleType.TANK, 1, "rws_mount", List.of("upg_rws")),
+    /** Smoke grenade dischargers (smoke key): a screen in front of the turret breaks enemy line of sight. */
+    TANK_SMOKE(VehicleType.TANK, 2, "smoke_launcher", List.of("upg_smoke")),
+    /** Camouflage net: standing still or crawling, the crew is spotted much later. */
+    TANK_CAMO(VehicleType.TANK, 3, "camo_net", List.of("upg_camo", "upg_camo_t")),
+    /** Uprated power pack with extra air filters: faster and quicker off the mark, but thirstier. */
+    TANK_ENGINE(VehicleType.TANK, 4, "power_pack", List.of("upg_engine")),
+
+    /** Slat armour cage: detonates missiles and rockets before they reach the hull. */
+    IFV_SLAT(VehicleType.IFV, 0, "slat_armor", List.of("upg_slat")),
+    /** Twin anti-tank missile launcher on the turret side. */
+    IFV_ATGM(VehicleType.IFV, 1, "atgm_launcher", List.of("upg_atgm")),
+    IFV_SMOKE(VehicleType.IFV, 2, "smoke_launcher", List.of("upg_smoke")),
+    /** Turret searchlight: follows the gun. */
+    IFV_SEARCHLIGHT(VehicleType.IFV, 3, "searchlight", List.of("upg_light")),
+    IFV_CAMO(VehicleType.IFV, 4, "camo_net", List.of("upg_camo", "upg_camo_t"));
 
     public final VehicleType type;
     public final int index;
@@ -40,16 +64,29 @@ public enum VehicleUpgrade {
     }
 
     public Item item() {
-        return ModItems.UPGRADES.get(this).get();
+        return ModItems.UPGRADES.get(itemId).get();
     }
 
     public boolean in(int mask) {
         return (mask & bit()) != 0;
     }
 
-    public static VehicleUpgrade forItem(VehicleType type, Item item) {
-        for (VehicleUpgrade u : values()) if (u.type == type && ModItems.UPGRADES.get(u).get() == item) return u;
+    public static VehicleUpgrade forItem(VehicleType type, String kitId) {
+        for (VehicleUpgrade u : values()) if (u.type == type && u.itemId.equals(kitId)) return u;
         return null;
     }
 
+    /** Upgrades installed by a kit item (one per vehicle it fits). */
+    public static List<VehicleUpgrade> forKit(String kitId) {
+        List<VehicleUpgrade> out = new ArrayList<>();
+        for (VehicleUpgrade u : values()) if (u.itemId.equals(kitId)) out.add(u);
+        return out;
+    }
+
+    /** Distinct kit item ids in declaration order. */
+    public static Set<String> kitIds() {
+        Set<String> ids = new LinkedHashSet<>();
+        for (VehicleUpgrade u : values()) ids.add(u.itemId);
+        return ids;
+    }
 }

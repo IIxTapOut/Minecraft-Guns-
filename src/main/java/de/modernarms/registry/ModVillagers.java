@@ -104,6 +104,7 @@ public final class ModVillagers {
         t.get(5).addAll(List.of(
                 blueprint(Blueprint.MARKSMAN, 24, 30),
                 blueprint(Blueprint.LMG, 24, 30),
+                blueprint(Blueprint.ARMOR, 32, 30),
                 sell(16, att(AttachmentType.VARIABLE_SCOPE), 3, 30),
                 sell(6, ammo(Caliber.C50BMG, ball, 8), 6, 20),
                 sell(20, of(ModItems.PLATE_CARRIER.get(), 1), 3, 30),

@@ -220,7 +220,12 @@ public final class DevAutoTest {
 
     // ------------------------------------------------------------------ vehicles
     private static de.modernarms.vehicle.VehicleEntity spawnJeep(ServerLevel lvl, double x, double z, float yaw, de.modernarms.vehicle.VehicleUpgrade... ups) {
-        var v = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.JEEP).get().create(lvl);
+        return spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.JEEP, x, z, yaw, ups);
+    }
+
+    private static de.modernarms.vehicle.VehicleEntity spawnVehicle(ServerLevel lvl, de.modernarms.vehicle.VehicleType type, double x, double z, float yaw,
+                                                                  de.modernarms.vehicle.VehicleUpgrade... ups) {
+        var v = de.modernarms.registry.ModEntities.VEHICLES.get(type).get().create(lvl);
         v.moveTo(x, -60, z, yaw, 0f);
         v.turretYaw = v.prevTurretYaw = yaw;
         int mask = 0;
@@ -229,9 +234,10 @@ public final class DevAutoTest {
         tag.putInt("Upgrades", mask);
         tag.putFloat("Fuel", 60f);
         var ammo = new net.minecraft.nbt.CompoundTag();
-        ammo.putInt("ammo_50bmg", 400);
-        ammo.putInt("grenade_40mm", 48);
+        for (var w : de.modernarms.vehicle.VehicleWeapon.values()) ammo.putInt(w.ammoItem, w.capacity);
         tag.put("Ammo", ammo);
+        tag.putInt("Smoke", 3);
+        tag.putFloat("Fuel", type.fuelCapacity);
         v.loadState(tag);
         v.setHealth(v.maxHealth());
         lvl.addFreshEntity(v);
@@ -349,6 +355,139 @@ public final class DevAutoTest {
                     de.modernarms.network.VehicleActionPayload.Action.LIGHT, true));
         });
         step(30, mc -> shot(mc, "veh_night_light"));
+        step(5, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+
+    private static de.modernarms.vehicle.VehicleEntity find(ServerPlayer sp, java.util.function.Predicate<de.modernarms.vehicle.VehicleEntity> f) {
+        return sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(120), f::test).getFirst();
+    }
+
+    private static void armorScenes() {
+        var T = de.modernarms.vehicle.VehicleType.TANK;
+        var IFV = de.modernarms.vehicle.VehicleType.IFV;
+        var U = new Object() {
+            final de.modernarms.vehicle.VehicleUpgrade[] tank = {de.modernarms.vehicle.VehicleUpgrade.TANK_ERA, de.modernarms.vehicle.VehicleUpgrade.TANK_RWS,
+                    de.modernarms.vehicle.VehicleUpgrade.TANK_SMOKE, de.modernarms.vehicle.VehicleUpgrade.TANK_CAMO, de.modernarms.vehicle.VehicleUpgrade.TANK_ENGINE};
+            final de.modernarms.vehicle.VehicleUpgrade[] ifv = {de.modernarms.vehicle.VehicleUpgrade.IFV_SLAT, de.modernarms.vehicle.VehicleUpgrade.IFV_ATGM,
+                    de.modernarms.vehicle.VehicleUpgrade.IFV_SMOKE, de.modernarms.vehicle.VehicleUpgrade.IFV_SEARCHLIGHT, de.modernarms.vehicle.VehicleUpgrade.IFV_CAMO};
+        };
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnVehicle(lvl, T, 0.5, 10.5, 210f);
+                spawnVehicle(lvl, T, 14.5, 10.5, 150f, U.tank);
+                spawnVehicle(lvl, IFV, -13.5, 10.5, 230f);
+                spawnVehicle(lvl, IFV, 0.5, 26.5, 200f, U.ifv);
+                look(sp, 0.5, -58.8, 3.9, 0.5, -59.5, 10.5);
+            });
+        });
+        step(40, mc -> shot(mc, "arm_tank"));
+        step(5, mc -> server(mc, sp -> look(sp, 5.0, -58.3, 6.0, 0.5, -59.3, 10.5)));
+        step(25, mc -> shot(mc, "arm_tank_side"));
+        step(5, mc -> server(mc, sp -> look(sp, 19.8, -57.9, 6.0, 14.5, -59.3, 10.5)));
+        step(25, mc -> shot(mc, "arm_tank_upg"));
+        step(5, mc -> server(mc, sp -> look(sp, 10.3, -57.5, 16.1, 14.5, -59.3, 10.5)));
+        step(25, mc -> shot(mc, "arm_tank_upg_rear"));
+        step(5, mc -> server(mc, sp -> look(sp, -9.3, -58.3, 6.3, -13.5, -59.3, 10.5)));
+        step(25, mc -> shot(mc, "arm_ifv"));
+        step(5, mc -> server(mc, sp -> look(sp, -17.4, -58.1, 15.1, -13.5, -59.3, 10.5)));
+        step(25, mc -> shot(mc, "arm_ifv_rear"));
+        step(5, mc -> server(mc, sp -> look(sp, 5.8, -58.1, 21.9, 0.5, -59.3, 26.5)));
+        step(25, mc -> shot(mc, "arm_ifv_upg"));
+        step(5, mc -> server(mc, sp -> look(sp, -4.4, -57.9, 31.1, 0.5, -59.3, 26.5)));
+        step(25, mc -> shot(mc, "arm_ifv_upg_rear"));
+        // course: a step and a target wall, drive the upgraded tank
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int x = 30; x <= 38; x++) {
+                for (int z = 14; z <= 22; z++) lvl.setBlockAndUpdate(new BlockPos(x, -60, z), Blocks.STONE.defaultBlockState());
+                for (int y = -60; y <= -54; y++) lvl.setBlockAndUpdate(new BlockPos(x, y, 70), Blocks.STONE_BRICKS.defaultBlockState());
+            }
+            var v = find(sp, e -> e.type == T && e.upgrades() != 0);
+            v.moveTo(34.5, -60, 4.5, 0f, 0f);
+            v.turretYaw = v.prevTurretYaw = 0f;
+            sp.teleportTo(lvl, 34.5, -60, 1.0, 0f, 0f);
+        }));
+        step(10, mc -> server(mc, sp -> sp.startRiding(find(sp, e -> e.type == T && e.upgrades() != 0), true)));
+        step(10, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setYRot(0f);
+            mc.player.setXRot(8f);
+            server(mc, sp -> sp.setGameMode(GameType.SURVIVAL));
+        });
+        step(30, mc -> shot(mc, "arm_tank_driver"));
+        step(2, mc -> key(mc.options.keyUp, true));
+        step(30, mc -> shot(mc, "arm_tank_drive_step"));
+        step(30, mc -> shot(mc, "arm_tank_drive_over"));
+        step(2, mc -> key(mc.options.keyUp, false));
+        step(2, mc -> key(mc.options.keyJump, true));
+        step(30, mc -> key(mc.options.keyJump, false));
+        // pivot turn on the spot, then aim at the wall
+        step(2, mc -> key(mc.options.keyLeft, true));
+        step(15, mc -> shot(mc, "arm_tank_pivot"));
+        step(2, mc -> key(mc.options.keyLeft, false));
+        step(2, mc -> {
+            var v = mc.player.getVehicle();
+            LOG.info("tank at {} yaw {} health {}", v.position(), v.getYRot(), ((de.modernarms.vehicle.VehicleEntity) v).getHealth());
+            var t = new net.minecraft.world.phys.Vec3(34.5, -57.5, 70);
+            var d = t.subtract(v.position().add(0, 1.7, 0));
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        });
+        step(3, mc -> shot(mc, "arm_turret_lag"));
+        step(60, mc -> shot(mc, "arm_turret_on"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(2, mc -> shot(mc, "arm_cannon_fire"));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(3, mc -> shot(mc, "arm_cannon_recoil"));
+        step(12, mc -> shot(mc, "arm_cannon_impact"));
+        step(10, mc -> shot(mc, "arm_cannon_loading"));
+        step(2, mc -> KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_R, 0)));
+        step(30, mc -> shot(mc, "arm_smoke_launch"));
+        step(50, mc -> shot(mc, "arm_smoke_screen"));
+        step(2, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        });
+        step(10, mc -> shot(mc, "arm_smoke_front"));
+        step(2, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        // IFV: autocannon burst
+        step(5, mc -> server(mc, sp -> {
+            sp.stopRiding();
+            var v = find(sp, e -> e.type == IFV && e.upgrades() != 0);
+            v.moveTo(20.5, -60, 30.5, 0f, 0f);
+            v.turretYaw = v.prevTurretYaw = 0f;
+            sp.teleportTo(sp.serverLevel(), 20.5, -60, 27.0, 0f, 0f);
+        }));
+        step(10, mc -> server(mc, sp -> sp.startRiding(find(sp, e -> e.type == IFV && e.upgrades() != 0), true)));
+        step(10, mc -> {
+            var v = mc.player.getVehicle();
+            var t = new net.minecraft.world.phys.Vec3(30.5, -57.5, 70);
+            var d = t.subtract(v.position().add(0, 1.9, 0));
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        });
+        step(40, mc -> shot(mc, "arm_ifv_driver"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(14, mc -> shot(mc, "arm_ifv_autocannon"));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(20, mc -> {});
+        // ATGM: switch twice (autocannon -> coax -> missile) and fire
+        step(2, mc -> KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_V, 0)));
+        step(5, mc -> KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_V, 0)));
+        step(10, mc -> key(mc.options.keyAttack, true));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(8, mc -> shot(mc, "arm_atgm_flight"));
+        step(20, mc -> shot(mc, "arm_atgm_hit"));
         step(5, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();
@@ -556,6 +695,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("vehicles")) {
             vehicleScenes();
+            return;
+        }
+        if (SCENE.equals("armor")) {
+            armorScenes();
             return;
         }
         String[] hotbar = {"ak47", "m4a1", "glock_17", "mp5", "remington_870", "m24", "barrett_m82", "m249", "p90"};

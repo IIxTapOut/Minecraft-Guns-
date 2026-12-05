@@ -2,12 +2,14 @@ package de.modernarms.vehicle;
 
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Static data of a vehicle class. Positions are in "design space" (blocks; x = right of the driver, y = up,
  * z = forward, origin on the ground in the middle of the vehicle) - the same space tools/gen_vehicles.py builds the
- * model in.
+ * model in. Points on the turret are given for the turret facing forward.
  */
 public enum VehicleType {
     JEEP(new Builder("jeep").size(2.3f, 1.9f, 4.6f).health(80f).armor(0f, 1.0f)
@@ -15,14 +17,38 @@ public enum VehicleType {
             .seats(new Vec3(-0.45, 0.92, -0.05), new Vec3(0.45, 0.92, -0.05), new Vec3(-0.72, 1.12, -1.45), new Vec3(0.72, 1.12, -1.45))
             .weapons(VehicleWeapon.HMG)
             .turret(new Vec3(0, 2.2, -0.94), 14f, 3.5f, 22f, 12f, 1.62)
-            .camera(6.5f).wheels(1.45, 0.9, 0.45));
+            .lamp(new Vec3(0.65, 1.98, 1.1), false)
+            .camera(6.5f).wheels(1.45, 0.9, 0.45)),
+    /** Main battle tank: thick armour, 120 mm gun with AP and HE rounds plus a coaxial MG. */
+    TANK(new Builder("tank").size(3.3f, 2.3f, 6.6f).health(400f).armor(1.2f, 0.25f)
+            .drive(0.40, 0.010, 0.04, 2.4f, 1.1f).fuel(200f, 0.012f, 0.0012f)
+            // commander inside the turret, two riders on the engine deck
+            .seats(new Vec3(0.55, 1.45, -0.75), new Vec3(-1.05, 1.42, -2.65), new Vec3(1.05, 1.42, -2.65)).enclosed(1)
+            .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
+            .turretRing(new Vec3(0, 1.34, -0.3))
+            .turret(new Vec3(0, 1.72, 1.55), 3.0f, 1.5f, 18f, 9f, 3.45)
+            .mount(VehicleWeapon.COAX, new Vec3(0.27, 1.63, 1.55), 0.6)
+            .mount(VehicleWeapon.HMG, new Vec3(-0.44, 2.5, -0.25), 1.15)
+            .camera(10f).wheels(2.0, 1.33, 0.3).tracked().engine(0.85f)),
+    /** Infantry fighting vehicle: carries four soldiers under armour, 25 mm autocannon, optional missiles. */
+    IFV(new Builder("ifv").size(3.0f, 2.2f, 6.0f).health(260f).armor(0.9f, 0.4f)
+            .drive(0.5, 0.013, 0.045, 3.0f, 1.1f).fuel(150f, 0.009f, 0.001f)
+            .seats(new Vec3(0.4, 0.95, 0.1), new Vec3(-0.5, 0.65, -1.45), new Vec3(0.5, 0.65, -1.45),
+                    new Vec3(-0.5, 0.65, -2.25), new Vec3(0.5, 0.65, -2.25)).enclosed(5)
+            .weapons(VehicleWeapon.AUTOCANNON, VehicleWeapon.COAX)
+            .turretRing(new Vec3(0, 1.56, 0))
+            .turret(new Vec3(0, 1.86, 0.9), 4.0f, 2.5f, 40f, 8f, 2.55)
+            .mount(VehicleWeapon.COAX, new Vec3(0.3, 1.82, 0.9), 0.45)
+            .mount(VehicleWeapon.ATGM, new Vec3(-1.1, 1.92, -0.2), 0.85)
+            .lamp(new Vec3(0.56, 2.5, 0.5), true)
+            .camera(9f).wheels(1.8, 1.21, 0.27).tracked().engine(1.05f));
 
     public final String id;
     public final boolean tracked;
     /** Hitbox: square side (main box and the extra front/rear boxes), height and overall length. */
     public final float width, height, length;
     public final float maxHealth;
-    /** Armour class against bullets (0 = soft skin) and multiplier for explosion damage. */
+    /** Armour class against bullets and shells (0 = soft skin) and multiplier for explosion damage. */
     public final float armorClass, explosionFactor;
     /** Blocks per tick, acceleration, braking deceleration per tick, turn rate in degrees per tick, step height. */
     public final double maxSpeed, accel, brake;
@@ -31,38 +57,61 @@ public enum VehicleType {
     public final float fuelCapacity, fuelPerTick, idleFuel;
     /** Hip positions of the seats; seat 0 is the driver who also aims and fires. */
     public final List<Vec3> seats;
+    /** The first n seats are inside the hull: hidden, and the vehicle takes every hit meant for them. */
+    public final int enclosedSeats;
     public final List<VehicleWeapon> weapons;
+    /** Centre of the turret ring (the turret turns around it). */
+    public final Vec3 turretRing;
     /** Gun pivot (trunnion) in design space, traverse / elevation speed (deg/tick), max elevation / depression. */
     public final Vec3 gunPivot;
     public final float traverse, elevationSpeed, maxElevation, maxDepression;
     /** Muzzle distance in front of the gun pivot. */
     public final double muzzle;
+    /** Weapons that do not fire from the main gun (coax, roof MG, missile launcher). */
+    public final Map<VehicleWeapon, Mount> mounts;
+    /** Searchlight lens (null = none) and whether it turns with the turret. */
+    public final Vec3 lamp;
+    public final boolean lampOnTurret;
     public final float cameraDistance;
     /** Axle distance from the centre, half track width, wheel radius (for wheel spin and tilt sampling). */
     public final double axle, halfTrack, wheelRadius;
+    /** Engine sound pitch (the tracked vehicles share one deep diesel loop). */
+    public final float enginePitch;
+
+    public record Mount(Vec3 pivot, double muzzle) {}
 
     VehicleType(Builder b) {
         id = b.id; tracked = b.tracked; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
-        idleFuel = b.idle; seats = b.seats; weapons = b.weapons; gunPivot = b.gunPivot; traverse = b.traverse;
+        idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons;
+        gunPivot = b.gunPivot; turretRing = b.ring != null ? b.ring : b.gunPivot; traverse = b.traverse;
         elevationSpeed = b.elevSpeed; maxElevation = b.maxElev; maxDepression = b.maxDep; muzzle = b.muzzle;
-        cameraDistance = b.camera; axle = b.axle; halfTrack = b.halfTrack; wheelRadius = b.wheelR;
+        mounts = b.mounts; lamp = b.lamp; lampOnTurret = b.lampOnTurret;
+        cameraDistance = b.camera; axle = b.axle; halfTrack = b.halfTrack; wheelRadius = b.wheelR; enginePitch = b.enginePitch;
     }
 
     public String itemId() {
         return id;
     }
 
+    /** Where a weapon fires from: its own mount, or the main gun. */
+    public Mount mountFor(VehicleWeapon w) {
+        Mount m = mounts.get(w);
+        return m != null ? m : new Mount(gunPivot, muzzle);
+    }
+
     private static final class Builder {
         final String id;
-        boolean tracked;
+        boolean tracked, lampOnTurret;
         float width, height, length, health, armorClass, explosionFactor, turnRate, step, fuelCap, fuelUse, idle;
         double maxSpeed, accel, brake, muzzle, axle, halfTrack, wheelR;
         List<Vec3> seats;
+        int enclosed;
         List<VehicleWeapon> weapons;
-        Vec3 gunPivot;
-        float traverse, elevSpeed, maxElev, maxDep, camera;
+        Vec3 gunPivot, ring, lamp;
+        float traverse, elevSpeed, maxElev, maxDep, camera, enginePitch = 1f;
+        final Map<VehicleWeapon, Mount> mounts = new EnumMap<>(VehicleWeapon.class);
 
         Builder(String id) { this.id = id; }
         Builder size(float w, float h, float l) { width = w; height = h; length = l; return this; }
@@ -73,12 +122,17 @@ public enum VehicleType {
         }
         Builder fuel(float cap, float use, float idleUse) { fuelCap = cap; fuelUse = use; idle = idleUse; return this; }
         Builder seats(Vec3... s) { seats = List.of(s); return this; }
+        Builder enclosed(int n) { enclosed = n; return this; }
         Builder weapons(VehicleWeapon... w) { weapons = List.of(w); return this; }
+        Builder turretRing(Vec3 c) { ring = c; return this; }
         Builder turret(Vec3 pivot, float trav, float elev, float maxUp, float maxDown, double muzzleDist) {
             gunPivot = pivot; traverse = trav; elevSpeed = elev; maxElev = maxUp; maxDep = maxDown; muzzle = muzzleDist; return this;
         }
+        Builder mount(VehicleWeapon w, Vec3 pivot, double muzzleDist) { mounts.put(w, new Mount(pivot, muzzleDist)); return this; }
+        Builder lamp(Vec3 at, boolean onTurret) { lamp = at; lampOnTurret = onTurret; return this; }
         Builder camera(float d) { camera = d; return this; }
         Builder wheels(double ax, double track, double r) { axle = ax; halfTrack = track; wheelR = r; return this; }
         Builder tracked() { tracked = true; return this; }
+        Builder engine(float pitch) { enginePitch = pitch; return this; }
     }
 }

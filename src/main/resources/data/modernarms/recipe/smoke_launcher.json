@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ISI",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "modernarms:smoke_canister"
+    }
+  },
+  "result": {
+    "id": "modernarms:smoke_launcher",
+    "count": 1
+  },
+  "group": "vehicle_upgrades"
+}

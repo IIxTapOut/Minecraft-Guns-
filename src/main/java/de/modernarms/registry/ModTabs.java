@@ -41,7 +41,14 @@ public final class ModTabs {
                 out.accept(ModItems.ENGINE);
                 out.accept(ModItems.WHEEL);
                 out.accept(ModItems.ARMOR_PLATE);
+                out.accept(ModItems.TRACK_SEGMENT);
+                out.accept(ModItems.CANNON_BARREL);
                 out.accept(ModItems.GRENADE_40MM);
+                out.accept(ModItems.TANK_SHELL_AP);
+                out.accept(ModItems.TANK_SHELL_HE);
+                out.accept(ModItems.AUTOCANNON_25MM);
+                out.accept(ModItems.ATGM_MISSILE);
+                out.accept(ModItems.SMOKE_CANISTER);
                 ModItems.VEHICLES.values().forEach(out::accept);
                 ModItems.UPGRADES.values().forEach(out::accept);
             })

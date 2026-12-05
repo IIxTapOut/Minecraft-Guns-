@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HRS",
+    " X "
+  ],
+  "key": {
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "modernarms:rws_mount",
+    "count": 1
+  },
+  "group": "vehicle_upgrades"
+}

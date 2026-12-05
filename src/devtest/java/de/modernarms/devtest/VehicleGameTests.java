@@ -38,7 +38,11 @@ public class VehicleGameTests {
     private static final String RANGE = "range";
 
     private static VehicleEntity jeep(GameTestHelper h, Vec3 rel, float yaw) {
-        VehicleEntity v = ModEntities.VEHICLES.get(VehicleType.JEEP).get().create(h.getLevel());
+        return spawn(h, VehicleType.JEEP, rel, yaw);
+    }
+
+    private static VehicleEntity spawn(GameTestHelper h, VehicleType type, Vec3 rel, float yaw) {
+        VehicleEntity v = ModEntities.VEHICLES.get(type).get().create(h.getLevel());
         Vec3 p = h.absoluteVec(rel);
         v.moveTo(p.x, p.y, p.z, yaw, 0f);
         v.initNew();
@@ -76,17 +80,17 @@ public class VehicleGameTests {
         p.stopRiding(); // (any other item just gets you in)
         // armour kit: tougher and the health keeps its share
         v.setHealth(v.maxHealth() * 0.5f);
-        use(v, p, new ItemStack(ModItems.UPGRADES.get(VehicleUpgrade.JEEP_ARMOR).get()));
+        use(v, p, new ItemStack(VehicleUpgrade.JEEP_ARMOR.item()));
         h.assertTrue(v.has(VehicleUpgrade.JEEP_ARMOR), "armour installed");
         h.assertTrue(Math.abs(v.maxHealth() - 104f) < 0.01f && Math.abs(v.getHealth() - 52f) < 0.01f, "health scaled: " + v.getHealth());
         h.assertTrue(v.maxSpeed() < VehicleType.JEEP.maxSpeed, "armour slows it down");
         // grenade launcher replaces the HMG
-        use(v, p, new ItemStack(ModItems.UPGRADES.get(VehicleUpgrade.JEEP_GRENADE_LAUNCHER).get()));
+        use(v, p, new ItemStack(VehicleUpgrade.JEEP_GRENADE_LAUNCHER.item()));
         h.assertTrue(v.currentWeapon() == VehicleWeapon.GL40, "GL mounted");
         use(v, p, new ItemStack(ModItems.GRENADE_40MM.get(), 20));
         h.assertTrue(v.getAmmo(VehicleWeapon.GL40) == 20, "grenades loaded");
         // fuel rack: more capacity
-        use(v, p, new ItemStack(ModItems.UPGRADES.get(VehicleUpgrade.JEEP_FUEL_RACK).get()));
+        use(v, p, new ItemStack(VehicleUpgrade.JEEP_FUEL_RACK.item()));
         h.assertTrue(v.fuelCapacity() == 100f, "fuel rack adds 40 L");
         // toolkit + sneak removes the newest one (fuel rack), then the GL with its grenades
         p.setShiftKeyDown(true);
@@ -95,7 +99,7 @@ public class VehicleGameTests {
         use(v, p, new ItemStack(ModItems.TOOLKIT.get()));
         h.assertTrue(v.currentWeapon() == VehicleWeapon.HMG, "back to the HMG");
         h.assertTrue(p.getInventory().countItem(ModItems.GRENADE_40MM.get()) == 20, "grenades handed back");
-        h.assertTrue(p.getInventory().countItem(ModItems.UPGRADES.get(VehicleUpgrade.JEEP_GRENADE_LAUNCHER).get()) == 1, "kit handed back");
+        h.assertTrue(p.getInventory().countItem(VehicleUpgrade.JEEP_GRENADE_LAUNCHER.item()) == 1, "kit handed back");
         // repair, then pick up and place again: everything is kept
         p.setShiftKeyDown(false);
         use(v, p, new ItemStack(ModItems.TOOLKIT.get()));
@@ -126,7 +130,7 @@ public class VehicleGameTests {
         VehicleEntity soft = jeep(h, new Vec3(2.0, 2, 6.5), 0f);
         VehicleEntity armoured = jeep(h, new Vec3(6.8, 2, 6.5), 0f);
         ServerPlayer p = player(h);
-        use(armoured, p, new ItemStack(ModItems.UPGRADES.get(VehicleUpgrade.JEEP_ARMOR).get()));
+        use(armoured, p, new ItemStack(VehicleUpgrade.JEEP_ARMOR.item()));
         float soft0 = soft.getHealth(), arm0 = armoured.getHealth();
         h.assertTrue(armoured.bulletFactor(0.3f) == 0.03f && armoured.bulletFactor(0.1f) == 0f, "rifle ball barely scratches it");
         h.assertTrue(armoured.bulletFactor(0.85f) > 0.2f && soft.bulletFactor(0.1f) > 0.5f, ".50 penetrates, soft jeep takes pistol fire");
@@ -225,6 +229,176 @@ public class VehicleGameTests {
         var r = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
         h.assertTrue(r.isPresent() && r.get().value().assemble(input, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.JEEP).get()),
                 "jeep recipe");
+        ItemStack P = new ItemStack(ModItems.ARMOR_PLATE.get()), C = new ItemStack(ModItems.CANNON_BARREL.get()),
+                T = new ItemStack(ModItems.TRACK_SEGMENT.get()), Z = new ItemStack(ModItems.BLUEPRINTS.get(de.modernarms.gun.Blueprint.ARMOR).get());
+        var tankIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(P, C, P, T, E, T, P, Z, P));
+        var tr = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, tankIn, level);
+        h.assertTrue(tr.isPresent() && tr.get().value().assemble(tankIn, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.TANK).get()),
+                "tank recipe");
+        h.assertTrue(tr.get().value().getRemainingItems(tankIn).get(7).is(Z.getItem()), "blueprint kept");
         h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 200)
+    public static void tankSwitchesRoundsAndReloads(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer p = player(h);
+        use(v, p, new ItemStack(ModItems.TANK_SHELL_AP.get(), 4));
+        use(v, p, new ItemStack(ModItems.TANK_SHELL_HE.get(), 3));
+        use(v, p, new ItemStack(ModItems.AMMO.get(de.modernarms.gun.Caliber.C762X51).get(), 50));
+        h.assertTrue(v.getAmmo(VehicleWeapon.CANNON_AP) == 4 && v.getAmmo(VehicleWeapon.CANNON_HE) == 3
+                && v.getAmmo(VehicleWeapon.COAX) == 50, "three ammo stores loaded");
+        h.assertTrue(v.weapons().equals(java.util.List.of(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)), "tank weapons");
+        p.startRiding(v, true);
+        h.assertTrue(v.getControllingPassenger() == p && v.enclosed(p), "commander sits inside the turret");
+        v.setFiring(true);
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(v.getAmmo(VehicleWeapon.CANNON_AP) == 3, "one AP round per trigger pull: " + v.getAmmo(VehicleWeapon.CANNON_AP));
+            h.assertTrue(v.reloadTicks() > 40, "loader is ramming the next round: " + v.reloadTicks());
+            v.setFiring(true);
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(v.getAmmo(VehicleWeapon.CANNON_AP) == 3, "cannot fire while loading");
+            v.cycleWeapon(p);
+            h.assertTrue(v.currentWeapon() == VehicleWeapon.CANNON_HE && v.reloadTicks() >= 0, "switched to HE");
+        });
+        h.runAfterDelay(160, () -> {
+            v.setFiring(true);
+        });
+        h.runAfterDelay(165, () -> {
+            h.assertTrue(v.getAmmo(VehicleWeapon.CANNON_HE) == 2, "HE fired after reloading: " + v.getAmmo(VehicleWeapon.CANNON_HE));
+            v.cycleWeapon(p);
+            h.assertTrue(v.currentWeapon() == VehicleWeapon.COAX, "coax next");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void armourDecidesWhatPenetrates(GameTestHelper h) {
+        VehicleEntity tank = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
+        var level = h.getLevel();
+        ShellEntity probe = new ShellEntity(level, null, ShellEntity.Kind.AP_120, tank.position(), Vec3.ZERO);
+        float hp = tank.getHealth();
+        tank.shellHit(probe, ShellEntity.Kind.AP_120, null);
+        float ap = hp - tank.getHealth();
+        h.assertTrue(Math.abs(ap - ShellEntity.Kind.AP_120.directDamage) < 0.01f, "sabot goes through: " + ap);
+        hp = tank.getHealth();
+        tank.shellHit(probe, ShellEntity.Kind.HE_120, null);
+        float he = hp - tank.getHealth();
+        h.assertTrue(he > 0 && he < 10, "HE mostly splashes off heavy armour: " + he);
+        hp = tank.getHealth();
+        tank.shellHit(probe, ShellEntity.Kind.HE_25MM, null);
+        h.assertTrue(hp - tank.getHealth() < 4, "25 mm barely scratches a tank");
+        // reactive armour takes the edge off the sabot
+        ServerPlayer p = player(h);
+        use(tank, p, new ItemStack(VehicleUpgrade.TANK_ERA.item()));
+        h.assertTrue(tank.has(VehicleUpgrade.TANK_ERA), "ERA fitted");
+        hp = tank.getHealth();
+        tank.shellHit(probe, ShellEntity.Kind.AP_120, null);
+        h.assertTrue(hp - tank.getHealth() < ap * 0.6f, "ERA: " + (hp - tank.getHealth()));
+        // 25 mm goes through an IFV's sides, slat armour stops missiles
+        VehicleEntity ifv = spawn(h, VehicleType.IFV, new Vec3(4.5, 2, 6.5), 90f);
+        hp = ifv.getHealth();
+        ifv.shellHit(probe, ShellEntity.Kind.HE_25MM, null);
+        h.assertTrue(Math.abs(hp - ifv.getHealth() - ShellEntity.Kind.HE_25MM.directDamage) < 0.01f, "autocannon defeats light armour");
+        hp = ifv.getHealth();
+        ifv.shellHit(probe, ShellEntity.Kind.ATGM, null);
+        float atgm = hp - ifv.getHealth();
+        use(ifv, p, new ItemStack(VehicleUpgrade.IFV_SLAT.item()));
+        hp = ifv.getHealth();
+        ifv.shellHit(probe, ShellEntity.Kind.ATGM, null);
+        h.assertTrue(hp - ifv.getHealth() < atgm * 0.5f, "slat cage defeats the missile");
+        probe.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
+    public static void ifvCarriesTroopsUnderArmour(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.IFV, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer driver = player(h), trooper = player(h);
+        driver.startRiding(v, true);
+        trooper.startRiding(v, true);
+        h.assertTrue(v.getPassengers().size() == 2 && v.enclosed(trooper), "trooper inside");
+        Mob zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 2));
+        float hp = trooper.getHealth(), vhp = v.getHealth();
+        trooper.hurt(h.getLevel().damageSources().mobAttack(zombie), 5f);
+        h.assertTrue(trooper.getHealth() == hp, "a zombie cannot reach the troops inside");
+        trooper.hurt(h.getLevel().damageSources().explosion(null, null), 10f);
+        h.assertTrue(trooper.getHealth() == hp, "a blast outside does not reach them either");
+        h.assertTrue(v.getHealth() <= vhp, "the hull takes it");
+        h.assertTrue(v.weapons().equals(java.util.List.of(VehicleWeapon.AUTOCANNON, VehicleWeapon.COAX)), "IFV weapons");
+        use(v, player(h), new ItemStack(VehicleUpgrade.IFV_ATGM.item()));
+        h.assertTrue(v.weapons().contains(VehicleWeapon.ATGM), "missile launcher adds a weapon");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 120)
+    public static void smokeScreenBreaksLineOfSight(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer p = player(h);
+        use(v, p, new ItemStack(ModItems.SMOKE_CANISTER.get()));
+        h.assertTrue(v.smokeSalvos() == 0, "no dischargers yet: canister not taken");
+        use(v, p, new ItemStack(VehicleUpgrade.TANK_SMOKE.item()));
+        use(v, p, new ItemStack(ModItems.SMOKE_CANISTER.get(), 5));
+        h.assertTrue(v.smokeSalvos() == 1, "one salvo loaded");
+        p.startRiding(v, true);
+        v.launchSmoke(p);
+        h.assertTrue(v.smokeSalvos() == 0, "salvo fired");
+        int grenades = h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(4)).size();
+        h.assertTrue(grenades == 6, "six smoke grenades: " + grenades);
+        // a cloud between a skeleton and its prey hides the prey
+        Mob skeleton = h.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(1, 2, 1));
+        Mob villager = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(7, 2, 11));
+        de.modernarms.vehicle.SmokeScreenEntity cloud = new de.modernarms.vehicle.SmokeScreenEntity(h.getLevel(),
+                skeleton.position().add(villager.position()).scale(0.5).add(0, 1.5, 0));
+        h.getLevel().addFreshEntity(cloud);
+        h.runAfterDelay(40, () -> {
+            skeleton.setTarget(villager);
+            h.assertTrue(skeleton.getTarget() == null, "cannot target through the smoke");
+            // clear every cloud, including the ones from the tank's salvo
+            h.getLevel().getEntitiesOfClass(de.modernarms.vehicle.SmokeScreenEntity.class, v.fullBounds().inflate(40)).forEach(e -> e.discard());
+            skeleton.setTarget(villager);
+            h.assertTrue(skeleton.getTarget() == villager, "clear view again");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void tankKitsChangeHowItDrives(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer p = player(h);
+        double base = v.maxSpeed();
+        use(v, p, new ItemStack(VehicleUpgrade.TANK_ENGINE.item()));
+        h.assertTrue(v.maxSpeed() > base * 1.15, "power pack is faster");
+        use(v, p, new ItemStack(VehicleUpgrade.TANK_RWS.item()));
+        h.assertTrue(v.weapons().contains(VehicleWeapon.HMG), "roof .50");
+        use(v, p, new ItemStack(VehicleUpgrade.TANK_CAMO.item()));
+        h.assertTrue(v.hasCamo() && v.hidden(), "standing still under the net");
+        use(v, p, new ItemStack(VehicleUpgrade.JEEP_ARMOR.item()));
+        h.assertTrue(!v.has(VehicleUpgrade.JEEP_ARMOR), "jeep kit does not fit");
+        // the searchlight and the smoke dischargers are shared kits: the same item fits the IFV
+        VehicleEntity ifv = spawn(h, VehicleType.IFV, new Vec3(4.5, 2, 6.5), 90f);
+        use(ifv, p, new ItemStack(VehicleUpgrade.JEEP_SEARCHLIGHT.item()));
+        h.assertTrue(ifv.has(VehicleUpgrade.IFV_SEARCHLIGHT) && ifv.hasLight(), "searchlight fits the IFV");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 80)
+    public static void guidedMissileFollowsTheAim(GameTestHelper h) {
+        ServerPlayer gunner = player(h);
+        Vec3 eye = h.absoluteVec(new Vec3(4.5, 2, 1.5));
+        gunner.moveTo(eye.x, eye.y, eye.z, 0f, 0f);
+        Vec3 from = h.absoluteVec(new Vec3(4.5, 3.6, 2.5));
+        ShellEntity m = new ShellEntity(h.getLevel(), gunner, ShellEntity.Kind.ATGM, from, new Vec3(0, 0, 0.9));
+        h.getLevel().addFreshEntity(m);
+        // the gunner turns 40 degrees to the left (yaw -40 = towards +x)
+        gunner.setYRot(-40f);
+        gunner.setYHeadRot(-40f);
+        h.runAfterDelay(4, () -> {
+            Vec3 vel = m.getDeltaMovement();
+            h.assertTrue(vel.x > 0.15 && vel.length() > 0.9, "missile turned towards the aim and sped up: " + vel);
+            m.discard();
+            h.succeed();
+        });
     }
 }
