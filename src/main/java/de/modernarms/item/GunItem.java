@@ -37,8 +37,9 @@ public class GunItem extends Item {
         this.stats = stats;
     }
 
+    /** Effective stats (data-pack overrides applied). */
     public GunStats stats() {
-        return stats;
+        return de.modernarms.gun.GunStatsManager.get(stats);
     }
 
     public static ItemAttributeModifiers createAttributes(GunStats s) {
@@ -55,7 +56,7 @@ public class GunItem extends Item {
     public ItemStack createFull() {
         ItemStack stack = new ItemStack(this);
         GunData d = GunHelper.data(stack);
-        GunHelper.setData(stack, d.withAmmo(GunHelper.capacity(stats, d)));
+        GunHelper.setData(stack, d.withAmmo(GunHelper.capacity(stats(), d)));
         return stack;
     }
 
@@ -93,20 +94,21 @@ public class GunItem extends Item {
     @Override
     public int getBarWidth(ItemStack stack) {
         GunData d = GunHelper.data(stack);
-        return Math.round(13f * d.ammo() / Math.max(1, GunHelper.capacity(stats, d)));
+        return Math.round(13f * d.ammo() / Math.max(1, GunHelper.capacity(stats(), d)));
     }
 
     @Override
     public int getBarColor(ItemStack stack) {
         GunData d = GunHelper.data(stack);
-        float f = (float) d.ammo() / Math.max(1, GunHelper.capacity(stats, d));
+        float f = (float) d.ammo() / Math.max(1, GunHelper.capacity(stats(), d));
         return Mth.hsvToRgb(f / 3f * 0.9f + 0.05f, 0.85f, 1f);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
+        GunStats stats = stats();
         GunData d = GunHelper.data(stack);
-        int cap = GunHelper.capacity(stats, d);
+        int cap = GunHelper.capacity(stats(), d);
         tip.add(Component.translatable("tooltip.modernarms.class." + stats.gunClass().name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.DARK_AQUA));
         tip.add(line("caliber", stats.caliber().display()));
         tip.add(line("ammo", d.ammo() + " / " + cap));

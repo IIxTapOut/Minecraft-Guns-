@@ -1,0 +1,28 @@
+{
+  "class": "sniper",
+  "caliber": "c50bmg",
+  "damage": 26.0,
+  "rpm": 60,
+  "magazine": 10,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 853.0,
+  "recoil_vertical": 9.0,
+  "recoil_horizontal": 2.0,
+  "hip_spread": 10.0,
+  "ads_spread": 0.05,
+  "reload_ticks": 80,
+  "empty_reload_extra_ticks": 20,
+  "effective_range": 200.0,
+  "pellets": 1,
+  "headshot_multiplier": 2.0,
+  "armor_penetration": 0.85,
+  "ads_zoom": 10.0,
+  "aim_ticks": 14,
+  "attachment_slots": [
+    "underbarrel"
+  ],
+  "sound_volume": 9.0,
+  "knockback": 0.4
+}

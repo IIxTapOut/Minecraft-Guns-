@@ -1,0 +1,33 @@
+{
+  "class": "rifle",
+  "caliber": "c762x39",
+  "damage": 7.0,
+  "rpm": 600,
+  "magazine": 30,
+  "fire_modes": [
+    "semi",
+    "auto"
+  ],
+  "muzzle_velocity": 715.0,
+  "recoil_vertical": 1.8,
+  "recoil_horizontal": 0.8,
+  "hip_spread": 3.5,
+  "ads_spread": 0.5,
+  "reload_ticks": 50,
+  "empty_reload_extra_ticks": 14,
+  "effective_range": 60.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.3,
+  "ads_zoom": 1.3,
+  "aim_ticks": 6,
+  "attachment_slots": [
+    "optic",
+    "muzzle",
+    "underbarrel",
+    "magazine",
+    "side"
+  ],
+  "sound_volume": 5.0,
+  "knockback": 0.08
+}

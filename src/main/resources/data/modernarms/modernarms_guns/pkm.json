@@ -1,0 +1,29 @@
+{
+  "class": "lmg",
+  "caliber": "c762x54r",
+  "damage": 7.5,
+  "rpm": 650,
+  "magazine": 100,
+  "fire_modes": [
+    "auto"
+  ],
+  "muzzle_velocity": 825.0,
+  "recoil_vertical": 1.4,
+  "recoil_horizontal": 0.8,
+  "hip_spread": 5.5,
+  "ads_spread": 1.4,
+  "reload_ticks": 130,
+  "empty_reload_extra_ticks": 0,
+  "effective_range": 90.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.5,
+  "ads_zoom": 1.3,
+  "aim_ticks": 10,
+  "attachment_slots": [
+    "optic",
+    "underbarrel"
+  ],
+  "sound_volume": 6.0,
+  "knockback": 0.08
+}

@@ -1,0 +1,31 @@
+{
+  "class": "pistol",
+  "caliber": "c9x19",
+  "damage": 5.0,
+  "rpm": 400,
+  "magazine": 17,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 375.0,
+  "recoil_vertical": 2.0,
+  "recoil_horizontal": 0.6,
+  "hip_spread": 2.5,
+  "ads_spread": 0.6,
+  "reload_ticks": 30,
+  "empty_reload_extra_ticks": 8,
+  "effective_range": 30.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.1,
+  "ads_zoom": 1.15,
+  "aim_ticks": 3,
+  "attachment_slots": [
+    "optic",
+    "muzzle",
+    "magazine",
+    "side"
+  ],
+  "sound_volume": 3.0,
+  "knockback": 0.05
+}

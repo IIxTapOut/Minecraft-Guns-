@@ -454,4 +454,54 @@ public class GunGameTests {
         h.assertTrue(ours > 5, "dungeon chests should contain gun parts/ammo, found " + ours);
         h.succeed();
     }
+
+    @GameTest(template = RANGE)
+    public static void gunStatsJsonMatchesDefaults(GameTestHelper h) {
+        var rm = h.getLevel().getServer().getResourceManager();
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        java.nio.file.Path export = h.getLevel().getServer().getServerDirectory().resolve("modernarms_guns_export");
+        for (de.modernarms.gun.GunStats base : Guns.ALL.values()) {
+            var loc = ModernArms.id(de.modernarms.gun.GunStatsManager.DIRECTORY + "/" + base.id() + ".json");
+            boolean ok;
+            try (var r = rm.openAsReader(loc)) {
+                var json = com.google.gson.JsonParser.parseReader(r).getAsJsonObject();
+                ok = de.modernarms.gun.GunStatsManager.apply(base, json).equals(base) && json.keySet().equals(
+                        de.modernarms.gun.GunStatsManager.toJson(base).keySet());
+            } catch (java.io.IOException e) {
+                ok = false;
+            }
+            if (!ok) {
+                bad.add(base.id());
+                try {
+                    java.nio.file.Files.createDirectories(export);
+                    java.nio.file.Files.writeString(export.resolve(base.id() + ".json"), de.modernarms.gun.GunStatsManager.toJsonString(base) + "\n");
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        h.assertTrue(bad.isEmpty(), "gun stat files missing or outdated (fresh copies in " + export + "): " + bad);
+        // the active stats equal the defaults when only the mod's own files are loaded
+        h.assertTrue(ModItems.GUNS.get("ak47").get().stats().equals(Guns.AK47), "loaded stats equal code defaults");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
+    public static void gunStatsDatapackOverride(GameTestHelper h) {
+        var before = de.modernarms.gun.GunStatsManager.sources();
+        try {
+            var map = new java.util.HashMap<>(before);
+            map.put("ak47", "{\"damage\": 12.5, \"fire_modes\": [\"semi\"], \"attachment_slots\": [\"optic\"], \"rpm\": 99999}");
+            de.modernarms.gun.GunStatsManager.load(map);
+            var st = ModItems.GUNS.get("ak47").get().stats();
+            h.assertValueEqual(st.damage(), 12.5f, "damage overridden");
+            h.assertValueEqual(st.fireModes(), java.util.List.of(de.modernarms.gun.FireMode.SEMI), "fire modes overridden");
+            h.assertValueEqual(st.rpm(), 3000, "rpm clamped");
+            h.assertValueEqual(st.magazine(), Guns.AK47.magazine(), "untouched field keeps default");
+            h.assertFalse(de.modernarms.attachment.AttachmentType.SUPPRESSOR.fits(st), "slot list overridden");
+        } finally {
+            de.modernarms.gun.GunStatsManager.load(before);
+        }
+        h.succeed();
+    }
 }

@@ -1,0 +1,32 @@
+{
+  "class": "rifle",
+  "caliber": "c556",
+  "damage": 6.0,
+  "rpm": 700,
+  "magazine": 30,
+  "fire_modes": [
+    "semi",
+    "auto"
+  ],
+  "muzzle_velocity": 970.0,
+  "recoil_vertical": 1.0,
+  "recoil_horizontal": 0.4,
+  "hip_spread": 3.0,
+  "ads_spread": 0.3,
+  "reload_ticks": 52,
+  "empty_reload_extra_ticks": 12,
+  "effective_range": 75.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.3,
+  "ads_zoom": 1.5,
+  "aim_ticks": 6,
+  "attachment_slots": [
+    "muzzle",
+    "underbarrel",
+    "magazine",
+    "side"
+  ],
+  "sound_volume": 5.0,
+  "knockback": 0.05
+}

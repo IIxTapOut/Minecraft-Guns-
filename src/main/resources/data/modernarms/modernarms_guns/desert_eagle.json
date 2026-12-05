@@ -1,0 +1,29 @@
+{
+  "class": "pistol",
+  "caliber": "c50ae",
+  "damage": 11.0,
+  "rpm": 150,
+  "magazine": 7,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 470.0,
+  "recoil_vertical": 6.0,
+  "recoil_horizontal": 1.5,
+  "hip_spread": 3.0,
+  "ads_spread": 0.8,
+  "reload_ticks": 40,
+  "empty_reload_extra_ticks": 8,
+  "effective_range": 35.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.3,
+  "ads_zoom": 1.15,
+  "aim_ticks": 4,
+  "attachment_slots": [
+    "optic",
+    "magazine"
+  ],
+  "sound_volume": 5.0,
+  "knockback": 0.15
+}

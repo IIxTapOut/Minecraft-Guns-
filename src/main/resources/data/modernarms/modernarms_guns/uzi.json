@@ -1,0 +1,31 @@
+{
+  "class": "smg",
+  "caliber": "c9x19",
+  "damage": 4.0,
+  "rpm": 600,
+  "magazine": 32,
+  "fire_modes": [
+    "semi",
+    "auto"
+  ],
+  "muzzle_velocity": 400.0,
+  "recoil_vertical": 1.1,
+  "recoil_horizontal": 0.6,
+  "hip_spread": 4.0,
+  "ads_spread": 1.0,
+  "reload_ticks": 44,
+  "empty_reload_extra_ticks": 10,
+  "effective_range": 25.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.1,
+  "ads_zoom": 1.2,
+  "aim_ticks": 4,
+  "attachment_slots": [
+    "optic",
+    "muzzle",
+    "magazine"
+  ],
+  "sound_volume": 3.5,
+  "knockback": 0.05
+}

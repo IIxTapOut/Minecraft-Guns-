@@ -1,0 +1,30 @@
+{
+  "class": "shotgun",
+  "caliber": "g12",
+  "damage": 2.2,
+  "rpm": 200,
+  "magazine": 7,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 400.0,
+  "recoil_vertical": 4.0,
+  "recoil_horizontal": 1.2,
+  "hip_spread": 6.0,
+  "ads_spread": 4.5,
+  "reload_ticks": 10,
+  "empty_reload_extra_ticks": 0,
+  "effective_range": 18.0,
+  "pellets": 8,
+  "headshot_multiplier": 1.25,
+  "armor_penetration": 0.0,
+  "ads_zoom": 1.15,
+  "aim_ticks": 6,
+  "attachment_slots": [
+    "optic",
+    "magazine",
+    "side"
+  ],
+  "sound_volume": 6.0,
+  "knockback": 0.05
+}

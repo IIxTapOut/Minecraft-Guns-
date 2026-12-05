@@ -1,0 +1,31 @@
+{
+  "class": "smg",
+  "caliber": "c57x28",
+  "damage": 4.5,
+  "rpm": 900,
+  "magazine": 50,
+  "fire_modes": [
+    "semi",
+    "auto"
+  ],
+  "muzzle_velocity": 715.0,
+  "recoil_vertical": 0.7,
+  "recoil_horizontal": 0.35,
+  "hip_spread": 3.0,
+  "ads_spread": 0.6,
+  "reload_ticks": 64,
+  "empty_reload_extra_ticks": 10,
+  "effective_range": 45.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.45,
+  "ads_zoom": 1.25,
+  "aim_ticks": 4,
+  "attachment_slots": [
+    "optic",
+    "muzzle",
+    "side"
+  ],
+  "sound_volume": 3.5,
+  "knockback": 0.05
+}

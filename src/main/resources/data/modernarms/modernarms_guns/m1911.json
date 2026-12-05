@@ -1,0 +1,31 @@
+{
+  "class": "pistol",
+  "caliber": "c45acp",
+  "damage": 6.5,
+  "rpm": 300,
+  "magazine": 7,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 255.0,
+  "recoil_vertical": 2.8,
+  "recoil_horizontal": 0.7,
+  "hip_spread": 2.5,
+  "ads_spread": 0.6,
+  "reload_ticks": 32,
+  "empty_reload_extra_ticks": 8,
+  "effective_range": 25.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.1,
+  "ads_zoom": 1.15,
+  "aim_ticks": 3,
+  "attachment_slots": [
+    "optic",
+    "muzzle",
+    "magazine",
+    "side"
+  ],
+  "sound_volume": 3.0,
+  "knockback": 0.08
+}

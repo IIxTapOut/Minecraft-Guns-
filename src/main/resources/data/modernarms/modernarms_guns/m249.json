@@ -1,0 +1,31 @@
+{
+  "class": "lmg",
+  "caliber": "c556",
+  "damage": 5.5,
+  "rpm": 800,
+  "magazine": 100,
+  "fire_modes": [
+    "auto"
+  ],
+  "muzzle_velocity": 915.0,
+  "recoil_vertical": 1.0,
+  "recoil_horizontal": 0.6,
+  "hip_spread": 5.0,
+  "ads_spread": 1.2,
+  "reload_ticks": 120,
+  "empty_reload_extra_ticks": 0,
+  "effective_range": 70.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.3,
+  "ads_zoom": 1.3,
+  "aim_ticks": 9,
+  "attachment_slots": [
+    "optic",
+    "muzzle",
+    "underbarrel",
+    "side"
+  ],
+  "sound_volume": 5.5,
+  "knockback": 0.05
+}
