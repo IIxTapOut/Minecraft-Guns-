@@ -106,6 +106,9 @@ public final class GunServerHandler {
                             Component.translatable("firemode.modernarms." + next.id()).withStyle(ChatFormatting.YELLOW)), true);
                 }
             }
+            case AMMO_TYPE -> {
+                if (st != null) cycleAmmoKind(sp, s, stack, st);
+            }
             case STRIP_ATTACHMENTS -> {
                 if (st != null) stripAttachments(sp, s, stack, st);
             }
@@ -227,14 +230,21 @@ public final class GunServerHandler {
 
         Vec3 eye = sp.getEyePosition();
         Vec3 look = sp.getLookAngle();
-        float damage = GunHelper.damage(st, d);
-        float velocity = st.muzzleVelocity() * (suppressed ? 0.97f : 1f);
-        for (int i = 0; i < st.pellets(); i++) {
+        AmmoKind kind = d.ammoKind();
+        boolean slug = kind == AmmoKind.SLUG;
+        int pellets = slug ? 1 : st.pellets();
+        float damage = GunHelper.damage(st, d) * kind.damageMult() * (slug ? st.pellets() * 0.75f : 1f);
+        float armorPen = Math.min(0.95f, st.armorPenetration() + kind.armorPenBonus());
+        float range = slug ? 45f : st.effectiveRange();
+        if (slug) spread *= 0.3f;
+        float velocity = st.muzzleVelocity() * (suppressed ? 0.97f : 1f) * (slug ? 1.1f : 1f);
+        for (int i = 0; i < pellets; i++) {
             Vec3 dir = applySpread(look, spread, rnd);
-            BulletEntity bullet = new BulletEntity(level, sp, damage, st.armorPenetration(), st.headshotMultiplier(),
-                    st.effectiveRange(), st.knockback());
-            bullet.setDiameter(st.caliber().diameterMm());
-            float v = st.pellets() > 1 ? velocity * (0.95f + rnd.nextFloat() * 0.1f) : velocity;
+            BulletEntity bullet = new BulletEntity(level, sp, damage, armorPen, st.headshotMultiplier(),
+                    range, st.knockback() * (slug ? 2.5f : 1f));
+            bullet.setDiameter(slug ? 18.5f : st.caliber().diameterMm());
+            bullet.setKind(kind);
+            float v = pellets > 1 ? velocity * (0.95f + rnd.nextFloat() * 0.1f) : velocity;
             bullet.launch(eye, dir, v);
             level.addFreshEntity(bullet);
         }
@@ -353,23 +363,23 @@ public final class GunServerHandler {
         return sp.getAbilities().instabuild && Config.CREATIVE_INFINITE_AMMO.get();
     }
 
-    private static int countAmmo(ServerPlayer sp, Caliber cal) {
+    private static int countAmmo(ServerPlayer sp, Caliber cal, AmmoKind kind) {
         int n = 0;
         Inventory inv = sp.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack is = inv.getItem(i);
-            if (is.getItem() instanceof AmmoItem a && a.caliber() == cal) n += is.getCount();
+            if (is.getItem() instanceof AmmoItem a && a.caliber() == cal && a.kind() == kind) n += is.getCount();
         }
         return n;
     }
 
-    private static int consumeAmmo(ServerPlayer sp, Caliber cal, int wanted) {
+    private static int consumeAmmo(ServerPlayer sp, Caliber cal, AmmoKind kind, int wanted) {
         if (infiniteAmmo(sp)) return wanted;
         int taken = 0;
         Inventory inv = sp.getInventory();
         for (int i = 0; i < inv.getContainerSize() && taken < wanted; i++) {
             ItemStack is = inv.getItem(i);
-            if (is.getItem() instanceof AmmoItem a && a.caliber() == cal) {
+            if (is.getItem() instanceof AmmoItem a && a.caliber() == cal && a.kind() == kind) {
                 int t = Math.min(wanted - taken, is.getCount());
                 is.shrink(t);
                 taken += t;
@@ -383,10 +393,17 @@ public final class GunServerHandler {
         GunData d = GunHelper.data(stack);
         int cap = GunHelper.capacity(st, d);
         if (d.ammo() >= cap) return;
-        if (!infiniteAmmo(sp) && countAmmo(sp, st.caliber()) <= 0) {
-            sp.displayClientMessage(Component.translatable("message.modernarms.no_ammo",
-                    Component.translatable("item.modernarms." + st.caliber().itemId())).withStyle(ChatFormatting.RED), true);
-            return;
+        if (!infiniteAmmo(sp) && countAmmo(sp, st.caliber(), d.ammoKind()) <= 0) {
+            // empty magazine and none of the chosen type left: fall back to whatever variant the player carries
+            AmmoKind other = d.ammo() == 0 ? firstAvailableKind(sp, st.caliber(), d.ammoKind()) : null;
+            if (other == null) {
+                sp.displayClientMessage(Component.translatable("message.modernarms.no_ammo",
+                        Component.translatable("item.modernarms." + d.ammoKind().itemId(st.caliber()))).withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            d = d.withAmmoKind(other);
+            GunHelper.setData(stack, d);
+            announceKind(sp, st, other);
         }
         s.reloadEmpty = d.ammo() == 0;
         s.reloadStarted = true;
@@ -414,18 +431,18 @@ public final class GunServerHandler {
             if (s.reloadEmpty && s.reloadLeft == 4) play(sp, st.boltAction() ? ModSounds.BOLT.get()
                     : st.gunClass() == GunClass.PISTOL ? ModSounds.SLIDE_RELEASE.get() : ModSounds.CHARGE.get());
             if (s.reloadLeft <= 0) {
-                int taken = consumeAmmo(sp, st.caliber(), cap - d.ammo());
+                int taken = consumeAmmo(sp, st.caliber(), d.ammoKind(), cap - d.ammo());
                 GunHelper.setData(stack, d.withAmmo(d.ammo() + taken));
                 finishReload(sp, s);
             }
         } else if (s.reloadLeft <= 0) {
-            int taken = consumeAmmo(sp, st.caliber(), 1);
+            int taken = consumeAmmo(sp, st.caliber(), d.ammoKind(), 1);
             if (taken > 0) {
                 d = d.withAmmo(d.ammo() + 1);
                 GunHelper.setData(stack, d);
                 play(sp, ModSounds.SHELL_INSERT.get());
             }
-            if (taken > 0 && d.ammo() < cap && (infiniteAmmo(sp) || countAmmo(sp, st.caliber()) > 0)) {
+            if (taken > 0 && d.ammo() < cap && (infiniteAmmo(sp) || countAmmo(sp, st.caliber(), d.ammoKind()) > 0)) {
                 s.reloadTotal = st.reloadTicks();
                 s.reloadLeft = s.reloadTotal;
                 de.modernarms.network.ModNetwork.sendTo(sp, new ReloadStatePayload(s.reloadTotal));
@@ -439,6 +456,47 @@ public final class GunServerHandler {
                 finishReload(sp, s);
             }
         }
+    }
+
+    private static AmmoKind firstAvailableKind(ServerPlayer sp, Caliber cal, AmmoKind except) {
+        for (AmmoKind k : AmmoKind.values()) {
+            if (k != except && k.availableFor(cal) && countAmmo(sp, cal, k) > 0) return k;
+        }
+        return null;
+    }
+
+    private static void announceKind(ServerPlayer sp, GunStats st, AmmoKind k) {
+        sp.displayClientMessage(Component.translatable("message.modernarms.ammo_kind",
+                Component.translatable("item.modernarms." + k.itemId(st.caliber())).withStyle(ChatFormatting.YELLOW)), true);
+    }
+
+    /**
+     * Switches to the next ammo variant the player carries: the rounds of the old type go back into the
+     * inventory and the gun is reloaded with the new type.
+     */
+    private static void cycleAmmoKind(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st) {
+        if (s.reloading()) return;
+        GunData d = GunHelper.data(stack);
+        AmmoKind[] all = AmmoKind.values();
+        AmmoKind next = null;
+        for (int i = 1; i <= all.length; i++) {
+            AmmoKind k = all[(d.ammoKind().ordinal() + i) % all.length];
+            if (k != d.ammoKind() && k.availableFor(st.caliber()) && (infiniteAmmo(sp) || countAmmo(sp, st.caliber(), k) > 0)) {
+                next = k;
+                break;
+            }
+        }
+        if (next == null) {
+            sp.displayClientMessage(Component.translatable("message.modernarms.no_other_ammo").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        if (d.ammo() > 0 && !infiniteAmmo(sp)) {
+            ItemStack back = new ItemStack(ModItems.ammo(st.caliber(), d.ammoKind()), d.ammo());
+            if (!sp.getInventory().add(back)) sp.drop(back, false);
+        }
+        GunHelper.setData(stack, d.withAmmo(0).withAmmoKind(next));
+        announceKind(sp, st, next);
+        startReload(sp, s, stack, st);
     }
 
     private static void finishReload(ServerPlayer sp, ShooterState s) {
@@ -475,7 +533,7 @@ public final class GunServerHandler {
             int excess = nd.ammo() - cap;
             nd = nd.withAmmo(cap);
             if (!infiniteAmmo(sp)) {
-                ItemStack rounds = new ItemStack(ModItems.AMMO.get(st.caliber()).get(), excess);
+                ItemStack rounds = new ItemStack(ModItems.ammo(st.caliber(), d.ammoKind()), excess);
                 if (!sp.getInventory().add(rounds)) sp.drop(rounds, false);
             }
         }

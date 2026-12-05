@@ -41,9 +41,15 @@ public class GunGameTests {
     }
 
     private static void fire(GameTestHelper h, Vec3 relFrom, Vec3 relTo, float damage, float pen, float headMult) {
+        fire(h, relFrom, relTo, damage, pen, headMult, de.modernarms.gun.AmmoKind.BALL);
+    }
+
+    private static void fire(GameTestHelper h, Vec3 relFrom, Vec3 relTo, float damage, float pen, float headMult,
+                             de.modernarms.gun.AmmoKind kind) {
         Vec3 from = h.absoluteVec(relFrom);
         Vec3 to = h.absoluteVec(relTo);
         BulletEntity b = new BulletEntity(h.getLevel(), null, damage, pen, headMult, 100f, 0f);
+        b.setKind(kind);
         b.launch(from, to.subtract(from), 800f);
         h.getLevel().addFreshEntity(b);
     }
@@ -159,5 +165,75 @@ public class GunGameTests {
         var bad2 = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(glock, acog));
         h.assertFalse(recipe.matches(bad2, h.getLevel()), "no ACOG on pistols");
         h.succeed();
+    }
+
+    @GameTest(template = RANGE)
+    public static void apPiercesPlanksBallDoesNot(GameTestHelper h) {
+        h.setBlock(new BlockPos(2, 2, 5), net.minecraft.world.level.block.Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(6, 2, 5), net.minecraft.world.level.block.Blocks.OAK_PLANKS);
+        Mob ball = target(h, EntityType.PIG, new BlockPos(2, 2, 9));
+        Mob ap = target(h, EntityType.PIG, new BlockPos(6, 2, 9));
+        fire(h, new Vec3(2.5, 2.45, 1.5), new Vec3(2.5, 2.45, 9.5), 5f, 0f, 1f, de.modernarms.gun.AmmoKind.BALL);
+        fire(h, new Vec3(6.5, 2.45, 1.5), new Vec3(6.5, 2.45, 9.5), 5f, 0f, 1f, de.modernarms.gun.AmmoKind.AP);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(ball.getHealth() == 10f, "ball round must be stopped by planks");
+            // 5 damage * 0.6 after the plank = 3
+            h.assertTrue(Math.abs(ap.getHealth() - 7f) < 0.01f, "AP round should pierce the plank and do 3 damage, pig has " + ap.getHealth());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void apDoesNotPierceStone(GameTestHelper h) {
+        h.setBlock(new BlockPos(4, 2, 5), net.minecraft.world.level.block.Blocks.STONE);
+        Mob pig = target(h, EntityType.PIG, new BlockPos(4, 2, 9));
+        fire(h, new Vec3(4.5, 2.45, 1.5), new Vec3(4.5, 2.45, 9.5), 5f, 0f, 1f, de.modernarms.gun.AmmoKind.AP);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(pig.getHealth() == 10f, "stone stops AP too");
+            h.succeed();
+        });
+    }
+
+    /** Switching the ammo type returns the loaded rounds and reloads with the new type; a slug is one heavy hit. */
+    @GameTest(template = RANGE, timeoutTicks = 300)
+    public static void ammoTypeSwitchAndSlug(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        Vec3 pos = h.absoluteVec(new Vec3(4.5, 2.0, 1.5));
+        p.moveTo(pos.x, pos.y, pos.z, 0f, 0f);
+        GunStats st = Guns.REMINGTON_870;
+        ItemStack gun = ModItems.GUNS.get(st.id()).get().createFull();
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gun);
+        p.getInventory().setItem(1, new ItemStack(ModItems.ammo(Caliber.G12, de.modernarms.gun.AmmoKind.SLUG), 10));
+        Mob target = target(h, EntityType.HUSK, new BlockPos(4, 2, 12));
+        target.setHealth(20f);
+        int[] tick = {0};
+        h.onEachTick(() -> {
+            tick[0]++;
+            GunServerHandler.onPlayerTick(new PlayerTickEvent.Post(p));
+            if (tick[0] == 12) {
+                GunServerHandler.handleAction(p, GunActionPayload.Action.AMMO_TYPE, true);
+                GunData d = GunHelper.data(p.getMainHandItem());
+                int shells = p.getInventory().countItem(ModItems.AMMO.get(Caliber.G12).get());
+                h.assertTrue(d.ammoKind() == de.modernarms.gun.AmmoKind.SLUG, "gun should now use slugs");
+                h.assertTrue(shells == st.magazine(), "loaded buckshot should be returned, got " + shells);
+            }
+            if (tick[0] == 150) {
+                GunData d = GunHelper.data(p.getMainHandItem());
+                h.assertTrue(d.ammo() == st.magazine(), "magazine should be refilled with slugs, has " + d.ammo());
+                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                        target.position().add(0, target.getBbHeight() * 0.4, 0));
+                GunServerHandler.handleAction(p, GunActionPayload.Action.TRIGGER, true);
+            }
+            if (tick[0] == 151) GunServerHandler.handleAction(p, GunActionPayload.Action.TRIGGER, false);
+            if (tick[0] == 165) {
+                float loss = 20f - target.getHealth();
+                // one slug: 2.5 * 8 * 0.75 = 15 (minus nothing, husk has 2 natural armour points -> about 13.5)
+                h.assertTrue(loss > 11f && loss < 16f, "one slug should do ~13-15 damage, did " + loss);
+                p.discard();
+                h.succeed();
+            }
+        });
     }
 }

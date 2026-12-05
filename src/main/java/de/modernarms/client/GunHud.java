@@ -125,13 +125,13 @@ public final class GunHud {
         if (st == null) return;
         GunData d = GunHelper.data(stack);
         int cap = GunHelper.capacity(st, d);
-        int reserve = countReserve(p.getInventory(), st.caliber());
+        int reserve = countReserve(p.getInventory(), st.caliber(), d.ammoKind());
         Font font = mc.font;
         int w = g.guiWidth(), h = g.guiHeight();
 
         int right = w - 10;
         int bottom = h - 10;
-        g.fill(right - 112, bottom - 38, right + 4, bottom + 4, 0x70000000);
+        g.fill(right - 150, bottom - 38, right + 4, bottom + 4, 0x70000000);
 
         // big magazine count
         String mag = String.valueOf(d.ammo());
@@ -149,14 +149,23 @@ public final class GunHud {
         Component mode = Component.translatable("firemode.modernarms." + d.fireMode().id());
         g.drawString(font, mode, right - font.width(mode), bottom - 36, 0xFFE8C547, true);
         String cal = st.caliber().display();
-        g.drawString(font, cal, right - 108, bottom - 8, 0xFF888888, false);
+        g.drawString(font, cal, right - 146, bottom - 8, 0xFF888888, false);
+        if (d.ammoKind() != de.modernarms.gun.AmmoKind.BALL) {
+            Component kind = Component.translatable("ammo_kind.modernarms." + d.ammoKind().key());
+            int col = switch (d.ammoKind()) {
+                case AP -> 0xFF8FB8FF;
+                case TRACER -> 0xFFFF7A3A;
+                default -> 0xFFC8C8C8;
+            };
+            g.drawString(font, kind, right - 146, bottom - 36, col, true);
+        }
     }
 
-    private static int countReserve(Inventory inv, Caliber cal) {
+    private static int countReserve(Inventory inv, Caliber cal, de.modernarms.gun.AmmoKind kind) {
         int n = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack is = inv.getItem(i);
-            if (is.getItem() instanceof AmmoItem a && a.caliber() == cal) n += is.getCount();
+            if (is.getItem() instanceof AmmoItem a && a.caliber() == cal && a.kind() == kind) n += is.getCount();
         }
         return n;
     }

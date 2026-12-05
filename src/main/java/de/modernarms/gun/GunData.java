@@ -12,13 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Per-stack gun state stored as a data component. */
-public record GunData(int ammo, FireMode fireMode, List<AttachmentType> attachments) {
-    public static final GunData EMPTY = new GunData(0, FireMode.SEMI, List.of());
+public record GunData(int ammo, FireMode fireMode, List<AttachmentType> attachments, AmmoKind ammoKind) {
+    public static final GunData EMPTY = new GunData(0, FireMode.SEMI, List.of(), AmmoKind.BALL);
 
     public static final Codec<GunData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("ammo", 0).forGetter(GunData::ammo),
             FireMode.CODEC.optionalFieldOf("fire_mode", FireMode.SEMI).forGetter(GunData::fireMode),
-            AttachmentType.CODEC.listOf().optionalFieldOf("attachments", List.of()).forGetter(GunData::attachments)
+            AttachmentType.CODEC.listOf().optionalFieldOf("attachments", List.of()).forGetter(GunData::attachments),
+            AmmoKind.CODEC.optionalFieldOf("ammo_kind", AmmoKind.BALL).forGetter(GunData::ammoKind)
     ).apply(i, GunData::new));
 
     public static final StreamCodec<ByteBuf, GunData> STREAM_CODEC = StreamCodec.composite(
@@ -26,14 +27,19 @@ public record GunData(int ammo, FireMode fireMode, List<AttachmentType> attachme
             FireMode.STREAM_CODEC, GunData::fireMode,
             ByteBufCodecs.VAR_INT.map(i -> AttachmentType.values()[i], AttachmentType::ordinal)
                     .apply(ByteBufCodecs.list()), GunData::attachments,
+            AmmoKind.STREAM_CODEC, GunData::ammoKind,
             GunData::new);
 
     public GunData withAmmo(int a) {
-        return new GunData(a, fireMode, attachments);
+        return new GunData(a, fireMode, attachments, ammoKind);
     }
 
     public GunData withFireMode(FireMode m) {
-        return new GunData(ammo, m, attachments);
+        return new GunData(ammo, m, attachments, ammoKind);
+    }
+
+    public GunData withAmmoKind(AmmoKind k) {
+        return new GunData(ammo, fireMode, attachments, k);
     }
 
     public boolean has(AttachmentType t) {
@@ -51,10 +57,10 @@ public record GunData(int ammo, FireMode fireMode, List<AttachmentType> attachme
         for (AttachmentType a : attachments) if (a.slot() != t.slot()) list.add(a);
         list.add(t);
         list.sort(Enum::compareTo);
-        return new GunData(ammo, fireMode, List.copyOf(list));
+        return new GunData(ammo, fireMode, List.copyOf(list), ammoKind);
     }
 
     public GunData withoutAttachments() {
-        return new GunData(ammo, fireMode, List.of());
+        return new GunData(ammo, fireMode, List.of(), ammoKind);
     }
 }

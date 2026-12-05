@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "modernarms:ammo_762x54r"
+    },
+    {
+      "item": "modernarms:ammo_762x54r"
+    },
+    {
+      "item": "modernarms:ammo_762x54r"
+    },
+    {
+      "item": "modernarms:ammo_762x54r"
+    },
+    {
+      "item": "modernarms:ammo_762x54r"
+    },
+    {
+      "item": "modernarms:ammo_762x54r"
+    },
+    {
+      "item": "modernarms:ammo_762x54r"
+    },
+    {
+      "item": "modernarms:ammo_762x54r"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    }
+  ],
+  "result": {
+    "id": "modernarms:ammo_762x54r_tracer",
+    "count": 8
+  },
+  "group": "ammo_tracer"
+}

@@ -80,6 +80,7 @@ public final class ClientGunHandler {
         while (ModKeys.RELOAD.consumeClick()) if (usable) send(Action.RELOAD, true);
         while (ModKeys.FIRE_MODE.consumeClick()) if (usable) send(Action.FIRE_MODE, true);
         while (ModKeys.STRIP.consumeClick()) if (usable) send(Action.STRIP_ATTACHMENTS, true);
+        while (ModKeys.AMMO_TYPE.consumeClick()) if (usable) send(Action.AMMO_TYPE, true);
 
         // aim-down-sights interpolation
         if (st != null) {

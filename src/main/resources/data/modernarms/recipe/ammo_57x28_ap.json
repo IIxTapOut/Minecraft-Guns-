@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "modernarms:ammo_57x28"
+    },
+    {
+      "item": "modernarms:ammo_57x28"
+    },
+    {
+      "item": "modernarms:ammo_57x28"
+    },
+    {
+      "item": "modernarms:ammo_57x28"
+    },
+    {
+      "item": "modernarms:ammo_57x28"
+    },
+    {
+      "item": "modernarms:ammo_57x28"
+    },
+    {
+      "item": "modernarms:ammo_57x28"
+    },
+    {
+      "item": "modernarms:ammo_57x28"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "id": "modernarms:ammo_57x28_ap",
+    "count": 8
+  },
+  "group": "ammo_ap"
+}

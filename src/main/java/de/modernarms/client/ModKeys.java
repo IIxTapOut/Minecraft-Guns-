@@ -14,5 +14,8 @@ public final class ModKeys {
     public static final KeyMapping STRIP = new KeyMapping("key.modernarms.strip_attachments", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
 
+    public static final KeyMapping AMMO_TYPE = new KeyMapping("key.modernarms.ammo_type", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+
     private ModKeys() {}
 }

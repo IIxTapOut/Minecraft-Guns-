@@ -14,8 +14,8 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BulletEntity>> BULLET = REGISTER.register("bullet",
             () -> EntityType.Builder.<BulletEntity>of(BulletEntity::new, MobCategory.MISC)
                     .sized(0.1f, 0.1f)
-                    .clientTrackingRange(4)
-                    .updateInterval(1)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
                     .noSave()
                     .noSummon()
                     .build("bullet"));

@@ -86,6 +86,14 @@ ammo = {
 }
 for name, (ing, count) in ammo.items():
     shapeless(name, ing, M(name), count, group='ammo')
+# variants: AP = hardened steel core (iron + flint), tracer = glowstone pyrotechnic charge in the base
+AP_CALS = ['ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg', 'ammo_57x28']
+TRACER_CALS = ['ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg']
+for name in AP_CALS:
+    shapeless(f'{name}_ap', [M(name)] * 8 + [I], M(f'{name}_ap'), 8, group='ammo_ap')
+for name in TRACER_CALS:
+    shapeless(f'{name}_tracer', [M(name)] * 8 + ['minecraft:glowstone_dust'], M(f'{name}_tracer'), 8, group='ammo_tracer')
+shapeless('ammo_12g_slug', ['minecraft:paper', C, G, I], M('ammo_12g_slug'), 6, group='ammo')
 
 # attachments
 shaped('red_dot', [' G ', 'IRI'], {'G': 'minecraft:glass_pane', 'I': I, 'R': 'minecraft:redstone'}, M('red_dot'))
@@ -149,6 +157,11 @@ def lang(de):
     for g, n in names_de.items(): L[f'item.{MOD}.{g}'] = n
     for a, n in (ammo_names if de else ammo_names_en).items():
         L[f'item.{MOD}.{a}'] = (f'{n} Patronen' if de else f'{n} Rounds') if a != 'ammo_12g' else ('12 Gauge Schrotpatronen' if de else '12 Gauge Shells')
+        if a in AP_CALS:
+            L[f'item.{MOD}.{a}_ap'] = f'{n} Panzerbrechend (AP)' if de else f'{n} Armor-Piercing Rounds'
+        if a in TRACER_CALS:
+            L[f'item.{MOD}.{a}_tracer'] = f'{n} Leuchtspur' if de else f'{n} Tracer Rounds'
+    L[f'item.{MOD}.ammo_12g_slug'] = '12 Gauge Flintenlaufgeschosse' if de else '12 Gauge Slugs'
     t = (lambda d, e: d) if de else (lambda d, e: e)
     parts = {'short_barrel': ('Kurzer Lauf', 'Short Barrel'), 'barrel': ('Lauf', 'Barrel'),
              'long_barrel': ('Langer Lauf', 'Long Barrel'), 'heavy_barrel': ('Schwerer Lauf', 'Heavy Barrel'),
@@ -183,13 +196,29 @@ def lang(de):
     L[f'tooltip.{MOD}.slots'] = t('Aufsatzplätze', 'Attachment slots')
     L[f'tooltip.{MOD}.none'] = t('keine', 'none')
     L[f'tooltip.{MOD}.shift'] = t('[Shift] für Details', '[Shift] for details')
-    L[f'tooltip.{MOD}.controls'] = t('LMB Schießen · RMB Zielen · R Nachladen · V Feuermodus · G Aufsätze abnehmen',
-                                     'LMB fire · RMB aim · R reload · V fire mode · G remove attachments')
+    L[f'tooltip.{MOD}.controls'] = t('LMB Schießen · RMB Zielen · R Nachladen · V Feuermodus · B Munitionsart · G Aufsätze abnehmen',
+                                     'LMB fire · RMB aim · R reload · V fire mode · B ammo type · G remove attachments')
     L[f'tooltip.{MOD}.attach_hint'] = t('Mit einer Waffe in die Werkbank legen, um ihn anzubringen', 'Combine with a gun in a crafting grid to attach')
     for k, (d, e) in {'semi': ('Einzelfeuer', 'Semi-auto'), 'burst': ('Feuerstoß (3)', 'Burst (3)'), 'auto': ('Dauerfeuer', 'Full-auto')}.items():
         L[f'firemode.{MOD}.{k}'] = t(d, e)
     L[f'message.{MOD}.fire_mode'] = t('Feuermodus: %s', 'Fire mode: %s')
     L[f'message.{MOD}.no_ammo'] = t('Keine Munition: %s', 'No ammo: %s')
+    L[f'message.{MOD}.ammo_kind'] = t('Munition: %s', 'Ammo: %s')
+    L[f'message.{MOD}.no_other_ammo'] = t('Keine andere Munitionsart dabei', 'No other ammo type in inventory')
+    L[f'key.{MOD}.ammo_type'] = t('Munitionsart wechseln', 'Switch ammo type')
+    kinds = {
+        'ball': ('Standard', 'Ball', 'Vollmantel, Allrounder', 'Full metal jacket, all-rounder'),
+        'ap': ('AP', 'AP', '+30% Rüstungsdurchschlag, durchschlägt 1 Holz-/weichen Block, -10% Schaden',
+               '+30% armor penetration, pierces 1 wooden/soft block, -10% damage'),
+        'tracer': ('Leuchtspur', 'Tracer', 'Sichtbare Flugbahn, kann Ziele und Brennbares entzünden, -5% Schaden',
+                   'Visible trajectory, can set targets and flammable blocks alight, -5% damage'),
+        'slug': ('Slug', 'Slug', 'Ein schweres Geschoss statt Schrot: präzise bis ~45 m, +20% Rüstungsdurchschlag',
+                 'One heavy projectile instead of pellets: accurate to ~45 m, +20% armor penetration'),
+    }
+    for k, (dn, en, dd, ed) in kinds.items():
+        L[f'ammo_kind.{MOD}.{k}'] = t(dn, en)
+        L[f'tooltip.{MOD}.ammo_kind.{k}'] = t(dd, ed)
+    L[f'tooltip.{MOD}.stat.ammo_kind'] = t('Geladen', 'Loaded')
     L[f'hud.{MOD}.reloading'] = t('Nachladen…', 'Reloading…')
     L['key.categories.modernarms'] = 'Modern Arms'
     L[f'key.{MOD}.reload'] = t('Nachladen', 'Reload')

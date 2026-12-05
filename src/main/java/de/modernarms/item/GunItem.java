@@ -110,6 +110,10 @@ public class GunItem extends Item {
         tip.add(Component.translatable("tooltip.modernarms.class." + stats.gunClass().name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.DARK_AQUA));
         tip.add(line("caliber", stats.caliber().display()));
         tip.add(line("ammo", d.ammo() + " / " + cap));
+        if (d.ammoKind() != de.modernarms.gun.AmmoKind.BALL) {
+            tip.add(Component.translatable("tooltip.modernarms.stat.ammo_kind").withStyle(ChatFormatting.GRAY).append(": ")
+                    .append(Component.translatable("ammo_kind.modernarms." + d.ammoKind().key()).withStyle(ChatFormatting.BLUE)));
+        }
         String dmg = stats.pellets() > 1
                 ? stats.pellets() + " × " + fmt(GunHelper.damage(stats, d))
                 : fmt(GunHelper.damage(stats, d));

@@ -2,6 +2,7 @@ package de.modernarms.registry;
 
 import de.modernarms.ModernArms;
 import de.modernarms.attachment.AttachmentType;
+import de.modernarms.gun.AmmoKind;
 import de.modernarms.gun.Caliber;
 import de.modernarms.gun.GunData;
 import de.modernarms.gun.GunStats;
@@ -25,6 +26,8 @@ public final class ModItems {
 
     public static final Map<String, DeferredItem<GunItem>> GUNS = new LinkedHashMap<>();
     public static final Map<Caliber, DeferredItem<AmmoItem>> AMMO = new EnumMap<>(Caliber.class);
+    /** Every ammo item incl. variants, by caliber and kind. */
+    public static final Map<Caliber, Map<AmmoKind, DeferredItem<AmmoItem>>> AMMO_KINDS = new EnumMap<>(Caliber.class);
     public static final Map<AttachmentType, DeferredItem<AttachmentItem>> ATTACHMENTS = new EnumMap<>(AttachmentType.class);
     public static final List<DeferredItem<Item>> PARTS = new ArrayList<>();
 
@@ -41,7 +44,13 @@ public final class ModItems {
                     .attributes(GunItem.createAttributes(s)), s)));
         }
         for (Caliber c : Caliber.values()) {
-            AMMO.put(c, REGISTER.registerItem(c.itemId(), p -> new AmmoItem(p, c), new Item.Properties()));
+            Map<AmmoKind, DeferredItem<AmmoItem>> kinds = new EnumMap<>(AmmoKind.class);
+            for (AmmoKind k : AmmoKind.values()) {
+                if (!k.availableFor(c)) continue;
+                kinds.put(k, REGISTER.registerItem(k.itemId(c), p -> new AmmoItem(p, c, k), new Item.Properties()));
+            }
+            AMMO.put(c, kinds.get(AmmoKind.BALL));
+            AMMO_KINDS.put(c, kinds);
         }
         for (AttachmentType t : AttachmentType.values()) {
             ATTACHMENTS.put(t, REGISTER.registerItem(t.id(), p -> new AttachmentItem(p, t), new Item.Properties().stacksTo(16)));
@@ -62,6 +71,11 @@ public final class ModItems {
         DeferredItem<Item> item = REGISTER.registerSimpleItem(name, new Item.Properties());
         PARTS.add(item);
         return item;
+    }
+
+    public static Item ammo(Caliber c, AmmoKind k) {
+        DeferredItem<AmmoItem> item = AMMO_KINDS.get(c).get(k);
+        return item == null ? AMMO.get(c).get() : item.get();
     }
 
     private ModItems() {}

@@ -59,6 +59,13 @@ public class BulletEntity extends Projectile {
     private float knockback = 0.05f;
     private Vec3 origin = Vec3.ZERO;
     private float diameterMm = 8f;
+    private de.modernarms.gun.AmmoKind kind = de.modernarms.gun.AmmoKind.BALL;
+    private boolean penetrated;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> TRACER =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(BulletEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    /** Full velocity; the vanilla spawn packet clamps velocity to 3.9 blocks/tick, far below a bullet's. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Vector3f> VELOCITY =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(BulletEntity.class, net.minecraft.network.syncher.EntityDataSerializers.VECTOR3);
     private int life;
     private final it.unimi.dsi.fastutil.ints.IntOpenHashSet flewBy = new it.unimi.dsi.fastutil.ints.IntOpenHashSet(2);
 
@@ -87,6 +94,7 @@ public class BulletEntity extends Projectile {
         origin = from;
         Vec3 v = direction.normalize().scale(muzzleVelocity * VELOCITY_SCALE);
         setDeltaMovement(v);
+        entityData.set(VELOCITY, new Vector3f((float) v.x, (float) v.y, (float) v.z));
         double h = v.horizontalDistance();
         setYRot((float) (Math.atan2(v.x, v.z) * (180F / Math.PI)));
         setXRot((float) (Math.atan2(v.y, h) * (180F / Math.PI)));
@@ -96,12 +104,45 @@ public class BulletEntity extends Projectile {
 
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(TRACER, false);
+        builder.define(VELOCITY, new Vector3f());
+    }
+
+    public boolean isTracer() {
+        return entityData.get(TRACER);
+    }
+
+    public void setKind(de.modernarms.gun.AmmoKind kind) {
+        this.kind = kind;
+        entityData.set(TRACER, kind == de.modernarms.gun.AmmoKind.TRACER);
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        // the client simulates the flight itself (tracers); ignore the coarse server position updates
+    }
+
+    @Override
+    public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (VELOCITY.equals(key) && level().isClientSide) {
+            Vector3f v = entityData.get(VELOCITY);
+            setDeltaMovement(v.x, v.y, v.z);
+        }
     }
 
     @Override
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            // visual flight only (tracer rendering): same ballistics, no collision
+            xo = getX();
+            yo = getY();
+            zo = getZ();
+            Vec3 v = getDeltaMovement();
+            setPos(position().add(v));
+            setDeltaMovement(v.scale(DRAG).add(0, -GRAVITY, 0));
+            if (++life > MAX_LIFE) discard();
             return;
         }
         if (++life > MAX_LIFE) {
@@ -131,6 +172,12 @@ public class BulletEntity extends Projectile {
                 if (tryShatter(blockHit.getBlockPos())) {
                     start = blockHit.getLocation();
                     damage *= 0.85f;
+                    continue;
+                }
+                Vec3 exit = tryPenetrate(blockHit, vel);
+                if (exit != null) {
+                    hitBlock(blockHit);
+                    start = exit;
                     continue;
                 }
                 hitBlock(blockHit);
@@ -173,6 +220,24 @@ public class BulletEntity extends Projectile {
                         random.nextLong()));
             }
         }
+    }
+
+    /** AP rounds punch through one block of wood or soft material; returns the exit point. */
+    private Vec3 tryPenetrate(BlockHitResult hit, Vec3 vel) {
+        if (kind != de.modernarms.gun.AmmoKind.AP || penetrated) return null;
+        BlockState state = level().getBlockState(hit.getBlockPos());
+        ImpactPayload.Surface surface = ImpactPayload.Surface.of(state);
+        float hardness = state.getDestroySpeed(level(), hit.getBlockPos());
+        if (hardness < 0 || hardness > 3.0f || !(surface == ImpactPayload.Surface.WOOD || surface == ImpactPayload.Surface.SOFT)) {
+            return null;
+        }
+        Vec3 dir = vel.normalize();
+        Vec3 far = hit.getLocation().add(dir.scale(2.0));
+        var exit = new AABB(hit.getBlockPos()).clip(far, hit.getLocation());
+        if (exit.isEmpty()) return null;
+        penetrated = true;
+        damage *= 0.6f;
+        return exit.get().add(dir.scale(0.01));
     }
 
     private boolean tryShatter(BlockPos pos) {
@@ -233,6 +298,14 @@ public class BulletEntity extends Projectile {
                 if (pl.distanceToSqr(p) < 96 * 96) de.modernarms.network.ModNetwork.sendTo(pl, decal);
             }
         }
+        // tracers can start fires on flammable blocks
+        if (kind == de.modernarms.gun.AmmoKind.TRACER && random.nextFloat() < 0.15f
+                && state.isFlammable(sl, pos, hit.getDirection())) {
+            BlockPos firePos = pos.relative(hit.getDirection());
+            if (sl.isEmptyBlock(firePos) && sl.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOFIRETICK)) {
+                sl.setBlockAndUpdate(firePos, net.minecraft.world.level.block.BaseFireBlock.getState(sl, firePos));
+            }
+        }
         // ring bells, trigger buttons/targets like an arrow would
         state.onProjectileHit(sl, state, hit, this);
     }
@@ -262,6 +335,9 @@ public class BulletEntity extends Projectile {
         boolean wasAlive = target.isAlive();
         boolean hurt = target.hurt(source, dmg);
         if (hurt) {
+            if (kind == de.modernarms.gun.AmmoKind.TRACER && random.nextFloat() < 0.25f) {
+                target.igniteForSeconds(2);
+            }
             if (target instanceof LivingEntity living) {
                 double resist = living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
                 Vec3 push = getDeltaMovement().normalize().scale(knockback * (1 - resist));
@@ -287,7 +363,7 @@ public class BulletEntity extends Projectile {
 
     @Override
     public boolean shouldRenderAtSqrDistance(double dist) {
-        return false;
+        return isTracer() && dist < 300 * 300;
     }
 
     @Override

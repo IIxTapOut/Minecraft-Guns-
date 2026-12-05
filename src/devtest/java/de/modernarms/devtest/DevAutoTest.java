@@ -278,6 +278,25 @@ public final class DevAutoTest {
         step(1, mc -> shot(mc, "impact_sparks"));
         step(2, mc -> key(mc.options.keyAttack, false));
         step(30, mc -> shot(mc, "bullet_holes"));
+        // tracer burst from the M249, seen from behind and to the side
+        step(5, mc -> server(mc, sp -> {
+            ItemStack m249 = sp.getInventory().getItem(7);
+            GunHelper.setData(m249, GunHelper.data(m249).withAmmoKind(de.modernarms.gun.AmmoKind.TRACER));
+            sp.teleportTo(sp.serverLevel(), 0.5, -60, -10.5, 0f, 0f);
+        }));
+        step(5, mc -> {
+            select(mc, 7);
+            mc.player.setYRot(40f);
+            mc.player.setXRot(-6f);
+        });
+        step(5, mc -> key(mc.options.keyAttack, true));
+        step(10, mc -> shot(mc, "tracers"));
+        step(3, mc -> key(mc.options.keyAttack, false));
+        step(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(6, mc -> shot(mc, "tracers_tp"));
+        step(3, mc -> key(mc.options.keyAttack, false));
+        step(1, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
         // inventory screen
         step(5, mc -> mc.setScreen(new InventoryScreen(mc.player)));
         step(15, mc -> shot(mc, "inventory"));

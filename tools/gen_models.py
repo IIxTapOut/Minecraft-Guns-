@@ -948,6 +948,29 @@ def build_small():
         parts.append(Part(2.8, 3.1, 2.85, 5.15, 2.3, 'brass', z))
         parts.append(Part(10.4, 10.55, 3.4, 4.6, 1.2, 'rubber', z))
     small_model('ammo_12g', parts)
+    # 12 gauge slugs: green hull, lead slug visible at the open crimp
+    parts = []
+    for i in range(3):
+        z = (i - 1) * 2.4
+        parts.append(Part(3.5, 10.5, 3.0, 5.0, 2.0, 'od_green', z))
+        parts.append(Part(3.6, 10.4, 3.18, 4.82, 1.64, 'od_green', z, roll=True))
+        parts.append(Part(3.0, 5.0, 2.9, 5.1, 2.2, 'brass', z))
+        parts.append(Part(2.8, 3.1, 2.85, 5.15, 2.3, 'brass', z))
+        parts.append(Part(10.4, 11.2, 3.3, 4.7, 1.4, 'steel', z))
+    small_model('ammo_12g_slug', parts)
+    # AP (black tip) and tracer (red tip) variants of the rifle calibers, 5.7 AP gets a black tip too
+    for name, (cl, cd, bl, bd, cm, tip, n) in AMMO.items():
+        for kind, tipmat in (('ap', 'black_metal'), ('tracer', 'red')):
+            if kind == 'ap' and name not in ('ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg', 'ammo_57x28'):
+                continue
+            if kind == 'tracer' and name not in ('ammo_556', 'ammo_762x39', 'ammo_762x54r', 'ammo_762x51', 'ammo_50bmg'):
+                continue
+            parts = []
+            total = cl + bl
+            for i in range(n):
+                z = (i - (n - 1) / 2) * (cd + 0.35)
+                parts += cartridge(8 - total / 2 + (i % 2) * 0.4, z, cl, cd, bl, bd, cm, tipmat)
+            small_model(f'{name}_{kind}', parts)
 
     # attachments as standalone items
     class Dummy:

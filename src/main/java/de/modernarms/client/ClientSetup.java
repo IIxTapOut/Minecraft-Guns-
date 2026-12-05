@@ -3,7 +3,6 @@ package de.modernarms.client;
 import de.modernarms.ModernArms;
 import de.modernarms.registry.ModEntities;
 import de.modernarms.registry.ModItems;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,11 +22,12 @@ public final class ClientSetup {
         e.register(ModKeys.RELOAD);
         e.register(ModKeys.FIRE_MODE);
         e.register(ModKeys.STRIP);
+        e.register(ModKeys.AMMO_TYPE);
     }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
-        e.registerEntityRenderer(ModEntities.BULLET.get(), NoopRenderer::new);
+        e.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
     }
 
     @SubscribeEvent
