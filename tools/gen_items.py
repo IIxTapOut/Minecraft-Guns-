@@ -144,3 +144,54 @@ if __name__ == '__main__':
     with open(os.path.join(RES, 'textures', 'entity', 'villager', 'profession', 'gunsmith.png.mcmeta'), 'w') as f:
         json.dump({'villager': {'hat': 'partial'}}, f)
     print('villager overlay generated')
+
+
+# ------------------------------------------------------------------ sandbags block (staggered burlap bags)
+def sandbag_tex(top):
+    import random
+    rnd = random.Random(11 if top else 12)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    base = (186, 160, 112)
+    rows, bag_w = (2, 16) if top else (4, 8)
+    bag_h = 16 // rows
+    for y in range(16):
+        r, v = divmod(y, bag_h)
+        shift = 0 if top else (r % 2) * 4
+        for x in range(16):
+            u = (x + shift) % bag_w
+            edge_u = min(u, bag_w - 1 - u)
+            shade = 1.0
+            if v == 0: shade = 1.12                      # bag bulges towards the light at the top
+            elif v == bag_h - 1: shade = 0.62            # dark seam between rows
+            elif v == bag_h - 2: shade = 0.86
+            if edge_u == 0: shade *= 0.72               # bag ends meet
+            elif edge_u == 1: shade *= 0.9
+            if top and v in (1, bag_h - 3) and 3 < u < bag_w - 4 and u % 3 == 0:
+                shade *= 0.8                             # stitching on the top of the bags
+            n = rnd.uniform(0.92, 1.08) * (0.96 if (x + y) % 2 else 1.0)   # burlap weave
+            px[x, y] = tuple(max(0, min(255, int(c * shade * n))) for c in base) + (255,)
+    return img
+
+
+def save_block_tex(name, img):
+    path = os.path.join(RES, 'textures', 'block', name + '.png')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+
+
+def wjson(rel, obj):
+    path = os.path.join(RES, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(obj, f, indent=2)
+
+
+if __name__ == '__main__':
+    save_block_tex('sandbags', sandbag_tex(False))
+    save_block_tex('sandbags_top', sandbag_tex(True))
+    wjson('models/block/sandbags.json', {'parent': 'minecraft:block/cube_column',
+                                         'textures': {'side': 'modernarms:block/sandbags', 'end': 'modernarms:block/sandbags_top'}})
+    wjson('models/item/sandbags.json', {'parent': 'modernarms:block/sandbags'})
+    wjson('blockstates/sandbags.json', {'variants': {'': {'model': 'modernarms:block/sandbags'}}})
+    print('sandbags generated')

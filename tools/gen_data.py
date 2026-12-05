@@ -119,6 +119,7 @@ shaped('flashlight', ['IGP'], {'I': I, 'G': 'minecraft:glowstone_dust', 'P': 'mi
 shaped('frag_grenade', [' N ', 'IGI', 'IGI'], {'N': N, 'I': I, 'G': G}, M('frag_grenade'), 2)
 shaped('flashbang', [' N ', 'IGI', 'ILI'], {'N': N, 'I': I, 'G': G, 'L': 'minecraft:glowstone_dust'}, M('flashbang'), 2)
 shaped('gunsmith_table', ['III', 'PTP', 'P P'], {'I': I, 'T': 'minecraft:crafting_table', 'P': '#minecraft:planks'}, M('gunsmith_table'))
+shapeless('sandbags', ['#minecraft:wool'] + ['#c:sands'] * 4, M('sandbags'), 4)
 shaped('laser', ['IRA'], {'I': I, 'R': 'minecraft:redstone', 'A': 'minecraft:amethyst_shard'}, M('laser'))
 write(f'data/{MOD}/recipe/attach_attachment.json', {'type': f'{MOD}:attachment', 'category': 'equipment'})
 
@@ -324,6 +325,7 @@ def lang(de):
     L[f'death.attack.{MOD}.shrapnel'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
     L[f'death.attack.{MOD}.shrapnel.item'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
     L[f'block.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
+    L[f'block.{MOD}.sandbags'] = t('Sandsäcke', 'Sandbags')
     L[f'container.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
     L[f'gui.{MOD}.gunsmith.help'] = t('Lege eine Waffe in den großen Platz. Ziehe Aufsätze in die Plätze drumherum, um sie anzubringen, oder nimm sie heraus. Hier siehst du dann, wie sich die Werte ändern.',
                                       'Put a gun into the big slot. Drag attachments into the slots around it to fit them, or take them out. The effect on the weapon stats is shown here.')
@@ -363,3 +365,28 @@ def lang(de):
 write(f'assets/{MOD}/lang/de_de.json', lang(True))
 write(f'assets/{MOD}/lang/en_us.json', lang(False))
 print('data generated')
+
+# ------------------------------------------------------------------ sandbags block
+write(f'data/{MOD}/loot_table/blocks/sandbags.json', {'type': 'minecraft:block', 'pools': [{
+    'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('sandbags')}],
+    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+write('data/minecraft/tags/block/mineable/shovel.json', {'replace': False, 'values': [M('sandbags')]})
+
+# ------------------------------------------------------------------ military structure loot (see gen_structures.py)
+supplies = [item_entry('minecraft:bread', 5, 2, 5), item_entry('minecraft:cooked_beef', 3, 2, 4),
+            item_entry('minecraft:baked_potato', 3, 2, 6), item_entry('minecraft:iron_ingot', 3, 1, 4),
+            item_entry('minecraft:iron_nugget', 3, 3, 9), item_entry('minecraft:gunpowder', 4, 2, 6),
+            item_entry('minecraft:copper_ingot', 3, 2, 6), item_entry('minecraft:paper', 2, 2, 5),
+            item_entry('minecraft:torch', 3, 4, 12), item_entry('minecraft:leather', 2, 1, 3),
+            item_entry('minecraft:string', 2, 2, 5), item_entry(M('sandbags'), 2, 4, 12)]
+ammo_mix = [item_entry(M(a), 3, 8, 32) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28']] \
+    + [item_entry(M(a), 1, 6, 16) for a in ('ammo_556_ap', 'ammo_762x39_ap', 'ammo_556_tracer', 'ammo_12g_slug')] \
+    + [item_entry(M('frag_grenade'), 1, 1, 3)]
+cache_ref = lambda n, w=1: {'type': 'minecraft:loot_table', 'value': f'{MOD}:chests/{n}', 'weight': w}
+for name, cache, sup_rolls in (('military_camp', 'arms_cache_small', (2, 4)), ('checkpoint', 'arms_cache_small', (1, 3)),
+                               ('bunker', 'arms_cache_large', (2, 4))):
+    write(f'data/{MOD}/loot_table/chests/{name}.json', {'type': 'minecraft:chest', 'pools': [
+        {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': [cache_ref(cache)]},
+        {'rolls': {'type': 'minecraft:uniform', 'min': sup_rolls[0], 'max': sup_rolls[1]}, 'entries': supplies}]})
+write(f'data/{MOD}/loot_table/chests/bunker_ammo.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': {'type': 'minecraft:uniform', 'min': 2, 'max': 4}, 'entries': ammo_mix}]})

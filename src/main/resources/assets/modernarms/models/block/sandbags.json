@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "modernarms:block/sandbags",
+    "end": "modernarms:block/sandbags_top"
+  }
+}

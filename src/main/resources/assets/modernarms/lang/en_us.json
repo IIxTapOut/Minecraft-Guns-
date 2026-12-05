@@ -130,6 +130,7 @@
   "death.attack.modernarms.shrapnel": "%1$s was shredded by %2$s's grenade",
   "death.attack.modernarms.shrapnel.item": "%1$s was shredded by %2$s's grenade",
   "block.modernarms.gunsmith_table": "Gunsmith Table",
+  "block.modernarms.sandbags": "Sandbags",
   "container.modernarms.gunsmith_table": "Gunsmith Table",
   "gui.modernarms.gunsmith.help": "Put a gun into the big slot. Drag attachments into the slots around it to fit them, or take them out. The effect on the weapon stats is shown here.",
   "gui.modernarms.gunsmith.insert_gun": "Insert a gun first",

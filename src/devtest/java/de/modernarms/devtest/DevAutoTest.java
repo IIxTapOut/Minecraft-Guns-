@@ -54,6 +54,7 @@ public final class DevAutoTest {
     private static final String ONLY = System.getProperty("modernarms.autotest.only", "");
     /** Only the first person arm / reload animation scenes (-Parms=true). */
     private static final boolean ARMS = Boolean.getBoolean("modernarms.autotest.arms");
+    private static final String SCENE = System.getProperty("modernarms.autotest.scene", "");
     private static boolean worldCreated;
     private static int inWorldTicks;
     private static final List<Step> steps = new ArrayList<>();
@@ -166,7 +167,105 @@ public final class DevAutoTest {
         step(1, mc -> reloadAt(70, 0f, 0));
     }
 
+    // ------------------------------------------------------------------ military structures in a generated world
+    private static final net.minecraft.world.level.levelgen.structure.BoundingBox[] found = new net.minecraft.world.level.levelgen.structure.BoundingBox[1];
+
+    private static void look(ServerPlayer sp, double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
+    }
+
+    private static void structureScenes() {
+        step(20, mc -> {
+            mc.options.renderDistance().set(8);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SPECTATOR);
+            });
+        });
+        for (String name : new String[]{"mercenary_camp", "checkpoint", "bunker"}) {
+            int[] tries = {0};
+            // locate (searching from a different spot each structure keeps the world varied), then fly there
+            step(5, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                var reg = lvl.registryAccess().registryOrThrow(Registries.STRUCTURE);
+                var holder = reg.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, ModernArms.id(name)));
+                var res = lvl.getChunkSource().getGenerator().findNearestMapStructure(lvl,
+                        net.minecraft.core.HolderSet.direct(holder), sp.blockPosition(), 200, false);
+                found[0] = null;
+                if (res == null) {
+                    LOG.error("structure {} not found", name);
+                    return;
+                }
+                BlockPos p = res.getFirst();
+                LOG.info("structure {} at {}", name, p);
+                sp.teleportTo(lvl, p.getX(), 200, p.getZ(), 0f, 90f);
+            }));
+            for (int k = 0; k < 6; k++) {
+                step(60, mc -> server(mc, sp -> {
+                    if (found[0] != null) return;
+                    ServerLevel lvl = sp.serverLevel();
+                    var reg = lvl.registryAccess().registryOrThrow(Registries.STRUCTURE);
+                    var st = reg.get(ModernArms.id(name));
+                    for (var start : lvl.structureManager().startsForStructure(new net.minecraft.world.level.ChunkPos(sp.blockPosition()), s -> s == st)) {
+                        found[0] = start.getPieces().get(0).getBoundingBox();
+                    }
+                    if (found[0] == null) {
+                        // the start may sit in a neighbouring chunk
+                        for (int dx = -1; dx <= 1 && found[0] == null; dx++)
+                            for (int dz = -1; dz <= 1 && found[0] == null; dz++)
+                                for (var start : lvl.structureManager().startsForStructure(
+                                        new net.minecraft.world.level.ChunkPos(sp.blockPosition().offset(dx * 16, 0, dz * 16)), s -> s == st))
+                                    found[0] = start.getPieces().get(0).getBoundingBox();
+                    }
+                    if (found[0] != null) LOG.info("structure {} box {}", name, found[0]);
+                }));
+            }
+            double[][] views = {{-0.85, 0.65, -0.85}, {0.75, 0.3, 1.0}};
+            for (int v = 0; v < views.length; v++) {
+                double[] view = views[v];
+                int vi = v;
+                step(10, mc -> server(mc, sp -> {
+                    var b = found[0];
+                    if (b == null) return;
+                    double cx = (b.minX() + b.maxX() + 1) / 2.0, cz = (b.minZ() + b.maxZ() + 1) / 2.0;
+                    double ground = name.equals("bunker") ? b.minY() + 6 : b.minY() + 1;
+                    double r = Math.max(b.getXSpan(), b.getZSpan());
+                    double x = cx + view[0] * r, z = cz + view[2] * r, y = ground + view[1] * r;
+                    look(sp, x, y, z, cx, ground + 1, cz);
+                }));
+                step(200, mc -> shot(mc, "struct_" + name + "_" + vi));
+            }
+            if (name.equals("bunker")) {
+                // from the doorway between the two basement rooms (the template centre, so rotation does not matter)
+                for (int yaw = 0; yaw < 360; yaw += 90) {
+                    float fy = yaw;
+                    step(10, mc -> server(mc, sp -> {
+                        var b = found[0];
+                        if (b == null) return;
+                        sp.teleportTo(sp.serverLevel(), b.minX() + 7.5, b.minY() + 1.1, b.minZ() + 7.5, fy, 12f);
+                    }));
+                    step(60, mc -> shot(mc, "struct_bunker_inside_" + (int) fy));
+                }
+            }
+        }
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void buildSteps() {
+        if (SCENE.equals("structures")) {
+            structureScenes();
+            return;
+        }
         String[] hotbar = {"ak47", "m4a1", "glock_17", "mp5", "remington_870", "m24", "barrett_m82", "m249", "p90"};
         step(20, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
@@ -563,8 +662,8 @@ public final class DevAutoTest {
             String name = "matest" + System.currentTimeMillis();
             LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.EASY, true,
                     new GameRules(), WorldDataConfiguration.DEFAULT);
-            mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(1234L, false, false),
-                    ra -> ra.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+            mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(SCENE.equals("structures") ? 20261205L : 1234L, SCENE.equals("structures"), false),
+                    ra -> ra.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(SCENE.equals("structures") ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
                     mc.screen);
             return;
         }

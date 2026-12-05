@@ -589,4 +589,49 @@ public class GunGameTests {
         h.assertTrue(blueprint, "master gunsmith sells blueprints");
         h.succeed();
     }
+
+    @GameTest(template = RANGE, timeoutTicks = 100)
+    public static void militaryStructuresPlaceWithGarrisonAndLoot(GameTestHelper h) {
+        var level = h.getLevel();
+        var reg = level.registryAccess();
+        var structures = reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var pools = reg.registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL);
+        String[] names = {"mercenary_camp", "checkpoint", "bunker"};
+        BlockPos origin = h.absolutePos(BlockPos.ZERO).above(120);
+        for (int i = 0; i < names.length; i++) {
+            var id = de.modernarms.ModernArms.id(names[i]);
+            h.assertTrue(structures.containsKey(id), "worldgen structure registered: " + id);
+            var pool = pools.get(de.modernarms.ModernArms.id(names[i] + "/start"));
+            h.assertTrue(pool != null, "start pool for " + id);
+            var element = pool.getRandomTemplate(level.getRandom());
+            if (names[i].equals("bunker")) {
+                h.assertTrue(element instanceof de.modernarms.world.SunkenPoolElement && element.getGroundLevelDelta() == 6,
+                        "bunker basement stays below ground");
+            }
+            var template = level.getStructureManager().get(id).orElse(null);
+            h.assertTrue(template != null, "template exists: " + id);
+            BlockPos pos = origin.offset(i * 32, 0, 0);
+            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setFinalizeEntities(true);
+            template.placeInWorld(level, pos, pos, settings, level.getRandom(), 2);
+            var box = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(pos, pos.offset(template.getSize()));
+            var mercs = level.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, box);
+            h.assertValueEqual(mercs.size(), 4, names[i] + " garrison");
+            for (var m : mercs) {
+                h.assertTrue(m.gun() != null && m.isPersistenceRequired(), names[i] + " guard is armed and stays");
+                m.discard();
+            }
+            int loot = 0;
+            for (BlockPos b : BlockPos.betweenClosed(pos, pos.offset(template.getSize()).offset(-1, -1, -1))) {
+                if (level.getBlockEntity(b) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
+                        && c.getLootTable() != null) loot++;
+            }
+            h.assertTrue(loot >= 2, names[i] + " has loot containers: " + loot);
+        }
+        // the bunker ladder reaches from the armory into the pillbox
+        BlockPos bunker = origin.offset(64, 0, 0);
+        for (int y = 1; y <= 5; y++) {
+            h.assertTrue(level.getBlockState(bunker.offset(5, y, 5)).is(net.minecraft.world.level.block.Blocks.LADDER), "ladder at y " + y);
+        }
+        h.succeed();
+    }
 }

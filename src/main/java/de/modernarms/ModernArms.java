@@ -23,6 +23,7 @@ public class ModernArms {
         ModMenus.REGISTER.register(modBus);
         de.modernarms.registry.ModVillagers.POI.register(modBus);
         de.modernarms.registry.ModVillagers.PROFESSIONS.register(modBus);
+        de.modernarms.registry.ModWorldgen.POOL_ELEMENTS.register(modBus);
         ModRecipes.REGISTER.register(modBus);
         ModTabs.REGISTER.register(modBus);
         modBus.addListener(ModNetwork::register);

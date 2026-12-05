@@ -47,6 +47,7 @@ neoForge {
             systemProperty 'modernarms.autotest', 'true'
             systemProperty 'modernarms.autotest.only', project.findProperty('only') ?: ''
             systemProperty 'modernarms.autotest.arms', project.findProperty('arms') ?: 'false'
+            systemProperty 'modernarms.autotest.scene', project.findProperty('scene') ?: ''
             programArguments.addAll('--width', '1280', '--height', '720')
         }
         configureEach {

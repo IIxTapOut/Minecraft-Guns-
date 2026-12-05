@@ -79,6 +79,8 @@ public final class ModItems {
 
     public static final DeferredItem<net.minecraft.world.item.BlockItem> GUNSMITH_TABLE =
             REGISTER.registerSimpleBlockItem(ModBlocks.GUNSMITH_TABLE);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
+            REGISTER.registerSimpleBlockItem(ModBlocks.SANDBAGS);
 
     public static final DeferredItem<de.modernarms.item.GrenadeItem> FRAG_GRENADE = REGISTER.registerItem("frag_grenade",
             p -> new de.modernarms.item.GrenadeItem(p, de.modernarms.entity.GrenadeEntity.Kind.FRAG, 80), new Item.Properties().stacksTo(8));

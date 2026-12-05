@@ -94,6 +94,8 @@ public class MercenaryEntity extends Monster {
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData data) {
         SpawnGroupData r = super.finalizeSpawn(level, difficulty, reason, data);
+        // garrisons placed with a structure stay put, like the guards of a pillager outpost
+        if (reason == MobSpawnType.STRUCTURE) setPersistenceRequired();
         RandomSource rnd = level.getRandom();
         if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, randomGun(rnd));
         setDropChance(EquipmentSlot.MAINHAND, 0.06f);

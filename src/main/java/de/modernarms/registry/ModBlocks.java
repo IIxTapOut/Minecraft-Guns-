@@ -16,5 +16,9 @@ public final class ModBlocks {
             GunsmithTableBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .instrument(NoteBlockInstrument.BASS).strength(2.5f).sound(SoundType.WOOD).noOcclusion());
 
+    /** Stacked sandbags: soft to dig with a shovel, but as blast resistant as stone. */
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> SANDBAGS = REGISTER.registerSimpleBlock("sandbags",
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.2f, 6.0f).sound(SoundType.SAND));
+
     private ModBlocks() {}
 }
