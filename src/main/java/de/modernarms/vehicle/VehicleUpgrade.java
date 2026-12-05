@@ -16,7 +16,7 @@ import java.util.Set;
  */
 public enum VehicleUpgrade {
     /** Steel door plates, armoured windscreen frame and a gun shield: stops rifle fire, protects the crew, a bit slower. */
-    JEEP_ARMOR(VehicleType.JEEP, 0, "jeep_armor_kit", List.of("upg_armor", "upg_shield")),
+    JEEP_ARMOR(VehicleType.JEEP, 0, "jeep_armor_kit", List.of("upg_armor", "upg_shield"), 40f, 0.6f, 0.7f),
     /** Mk 19 automatic grenade launcher replaces the .50 on the ring mount. */
     JEEP_GRENADE_LAUNCHER(VehicleType.JEEP, 1, "grenade_launcher_mount", List.of("alt_gl")),
     /** Roof searchlight (toggle with the flashlight key): lights up the road ahead at night. */
@@ -27,7 +27,7 @@ public enum VehicleUpgrade {
     JEEP_BULLBAR(VehicleType.JEEP, 4, "bullbar", List.of("upg_bullbar")),
 
     /** Explosive reactive armour bricks on skirts, glacis and turret: shells and missiles lose most of their punch. */
-    TANK_ERA(VehicleType.TANK, 0, "era_kit", List.of("upg_era", "upg_era_t")),
+    TANK_ERA(VehicleType.TANK, 0, "era_kit", List.of("upg_era", "upg_era_t"), 80f, 0f, 0.75f),
     /** Remote weapon station with a .50 cal on the turret roof: a second machine gun against infantry and light vehicles. */
     TANK_RWS(VehicleType.TANK, 1, "rws_mount", List.of("upg_rws")),
     /** Smoke grenade dischargers (smoke key): a screen in front of the turret breaks enemy line of sight. */
@@ -38,7 +38,7 @@ public enum VehicleUpgrade {
     TANK_ENGINE(VehicleType.TANK, 4, "power_pack", List.of("upg_engine")),
 
     /** Slat armour cage: detonates missiles and rockets before they reach the hull. */
-    IFV_SLAT(VehicleType.IFV, 0, "slat_armor", List.of("upg_slat")),
+    IFV_SLAT(VehicleType.IFV, 0, "slat_armor", List.of("upg_slat"), 40f, 0f, 0.8f),
     /** Twin anti-tank missile launcher on the turret side. */
     IFV_ATGM(VehicleType.IFV, 1, "atgm_launcher", List.of("upg_atgm")),
     IFV_SMOKE(VehicleType.IFV, 2, "smoke_launcher", List.of("upg_smoke")),
@@ -52,7 +52,17 @@ public enum VehicleUpgrade {
     /** Model parts that are only visible with this upgrade. */
     public final List<String> parts;
 
+    /** Hit points added, armour class it raises the vehicle to (0 = unchanged) and share of blast damage let through. */
+    public final float extraHealth, armorClass, blastFactor;
+
     VehicleUpgrade(VehicleType type, int index, String itemId, List<String> parts) {
+        this(type, index, itemId, parts, 0f, 0f, 1f);
+    }
+
+    VehicleUpgrade(VehicleType type, int index, String itemId, List<String> parts, float extraHealth, float armorClass, float blastFactor) {
+        this.extraHealth = extraHealth;
+        this.armorClass = armorClass;
+        this.blastFactor = blastFactor;
         this.type = type;
         this.index = index;
         this.itemId = itemId;

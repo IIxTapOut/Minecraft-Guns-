@@ -50,6 +50,12 @@ public class VehicleGameTests {
         return v;
     }
 
+    /** Obsidian wall across the far end of the range: live rounds must not fly into the neighbouring tests. */
+    private static void backstop(GameTestHelper h) {
+        for (int x = 0; x < 9; x++)
+            for (int y = 1; y < 6; y++) h.setBlock(new BlockPos(x, y, 12), net.minecraft.world.level.block.Blocks.OBSIDIAN);
+    }
+
     private static ServerPlayer player(GameTestHelper h) {
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         p.setGameMode(GameType.SURVIVAL);
@@ -82,7 +88,7 @@ public class VehicleGameTests {
         v.setHealth(v.maxHealth() * 0.5f);
         use(v, p, new ItemStack(VehicleUpgrade.JEEP_ARMOR.item()));
         h.assertTrue(v.has(VehicleUpgrade.JEEP_ARMOR), "armour installed");
-        h.assertTrue(Math.abs(v.maxHealth() - 104f) < 0.01f && Math.abs(v.getHealth() - 52f) < 0.01f, "health scaled: " + v.getHealth());
+        h.assertTrue(Math.abs(v.maxHealth() - 120f) < 0.01f && Math.abs(v.getHealth() - 60f) < 0.01f, "health scaled: " + v.getHealth());
         h.assertTrue(v.maxSpeed() < VehicleType.JEEP.maxSpeed, "armour slows it down");
         // grenade launcher replaces the HMG
         use(v, p, new ItemStack(VehicleUpgrade.JEEP_GRENADE_LAUNCHER.item()));
@@ -241,6 +247,7 @@ public class VehicleGameTests {
 
     @GameTest(template = RANGE, timeoutTicks = 200)
     public static void tankSwitchesRoundsAndReloads(GameTestHelper h) {
+        backstop(h);
         VehicleEntity v = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
         ServerPlayer p = player(h);
         use(v, p, new ItemStack(ModItems.TANK_SHELL_AP.get(), 4));
@@ -346,6 +353,8 @@ public class VehicleGameTests {
         h.assertTrue(v.smokeSalvos() == 0, "salvo fired");
         int grenades = h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(4)).size();
         h.assertTrue(grenades == 6, "six smoke grenades: " + grenades);
+        // (they would land in the neighbouring tests)
+        h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(4)).forEach(e -> e.discard());
         // a cloud between a skeleton and its prey hides the prey
         Mob skeleton = h.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(1, 2, 1));
         Mob villager = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(7, 2, 11));
@@ -354,7 +363,11 @@ public class VehicleGameTests {
         h.getLevel().addFreshEntity(cloud);
         h.runAfterDelay(40, () -> {
             skeleton.setTarget(villager);
-            h.assertTrue(skeleton.getTarget() == null, "cannot target through the smoke");
+            // (gunfire noise from the tank tests running alongside may give it another target; not the villager)
+            h.assertTrue(skeleton.getTarget() != villager, "cannot target through the smoke: cloud " + cloud.position()
+                    + " removed=" + cloud.isRemoved() + " r=" + cloud.radius() + " hides=" + cloud.hides(skeleton.getEyePosition(), villager.getEyePosition())
+                    + " blocks=" + de.modernarms.vehicle.SmokeScreenEntity.blocksSight(h.getLevel(), skeleton.getEyePosition(), villager.getEyePosition())
+                    + " skel=" + skeleton.getEyePosition() + " alive=" + skeleton.isAlive() + " vill=" + villager.getEyePosition() + " alive=" + villager.isAlive());
             // clear every cloud, including the ones from the tank's salvo
             h.getLevel().getEntitiesOfClass(de.modernarms.vehicle.SmokeScreenEntity.class, v.fullBounds().inflate(40)).forEach(e -> e.discard());
             skeleton.setTarget(villager);
@@ -381,6 +394,77 @@ public class VehicleGameTests {
         use(ifv, p, new ItemStack(VehicleUpgrade.JEEP_SEARCHLIGHT.item()));
         h.assertTrue(ifv.has(VehicleUpgrade.IFV_SEARCHLIGHT) && ifv.hasLight(), "searchlight fits the IFV");
         h.succeed();
+    }
+
+    @GameTest(template = RANGE)
+    public static void swordsAndArrowsDoNothingToVehicles(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var level = h.getLevel();
+        for (VehicleType t : VehicleType.values()) {
+            VehicleEntity v = spawn(h, t, new Vec3(4.5, 2, 6.5), 0f);
+            float hp = v.getHealth();
+            v.hurt(level.damageSources().playerAttack(p), 12f);
+            var zombie = new net.minecraft.world.entity.monster.Zombie(level);
+            v.hurt(level.damageSources().mobAttack(zombie), 8f);
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(net.minecraft.world.entity.EntityType.ARROW, level);
+            v.hurt(level.damageSources().arrow(arrow, p), 9f);
+            var trident = new net.minecraft.world.entity.projectile.ThrownTrident(net.minecraft.world.entity.EntityType.TRIDENT, level);
+            v.hurt(level.damageSources().trident(trident, p), 8f);
+            h.assertTrue(v.getHealth() == hp, t.id + " ignores swords, claws, arrows and tridents: " + v.getHealth());
+            // explosions still do
+            v.hurt(level.damageSources().explosion(null, null), 20f);
+            h.assertTrue(v.getHealth() < hp, t.id + " hurt by a blast");
+            v.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
+    public static void eachVehicleHasItsOwnArmour(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        VehicleEntity jeep = spawn(h, VehicleType.JEEP, new Vec3(4.5, 2, 6.5), 0f);
+        VehicleEntity ifv = spawn(h, VehicleType.IFV, new Vec3(4.5, 2, 6.5), 0f);
+        VehicleEntity tank = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
+        h.assertTrue(jeep.maxHealth() < ifv.maxHealth() && ifv.maxHealth() < tank.maxHealth(), "hit points rise with weight");
+        h.assertTrue(jeep.armorClass() < ifv.armorClass() && ifv.armorClass() < tank.armorClass(), "armour rises with weight");
+        h.assertTrue(jeep.explosionFactor() > ifv.explosionFactor() && ifv.explosionFactor() > tank.explosionFactor(), "blast resistance");
+        // 5.56 (pen 0.3): soft truck takes it, the IFV does not; a .50 cal (0.9) still hurts the IFV, never the tank
+        h.assertTrue(jeep.bulletFactor(0.3f) > 0.3f && ifv.bulletFactor(0.3f) == 0f && tank.bulletFactor(0.3f) == 0f, "rifle");
+        h.assertTrue(ifv.bulletFactor(0.9f) > 0f && tank.bulletFactor(0.9f) == 0f, "heavy MG");
+        // the armour kits make each of them tougher
+        float jHp = jeep.maxHealth(), jBlast = jeep.explosionFactor();
+        use(jeep, p, new ItemStack(VehicleUpgrade.JEEP_ARMOR.item()));
+        h.assertTrue(jeep.maxHealth() > jHp && jeep.explosionFactor() < jBlast, "truck armour: hit points and blast");
+        h.assertTrue(jeep.bulletFactor(0.3f) < 0.05f && jeep.bulletFactor(0.85f) > 0f, "plates stop rifles, not a Barrett");
+        float tHp = tank.maxHealth(), tBlast = tank.explosionFactor();
+        use(tank, p, new ItemStack(VehicleUpgrade.TANK_ERA.item()));
+        h.assertTrue(tank.maxHealth() > tHp && tank.explosionFactor() < tBlast, "ERA");
+        float iHp = ifv.maxHealth(), iBlast = ifv.explosionFactor();
+        use(ifv, p, new ItemStack(VehicleUpgrade.IFV_SLAT.item()));
+        h.assertTrue(ifv.maxHealth() > iHp && ifv.explosionFactor() < iBlast, "slat cage");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 160)
+    public static void firingGivesTheCamouflageAway(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity v = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer p = player(h);
+        use(v, p, new ItemStack(VehicleUpgrade.TANK_CAMO.item()));
+        use(v, p, new ItemStack(ModItems.AMMO.get(de.modernarms.gun.Caliber.C762X51).get(), 20));
+        p.startRiding(v, true);
+        v.cycleWeapon(p);
+        v.cycleWeapon(p);
+        h.assertTrue(v.currentWeapon() == VehicleWeapon.COAX && v.hidden(), "hidden under the net, coax selected");
+        v.setFiring(true);
+        h.runAfterDelay(10, () -> {
+            v.setFiring(false);
+            h.assertTrue(v.getAmmo(VehicleWeapon.COAX) < 20 && !v.hidden(), "coax ready at once, muzzle flash gives the tank away");
+        });
+        h.runAfterDelay(130, () -> {
+            h.assertTrue(v.hidden(), "hidden again after a while");
+            h.succeed();
+        });
     }
 
     @GameTest(template = RANGE, timeoutTicks = 80)

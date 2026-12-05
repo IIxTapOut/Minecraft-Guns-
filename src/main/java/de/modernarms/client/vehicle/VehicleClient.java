@@ -155,7 +155,7 @@ public final class VehicleClient {
 
         int x = 10, y = h - 72;
         boolean extra = v.hasSmoke() || v.hasCamo();
-        int pw = 150; // panel width
+        int pw = 164; // panel width
         g.fill(x - 4, y - 4, x + pw + 4, y + (extra ? 64 : 54), 0x70000000);
         Component name = Component.translatable("item.modernarms." + v.type.itemId());
         g.drawString(font, name, x, y, 0xFFE8C547, true);
@@ -163,7 +163,7 @@ public final class VehicleClient {
         String speed = kmh + " km/h";
         g.drawString(font, speed, x + pw - font.width(speed), y, 0xFFFFFFFF, true);
         float hp = v.getHealth() / v.maxHealth();
-        bar(g, font, x, y + 12, Component.translatable("hud.modernarms.vehicle.hull"), hp,
+        bar(g, font, x, y + 12, Component.translatable("hud.modernarms.vehicle.hull", Math.round(Math.max(0f, v.getHealth()))), hp,
                 hp > 0.5f ? 0xFF5FBF4A : hp > 0.25f ? 0xFFE0A030 : 0xFFE04030);
         float fuel = v.getFuel() / v.fuelCapacity();
         bar(g, font, x, y + 24, Component.translatable("hud.modernarms.vehicle.fuel", Math.round(v.getFuel())), fuel,
@@ -171,8 +171,12 @@ public final class VehicleClient {
         VehicleWeapon wpn = v.currentWeapon();
         int ammo = v.getAmmo(wpn);
         Component wname = Component.translatable("vehicle_weapon.modernarms." + wpn.id);
-        g.drawString(font, wname, x, y + 38, 0xFFDDDDDD, true);
         String a = ammo + " / " + wpn.capacity;
+        int room = pw - font.width(a) - 6;
+        net.minecraft.util.FormattedCharSequence label = font.width(wname) <= room ? wname.getVisualOrderText()
+                : net.minecraft.locale.Language.getInstance().getVisualOrder(font.substrByWidth(wname, room - font.width("…")));
+        g.drawString(font, label, x, y + 38, 0xFFDDDDDD, true);
+        if (font.width(wname) > room) g.drawString(font, "…", x + font.width(label), y + 38, 0xFFDDDDDD, true);
         g.drawString(font, a, x + pw - font.width(a), y + 38, ammo == 0 ? 0xFFFF4040 : 0xFFFFFFFF, true);
         // main gun: loading bar under the weapon name
         int reload = v.reloadTicks();

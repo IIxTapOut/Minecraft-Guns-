@@ -59,6 +59,9 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Boolean> LIGHT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SMOKE = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> RELOAD = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** Muzzle flash gives a camouflaged vehicle away for a few seconds. */
+    private static final EntityDataAccessor<Boolean> REVEALED = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final int REVEAL_TICKS = 100;
     /** Entity events: main gun / autocannon recoil. */
     private static final byte EVENT_RECOIL_BIG = 60, EVENT_RECOIL_SMALL = 61;
     /** Smoke salvos the dischargers hold. */
@@ -90,8 +93,11 @@ public class VehicleEntity extends Entity {
     private boolean firing;
     private VehicleWeapon lastMainGun;
     private boolean turretInit;
+    private int revealTicks;
     private int smokeCooldown;
     private float shotTimer;
+    /** The loader keeps working on the main gun while the gunner uses another weapon. */
+    private float mainTimer;
     private int shotsFired;
     private Vec3 lastPos;
     private double prevMeasuredSpeed;
@@ -146,6 +152,7 @@ public class VehicleEntity extends Entity {
         b.define(LIGHT, false);
         b.define(SMOKE, 0);
         b.define(RELOAD, 0);
+        b.define(REVEALED, false);
     }
 
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
@@ -166,10 +173,29 @@ public class VehicleEntity extends Entity {
 
     public float fuelCapacity() { return type.fuelCapacity + (has(VehicleUpgrade.JEEP_FUEL_RACK) ? 40f : 0f); }
 
-    public float maxHealth() { return type.maxHealth * (has(VehicleUpgrade.JEEP_ARMOR) ? 1.3f : 1f); }
+    /** Hit points: the type's own plus what bolted-on armour adds. */
+    public float maxHealth() {
+        float hp = type.maxHealth;
+        for (VehicleUpgrade u : VehicleUpgrade.values()) if (u.type == type && has(u)) hp += u.extraHealth;
+        return hp;
+    }
 
-    /** Armour class against bullets: the jeep's armour kit stops ordinary rifle rounds, not AP or .50 cal. */
-    public float armorClass() { return has(VehicleUpgrade.JEEP_ARMOR) ? Math.max(type.armorClass, 0.6f) : type.armorClass; }
+    /**
+     * Armour class against bullets and rounds (compared with their penetration): 0 soft-skinned, 0.6 stops rifle
+     * fire, 0.9 stops everything up to heavy machine guns, 1.2 only cannon and missiles get through.
+     */
+    public float armorClass() {
+        float cls = type.armorClass;
+        for (VehicleUpgrade u : VehicleUpgrade.values()) if (u.type == type && has(u)) cls = Math.max(cls, u.armorClass);
+        return cls;
+    }
+
+    /** Share of blast damage that reaches the hull. */
+    public float explosionFactor() {
+        float f = type.explosionFactor;
+        for (VehicleUpgrade u : VehicleUpgrade.values()) if (u.type == type && has(u)) f *= u.blastFactor;
+        return f;
+    }
 
     public double maxSpeed() {
         double f = 1.0;
@@ -191,7 +217,7 @@ public class VehicleEntity extends Entity {
     public boolean hasCamo() { return has(VehicleUpgrade.TANK_CAMO) || has(VehicleUpgrade.IFV_CAMO); }
 
     /** Camouflaged and (nearly) still: the crew is hard to spot. */
-    public boolean hidden() { return hasCamo() && measuredSpeed < 0.08; }
+    public boolean hidden() { return hasCamo() && measuredSpeed < 0.08 && !entityData.get(REVEALED); }
 
     public int smokeSalvos() { return entityData.get(SMOKE); }
 
@@ -536,10 +562,12 @@ public class VehicleEntity extends Entity {
     private void serverTick() {
         if (entityData.get(HURT) > 0) entityData.set(HURT, entityData.get(HURT) - 1);
         if (smokeCooldown > 0) smokeCooldown--;
+        if (revealTicks > 0 && --revealTicks == 0) entityData.set(REVEALED, false);
         if (engineRunning()) {
             float load = (float) Mth.clamp(smoothSpeed / maxSpeed(), 0, 1.3);
             setFuel(getFuel() - type.idleFuel - fuelUse() * load);
         }
+        mainTimer = Math.max(0f, mainTimer - 1f);
         if (!firing || getControllingPassenger() == null) shotTimer = Math.max(0f, shotTimer - 1f);
         else tickWeapons();
         entityData.set(RELOAD, currentWeapon().singleShot() ? (int) Math.ceil(shotTimer) : 0);
@@ -645,15 +673,21 @@ public class VehicleEntity extends Entity {
         p.displayClientMessage(Component.translatable("message.modernarms.vehicle.weapon",
                 Component.translatable("vehicle_weapon.modernarms." + now.id)), true);
         firing = false;
-        // a different main gun round means unloading the breech and ramming the new one
-        if (before.mainGun() && now.mainGun()) {
-            shotTimer = Math.max(shotTimer, now.ticksPerShot() * 0.8f);
-            playSound(ModSounds.BOLT.get(), 1f, 0.6f);
-        } else if (now.mainGun() && lastMainGun != null && lastMainGun != now) {
-            shotTimer = Math.max(shotTimer, now.ticksPerShot() * 0.8f);
+        if (before.mainGun() && !now.mainGun()) {
+            mainTimer = Math.max(mainTimer, shotTimer);
+            shotTimer = 6f;
+        } else if (!before.mainGun() && now.mainGun()) {
+            shotTimer = Math.max(6f, mainTimer);
         } else {
             shotTimer = Math.max(shotTimer, 6f);
         }
+        // a different main gun round means unloading the breech and ramming the new one
+        VehicleWeapon loaded = before.mainGun() ? before : lastMainGun;
+        if (now.mainGun() && loaded != null && loaded != now) {
+            shotTimer = Math.max(shotTimer, now.ticksPerShot() * 0.8f);
+            if (before.mainGun()) playSound(ModSounds.BOLT.get(), 1f, 0.6f);
+        }
+        if (before.mainGun()) lastMainGun = before;
         if (now.mainGun()) lastMainGun = now;
     }
 
@@ -698,6 +732,8 @@ public class VehicleEntity extends Entity {
         if (!(level() instanceof ServerLevel sl) || !(getControllingPassenger() instanceof LivingEntity driver)) return;
         boolean infinite = driver instanceof ServerPlayer sp && GunServerHandler.infiniteAmmo(sp);
         if (!infinite) setAmmo(w, getAmmo(w) - 1);
+        revealTicks = REVEAL_TICKS;
+        entityData.set(REVEALED, true);
         Vec3 muzzle = muzzlePos(w);
         Vec3 dir = GunServerHandler.applySpread(gunDirection(), w.spread, random);
         if (w.shell != null) {
@@ -766,6 +802,15 @@ public class VehicleEntity extends Entity {
             return true;
         }
         float dmg = amount * damageFactor(source);
+        if (dmg <= 0f && amount > 0f && !(source.getDirectEntity() instanceof BulletEntity)
+                && (source.getDirectEntity() instanceof LivingEntity || source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile)) {
+            playSound(net.minecraft.sounds.SoundEvents.ANVIL_LAND, 0.25f, 1.7f + random.nextFloat() * 0.2f);
+            if (attacker instanceof Player pl && level() instanceof ServerLevel)
+                pl.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_effect"), true);
+            return false;
+        }
+        if (source.getDirectEntity() instanceof ShellEntity && attacker != null && hasPassenger(attacker) && armorClass() > 0.1f)
+            dmg *= 0.25f; // own round bursting at the muzzle: the armour takes most of it
         if (source.getDirectEntity() instanceof BulletEntity && armorClass() > 0.1f && dmg < amount * 0.1f) {
             playSound(ModSounds.ARMOR_RICOCHET.get(), 0.9f, 0.9f + random.nextFloat() * 0.25f);
             if (level() instanceof ServerLevel sl) {
@@ -819,11 +864,14 @@ public class VehicleEntity extends Entity {
 
     public float damageFactor(DamageSource source) {
         if (source instanceof de.modernarms.entity.BulletDamageSource b) return bulletFactor(b.armorPenetration());
-        if (source.is(DamageTypeTags.IS_EXPLOSION)) return type.explosionFactor;
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) return explosionFactor();
         if (source.is(DamageTypeTags.IS_FIRE)) return type.tracked ? 0.1f : 0.3f;
         if (source.is(DamageTypeTags.IS_FALL)) return 1f;
         if (source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS) || source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)) return 0f;
-        if (source.getDirectEntity() instanceof LivingEntity) return armorClass() > 0.1f ? 0.03f : 0.4f;
+        if (source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)) return 0.5f;
+        // swords, claws, arrows, tridents, snowballs: a steel body shrugs that off
+        Entity direct = source.getDirectEntity();
+        if (direct instanceof LivingEntity || direct instanceof net.minecraft.world.entity.projectile.Projectile) return 0f;
         return 0.5f;
     }
 
@@ -850,6 +898,7 @@ public class VehicleEntity extends Entity {
         float cls = armorClass();
         if (cls <= 0.1f) return 0.6f;
         if (penetration >= cls) return 0.25f;
+        if (cls >= 1f) return 0f; // main battle tank armour: no small arm gets through
         return penetration + 0.3f >= cls ? 0.03f : 0f;
     }
 

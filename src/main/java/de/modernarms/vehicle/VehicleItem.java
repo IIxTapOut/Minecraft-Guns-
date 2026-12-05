@@ -65,16 +65,29 @@ public class VehicleItem extends Item {
     public void appendHoverText(ItemStack st, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         CustomData data = st.get(DataComponents.CUSTOM_DATA);
         CompoundTag t = data == null ? new CompoundTag() : data.copyTag().getCompound(VehicleEntity.ITEM_TAG);
-        float hp = t.contains("Health") ? t.getFloat("Health") : type.maxHealth;
-        float fuel = t.contains("Fuel") ? t.getFloat("Fuel") : Math.min(10f, type.fuelCapacity);
-        tip.add(Component.translatable("tooltip.modernarms.vehicle.state", Math.round(100 * hp / type.maxHealth), Math.round(fuel))
-                .withStyle(ChatFormatting.GRAY));
         int upg = t.getInt("Upgrades");
+        float max = type.maxHealth, cls = type.armorClass;
+        for (VehicleUpgrade u : VehicleUpgrade.values()) {
+            if (u.type == type && (upg & u.bit()) != 0) {
+                max += u.extraHealth;
+                cls = Math.max(cls, u.armorClass);
+            }
+        }
+        float hp = t.contains("Health") ? t.getFloat("Health") : max;
+        float fuel = t.contains("Fuel") ? t.getFloat("Fuel") : Math.min(10f, type.fuelCapacity);
+        tip.add(Component.translatable("tooltip.modernarms.vehicle.stats", Math.round(max),
+                Component.translatable("armor_class.modernarms." + armorClassName(cls))).withStyle(ChatFormatting.GRAY));
+        tip.add(Component.translatable("tooltip.modernarms.vehicle.state", Math.round(100 * hp / max), Math.round(fuel))
+                .withStyle(ChatFormatting.GRAY));
         for (VehicleUpgrade u : VehicleUpgrade.values()) {
             if (u.type == type && (upg & u.bit()) != 0) {
                 tip.add(Component.literal("+ ").append(Component.translatable(u.item().getDescriptionId())).withStyle(ChatFormatting.DARK_GREEN));
             }
         }
         tip.add(Component.translatable("tooltip.modernarms.vehicle.hint").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    public static String armorClassName(float cls) {
+        return cls >= 1.1f ? "heavy" : cls >= 0.8f ? "medium" : cls >= 0.5f ? "light" : "none";
     }
 }

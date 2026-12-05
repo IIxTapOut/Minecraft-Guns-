@@ -68,7 +68,7 @@ public class SmokeScreenEntity extends Entity {
             }
             return;
         }
-        if (age == 1) ACTIVE.add(this);
+        if (!level().isClientSide) ACTIVE.add(this); // (cheap: a set)
         if (age % 5 == 0) blindMobs((ServerLevel) level());
         if (age >= LIFE) discard();
     }
@@ -108,8 +108,14 @@ public class SmokeScreenEntity extends Entity {
 
     /** Any smoke screen in this level between the two points. */
     public static boolean blocksSight(Level level, Vec3 a, Vec3 b) {
-        for (SmokeScreenEntity s : ACTIVE) if (s.level() == level && s.hides(a, b)) return true;
+        for (SmokeScreenEntity s : ACTIVE) if (s.level() == level && s.isAlive() && s.hides(a, b)) return true;
         return false;
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide) ACTIVE.add(this);
     }
 
     @Override

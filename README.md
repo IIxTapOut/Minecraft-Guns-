@@ -223,15 +223,15 @@ halten Abstand zu Dörfern.
 Alle Fahrzeuge werden gecraftet, brauchen **Diesel** und **Munition** und lassen sich mit sichtbaren
 Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen sich mit dem Gelände.
 
-| Fahrzeug | Plätze | Waffen | Panzerung | Tank |
-|---|---|---|---|---|
-| **Geländewagen** | 4 | .50 BMG (alternativ 40-mm-Granatwerfer) | keine (Bausatz möglich) | 60 l |
-| **Kampfpanzer** | Fahrer im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | schwer | 200 l |
-| **Schützenpanzer** | 5, alle geschützt im Innenraum | 25-mm-Maschinenkanone, koaxiales MG | mittel | 150 l |
+| Fahrzeug | Plätze | Waffen | Lebenspunkte | Panzerung | Explosionsschaden | Tank |
+|---|---|---|---|---|---|---|
+| **Geländewagen** | 4 | .50 BMG (alternativ 40-mm-Granatwerfer) | 80 (120 mit Panzerungssatz) | keine (Bausatz: leicht) | 100 % (70 %) | 60 l |
+| **Schützenpanzer** | 5, alle geschützt im Innenraum | 25-mm-Maschinenkanone, koaxiales MG | 260 (300 mit Gitter) | mittel | 40 % (32 %) | 150 l |
+| **Kampfpanzer** | Fahrer im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | 400 (480 mit ERA) | schwer | 25 % (19 %) | 200 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
-(AP ↔ HE kostet eine Nachladezeit), **R** feuert die Nebelwurfanlage ab, **L** schaltet den Suchscheinwerfer.
+(AP ↔ HE kostet eine Nachladezeit; während das MG feuert, lädt die Kanone weiter), **R** feuert die Nebelwurfanlage ab, **L** schaltet den Suchscheinwerfer.
 Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
 
 **Versorgung**
@@ -242,9 +242,16 @@ Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
   (Panzergranaten AP/HE, 25-mm-Gurt, Panzerabwehrlenkrakete, .50 BMG, 7,62×51, 40-mm-Granaten).
 * **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
 
-**Panzerung:** Gewehrkugeln prallen an Panzern ab. Entscheidend ist der Durchschlag: AP-Granaten und
-Lenkraketen gehen durch, HE-Granaten und 25 mm schaffen den Kampfpanzer kaum, dafür zerlegen sie
-leichte Ziele und Infanterie. Insassen unter Panzerschutz sind gegen Beschuss geschützt.
+**Panzerung:** Entscheidend ist der Durchschlag des Geschosses gegen die Panzerungsklasse:
+* **keine:** Kugeln wirken normal.
+* **leicht** (Geländewagen mit Panzerungssatz): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
+* **mittel** (Schützenpanzer): hält Gewehre und MGs; .50 BMG kratzt nur, mit AP-Munition kommt sie durch.
+* **schwer** (Kampfpanzer): keine Handwaffe richtet etwas aus, nur Kanonen, Lenkraketen und Sprengstoff.
+
+AP-Granaten und Lenkraketen durchschlagen alles, HE-Granaten und 25 mm schaffen den Kampfpanzer kaum,
+zerlegen dafür leichte Ziele und Infanterie. **Schwerter, Äxte, Krallen, Pfeile, Dreizacke und Schneebälle
+richten an keinem Fahrzeug Schaden an.** Insassen unter Panzerschutz sind gegen Beschuss geschützt.
+Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auch im Fahrzeug-HUD.
 
 **Waffen im Detail**
 * **AP-Granate:** flache Flugbahn, sehr hoher Durchschlag, zerschlägt weiche Blöcke.
@@ -257,17 +264,17 @@ leichte Ziele und Infanterie. Insassen unter Panzerschutz sind gegen Beschuss ge
 **Umbauten** (Bausatz in die Hand nehmen, Fahrzeug rechtsklicken; jeder ist am Modell sichtbar)
 | Fahrzeug | Umbau | Wirkung |
 |---|---|---|
-| Geländewagen | Panzerungssatz | Türplatten, Scheibenrahmen, MG-Schild: hält Gewehrfeuer ab, etwas langsamer |
+| Geländewagen | Panzerungssatz | Türplatten, Scheibenrahmen, MG-Schild: +40 Lebenspunkte, Panzerung leicht (hält Gewehrfeuer), −30 % Explosionsschaden, schützt die Besatzung, etwas langsamer |
 | Geländewagen | Granatwerfer-Lafette | Mk-19-Granatwerfer statt .50 |
 | Geländewagen | Suchscheinwerfer | leuchtet die Straße aus |
 | Geländewagen | Kanisterhalter | +40 l Reichweite |
 | Geländewagen | Rammbügel | stärkeres Rammen, kein Unfallschaden, räumt Laub weg |
-| Kampfpanzer | Reaktivpanzerung | Kacheln an Schürzen, Bug und Turm: Granaten und Raketen verlieren den Großteil ihrer Wirkung |
+| Kampfpanzer | Reaktivpanzerung | Kacheln an Schürzen, Bug und Turm: +80 Lebenspunkte, Granaten und Raketen verlieren fast die Hälfte ihrer Wirkung, −25 % Explosionsschaden |
 | Kampfpanzer | Waffenstation | fernbedientes .50-MG auf dem Turmdach als zusätzliche Waffe |
 | Kampfpanzer / Schützenpanzer | Nebelwurfanlage | Nebelwände auf Knopfdruck (R) |
-| Kampfpanzer / Schützenpanzer | Tarnnetz | stehend oder langsam fahrend wirst du viel später entdeckt |
+| Kampfpanzer / Schützenpanzer | Tarnnetz | stehend oder langsam fahrend wirst du viel später entdeckt (nach einem Schuss 5 s lang nicht) |
 | Kampfpanzer | Kraftpaket | schneller und spritziger, aber durstiger |
-| Schützenpanzer | Gitterpanzerung | lässt Raketen vor der Wanne zünden |
+| Schützenpanzer | Gitterpanzerung | +40 Lebenspunkte, lässt Raketen vor der Wanne zünden (nur noch 35 % Schaden), −20 % Explosionsschaden |
 | Schützenpanzer | Lenkraketenwerfer | Doppelstarter am Turm, feuert Panzerabwehrlenkraketen |
 | Schützenpanzer | Suchscheinwerfer | am Turm, folgt der Kanone |
 
