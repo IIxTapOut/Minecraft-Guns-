@@ -7,3 +7,4 @@ out/
 run-test/
 run-gametest/
 !run-test/options.txt
+__pycache__/
