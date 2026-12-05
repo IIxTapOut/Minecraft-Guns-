@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BBB",
+    "GEG",
+    "PZP"
+  ],
+  "key": {
+    "B": {
+      "item": "modernarms:rotor_blade"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    },
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    }
+  },
+  "result": {
+    "id": "modernarms:attack_helicopter",
+    "count": 1
+  }
+}

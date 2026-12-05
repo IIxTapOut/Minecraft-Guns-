@@ -642,8 +642,26 @@ public class GunGameTests {
         h.succeed();
     }
 
-    @GameTest(template = RANGE, timeoutTicks = 100)
+    @GameTest(template = RANGE, timeoutTicks = 100, batch = "structures")
     public static void militaryStructuresPlaceWithGarrisonAndLoot(GameTestHelper h) {
+        // the structures go up high and off to the side: keep those chunks loaded so the guards are really there
+        BlockPos base = h.absolutePos(BlockPos.ZERO).above(120);
+        java.util.List<net.minecraft.world.level.ChunkPos> forced = new java.util.ArrayList<>();
+        for (int x = (base.getX() >> 4) - 1; x <= ((base.getX() + 64 + 48) >> 4) + 1; x++)
+            for (int z = (base.getZ() >> 4) - 1; z <= ((base.getZ() + 48) >> 4) + 1; z++) {
+                h.getLevel().setChunkForced(x, z, true);
+                forced.add(new net.minecraft.world.level.ChunkPos(x, z));
+            }
+        h.runAfterDelay(3, () -> {
+            try {
+                placeStructures(h);
+            } finally {
+                for (var c : forced) h.getLevel().setChunkForced(c.x, c.z, false);
+            }
+        });
+    }
+
+    private static void placeStructures(GameTestHelper h) {
         var level = h.getLevel();
         var reg = level.registryAccess();
         var structures = reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);

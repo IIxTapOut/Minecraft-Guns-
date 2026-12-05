@@ -20,7 +20,11 @@ public enum VehicleWeapon {
     /** Wire-guided anti-tank missile: follows the gunner's aim point, defeats heavy armour. */
     ATGM("atgm", "atgm_missile", 4, 12, 0f, 0f, 0.9f, 0f, 0f, ShellEntity.Kind.ATGM),
     /** 12-tube artillery rocket pod: ripples its rockets onto the point the driver is looking at. */
-    ROCKETS("rockets", "artillery_rocket", 36, 400, 0f, 0f, (float) Artillery.SPEED, 1.3f, 0f, ShellEntity.Kind.ARTY);
+    ROCKETS("rockets", "artillery_rocket", 36, 400, 0f, 0f, (float) Artillery.SPEED, 1.3f, 0f, ShellEntity.Kind.ARTY),
+    /** Helicopter chin gun: 30 mm high-explosive rounds, fast enough to walk onto a target. */
+    CHAIN_GUN("chain_gun", "autocannon_30mm", 300, 600, 0f, 0f, 6.0f, 0.7f, 0f, ShellEntity.Kind.HE_30MM),
+    /** 70 mm unguided rockets from the wing pods, fired along the nose, alternating left and right. */
+    HYDRA("heli_rockets", "rocket_70mm", 38, 300, 0f, 0f, 3.0f, 0.9f, 0f, ShellEntity.Kind.ROCKET_70MM);
 
     public final String id;
     /** Ammo item id (modernarms namespace) and how many rounds the vehicle can store. */
@@ -63,5 +67,10 @@ public enum VehicleWeapon {
     /** Indirect fire: the launcher elevates itself to land on the aim point instead of following the view. */
     public boolean artillery() {
         return this == ROCKETS;
+    }
+
+    /** Fixed to the airframe: fires along the nose (within a small cone), not where the turret points. */
+    public boolean fixedForward() {
+        return this == HYDRA;
     }
 }

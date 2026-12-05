@@ -52,10 +52,26 @@ public enum VehicleType {
             .weapons(VehicleWeapon.ROCKETS)
             .turretRing(new Vec3(0, 1.5, -1.2))
             .turret(new Vec3(0, 2.0, -2.9), 2.0f, 1.2f, 50f, 0f, 3.6)
-            .camera(11f).wheels(2.05, 1.0, 0.55).engine(0.8f));
+            .camera(11f).wheels(2.05, 1.0, 0.55).engine(0.8f)),
+    /**
+     * Two-seat attack helicopter: flies (space climbs, sprint key sinks, W/S tilt it forwards and back, A/D turn), a
+     * 30 mm chain gun in a chin turret that follows the pilot's view, and unguided rockets that leave the wing pods
+     * roughly along the nose. Lightly armoured against rifle fire; the rotor has to spin up before it lifts.
+     */
+    HELICOPTER(new Builder("attack_helicopter").size(2.4f, 3.0f, 9.4f).health(160f).armor(0.6f, 0.9f)
+            .drive(1.5, 0.03, 0.04, 3.2f, 0.6f).fuel(240f, 0.012f, 0.005f)
+            .seats(new Vec3(0, 1.62, 0.7), new Vec3(0, 1.35, 1.95)).enclosed(2)
+            .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
+            .turretRing(new Vec3(0, 0.7, 2.25))
+            .turret(new Vec3(0, 0.6, 2.25), 7f, 5f, 15f, 60f, 1.25).traverseLimit(110f)
+            .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f));
 
     public final String id;
     public final boolean tracked;
+    /** Flies instead of driving (see VehicleEntity#fly). */
+    public final boolean aircraft;
+    /** Turrets that cannot go all the way round (the chin gun): degrees either side of the nose, 0 = unlimited. */
+    public final float traverseLimit;
     /** Hitbox: square side (main box and the extra front/rear boxes), height and overall length. */
     public final float width, height, length;
     public final float maxHealth;
@@ -92,7 +108,7 @@ public enum VehicleType {
     public record Mount(Vec3 pivot, double muzzle) {}
 
     VehicleType(Builder b) {
-        id = b.id; tracked = b.tracked; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
+        id = b.id; tracked = b.tracked; aircraft = b.aircraft; traverseLimit = b.traverseLimit; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
         idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons;
@@ -114,7 +130,8 @@ public enum VehicleType {
 
     private static final class Builder {
         final String id;
-        boolean tracked, lampOnTurret;
+        boolean tracked, lampOnTurret, aircraft;
+        float traverseLimit;
         float width, height, length, health, armorClass, explosionFactor, turnRate, step, fuelCap, fuelUse, idle;
         double maxSpeed, accel, brake, muzzle, axle, halfTrack, wheelR;
         List<Vec3> seats;
@@ -144,6 +161,8 @@ public enum VehicleType {
         Builder camera(float d) { camera = d; return this; }
         Builder wheels(double ax, double track, double r) { axle = ax; halfTrack = track; wheelR = r; return this; }
         Builder tracked() { tracked = true; return this; }
+        Builder aircraft() { aircraft = true; return this; }
+        Builder traverseLimit(float deg) { traverseLimit = deg; return this; }
         Builder engine(float pitch) { enginePitch = pitch; return this; }
     }
 }

@@ -828,6 +828,67 @@
       }
     ]
   },
+  "chain_gun": {
+    "subtitle": "subtitles.modernarms.chain_gun",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/chain_gun_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "modernarms:vehicle/chain_gun_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "modernarms:vehicle/chain_gun_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "heli_rocket": {
+    "subtitle": "subtitles.modernarms.heli_rocket",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/heli_rocket_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "modernarms:vehicle/heli_rocket_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "modernarms:vehicle/heli_rocket_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "flares": {
+    "subtitle": "subtitles.modernarms.flares",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/flares",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "heli_rotor": {
+    "subtitle": "subtitles.modernarms.heli_rotor",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/heli_rotor",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "heli_start": {
+    "subtitle": "subtitles.modernarms.heli_start",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/heli_start",
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "shell_impact": {
     "subtitle": "subtitles.modernarms.shell_impact",
     "sounds": [

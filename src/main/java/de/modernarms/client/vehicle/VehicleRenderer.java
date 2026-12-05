@@ -43,7 +43,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
     }
 
     private final VehicleType type;
-    private final ModelPart root, turret, gun, recoilPart;
+    private final ModelPart root, turret, gun, recoilPart, rotorMain, rotorTail;
     private final float recoilZ, recoilLength;
     private final List<ModelPart> pitchParts = new ArrayList<>();
     private final List<Wheel> wheels = new ArrayList<>();
@@ -86,6 +86,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         turret = byName.get("turret");
         gun = byName.get("gun");
         recoilPart = byName.get("recoil");
+        rotorMain = byName.get("rotor_main");
+        rotorTail = byName.get("rotor_tail");
         recoilZ = recoilPart != null ? recoilPart.z : 0f;
         recoilLength = switch (type) {
             case TANK -> 0.45f * UNITS;
@@ -150,6 +152,11 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             t.part.z = t.z0 - (d - (float) Math.floor(d / TREAD_PITCH) * TREAD_PITCH) * UNITS;
         }
         for (Toggle t : toggles) t.part.visible = t.visible.test(v);
+        if (rotorMain != null) {
+            float a = Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * Mth.DEG_TO_RAD;
+            rotorMain.yRot = -a;
+            if (rotorTail != null) rotorTail.xRot = a * 4.7f;
+        }
 
         int overlay = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(hurt > 4));
         root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);

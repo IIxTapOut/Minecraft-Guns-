@@ -14,8 +14,8 @@ public enum Blueprint {
     LMG("lmg", List.of("m249", "pkm")),
     /** Anti-tank and grenade launchers. */
     LAUNCHER("launcher", List.of("rpg7", "m72_law", "m320")),
-    /** Armoured vehicles: main battle tank and infantry fighting vehicle. */
-    ARMOR("armor", List.of("tank", "ifv", "rocket_truck"));
+    /** Armoured and heavy vehicles: main battle tank, infantry fighting vehicle, rocket launcher, attack helicopter. */
+    ARMOR("armor", List.of("tank", "ifv", "rocket_truck", "attack_helicopter"));
 
     private final String id;
     private final List<String> guns;

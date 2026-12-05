@@ -51,7 +51,11 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** Smoke grenade from a vehicle discharger: bursts into a smoke screen after a short flight. */
         SMOKE(0f, 0, 0f, 0.035f, 0f, 14, () -> ModItems.SMOKE_CANISTER.get()),
         /** Unguided artillery rocket: a big high-explosive warhead and a shower of fragments, meant for areas. */
-        ARTY(3.2f, 16, 45f, (float) Artillery.GRAVITY, 0.8f, 0, () -> ModItems.ARTILLERY_ROCKET.get());
+        ARTY(3.2f, 16, 45f, (float) Artillery.GRAVITY, 0.8f, 0, () -> ModItems.ARTILLERY_ROCKET.get()),
+        /** 30 mm HEDP from the helicopter's chain gun: a small blast that also gets through light armour. */
+        HE_30MM(1.3f, 5, 16f, 0.006f, 0.95f, 0, () -> ModItems.AUTOCANNON_30MM.get()),
+        /** 70 mm unguided rocket: the motor keeps pushing for a moment, a decent blast for soft targets and IFVs. */
+        ROCKET_70MM(2.2f, 8, 55f, 0.012f, 0.95f, 0, () -> ModItems.ROCKET_70MM.get());
 
         public final float blast;
         public final int fragments;
@@ -77,7 +81,7 @@ public class ShellEntity extends ThrowableItemProjectile {
 
         /** Rockets and missiles: what slat armour is made for. */
         public boolean rocket() {
-            return this == ATGM || this == RPG || this == LAW;
+            return this == ATGM || this == RPG || this == LAW || this == ROCKET_70MM;
         }
 
         /** Shaped charges and penetrators: what reactive armour is made for. */
@@ -88,6 +92,9 @@ public class ShellEntity extends ThrowableItemProjectile {
 
     private Kind kind = Kind.HE_40MM;
     private int life;
+    /** Guided missile lured away by decoy flares: no longer follows the gunner. */
+    private boolean decoyed;
+    private Vec3 decoyDir = Vec3.ZERO;
     /**
      * Artillery rockets fly further than the usual simulation distance: they keep the chunks along their path ticking
      * for a moment (otherwise they would hang in the air at the edge of the simulated area).
@@ -111,6 +118,11 @@ public class ShellEntity extends ThrowableItemProjectile {
         yRotO = getYRot();
         xRotO = getXRot();
         setItem(new ItemStack(kind.item()));
+    }
+
+    /** Lured away by decoy flares. */
+    public boolean decoyed() {
+        return decoyed;
     }
 
     /** The kind travels to the client as the displayed item. */
@@ -149,6 +161,12 @@ public class ShellEntity extends ThrowableItemProjectile {
             double speed = v.length();
             if (speed > 1e-4) setDeltaMovement(v.scale((speed + Artillery.BOOST) / speed));
         }
+        if (!level().isClientSide && kind == Kind.ROCKET_70MM && life >= 1) {
+            // the motor burns for a moment longer after leaving the pod
+            Vec3 v = getDeltaMovement();
+            double speed = v.length();
+            if (speed < 8.0) setDeltaMovement(v.scale(Math.min(8.0, speed + 0.8) / speed));
+        }
         if (!level().isClientSide && kind == Kind.RPG && life >= 2) {
             // sustainer motor: accelerates to ~300 m/s and flattens the arc
             Vec3 v = getDeltaMovement();
@@ -159,7 +177,7 @@ public class ShellEntity extends ThrowableItemProjectile {
         if (isRemoved()) return;
         life++;
         // the RPG's warhead self-destructs after ~900 m
-        if (life > (kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : 400)) {
+        if (life > (kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : 400)) {
             if (!level().isClientSide && kind.blast > 0) detonate(position());
             discard();
             return;
@@ -174,7 +192,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     private void trail(Vec3 before) {
         Vec3 now = position();
         switch (kind()) {
-            case ATGM, RPG, LAW, ARTY -> {
+            case ATGM, RPG, LAW, ARTY, ROCKET_70MM -> {
                 level().addParticle(ParticleTypes.FLAME, before.x, before.y, before.z, 0, 0, 0);
                 for (int i = 0; i < 3; i++) {
                     Vec3 p = before.lerp(now, i / 3.0);
@@ -198,6 +216,21 @@ public class ShellEntity extends ThrowableItemProjectile {
         Vec3 v = getDeltaMovement();
         double speed = Math.min(2.4, v.length() + 0.09);
         Vec3 dir = v.normalize();
+        if (!decoyed && life % 2 == 0) {
+            // a helicopter dropping flares nearby: the seeker locks onto the flares and the missile wanders off
+            for (VehicleEntity heli : level().getEntitiesOfClass(VehicleEntity.class, getBoundingBox().inflate(VehicleEntity.FLARE_RADIUS),
+                    VehicleEntity::flaresActive)) {
+                decoyed = true;
+                Vec3 off = heli.position().subtract(position()).normalize();
+                decoyDir = new Vec3(dir.x - off.x + random.nextGaussian() * 0.3, dir.y - 0.4, dir.z - off.z + random.nextGaussian() * 0.3).normalize();
+                break;
+            }
+        }
+        if (decoyed) {
+            dir = slerp(dir, decoyDir, 0.25);
+            setDeltaMovement(dir.scale(speed));
+            return;
+        }
         if (getOwner() instanceof LivingEntity gunner && gunner.isAlive() && gunner.distanceTo(this) < 260) {
             Vec3 eye = gunner.getEyePosition();
             Vec3 look = gunner.getLookAngle();

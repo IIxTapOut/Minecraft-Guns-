@@ -64,8 +64,8 @@ public final class ModEntities {
             VEHICLES.put(t, REGISTER.register(t.id, () -> EntityType.Builder.<de.modernarms.vehicle.VehicleEntity>of(
                             (type, level) -> new de.modernarms.vehicle.VehicleEntity(type, level, t), MobCategory.MISC)
                     .sized(t.width, t.height)
-                    .clientTrackingRange(10)
-                    .updateInterval(2)
+                    .clientTrackingRange(t.aircraft ? 16 : 10)
+                    .updateInterval(t.aircraft ? 1 : 2)
                     .build(t.id)));
         }
     }

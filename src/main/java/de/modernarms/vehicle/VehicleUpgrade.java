@@ -54,7 +54,18 @@ public enum VehicleUpgrade {
     TRUCK_CRANE(VehicleType.ROCKET_TRUCK, 2, "loading_crane", List.of("upg_crane")),
     TRUCK_CAMO(VehicleType.ROCKET_TRUCK, 3, "camo_net", List.of("upg_camo", "upg_camo_t")),
     /** Jerry can rack behind the cab: +60 litres. */
-    TRUCK_FUEL(VehicleType.ROCKET_TRUCK, 4, "fuel_rack", List.of("upg_fuel"));
+    TRUCK_FUEL(VehicleType.ROCKET_TRUCK, 4, "fuel_rack", List.of("upg_fuel")),
+
+    /** Armour plates around the cockpits, nacelles and belly: stops heavy machine gun fire, a little slower. */
+    HELI_ARMOR(VehicleType.HELICOPTER, 0, "cockpit_armor", List.of("upg_armor"), 60f, 0.9f, 0.8f),
+    /** Four-round missile launchers on the outer pylons: guided anti-tank missiles as an extra weapon. */
+    HELI_ATGM(VehicleType.HELICOPTER, 1, "missile_rails", List.of("upg_atgm")),
+    /** Mast-mounted sight with a thermal camera: night vision for the pilot, warm bodies in view are marked. */
+    HELI_SIGHT(VehicleType.HELICOPTER, 2, "mast_sight", List.of("upg_flir")),
+    /** Decoy flare dispensers (reload key): guided missiles in the air lose their lock. */
+    HELI_FLARES(VehicleType.HELICOPTER, 3, "flare_dispenser", List.of("upg_flares")),
+    /** Fuel cells along the fuselage: +120 litres. */
+    HELI_FUEL(VehicleType.HELICOPTER, 4, "sponson_tanks", List.of("upg_fuel"));
 
     public final VehicleType type;
     public final int index;

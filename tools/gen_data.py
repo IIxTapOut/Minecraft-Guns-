@@ -80,7 +80,7 @@ gun_recipes = {
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
 BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'benelli_m4'], 'rifle': ['ak47', 'm4a1', 'aug'],
               'marksman': ['svd', 'm24', 'barrett_m82'], 'lmg': ['m249', 'pkm'],
-              'launcher': ['rpg7', 'm72_law', 'm320'], 'armor': ['tank', 'ifv', 'rocket_truck']}
+              'launcher': ['rpg7', 'm72_law', 'm320'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
     if gun in GUN_BLUEPRINT:
@@ -618,6 +618,19 @@ shaped('artillery_rocket', ['ITI', 'CGC'], {'I': I, 'T': 'minecraft:tnt', 'C': C
 shaped('cab_armor_kit', ['PGP', 'P P'], {'P': P, 'G': 'minecraft:iron_bars'}, M('cab_armor_kit'), group='vehicle_upgrades')
 shaped('fire_control', ['SRS', 'ICI'], {'S': 'minecraft:spyglass', 'R': 'minecraft:redstone_block', 'I': I, 'C': 'minecraft:comparator'}, M('fire_control'), group='vehicle_upgrades')
 shaped('loading_crane', ['III', ' PI', ' XI'], {'I': I, 'P': 'minecraft:piston', 'X': X}, M('loading_crane'), group='vehicle_upgrades')
+# attack helicopter (armour blueprint as well)
+shaped('rotor_blade', ['  I', ' I ', 'I  '], {'I': I}, M('rotor_blade'), group='vehicle_parts')
+shaped('attack_helicopter', ['BBB', 'GEG', 'PZP'], {'B': M('rotor_blade'), 'G': 'minecraft:glass_pane', 'E': M('engine'), 'P': P, 'Z': ZA},
+       M('attack_helicopter'))
+shapeless('autocannon_30mm', [C, G, 'minecraft:tnt', N], M('autocannon_30mm'), 10)
+shaped('rocket_70mm', ['T', 'C', 'G'], {'T': 'minecraft:tnt', 'C': C, 'G': G}, M('rocket_70mm'), 3)
+shapeless('decoy_flare', ['minecraft:gunpowder', 'minecraft:glowstone_dust', 'minecraft:paper', N], M('decoy_flare'), 2)
+shaped('cockpit_armor', ['PGP', ' P '], {'P': P, 'G': 'minecraft:glass_pane'}, M('cockpit_armor'), group='vehicle_upgrades')
+shaped('missile_rails', ['III', 'D D'], {'I': I, 'D': 'minecraft:dispenser'}, M('missile_rails'), group='vehicle_upgrades')
+shaped('mast_sight', ['SGS', ' R ', ' I '], {'S': 'minecraft:spyglass', 'G': 'minecraft:golden_carrot', 'R': 'minecraft:redstone_block', 'I': I},
+       M('mast_sight'), group='vehicle_upgrades')
+shaped('flare_dispenser', ['IFI', 'IRI'], {'I': I, 'F': M('decoy_flare'), 'R': 'minecraft:repeater'}, M('flare_dispenser'), group='vehicle_upgrades')
+shaped('sponson_tanks', ['CIC'], {'C': M('jerry_can'), 'I': X}, M('sponson_tanks'), group='vehicle_upgrades')
 shaped('atgm_launcher', ['IDI', 'CRC'], {'I': I, 'D': 'minecraft:dispenser', 'C': C, 'R': 'minecraft:comparator'}, M('atgm_launcher'), group='vehicle_upgrades')
 
 write(f'data/{MOD}/tags/item/biomass.json', {'values': [
@@ -651,6 +664,14 @@ for s_ in sounds['atgm_launch']['sounds']: s_['attenuation_distance'] = 64
 snd('smoke_launch', ['vehicle/smoke_launch'], 'smoke_launch')
 snd('rocket_salvo', [f'vehicle/rocket_salvo_{i}' for i in range(1, 4)], 'rocket_salvo')
 for s_ in sounds['rocket_salvo']['sounds']: s_['attenuation_distance'] = 128
+snd('chain_gun', [f'vehicle/chain_gun_{i}' for i in range(1, 4)], 'chain_gun')
+for s_ in sounds['chain_gun']['sounds']: s_['attenuation_distance'] = 96
+snd('heli_rocket', [f'vehicle/heli_rocket_{i}' for i in range(1, 4)], 'heli_rocket')
+for s_ in sounds['heli_rocket']['sounds']: s_['attenuation_distance'] = 96
+snd('flares', ['vehicle/flares'], 'flares')
+for s_ in sounds['flares']['sounds']: s_['attenuation_distance'] = 48
+sounds['heli_rotor'] = {'subtitle': f'subtitles.{MOD}.heli_rotor', 'sounds': [{'name': f'{MOD}:vehicle/heli_rotor', 'attenuation_distance': 128}]}
+sounds['heli_start'] = {'subtitle': f'subtitles.{MOD}.heli_start', 'sounds': [{'name': f'{MOD}:vehicle/heli_start', 'attenuation_distance': 64}]}
 snd('shell_impact', ['vehicle/shell_impact_1', 'vehicle/shell_impact_2'], 'shell_impact')
 for s_ in sounds['shell_impact']['sounds']: s_['attenuation_distance'] = 64
 write(f'assets/{MOD}/sounds.json', sounds)
@@ -797,6 +818,41 @@ VEH = {
     'hud.modernarms.artillery.pod': ('Rohre geladen: %s / %s', 'Tubes loaded: %s / %s'),
     'hud.modernarms.vehicle.pod_loading': ('Werfer wird nachgeladen...', 'Reloading the pod...'),
     'subtitles.modernarms.rocket_salvo': ('Rakete startet', 'Rocket launches'),
+    'item.modernarms.attack_helicopter': ('Kampfhubschrauber', 'Attack Helicopter'),
+    'entity.modernarms.attack_helicopter': ('Kampfhubschrauber', 'Attack Helicopter'),
+    'item.modernarms.rotor_blade': ('Rotorblatt', 'Rotor Blade'),
+    'item.modernarms.autocannon_30mm': ('30-mm-Patrone', '30 mm Cannon Round'),
+    'item.modernarms.rocket_70mm': ('70-mm-Rakete', '70 mm Rocket'),
+    'item.modernarms.decoy_flare': ('Täuschkörper', 'Decoy Flare'),
+    'item.modernarms.cockpit_armor': ('Cockpitpanzerung', 'Cockpit Armour'),
+    'item.modernarms.missile_rails': ('Lenkflugkörper-Starter (Hubschrauber)', 'Helicopter Missile Rails'),
+    'item.modernarms.mast_sight': ('Mastvisier mit Wärmebild', 'Mast-Mounted Thermal Sight'),
+    'item.modernarms.flare_dispenser': ('Täuschkörperwerfer', 'Flare Dispenser'),
+    'item.modernarms.sponson_tanks': ('Rumpf-Zusatztanks', 'Sponson Fuel Tanks'),
+    'vehicle_weapon.modernarms.chain_gun': ('30 mm Bordkanone', '30 mm Chain Gun'),
+    'vehicle_weapon.modernarms.heli_rockets': ('70 mm Raketen', '70 mm Rockets'),
+    'tooltip.modernarms.upgrade.cockpit_armor': ('Platten um Cockpits, Triebwerke und Bauch: +60 Lebenspunkte, hält auch schweres MG-Feuer ab, −20 % Explosionsschaden, etwas langsamer',
+                                                'Plates around the cockpits, engines and belly: +60 hit points, stops heavy machine gun fire too, −20% blast damage, slightly slower'),
+    'tooltip.modernarms.upgrade.missile_rails': ('Vier Lenkraketen an den äußeren Stationen, sie fliegen zu deinem Zielpunkt (Munition: Panzerabwehrlenkraketen)',
+                                                'Four guided missiles on the outer stations, they fly to your aim point (ammo: anti-tank guided missiles)'),
+    'tooltip.modernarms.upgrade.mast_sight': ('Wärmebildkamera über dem Rotor: Nachtsicht für den Piloten, Lebewesen im Blickfeld leuchten auf',
+                                             'Thermal camera above the rotor: night vision for the pilot, living things in view light up'),
+    'tooltip.modernarms.upgrade.flare_dispenser': ('Täuschkörper mit der Nachlade-Taste (R): Lenkraketen in der Nähe verlieren das Ziel. Nachfüllen mit Täuschkörpern',
+                                                  'Flares with the reload key (R): guided missiles nearby lose their lock. Refill with decoy flares'),
+    'tooltip.modernarms.upgrade.sponson_tanks': ('Zusatztanks seitlich am Rumpf: +120 Liter', 'Fuel cells along the fuselage: +120 litres'),
+    'message.modernarms.vehicle.no_flares': ('Keine Täuschkörper geladen', 'No flares loaded'),
+    'message.modernarms.vehicle.flares_loaded': ('Täuschkörperwerfer: %s / %s Salven', 'Flare dispensers: %s / %s salvos'),
+    'message.modernarms.vehicle.land_first': ('Erst landen!', 'Land first!'),
+    'hud.modernarms.vehicle.flares': ('Täuschkörper: %s', 'Flares: %s'),
+    'hud.modernarms.vehicle.altitude': ('Höhe %s m', 'Alt. %s m'),
+    'hud.modernarms.vehicle.rotor_spool': ('Rotor läuft hoch: %s %%', 'Rotor spinning up: %s%%'),
+    'hud.modernarms.vehicle.heli_controls': ('Leertaste: steigen · Sprinten: sinken · W/S: vor/zurück · A/D: drehen',
+                                            'Space: climb · Sprint: descend · W/S: forward/back · A/D: turn'),
+    'subtitles.modernarms.heli_rotor': ('Hubschrauber', 'Helicopter'),
+    'subtitles.modernarms.heli_start': ('Turbine startet', 'Turbine starts'),
+    'subtitles.modernarms.chain_gun': ('Bordkanone feuert', 'Chain gun fires'),
+    'subtitles.modernarms.heli_rocket': ('Rakete zischt los', 'Rocket fires'),
+    'subtitles.modernarms.flares': ('Täuschkörper', 'Flares'),
 }
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')

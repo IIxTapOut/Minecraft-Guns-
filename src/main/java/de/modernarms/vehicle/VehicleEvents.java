@@ -46,6 +46,16 @@ public final class VehicleEvents {
         }
     }
 
+    /** Sneaking out of a helicopter in mid-air is not an exit: land first. */
+    @SubscribeEvent
+    public static void onDismount(net.neoforged.neoforge.event.entity.EntityMountEvent e) {
+        if (!e.isDismounting() || !(e.getEntityBeingMounted() instanceof VehicleEntity v) || !v.type.aircraft) return;
+        if (!(e.getEntityMounting() instanceof net.minecraft.world.entity.player.Player p) || !p.isAlive() || !p.isShiftKeyDown()) return;
+        if (v.isRemoved() || v.getHealth() <= 0f || v.landed()) return;
+        e.setCanceled(true);
+        if (!p.level().isClientSide) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.modernarms.vehicle.land_first"), true);
+    }
+
     /** A camouflaged vehicle that stands still is spotted at a fraction of the usual distance. */
     @SubscribeEvent
     public static void onVisibility(LivingEvent.LivingVisibilityEvent e) {

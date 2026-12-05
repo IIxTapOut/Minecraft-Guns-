@@ -83,9 +83,21 @@ public class VehicleEntity extends Entity {
     public final VehicleType type;
     private final VehiclePart[] parts;
 
-    // driver input (written by the client of the driver)
+    // driver input (written by the client of the driver); aircraft: brake = climb, down = sink
     public float inputForward, inputSteer;
-    public boolean inputBrake;
+    public boolean inputBrake, inputDown;
+    /** Aircraft: rotor speed 0..1 and blade angle in degrees (worked out on every side from the engine state). */
+    public float rotor, prevRotor, rotorAngle, prevRotorAngle;
+    /** Aircraft: height above the ground under it (client), for the HUD. */
+    public double altitude;
+    /** Movement over the last tick (also on the server, where the driver's client moves the vehicle). */
+    public Vec3 motion = Vec3.ZERO;
+    /** Decoy flares in the air (server): guided missiles nearby lose their lock. */
+    private int flareTicks;
+    public static final double FLARE_RADIUS = 48;
+    public static final int FLARE_SALVOS = 6;
+    /** Fixed forward-firing weapons reach this far off the nose (yaw either side, up, down). */
+    public static final float FIXED_YAW = 6f, FIXED_UP = 10f, FIXED_DOWN = 25f;
 
     /** Signed speed along the hull's forward axis, blocks per tick (simulated by the controlling side). */
     private double speed;
@@ -144,6 +156,8 @@ public class VehicleEntity extends Entity {
         // part ids directly follow the vehicle's id (client and server agree on them)
         setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
         this.blocksBuilding = true;
+        // aircraft fly themselves (and a floating vehicle would otherwise get its pilot kicked off a server)
+        if (type.aircraft) setNoGravity(true);
     }
 
     @Override
@@ -199,7 +213,8 @@ public class VehicleEntity extends Entity {
     public void setFuel(float f) { entityData.set(FUEL, Mth.clamp(f, 0f, fuelCapacity())); }
 
     public float fuelCapacity() {
-        return type.fuelCapacity + (has(VehicleUpgrade.JEEP_FUEL_RACK) ? 40f : 0f) + (has(VehicleUpgrade.TRUCK_FUEL) ? 60f : 0f);
+        return type.fuelCapacity + (has(VehicleUpgrade.JEEP_FUEL_RACK) ? 40f : 0f) + (has(VehicleUpgrade.TRUCK_FUEL) ? 60f : 0f)
+                + (has(VehicleUpgrade.HELI_FUEL) ? 120f : 0f);
     }
 
     /** Tubes fired since the pod was last loaded (the rockets leave tube 0 first). */
@@ -246,6 +261,7 @@ public class VehicleEntity extends Entity {
         if (has(VehicleUpgrade.TANK_ERA)) f *= 0.95;
         if (has(VehicleUpgrade.IFV_SLAT)) f *= 0.95;
         if (has(VehicleUpgrade.TRUCK_ARMOR)) f *= 0.92;
+        if (has(VehicleUpgrade.HELI_ARMOR)) f *= 0.93;
         if (has(VehicleUpgrade.TANK_ENGINE)) f *= 1.2;
         return type.maxSpeed * f;
     }
@@ -264,6 +280,13 @@ public class VehicleEntity extends Entity {
     public boolean hidden() { return hasCamo() && measuredSpeed < 0.08 && !entityData.get(REVEALED); }
 
     public int smokeSalvos() { return entityData.get(SMOKE); }
+
+    public boolean hasFlares() { return has(VehicleUpgrade.HELI_FLARES); }
+
+    /** Salvos the smoke dischargers or flare dispensers hold. */
+    public int smokeCapacity() { return hasFlares() ? FLARE_SALVOS : SMOKE_SALVOS; }
+
+    public boolean flaresActive() { return flareTicks > 0; }
 
     /** Ticks until the main gun is loaded again (synced for the HUD). */
     public int reloadTicks() { return entityData.get(RELOAD); }
@@ -284,7 +307,7 @@ public class VehicleEntity extends Entity {
 
     public List<VehicleWeapon> weapons() {
         if (has(VehicleUpgrade.JEEP_GRENADE_LAUNCHER)) return List.of(VehicleWeapon.GL40);
-        if (has(VehicleUpgrade.TANK_RWS) || has(VehicleUpgrade.IFV_ATGM)) {
+        if (has(VehicleUpgrade.TANK_RWS) || has(VehicleUpgrade.IFV_ATGM) || has(VehicleUpgrade.HELI_ATGM)) {
             List<VehicleWeapon> w = new java.util.ArrayList<>(type.weapons);
             w.add(type == VehicleType.TANK ? VehicleWeapon.HMG : VehicleWeapon.ATGM);
             return w;
@@ -400,16 +423,23 @@ public class VehicleEntity extends Entity {
         Vec3 now = position();
         prevMeasuredSpeed = measuredSpeed;
         measuredSpeed = lastPos == null ? 0 : Math.sqrt(Mth.square(now.x - lastPos.x) + Mth.square(now.z - lastPos.z));
-        if (measuredSpeed > 2.5) measuredSpeed = prevMeasuredSpeed = 0; // teleported, not driven
+        motion = lastPos == null ? Vec3.ZERO : now.subtract(lastPos);
+        if (measuredSpeed > 2.5) {
+            measuredSpeed = prevMeasuredSpeed = 0; // teleported, not driven
+            motion = Vec3.ZERO;
+        }
         lastPos = now;
+        if (type.aircraft) tickRotor();
         super.tick();
         tickLerp();
         if (isControlledByLocalInstance()) {
             if (getControllingPassenger() == null) {
                 inputForward = inputSteer = 0;
-                inputBrake = true;
+                inputBrake = !type.aircraft;
+                inputDown = false;
             }
-            drive();
+            if (type.aircraft) fly();
+            else drive();
         } else {
             setDeltaMovement(Vec3.ZERO);
         }
@@ -476,6 +506,88 @@ public class VehicleEntity extends Entity {
         return v < target ? Math.min(target, v + step) : Math.max(target, v - step);
     }
 
+    /** Rotor spins up while the engine runs and winds down slowly afterwards (the airflow keeps it turning aloft). */
+    private void tickRotor() {
+        prevRotor = rotor;
+        prevRotorAngle = rotorAngle;
+        if (engineRunning()) rotor = Math.min(1f, rotor + 0.01f);
+        else rotor = Math.max(0f, rotor - (onGround() ? 0.006f : 0.0015f));
+        rotorAngle += rotor * 37f;
+        if (rotorAngle > 360f) {
+            rotorAngle -= 360f;
+            prevRotorAngle -= 360f;
+        }
+    }
+
+    /** Aircraft movement (see {@link Flight}): run by whoever simulates the vehicle, like {@link #drive()}. */
+    private void fly() {
+        boolean power = engineRunning();
+        Flight.Input in = getControllingPassenger() == null ? Flight.Input.NONE
+                : new Flight.Input(inputForward, inputSteer, inputBrake, inputDown);
+        // flaring an autorotation costs rotor speed
+        if (!power && in.up() && !onGround() && rotor > 0.3f) rotor = Math.max(0.3f, rotor - 0.012f);
+        setYRot(getYRot() + Flight.turnRate(type.turnRate, in, power, rotor, onGround(), measuredSpeed / maxSpeed()));
+        // rockets fire along the nose: with them selected the aircraft swings its nose after the pilot's view
+        if (currentWeapon().fixedForward() && in.turn() == 0 && Flight.lift(power, rotor) && !onGround()
+                && getControllingPassenger() instanceof LivingEntity pilot) {
+            float diff = Mth.wrapDegrees(pilot.getYRot() - getYRot());
+            float max = type.turnRate * 0.7f;
+            setYRot(getYRot() + Mth.clamp(diff * 0.2f, -max, max));
+        }
+        Vec3 vel = Flight.step(getDeltaMovement(), getYRot(), in, power, rotor, maxSpeed(), accel(), onGround());
+        if (isInWater()) vel = new Vec3(vel.x * 0.9, Math.max(vel.y, -0.05) + 0.01, vel.z * 0.9);
+        speed = vel.dot(forward(getYRot()));
+        // the boxes over nose and tail must not go through blocks either: they cut the move short like the main box
+        Vec3 want = vel;
+        for (VehiclePart p : parts) {
+            AABB box = partBox(p, getYRot(), 0, 0, 0);
+            if (!partFree(box.move(0, 0.02, 0))) continue; // already stuck in something: don't lock the aircraft in place
+            vel = Entity.collideBoundingBox(this, vel, box, level(), List.of());
+        }
+        boolean partLanded = want.y < 0 && vel.y > want.y + 1e-7;
+        boolean partBlocked = Math.abs(vel.x - want.x) > 1e-7 || Math.abs(vel.z - want.z) > 1e-7;
+        double fallSpeed = want.y;
+        setDeltaMovement(vel);
+        move(MoverType.SELF, vel);
+        if (partLanded) {
+            setOnGround(true);
+            verticalCollision = verticalCollisionBelow = true;
+        }
+        if (partBlocked) horizontalCollision = true;
+        vel = want;
+        if (horizontalCollision || verticalCollision) {
+            double moved = Math.sqrt(Mth.square(getX() - xo) + Mth.square(getZ() - zo));
+            double impact = Math.max(Math.hypot(vel.x, vel.z) - moved, verticalCollisionBelow ? -fallSpeed - 0.25 : 0);
+            if (impact > 0.3) {
+                if (level().isClientSide) net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new de.modernarms.network.VehicleActionPayload(de.modernarms.network.VehicleActionPayload.Action.CRASH, true, (float) impact));
+                else crash((float) impact);
+            }
+            if (horizontalCollision) setDeltaMovement(getDeltaMovement().multiply(0.3, 1, 0.3));
+            if (verticalCollision) setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
+        }
+    }
+
+    /** Fixed forward-firing weapons: the direction they fire in for this view, within a small cone around the nose. */
+    public Vec3 fixedAim(float viewYaw, float viewPitch) {
+        float[] a = fixedAimAngles(viewYaw, viewPitch);
+        return Vec3.directionFromRotation(a[1], a[0]);
+    }
+
+    /** {yaw, pitch} of {@link #fixedAim}. */
+    public float[] fixedAimAngles(float viewYaw, float viewPitch) {
+        float dy = Mth.clamp(Mth.wrapDegrees(viewYaw - getYRot()), -FIXED_YAW, FIXED_YAW);
+        return new float[]{getYRot() + dy, Mth.clamp(viewPitch, -FIXED_UP, FIXED_DOWN)};
+    }
+
+    /** Aircraft on the ground (or within a block of it): the crew can get out. */
+    public boolean landed() {
+        if (onGround()) return true;
+        Vec3 c = position();
+        HitResult hit = level().clip(new ClipContext(c.add(0, 0.2, 0), c.add(0, -1.6, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
+        return hit.getType() != HitResult.Type.MISS;
+    }
+
     private void updateTurret() {
         if (!turretInit) {
             // a client learns about the vehicle without its turret angle: start aligned with the hull
@@ -517,6 +629,7 @@ public class VehicleEntity extends Entity {
             if (Math.abs(Mth.wrapDegrees(turretYaw - getYRot())) < CAB_SECTOR) target = Math.min(target, -(float) CAB_CLEARANCE);
         }
         turretYaw = Mth.approachDegrees(turretYaw, wantYaw, type.traverse);
+        if (type.traverseLimit > 0) turretYaw = getYRot() + Mth.clamp(Mth.wrapDegrees(turretYaw - getYRot()), -type.traverseLimit, type.traverseLimit);
         gunPitch = (float) approach(gunPitch, target, type.elevationSpeed);
     }
 
@@ -601,6 +714,10 @@ public class VehicleEntity extends Entity {
         }
         float steerTarget = isControlledByLocalInstance() ? -inputSteer * 28f : Mth.clamp((getYRot() - yRotO) * 6f, -28f, 28f);
         steer += (steerTarget - steer) * 0.35f;
+        if (type.aircraft) {
+            aircraftVisuals(fwdSpeed);
+            return;
+        }
         // smooth out the step-ups so the hull and the camera glide over block edges
         if (!visualInit || Math.abs(getY() - visualY) > 2.5) {
             visualY = prevVisualY = getY();
@@ -624,6 +741,46 @@ public class VehicleEntity extends Entity {
         float hp = getHealth() / maxHealth();
         if (hp < 0.5f && random.nextFloat() < (0.6f - hp)) {
             Vec3 eng = worldPoint(new Vec3(0, type.height * 0.7, type.length * 0.3));
+            level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.06, 0);
+            if (hp < 0.2f && random.nextFloat() < 0.2f) level().addParticle(ParticleTypes.FLAME, eng.x, eng.y, eng.z, 0, 0.02, 0);
+        }
+    }
+
+    /** Aircraft: nose down when flying forwards, banking into turns, exhaust, rotor downwash, damage smoke. */
+    private void aircraftVisuals(double fwdSpeed) {
+        visualY = prevVisualY = getY();
+        visualInit = true;
+        double share = Mth.clamp(fwdSpeed / maxSpeed(), -1, 1);
+        float accelTilt = isControlledByLocalInstance() && !onGround() ? inputForward * 4f : 0f;
+        float pitch = onGround() ? 0f : (float) (-share * 11f) - accelTilt;
+        float turn = Mth.wrapDegrees(getYRot() - yRotO);
+        float roll = onGround() ? 0f : Mth.clamp(turn * 5f, -22f, 22f) * (float) Mth.clamp(Math.abs(fwdSpeed) / 0.4 + 0.3, 0, 1);
+        tiltPitch += (pitch - tiltPitch) * 0.12f;
+        tiltRoll += (roll - tiltRoll) * 0.15f;
+        Vec3 c = position();
+        HitResult hit = level().clip(new ClipContext(c.add(0, 0.5, 0), c.add(0, -256, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
+        altitude = hit.getType() == HitResult.Type.MISS ? 256 : Math.max(0, c.y - hit.getLocation().y);
+        if (engineRunning() && tickCount % 3 == 0) {
+            for (int sg = -1; sg <= 1; sg += 2) {
+                Vec3 ex = worldPoint(new Vec3(sg * 0.72, 2.02, -1.66));
+                level().addParticle(ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.02, 0);
+            }
+        }
+        // downwash: dust (or spray) blown out from under the rotor
+        if (rotor > 0.6f && altitude < 9 && hit.getType() != HitResult.Type.MISS) {
+            Vec3 g = hit.getLocation();
+            boolean water = level().getFluidState(BlockPos.containing(g.x, g.y - 0.1, g.z)).is(net.minecraft.tags.FluidTags.WATER);
+            int n = (int) (rotor * (9 - altitude) * 0.5) + 1;
+            for (int i = 0; i < n; i++) {
+                double a = random.nextDouble() * Math.PI * 2, r = 1.5 + random.nextDouble() * 3.5;
+                double vx = Math.cos(a) * 0.25, vz = Math.sin(a) * 0.25;
+                level().addParticle(water ? ParticleTypes.SPLASH : ParticleTypes.POOF, g.x + Math.cos(a) * r, g.y + 0.1, g.z + Math.sin(a) * r,
+                        vx, 0.02, vz);
+            }
+        }
+        float hp = getHealth() / maxHealth();
+        if (hp < 0.5f && random.nextFloat() < (0.6f - hp)) {
+            Vec3 eng = worldPoint(new Vec3(random.nextBoolean() ? 0.72 : -0.72, 2.2, -0.6));
             level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.06, 0);
             if (hp < 0.2f && random.nextFloat() < 0.2f) level().addParticle(ParticleTypes.FLAME, eng.x, eng.y, eng.z, 0, 0.02, 0);
         }
@@ -686,18 +843,80 @@ public class VehicleEntity extends Entity {
         if (revealTicks > 0 && --revealTicks == 0) entityData.set(REVEALED, false);
         if (engineRunning()) {
             float load = (float) Mth.clamp(smoothSpeed / maxSpeed(), 0, 1.3);
+            if (type.aircraft) load = 0.4f + 0.6f * load; // hovering takes power too
             setFuel(getFuel() - type.idleFuel - fuelUse() * load);
         }
+        if (type.aircraft) tickAircraft();
         mainTimer = Math.max(0f, mainTimer - 1f);
         if (!firing || getControllingPassenger() == null) shotTimer = Math.max(0f, shotTimer - 1f);
         else tickWeapons();
         if (type.weapons.contains(VehicleWeapon.ROCKETS)) tickPod();
         entityData.set(RELOAD, currentWeapon().singleShot() || currentWeapon().artillery() ? (int) Math.ceil(shotTimer) : 0);
         smoothSpeed += (measuredSpeed - smoothSpeed) * 0.35;
-        if (smoothSpeed > 0.18 && tickCount % 2 == 0) ram();
+        if (smoothSpeed > 0.18 && tickCount % 2 == 0 && !type.aircraft) ram();
         if (isInLava()) hurt(damageSources().lava(), 4f);
         if (has(VehicleUpgrade.JEEP_BULLBAR) && smoothSpeed > 0.1) clearFoliage();
         tickLight();
+    }
+
+    /** Server side of an aircraft: no fall damage while the pilot flies it, rotor strikes, flares, thermal sight. */
+    private void tickAircraft() {
+        Entity pilot = getControllingPassenger();
+        if (pilot != null) resetFallDistance(); // the pilot's client judges the landings (see fly())
+        if (flareTicks > 0) {
+            flareTicks--;
+            if (flareTicks > 38 && level() instanceof ServerLevel sl) {
+                // a fan of burning flares falling away behind the tail boom
+                Vec3 from = worldPoint(new Vec3(0, 1.8, -2.2));
+                for (int sg = -1; sg <= 1; sg += 2) {
+                    Vec3 out = rotate(new Vec3(sg * (0.5 + random.nextDouble() * 0.4), -0.15 - random.nextDouble() * 0.2, -0.3), getYRot());
+                    sl.sendParticles(ParticleTypes.FIREWORK, from.x, from.y, from.z, 0, out.x, out.y, out.z, 0.6);
+                    sl.sendParticles(ParticleTypes.FLAME, from.x + out.x, from.y + out.y, from.z + out.z, 0, out.x, out.y, out.z, 0.3);
+                    sl.sendParticles(ParticleTypes.CLOUD, from.x + out.x, from.y, from.z + out.z, 1, 0.1, 0.1, 0.1, 0.01);
+                }
+            }
+        }
+        if (rotor > 0.4f && tickCount % 4 == 0) rotorStrike();
+        if (pilot instanceof ServerPlayer sp && has(VehicleUpgrade.HELI_SIGHT) && tickCount % 10 == 0) thermalSight(sp);
+    }
+
+    /** Main rotor blades sweeping through blocks: leaves are chopped away, anything solid damages the rotor. */
+    private void rotorStrike() {
+        Vec3 hub = worldPoint(new Vec3(0, 3.1, -0.33));
+        boolean grief = net.neoforged.neoforge.event.EventHooks.canEntityGrief((ServerLevel) level(), this);
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            for (double r : new double[]{2.4, 4.1}) {
+                BlockPos bp = BlockPos.containing(hub.x + Math.cos(a) * r, hub.y, hub.z + Math.sin(a) * r);
+                var state = level().getBlockState(bp);
+                if (state.isAir() || state.getCollisionShape(level(), bp).isEmpty()) continue;
+                if (state.is(net.minecraft.tags.BlockTags.LEAVES)) {
+                    if (grief) level().destroyBlock(bp, false, this);
+                    continue;
+                }
+                Vec3 c = Vec3.atCenterOf(bp);
+                ((ServerLevel) level()).sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 10, 0.3, 0.3, 0.3, 0.4);
+                level().playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.8f, 1.6f);
+                hurt(damageSources().flyIntoWall(), 6f);
+                return;
+            }
+        }
+    }
+
+    /** Thermal camera on the mast: night vision for the pilot, living things near the line of sight light up. */
+    private void thermalSight(ServerPlayer pilot) {
+        var nv = pilot.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        if (nv == null || nv.getDuration() < 220) pilot.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.NIGHT_VISION, 300, 0, true, false, false));
+        Vec3 eye = pilot.getEyePosition(), look = pilot.getLookAngle();
+        AABB area = new AABB(eye, eye.add(look.scale(96))).inflate(14);
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e.getRootVehicle() != this
+                && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+            Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(eye);
+            double d = to.length();
+            if (d < 2 || d > 96 || to.normalize().dot(look) < 0.97) continue;
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 30, 0, true, false, false));
+        }
     }
 
     /** Hitting a wall at speed: the vehicle takes the blow (a bull bar takes it instead), the crew gets shaken. */
@@ -815,6 +1034,10 @@ public class VehicleEntity extends Entity {
 
     /** Smoke dischargers: a fan of smoke grenades in front of the turret. */
     public void launchSmoke(Player p) {
+        if (hasFlares()) {
+            launchFlares(p);
+            return;
+        }
         if (!hasSmoke() || !(level() instanceof ServerLevel sl)) return;
         boolean infinite = p instanceof ServerPlayer sp && GunServerHandler.infiniteAmmo(sp);
         if (smokeSalvos() <= 0 && !infinite) {
@@ -833,6 +1056,22 @@ public class VehicleEntity extends Entity {
             sl.addFreshEntity(new ShellEntity(sl, shooter, ShellEntity.Kind.SMOKE, from, vel));
         }
         sl.playSound(null, getX(), getY() + 2, getZ(), ModSounds.SMOKE_LAUNCH.get(), SoundSource.PLAYERS, 2.5f, 1f);
+    }
+
+    /** Decoy flares: for a few seconds guided missiles nearby go for the flares instead of the aircraft. */
+    private void launchFlares(Player p) {
+        if (!(level() instanceof ServerLevel sl)) return;
+        boolean infinite = p instanceof ServerPlayer sp && GunServerHandler.infiniteAmmo(sp);
+        if (smokeSalvos() <= 0 && !infinite) {
+            p.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_flares"), true);
+            playSound(ModSounds.DRY_FIRE.get(), 1f, 0.7f);
+            return;
+        }
+        if (smokeCooldown > 0) return;
+        if (!infinite) entityData.set(SMOKE, smokeSalvos() - 1);
+        smokeCooldown = 40;
+        flareTicks = 60;
+        sl.playSound(null, getX(), getY() + 2, getZ(), ModSounds.FLARES.get(), SoundSource.PLAYERS, 3f, 1f);
     }
 
     /** A partly fired pod is topped up by the crew once the trigger has been let go for a few seconds. */
@@ -884,7 +1123,15 @@ public class VehicleEntity extends Entity {
         entityData.set(REVEALED, true);
         Vec3 muzzle = muzzlePos(w);
         float spread = w.artillery() && has(VehicleUpgrade.TRUCK_FCS) ? w.spread * 0.5f : w.spread;
-        Vec3 dir = GunServerHandler.applySpread(gunDirection(), spread, random);
+        Vec3 aim = gunDirection();
+        if (type.aircraft && (w.fixedForward() || w == VehicleWeapon.ATGM)) {
+            // wing stations, left and right in turn: rockets along the nose, missiles off the rails towards the sight line
+            int side = shotsFired++ % 2 == 0 ? -1 : 1;
+            boolean rocket = w.fixedForward();
+            muzzle = worldPoint(new Vec3(side * (rocket ? 1.05 : 1.7), rocket ? 1.06 : 1.12, rocket ? 0.75 : 0.62));
+            aim = rocket ? fixedAim(driver.getYRot(), driver.getXRot()) : driver.getLookAngle();
+        }
+        Vec3 dir = GunServerHandler.applySpread(aim, spread, random);
         if (w.artillery()) {
             // each rocket leaves its own tube: 4 columns x 3 rows across the face of the pod
             int tube = entityData.get(POD_FIRED);
@@ -894,7 +1141,9 @@ public class VehicleEntity extends Entity {
             muzzle = muzzle.add(right.scale(((tube % 4) - 1.5) * 0.28)).add(up.scale(((tube / 4) - 1) * 0.28));
         }
         if (w.shell != null) {
-            sl.addFreshEntity(new ShellEntity(sl, driver, w.shell, muzzle, dir.scale(w.velocity)));
+            // rounds leave a flying aircraft with its speed added
+            Vec3 carry = type.aircraft ? motion : Vec3.ZERO;
+            sl.addFreshEntity(new ShellEntity(sl, driver, w.shell, muzzle, dir.scale(w.velocity).add(carry)));
             float pitch = 0.95f + random.nextFloat() * 0.1f;
             float kick;
             switch (w) {
@@ -922,6 +1171,20 @@ public class VehicleEntity extends Entity {
                     sl.sendParticles(ParticleTypes.CLOUD, back.x, back.y, back.z, 8, 0.4, 0.3, 0.4, 0.05);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 128);
                     kick = 0f; // the view stays on the target area while the pod ripples
+                }
+                case CHAIN_GUN -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.CHAIN_GUN.get(), SoundSource.PLAYERS, 6f, pitch);
+                    sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 3, 0.06, 0.06, 0.06, 0.02);
+                    level().broadcastEntityEvent(this, EVENT_RECOIL_SMALL);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 80);
+                    kick = 0.25f;
+                }
+                case HYDRA -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.HELI_ROCKET.get(), SoundSource.PLAYERS, 6f, pitch);
+                    sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.15, 0.15, 0.15, 0.02);
+                    sl.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 3, 0.1, 0.1, 0.1, 0.02);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
+                    kick = 0.2f;
                 }
                 case ATGM -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ATGM_LAUNCH.get(), SoundSource.PLAYERS, 5f, pitch);
@@ -1090,6 +1353,7 @@ public class VehicleEntity extends Entity {
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        if (type.aircraft && getControllingPassenger() != null) return false;
         if (distance > 3.5f) hurt(damageSources().fall(), (distance - 3.5f) * 5f);
         return false;
     }
@@ -1104,7 +1368,7 @@ public class VehicleEntity extends Entity {
             if (!client) refuel(player, st);
             return InteractionResult.sidedSuccess(client);
         }
-        if (st.is(ModItems.SMOKE_CANISTER.get()) && hasSmoke()) {
+        if ((st.is(ModItems.SMOKE_CANISTER.get()) && hasSmoke()) || (st.is(ModItems.DECOY_FLARE.get()) && hasFlares())) {
             if (!client) loadSmoke(player, st);
             return InteractionResult.sidedSuccess(client);
         }
@@ -1175,14 +1439,15 @@ public class VehicleEntity extends Entity {
     }
 
     private void loadSmoke(Player player, ItemStack st) {
-        if (smokeSalvos() >= SMOKE_SALVOS) {
+        if (smokeSalvos() >= smokeCapacity()) {
             player.displayClientMessage(Component.translatable("message.modernarms.vehicle.ammo_full"), true);
             return;
         }
         entityData.set(SMOKE, smokeSalvos() + 1);
         if (!player.getAbilities().instabuild) st.shrink(1);
         playSound(ModSounds.MAG_IN.get(), 1f, 0.7f);
-        player.displayClientMessage(Component.translatable("message.modernarms.vehicle.smoke_loaded", smokeSalvos(), SMOKE_SALVOS), true);
+        player.displayClientMessage(Component.translatable(hasFlares() ? "message.modernarms.vehicle.flares_loaded"
+                : "message.modernarms.vehicle.smoke_loaded", smokeSalvos(), smokeCapacity()), true);
     }
 
     private void install(Player player, ItemStack st, @Nullable VehicleUpgrade u) {
@@ -1231,8 +1496,8 @@ public class VehicleEntity extends Entity {
             entityData.set(UPGRADES, upgrades() | last.bit());
         }
         entityData.set(UPGRADES, upgrades() & ~last.bit());
-        if (!hasSmoke() && smokeSalvos() > 0) {
-            ItemStack cans = new ItemStack(ModItems.SMOKE_CANISTER.get(), smokeSalvos());
+        if (!hasSmoke() && !hasFlares() && smokeSalvos() > 0) {
+            ItemStack cans = new ItemStack(last == VehicleUpgrade.HELI_FLARES ? ModItems.DECOY_FLARE.get() : ModItems.SMOKE_CANISTER.get(), smokeSalvos());
             if (!player.getInventory().add(cans)) spawnAtLocation(cans);
             entityData.set(SMOKE, 0);
         }
@@ -1337,6 +1602,11 @@ public class VehicleEntity extends Entity {
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
+        // the thermal sight's night vision goes with the seat
+        if (has(VehicleUpgrade.HELI_SIGHT) && passenger instanceof LivingEntity le && !level().isClientSide) {
+            var nv = le.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+            if (nv != null && nv.getDuration() <= 300) le.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        }
         if (getPassengers().isEmpty()) firing = false;
     }
 

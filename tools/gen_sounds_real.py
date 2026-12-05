@@ -444,6 +444,82 @@ def artillery():
         save(f'vehicle/rocket_salvo_{i}', master(tail(x, 1.8, 0.3, lp=1500, seed=i + 7), peak=0.95, drive=1.7, hp=40, length=3.0))
 
 
+def helicopter():
+    """Attack helicopter: rotor loop (blade slap over turbine whine), turbine start, 30 mm chain gun, 70 mm rockets
+    and the decoy flare dispensers."""
+    rng = np.random.default_rng(71)
+    he = trim_start(load('he_blast'), 0.2)
+    on = loudest_shots('cal50', 3)
+    # rotor: 11 blade passes a second, each a low thump with a slap of air on top; built periodic so it loops
+    secs, rate = 2.0, 11
+    n = int(secs * SR)
+    period = n / (secs * rate)
+    loop = np.zeros(n)
+    tt = np.arange(int(0.09 * SR)) / SR
+    for k in range(int(secs * rate)):
+        thump = np.sin(2 * np.pi * (70 + 30 * np.exp(-tt * 60)) * tt) * np.exp(-tt * 38)
+        slap = filt(rng.standard_normal(len(tt)), 'bandpass', [250, 1600]) * np.exp(-tt * 70)
+        g = (1.0 + 0.08 * rng.standard_normal()) * thump + (0.55 + 0.1 * rng.random()) * slap
+        a = int(k * period + rng.uniform(-0.002, 0.002) * SR)
+        idx = (a + np.arange(len(g))) % n
+        loop[idx] += g
+    # broadband rotor wash and the turbines (two slightly detuned whines), all periodic over the loop
+    wash = rng.standard_normal(n)
+    wash = np.real(np.fft.ifft(np.fft.fft(wash) * (np.abs(np.fft.fftfreq(n, 1 / SR)) < 700)))
+    t = np.arange(n) / SR
+    whine = (np.sin(2 * np.pi * 1850 * t) + 0.6 * np.sin(2 * np.pi * 1862 * t) + 0.3 * np.sin(2 * np.pi * 3700 * t))
+    out = loop / np.abs(loop).max() + 0.35 * wash / np.abs(wash).max() + 0.045 * whine
+    save_loop('vehicle/heli_rotor', 0.8 * out / np.abs(out).max())
+    # start: turbine light-off, the whine climbs, the blade slap comes in slowly and speeds up
+    secs = 5.0
+    n = int(secs * SR)
+    t = np.arange(n) / SR
+    spool = np.clip(t / 4.5, 0, 1)
+    fw = 300 + 1550 * spool ** 0.7
+    whine = np.sin(2 * np.pi * np.cumsum(fw) / SR) * (0.3 + 0.7 * spool)
+    fr = 1.5 + 9.5 * spool
+    phase = np.cumsum(fr) / SR
+    beats = np.zeros(n)
+    tt = np.arange(int(0.12 * SR)) / SR
+    k = 1
+    while True:
+        idx = np.searchsorted(phase, k)
+        if idx >= n:
+            break
+        g = (np.sin(2 * np.pi * 65 * tt) * np.exp(-tt * 30) + 0.5 * filt(rng.standard_normal(len(tt)), 'bandpass', [250, 1400])
+             * np.exp(-tt * 60)) * spool[idx]
+        e = min(n, idx + len(g))
+        beats[idx:e] += g[: e - idx]
+        k += 1
+    ign = filt(rng.standard_normal(n), 'lowpass', 400) * np.exp(-np.clip(t - 0.3, 0, None) * 3) * (t > 0.3)
+    x = mix((beats, 1.0), (whine, 0.12), (ign, 0.25))
+    save('vehicle/heli_start', master(x, peak=0.85, drive=1.2, hp=35))
+    # 30 mm chain gun: a sharp, hard "dunk" - higher and shorter than the 25 mm
+    for i, r in enumerate([1.0, 1.05, 0.95], 1):
+        thump = filt(pitch(he, 1.6 * r), 'lowpass', 2200)
+        crack = seg('cal50', on[(i - 1) % 3] - 0.002, 0.3)
+        x = mix((thump[: int(0.4 * SR)], 1.0), (pitch(crack, 0.9 * r), 0.8))
+        save(f'vehicle/chain_gun_{i}', master(x, peak=0.95, drive=1.9, decay=0.1, hold=0.025))
+    # 70 mm rocket: a crack and a short tearing whoosh that pulls away fast
+    for i, r in enumerate([1.0, 1.08, 0.93], 1):
+        t = np.arange(int(1.4 * SR)) / SR
+        whoosh = filt(rng.standard_normal(len(t)), 'bandpass', [500, 7000], 2)
+        whoosh *= np.clip(t / 0.02, 0, 1) * np.exp(-t * 3.2)
+        pop = filt(pitch(he, 1.4 * r), 'lowpass', 1500)[: len(t)]
+        x = mix((pop, 0.7), (whoosh, 1.0))
+        save(f'vehicle/heli_rocket_{i}', master(tail(x, 1.0, 0.25, lp=2500, seed=i + 40), peak=0.92, drive=1.6, hp=60, length=1.6))
+    # flares: a ripple of small pops, each followed by a hissing burn
+    t = np.arange(int(1.8 * SR)) / SR
+    x = np.zeros(len(t))
+    for k in range(8):
+        a = int((0.03 + k * 0.09 + rng.uniform(0, 0.03)) * SR)
+        tt = t[: len(t) - a]
+        p = filt(rng.standard_normal(len(tt)), 'bandpass', [400, 2500]) * np.exp(-tt * 120)
+        hiss = filt(rng.standard_normal(len(tt)), 'bandpass', [2500, 9000]) * np.exp(-tt * 4) * 0.25
+        x[a:] += (p + hiss) * (0.7 + 0.3 * rng.random())
+    save('vehicle/flares', master(x, peak=0.8, drive=1.3, hp=120))
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -472,6 +548,9 @@ def main():
         return
     if sys.argv[1:] == ['artillery']:
         artillery()
+        return
+    if sys.argv[1:] == ['helicopter']:
+        helicopter()
         return
     G = guns()
     early_guns()

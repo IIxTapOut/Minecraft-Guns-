@@ -50,6 +50,10 @@ public final class ModTabs {
                 out.accept(ModItems.ATGM_MISSILE);
                 out.accept(ModItems.SMOKE_CANISTER);
                 out.accept(ModItems.ARTILLERY_ROCKET);
+                out.accept(ModItems.ROTOR_BLADE);
+                out.accept(ModItems.AUTOCANNON_30MM);
+                out.accept(ModItems.ROCKET_70MM);
+                out.accept(ModItems.DECOY_FLARE);
                 ModItems.VEHICLES.values().forEach(out::accept);
                 ModItems.UPGRADES.values().forEach(out::accept);
             })

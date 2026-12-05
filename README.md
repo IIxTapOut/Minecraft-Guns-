@@ -246,6 +246,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Schützenpanzer** | 5, alle geschützt im Innenraum | 25-mm-Maschinenkanone, koaxiales MG | 260 (300 mit Gitter) | mittel | 40 % (32 %) | 150 l |
 | **Kampfpanzer** | Fahrer im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | 400 (480 mit ERA) | schwer | 25 % (19 %) | 200 l |
 | **Raketenwerfer** (6×6-LKW) | 2, geschützt in der Kabine | Werfer mit 12 Rohren für Artillerieraketen | 180 (240 mit Panzerkabine) | keine (Bausatz: leicht) | 90 % (68 %) | 180 l |
+| **Kampfhubschrauber** | 2 im Tandem-Cockpit, geschützt | 30-mm-Bordkanone im Kinnturm, 70-mm-Raketen (optional Lenkraketen) | 160 (220 mit Cockpitpanzerung) | leicht (Bausatz: mittel) | 90 % (72 %) | 240 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
@@ -257,13 +258,14 @@ Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
   gebrannt; sie braucht Brennstoff oder Lagerfeuer, Feuer, Lava bzw. Magmablock darunter und lässt sich per Trichter befüllen.
   Mit dem **Kanister** (20 l) abfüllen und per Rechtsklick ins Fahrzeug kippen.
 * **Munition:** Munitionsitem in die Hand nehmen und das Fahrzeug rechtsklicken
-  (Panzergranaten AP/HE, 25-mm-Gurt, Panzerabwehrlenkrakete, Artillerieraketen, .50 BMG, 7,62×51, 40-mm-Granaten).
+  (Panzergranaten AP/HE, 25-mm-Gurt, 30-mm-Patronen, 70-mm-Raketen, Panzerabwehrlenkrakete, Artillerieraketen,
+  .50 BMG, 7,62×51, 40-mm-Granaten).
 * **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
 
 **Panzerung:** Entscheidend ist der Durchschlag des Geschosses gegen die Panzerungsklasse:
 * **keine:** Kugeln wirken normal.
-* **leicht** (Geländewagen mit Panzerungssatz): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
-* **mittel** (Schützenpanzer): hält Gewehre und MGs; .50 BMG kratzt nur, mit AP-Munition kommt sie durch.
+* **leicht** (Geländewagen mit Panzerungssatz, Kampfhubschrauber): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
+* **mittel** (Schützenpanzer, Hubschrauber mit Cockpitpanzerung): hält Gewehre und MGs; .50 BMG kratzt nur, mit AP-Munition kommt sie durch.
 * **schwer** (Kampfpanzer): keine Handwaffe richtet etwas aus, nur Kanonen, Lenkraketen und Sprengstoff.
 
 AP-Granaten und Lenkraketen durchschlagen alles, HE-Granaten und 25 mm schaffen den Kampfpanzer kaum,
@@ -278,6 +280,27 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 * **Panzerabwehrlenkrakete** (Schützenpanzer mit Werfer): folgt deinem Fadenkreuz bis ins Ziel.
 * **Nebelwurfbecher:** 3 Salven, jede legt eine Nebelwand vor den Turm. Monster und Söldner verlieren
   durch den Nebel das Ziel. Nachladen mit Nebelkanistern.
+
+**Kampfhubschrauber** (eigenes Design, angelehnt an Apache und Tiger)
+* **Fliegen:** Nach dem Einsteigen läuft der Rotor etwa 4,5 s hoch (Anzeige im HUD), erst dann hebt er ab.
+  **Leertaste** steigen, **Sprinten** (Strg) sinken, nichts gedrückt = Höhe halten. **W/S** neigen nach vorn
+  bzw. hinten (bis ~110 km/h vorwärts, langsam rückwärts), **A/D** drehen. In Kurven legt er sich in die
+  Schräglage, beim Beschleunigen senkt sich die Nase. Das HUD zeigt Tempo und Höhe über Grund.
+* **Landen:** Mit Sinkflug aufsetzen, eine harte Landung beschädigt ihn. Ohne Sprit (oder Pilot) dreht der
+  Rotor im **Autorotationsflug** weiter und bremst den Fall. Kurz vor dem Boden Leertaste ziehen fängt ihn weich ab.
+  **Aussteigen geht erst am Boden** („Erst landen!“).
+* **Rotor:** Laub wird vom Hauptrotor zerhäckselt, feste Blöcke beschädigen ihn. Im Tiefflug wirbelt der
+  Abwind Staub bzw. Gischt auf.
+* **Bordkanone 30 mm:** im Kinnturm, folgt der Maus bis 110° zur Seite und 60° nach unten, kleine
+  Sprenggeschosse (10 Schuss/s, 300 an Bord).
+* **70-mm-Raketen:** aus den Behältern links und rechts im Wechsel, **fest nach vorn** (nur kleiner
+  Spielraum). Ist die Raketenwaffe gewählt, dreht die Nase im Flug selbst in Blickrichtung. Der Kreis im HUD
+  zeigt, wohin die Raketen fliegen. 38 an Bord.
+* Geschosse und Raketen übernehmen die Fluggeschwindigkeit des Hubschraubers.
+* Munition: **30-mm-Patrone** (Kupfer, Schwarzpulver, TNT, Eisennugget → 10), **70-mm-Rakete**
+  (TNT / Kupfer / Schwarzpulver senkrecht → 3), **Täuschkörper** (Schwarzpulver, Glowstone, Papier, Eisennugget → 2).
+* Bau: `Rotorblatt ×3` / `Glasscheibe Motor Glasscheibe` / `Panzerplatte Bauplan Panzerplatte` (Bauplan
+  **Panzerfahrzeuge**). Rotorblatt = 3 Eisenbarren diagonal.
 
 **Raketenwerfer (Artillerie)**
 * Schau mit dem Fadenkreuz auf den Boden, wo die Raketen einschlagen sollen: Der Werfer schwenkt selbst
@@ -316,6 +339,11 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 | Raketenwerfer | Ladekran | Werfer doppelt so schnell nachgeladen |
 | Raketenwerfer | Tarnnetz | über Kabine und Werfer |
 | Raketenwerfer | Kanisterhalter | +60 l |
+| Kampfhubschrauber | Cockpitpanzerung | Platten an Cockpits, Triebwerken und Bauch: +60 Lebenspunkte, Panzerung mittel (hält auch .50 BMG fast ganz ab), −20 % Explosionsschaden, etwas langsamer |
+| Kampfhubschrauber | Lenkflugkörper-Starter | 4 Panzerabwehrlenkraketen an den äußeren Stationen, fliegen zum Fadenkreuz |
+| Kampfhubschrauber | Mastvisier mit Wärmebild | Kugel über dem Rotor: Nachtsicht für den Piloten, Lebewesen in Blickrichtung (bis ~100 Blöcke) leuchten auf |
+| Kampfhubschrauber | Täuschkörperwerfer | **R** stößt Täuschkörper aus: Lenkraketen in bis zu 48 Blöcken verlieren ihr Ziel. 6 Salven, Nachladen mit Täuschkörpern |
+| Kampfhubschrauber | Rumpf-Zusatztanks | +120 l |
 
 **Bau:** Motor, Räder, Panzerplatten, Kettenglieder und Kanonenrohr sind Zwischenteile.
 Kampf- und Schützenpanzer brauchen den Bauplan **Panzerfahrzeuge** (beim Büchsenmacher auf Meisterstufe,

@@ -718,4 +718,158 @@ public class VehicleGameTests {
             h.succeed();
         });
     }
+
+    // ------------------------------------------------------------------ attack helicopter
+
+    @GameTest(template = RANGE)
+    public static void helicopterFlightModel(GameTestHelper h) {
+        var F = de.modernarms.vehicle.Flight.class;
+        double max = VehicleType.HELICOPTER.maxSpeed, acc = VehicleType.HELICOPTER.accel;
+        de.modernarms.vehicle.Flight.Input up = new de.modernarms.vehicle.Flight.Input(0, 0, true, false);
+        // a rotor that is not up to speed cannot lift the aircraft off the ground
+        Vec3 v = de.modernarms.vehicle.Flight.step(Vec3.ZERO, 0f, up, true, 0.5f, max, acc, true);
+        h.assertTrue(v.y <= 0 && v.horizontalDistance() < 1e-6, "no lift-off at half rotor speed: " + v);
+        // full rotor: climbs at the set rate, holds its height once the collective is let go
+        for (int i = 0; i < 20; i++) v = de.modernarms.vehicle.Flight.step(v, 0f, up, true, 1f, max, acc, false);
+        h.assertTrue(Math.abs(v.y - de.modernarms.vehicle.Flight.CLIMB) < 1e-6, "climb rate: " + v.y);
+        for (int i = 0; i < 20; i++) v = de.modernarms.vehicle.Flight.step(v, 0f, de.modernarms.vehicle.Flight.Input.NONE, true, 1f, max, acc, false);
+        h.assertTrue(Math.abs(v.y) < 1e-6, "hovers: " + v.y);
+        // forwards: reaches a good speed along the heading, never more than the maximum
+        de.modernarms.vehicle.Flight.Input fwd = new de.modernarms.vehicle.Flight.Input(1, 0, false, false);
+        for (int i = 0; i < 300; i++) v = de.modernarms.vehicle.Flight.step(v, 90f, fwd, true, 1f, max, acc, false);
+        Vec3 heading = VehicleEntity.forward(90f);
+        h.assertTrue(v.dot(heading) > max * 0.6 && v.horizontalDistance() <= max + 1e-6, "cruise speed: " + v.dot(heading));
+        // turning: the drift sideways dies away, the speed follows the new heading
+        Vec3 turned = v;
+        for (int i = 0; i < 30; i++) turned = de.modernarms.vehicle.Flight.step(turned, 0f, fwd, true, 1f, max, acc, false);
+        h.assertTrue(turned.dot(VehicleEntity.forward(0f)) > turned.horizontalDistance() * 0.95, "speed carried round the turn");
+        // engine out: autorotation limits the sink rate, the collective cushions the landing
+        Vec3 fall = Vec3.ZERO;
+        for (int i = 0; i < 40; i++) fall = de.modernarms.vehicle.Flight.step(fall, 0f, de.modernarms.vehicle.Flight.Input.NONE, false, 0.8f, max, acc, false);
+        h.assertTrue(Math.abs(fall.y + de.modernarms.vehicle.Flight.AUTOROTATION) < 1e-6, "autorotation: " + fall.y);
+        Vec3 flare = de.modernarms.vehicle.Flight.step(fall, 0f, up, false, 0.8f, max, acc, false);
+        for (int i = 0; i < 10; i++) flare = de.modernarms.vehicle.Flight.step(flare, 0f, up, false, 0.8f, max, acc, false);
+        h.assertTrue(flare.y >= -de.modernarms.vehicle.Flight.FLARE - 1e-6, "flare: " + flare.y);
+        // a stopped rotor: it simply drops
+        Vec3 drop = Vec3.ZERO;
+        for (int i = 0; i < 20; i++) drop = de.modernarms.vehicle.Flight.step(drop, 0f, de.modernarms.vehicle.Flight.Input.NONE, false, 0f, max, acc, false);
+        h.assertTrue(drop.y < -1.0, "falls like a stone: " + drop.y);
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "helicopter")
+    public static void helicopterRotorSpinsUpAndCrewStaysAboard(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer p = player(h);
+        h.assertTrue(v.isNoGravity(), "flies itself");
+        p.startRiding(v, true);
+        h.assertTrue(v.engineRunning(), "engine starts with a pilot and fuel");
+        h.runAfterDelay(30, () -> h.assertTrue(v.rotor > 0.2f && v.rotor < de.modernarms.vehicle.Flight.LIFT_ROTOR,
+                "spinning up: " + v.rotor));
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(v.rotor >= de.modernarms.vehicle.Flight.LIFT_ROTOR, "rotor at flight speed: " + v.rotor);
+            // hanging 2 blocks above the floor: sneaking does not get the pilot out
+            v.setPos(v.getX(), h.absoluteVec(new Vec3(0, 4.1, 0)).y, v.getZ());
+            p.setShiftKeyDown(true);
+            p.stopRiding();
+            h.assertTrue(p.getVehicle() == v, "cannot step out in mid-air");
+            // back down on the floor
+            v.setPos(v.getX(), h.absoluteVec(new Vec3(0, 2, 0)).y, v.getZ());
+            p.stopRiding();
+            p.setShiftKeyDown(false);
+            h.assertTrue(p.getVehicle() == null, "landed: out");
+        });
+        h.runAfterDelay(160, () -> {
+            h.assertTrue(!v.engineRunning() && v.rotor < 0.9f, "winds down without the pilot: " + v.rotor);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "helicopter_guns")
+    public static void helicopterGunsAndRockets(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity v = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 4.5), 0f);
+        ServerPlayer p = player(h);
+        h.assertTrue(v.weapons().equals(java.util.List.of(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)), "chain gun and rockets");
+        use(v, p, new ItemStack(ModItems.AUTOCANNON_30MM.get(), 40));
+        use(v, p, new ItemStack(ModItems.ROCKET_70MM.get(), 6));
+        h.assertTrue(v.getAmmo(VehicleWeapon.CHAIN_GUN) == 40 && v.getAmmo(VehicleWeapon.HYDRA) == 6, "loaded");
+        p.startRiding(v, true);
+        p.setYRot(0f);
+        p.setXRot(10f);
+        // the chin turret cannot swing round behind the aircraft
+        p.setYRot(180f);
+        h.runAfterDelay(40, () -> h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(v.turretYaw - v.getYRot()))
+                <= VehicleType.HELICOPTER.traverseLimit + 0.01f, "turret stops at its limit: " + v.turretYaw));
+        h.runAfterDelay(41, () -> {
+            p.setYRot(0f);
+            v.setFiring(true);
+        });
+        h.runAfterDelay(50, () -> {
+            v.setFiring(false);
+            int left = v.getAmmo(VehicleWeapon.CHAIN_GUN);
+            h.assertTrue(left < 40 && left > 25, "chain gun fires about ten rounds a second: " + left);
+            v.cycleWeapon(p);
+            h.assertTrue(v.currentWeapon() == VehicleWeapon.HYDRA, "rockets selected");
+        });
+        java.util.List<Vec3> launches = new java.util.ArrayList<>();
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        h.onEachTick(() -> {
+            for (ShellEntity sh : h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(3))) {
+                if (sh.kind() == ShellEntity.Kind.ROCKET_70MM && seen.add(sh.getId())) launches.add(sh.position());
+            }
+        });
+        h.runAfterDelay(60, () -> v.setFiring(true));
+        h.runAfterDelay(66, () -> {
+            v.setFiring(false);
+            h.assertTrue(launches.size() >= 2, "two rockets: " + launches.size());
+            Vec3 a = launches.get(0).subtract(v.position()), b = launches.get(1).subtract(v.position());
+            h.assertTrue(a.x * b.x < 0 && Math.abs(Math.abs(a.x) - Math.abs(b.x)) < 0.3, "left pod, then right pod: " + a + " " + b);
+            h.assertTrue(v.getAmmo(VehicleWeapon.HYDRA) < 6, "rockets used");
+            // missile rails add the guided missiles
+            use(v, p, new ItemStack(VehicleUpgrade.HELI_ATGM.item()));
+            h.assertTrue(v.weapons().contains(VehicleWeapon.ATGM), "missiles on the rails");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 60)
+    public static void helicopterUpgradesAndFlares(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer p = player(h);
+        use(v, p, new ItemStack(VehicleUpgrade.HELI_FUEL.item()));
+        h.assertTrue(v.fuelCapacity() == VehicleType.HELICOPTER.fuelCapacity + 120f, "sponson tanks: " + v.fuelCapacity());
+        float hp = v.maxHealth();
+        use(v, p, new ItemStack(VehicleUpgrade.HELI_ARMOR.item()));
+        h.assertTrue(v.maxHealth() == hp + 60f && v.armorClass() >= 0.9f && v.maxSpeed() < VehicleType.HELICOPTER.maxSpeed, "cockpit armour");
+        h.assertTrue(v.bulletFactor(0.85f) <= 0.03f && v.bulletFactor(0.5f) == 0f, "stops rifle rounds, barely feels the .50 cal");
+        use(v, p, new ItemStack(VehicleUpgrade.HELI_FLARES.item()));
+        h.assertTrue(v.hasFlares() && v.smokeCapacity() == VehicleEntity.FLARE_SALVOS, "flare dispensers");
+        ItemStack flares = new ItemStack(ModItems.DECOY_FLARE.get(), 8);
+        for (int i = 0; i < 8; i++) use(v, p, flares);
+        h.assertTrue(v.smokeSalvos() == VehicleEntity.FLARE_SALVOS && flares.getCount() == 2, "six salvos loaded: " + v.smokeSalvos());
+        p.stopRiding();
+        p.startRiding(v, true);
+        // a guided missile coming in: with the flares out it loses its lock
+        ServerPlayer gunner = player(h);
+        ShellEntity missile = new ShellEntity(h.getLevel(), gunner, ShellEntity.Kind.ATGM, h.absoluteVec(new Vec3(4.5, 4, 0.5)), new Vec3(0, 0, 0.5));
+        v.launchSmoke(p);
+        h.assertTrue(v.flaresActive() && v.smokeSalvos() == VehicleEntity.FLARE_SALVOS - 1, "flares out");
+        h.getLevel().addFreshEntity(missile);
+        h.runAfterDelay(4, () -> {
+            h.assertTrue(missile.isRemoved() || missile.decoyed(), "missile decoyed");
+            missile.discard();
+            // removing the dispensers (after the sponson tanks, the newer kit) hands the remaining flares back
+            p.stopRiding();
+            p.getInventory().clearContent();
+            p.setShiftKeyDown(true);
+            use(v, p, new ItemStack(ModItems.TOOLKIT.get()));
+            h.assertTrue(!v.has(VehicleUpgrade.HELI_FUEL) && v.hasFlares(), "tanks off first");
+            use(v, p, new ItemStack(ModItems.TOOLKIT.get()));
+            p.setShiftKeyDown(false);
+            h.assertTrue(!v.hasFlares() && p.getInventory().countItem(ModItems.DECOY_FLARE.get()) == VehicleEntity.FLARE_SALVOS - 1,
+                    "flares back: " + p.getInventory().countItem(ModItems.DECOY_FLARE.get()));
+            h.succeed();
+        });
+    }
 }

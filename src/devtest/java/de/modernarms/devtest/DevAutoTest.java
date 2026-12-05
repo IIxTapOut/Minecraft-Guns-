@@ -286,6 +286,115 @@ public final class DevAutoTest {
         });
     }
 
+    private static void helicopterScenes() {
+        var HT = de.modernarms.vehicle.VehicleType.HELICOPTER;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnVehicle(lvl, HT, 0.5, 12.5, 210f);
+                spawnVehicle(lvl, HT, 18.5, 12.5, 150f, de.modernarms.vehicle.VehicleUpgrade.HELI_ARMOR,
+                        de.modernarms.vehicle.VehicleUpgrade.HELI_ATGM, de.modernarms.vehicle.VehicleUpgrade.HELI_SIGHT,
+                        de.modernarms.vehicle.VehicleUpgrade.HELI_FLARES, de.modernarms.vehicle.VehicleUpgrade.HELI_FUEL);
+                look(sp, 7.5, -57.5, 4.0, 0.5, -58.6, 12.5);
+            });
+        });
+        step(40, mc -> shot(mc, "heli"));
+        step(5, mc -> server(mc, sp -> look(sp, -7.0, -56.5, 20.5, 0.5, -58.6, 12.5)));
+        step(25, mc -> shot(mc, "heli_rear"));
+        step(5, mc -> server(mc, sp -> look(sp, 25.5, -57.5, 5.5, 18.5, -58.6, 12.5)));
+        step(25, mc -> shot(mc, "heli_upg"));
+        step(5, mc -> server(mc, sp -> look(sp, 10.5, -55.5, 19.0, 18.5, -58.6, 12.5)));
+        step(25, mc -> shot(mc, "heli_upg_rear"));
+        // flight: the upgraded one, pointing north towards a row of targets
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            find(sp, e -> e.type == HT && e.upgrades() == 0).discard();
+            for (int i = 0; i < 5; i++) {
+                var husk = EntityType.HUSK.create(lvl);
+                husk.moveTo(-4 + i * 2, -60, 75, 0, 0);
+                husk.setNoAi(true);
+                lvl.addFreshEntity(husk);
+            }
+            for (int x = -5; x <= 5; x++) lvl.setBlockAndUpdate(new BlockPos(x, -60, 78), Blocks.STONE_BRICKS.defaultBlockState());
+            var v = find(sp, e -> e.type == HT && e.upgrades() != 0);
+            v.moveTo(0.5, -60, 10.5, 0f, 0f);
+            v.turretYaw = v.prevTurretYaw = 0f;
+            sp.teleportTo(lvl, 0.5, -60, 8.0, 0f, 0f);
+        }));
+        step(10, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.startRiding(find(sp, e -> e.type == HT && e.upgrades() != 0), true);
+        }));
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setYRot(0f);
+            mc.player.setXRot(10f);
+        });
+        step(30, mc -> shot(mc, "heli_spool"));
+        step(80, mc -> {
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("HELI rotor {} y {}", v.rotor, v.getY());
+            key(mc.options.keyJump, true);
+        });
+        step(30, mc -> shot(mc, "heli_climb"));
+        step(10, mc -> {
+            key(mc.options.keyJump, false);
+            key(mc.options.keyUp, true);
+        });
+        step(25, mc -> shot(mc, "heli_forward"));
+        step(5, mc -> {
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("HELI fwd speed {} alt {} pitch {} y {}", v.measuredSpeed, v.altitude, v.tiltPitch, v.getY());
+            key(mc.options.keyUp, false);
+            key(mc.options.keyLeft, true);
+        });
+        step(12, mc -> shot(mc, "heli_bank"));
+        step(3, mc -> key(mc.options.keyLeft, false));
+        step(30, mc -> {
+            // hover and look at the targets
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            var t = new net.minecraft.world.phys.Vec3(0.5, -59.0, 75.5);
+            var d = t.subtract(mc.player.getEyePosition());
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+            LOG.info("HELI hover at {} alt {} yaw {}", v.position(), v.altitude, v.getYRot());
+        });
+        step(20, mc -> shot(mc, "heli_aim"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(8, mc -> shot(mc, "heli_gun"));
+        step(12, mc -> key(mc.options.keyAttack, false));
+        step(5, mc -> shot(mc, "heli_gun_hits"));
+        step(2, mc -> KeyMapping.click(InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_V, 0)));
+        step(10, mc -> key(mc.options.keyAttack, true));
+        step(5, mc -> shot(mc, "heli_rockets"));
+        step(10, mc -> key(mc.options.keyAttack, false));
+        step(15, mc -> shot(mc, "heli_rocket_hits"));
+        step(5, mc -> KeyMapping.click(InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_R, 0)));
+        step(6, mc -> shot(mc, "heli_flares"));
+        step(5, mc -> {
+            mc.player.setXRot(10f);
+            key(mc.options.keySprint, true);
+        });
+        step(40, mc -> shot(mc, "heli_descend"));
+        step(40, mc -> {
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("HELI landed {} alt {} health {} husks {}", v.onGround(), v.altitude, v.getHealth(),
+                    mc.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, new net.minecraft.world.phys.AABB(-20, -64, 60, 20, -40, 90)).size());
+            shot(mc, "heli_landed");
+            key(mc.options.keySprint, false);
+        });
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void gunScenes(String prefix, String[] ids, int[] totals) {
         step(20, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
@@ -808,6 +917,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("artillery")) {
             artilleryScenes();
+            return;
+        }
+        if (SCENE.equals("helicopter")) {
+            helicopterScenes();
             return;
         }
         if (SCENE.equals("launchers")) {

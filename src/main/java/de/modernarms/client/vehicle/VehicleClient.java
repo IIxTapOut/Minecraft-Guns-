@@ -84,6 +84,7 @@ public final class VehicleClient {
             v.inputForward = p.input.forwardImpulse;
             v.inputSteer = p.input.leftImpulse;
             v.inputBrake = p.input.jumping;
+            v.inputDown = v.type.aircraft && mc.screen == null && mc.options.keySprint.isDown();
             boolean fire = mc.screen == null && mc.options.keyAttack.isDown();
             if (fire != fireSent) {
                 send(Action.FIRE, fire);
@@ -102,8 +103,19 @@ public final class VehicleClient {
         ENGINES.values().removeIf(EngineSound::isStopped);
         if (mc.level == null) return;
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof VehicleEntity v && v.engineRunning() && !ENGINES.containsKey(v.getId())
-                    && v.distanceToSqr(mc.player) < 64 * 64) {
+            if (!(e instanceof VehicleEntity v) || ENGINES.containsKey(v.getId())) continue;
+            if (v.type.aircraft) {
+                // the rotor is heard from far away, also while it winds down
+                if ((v.engineRunning() || v.rotor > 0.05f) && v.distanceToSqr(mc.player) < 128 * 128) {
+                    EngineSound s = new EngineSound(v);
+                    ENGINES.put(v.getId(), s);
+                    if (v.engineRunning() && v.rotor < 0.15f) mc.getSoundManager().play(new SimpleSoundInstance(ModSounds.HELI_START.get(),
+                            SoundSource.NEUTRAL, 1f, 1f, v.getRandom(), v.getX(), v.getY() + 2, v.getZ()));
+                    mc.getSoundManager().play(s);
+                }
+                continue;
+            }
+            if (v.engineRunning() && v.distanceToSqr(mc.player) < 64 * 64) {
                 EngineSound s = new EngineSound(v);
                 ENGINES.put(v.getId(), s);
                 mc.getSoundManager().play(new SimpleSoundInstance(ModSounds.ENGINE_START.get(), SoundSource.NEUTRAL, 0.9f, 1f,
@@ -154,7 +166,7 @@ public final class VehicleClient {
         if (driver) drawAim(g, mc, v, pt, w, h);
 
         int x = 10, y = h - 72;
-        boolean extra = v.hasSmoke() || v.hasCamo();
+        boolean extra = v.hasSmoke() || v.hasCamo() || v.type.aircraft;
         int pw = 164; // panel width
         g.fill(x - 4, y - 4, x + pw + 4, y + (extra ? 64 : 54), 0x70000000);
         Component name = Component.translatable("item.modernarms." + v.type.itemId());
@@ -191,9 +203,19 @@ public final class VehicleClient {
             g.fill(x, y + 48, x + Math.round(pw * Mth.clamp(frac, 0f, 1f)), y + 50, reload <= 0 ? 0xFF60D060 : 0xFFE0A030);
             if (driver && reload > 0) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.loading"), w / 2, h / 2 + 14, 0xFFE0A030);
         }
-        if (v.hasSmoke()) {
-            String sm = Component.translatable("hud.modernarms.vehicle.smoke", v.smokeSalvos()).getString();
+        if (v.hasSmoke() || v.hasFlares()) {
+            String sm = Component.translatable(v.hasFlares() ? "hud.modernarms.vehicle.flares" : "hud.modernarms.vehicle.smoke",
+                    v.smokeSalvos()).getString();
             g.drawString(font, sm, x, y + 54, v.smokeSalvos() > 0 ? 0xFFBBBBBB : 0xFFFF6040, true);
+        }
+        if (v.type.aircraft) {
+            Component alt = Component.translatable("hud.modernarms.vehicle.altitude", Math.round(v.altitude));
+            g.drawString(font, alt, x + pw - font.width(alt), y + 54, 0xFFFFFFFF, true);
+            if (driver && v.engineRunning() && v.rotor < de.modernarms.vehicle.Flight.LIFT_ROTOR) {
+                g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.rotor_spool", Math.round(v.rotor * 100)),
+                        w / 2, h / 2 + 26, 0xFFE0A030);
+                g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.heli_controls"), w / 2, h / 2 + 38, 0xFFBBBBBB);
+            }
         }
         if (v.hidden()) {
             Component hid = Component.translatable("hud.modernarms.vehicle.hidden");
@@ -228,6 +250,15 @@ public final class VehicleClient {
         g.fill(cx, cy + 2, cx + 1, cy + 6, 0xC0FFFFFF);
         float yawDiff = Mth.wrapDegrees(Mth.rotLerp(pt, v.prevTurretYaw, v.turretYaw) - p.getViewYRot(pt));
         float pitchDiff = Mth.lerp(pt, v.prevGunPitch, v.gunPitch) - p.getViewXRot(pt);
+        VehicleWeapon wpn = v.currentWeapon();
+        if (wpn.fixedForward()) {
+            // rockets go along the nose: the circle shows where, the crosshair has to be brought onto the target with it
+            float[] a = v.fixedAimAngles(p.getViewYRot(pt), p.getViewXRot(pt));
+            yawDiff = Mth.wrapDegrees(a[0] - p.getViewYRot(pt));
+            pitchDiff = a[1] - p.getViewXRot(pt);
+        } else if (v.type.aircraft && wpn == VehicleWeapon.ATGM) {
+            yawDiff = pitchDiff = 0; // the missile flies to the crosshair
+        }
         double fov = Math.toRadians(mc.options.fov().get() * 0.5);
         double scale = (h / 2.0) / Math.tan(fov);
         int mx = cx + (int) Math.round(Math.tan(Math.toRadians(Mth.clamp(yawDiff, -80, 80))) * scale);
@@ -275,7 +306,8 @@ public final class VehicleClient {
         private final VehicleEntity v;
 
         EngineSound(VehicleEntity v) {
-            super(v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(), SoundSource.NEUTRAL, v.getRandom());
+            super(v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
+                    SoundSource.NEUTRAL, v.getRandom());
             this.v = v;
             this.looping = true;
             this.delay = 0;
@@ -287,13 +319,21 @@ public final class VehicleClient {
 
         @Override
         public void tick() {
-            if (v.isRemoved() || !v.engineRunning()) {
+            if (v.isRemoved() || (v.type.aircraft ? v.rotor <= 0.02f : !v.engineRunning())) {
                 stop();
                 return;
             }
             x = v.getX();
             y = v.getY() + 0.8;
             z = v.getZ();
+            if (v.type.aircraft) {
+                // turbine whine and blade slap rise with the rotor speed; climbing loads the rotor
+                boolean pull = v.isControlledByLocalInstance() && (v.inputBrake || v.inputForward != 0);
+                float r = v.rotor;
+                pitch += ((0.55f + 0.45f * r + (pull ? 0.05f : 0f)) - pitch) * 0.15f;
+                volume += ((0.15f + 0.95f * r * r) - volume) * 0.2f;
+                return;
+            }
             float load = (float) Mth.clamp(v.measuredSpeed / v.maxSpeed(), 0, 1.2);
             boolean throttle = v.isControlledByLocalInstance() && v.inputForward != 0;
             float target = (0.62f + load * 0.75f + (throttle ? 0.1f : 0f)) * v.type.enginePitch;
