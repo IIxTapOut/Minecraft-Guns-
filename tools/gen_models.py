@@ -953,7 +953,7 @@ public final class GunModelInfo {
 
 # ------------------------------------------------------------------ small item models (ammo, attachments, parts)
 
-def small_model(name, parts, length_hint=None, flat_gui=False):
+def small_model(name, parts, length_hint=None, flat_gui=False, hand=1.0):
     """Simple centred 3D model for inventory items, built in a 16x16x16 space (x = length)."""
     els = []
     for p in parts:
@@ -981,10 +981,10 @@ def small_model(name, parts, length_hint=None, flat_gui=False):
         'gui': {'rotation': gui_rot, 'translation': display_translation(gui_rot, s_gui, centre, (0, 0, 0)), 'scale': [s_gui] * 3},
         'ground': {'rotation': [0, 0, 0], 'translation': display_translation([0, 0, 0], s_gui * 0.45, centre, (0, 0.1, 0)), 'scale': [s_gui * 0.45] * 3},
         'fixed': {'rotation': [0, -90, 0], 'translation': display_translation([0, -90, 0], s_gui, centre, (0, 0, 0)), 'scale': [s_gui] * 3},
-        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': display_translation([75, 45, 0], s_gui * 0.4, centre, (0, 0.15, 0.05)), 'scale': [s_gui * 0.4] * 3},
-        'thirdperson_lefthand': {'rotation': [75, 45, 0], 'translation': display_translation([75, 45, 0], s_gui * 0.4, centre, (0, 0.15, 0.05)), 'scale': [s_gui * 0.4] * 3},
-        'firstperson_righthand': {'rotation': [0, -45, 0], 'translation': display_translation([0, -45, 0], s_gui * 0.45, centre, (0, 0.1, 0)), 'scale': [s_gui * 0.45] * 3},
-        'firstperson_lefthand': {'rotation': [0, -45, 0], 'translation': display_translation([0, -45, 0], s_gui * 0.45, centre, (0, 0.1, 0)), 'scale': [s_gui * 0.45] * 3},
+        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': display_translation([75, 45, 0], s_gui * 0.4 * hand, centre, (0, 0.15, 0.05)), 'scale': [s_gui * 0.4 * hand] * 3},
+        'thirdperson_lefthand': {'rotation': [75, 45, 0], 'translation': display_translation([75, 45, 0], s_gui * 0.4 * hand, centre, (0, 0.15, 0.05)), 'scale': [s_gui * 0.4 * hand] * 3},
+        'firstperson_righthand': {'rotation': [0, -45, 0], 'translation': display_translation([0, -45, 0], s_gui * 0.45 * hand, centre, (0, 0.1, 0)), 'scale': [s_gui * 0.45 * hand] * 3},
+        'firstperson_lefthand': {'rotation': [0, -45, 0], 'translation': display_translation([0, -45, 0], s_gui * 0.45 * hand, centre, (0, 0.1, 0)), 'scale': [s_gui * 0.45 * hand] * 3},
     }
     write_json(f'models/item/{name}.json', {'texture_size': [64, 64],
                'textures': {'0': 'modernarms:item/gun_materials', 'particle': 'modernarms:item/gun_materials'},
@@ -1087,6 +1087,20 @@ def build_small():
     small_model('laser', [Part(4, 11, 3.5, 6.5, 2.4, 'tan'), Part(11, 11.1, 5.2, 6.0, 0.8, 'red'),
                           Part(11, 11.1, 4.0, 4.8, 0.8, 'glass'), Part(6, 8, 6.5, 7.0, 1.2, 'black_metal'),
                           Part(5, 10, 3.0, 3.5, 1.6, 'black_metal')])
+
+    # grenades (upright, x = width)
+    small_model('frag_grenade', [Part(5.0, 11.0, 3.5, 9.5, 5.0, 'od_green'), Part(5.6, 10.4, 2.9, 10.1, 4.0, 'od_green'),
+                                 Part(4.4, 11.6, 4.1, 8.9, 4.0, 'od_green'), Part(5.6, 10.4, 4.1, 8.9, 6.2, 'od_green'),
+                                 Part(5.4, 10.6, 6.2, 6.6, 5.4, 'black_metal'),
+                                 Part(7.0, 9.0, 10.0, 11.8, 2.0, 'gunmetal'), Part(6.6, 9.4, 11.8, 12.3, 2.2, 'gunmetal'),
+                                 Part(9.0, 10.4, 11.5, 12.2, 1.4, 'steel'), Part(10.4, 11.0, 5.5, 12.2, 1.4, 'steel'),
+                                 Part(4.6, 6.6, 10.6, 12.6, 0.3, 'steel', z=1.3), Part(6.6, 7.0, 11.3, 11.7, 0.3, 'steel', z=1.0)], hand=0.45)
+    small_model('flashbang', [Part(6.0, 10.0, 1.5, 11.5, 3.0, 'gunmetal'), Part(6.5, 9.5, 1.5, 11.5, 4.0, 'gunmetal')]
+                + [Part(5.95, 10.05, y, y + 0.7, 3.1, 'black_metal') for y in (3.0, 5.6, 8.2)]
+                + [Part(6.45, 9.55, y, y + 0.7, 4.1, 'black_metal') for y in (3.0, 5.6, 8.2)]
+                + [Part(7.0, 9.0, 11.5, 13.0, 1.8, 'steel'), Part(9.0, 10.6, 12.4, 13.0, 1.2, 'steel'),
+                   Part(10.0, 10.6, 6.0, 12.4, 1.2, 'steel'), Part(4.8, 6.8, 12.0, 14.0, 0.3, 'steel', z=1.0),
+                   Part(6.8, 7.2, 12.8, 13.2, 0.3, 'steel', z=0.8)], hand=0.45)
 
     # parts
     small_model('short_barrel', [Part(4, 12, 4.4, 5.6, 1.2, 'black_metal'), Part(4.01, 11.99, 4.5, 5.5, 0.98, 'black_metal', roll=True),

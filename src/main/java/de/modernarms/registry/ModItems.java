@@ -70,6 +70,14 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> GUNSMITH_TABLE =
             REGISTER.registerSimpleBlockItem(ModBlocks.GUNSMITH_TABLE);
 
+    public static final DeferredItem<de.modernarms.item.GrenadeItem> FRAG_GRENADE = REGISTER.registerItem("frag_grenade",
+            p -> new de.modernarms.item.GrenadeItem(p, de.modernarms.entity.GrenadeEntity.Kind.FRAG, 80), new Item.Properties().stacksTo(8));
+    public static final DeferredItem<de.modernarms.item.GrenadeItem> FLASHBANG = REGISTER.registerItem("flashbang",
+            p -> new de.modernarms.item.GrenadeItem(p, de.modernarms.entity.GrenadeEntity.Kind.FLASH, 40), new Item.Properties().stacksTo(8));
+
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> MERCENARY_SPAWN_EGG = REGISTER.registerItem("mercenary_spawn_egg",
+            p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.MERCENARY, 0x5C5A3E, 0x1E1E1E, p), new Item.Properties());
+
     private static DeferredItem<Item> part(String name) {
         DeferredItem<Item> item = REGISTER.registerSimpleItem(name, new Item.Properties());
         PARTS.add(item);

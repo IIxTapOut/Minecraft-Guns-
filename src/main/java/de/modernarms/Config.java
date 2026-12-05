@@ -17,6 +17,15 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue CREATIVE_INFINITE_AMMO = BUILDER
             .comment("Players in creative mode don't need ammunition to reload")
             .define("creativeInfiniteAmmo", true);
+    public static final ModConfigSpec.BooleanValue GRENADE_BLOCK_DAMAGE = BUILDER
+            .comment("Frag grenades destroy blocks (like TNT, but weaker)")
+            .define("grenadeBlockDamage", false);
+    public static final ModConfigSpec.DoubleValue MERCENARY_DAMAGE = BUILDER
+            .comment("Damage multiplier for guns fired by mercenaries (they aim worse than players, this keeps them fair)")
+            .defineInRange("mercenaryDamageMultiplier", 0.6, 0.0, 5.0);
+    public static final ModConfigSpec.BooleanValue MERCENARY_SPAWNS = BUILDER
+            .comment("Armed mercenaries spawn naturally in the overworld")
+            .define("mercenarySpawns", true);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

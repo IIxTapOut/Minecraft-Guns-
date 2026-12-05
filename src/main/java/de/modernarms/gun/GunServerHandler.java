@@ -309,10 +309,10 @@ public final class GunServerHandler {
      * Close sound for everyone near the shooter, plus a muffled, echoing distant variant for players further
      * away (a rifle is heard far beyond the 16 * volume blocks the close sound reaches).
      */
-    private static void playShotSound(ServerLevel level, ServerPlayer sp, GunStats st, SoundEvent close, float volume,
+    public static void playShotSound(ServerLevel level, net.minecraft.world.entity.LivingEntity sp, GunStats st, SoundEvent close, float volume,
                                       boolean suppressed, float pitch) {
         double closeRange = 16.0 * Math.max(1.0f, volume);
-        level.playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), close, SoundSource.PLAYERS, volume, pitch);
+        level.playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), close, sp instanceof ServerPlayer ? SoundSource.PLAYERS : SoundSource.HOSTILE, volume, pitch);
         if (suppressed) return;
         SoundEvent far = switch (st.gunClass()) {
             case PISTOL, SMG -> ModSounds.DISTANT_PISTOL.get();
@@ -328,7 +328,7 @@ public final class GunServerHandler {
         var holder = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(far);
         for (ServerPlayer other : level.players()) {
             double d = other.distanceTo(sp);
-            if (d < closeRange * 0.75 || d > farRange) continue;
+            if (other == sp || d < closeRange * 0.75 || d > farRange) continue;
             // place the sound 12 blocks from the listener in the shooter's direction, scale volume by distance
             Vec3 dir = sp.getEyePosition().subtract(other.getEyePosition()).normalize();
             Vec3 at = other.getEyePosition().add(dir.scale(Math.min(12.0, d)));
@@ -350,7 +350,7 @@ public final class GunServerHandler {
         }
     }
 
-    private static Vec3 applySpread(Vec3 dir, float spreadDeg, RandomSource rnd) {
+    public static Vec3 applySpread(Vec3 dir, float spreadDeg, RandomSource rnd) {
         if (spreadDeg <= 0) return dir;
         double r = Math.toRadians(spreadDeg * 0.5) * Math.sqrt(rnd.nextDouble());
         double theta = rnd.nextDouble() * Math.PI * 2;

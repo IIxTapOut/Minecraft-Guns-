@@ -382,6 +382,86 @@ public final class DevAutoTest {
         step(10, mc -> shot(mc, "gunsmith_gui_empty"));
         step(2, mc -> server(mc, sp -> sp.closeContainer()));
         step(5, mc -> {});
+        // grenades: real throw via the use key
+        step(5, mc -> server(mc, sp -> {
+            sp.getInventory().setItem(7, new ItemStack(de.modernarms.registry.ModItems.FRAG_GRENADE.get(), 4));
+            sp.getInventory().setItem(6, new ItemStack(de.modernarms.registry.ModItems.FLASHBANG.get(), 4));
+            sp.teleportTo(sp.serverLevel(), 0.5, -60, 10.5, 180f, -10f);
+            for (net.minecraft.world.entity.Mob m : sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(40))) m.discard();
+            var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(sp.serverLevel());
+            z.moveTo(1.5, -60, -2.5, 0f, 0f);
+            z.setNoAi(true);
+            z.setPersistenceRequired();
+            sp.serverLevel().addFreshEntity(z);
+        }));
+        step(5, mc -> {
+            select(mc, 7);
+            mc.player.setYRot(180f);
+            mc.player.setXRot(-10f);
+        });
+        step(2, mc -> key(mc.options.keyUse, true));
+        step(6, mc -> shot(mc, "grenade_cooking"));
+        step(6, mc -> key(mc.options.keyUse, false));
+        step(4, mc -> shot(mc, "grenade_flight"));
+        step(30, mc -> shot(mc, "grenade_landed"));
+        step(36, mc -> shot(mc, "grenade_explosion"));
+        step(20, mc -> {
+            server(mc, sp -> LOG.info("autotest zombie after frag: {}", sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class,
+                    sp.getBoundingBox().inflate(40)).stream().map(zz -> zz.getHealth()).toList()));
+            shot(mc, "grenade_after");
+            select(mc, 6);
+        });
+        step(5, mc -> {
+            key(mc.options.keyShift, true);   // underhand roll: lands close
+            key(mc.options.keyUse, true);
+        });
+        step(10, mc -> {
+            key(mc.options.keyUse, false);
+            mc.player.setXRot(20f);
+        });
+        step(3, mc -> key(mc.options.keyShift, false));
+        step(29, mc -> shot(mc, "flashbang"));
+        step(20, mc -> shot(mc, "flashbang_fade"));
+        step(60, mc -> {});
+        // mercenaries
+        step(5, mc -> server(mc, sp -> {
+            var lvl = sp.serverLevel();
+            for (net.minecraft.world.entity.Mob m : lvl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(60))) m.discard();
+            sp.teleportTo(lvl, 0.5, -60, 10.5, 90f, 5f);
+            var golem = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(lvl);
+            golem.moveTo(-14.5, -60, 10.5, -90f, 0f);
+            golem.setNoAi(true);
+            lvl.addFreshEntity(golem);
+            String[] guns = {"ak47", "mp5", "remington_870"};
+            for (int i = 0; i < 3; i++) {
+                var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                m.moveTo(-1.5 - i * 1.5, -60, 6.5 + i * 3.5, 90f, 0f);
+                m.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(m.blockPosition()), net.minecraft.world.entity.MobSpawnType.COMMAND, null);
+                m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, de.modernarms.registry.ModItems.GUNS.get(guns[i]).get().createFull());
+                m.setGrenades(0);
+                m.setPersistenceRequired();
+                lvl.addFreshEntity(m);
+                m.setTarget(golem);
+            }
+        }));
+        step(5, mc -> {
+            select(mc, 0);
+            mc.player.setYRot(90f);
+            mc.player.setXRot(5f);
+        });
+        step(40, mc -> shot(mc, "mercenaries"));
+        step(40, mc -> shot(mc, "mercenaries_fight"));
+        step(5, mc -> server(mc, sp -> {
+            sp.teleportTo(sp.serverLevel(), -3.0, -60, 1.5, 0f, 10f);
+        }));
+        step(5, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(10f);
+        });
+        step(20, mc -> shot(mc, "mercenary_close"));
+        step(5, mc -> server(mc, sp -> {
+            for (net.minecraft.world.entity.Mob m : sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(60))) m.discard();
+        }));
         // inventory screen
         step(5, mc -> mc.setScreen(new InventoryScreen(mc.player)));
         step(15, mc -> shot(mc, "inventory"));

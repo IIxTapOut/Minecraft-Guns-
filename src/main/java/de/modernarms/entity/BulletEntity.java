@@ -61,6 +61,9 @@ public class BulletEntity extends Projectile {
     private float diameterMm = 8f;
     private de.modernarms.gun.AmmoKind kind = de.modernarms.gun.AmmoKind.BALL;
     private boolean penetrated;
+    /** Grenade fragment: own damage type, may hit the thrower, short range. */
+    private boolean fragment;
+    private double maxDistance = Double.MAX_VALUE;
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> TRACER =
             net.minecraft.network.syncher.SynchedEntityData.defineId(BulletEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
     /** Full velocity; the vanilla spawn packet clamps velocity to 3.9 blocks/tick, far below a bullet's. */
@@ -83,6 +86,11 @@ public class BulletEntity extends Projectile {
         this.headshotMult = headshotMult;
         this.effectiveRange = effectiveRange;
         this.knockback = knockback;
+    }
+
+    public void setFragment(double maxDistance) {
+        this.fragment = true;
+        this.maxDistance = maxDistance;
     }
 
     public void setDiameter(float mm) {
@@ -146,6 +154,10 @@ public class BulletEntity extends Projectile {
             return;
         }
         if (++life > MAX_LIFE) {
+            discard();
+            return;
+        }
+        if (position().distanceToSqr(origin) > maxDistance * maxDistance) {
             discard();
             return;
         }
@@ -321,14 +333,14 @@ public class BulletEntity extends Projectile {
             falloff = Math.max(0.5f, 1f - (dist - effectiveRange) / (effectiveRange * 2f));
         }
         boolean headshot = false;
-        if (Config.HEADSHOTS.get() && target instanceof LivingEntity living) {
+        if (!fragment && Config.HEADSHOTS.get() && target instanceof LivingEntity living) {
             double headBottom = living.getEyeY() - living.getBbHeight() * 0.13;
             headshot = hitPos.y >= headBottom && living.getBbHeight() > 0.6f;
         }
         float dmg = (float) (damage * falloff * (headshot ? headshotMult : 1f) * Config.DAMAGE_MULTIPLIER.get());
 
         var type = sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                .getHolderOrThrow(headshot ? ModDamageTypes.HEADSHOT : ModDamageTypes.BULLET);
+                .getHolderOrThrow(fragment ? ModDamageTypes.SHRAPNEL : headshot ? ModDamageTypes.HEADSHOT : ModDamageTypes.BULLET);
         BulletDamageSource source = new BulletDamageSource(type, this, getOwner(), armorPen);
 
         Vec3 prevMotion = target.getDeltaMovement();
@@ -357,7 +369,8 @@ public class BulletEntity extends Projectile {
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        if (target == getOwner() && life < 5) return false;
+        if (target == getOwner() && life < 5 && !fragment) return false;
+        if (getOwner() instanceof MercenaryEntity && target instanceof MercenaryEntity && !fragment) return false; // no friendly fire
         return super.canHitEntity(target) && !(target instanceof BulletEntity);
     }
 

@@ -359,4 +359,99 @@ public class GunGameTests {
         p.discard();
         h.succeed();
     }
+
+    private static de.modernarms.entity.GrenadeEntity grenade(GameTestHelper h, de.modernarms.entity.GrenadeEntity.Kind kind, Vec3 rel, int fuse) {
+        var g = new de.modernarms.entity.GrenadeEntity(h.getLevel(), null, kind, fuse);
+        Vec3 a = h.absoluteVec(rel);
+        g.setPos(a.x, a.y, a.z);
+        g.setDeltaMovement(Vec3.ZERO);
+        h.getLevel().addFreshEntity(g);
+        return g;
+    }
+
+    private static void wall(GameTestHelper h, int z) {
+        for (int x = 1; x <= 7; x++) for (int y = 2; y <= 5; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 40)
+    public static void fragGrenadeHurtsNearbyCoverProtects(GameTestHelper h) {
+        wall(h, 7);
+        Mob near = target(h, EntityType.HUSK, new BlockPos(4, 2, 4));
+        Mob covered = target(h, EntityType.HUSK, new BlockPos(4, 2, 9));
+        grenade(h, de.modernarms.entity.GrenadeEntity.Kind.FRAG, new Vec3(4.5, 2.0, 2.5), 2);
+        h.runAtTickTime(8, () -> {
+            h.assertTrue(!near.isAlive() || near.getHealth() < 8f, "husk 1.5 blocks away should be badly hurt, health " + near.getHealth());
+            h.assertTrue(covered.getHealth() >= covered.getMaxHealth(), "husk behind the wall must be unhurt, health " + covered.getHealth());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 40)
+    public static void flashbangStunsOnlyMobsThatSeeIt(GameTestHelper h) {
+        wall(h, 8);
+        Mob looking = target(h, EntityType.HUSK, new BlockPos(4, 2, 6));
+        looking.setYRot(180f);
+        looking.setYHeadRot(180f);
+        Mob hidden = target(h, EntityType.HUSK, new BlockPos(4, 2, 10));
+        grenade(h, de.modernarms.entity.GrenadeEntity.Kind.FLASH, new Vec3(4.5, 2.0, 2.5), 2);
+        h.runAtTickTime(6, () -> {
+            h.assertTrue(looking.getPersistentData().getInt(de.modernarms.entity.GrenadeEntity.STUN_TAG) > 0, "husk facing the flash is stunned");
+            h.assertFalse(hidden.getPersistentData().contains(de.modernarms.entity.GrenadeEntity.STUN_TAG), "husk behind the wall is not");
+            h.assertTrue(looking.getHealth() >= looking.getMaxHealth(), "flashbang does no damage");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 20)
+    public static void grenadeThrowKeepsCookedFuse(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        Vec3 pos = h.absoluteVec(new Vec3(4.5, 2.0, 2.5));
+        p.moveTo(pos.x, pos.y, pos.z, 0f, 0f);
+        ItemStack stack = new ItemStack(ModItems.FRAG_GRENADE.get(), 2);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+        ModItems.FRAG_GRENADE.get().releaseUsing(stack, h.getLevel(), p, 72000 - 10);
+        var found = h.getLevel().getEntitiesOfClass(de.modernarms.entity.GrenadeEntity.class, p.getBoundingBox().inflate(4));
+        h.assertValueEqual(found.size(), 1, "one grenade thrown");
+        h.assertValueEqual(found.get(0).fuse(), 70, "fuse keeps burning from the pin pull");
+        h.assertTrue(found.get(0).getDeltaMovement().length() > 0.5, "thrown with speed");
+        h.assertValueEqual(stack.getCount(), 1, "one grenade used");
+        found.forEach(net.minecraft.world.entity.Entity::discard);
+        p.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 260)
+    public static void mercenaryShootsTarget(GameTestHelper h) {
+        var golem = h.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(4, 2, 12));
+        var merc = h.spawn(de.modernarms.registry.ModEntities.MERCENARY.get(), new BlockPos(4, 2, 1));
+        merc.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ModItems.GUNS.get("m4a1").get().createFull());
+        merc.setGrenades(0);
+        merc.setTarget(golem);
+        float max = golem.getMaxHealth();
+        h.succeedWhen(() -> {
+            merc.setTarget(golem);
+            h.assertTrue(golem.getHealth() < max - 3f, "mercenary should have hit the golem, health " + golem.getHealth());
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void structureChestsContainArms(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/simple_dungeon"));
+        var table = server.reloadableRegistries().getLootTable(key);
+        int ours = 0;
+        for (int i = 0; i < 40; i++) {
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, h.absoluteVec(new Vec3(1, 2, 1)))
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            for (ItemStack s : table.getRandomItems(params)) {
+                if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals(ModernArms.MODID)) ours++;
+            }
+        }
+        h.assertTrue(ours > 5, "dungeon chests should contain gun parts/ammo, found " + ours);
+        h.succeed();
+    }
 }

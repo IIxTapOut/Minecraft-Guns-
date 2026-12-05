@@ -109,6 +109,16 @@
   "ammo_kind.modernarms.slug": "Slug",
   "tooltip.modernarms.ammo_kind.slug": "One heavy projectile instead of pellets: accurate to ~45 m, +20% armor penetration",
   "tooltip.modernarms.stat.ammo_kind": "Loaded",
+  "entity.modernarms.mercenary": "Mercenary",
+  "item.modernarms.mercenary_spawn_egg": "Mercenary Spawn Egg",
+  "item.modernarms.frag_grenade": "Frag Grenade",
+  "item.modernarms.flashbang": "Flashbang",
+  "entity.modernarms.grenade": "Grenade",
+  "tooltip.modernarms.grenade.frag": "Blast + fragments: lethal to ~3 m, dangerous to ~8 m. Cover stops fragments. Fuse: 4 s",
+  "tooltip.modernarms.grenade.flash": "Blinds and stuns everyone looking at it – looking away helps. Mobs lose their target. Fuse: 2 s",
+  "tooltip.modernarms.grenade.use": "Hold right-click: pull the pin (fuse is running!) · Release: throw, hold longer = farther · Sneak: underhand roll",
+  "death.attack.modernarms.shrapnel": "%1$s was shredded by %2$s's grenade",
+  "death.attack.modernarms.shrapnel.item": "%1$s was shredded by %2$s's grenade",
   "block.modernarms.gunsmith_table": "Gunsmith Table",
   "container.modernarms.gunsmith_table": "Gunsmith Table",
   "gui.modernarms.gunsmith.help": "Put a gun into the big slot. Drag attachments into the slots around it to fit them, or take them out. The effect on the weapon stats is shown here.",
@@ -153,5 +163,7 @@
   "subtitles.modernarms.distant_shot": "Distant gunshot",
   "subtitles.modernarms.explosion": "Grenade explodes",
   "subtitles.modernarms.flashbang": "Flashbang detonates",
-  "subtitles.modernarms.grenade_pin": "Grenade pin pulled"
+  "subtitles.modernarms.grenade_pin": "Grenade pin pulled",
+  "subtitles.modernarms.flash_ring": "Ears ringing",
+  "subtitles.modernarms.grenade_bounce": "Grenade bounces"
 }

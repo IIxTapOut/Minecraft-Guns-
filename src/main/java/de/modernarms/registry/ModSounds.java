@@ -31,6 +31,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GRENADE_EXPLOSION = reg("grenade_explosion");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLASHBANG = reg("flashbang");
     public static final DeferredHolder<SoundEvent, SoundEvent> GRENADE_PIN = reg("grenade_pin");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLASH_RING = reg("flash_ring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRENADE_BOUNCE = reg("grenade_bounce");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAG_OUT = reg("mag_out");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAG_IN = reg("mag_in");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHARGE = reg("charge");

@@ -29,12 +29,15 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
+        e.registerEntityRenderer(ModEntities.GRENADE.get(), GrenadeRenderer::new);
+        e.registerEntityRenderer(ModEntities.MERCENARY.get(), MercenaryRenderer::new);
     }
 
     @SubscribeEvent
     public static void extensions(RegisterClientExtensionsEvent e) {
         Item[] guns = ModItems.GUNS.values().stream().map(h -> (Item) h.get()).toArray(Item[]::new);
         e.registerItem(new GunItemExtensions(), guns);
+        e.registerItem(new GrenadeItemExtensions(), ModItems.FRAG_GRENADE.get(), ModItems.FLASHBANG.get());
     }
 
     @SubscribeEvent
@@ -47,5 +50,6 @@ public final class ClientSetup {
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("scope"), GunHud::renderScope);
         e.registerAbove(VanillaGuiLayers.CROSSHAIR, ModernArms.id("gun_crosshair"), GunHud::renderCrosshair);
         e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("ammo"), GunHud::renderAmmo);
+        e.registerAboveAll(ModernArms.id("flash"), FlashOverlay::render);
     }
 }

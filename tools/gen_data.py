@@ -104,14 +104,62 @@ shaped('extended_mag', ['ITI', 'III'], {'I': I, 'T': 'minecraft:tripwire_hook'},
 shaped('variable_scope', ['ASA', 'IRI'], {'A': 'minecraft:amethyst_shard', 'S': SG, 'I': I, 'R': 'minecraft:redstone'}, M('variable_scope'))
 shaped('bipod', ['III', 'S S'], {'I': I, 'S': 'minecraft:stick'}, M('bipod'))
 shaped('flashlight', ['IGP'], {'I': I, 'G': 'minecraft:glowstone_dust', 'P': 'minecraft:glass_pane'}, M('flashlight'))
+shaped('frag_grenade', [' N ', 'IGI', 'IGI'], {'N': N, 'I': I, 'G': G}, M('frag_grenade'), 2)
+shaped('flashbang', [' N ', 'IGI', 'ILI'], {'N': N, 'I': I, 'G': G, 'L': 'minecraft:glowstone_dust'}, M('flashbang'), 2)
 shaped('gunsmith_table', ['III', 'PTP', 'P P'], {'I': I, 'T': 'minecraft:crafting_table', 'P': '#minecraft:planks'}, M('gunsmith_table'))
 shaped('laser', ['IRA'], {'I': I, 'R': 'minecraft:redstone', 'A': 'minecraft:amethyst_shard'}, M('laser'))
 write(f'data/{MOD}/recipe/attach_attachment.json', {'type': f'{MOD}:attachment', 'category': 'equipment'})
 
+# ------------------------------------------------------------------ mercenaries & structure loot
+write(f'data/{MOD}/neoforge/biome_modifier/mercenary_spawns.json', {
+    'type': 'neoforge:add_spawns', 'biomes': '#minecraft:is_overworld',
+    'spawners': {'type': f'{MOD}:mercenary', 'weight': 4, 'minCount': 1, 'maxCount': 3}})
+
+
+def item_entry(name, weight, lo=1, hi=1):
+    e = {'type': 'minecraft:item', 'name': name, 'weight': weight}
+    if hi > 1:
+        e['functions'] = [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]
+    return e
+
+
+PART_IDS = ['short_barrel', 'barrel', 'long_barrel', 'heavy_barrel', 'trigger_group', 'receiver', 'gas_system',
+            'wooden_stock', 'polymer_stock']
+common_ammo = ['ammo_9mm', 'ammo_45acp', 'ammo_556', 'ammo_762x39', 'ammo_12g']
+small = ([item_entry(M(p), 5) for p in PART_IDS]
+         + [item_entry(M(a), 4, 4, 14) for a in common_ammo]
+         + [item_entry(M('frag_grenade'), 2, 1, 2), item_entry(M('flashbang'), 1)]
+         + [item_entry(M(a), 1) for a in ('red_dot', 'grip', 'suppressor', 'flashlight')]
+         + [{'type': 'minecraft:empty', 'weight': 14}])
+large = ([item_entry(M(p), 4) for p in PART_IDS]
+         + [item_entry(M(a), 3, 8, 24) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28']]
+         + [item_entry(M(a), 1, 4, 12) for a in ('ammo_556_ap', 'ammo_762x39_tracer', 'ammo_12g_slug')]
+         + [item_entry(M('frag_grenade'), 3, 1, 3), item_entry(M('flashbang'), 2, 1, 2)]
+         + [item_entry(M(a), 2) for a in ('red_dot', 'acog', 'grip', 'suppressor', 'extended_mag', 'laser', 'flashlight', 'bipod')]
+         + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870')]
+         + [{'type': 'minecraft:empty', 'weight': 6}])
+write(f'data/{MOD}/loot_table/chests/arms_cache_small.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': small}]})
+write(f'data/{MOD}/loot_table/chests/arms_cache_large.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': {'type': 'minecraft:uniform', 'min': 2, 'max': 4}, 'entries': large}]})
+SMALL_CHESTS = ['simple_dungeon', 'abandoned_mineshaft', 'shipwreck_supply', 'village/village_weaponsmith',
+                'desert_pyramid', 'jungle_temple', 'buried_treasure', 'ruined_portal']
+LARGE_CHESTS = ['pillager_outpost', 'woodland_mansion', 'stronghold_corridor', 'ancient_city', 'bastion_other',
+                'end_city_treasure']
+for name, chests in (('arms_cache_small', SMALL_CHESTS), ('arms_cache_large', LARGE_CHESTS)):
+    write(f'data/{MOD}/loot_modifiers/{name}.json', {
+        'type': 'neoforge:add_table',
+        'conditions': [{'condition': 'minecraft:any_of', 'terms': [
+            {'condition': 'neoforge:loot_table_id', 'loot_table_id': f'minecraft:chests/{c}'} for c in chests]}],
+        'table': f'{MOD}:chests/{name}'})
+write('data/neoforge/loot_modifiers/global_loot_modifiers.json', {
+    'replace': False, 'entries': [f'{MOD}:arms_cache_small', f'{MOD}:arms_cache_large']})
+
 # ------------------------------------------------------------------ damage types & tags
 write(f'data/{MOD}/damage_type/bullet.json', {'message_id': f'{MOD}.bullet', 'exhaustion': 0.1, 'scaling': 'never'})
+write(f'data/{MOD}/damage_type/shrapnel.json', {'message_id': f'{MOD}.shrapnel', 'exhaustion': 0.1, 'scaling': 'never'})
 write(f'data/{MOD}/damage_type/headshot.json', {'message_id': f'{MOD}.headshot', 'exhaustion': 0.1, 'scaling': 'never'})
-dt = [f'{MOD}:bullet', f'{MOD}:headshot']
+dt = [f'{MOD}:bullet', f'{MOD}:headshot', f'{MOD}:shrapnel']
 write('data/minecraft/tags/damage_type/bypasses_cooldown.json', {'values': dt})
 write('data/minecraft/tags/damage_type/no_knockback.json', {'values': dt})
 write('data/minecraft/tags/damage_type/is_player_attack.json', {'values': []})
@@ -132,6 +180,8 @@ snd('slide_release', ['mech/slide_release'], 'reload')
 snd('grenade_explosion', [f'grenade/explosion_{i}' for i in range(1, 4)], 'explosion')
 snd('flashbang', ['grenade/flashbang'], 'flashbang')
 snd('grenade_pin', ['grenade/pin'], 'grenade_pin')
+snd('flash_ring', ['grenade/ring'], 'flash_ring')
+snd('grenade_bounce', ['grenade/bounce_1', 'grenade/bounce_2'], 'grenade_bounce')
 for n, sub in [('mag_out', 'reload'), ('mag_in', 'reload'), ('charge', 'reload'), ('bolt', 'bolt'),
                ('pump', 'pump'), ('shell_insert', 'reload'), ('belt', 'reload'), ('dry_fire', 'dry_fire'),
                ('fire_mode', 'fire_mode'), ('attach', 'attach')]:
@@ -235,6 +285,19 @@ def lang(de):
         L[f'ammo_kind.{MOD}.{k}'] = t(dn, en)
         L[f'tooltip.{MOD}.ammo_kind.{k}'] = t(dd, ed)
     L[f'tooltip.{MOD}.stat.ammo_kind'] = t('Geladen', 'Loaded')
+    L[f'entity.{MOD}.mercenary'] = t('Söldner', 'Mercenary')
+    L[f'item.{MOD}.mercenary_spawn_egg'] = t('Söldner-Spawn-Ei', 'Mercenary Spawn Egg')
+    L[f'item.{MOD}.frag_grenade'] = t('Splittergranate', 'Frag Grenade')
+    L[f'item.{MOD}.flashbang'] = t('Blendgranate', 'Flashbang')
+    L[f'entity.{MOD}.grenade'] = t('Granate', 'Grenade')
+    L[f'tooltip.{MOD}.grenade.frag'] = t('Explosion + Splitter: tödlich bis ~3 m, gefährlich bis ~8 m. Deckung schützt vor Splittern. Zünder: 4 s',
+                                         'Blast + fragments: lethal to ~3 m, dangerous to ~8 m. Cover stops fragments. Fuse: 4 s')
+    L[f'tooltip.{MOD}.grenade.flash'] = t('Blendet und betäubt alle, die hinsehen – weggucken hilft. Monster verlieren ihr Ziel. Zünder: 2 s',
+                                          'Blinds and stuns everyone looking at it – looking away helps. Mobs lose their target. Fuse: 2 s')
+    L[f'tooltip.{MOD}.grenade.use'] = t('Rechtsklick halten: Stift ziehen (Zünder läuft!) · Loslassen: werfen, länger halten = weiter · Schleichen: rollen',
+                                        'Hold right-click: pull the pin (fuse is running!) · Release: throw, hold longer = farther · Sneak: underhand roll')
+    L[f'death.attack.{MOD}.shrapnel'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
+    L[f'death.attack.{MOD}.shrapnel.item'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
     L[f'block.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
     L[f'container.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
     L[f'gui.{MOD}.gunsmith.help'] = t('Lege eine Waffe in den großen Platz. Ziehe Aufsätze in die Plätze drumherum, um sie anzubringen, oder nimm sie heraus. Hier siehst du dann, wie sich die Werte ändern.',
@@ -267,7 +330,8 @@ def lang(de):
             'hit': ('Treffer', 'Hit'), 'headshot': ('Kopftreffer', 'Headshot'), 'impact': ('Einschlag', 'Bullet impact'),
             'flyby': ('Kugel fliegt vorbei', 'Bullet whizzes'), 'distant_shot': ('Entfernter Schuss', 'Distant gunshot'),
             'explosion': ('Granate explodiert', 'Grenade explodes'), 'flashbang': ('Blendgranate detoniert', 'Flashbang detonates'),
-            'grenade_pin': ('Sicherungsstift gezogen', 'Grenade pin pulled')}
+            'grenade_pin': ('Sicherungsstift gezogen', 'Grenade pin pulled'),
+            'flash_ring': ('Ohrenklingeln', 'Ears ringing'), 'grenade_bounce': ('Granate prallt auf', 'Grenade bounces')}
     for k, (d, e) in subs.items(): L[f'subtitles.{MOD}.{k}'] = t(d, e)
     return L
 

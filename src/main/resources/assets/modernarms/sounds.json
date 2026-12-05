@@ -400,6 +400,28 @@
       }
     ]
   },
+  "flash_ring": {
+    "subtitle": "subtitles.modernarms.flash_ring",
+    "sounds": [
+      {
+        "name": "modernarms:grenade/ring",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "grenade_bounce": {
+    "subtitle": "subtitles.modernarms.grenade_bounce",
+    "sounds": [
+      {
+        "name": "modernarms:grenade/bounce_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:grenade/bounce_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "mag_out": {
     "subtitle": "subtitles.modernarms.reload",
     "sounds": [

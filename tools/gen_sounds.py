@@ -207,6 +207,24 @@ def ui_and_impacts():
     save('impact/flyby', finish(w, peak=0.6))
 
 
+def grenade_extras():
+    # tinnitus after a flashbang: high whine with slow beating, fading out over ~4 s
+    n = int(4.2 * SR)
+    t = np.arange(n) / SR
+    tone = np.sin(2 * np.pi * 3950 * t) + 0.6 * np.sin(2 * np.pi * 3957 * t) + 0.15 * np.sin(2 * np.pi * 7900 * t)
+    e = np.minimum(1, t / 0.05) * np.exp(-t / 1.6)
+    save('grenade/ring', finish(tone * e, peak=0.5, drive=1.0))
+    # grenade bouncing on the ground: dull metallic clink
+    rng = np.random.default_rng(5)
+    for i in range(1, 3):
+        n = int(0.18 * SR)
+        t = np.arange(n) / SR
+        f = 1650 + 300 * i
+        x = (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2.7 * t)) * np.exp(-t / 0.03)
+        x += bp(rng.standard_normal(n), 200, 2500) * np.exp(-t / 0.008) * 1.5
+        save(f'grenade/bounce_{i}', finish(x, peak=0.55, drive=1.3))
+
+
 def main():
     for gid, (tau, cut, th, tf, tail, crack, mech, length, bright) in GUNS.items():
         for v in range(1, 4):
@@ -218,8 +236,13 @@ def main():
     save('shot/distant_1', lp(gunshot(5, 0.05, 1200, 0.6, 60, 1.5), 900))
     mech_sounds()
     ui_and_impacts()
+    grenade_extras()
     print('sounds generated')
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'grenade':
+        grenade_extras()
+    else:
+        main()

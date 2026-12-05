@@ -19,6 +19,9 @@ public final class ModTabs {
                 ModItems.GUNS.values().forEach(g -> out.accept(g.get().createFull()));
                 ModItems.AMMO_KINDS.values().forEach(m -> m.values().forEach(out::accept));
                 ModItems.ATTACHMENTS.values().forEach(out::accept);
+                out.accept(ModItems.FRAG_GRENADE);
+                out.accept(ModItems.FLASHBANG);
+                out.accept(ModItems.MERCENARY_SPAWN_EGG);
                 ModItems.PARTS.forEach(out::accept);
             })
             .build());
