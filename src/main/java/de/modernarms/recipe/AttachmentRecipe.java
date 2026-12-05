@@ -60,9 +60,7 @@ public class AttachmentRecipe extends CustomRecipe {
         GunStats st = GunHelper.stats(gun);
         GunData d = GunHelper.data(gun);
         for (AttachmentType t : found) {
-            if (!st.slots().contains(t.slot())) return null;
-            if (t == AttachmentType.ACOG && (st.gunClass() == de.modernarms.gun.GunClass.PISTOL
-                    || st.gunClass() == de.modernarms.gun.GunClass.SHOTGUN)) return null;
+            if (!t.fits(st)) return null;
             if (d.inSlot(t.slot()) != null) return null; // slot occupied: remove first (G)
             d = d.withAttachment(t);
         }

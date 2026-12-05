@@ -15,6 +15,7 @@ public final class ModTabs {
             .title(Component.translatable("itemGroup.modernarms"))
             .icon(() -> new ItemStack(ModItems.GUNS.get("ak47").get()))
             .displayItems((params, out) -> {
+                out.accept(ModItems.GUNSMITH_TABLE);
                 ModItems.GUNS.values().forEach(g -> out.accept(g.get().createFull()));
                 ModItems.AMMO_KINDS.values().forEach(m -> m.values().forEach(out::accept));
                 ModItems.ATTACHMENTS.values().forEach(out::accept);

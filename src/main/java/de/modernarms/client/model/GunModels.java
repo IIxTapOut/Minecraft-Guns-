@@ -2,7 +2,6 @@ package de.modernarms.client.model;
 
 import de.modernarms.ModernArms;
 import de.modernarms.attachment.AttachmentType;
-import de.modernarms.gun.GunClass;
 import de.modernarms.gun.GunStats;
 import de.modernarms.gun.Guns;
 import net.minecraft.client.resources.model.BakedModel;
@@ -20,8 +19,7 @@ public final class GunModels {
     private GunModels() {}
 
     public static boolean supports(GunStats s, AttachmentType t) {
-        if (!s.slots().contains(t.slot())) return false;
-        return t != AttachmentType.ACOG || (s.gunClass() != GunClass.PISTOL && s.gunClass() != GunClass.SHOTGUN);
+        return t.fits(s);
     }
 
     private static ModelResourceLocation attachmentModel(GunStats s, AttachmentType t) {

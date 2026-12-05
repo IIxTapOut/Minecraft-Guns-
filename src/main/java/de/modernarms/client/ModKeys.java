@@ -17,5 +17,8 @@ public final class ModKeys {
     public static final KeyMapping AMMO_TYPE = new KeyMapping("key.modernarms.ammo_type", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
+    public static final KeyMapping FLASHLIGHT = new KeyMapping("key.modernarms.flashlight", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, CATEGORY);
+
     private ModKeys() {}
 }

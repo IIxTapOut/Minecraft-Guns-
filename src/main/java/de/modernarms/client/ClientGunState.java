@@ -10,6 +10,8 @@ public final class ClientGunState {
     public static int hitMarker, hitMarkerMax = 6;
     public static boolean hitHeadshot, hitKill;
     public static float spreadVisual;
+    /** Chosen magnification of the variable scope (2-8x). */
+    public static float variableZoom = 4f;
 
     private ClientGunState() {}
 

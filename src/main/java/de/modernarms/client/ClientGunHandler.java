@@ -81,6 +81,7 @@ public final class ClientGunHandler {
         while (ModKeys.FIRE_MODE.consumeClick()) if (usable) send(Action.FIRE_MODE, true);
         while (ModKeys.STRIP.consumeClick()) if (usable) send(Action.STRIP_ATTACHMENTS, true);
         while (ModKeys.AMMO_TYPE.consumeClick()) if (usable) send(Action.AMMO_TYPE, true);
+        while (ModKeys.FLASHLIGHT.consumeClick()) if (usable) send(Action.FLASHLIGHT, true);
 
         // aim-down-sights interpolation
         if (st != null) {
@@ -134,7 +135,7 @@ public final class ClientGunHandler {
         if (p == null || e.getPlayer() != p) return;
         GunStats st = GunHelper.stats(p.getMainHandItem());
         if (st == null || ClientGunState.aim <= 0) return;
-        float zoom = GunHelper.zoom(st, GunHelper.data(p.getMainHandItem()));
+        float zoom = zoom(st, GunHelper.data(p.getMainHandItem()));
         float eased = ease(ClientGunState.aim);
         e.setNewFovModifier(e.getNewFovModifier() / Mth.lerp(eased, 1f, zoom));
     }
@@ -145,12 +146,30 @@ public final class ClientGunHandler {
         if (p == null) return;
         GunStats st = GunHelper.stats(p.getMainHandItem());
         if (st == null || ClientGunState.aim <= 0) return;
-        float zoom = Mth.lerp(ClientGunState.aim, 1f, GunHelper.zoom(st, GunHelper.data(p.getMainHandItem())));
+        float zoom = Mth.lerp(ClientGunState.aim, 1f, zoom(st, GunHelper.data(p.getMainHandItem())));
         if (zoom <= 1.05f) return;
         double s = e.getMouseSensitivity();
         double base = s * 0.6 + 0.2;
         double scaled = base / Math.cbrt(zoom);
         e.setMouseSensitivity((scaled - 0.2) / 0.6);
+    }
+
+    /** Magnification incl. the player's choice on a variable scope. */
+    public static float zoom(GunStats st, GunData d) {
+        if (d.has(de.modernarms.attachment.AttachmentType.VARIABLE_SCOPE)) return ClientGunState.variableZoom;
+        return GunHelper.zoom(st, d);
+    }
+
+    /** Mouse wheel while aiming through a variable scope changes the magnification instead of the hotbar slot. */
+    @SubscribeEvent
+    public static void onScroll(InputEvent.MouseScrollingEvent e) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null || Minecraft.getInstance().screen != null) return;
+        GunStats st = GunHelper.stats(p.getMainHandItem());
+        if (st == null || ClientGunState.aim < 0.5f) return;
+        if (!GunHelper.data(p.getMainHandItem()).has(de.modernarms.attachment.AttachmentType.VARIABLE_SCOPE)) return;
+        ClientGunState.variableZoom = Mth.clamp(ClientGunState.variableZoom + (e.getScrollDeltaY() > 0 ? 1f : -1f), 2f, 8f);
+        e.setCanceled(true);
     }
 
     @SubscribeEvent

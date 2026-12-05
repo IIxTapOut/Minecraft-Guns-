@@ -67,6 +67,9 @@ public final class ModItems {
     public static final DeferredItem<Item> WOODEN_STOCK = part("wooden_stock");
     public static final DeferredItem<Item> POLYMER_STOCK = part("polymer_stock");
 
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> GUNSMITH_TABLE =
+            REGISTER.registerSimpleBlockItem(ModBlocks.GUNSMITH_TABLE);
+
     private static DeferredItem<Item> part(String name) {
         DeferredItem<Item> item = REGISTER.registerSimpleItem(name, new Item.Properties());
         PARTS.add(item);

@@ -101,6 +101,11 @@ shaped('acog', [' S ', 'IRI'], {'S': SG, 'I': I, 'R': 'minecraft:redstone'}, M('
 shaped('suppressor', ['IWI', 'IWI'], {'I': I, 'W': '#minecraft:wool'}, M('suppressor'))
 shaped('grip', ['II', ' L'], {'I': I, 'L': 'minecraft:leather'}, M('grip'))
 shaped('extended_mag', ['ITI', 'III'], {'I': I, 'T': 'minecraft:tripwire_hook'}, M('extended_mag'))
+shaped('variable_scope', ['ASA', 'IRI'], {'A': 'minecraft:amethyst_shard', 'S': SG, 'I': I, 'R': 'minecraft:redstone'}, M('variable_scope'))
+shaped('bipod', ['III', 'S S'], {'I': I, 'S': 'minecraft:stick'}, M('bipod'))
+shaped('flashlight', ['IGP'], {'I': I, 'G': 'minecraft:glowstone_dust', 'P': 'minecraft:glass_pane'}, M('flashlight'))
+shaped('gunsmith_table', ['III', 'PTP', 'P P'], {'I': I, 'T': 'minecraft:crafting_table', 'P': '#minecraft:planks'}, M('gunsmith_table'))
+shaped('laser', ['IRA'], {'I': I, 'R': 'minecraft:redstone', 'A': 'minecraft:amethyst_shard'}, M('laser'))
 write(f'data/{MOD}/recipe/attach_attachment.json', {'type': f'{MOD}:attachment', 'category': 'equipment'})
 
 # ------------------------------------------------------------------ damage types & tags
@@ -171,7 +176,9 @@ def lang(de):
     for k, (d, e) in parts.items(): L[f'item.{MOD}.{k}'] = t(d, e)
     atts = {'red_dot': ('Rotpunktvisier', 'Red Dot Sight'), 'acog': ('ACOG-Zielfernrohr 4×', 'ACOG Scope 4×'),
             'suppressor': ('Schalldämpfer', 'Suppressor'), 'grip': ('Vordergriff', 'Vertical Grip'),
-            'extended_mag': ('Erweitertes Magazin', 'Extended Magazine')}
+            'extended_mag': ('Erweitertes Magazin', 'Extended Magazine'),
+            'variable_scope': ('Variables Zielfernrohr 2–8×', 'Variable Scope 2–8×'), 'bipod': ('Zweibein', 'Bipod'),
+            'flashlight': ('Waffenlicht', 'Weapon Light'), 'laser': ('Laser-Zielmodul', 'Laser Sight')}
     for k, (d, e) in atts.items(): L[f'item.{MOD}.{k}'] = t(d, e)
     eff = {
         'red_dot': ('Zielen: -30% Streuung, leichter Zoom, schnelleres Anlegen', 'ADS: -30% spread, slight zoom, faster aiming'),
@@ -179,9 +186,17 @@ def lang(de):
         'suppressor': ('Viel leiser, kein Mündungsfeuer, für Wärter unhörbar, -15% Rückstoß, -10% Schaden', 'Much quieter, no muzzle flash, inaudible to wardens, -15% recoil, -10% damage'),
         'grip': ('-30% Rückstoß, -20% Streuung aus der Hüfte', '-30% recoil, -20% hip-fire spread'),
         'extended_mag': ('+50% Magazinkapazität (Schrotflinten +2), +15% Nachladezeit', '+50% magazine capacity (shotguns +2), +15% reload time'),
+        'variable_scope': ('2–8× Zoom per Mausrad beim Zielen, -60% Streuung beim Zielen, langsames Anlegen (Sturmgewehre, LMGs)',
+                           '2–8× zoom via mouse wheel while aiming, -60% ADS spread, slow aiming (rifles, LMGs)'),
+        'bipod': ('Geduckt und stillstehend: -60% Rückstoß, -50% Streuung; etwas langsameres Anlegen',
+                  'Crouched and standing still: -60% recoil, -50% spread; slightly slower aiming'),
+        'flashlight': ('Beleuchtet, worauf du zielst (L: an/aus) – auch gegen Monster-Spawns in Höhlen',
+                       'Lights up what you aim at (L: on/off) – also stops mob spawns in caves'),
+        'laser': ('-40% Streuung aus der Hüfte, sichtbarer Laserpunkt', '-40% hip-fire spread, visible laser dot'),
     }
     for k, (d, e) in eff.items(): L[f'tooltip.{MOD}.attachment.{k}'] = t(d, e)
-    slots = {'optic': ('Optik', 'Optic'), 'muzzle': ('Mündung', 'Muzzle'), 'underbarrel': ('Unterlauf', 'Underbarrel'), 'magazine': ('Magazin', 'Magazine')}
+    slots = {'optic': ('Optik', 'Optic'), 'muzzle': ('Mündung', 'Muzzle'), 'underbarrel': ('Unterlauf', 'Underbarrel'), 'magazine': ('Magazin', 'Magazine'),
+             'side': ('Seitenschiene', 'Side rail')}
     for k, (d, e) in slots.items(): L[f'tooltip.{MOD}.slot.{k}'] = t(d, e)
     classes = {'pistol': ('Pistole', 'Pistol'), 'smg': ('Maschinenpistole', 'Submachine Gun'), 'rifle': ('Sturmgewehr', 'Assault Rifle'),
                'shotgun': ('Schrotflinte', 'Shotgun'), 'sniper': ('Präzisionsgewehr', 'Sniper Rifle'), 'lmg': ('Leichtes Maschinengewehr', 'Light Machine Gun')}
@@ -196,9 +211,9 @@ def lang(de):
     L[f'tooltip.{MOD}.slots'] = t('Aufsatzplätze', 'Attachment slots')
     L[f'tooltip.{MOD}.none'] = t('keine', 'none')
     L[f'tooltip.{MOD}.shift'] = t('[Shift] für Details', '[Shift] for details')
-    L[f'tooltip.{MOD}.controls'] = t('LMB Schießen · RMB Zielen · R Nachladen · V Feuermodus · B Munitionsart · G Aufsätze abnehmen',
-                                     'LMB fire · RMB aim · R reload · V fire mode · B ammo type · G remove attachments')
-    L[f'tooltip.{MOD}.attach_hint'] = t('Mit einer Waffe in die Werkbank legen, um ihn anzubringen', 'Combine with a gun in a crafting grid to attach')
+    L[f'tooltip.{MOD}.controls'] = t('LMB Schießen · RMB Zielen · R Nachladen · V Feuermodus · B Munitionsart · L Licht · G Aufsätze abnehmen',
+                                     'LMB fire · RMB aim · R reload · V fire mode · B ammo type · L light · G remove attachments')
+    L[f'tooltip.{MOD}.attach_hint'] = t('An der Waffenwerkbank anbringen (oder mit der Waffe ins Handwerksraster legen)', 'Fit it at a Gunsmith Table (or combine with a gun in a crafting grid)')
     for k, (d, e) in {'semi': ('Einzelfeuer', 'Semi-auto'), 'burst': ('Feuerstoß (3)', 'Burst (3)'), 'auto': ('Dauerfeuer', 'Full-auto')}.items():
         L[f'firemode.{MOD}.{k}'] = t(d, e)
     L[f'message.{MOD}.fire_mode'] = t('Feuermodus: %s', 'Fire mode: %s')
@@ -206,6 +221,7 @@ def lang(de):
     L[f'message.{MOD}.ammo_kind'] = t('Munition: %s', 'Ammo: %s')
     L[f'message.{MOD}.no_other_ammo'] = t('Keine andere Munitionsart dabei', 'No other ammo type in inventory')
     L[f'key.{MOD}.ammo_type'] = t('Munitionsart wechseln', 'Switch ammo type')
+    L[f'key.{MOD}.flashlight'] = t('Waffenlicht an/aus', 'Weapon light on/off')
     kinds = {
         'ball': ('Standard', 'Ball', 'Vollmantel, Allrounder', 'Full metal jacket, all-rounder'),
         'ap': ('AP', 'AP', '+30% Rüstungsdurchschlag, durchschlägt 1 Holz-/weichen Block, -10% Schaden',
@@ -219,6 +235,21 @@ def lang(de):
         L[f'ammo_kind.{MOD}.{k}'] = t(dn, en)
         L[f'tooltip.{MOD}.ammo_kind.{k}'] = t(dd, ed)
     L[f'tooltip.{MOD}.stat.ammo_kind'] = t('Geladen', 'Loaded')
+    L[f'block.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
+    L[f'container.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
+    L[f'gui.{MOD}.gunsmith.help'] = t('Lege eine Waffe in den großen Platz. Ziehe Aufsätze in die Plätze drumherum, um sie anzubringen, oder nimm sie heraus. Hier siehst du dann, wie sich die Werte ändern.',
+                                      'Put a gun into the big slot. Drag attachments into the slots around it to fit them, or take them out. The effect on the weapon stats is shown here.')
+    L[f'gui.{MOD}.gunsmith.insert_gun'] = t('Zuerst eine Waffe einlegen', 'Insert a gun first')
+    L[f'gui.{MOD}.gunsmith.unavailable'] = t('Diese Waffe hat dafür keinen Platz', 'This gun has no mount for it')
+    L[f'gui.{MOD}.gunsmith.fits'] = t('Passend: %s', 'Fits: %s')
+    L[f'gui.{MOD}.gunsmith.shell'] = t('Patr.', 'shell')
+    L[f'gui.{MOD}.gunsmith.quiet'] = t('leise', 'quiet')
+    L[f'gui.{MOD}.gunsmith.loud'] = t('laut', 'loud')
+    gstats = {'damage': ('Schaden', 'Damage'), 'rpm': ('Kadenz', 'Fire rate'), 'magazine': ('Magazin', 'Magazine'),
+              'recoil': ('Rückstoß', 'Recoil'), 'hip_spread': ('Streuung Hüfte', 'Hip spread'), 'ads_spread': ('Streuung Visier', 'ADS spread'),
+              'zoom': ('Vergrößerung', 'Zoom'), 'aim_time': ('Anschlagzeit', 'Aim time'), 'reload': ('Nachladen', 'Reload'),
+              'volume': ('Lautstärke', 'Loudness')}
+    for k, (d, e) in gstats.items(): L[f'gui.{MOD}.gunsmith.stat.{k}'] = t(d, e)
     L[f'hud.{MOD}.reloading'] = t('Nachladen…', 'Reloading…')
     L['key.categories.modernarms'] = 'Modern Arms'
     L[f'key.{MOD}.reload'] = t('Nachladen', 'Reload')

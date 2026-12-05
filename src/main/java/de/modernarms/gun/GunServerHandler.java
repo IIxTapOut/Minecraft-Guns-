@@ -106,6 +106,9 @@ public final class GunServerHandler {
                             Component.translatable("firemode.modernarms." + next.id()).withStyle(ChatFormatting.YELLOW)), true);
                 }
             }
+            case FLASHLIGHT -> {
+                if (st != null && GunHelper.data(stack).has(AttachmentType.FLASHLIGHT)) FlashlightHandler.toggle(sp);
+            }
             case AMMO_TYPE -> {
                 if (st != null) cycleAmmoKind(sp, s, stack, st);
             }
@@ -124,6 +127,7 @@ public final class GunServerHandler {
         ItemStack stack = sp.getMainHandItem();
         GunStats st = GunHelper.stats(stack);
         int slot = sp.getInventory().selected;
+        FlashlightHandler.tick(sp, stack);
 
         Vec3 pos = sp.position();
         boolean moving = s.lastPos != null && pos.subtract(s.lastPos).horizontalDistanceSqr() > 0.0009;
@@ -285,7 +289,7 @@ public final class GunServerHandler {
         }
 
         // recoil
-        float recoilMult = GunHelper.recoilMultiplier(d);
+        float recoilMult = GunHelper.recoilMultiplier(d, GunHelper.braced(d, sp.isCrouching() && sp.onGround(), moving));
         if (sp.isCrouching()) recoilMult *= 0.8f;
         recoilMult *= 1f - 0.2f * aim;
         float pitch = st.recoilVertical() * recoilMult * (0.85f + rnd.nextFloat() * 0.3f);
@@ -359,7 +363,7 @@ public final class GunServerHandler {
 
     // ------------------------------------------------------------------ reload
 
-    private static boolean infiniteAmmo(ServerPlayer sp) {
+    public static boolean infiniteAmmo(ServerPlayer sp) {
         return sp.getAbilities().instabuild && Config.CREATIVE_INFINITE_AMMO.get();
     }
 

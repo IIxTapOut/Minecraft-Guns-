@@ -23,6 +23,7 @@ public final class ClientSetup {
         e.register(ModKeys.FIRE_MODE);
         e.register(ModKeys.STRIP);
         e.register(ModKeys.AMMO_TYPE);
+        e.register(ModKeys.FLASHLIGHT);
     }
 
     @SubscribeEvent
@@ -34,6 +35,11 @@ public final class ClientSetup {
     public static void extensions(RegisterClientExtensionsEvent e) {
         Item[] guns = ModItems.GUNS.values().stream().map(h -> (Item) h.get()).toArray(Item[]::new);
         e.registerItem(new GunItemExtensions(), guns);
+    }
+
+    @SubscribeEvent
+    public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) {
+        e.register(de.modernarms.registry.ModMenus.GUNSMITH.get(), GunsmithScreen::new);
     }
 
     @SubscribeEvent

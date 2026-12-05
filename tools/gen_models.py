@@ -655,16 +655,105 @@ def att_ext_mag(g):
          Part(x0 - 0.1, x1 + 0.1, yb - ext - 0.4, yb - ext, w + 0.2, 'gunmetal', z, tilt, pivot)]
     return P, None
 
+def profile_at(g, x, ylo=-99, yhi=99):
+    """(y_min, y_max, half width) of the unrotated parts that span x within a height band."""
+    ps = [p for p in g.parts if not p.tilt and p.x0 <= x <= p.x1 and p.y1 >= ylo and p.y0 <= yhi]
+    if not ps:
+        return None
+    return min(p.y0 for p in ps), max(p.y1 for p in ps), max(p.w / 2 + abs(p.z) for p in ps)
+
+
+def side_mount(g):
+    """Where a light/laser sits: under the slide on pistols, on the right side of the handguard on long guns."""
+    mx, my = g.muzzle
+    if g.cls == 'pistol':
+        x = mx - 3.2
+        prof = profile_at(g, x, my - 4, my + 1)
+        return 'under', x, prof[0], 0.0
+    x = (g.under[0] + 1.5) if g.under else mx - 9.0
+    prof = profile_at(g, x, my - 2.5, my + 2.5) or (my - 1, my + 1, 1.0)
+    return 'side', x, my, prof[2]
+
+
+def light_body(g, front_mat='glass', length=3.4, d=1.1, laser=False):
+    kind, x, y, zh = side_mount(g)
+    P = []
+    if kind == 'under':
+        yc = y - d / 2 - 0.25
+        P.append(Part(x - 0.6, x + 0.6, yc + d / 2, y + 0.05, 0.8, 'black_metal'))          # rail clamp
+        z = 0.0
+    else:
+        yc = y
+        z = zh + d / 2 + 0.2
+        P.append(Part(x - 0.7, x + 0.7, yc - 0.4, yc + 0.4, 0.5, 'black_metal', zh + 0.2))  # side clamp
+    if laser:
+        P.append(Part(x - length / 2, x + length / 2, yc - d / 2, yc + d / 2, d, 'tan', z))
+        P.append(Part(x + length / 2, x + length / 2 + 0.08, yc + 0.05, yc + 0.35, 0.3, 'red', z))
+        P.append(Part(x + length / 2, x + length / 2 + 0.08, yc - 0.35, yc - 0.05, 0.3, 'glass', z))
+        P.append(Part(x - 0.5, x + 0.3, yc + d / 2, yc + d / 2 + 0.2, 0.5, 'black_metal', z))   # switch
+    else:
+        P.append(Part(x - length / 2, x + length / 2 - 0.6, yc - d * 0.4, yc + d * 0.4, d * 0.8, 'black_metal', z))
+        P.append(Part(x + length / 2 - 0.6, x + length / 2, yc - d / 2, yc + d / 2, d, 'black_metal', z))  # head
+        P.append(Part(x + length / 2 - 0.59, x + length / 2 - 0.01, yc - d * 0.41, yc + d * 0.41, d * 0.82, 'black_metal', z, roll=True))
+        P.append(Part(x + length / 2, x + length / 2 + 0.06, yc - d * 0.38, yc + d * 0.38, d * 0.76, front_mat, z))
+        P.append(Part(x - length / 2 - 0.2, x - length / 2, yc - 0.2, yc + 0.2, 0.4, 'rubber', z))  # tail switch
+    return P
+
+
+def att_flashlight(g):
+    return light_body(g), None
+
+
+def att_laser(g):
+    return light_body(g, length=2.4, d=1.0, laser=True), None
+
+
+def att_bipod(g):
+    mx, my = g.muzzle
+    x = (g.under[0] + 2.5) if g.under else mx - 10.0
+    prof = profile_at(g, x, my - 3, my + 1.5) or (my - 0.8, my + 0.8, 0.8)
+    y = prof[0]
+    P = [Part(x - 0.8, x + 0.8, y - 0.6, y + 0.05, 1.2, 'black_metal'),    # clamp/hinge
+         Part(x - 0.4, x + 0.4, y - 0.9, y - 0.5, 1.6, 'gunmetal')]
+    for zz in (-0.55, 0.55):  # legs folded forward along the barrel
+        P.append(Part(x, x + 6.5, y - 0.9, y - 0.55, 0.35, 'black_metal', zz))
+        P.append(Part(x + 6.3, x + 6.9, y - 1.0, y - 0.45, 0.45, 'rubber', zz))   # feet
+    return P, None
+
+
+def att_variable_scope(g):
+    x, y, z = g.rail
+    P = []
+    for rx in (x - 1.8, x + 1.8):  # rings
+        P.append(Part(rx - 0.45, rx + 0.45, y, y + 2.2, 1.3, 'black_metal', z))
+    P.append(Part(x - 3.6, x + 3.0, y + 1.0, y + 2.4, 1.4, 'black_metal', z))                  # main tube
+    P.append(Part(x - 3.59, x + 2.99, y + 1.1, y + 2.3, 1.15, 'black_metal', z, roll=True))
+    P.append(Part(x + 3.0, x + 5.0, y + 0.7, y + 2.7, 2.0, 'black_metal', z))                  # objective bell
+    P.append(Part(x + 3.01, x + 4.99, y + 0.85, y + 2.55, 1.65, 'black_metal', z, roll=True))
+    P.append(Part(x - 5.4, x - 3.6, y + 0.85, y + 2.55, 1.7, 'black_metal', z))                # eyepiece
+    P.append(Part(x - 5.1, x - 4.6, y + 0.8, y + 2.6, 1.8, 'rubber', z))                       # zoom ring
+    P.append(Part(x - 0.5, x + 0.5, y + 2.4, y + 3.0, 0.9, 'black_metal', z))                  # elevation turret
+    P.append(Part(x - 0.5, x + 0.5, y + 1.3, y + 2.1, 2.1, 'black_metal', z))                  # windage turret
+    P.append(Part(x + 5.0, x + 5.06, y + 0.95, y + 2.45, 1.5, 'glass', z))
+    P.append(Part(x - 5.46, x - 5.4, y + 1.0, y + 2.4, 1.4, 'glass', z))
+    return P, (x - 5.4, y + 1.7, z)
+
+
 ATTACH = {'red_dot': ('OPTIC', att_red_dot), 'acog': ('OPTIC', att_acog), 'suppressor': ('MUZZLE', att_suppressor),
-          'grip': ('UNDERBARREL', att_grip), 'extended_mag': ('MAGAZINE', att_ext_mag)}
+          'grip': ('UNDERBARREL', att_grip), 'extended_mag': ('MAGAZINE', att_ext_mag),
+          'variable_scope': ('OPTIC', att_variable_scope), 'bipod': ('UNDERBARREL', att_bipod),
+          'flashlight': ('SIDE', att_flashlight), 'laser': ('SIDE', att_laser)}
+# which classes may take an attachment (besides having the slot)
+ATT_CLASSES = {'acog': ('smg', 'rifle', 'sniper', 'lmg'), 'variable_scope': ('rifle', 'lmg'),
+               'grip': ('pistol', 'smg', 'rifle', 'shotgun'), 'bipod': ('rifle', 'sniper', 'lmg')}
 GUN_SLOTS = {
-    'glock_17': ['OPTIC', 'MUZZLE', 'MAGAZINE'], 'm1911': ['OPTIC', 'MUZZLE', 'MAGAZINE'],
-    'desert_eagle': ['OPTIC', 'MAGAZINE'], 'mp5': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE'],
-    'uzi': ['OPTIC', 'MUZZLE', 'MAGAZINE'], 'p90': ['OPTIC', 'MUZZLE'],
-    'ak47': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE'], 'm4a1': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE'],
-    'aug': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE'], 'remington_870': ['OPTIC', 'MAGAZINE'],
-    'benelli_m4': ['OPTIC', 'MAGAZINE'], 'svd': ['MUZZLE', 'MAGAZINE'], 'm24': ['MUZZLE'], 'barrett_m82': [],
-    'm249': ['OPTIC', 'MUZZLE'], 'pkm': ['OPTIC'],
+    'glock_17': ['OPTIC', 'MUZZLE', 'MAGAZINE', 'SIDE'], 'm1911': ['OPTIC', 'MUZZLE', 'MAGAZINE', 'SIDE'],
+    'desert_eagle': ['OPTIC', 'MAGAZINE'], 'mp5': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
+    'uzi': ['OPTIC', 'MUZZLE', 'MAGAZINE'], 'p90': ['OPTIC', 'MUZZLE', 'SIDE'],
+    'ak47': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'm4a1': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
+    'aug': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'remington_870': ['OPTIC', 'MAGAZINE', 'SIDE'],
+    'benelli_m4': ['OPTIC', 'MAGAZINE', 'SIDE'], 'svd': ['MUZZLE', 'MAGAZINE', 'UNDERBARREL'], 'm24': ['MUZZLE', 'UNDERBARREL'],
+    'barrett_m82': ['UNDERBARREL'], 'm249': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'], 'pkm': ['OPTIC', 'UNDERBARREL'],
 }
 NO_ACOG = ('pistol', 'shotgun')
 
@@ -814,7 +903,7 @@ def build_guns():
         for att, (slot, fn) in ATTACH.items():
             if slot not in GUN_SLOTS[g.id]:
                 continue
-            if att == 'acog' and g.cls in NO_ACOG:
+            if att in ATT_CLASSES and g.cls not in ATT_CLASSES[att]:
                 continue
             parts, sp = fn(g)
             att_models[att] = [element(p, fr) for p in parts]
@@ -830,8 +919,8 @@ def build_guns():
         for att, els in att_models.items():
             write_json(f'models/item/attachment/{g.id}_{att}.json',
                        {'textures': textures, 'texture_size': [tw, th], 'elements': els})
-        rd = optic.get('red_dot', (0, 0, 0)); ac = optic.get('acog', (0, 0, 0))
-        java_rows.append(f'        put("{g.id}", new Info({s:.5f}f, {rd[1]:.5f}f, {rd[2]:.5f}f, {ac[1]:.5f}f, {ac[2]:.5f}f));')
+        rd = optic.get('red_dot', (0, 0, 0)); ac = optic.get('acog', (0, 0, 0)); vs = optic.get('variable_scope', (0, 0, 0))
+        java_rows.append(f'        put("{g.id}", new Info({s:.5f}f, {rd[1]:.5f}f, {rd[2]:.5f}f, {ac[1]:.5f}f, {ac[2]:.5f}f, {vs[1]:.5f}f, {vs[2]:.5f}f));')
     java = '''package de.modernarms.client;
 
 import java.util.HashMap;
@@ -839,7 +928,7 @@ import java.util.Map;
 
 /** GENERATED by tools/gen_models.py - optic eye-point offsets for aiming down sights. */
 public final class GunModelInfo {
-    public record Info(float scale, float redDotY, float redDotZ, float acogY, float acogZ) {}
+    public record Info(float scale, float redDotY, float redDotZ, float acogY, float acogZ, float varY, float varZ) {}
 
     private static final Map<String, Info> MAP = new HashMap<>();
 
@@ -852,7 +941,7 @@ public final class GunModelInfo {
     }
 
     public static Info get(String id) {
-        return MAP.getOrDefault(id, new Info(0.3f, 0, 0, 0, 0));
+        return MAP.getOrDefault(id, new Info(0.3f, 0, 0, 0, 0, 0, 0));
     }
 
     private GunModelInfo() {}
@@ -985,6 +1074,19 @@ def build_small():
     d.mag = (6.5, 9.5, 6.0, 1.6, 0, 0, None)
     small_model('extended_mag', [Part(6.5, 9.5, 2.0, 11.0, 1.6, 'black_metal'), Part(6.4, 9.6, 1.6, 2.0, 1.8, 'gunmetal'),
                                  Part(6.7, 9.3, 10.6, 11.2, 1.3, 'brass')])
+
+    small_model('variable_scope', att_variable_scope(type('D', (), {'rail': (8.0, 2.0, 0)})())[0])
+    small_model('bipod', [Part(6, 10, 7.0, 8.0, 1.6, 'black_metal'), Part(7.2, 8.8, 6.2, 7.0, 2.0, 'gunmetal'),
+                          Part(7.5, 8.0, 0.5, 6.4, 0.4, 'black_metal', -0.9, tilt=-22.5, pivot=(7.75, 6.4)),
+                          Part(7.5, 8.0, 0.5, 6.4, 0.4, 'black_metal', 0.9, tilt=22.5, pivot=(7.75, 6.4)),
+                          Part(7.0, 8.4, 0.0, 0.7, 0.6, 'rubber', -2.2), Part(7.0, 8.4, 0.0, 0.7, 0.6, 'rubber', 2.2)])
+    small_model('flashlight', [Part(3, 11, 4.2, 5.8, 1.6, 'black_metal'), Part(3.01, 10.99, 4.33, 5.67, 1.3, 'black_metal', roll=True),
+                               Part(11, 13, 3.8, 6.2, 2.4, 'black_metal'), Part(11.01, 12.99, 4.0, 6.0, 2.0, 'black_metal', roll=True),
+                               Part(13, 13.1, 4.1, 5.9, 1.8, 'white'), Part(2.4, 3, 4.6, 5.4, 0.8, 'rubber'),
+                               Part(6, 8, 5.8, 6.4, 1.0, 'black_metal')])
+    small_model('laser', [Part(4, 11, 3.5, 6.5, 2.4, 'tan'), Part(11, 11.1, 5.2, 6.0, 0.8, 'red'),
+                          Part(11, 11.1, 4.0, 4.8, 0.8, 'glass'), Part(6, 8, 6.5, 7.0, 1.2, 'black_metal'),
+                          Part(5, 10, 3.0, 3.5, 1.6, 'black_metal')])
 
     # parts
     small_model('short_barrel', [Part(4, 12, 4.4, 5.6, 1.2, 'black_metal'), Part(4.01, 11.99, 4.5, 5.5, 0.98, 'black_metal', roll=True),

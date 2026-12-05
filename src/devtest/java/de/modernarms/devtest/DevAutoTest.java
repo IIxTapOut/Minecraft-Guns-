@@ -297,6 +297,91 @@ public final class DevAutoTest {
         step(6, mc -> shot(mc, "tracers_tp"));
         step(3, mc -> key(mc.options.keyAttack, false));
         step(1, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        // new attachments: M4 with variable scope + laser + bipod, AK with flashlight at night
+        step(5, mc -> server(mc, sp -> {
+            ItemStack m4 = sp.getInventory().getItem(1);
+            GunData d = GunHelper.data(m4).withoutAttachments()
+                    .withAttachment(de.modernarms.attachment.AttachmentType.VARIABLE_SCOPE)
+                    .withAttachment(de.modernarms.attachment.AttachmentType.LASER)
+                    .withAttachment(de.modernarms.attachment.AttachmentType.BIPOD);
+            GunHelper.setData(m4, d);
+            ItemStack ak = sp.getInventory().getItem(0);
+            GunHelper.setData(ak, GunHelper.data(ak).withoutAttachments().withAttachment(de.modernarms.attachment.AttachmentType.FLASHLIGHT));
+            sp.teleportTo(sp.serverLevel(), 0.5, -60, 14.5, 0f, 0f);
+        }));
+        step(5, mc -> {
+            select(mc, 1);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(4f);
+        });
+        step(20, mc -> shot(mc, "laser_hip"));
+        step(2, mc -> {
+            de.modernarms.client.ClientGunState.variableZoom = 8f;
+            key(mc.options.keyUse, true);
+        });
+        step(25, mc -> shot(mc, "variable_scope_8x"));
+        step(2, mc -> de.modernarms.client.ClientGunState.variableZoom = 2f);
+        step(10, mc -> shot(mc, "variable_scope_2x"));
+        step(2, mc -> key(mc.options.keyUse, false));
+        step(2, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        });
+        step(15, mc -> shot(mc, "tp_m4_attachments"));
+        step(2, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        step(5, mc -> server(mc, sp -> sp.serverLevel().setDayTime(18000)));
+        step(5, mc -> {
+            select(mc, 0);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(10f);
+        });
+        step(30, mc -> {
+            server(mc, sp -> {
+                int n = 0;
+                for (net.minecraft.core.BlockPos bp : net.minecraft.core.BlockPos.betweenClosed(sp.blockPosition().offset(-3, -3, -3), sp.blockPosition().offset(3, 3, 30))) {
+                    if (sp.serverLevel().getBlockState(bp).is(net.minecraft.world.level.block.Blocks.LIGHT)) {
+                        LOG.info("autotest flashlight block at {} {}", bp, sp.serverLevel().getBlockState(bp));
+                        n++;
+                    }
+                }
+                LOG.info("autotest flashlight blocks: {} held={} data={}", n, sp.getMainHandItem(), GunHelper.data(sp.getMainHandItem()).attachments());
+            });
+            shot(mc, "flashlight_night");
+        });
+        step(5, mc -> server(mc, sp -> de.modernarms.gun.FlashlightHandler.toggle(sp)));
+        step(15, mc -> shot(mc, "flashlight_off_night"));
+        step(5, mc -> server(mc, sp -> {
+            de.modernarms.gun.FlashlightHandler.toggle(sp);
+            sp.serverLevel().setDayTime(6000);
+            net.minecraft.core.BlockPos tp = new net.minecraft.core.BlockPos(1, -60, 17);
+            sp.serverLevel().setBlock(tp, de.modernarms.registry.ModBlocks.GUNSMITH_TABLE.get().defaultBlockState()
+                    .setValue(de.modernarms.block.GunsmithTableBlock.FACING, net.minecraft.core.Direction.NORTH), 3);
+            sp.teleportTo(sp.serverLevel(), 0.2, -60, 14.6, -25f, 30f);
+        }));
+        step(5, mc -> {
+            select(mc, 8);
+            mc.player.setYRot(-25f);
+            mc.player.setXRot(30f);
+        });
+        step(25, mc -> shot(mc, "gunsmith_block"));
+        step(2, mc -> server(mc, sp -> {
+            net.minecraft.core.BlockPos tp = new net.minecraft.core.BlockPos(1, -60, 17);
+            var st = sp.serverLevel().getBlockState(tp);
+            sp.openMenu(st.getMenuProvider(sp.serverLevel(), tp));
+            ItemStack gun = sp.getInventory().getItem(1).copy();
+            GunHelper.setData(gun, GunHelper.data(gun).withoutAttachments()
+                    .withAttachment(de.modernarms.attachment.AttachmentType.ACOG)
+                    .withAttachment(de.modernarms.attachment.AttachmentType.SUPPRESSOR)
+                    .withAttachment(de.modernarms.attachment.AttachmentType.GRIP));
+            sp.containerMenu.getSlot(0).set(gun);
+            sp.getInventory().setItem(20, new ItemStack(de.modernarms.registry.ModItems.ATTACHMENTS.get(de.modernarms.attachment.AttachmentType.LASER).get()));
+            sp.getInventory().setItem(21, new ItemStack(de.modernarms.registry.ModItems.ATTACHMENTS.get(de.modernarms.attachment.AttachmentType.EXTENDED_MAG).get()));
+            sp.containerMenu.broadcastChanges();
+        }));
+        step(15, mc -> shot(mc, "gunsmith_gui"));
+        step(2, mc -> server(mc, sp -> sp.containerMenu.getSlot(0).set(ItemStack.EMPTY)));
+        step(10, mc -> shot(mc, "gunsmith_gui_empty"));
+        step(2, mc -> server(mc, sp -> sp.closeContainer()));
+        step(5, mc -> {});
         // inventory screen
         step(5, mc -> mc.setScreen(new InventoryScreen(mc.player)));
         step(15, mc -> shot(mc, "inventory"));

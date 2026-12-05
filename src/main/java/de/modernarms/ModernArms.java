@@ -18,7 +18,9 @@ public class ModernArms {
         ModComponents.REGISTER.register(modBus);
         ModSounds.REGISTER.register(modBus);
         ModEntities.REGISTER.register(modBus);
+        ModBlocks.REGISTER.register(modBus);
         ModItems.REGISTER.register(modBus);
+        ModMenus.REGISTER.register(modBus);
         ModRecipes.REGISTER.register(modBus);
         ModTabs.REGISTER.register(modBus);
         modBus.addListener(ModNetwork::register);

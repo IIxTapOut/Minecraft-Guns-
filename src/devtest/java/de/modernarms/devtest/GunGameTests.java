@@ -236,4 +236,127 @@ public class GunGameTests {
             }
         });
     }
+
+    @GameTest(template = RANGE, timeoutTicks = 60)
+    public static void flashlightLightsTargetAndCleansUp(GameTestHelper h) {
+        h.setBlock(new BlockPos(4, 2, 8), net.minecraft.world.level.block.Blocks.STONE);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 pos = h.absoluteVec(new Vec3(4.5, 1.0, 2.5));
+        p.moveTo(pos.x, pos.y, pos.z, 0f, 0f);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h.absoluteVec(new Vec3(4.5, 2.5, 8.0)));
+        ItemStack gun = ModItems.GUNS.get("m4a1").get().createFull();
+        GunHelper.setData(gun, GunHelper.data(gun).withAttachment(de.modernarms.attachment.AttachmentType.FLASHLIGHT));
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gun);
+        int[] tick = {0};
+        BlockPos light = new BlockPos(4, 2, 7);
+        h.onEachTick(() -> {
+            tick[0]++;
+            GunServerHandler.onPlayerTick(new PlayerTickEvent.Post(p));
+            if (tick[0] == 6) {
+                h.assertBlockPresent(net.minecraft.world.level.block.Blocks.LIGHT, light);
+                GunServerHandler.handleAction(p, GunActionPayload.Action.FLASHLIGHT, true); // off
+            }
+            if (tick[0] == 8) {
+                h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.LIGHT, light);
+                GunServerHandler.handleAction(p, GunActionPayload.Action.FLASHLIGHT, true); // on again
+            }
+            if (tick[0] == 12) {
+                h.assertBlockPresent(net.minecraft.world.level.block.Blocks.LIGHT, light);
+                p.getInventory().setItem(0, ItemStack.EMPTY); // gun put away
+            }
+            if (tick[0] == 14) {
+                h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.LIGHT, light);
+                p.discard();
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void attachmentFitRules(GameTestHelper h) {
+        var A = de.modernarms.attachment.AttachmentType.class;
+        h.assertTrue(de.modernarms.attachment.AttachmentType.VARIABLE_SCOPE.fits(Guns.M4A1), "variable scope on M4");
+        h.assertFalse(de.modernarms.attachment.AttachmentType.VARIABLE_SCOPE.fits(Guns.GLOCK_17), "no variable scope on pistols");
+        h.assertFalse(de.modernarms.attachment.AttachmentType.VARIABLE_SCOPE.fits(Guns.MP5), "no variable scope on SMGs");
+        h.assertTrue(de.modernarms.attachment.AttachmentType.BIPOD.fits(Guns.BARRETT_M82), "bipod on Barrett");
+        h.assertTrue(de.modernarms.attachment.AttachmentType.BIPOD.fits(Guns.M249), "bipod on M249");
+        h.assertFalse(de.modernarms.attachment.AttachmentType.BIPOD.fits(Guns.MP5), "no bipod on SMG");
+        h.assertFalse(de.modernarms.attachment.AttachmentType.GRIP.fits(Guns.M24), "no grip on sniper");
+        h.assertTrue(de.modernarms.attachment.AttachmentType.FLASHLIGHT.fits(Guns.GLOCK_17), "light on Glock");
+        h.assertFalse(de.modernarms.attachment.AttachmentType.LASER.fits(Guns.DESERT_EAGLE), "Desert Eagle has no rail");
+        h.assertTrue(A != null, "");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
+    public static void gunsmithTableFitsAndRemoves(GameTestHelper h) {
+        var AT = de.modernarms.attachment.AttachmentType.class;
+        BlockPos rel = new BlockPos(2, 1, 2);
+        h.setBlock(rel, de.modernarms.registry.ModBlocks.GUNSMITH_TABLE.get());
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().clearContent();
+        var menu = new de.modernarms.menu.GunsmithMenu(1, p.getInventory(),
+                net.minecraft.world.inventory.ContainerLevelAccess.create(h.getLevel(), h.absolutePos(rel)));
+        var PICK = net.minecraft.world.inventory.ClickType.PICKUP;
+        ItemStack gun = ModItems.GUNS.get("m4a1").get().createFull();
+        GunHelper.setData(gun, GunHelper.data(gun).withAttachment(de.modernarms.attachment.AttachmentType.EXTENDED_MAG).withAmmo(45));
+        // 1) gun into the big slot: the extended mag shows up in the magazine slot (index 1 + MAGAZINE)
+        menu.setCarried(gun);
+        menu.clicked(0, 0, PICK, p);
+        h.assertTrue(menu.getCarried().isEmpty(), "gun placed");
+        int mag = 1 + de.modernarms.attachment.AttachmentSlot.MAGAZINE.ordinal();
+        int optic = 1 + de.modernarms.attachment.AttachmentSlot.OPTIC.ordinal();
+        int muzzle = 1 + de.modernarms.attachment.AttachmentSlot.MUZZLE.ordinal();
+        h.assertTrue(menu.getSlot(mag).getItem().is(ModItems.ATTACHMENTS.get(de.modernarms.attachment.AttachmentType.EXTENDED_MAG).get()),
+                "installed attachment mirrored");
+        // 2) red dot into the optic slot
+        menu.setCarried(new ItemStack(ModItems.ATTACHMENTS.get(de.modernarms.attachment.AttachmentType.RED_DOT).get()));
+        menu.clicked(optic, 0, PICK, p);
+        h.assertTrue(menu.getCarried().isEmpty(), "red dot accepted");
+        h.assertTrue(GunHelper.data(menu.gun()).has(de.modernarms.attachment.AttachmentType.RED_DOT), "red dot installed");
+        // 3) a suppressor does not go into the optic slot (swap is refused)
+        menu.setCarried(new ItemStack(ModItems.ATTACHMENTS.get(de.modernarms.attachment.AttachmentType.SUPPRESSOR).get()));
+        menu.clicked(optic, 0, PICK, p);
+        h.assertTrue(menu.getCarried().is(ModItems.ATTACHMENTS.get(de.modernarms.attachment.AttachmentType.SUPPRESSOR).get()), "wrong slot refused");
+        h.assertTrue(GunHelper.data(menu.gun()).has(de.modernarms.attachment.AttachmentType.RED_DOT), "red dot still there");
+        // 4) shift-click the suppressor from the inventory: goes onto the muzzle
+        p.getInventory().setItem(9, menu.getCarried());
+        menu.setCarried(ItemStack.EMPTY);
+        int invSlot = 1 + 5; // first main-inventory slot of the menu = inventory index 9
+        menu.quickMoveStack(p, invSlot);
+        h.assertTrue(GunHelper.data(menu.gun()).has(de.modernarms.attachment.AttachmentType.SUPPRESSOR), "shift-click installs");
+        h.assertTrue(p.getInventory().getItem(9).isEmpty(), "suppressor consumed");
+        h.assertTrue(menu.getSlot(muzzle).hasItem(), "muzzle mirrored");
+        // 5) take the extended mag out: ammo clamps to 30, 15 rounds come back
+        menu.clicked(mag, 0, PICK, p);
+        h.assertTrue(menu.getCarried().is(ModItems.ATTACHMENTS.get(de.modernarms.attachment.AttachmentType.EXTENDED_MAG).get()), "mag taken");
+        h.assertFalse(GunHelper.data(menu.gun()).has(de.modernarms.attachment.AttachmentType.EXTENDED_MAG), "mag removed from gun");
+        h.assertValueEqual(GunHelper.data(menu.gun()).ammo(), 30, "ammo clamped");
+        int rounds = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            if (p.getInventory().getItem(i).is(ModItems.AMMO.get(de.modernarms.gun.Caliber.C556).get())) rounds += p.getInventory().getItem(i).getCount();
+        }
+        h.assertValueEqual(rounds, 15, "excess rounds returned");
+        p.getInventory().add(menu.getCarried());
+        menu.setCarried(ItemStack.EMPTY);
+        // 6) close the menu: the gun comes back with its attachments, no attachment is duplicated
+        menu.removed(p);
+        int guns = 0, atts = 0;
+        ItemStack back = ItemStack.EMPTY;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.getItem() instanceof de.modernarms.item.GunItem) { guns++; back = s; }
+            if (s.getItem() instanceof de.modernarms.item.AttachmentItem) atts += s.getCount();
+        }
+        h.assertValueEqual(guns, 1, "gun returned");
+        h.assertValueEqual(atts, 1, "only the removed mag is loose");
+        var d = GunHelper.data(back);
+        h.assertTrue(d.has(de.modernarms.attachment.AttachmentType.RED_DOT) && d.has(de.modernarms.attachment.AttachmentType.SUPPRESSOR)
+                && !d.has(de.modernarms.attachment.AttachmentType.EXTENDED_MAG), "attachments kept on the gun");
+        h.assertTrue(AT != null, "");
+        p.discard();
+        h.succeed();
+    }
 }

@@ -56,6 +56,10 @@ public final class GunHud {
             g.fill(0, Math.max(0, y), Math.max(0, x), Math.min(h, y + size), 0xFF000000);
             g.fill(x + size, Math.max(0, y), w, Math.min(h, y + size), 0xFF000000);
             RenderSystem.disableBlend();
+            if (d.has(de.modernarms.attachment.AttachmentType.VARIABLE_SCOPE)) {
+                String z = Math.round(ClientGunState.variableZoom) + "×";
+                g.drawString(mc.font, z, w / 2 + size / 4, h / 2 + size / 4, 0xFFE8C547, true);
+            }
         } else if (d.has(de.modernarms.attachment.AttachmentType.RED_DOT) && aim > 0.8f) {
             RenderSystem.enableBlend();
             g.blit(RED_DOT, w / 2 - 8, h / 2 - 8, 16, 16, 0, 0, 16, 16, 16, 16);

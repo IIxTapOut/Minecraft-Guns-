@@ -42,22 +42,31 @@ public final class GunHelper {
 
     public static float zoom(GunStats s, GunData d) {
         if (d.has(AttachmentType.ACOG)) return 4f;
+        if (d.has(AttachmentType.VARIABLE_SCOPE)) return 4f; // client picks 2-8x with the mouse wheel
         if (d.has(AttachmentType.RED_DOT)) return Math.max(s.adsZoom(), 1.4f);
         return s.adsZoom();
     }
 
     public static boolean scoped(GunStats s, GunData d) {
-        return s.builtInScope() || d.has(AttachmentType.ACOG);
+        return s.builtInScope() || d.has(AttachmentType.ACOG) || d.has(AttachmentType.VARIABLE_SCOPE);
     }
 
     public static int aimTicks(GunStats s, GunData d) {
-        if (d.has(AttachmentType.ACOG)) return s.aimTicks() + 3;
-        if (d.has(AttachmentType.RED_DOT)) return Math.max(2, s.aimTicks() - 1);
-        return s.aimTicks();
+        int t = s.aimTicks();
+        if (d.has(AttachmentType.ACOG)) t += 3;
+        else if (d.has(AttachmentType.VARIABLE_SCOPE)) t += 4;
+        else if (d.has(AttachmentType.RED_DOT)) t = Math.max(2, t - 1);
+        if (d.has(AttachmentType.BIPOD)) t += 2;
+        return t;
     }
 
-    public static float recoilMultiplier(GunData d) {
-        float m = 1f;
+    /** A bipod only helps when the shooter is crouched and not moving (braced). */
+    public static boolean braced(GunData d, boolean crouching, boolean moving) {
+        return d.has(AttachmentType.BIPOD) && crouching && !moving;
+    }
+
+    public static float recoilMultiplier(GunData d, boolean braced) {
+        float m = braced ? 0.4f : 1f;
         if (d.has(AttachmentType.GRIP)) m *= 0.7f;
         if (d.has(AttachmentType.SUPPRESSOR)) m *= 0.85f;
         return m;
@@ -71,8 +80,10 @@ public final class GunHelper {
                                boolean airborne, boolean crouching) {
         float hip = s.hipSpread();
         if (d.has(AttachmentType.GRIP)) hip *= 0.8f;
+        if (d.has(AttachmentType.LASER)) hip *= 0.6f;
         float ads = s.adsSpread();
-        if (d.has(AttachmentType.ACOG)) ads *= 0.5f;
+        if (d.has(AttachmentType.VARIABLE_SCOPE)) ads *= 0.4f;
+        else if (d.has(AttachmentType.ACOG)) ads *= 0.5f;
         else if (d.has(AttachmentType.RED_DOT)) ads *= 0.7f;
         float spread = hip + (ads - hip) * aim;
         if (s.gunClass() == GunClass.SHOTGUN) spread = Math.max(spread, ads);
@@ -80,6 +91,7 @@ public final class GunHelper {
         else if (sprinting) spread *= 1.8f;
         else if (moving) spread *= 1.35f;
         if (crouching && !airborne) spread *= s.gunClass() == GunClass.LMG ? 0.5f : 0.75f;
+        if (braced(d, crouching && !airborne, moving)) spread *= 0.5f;
         // snipers are wildly inaccurate unscoped
         return spread;
     }

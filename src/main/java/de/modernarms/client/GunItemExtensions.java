@@ -42,7 +42,10 @@ public class GunItemExtensions implements IClientItemExtensions {
         if (st != null) {
             GunData d = GunHelper.data(stack);
             GunModelInfo.Info info = GunModelInfo.get(st.id());
-            if (d.has(AttachmentType.ACOG)) {
+            if (d.has(AttachmentType.VARIABLE_SCOPE)) {
+                adsY -= info.varY();
+                adsZ -= info.varZ();
+            } else if (d.has(AttachmentType.ACOG)) {
                 adsY -= info.acogY();
                 adsZ -= info.acogZ();
             } else if (d.has(AttachmentType.RED_DOT)) {

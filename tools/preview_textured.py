@@ -61,6 +61,10 @@ tiles = []
 for gid in ids:
     tex = Image.open(os.path.join(RES, 'textures/item/gun', gid + '.png')).convert('RGBA')
     els = json.load(open(os.path.join(RES, 'models/item', gid + '.json')))['elements']
+    for att in os.environ.get('ATTS', '').split(','):
+        ap = os.path.join(RES, 'models/item/attachment', f'{gid}_{att}.json')
+        if att and os.path.exists(ap):
+            els = els + json.load(open(ap))['elements']
     tiles.append(render(els, tex))
 W, H = tiles[0].size
 sheet = Image.new('RGBA', (W, H * len(tiles)))
