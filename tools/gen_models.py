@@ -238,7 +238,7 @@ g.b(19.2, 19.8, 5.2, 6.6, 1.0, 'polymer')
 g.b(16.2, 16.8, 5.8, 6.7, 0.5, 'black_metal')
 g.b(12.5, 13.5, 8.0, 9.0, 2.5, 'black_metal')                # selector
 g.b(19.8, 22.6, 7.2, 8.5, 2.0, 'black_metal')                # mag well
-mp5_mag = g.chain(21.2, 7.4, 2.0, 1.5, [(2.8, 0), (4.0, 22.5)], 'black_metal', mag=True)
+mp5_mag = g.chain(21.2, 7.4, 2.0, 1.5, [(4.6, 0), (2.2, 22.5)], 'black_metal', mag=True)   # slight curve at the bottom
 g.b(17.0, 20.0, 10.6, 11.25, 0.6, 'steel', z=0.95)           # ejection port
 g.b(6.0, 9.2, 8.6, 10.8, 1.8, 'polymer')                     # stock
 g.b(0.0, 6.5, 5.0, 11.0, 2.0, 'polymer')
@@ -328,7 +328,7 @@ g.b(14.0, 19.5, 5.8, 6.3, 0.9, 'black_metal')                # trigger guard
 g.b(19.0, 19.6, 5.8, 8.0, 0.9, 'black_metal')
 g.b(15.5, 16.2, 6.4, 8.0, 0.5, 'steel')
 g.b(10.5, 13.5, 1.0, 8.0, 2.1, 'wood_dark', tilt=-22.5, pivot=(12.0, 8.0))  # pistol grip
-ak_mag = g.chain(21.4, 8.2, 3.2, 1.6, [(2.8, 0), (2.8, 22.5), (2.2, 45)], 'bakelite', mag=True)   # curved magazine
+ak_mag = g.chain(21.4, 8.2, 3.2, 1.6, [(3.4, 0), (4.2, 22.5)], 'bakelite', mag=True)   # curved magazine (gentler)
 g.b(20.2, 22.6, 5.0, 5.4, 1.65, 'wood_dark')
 g.b(22.6, 23.1, 7.9, 8.2, 1.7, 'black_metal')                # mag catch
 g.sight = (25.75, 12.6, 0); g.grip = (12.0, 4.5); g.rail = (16.0, 11.6, 0)
@@ -363,7 +363,7 @@ g.b(31.4, 31.7, 12.2, 13.0, 0.25, 'black_metal')
 g.round(32.0, 39.5, 10.0, 0.8, 'black_metal')                # barrel
 g.round(39.5, 42.0, 10.0, 1.1, 'black_metal')                # flash hider
 g.stripes(39.8, 41.8, 9.4, 10.6, 1.15, 'rubber', 3)
-m4_mag = g.chain(19.0, 5.6, 3.4, 1.6, [(3.6, 0), (3.0, 22.5)], 'tan', mag=True)
+m4_mag = g.chain(19.0, 5.6, 3.4, 1.6, [(6.4, 0)], 'tan', mag=True)   # straight PMAG
 g.b(17.4, 20.6, 5.5, 7.4, 1.5, 'tan', only=True)   # PMAG
 g.b(15.0, 19.0, 10.0, 10.8, 0.4, 'gunmetal', z=1.15)         # ejection port cover
 g.b(18.5, 19.5, 10.4, 11.0, 0.6, 'black_metal', z=1.3)       # forward assist
