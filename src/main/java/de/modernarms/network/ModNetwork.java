@@ -25,6 +25,7 @@ public final class ModNetwork {
         });
         r.playToClient(RecoilPayload.TYPE, RecoilPayload.CODEC, (p, ctx) -> ClientPacketHandler.recoil(p));
         r.playToClient(HitMarkerPayload.TYPE, HitMarkerPayload.CODEC, (p, ctx) -> ClientPacketHandler.hitMarker(p));
+        r.playToClient(ImpactPayload.TYPE, ImpactPayload.CODEC, (p, ctx) -> ClientPacketHandler.impact(p));
         r.playToClient(ReloadStatePayload.TYPE, ReloadStatePayload.CODEC, (p, ctx) -> ClientPacketHandler.reload(p));
     }
 }

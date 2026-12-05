@@ -1035,7 +1035,43 @@ def build_misc_textures():
     img.save(os.path.join(RES, 'textures', 'misc', 'red_dot.png'))
 
 
+def build_bullet_holes():
+    """32x32 decals: dark hole, ring of crushed material, cracks (stone), splinters (wood), bright rim (metal)."""
+    for kind in ('stone', 'wood', 'metal'):
+        rnd = random.Random(kind)
+        img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+        cracks = []
+        if kind != 'metal':
+            for _ in range(6 if kind == 'stone' else 4):
+                a = rnd.uniform(0, math.tau)
+                if kind == 'wood':  # wood splits along the grain
+                    a = rnd.choice([0, math.pi]) + rnd.uniform(-0.25, 0.25)
+                cracks.append((a, rnd.uniform(9, 15)))
+        for y in range(32):
+            for x in range(32):
+                dx, dy = x - 15.5, y - 15.5
+                r = math.hypot(dx, dy)
+                ang = math.atan2(dy, dx)
+                col = None
+                if r < 3.2:
+                    col = (12, 10, 9, 255)                       # the hole itself
+                elif r < 4.6:
+                    col = (40, 36, 32, 235) if kind != 'metal' else (150, 150, 150, 235)  # crushed rim / bright metal lip
+                elif r < 7.5:
+                    a = int(150 * (1 - (r - 4.6) / 2.9))
+                    tone = 70 if kind != 'metal' else 55
+                    col = (tone, tone - 4, tone - 8, max(0, a - rnd.randint(0, 50)))  # scorch / scuff ring
+                for ca, cl in cracks:
+                    d = abs(math.atan2(math.sin(ang - ca), math.cos(ang - ca)))
+                    if 3.5 < r < cl and d * r < 0.7 + (0.4 if kind == 'wood' else 0):
+                        col = (30, 26, 22, 220)
+                if col:
+                    img.putpixel((x, y), col)
+        img.save(os.path.join(RES, 'textures', 'misc', f'bullet_hole_{kind}.png'))
+
+
 if __name__ == '__main__':
+    build_bullet_holes()
     make_material_texture()
     build_guns()
     build_small()

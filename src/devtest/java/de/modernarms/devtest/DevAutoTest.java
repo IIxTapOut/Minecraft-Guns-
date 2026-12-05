@@ -245,6 +245,39 @@ public final class DevAutoTest {
         step(30, mc -> server(mc, sp -> sp.serverLevel().getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(40))
                 .forEach(m -> LOG.info("after m4 vs armour: {} hp={} alive={} m4 ammo={}", m.getName().getString(), m.getHealth(), m.isAlive(),
                         GunHelper.data(sp.getInventory().getItem(1)).ammo()))));
+        // bullet holes and sparks on iron, stone bricks and planks
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int y = -59; y <= -57; y++) {
+                lvl.setBlockAndUpdate(new BlockPos(-1, y, 26), Blocks.IRON_BLOCK.defaultBlockState());
+                lvl.setBlockAndUpdate(new BlockPos(0, y, 26), Blocks.STONE_BRICKS.defaultBlockState());
+                lvl.setBlockAndUpdate(new BlockPos(1, y, 26), Blocks.OAK_PLANKS.defaultBlockState());
+            }
+            sp.getServer().getAllLevels().forEach(l -> l.getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(60),
+                    m -> m.getType() == EntityType.HUSK).forEach(Mob::discard));
+            sp.setGameMode(GameType.CREATIVE);
+            sp.teleportTo(lvl, 0.5, -60, 21.5, 0f, 0f);
+        }));
+        for (float yaw : new float[]{10.3f, 0f, -10.3f}) {
+            step(8, mc -> {
+                select(mc, 1);
+                mc.player.setYRot(yaw);
+                mc.player.setXRot(-12f);
+            });
+            for (int i = 0; i < 3; i++) {
+                step(4, mc -> key(mc.options.keyAttack, true));
+                step(2, mc -> key(mc.options.keyAttack, false));
+            }
+        }
+        step(4, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(-12f);
+            select(mc, 8);
+        });
+        step(4, mc -> key(mc.options.keyAttack, true));
+        step(1, mc -> shot(mc, "impact_sparks"));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(30, mc -> shot(mc, "bullet_holes"));
         // inventory screen
         step(5, mc -> mc.setScreen(new InventoryScreen(mc.player)));
         step(15, mc -> shot(mc, "inventory"));

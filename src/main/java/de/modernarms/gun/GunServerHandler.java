@@ -233,6 +233,7 @@ public final class GunServerHandler {
             Vec3 dir = applySpread(look, spread, rnd);
             BulletEntity bullet = new BulletEntity(level, sp, damage, st.armorPenetration(), st.headshotMultiplier(),
                     st.effectiveRange(), st.knockback());
+            bullet.setDiameter(st.caliber().diameterMm());
             float v = st.pellets() > 1 ? velocity * (0.95f + rnd.nextFloat() * 0.1f) : velocity;
             bullet.launch(eye, dir, v);
             level.addFreshEntity(bullet);

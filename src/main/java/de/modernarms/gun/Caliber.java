@@ -16,6 +16,20 @@ public enum Caliber {
     G12("12 Gauge", "ammo_12g"),
     C50BMG(".50 BMG", "ammo_50bmg");
 
+    /** Bullet diameter in mm (shotgun: a single pellet). */
+    public float diameterMm() {
+        return switch (this) {
+            case C9X19 -> 9.0f;
+            case C45ACP -> 11.5f;
+            case C50AE -> 12.7f;
+            case C57X28 -> 5.7f;
+            case C556 -> 5.6f;
+            case C762X39, C762X54R, C762X51 -> 7.8f;
+            case G12 -> 8.4f;
+            case C50BMG -> 12.9f;
+        };
+    }
+
     private final String display;
     private final String itemId;
 

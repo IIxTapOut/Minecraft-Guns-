@@ -24,6 +24,10 @@ public final class ClientPacketHandler {
                 p.headshot() ? ModSounds.HEADSHOT.get() : ModSounds.HIT_MARKER.get(), 1f, p.headshot() ? 0.9f : 0.6f));
     }
 
+    public static void impact(de.modernarms.network.ImpactPayload p) {
+        BulletHoles.add(p);
+    }
+
     public static void reload(ReloadStatePayload p) {
         ClientGunState.reloadTotal = p.totalTicks();
         ClientGunState.reloadLeft = p.totalTicks();

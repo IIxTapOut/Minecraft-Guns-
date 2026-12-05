@@ -2,6 +2,7 @@ package de.modernarms.entity;
 
 import de.modernarms.Config;
 import de.modernarms.network.HitMarkerPayload;
+import de.modernarms.network.ImpactPayload;
 import de.modernarms.registry.ModEntities;
 import de.modernarms.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -57,6 +58,7 @@ public class BulletEntity extends Projectile {
     private float effectiveRange = 40f;
     private float knockback = 0.05f;
     private Vec3 origin = Vec3.ZERO;
+    private float diameterMm = 8f;
     private int life;
     private final it.unimi.dsi.fastutil.ints.IntOpenHashSet flewBy = new it.unimi.dsi.fastutil.ints.IntOpenHashSet(2);
 
@@ -74,6 +76,10 @@ public class BulletEntity extends Projectile {
         this.headshotMult = headshotMult;
         this.effectiveRange = effectiveRange;
         this.knockback = knockback;
+    }
+
+    public void setDiameter(float mm) {
+        this.diameterMm = mm;
     }
 
     public void launch(Vec3 from, Vec3 direction, float muzzleVelocity) {
@@ -187,13 +193,46 @@ public class BulletEntity extends Projectile {
 
     private void hitBlock(BlockHitResult hit) {
         ServerLevel sl = (ServerLevel) level();
-        BlockState state = sl.getBlockState(hit.getBlockPos());
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = sl.getBlockState(pos);
         Vec3 p = hit.getLocation();
         Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
-        sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), p.x, p.y, p.z, 8,
+        ImpactPayload.Surface surface = ImpactPayload.Surface.of(state);
+        double speed = getDeltaMovement().length();
+        int debris = surface == ImpactPayload.Surface.SOFT ? 12 : 8;
+        sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), p.x, p.y, p.z, debris,
                 n.x * 0.1, n.y * 0.1, n.z * 0.1, 0.15);
+        switch (surface) {
+            case METAL -> {
+                // sparks: glowing lava sparks fly off, plus a white flash
+                sl.sendParticles(ParticleTypes.LAVA, p.x + n.x * 0.05, p.y + n.y * 0.05, p.z + n.z * 0.05,
+                        1 + random.nextInt(2), 0.02, 0.02, 0.02, 0.0);
+                sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x + n.x * 0.05, p.y + n.y * 0.05, p.z + n.z * 0.05,
+                        6, n.x * 0.2 + 0.05, n.y * 0.2 + 0.05, n.z * 0.2 + 0.05, 0.25);
+            }
+            case STONE -> {
+                sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x + n.x * 0.05, p.y + n.y * 0.05, p.z + n.z * 0.05,
+                        speed > 15 ? 3 : 1, 0.05, 0.05, 0.05, 0.15);
+                sl.sendParticles(new DustParticleOptions(new Vector3f(0.62f, 0.6f, 0.56f), 0.8f),
+                        p.x + n.x * 0.1, p.y + n.y * 0.1, p.z + n.z * 0.1, 4, 0.06, 0.06, 0.06, 0.0);
+            }
+            case SOFT -> sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), p.x, p.y + 0.05, p.z,
+                    8, 0.05, 0.1, 0.05, 0.3);
+            default -> {
+            }
+        }
         sl.sendParticles(ParticleTypes.SMOKE, p.x + n.x * 0.05, p.y + n.y * 0.05, p.z + n.z * 0.05, 2, 0.02, 0.02, 0.02, 0.01);
         sl.playSound(null, p.x, p.y, p.z, ModSounds.IMPACT.get(), SoundSource.PLAYERS, 0.6f, 0.85f + random.nextFloat() * 0.3f);
+        var hitSound = state.getSoundType(sl, pos, this).getHitSound();
+        sl.playSound(null, p.x, p.y, p.z, hitSound, SoundSource.BLOCKS, 0.5f, 0.8f + random.nextFloat() * 0.3f);
+        // bullet hole decal for everyone nearby
+        if (surface.decal) {
+            ImpactPayload decal = new ImpactPayload(p, pos, (byte) hit.getDirection().get3DDataValue(),
+                    0.07f + diameterMm * 0.0075f, (byte) surface.ordinal());
+            for (ServerPlayer pl : sl.players()) {
+                if (pl.distanceToSqr(p) < 96 * 96) de.modernarms.network.ModNetwork.sendTo(pl, decal);
+            }
+        }
         // ring bells, trigger buttons/targets like an arrow would
         state.onProjectileHit(sl, state, hit, this);
     }
