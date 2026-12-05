@@ -209,6 +209,7 @@ snd('flashbang', ['grenade/flashbang'], 'flashbang')
 snd('grenade_pin', ['grenade/pin'], 'grenade_pin')
 snd('flash_ring', ['grenade/ring'], 'flash_ring')
 snd('grenade_bounce', ['grenade/bounce_1', 'grenade/bounce_2'], 'grenade_bounce')
+sounds['plane'] = {'subtitle': f'subtitles.{MOD}.plane', 'sounds': [{'name': f'{MOD}:event/plane', 'attenuation_distance': 64, 'stream': True}]}
 for n, sub in [('mag_out', 'reload'), ('mag_in', 'reload'), ('charge', 'reload'), ('bolt', 'bolt'),
                ('pump', 'pump'), ('shell_insert', 'reload'), ('belt', 'reload'), ('dry_fire', 'dry_fire'),
                ('fire_mode', 'fire_mode'), ('attach', 'attach')]:
@@ -338,6 +339,17 @@ def lang(de):
     L[f'death.attack.{MOD}.shrapnel.item'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
     L[f'block.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
     L[f'block.{MOD}.sandbags'] = t('Sandsäcke', 'Sandbags')
+    L[f'block.{MOD}.supply_crate'] = t('Versorgungskiste', 'Supply Crate')
+    L[f'container.{MOD}.supply_crate'] = t('Versorgungskiste', 'Supply Crate')
+    L[f'entity.{MOD}.supply_drop'] = t('Versorgungsabwurf', 'Supply Drop')
+    L[f'item.{MOD}.signal_flare'] = t('Signalfackel', 'Signal Flare')
+    L[f'tooltip.{MOD}.signal_flare'] = t('Unter freiem Himmel abfeuern: fordert einen Versorgungsabwurf 20 Blöcke voraus an', 'Fire under open sky to call in a supply drop 20 blocks ahead')
+    L[f'message.{MOD}.flare_sky'] = t('Die Signalfackel braucht freien Himmel', 'The flare needs open sky')
+    L[f'event.{MOD}.supply_drop'] = t('Versorgungsabwurf! Rotes Rauchsignal bei %s / %s (%s Blöcke %s)', 'Supply drop! Red smoke at %s / %s (%s blocks %s)')
+    L[f'subtitles.{MOD}.plane'] = t('Transportflugzeug', 'Transport plane')
+    for d, de_, en in (('n', 'nördlich', 'north'), ('ne', 'nordöstlich', 'north-east'), ('e', 'östlich', 'east'), ('se', 'südöstlich', 'south-east'),
+                       ('s', 'südlich', 'south'), ('sw', 'südwestlich', 'south-west'), ('w', 'westlich', 'west'), ('nw', 'nordwestlich', 'north-west')):
+        L[f'direction.{MOD}.{d}'] = t(de_, en)
     L[f'event.{MOD}.raid'] = t('Söldnerüberfall', 'Mercenary Raid')
     L[f'event.{MOD}.raid.start'] = t('Söldner greifen das Dorf an!', 'Mercenaries are attacking the village!')
     L[f'event.{MOD}.raid.victory'] = t('Der Überfall wurde abgewehrt. Die Dorfbewohner danken dir.', 'The raid has been repelled. The villagers thank you.')
@@ -515,3 +527,17 @@ for code in ('de_de', 'en_us'):
         L[f'advancements.{MOD}.{aid}.title'] = tde if code == 'de_de' else ten
         L[f'advancements.{MOD}.{aid}.description'] = dde if code == 'de_de' else den
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ------------------------------------------------------------------ supply drops
+write(f'data/{MOD}/loot_table/blocks/supply_crate.json', {'type': 'minecraft:block', 'pools': [{
+    'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('supply_crate')}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+write('data/minecraft/tags/block/mineable/axe.json', {'replace': False, 'values': [M('gunsmith_table'), M('supply_crate')]})
+drop_gear = [item_entry(M('medkit'), 4, 1, 2), item_entry(M('bandage'), 5, 2, 5), item_entry(M('ballistic_helmet'), 2),
+             item_entry(M('plate_carrier'), 2), item_entry(M('claymore'), 3, 1, 2), item_entry(M('frag_grenade'), 4, 2, 4),
+             item_entry(M('flashbang'), 2, 1, 3), item_entry(M('barbed_wire'), 2, 4, 8), item_entry(M('signal_flare'), 1),
+             item_entry('minecraft:golden_apple', 2), item_entry('minecraft:cooked_beef', 4, 4, 8),
+             item_entry('minecraft:diamond', 1, 1, 2)]
+write(f'data/{MOD}/loot_table/chests/supply_drop.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': {'type': 'minecraft:uniform', 'min': 2, 'max': 3}, 'entries': [cache_ref('arms_cache_large')]},
+    {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': [cache_ref('bunker_ammo')]},
+    {'rolls': {'type': 'minecraft:uniform', 'min': 3, 'max': 5}, 'entries': drop_gear}]})

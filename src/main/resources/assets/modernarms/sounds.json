@@ -422,6 +422,16 @@
       }
     ]
   },
+  "plane": {
+    "subtitle": "subtitles.modernarms.plane",
+    "sounds": [
+      {
+        "name": "modernarms:event/plane",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
   "mag_out": {
     "subtitle": "subtitles.modernarms.reload",
     "sounds": [

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "modernarms:block/supply_crate"
+    }
+  }
+}

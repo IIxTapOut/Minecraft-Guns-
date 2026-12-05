@@ -475,3 +475,71 @@ if __name__ == '__main__':
     wjson('blockstates/claymore.json', {'variants': {f'facing={d}': {'model': 'modernarms:block/claymore', 'y': r}
                                                      for d, r in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
     print('defences generated')
+
+
+# ------------------------------------------------------------------ supply crate, parachute, signal flare
+def crate_tex(top):
+    import random
+    rnd = random.Random(41 if top else 42)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            frame = x in (0, 15) or y in (0, 15)
+            plank_seam = (not top) and y % 5 == 0
+            c = OLIVE_D if frame else (OLIVE_D if plank_seam else OLIVE)
+            if top and not frame and (x == y or x == 15 - y):
+                c = OLIVE_D                                   # cross bracing on the lid
+            px[x, y] = jitter(rnd, c, 6)
+    if not top:
+        # white stencil: a parachute glyph in the middle
+        glyph = ["..###..", ".#####.", "#.#.#.#", ".#.#.#.", "..#.#..", "...#...", "..###.."]
+        for j, row in enumerate(glyph):
+            for i, ch in enumerate(row):
+                if ch == '#': px[4 + i, 4 + j] = jitter(rnd, (210, 206, 190), 4)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        px[x, y] = (40, 40, 40, 255)                          # bolts
+    return img
+
+
+def parachute_tex():
+    img = Image.new('RGBA', (32, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(32):
+            c = (98, 104, 64) if x < 16 else (176, 164, 122)
+            if y == 15: c = tuple(int(v * 0.75) for v in c)
+            if x in (0, 15, 16, 31): c = tuple(int(v * 0.85) for v in c)
+            px[x, y] = c + (255,)
+    path = os.path.join(RES, 'textures', 'entity', 'parachute.png')
+    img.save(path)
+
+
+ICONS['signal_flare'] = ([
+    "................",
+    "................",
+    "...........RR...",
+    "..........RRRR..",
+    ".........RRRR...",
+    "........RRRR....",
+    ".......RRRR.....",
+    "......RRRR......",
+    ".....WWWR.......",
+    "....RRWW........",
+    "...RRRR.........",
+    "..GGRR..........",
+    "..GGG...........",
+    "...G............",
+    "................",
+    "................"], {'R': (196, 36, 30), 'W': (230, 230, 220), 'G': (60, 60, 60)})
+
+if __name__ == '__main__':
+    save_block_tex('supply_crate', crate_tex(False))
+    save_block_tex('supply_crate_top', crate_tex(True))
+    wjson('models/block/supply_crate.json', {'parent': 'minecraft:block/cube_column',
+                                             'textures': {'side': 'modernarms:block/supply_crate', 'end': 'modernarms:block/supply_crate_top'}})
+    wjson('models/item/supply_crate.json', {'parent': 'modernarms:block/supply_crate'})
+    wjson('blockstates/supply_crate.json', {'variants': {'': {'model': 'modernarms:block/supply_crate'}}})
+    parachute_tex()
+    save_tex('signal_flare', icon(*ICONS['signal_flare']))
+    print('supply assets generated')

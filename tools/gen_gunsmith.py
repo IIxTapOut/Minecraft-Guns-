@@ -166,7 +166,7 @@ write({'variants': {f'facing={f}': ({'model': 'modernarms:block/gunsmith_table',
 write({'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'modernarms:gunsmith_table'}],
                                              'conditions': [{'condition': 'minecraft:survives_explosion'}]}]},
       D, 'modernarms', 'loot_table', 'blocks', 'gunsmith_table.json')
-write({'replace': False, 'values': ['modernarms:gunsmith_table']}, D, 'minecraft', 'tags', 'block', 'mineable', 'axe.json')
+write({'replace': False, 'values': ['modernarms:gunsmith_table', 'modernarms:supply_crate']}, D, 'minecraft', 'tags', 'block', 'mineable', 'axe.json')
 
 # ------------------------------------------------------------------ GUI (256x256)
 W, H = 256, 196

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "modernarms:gunsmith_table"
+    "modernarms:gunsmith_table",
+    "modernarms:supply_crate"
   ]
 }

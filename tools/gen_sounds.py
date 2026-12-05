@@ -225,6 +225,31 @@ def grenade_extras():
         save(f'grenade/bounce_{i}', finish(x, peak=0.55, drive=1.3))
 
 
+def plane():
+    """Distant transport plane passing overhead: propeller drone with doppler shift and distance filtering."""
+    rng = np.random.default_rng(77)
+    dur = 10.0
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    v, c, alt = 70.0, 343.0, 160.0                 # speed m/s, sound speed, altitude
+    x = (t - dur * 0.45) * v                       # closest approach a bit before the middle
+    r = np.sqrt(x ** 2 + alt ** 2)
+    radial = x / r * v                             # >0 receding
+    f0 = 92.0 * c / (c + radial)
+    phase = 2 * np.pi * np.cumsum(f0) / SR
+    tone = sum(np.sin(k * phase + rng.uniform(0, 6)) / k ** 0.9 for k in range(1, 14))
+    tone *= 1 + 0.25 * np.sin(2 * np.pi * 4.5 * t)     # beating of the two engines
+    rumble = lp(rng.standard_normal(n), 260) * 2.5
+    sig = tone * 0.8 + rumble
+    loud = (alt / r) ** 1.4
+    near = lp(sig, 2200) * loud
+    far = lp(sig, 500) * loud
+    mix = np.clip((alt / r) ** 2, 0, 1)
+    out = near * mix + far * (1 - mix)
+    out *= np.minimum(1, t / 1.5) * np.minimum(1, (dur - t) / 2.0)
+    save('event/plane', finish(out, peak=0.8, drive=1.2))
+
+
 def main():
     for gid, (tau, cut, th, tf, tail, crack, mech, length, bright) in GUNS.items():
         for v in range(1, 4):
@@ -237,6 +262,7 @@ def main():
     mech_sounds()
     ui_and_impacts()
     grenade_extras()
+    plane()
     print('sounds generated')
 
 
@@ -244,5 +270,7 @@ if __name__ == '__main__':
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == 'grenade':
         grenade_extras()
+    elif len(sys.argv) > 1 and sys.argv[1] == 'plane':
+        plane()
     else:
         main()

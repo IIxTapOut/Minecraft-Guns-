@@ -50,6 +50,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
         e.registerEntityRenderer(ModEntities.GRENADE.get(), GrenadeRenderer::new);
         e.registerEntityRenderer(ModEntities.MERCENARY.get(), MercenaryRenderer::new);
+        e.registerEntityRenderer(ModEntities.SUPPLY_DROP.get(), SupplyDropRenderer::new);
     }
 
     @SubscribeEvent

@@ -261,6 +261,28 @@ public final class DevAutoTest {
         });
     }
 
+    private static void supplyScenes() {
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            sp.setGameMode(GameType.CREATIVE);
+            sp.teleportTo(lvl, 0.5, -60, 0.5, 0f, -22f);
+            var drop = de.modernarms.registry.ModEntities.SUPPLY_DROP.get().create(lvl);
+            drop.moveTo(0.5, -50, 12.5, 0, 0);
+            lvl.addFreshEntity(drop);
+        }));
+        step(30, mc -> mc.options.hideGui = true);
+        step(5, mc -> shot(mc, "supply_falling"));
+        step(80, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), 0.5, -60, 0.5, 0f, -8f)));
+        step(120, mc -> shot(mc, "supply_landed"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void gearScenes() {
         step(20, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
@@ -330,6 +352,10 @@ public final class DevAutoTest {
     private static void buildSteps() {
         if (SCENE.equals("structures")) {
             structureScenes();
+            return;
+        }
+        if (SCENE.equals("supply")) {
+            supplyScenes();
             return;
         }
         if (SCENE.equals("gear")) {

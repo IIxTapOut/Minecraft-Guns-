@@ -34,5 +34,12 @@ public final class ModEntities {
                     .noSummon()
                     .build("bullet"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.supply.SupplyDropEntity>> SUPPLY_DROP = REGISTER.register("supply_drop",
+            () -> EntityType.Builder.<de.modernarms.supply.SupplyDropEntity>of(de.modernarms.supply.SupplyDropEntity::new, MobCategory.MISC)
+                    .sized(0.98f, 0.98f)
+                    .clientTrackingRange(16)
+                    .updateInterval(2)
+                    .build("supply_drop"));
+
     private ModEntities() {}
 }

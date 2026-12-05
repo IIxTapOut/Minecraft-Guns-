@@ -47,6 +47,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> IMPACT = reg("impact");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLYBY = reg("flyby");
     public static final DeferredHolder<SoundEvent, SoundEvent> ATTACH = reg("attach");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PLANE = reg("plane");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {
         return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(ModernArms.id(name)));

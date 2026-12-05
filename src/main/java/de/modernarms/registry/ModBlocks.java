@@ -34,5 +34,12 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("claymore", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.block.ClaymoreBlockEntity::new, CLAYMORE.get()).build(null));
 
+    public static final DeferredBlock<de.modernarms.supply.SupplyCrateBlock> SUPPLY_CRATE = REGISTER.registerBlock("supply_crate",
+            de.modernarms.supply.SupplyCrateBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+                    .instrument(NoteBlockInstrument.BASS).strength(2.5f).sound(SoundType.WOOD));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.supply.SupplyCrateBlockEntity>> SUPPLY_CRATE_BE =
+            BLOCK_ENTITIES.register("supply_crate", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.supply.SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
+
     private ModBlocks() {}
 }

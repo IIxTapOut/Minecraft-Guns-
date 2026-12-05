@@ -104,7 +104,8 @@ public final class ModVillagers {
                 blueprint(Blueprint.LMG, 24, 30),
                 sell(16, att(AttachmentType.VARIABLE_SCOPE), 3, 30),
                 sell(6, ammo(Caliber.C50BMG, ball, 8), 6, 20),
-                sell(20, of(ModItems.PLATE_CARRIER.get(), 1), 3, 30)));
+                sell(20, of(ModItems.PLATE_CARRIER.get(), 1), 3, 30),
+                sell(14, of(ModItems.SIGNAL_FLARE.get(), 1), 2, 30)));
     }
 
     @SubscribeEvent

@@ -92,6 +92,9 @@ public final class ModItems {
             p -> new de.modernarms.gear.MedicalItem(p, 12f, 80, true), new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARBED_WIRE = REGISTER.registerSimpleBlockItem(ModBlocks.BARBED_WIRE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> CLAYMORE = REGISTER.registerSimpleBlockItem(ModBlocks.CLAYMORE);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> SUPPLY_CRATE = REGISTER.registerSimpleBlockItem(ModBlocks.SUPPLY_CRATE);
+    public static final DeferredItem<de.modernarms.supply.SignalFlareItem> SIGNAL_FLARE = REGISTER.registerItem("signal_flare",
+            de.modernarms.supply.SignalFlareItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.RARE));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
             REGISTER.registerSimpleBlockItem(ModBlocks.SANDBAGS);
 

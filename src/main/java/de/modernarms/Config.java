@@ -44,6 +44,13 @@ public final class Config {
             .comment("Chance per 30 seconds spent in a village that a raid starts (at most one per player every 3 days)")
             .defineInRange("raidChance", 0.04, 0.0, 1.0);
 
+    public static final ModConfigSpec.BooleanValue SUPPLY_DROPS = BUILDER
+            .comment("A supply crate is airdropped near each player every few in-game days")
+            .define("supplyDrops", true);
+    public static final ModConfigSpec.IntValue SUPPLY_DROP_DAYS = BUILDER
+            .comment("Average in-game days between airdrops for a player")
+            .defineInRange("supplyDropDays", 2, 1, 30);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "modernarms:block/supply_crate",
+    "end": "modernarms:block/supply_crate_top"
+  }
+}

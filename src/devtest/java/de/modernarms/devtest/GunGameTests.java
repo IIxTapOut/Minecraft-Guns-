@@ -816,4 +816,24 @@ public class GunGameTests {
             player.discard();
         });
     }
+
+    @GameTest(template = RANGE, timeoutTicks = 120)
+    public static void supplyDropLandsAsSmokingLootCrate(GameTestHelper h) {
+        var level = h.getLevel();
+        var drop = de.modernarms.registry.ModEntities.SUPPLY_DROP.get().create(level);
+        var start = h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 5.5, 6.5));
+        drop.moveTo(start.x, start.y, start.z);
+        level.addFreshEntity(drop);
+        h.succeedWhen(() -> {
+            BlockPos landing = null;
+            for (BlockPos b : BlockPos.betweenClosed(new BlockPos(2, 2, 4), new BlockPos(6, 3, 8))) {
+                if (h.getBlockState(b).is(de.modernarms.registry.ModBlocks.SUPPLY_CRATE.get())) landing = b.immutable();
+            }
+            h.assertTrue(landing != null, "crate landed; drop at " + drop.position() + " alive " + drop.isAlive() + " origin " + h.absolutePos(BlockPos.ZERO));
+            var be = (de.modernarms.supply.SupplyCrateBlockEntity) h.getBlockEntity(landing);
+            h.assertTrue(be.getLootTable() != null || !be.isEmpty(), "crate has supply loot");
+            h.assertTrue(be.smoke() > 0, "crate puts out signal smoke");
+            h.assertFalse(drop.isAlive(), "parachute entity gone");
+        });
+    }
 }

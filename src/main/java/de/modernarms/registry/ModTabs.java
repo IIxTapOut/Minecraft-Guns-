@@ -19,6 +19,8 @@ public final class ModTabs {
                 out.accept(ModItems.SANDBAGS);
                 out.accept(ModItems.BARBED_WIRE);
                 out.accept(ModItems.CLAYMORE);
+                out.accept(ModItems.SUPPLY_CRATE);
+                out.accept(ModItems.SIGNAL_FLARE);
                 out.accept(ModItems.BALLISTIC_HELMET);
                 out.accept(ModItems.PLATE_CARRIER);
                 out.accept(ModItems.BALLISTIC_PLATE);
