@@ -46,6 +46,7 @@ neoForge {
             gameDirectory = project.file('run-test')
             systemProperty 'modernarms.autotest', 'true'
             systemProperty 'modernarms.autotest.only', project.findProperty('only') ?: ''
+            systemProperty 'modernarms.autotest.arms', project.findProperty('arms') ?: 'false'
             programArguments.addAll('--width', '1280', '--height', '720')
         }
         configureEach {

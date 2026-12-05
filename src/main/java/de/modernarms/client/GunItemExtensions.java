@@ -80,14 +80,16 @@ public class GunItemExtensions implements IClientItemExtensions {
             pose.mulPose(Axis.XP.rotationDegrees(k * 6f * strength * (1f - 0.5f * a)));
         }
 
-        // reload: tilt the weapon towards the player
+        // reload: bring the weapon towards the middle and roll it so the magazine well / loading port faces the
+        // support hand and stays in view
         float r = ClientGunState.reloadProgress(partial);
         if (r > 0) {
             float t = Mth.sin(Mth.clamp(r, 0f, 1f) * Mth.PI);
             float tilt = Math.min(1f, t * 2.2f);
-            pose.translate(0, -0.12f * tilt, 0.05f * tilt);
-            pose.mulPose(Axis.ZP.rotationDegrees(side * 32f * tilt));
-            pose.mulPose(Axis.XP.rotationDegrees(18f * tilt));
+            pose.translate(-side * 0.12f * tilt, 0.03f * tilt, 0.06f * tilt);
+            pose.mulPose(Axis.YP.rotationDegrees(side * 12f * tilt));
+            pose.mulPose(Axis.ZP.rotationDegrees(-side * 30f * tilt));
+            pose.mulPose(Axis.XP.rotationDegrees(10f * tilt));
         }
         return true;
     }

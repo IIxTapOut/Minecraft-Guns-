@@ -52,6 +52,8 @@ public final class DevAutoTest {
     private static final Logger LOG = LoggerFactory.getLogger("ModernArmsAutoTest");
     private static final boolean ENABLED = Boolean.getBoolean("modernarms.autotest");
     private static final String ONLY = System.getProperty("modernarms.autotest.only", "");
+    /** Only the first person arm / reload animation scenes (-Parms=true). */
+    private static final boolean ARMS = Boolean.getBoolean("modernarms.autotest.arms");
     private static boolean worldCreated;
     private static int inWorldTicks;
     private static final List<Step> steps = new ArrayList<>();
@@ -90,6 +92,45 @@ public final class DevAutoTest {
     private static void select(Minecraft mc, int slot) {
         mc.player.getInventory().selected = slot;
         server(mc, sp -> sp.getInventory().selected = slot);
+    }
+
+    /** Freezes the client reload animation at progress p (after `ticks` more client ticks). */
+    private static void reloadAt(int total, float p, int ticks) {
+        de.modernarms.client.ClientGunState.reloadTotal = total;
+        de.modernarms.client.ClientGunState.reloadLeft = p <= 0f ? 0 : Math.max(1, Math.round((1f - p) * total) + ticks);
+    }
+
+    private static void armScenes() {
+        String[][] guns = {{"m4a1", "50"}, {"glock_17", "36"}, {"ak47", "52"}, {"remington_870", "12"}, {"m249", "100"},
+                {"p90", "50"}, {"m24", "60"}};
+        float[] phases = {0.08f, 0.25f, 0.45f, 0.75f, 0.92f};
+        for (String[] g : guns) {
+            String id = g[0];
+            int total = Integer.parseInt(g[1]);
+            step(5, mc -> server(mc, sp -> sp.getInventory().setItem(8, gun(id))));
+            step(3, mc -> select(mc, 8));
+            step(20, mc -> shot(mc, "arms_hip_" + id));
+            step(2, mc -> key(mc.options.keyUse, true));
+            step(25, mc -> shot(mc, "arms_ads_" + id));
+            step(2, mc -> key(mc.options.keyUse, false));
+            step(15, mc -> {});
+            for (float ph : phases) {
+                if (id.equals("remington_870") && ph > 0.5f) continue;
+                step(1, mc -> reloadAt(total, ph, 3));
+                step(3, mc -> shot(mc, "arms_reload_" + id + "_" + Math.round(ph * 100)));
+            }
+            step(1, mc -> reloadAt(total, 0f, 0));
+        }
+        // empty reload: charging handle
+        step(5, mc -> server(mc, sp -> {
+            ItemStack s = gun("m4a1", AttachmentType.GRIP);
+            GunHelper.setData(s, GunHelper.data(s).withAmmo(0));
+            sp.getInventory().setItem(8, s);
+        }));
+        step(20, mc -> shot(mc, "arms_hip_m4_grip"));
+        step(1, mc -> reloadAt(70, 0.985f - 4f / 70f, 3));
+        step(3, mc -> shot(mc, "arms_reload_m4_charge"));
+        step(1, mc -> reloadAt(70, 0f, 0));
     }
 
     private static void buildSteps() {
@@ -141,6 +182,14 @@ public final class DevAutoTest {
             mc.player.setXRot(4f);
             mc.player.setYRot(0f);
         });
+        armScenes();
+        if (ARMS) {
+            step(10, mc -> {
+                LOG.info("AUTOTEST DONE");
+                mc.stop();
+            });
+            return;
+        }
         for (int i = 0; i < hotbar.length; i++) {
             final int slot = i;
             final String id = hotbar[i];
