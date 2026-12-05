@@ -11,7 +11,8 @@ under-barrel of each gun and computes the first-person/third-person/GUI display
 transforms so that every gun's sight line ends up exactly in the screen centre
 when aiming down sights.
 """
-import json, math, os, random
+import json, math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -732,6 +733,7 @@ def element(p, fr):
           'to': [round(x1m, 4), round(y1m, 4), round(z1m, 4)]}
     uv = mat_uv(p.mat)
     el['faces'] = {f: {'uv': uv, 'texture': '#0'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}
+    el['_mat'] = p.mat
     if p.tilt:
         px, py = q.pivot
         el['rotation'] = {'angle': -p.tilt, 'axis': 'x', 'origin': [8.0 + q.z, round(py + fr.yoff, 4), round(MODEL_REAR - (px - xm), 4)]}
@@ -796,30 +798,38 @@ def write_json(rel, obj):
 
 
 def build_guns():
+    import texture_baker
     java_rows = []
     for g in GUNS:
         fr = Frame(g)
-        model = {'credit': 'Modern Arms model generator', 'texture_size': [64, 64],
-                 'textures': {'0': 'modernarms:item/gun_materials', 'particle': 'modernarms:item/gun_materials'},
-                 'elements': [element(p, fr) for p in g.parts], 'display': displays(g, fr)}
-        write_json(f'models/item/{g.id}.json', model)
+        tex = f'modernarms:item/gun/{g.id}'
+        textures = {'0': tex, 'particle': tex}
+        gun_els = [element(p, fr) for p in g.parts]
+        disp = displays(g, fr)
         info = MODEL_INFO[g.id]
         s = info['s_fp']
         sight = fr.point(*g.sight)
         optic = {}
+        att_models = {}
         for att, (slot, fn) in ATTACH.items():
             if slot not in GUN_SLOTS[g.id]:
                 continue
             if att == 'acog' and g.cls in NO_ACOG:
                 continue
             parts, sp = fn(g)
-            am = {'textures': {'0': 'modernarms:item/gun_materials', 'particle': 'modernarms:item/gun_materials'},
-                  'texture_size': [64, 64], 'elements': [element(p, fr) for p in parts]}
-            write_json(f'models/item/attachment/{g.id}_{att}.json', am)
+            att_models[att] = [element(p, fr) for p in parts]
             if sp is not None:
                 ps = fr.point(*sp)
                 # offset (in blocks, first-person space) of the optic's eye point relative to the iron sight
                 optic[att] = tuple((ps[i] - sight[i]) * s / 16.0 for i in range(3))
+        out = os.path.join(RES, 'textures', 'item', 'gun', g.id + '.png')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        tw, th = texture_baker.bake(g.id, [gun_els] + list(att_models.values()), out, info['mm'])
+        write_json(f'models/item/{g.id}.json', {'credit': 'Modern Arms model generator', 'texture_size': [tw, th],
+                                               'textures': textures, 'elements': gun_els, 'display': disp})
+        for att, els in att_models.items():
+            write_json(f'models/item/attachment/{g.id}_{att}.json',
+                       {'textures': textures, 'texture_size': [tw, th], 'elements': els})
         rd = optic.get('red_dot', (0, 0, 0)); ac = optic.get('acog', (0, 0, 0))
         java_rows.append(f'        put("{g.id}", new Info({s:.5f}f, {rd[1]:.5f}f, {rd[2]:.5f}f, {ac[1]:.5f}f, {ac[2]:.5f}f));')
     java = '''package de.modernarms.client;
