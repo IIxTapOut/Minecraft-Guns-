@@ -1,0 +1,57 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:m4a1"
+    },
+    "title": {
+      "translate": "advancements.modernarms.assault_rifle.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.assault_rifle.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ak47": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:ak47"
+          }
+        ]
+      }
+    },
+    "m4a1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:m4a1"
+          }
+        ]
+      }
+    },
+    "aug": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:aug"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "modernarms:blueprint",
+  "requirements": [
+    [
+      "ak47",
+      "m4a1",
+      "aug"
+    ]
+  ]
+}

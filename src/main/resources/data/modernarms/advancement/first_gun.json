@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:glock_17"
+    },
+    "title": {
+      "translate": "advancements.modernarms.first_gun.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.first_gun.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "g": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#modernarms:guns"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "modernarms:gunsmith_table"
+}

@@ -50,6 +50,9 @@ public class MedicalItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
         if (!level.isClientSide) {
             treat(user);
+            if (user instanceof net.minecraft.server.level.ServerPlayer sp) {
+                net.minecraft.advancements.CriteriaTriggers.CONSUME_ITEM.trigger(sp, stack);
+            }
             level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1f, 0.9f);
             if (user instanceof Player p) {
                 p.getCooldowns().addCooldown(this, 20);

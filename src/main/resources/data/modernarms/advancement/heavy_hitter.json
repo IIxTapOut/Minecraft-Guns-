@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:barrett_m82"
+    },
+    "title": {
+      "translate": "advancements.modernarms.heavy_hitter.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.heavy_hitter.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "b": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:barrett_m82"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "modernarms:assault_rifle",
+  "rewards": {
+    "experience": 100
+  }
+}

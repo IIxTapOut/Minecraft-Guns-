@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:ammo_9mm"
+    },
+    "title": {
+      "translate": "advancements.modernarms.first_kill.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.first_kill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "killing_blow": {
+          "tags": [
+            {
+              "id": "modernarms:is_gunfire",
+              "expected": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "parent": "modernarms:first_gun"
+}

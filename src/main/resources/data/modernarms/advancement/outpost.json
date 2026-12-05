@@ -1,0 +1,57 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:sandbags"
+    },
+    "title": {
+      "translate": "advancements.modernarms.outpost.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.outpost.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mercenary_camp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:mercenary_camp"
+          }
+        }
+      }
+    },
+    "checkpoint": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:checkpoint"
+          }
+        }
+      }
+    },
+    "bunker": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:bunker"
+          }
+        }
+      }
+    }
+  },
+  "parent": "modernarms:mercenary",
+  "requirements": [
+    [
+      "mercenary_camp",
+      "checkpoint",
+      "bunker"
+    ]
+  ]
+}

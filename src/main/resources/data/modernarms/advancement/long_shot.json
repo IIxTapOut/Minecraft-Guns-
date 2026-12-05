@@ -1,0 +1,43 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:variable_scope"
+    },
+    "title": {
+      "translate": "advancements.modernarms.long_shot.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.long_shot.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "distance": {
+            "horizontal": {
+              "min": 150
+            }
+          }
+        },
+        "killing_blow": {
+          "tags": [
+            {
+              "id": "modernarms:is_gunfire",
+              "expected": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "parent": "modernarms:headshot",
+  "rewards": {
+    "experience": 150
+  }
+}

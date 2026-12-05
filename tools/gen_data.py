@@ -414,3 +414,89 @@ for name, cache, sup_rolls in (('military_camp', 'arms_cache_small', (2, 4)), ('
         {'rolls': {'type': 'minecraft:uniform', 'min': sup_rolls[0], 'max': sup_rolls[1]}, 'entries': supplies}]})
 write(f'data/{MOD}/loot_table/chests/bunker_ammo.json', {'type': 'minecraft:chest', 'pools': [
     {'rolls': {'type': 'minecraft:uniform', 'min': 2, 'max': 4}, 'entries': ammo_mix}]})
+
+# ------------------------------------------------------------------ item / damage tags + advancements
+write(f'data/{MOD}/tags/item/guns.json', {'values': [M(g) for g in GUNS]})
+write(f'data/{MOD}/tags/item/blueprints.json', {'values': [M('blueprint_' + b) for b in BLUEPRINTS]})
+write(f'data/{MOD}/tags/damage_type/is_headshot.json', {'values': [M('headshot')]})
+write(f'data/{MOD}/tags/damage_type/is_gunfire.json', {'values': [M('bullet'), M('headshot')]})
+
+ADV = []  # (id, parent, icon, frame, criteria, requirements or None, xp, de title, en title, de desc, en desc, hidden)
+
+
+def has(*items):
+    return {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': i} for i in items]}}
+
+
+def kill(entity=None, blow=None):
+    c = {}
+    if entity: c['entity'] = entity
+    if blow: c['killing_blow'] = blow
+    return {'trigger': 'minecraft:player_killed_entity', 'conditions': c}
+
+
+def visit(structure):
+    return {'trigger': 'minecraft:location', 'conditions': {'player': {'location': {'structures': structure}}}}
+
+
+gunfire = {'tags': [{'id': f'{MOD}:is_gunfire', 'expected': True}]}
+ADV += [
+    ('root', None, 'gunsmith_table', 'task', {'iron': has('minecraft:iron_ingot')}, None, 0,
+     'Modern Arms', 'Modern Arms', 'Waffen, Ausrüstung und Söldner', 'Guns, gear and mercenaries', False),
+    ('gunsmith_table', 'root', 'gunsmith_table', 'task', {'t': has(M('gunsmith_table'))}, None, 0,
+     'Eigene Werkstatt', 'Open for Business', 'Baue eine Waffenwerkbank', 'Craft a gunsmith table', False),
+    ('first_gun', 'gunsmith_table', 'glock_17', 'task', {'g': has(f'#{MOD}:guns')}, None, 0,
+     'Bewaffnet', 'Armed', 'Besorge dir eine Schusswaffe', 'Get your hands on a gun', False),
+    ('blueprint', 'first_gun', 'blueprint_rifle', 'task', {'b': has(f'#{MOD}:blueprints')}, None, 0,
+     'Geheime Pläne', 'Classified', 'Finde oder kaufe einen Bauplan', 'Find or buy a blueprint', False),
+    ('assault_rifle', 'blueprint', 'm4a1', 'task', {g: has(M(g)) for g in ('ak47', 'm4a1', 'aug')}, [['ak47', 'm4a1', 'aug']], 0,
+     'Sturmgewehr', 'Assault Rifle', 'Besorge ein AK-47, M4A1 oder AUG', 'Obtain an AK-47, M4A1 or AUG', False),
+    ('heavy_hitter', 'assault_rifle', 'barrett_m82', 'challenge', {'b': has(M('barrett_m82'))}, None, 100,
+     'Anti-Material', 'Anti-Materiel', 'Besorge eine Barrett M82', 'Obtain a Barrett M82', False),
+    ('first_kill', 'first_gun', 'ammo_9mm', 'task', {'k': kill(blow=gunfire)}, None, 0,
+     'Treffer', 'Target Down', 'Erledige etwas mit einer Schusswaffe', 'Kill something with a gun', False),
+    ('headshot', 'first_kill', 'm24', 'task', {'k': kill(blow={'tags': [{'id': f'{MOD}:is_headshot', 'expected': True}]})}, None, 0,
+     'Kopfschuss', 'Headshot', 'Erledige ein Ziel mit einem Kopfschuss', 'Kill a target with a headshot', False),
+    ('long_shot', 'headshot', 'variable_scope', 'challenge', {'k': kill(entity={'distance': {'horizontal': {'min': 150}}}, blow=gunfire)}, None, 150,
+     'Scharfschütze', 'Marksman', 'Erledige ein Ziel aus über 150 Blöcken Entfernung', 'Kill a target from more than 150 blocks away', False),
+    ('mercenary', 'first_kill', 'ak47', 'task', {'k': kill(entity={'type': M('mercenary')})}, None, 0,
+     'Söldnerjäger', 'Soldier of Fortune', 'Besiege einen Söldner', 'Defeat a mercenary', False),
+    ('outpost', 'mercenary', 'sandbags', 'task', {n: visit(M(n)) for n in ('mercenary_camp', 'checkpoint', 'bunker')},
+     [['mercenary_camp', 'checkpoint', 'bunker']], 0,
+     'Feindgebiet', 'Hostile Territory', 'Betrete ein Söldnerlager, einen Checkpoint oder einen Bunker',
+     'Enter a mercenary camp, checkpoint or bunker', False),
+    ('all_outposts', 'outpost', 'gray_concrete', 'challenge', {n: visit(M(n)) for n in ('mercenary_camp', 'checkpoint', 'bunker')}, None, 100,
+     'Aufklärer', 'Reconnaissance', 'Betrete ein Söldnerlager, einen Checkpoint und einen Bunker',
+     'Enter a mercenary camp, a checkpoint and a bunker', False),
+    ('protected', 'gunsmith_table', 'plate_carrier', 'task', {'h': has(M('ballistic_helmet')), 'c': has(M('plate_carrier'))}, None, 0,
+     'Schutzklasse IV', 'Level IV', 'Besitze einen ballistischen Helm und einen Plattenträger', 'Own a ballistic helmet and a plate carrier', False),
+    ('medic', 'protected', 'medkit', 'task', {b: {'trigger': 'minecraft:consume_item', 'conditions': {'item': {'items': M(b)}}}
+                                              for b in ('bandage', 'medkit')}, [['bandage', 'medkit']], 0,
+     'Sanitäter!', 'Medic!', 'Versorge eine Wunde mit Verband oder Sanitätskasten', 'Treat a wound with a bandage or medkit', False),
+    ('gunsmith_trade', 'first_gun', 'emerald', 'task', {'t': {'trigger': 'minecraft:villager_trade', 'conditions': {
+        'villager': {'nbt': '{VillagerData:{profession:"modernarms:gunsmith"}}'}}}}, None, 0,
+     'Waffenhändler', 'Arms Dealer', 'Handle mit einem Büchsenmacher', 'Trade with a gunsmith', False),
+]
+
+ICON_NS = {'iron_ingot', 'emerald', 'gray_concrete'}
+for (aid, parent, icon, frame, crit, req, xp, tde, ten, dde, den, hidden) in ADV:
+    display = {'icon': {'id': ('minecraft:' if icon in ICON_NS else f'{MOD}:') + icon},
+               'title': {'translate': f'advancements.{MOD}.{aid}.title'},
+               'description': {'translate': f'advancements.{MOD}.{aid}.description'},
+               'frame': frame, 'show_toast': parent is not None, 'announce_to_chat': parent is not None, 'hidden': hidden}
+    if parent is None:
+        display['background'] = 'minecraft:textures/block/gray_concrete_powder.png'
+    adv = {'display': display, 'criteria': crit}
+    if parent: adv['parent'] = f'{MOD}:{parent}'
+    if req: adv['requirements'] = req
+    if xp: adv['rewards'] = {'experience': xp}
+    write(f'data/{MOD}/advancement/{aid}.json', adv)
+
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for (aid, parent, icon, frame, crit, req, xp, tde, ten, dde, den, hidden) in ADV:
+        L[f'advancements.{MOD}.{aid}.title'] = tde if code == 'de_de' else ten
+        L[f'advancements.{MOD}.{aid}.description'] = dde if code == 'de_de' else den
+    write(f'assets/{MOD}/lang/{code}.json', L)

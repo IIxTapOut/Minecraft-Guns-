@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:gunsmith_table"
+    },
+    "title": {
+      "translate": "advancements.modernarms.root.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/gray_concrete_powder.png"
+  },
+  "criteria": {
+    "iron": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

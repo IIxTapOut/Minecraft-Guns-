@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:plate_carrier"
+    },
+    "title": {
+      "translate": "advancements.modernarms.protected.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.protected.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "h": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:ballistic_helmet"
+          }
+        ]
+      }
+    },
+    "c": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:plate_carrier"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "modernarms:gunsmith_table"
+}

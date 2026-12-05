@@ -688,4 +688,17 @@ public class GunGameTests {
         h.assertFalse(de.modernarms.gear.MedicalItem.needsTreatment(p, true), "a healthy player does not waste a medkit");
         h.succeed();
     }
+
+    @GameTest(template = RANGE)
+    public static void advancementsLoad(GameTestHelper h) {
+        var adv = h.getLevel().getServer().getAdvancements();
+        String[] ids = {"root", "gunsmith_table", "first_gun", "blueprint", "assault_rifle", "heavy_hitter", "first_kill", "headshot",
+                "long_shot", "mercenary", "outpost", "all_outposts", "protected", "medic", "gunsmith_trade"};
+        for (String id : ids) {
+            var a = adv.get(de.modernarms.ModernArms.id(id));
+            h.assertTrue(a != null && a.value().display().isPresent(), "advancement loaded: " + id);
+        }
+        h.assertValueEqual(adv.tree().get(de.modernarms.ModernArms.id("long_shot")).root().holder().id(), de.modernarms.ModernArms.id("root"), "tree root");
+        h.succeed();
+    }
 }

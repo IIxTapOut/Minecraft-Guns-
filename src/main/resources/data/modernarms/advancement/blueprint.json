@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:blueprint_rifle"
+    },
+    "title": {
+      "translate": "advancements.modernarms.blueprint.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.blueprint.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "b": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#modernarms:blueprints"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "modernarms:first_gun"
+}

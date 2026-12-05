@@ -1,0 +1,42 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:medkit"
+    },
+    "title": {
+      "translate": "advancements.modernarms.medic.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.medic.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bandage": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "modernarms:bandage"
+        }
+      }
+    },
+    "medkit": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "modernarms:medkit"
+        }
+      }
+    }
+  },
+  "parent": "modernarms:protected",
+  "requirements": [
+    [
+      "bandage",
+      "medkit"
+    ]
+  ]
+}
