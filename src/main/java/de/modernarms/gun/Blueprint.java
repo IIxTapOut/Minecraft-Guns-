@@ -11,9 +11,10 @@ public enum Blueprint {
     SMG("smg", List.of("mp5", "uzi", "p90", "mp7", "benelli_m4", "spas_12")),
     RIFLE("rifle", List.of("ak47", "m4a1", "aug", "ak74", "g36", "scar_h")),
     MARKSMAN("marksman", List.of("svd", "m24", "barrett_m82", "awm")),
-    LMG("lmg", List.of("m249", "pkm", "rpk")),
-    /** Anti-tank and grenade launchers. */
-    LAUNCHER("launcher", List.of("rpg7", "m72_law", "m320")),
+    /** Light machine guns and the heavy MG on its tripod. */
+    LMG("lmg", List.of("m249", "pkm", "rpk", "hmg_tripod")),
+    /** Anti-tank and grenade launchers, and the mortar. */
+    LAUNCHER("launcher", List.of("rpg7", "m72_law", "m320", "mortar")),
     /** Armoured and heavy vehicles: main battle tank, infantry fighting vehicle, rocket launcher, attack helicopter. */
     ARMOR("armor", List.of("tank", "ifv", "rocket_truck", "attack_helicopter"));
 

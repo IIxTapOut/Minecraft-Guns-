@@ -88,8 +88,8 @@ gun_recipes = {
 }
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
 BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'mp7', 'benelli_m4', 'spas_12'], 'rifle': ['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h'],
-              'marksman': ['svd', 'm24', 'barrett_m82', 'awm'], 'lmg': ['m249', 'pkm', 'rpk'],
-              'launcher': ['rpg7', 'm72_law', 'm320'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
+              'marksman': ['svd', 'm24', 'barrett_m82', 'awm'], 'lmg': ['m249', 'pkm', 'rpk', 'hmg_tripod'],
+              'launcher': ['rpg7', 'm72_law', 'm320', 'mortar'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
     if gun in GUN_BLUEPRINT:
@@ -187,7 +187,8 @@ large = ([item_entry(M(p), 4) for p in PART_IDS]
                                           'ak74', 'mp7', 'spas_12')]
          + [item_entry(M('blueprint_' + b), 2 if b in ('smg', 'rifle') else 1) for b in BLUEPRINTS]
          + [item_entry(M('medkit'), 2), item_entry(M('ballistic_helmet'), 1), item_entry(M('plate_carrier'), 1)]
-         + [item_entry(M('m72_law'), 1), item_entry(M('rocket_pg7'), 1, 1, 2), item_entry(M('grenade_40mm'), 2, 2, 6)]
+         + [item_entry(M('m72_law'), 1), item_entry(M('rocket_pg7'), 1, 1, 2), item_entry(M('grenade_40mm'), 2, 2, 6),
+            item_entry(M('mortar_shell'), 1, 2, 4)]
          + [{'type': 'minecraft:empty', 'weight': 6}])
 write(f'data/{MOD}/loot_table/chests/arms_cache_small.json', {'type': 'minecraft:chest', 'pools': [
     {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': small}]})
@@ -647,6 +648,11 @@ shaped('cockpit_armor', ['PGP', ' P '], {'P': P, 'G': 'minecraft:glass_pane'}, M
 shaped('missile_rails', ['III', 'D D'], {'I': I, 'D': 'minecraft:dispenser'}, M('missile_rails'), group='vehicle_upgrades')
 shaped('mast_sight', ['SGS', ' R ', ' I '], {'S': 'minecraft:spyglass', 'G': 'minecraft:golden_carrot', 'R': 'minecraft:redstone_block', 'I': I},
        M('mast_sight'), group='vehicle_upgrades')
+# emplacements: heavy MG on a tripod (LMG blueprint) and the 81 mm mortar (launcher blueprint)
+shaped('hmg_tripod', ['RHH', 'IZI', 'I I'], {'R': R, 'H': HB, 'I': I, 'Z': M('blueprint_lmg')}, M('hmg_tripod'))
+shaped('mortar', ['IHI', ' H ', 'SZS'], {'I': I, 'H': HB, 'S': 'minecraft:heavy_weighted_pressure_plate', 'Z': M('blueprint_launcher')},
+       M('mortar'))
+shaped('mortar_shell', [' T ', 'CGC', ' N '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'N': N}, M('mortar_shell'), 4, group='ammo')
 shaped('flare_dispenser', ['IFI', 'IRI'], {'I': I, 'F': M('decoy_flare'), 'R': 'minecraft:repeater'}, M('flare_dispenser'), group='vehicle_upgrades')
 shaped('sponson_tanks', ['CIC'], {'C': M('jerry_can'), 'I': X}, M('sponson_tanks'), group='vehicle_upgrades')
 shaped('atgm_launcher', ['IDI', 'CRC'], {'I': I, 'D': 'minecraft:dispenser', 'C': C, 'R': 'minecraft:comparator'}, M('atgm_launcher'), group='vehicle_upgrades')
@@ -688,6 +694,10 @@ snd('heli_rocket', [f'vehicle/heli_rocket_{i}' for i in range(1, 4)], 'heli_rock
 for s_ in sounds['heli_rocket']['sounds']: s_['attenuation_distance'] = 96
 snd('flares', ['vehicle/flares'], 'flares')
 for s_ in sounds['flares']['sounds']: s_['attenuation_distance'] = 48
+snd('mortar_fire', [f'vehicle/mortar_fire_{i}' for i in range(1, 4)], 'mortar_fire')
+for s_ in sounds['mortar_fire']['sounds']: s_['attenuation_distance'] = 96
+snd('mortar_whistle', [f'vehicle/mortar_whistle_{i}' for i in range(1, 3)], 'mortar_whistle')
+for s_ in sounds['mortar_whistle']['sounds']: s_['attenuation_distance'] = 64
 sounds['heli_rotor'] = {'subtitle': f'subtitles.{MOD}.heli_rotor', 'sounds': [{'name': f'{MOD}:vehicle/heli_rotor', 'attenuation_distance': 128}]}
 sounds['heli_start'] = {'subtitle': f'subtitles.{MOD}.heli_start', 'sounds': [{'name': f'{MOD}:vehicle/heli_start', 'attenuation_distance': 64}]}
 snd('shell_impact', ['vehicle/shell_impact_1', 'vehicle/shell_impact_2'], 'shell_impact')
@@ -871,6 +881,19 @@ VEH = {
     'subtitles.modernarms.chain_gun': ('Bordkanone feuert', 'Chain gun fires'),
     'subtitles.modernarms.heli_rocket': ('Rakete zischt los', 'Rocket fires'),
     'subtitles.modernarms.flares': ('Täuschkörper', 'Flares'),
+    'item.modernarms.hmg_tripod': ('Schweres MG (Dreibein)', 'Heavy MG (Tripod)'),
+    'entity.modernarms.hmg_tripod': ('Schweres MG', 'Heavy MG'),
+    'item.modernarms.mortar': ('81-mm-Mörser', '81 mm Mortar'),
+    'entity.modernarms.mortar': ('Mörser', 'Mortar'),
+    'item.modernarms.mortar_shell': ('Mörsergranate', 'Mortar Bomb'),
+    'vehicle_weapon.modernarms.mortar': ('81 mm Mörser', '81 mm Mortar'),
+    'tooltip.modernarms.emplacement.hmg_tripod': ('.50 BMG, schwenkt mit deinem Blick. Munition per Rechtsklick nachfüllen',
+                                                 '.50 BMG, swings with your view. Right-click with ammo to load'),
+    'tooltip.modernarms.emplacement.mortar': ('Schau auf den Zielpunkt (15–110 Blöcke): das Rohr richtet sich selbst. Munition: Mörsergranaten',
+                                             'Look at the target (15–110 blocks): the tube lays itself. Ammo: mortar bombs'),
+    'tooltip.modernarms.emplacement.state': ('Zustand %s %%', 'Condition %s%%'),
+    'subtitles.modernarms.mortar_fire': ('Mörser feuert', 'Mortar fires'),
+    'subtitles.modernarms.mortar_whistle': ('Granate pfeift heran', 'Shell whistles in'),
 }
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')

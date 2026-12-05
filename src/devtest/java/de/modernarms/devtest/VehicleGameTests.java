@@ -719,6 +719,155 @@ public class VehicleGameTests {
         });
     }
 
+    // ------------------------------------------------------------------ emplacements
+
+    @GameTest(template = RANGE)
+    public static void mortarFireControlSolvesItsOwnArc(GameTestHelper h) {
+        var m = de.modernarms.vehicle.Artillery.MORTAR;
+        for (double d = 20; d <= 100; d += 5) {
+            for (double dy : new double[]{-8, 0, 6}) {
+                if (m.tooClose(d, dy, m.minElevation())) continue;
+                double e = m.solve(d, dy);
+                h.assertTrue(!Double.isNaN(e) && e >= 45 && e <= 85, "high-angle solution for " + d + " / " + dy + ": " + e);
+                double r = m.range(e, dy);
+                h.assertTrue(Math.abs(r - d) < 0.3, "lands where aimed: " + d + " / " + dy + " -> " + r);
+            }
+        }
+        double max = m.maxRange(0), min = m.minRange(0);
+        h.assertTrue(max > 100 && max < 120, "reach about 110 blocks: " + max);
+        h.assertTrue(min > 10 && min < 20, "shortest about 15 blocks: " + min);
+        h.assertTrue(Double.isNaN(m.solve(max + 5, 0)), "beyond reach");
+        h.assertTrue(m.tooClose(8, 0, m.minElevation()), "under the shortest range");
+        h.assertTrue(m.solve(30, 0) > m.solve(80, 0), "closer targets need a steeper tube");
+        // the rocket truck keeps its low arc
+        h.assertTrue(de.modernarms.vehicle.Artillery.of(VehicleWeapon.ROCKETS) == de.modernarms.vehicle.Artillery.ROCKET
+                && de.modernarms.vehicle.Artillery.of(VehicleWeapon.MORTAR) == m, "profiles");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 60, batch = "mortar_arc")
+    public static void mortarBombFliesTheComputedArc(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Vec3 start = h.absoluteVec(new Vec3(4.5, 10, 6.5));
+        double elev = 84;
+        Vec3 dir = Vec3.directionFromRotation((float) -elev, 0f);
+        ShellEntity bomb = new ShellEntity(h.getLevel(), p, ShellEntity.Kind.MORTAR_81, start,
+                dir.scale(de.modernarms.vehicle.Artillery.MORTAR_SPEED));
+        h.getLevel().addFreshEntity(bomb);
+        h.runAfterDelay(20, () -> {
+            int t = bomb.tickCount;
+            double[] want = de.modernarms.vehicle.Artillery.MORTAR.position(elev, t);
+            double horiz = Math.hypot(bomb.getX() - start.x, bomb.getZ() - start.z), up = bomb.getY() - start.y;
+            bomb.discard();
+            h.assertTrue(t > 10, "bomb ticked: " + t);
+            h.assertTrue(Math.abs(horiz - want[0]) < 0.05 && Math.abs(up - want[1]) < 0.05,
+                    "after " + t + " ticks at " + horiz + " / " + up + ", computed " + want[0] + " / " + want[1]);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 120)
+    public static void heavyMgStaysPutAndSwingsWithTheGunner(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity v = spawn(h, VehicleType.HMG_TRIPOD, new Vec3(4.5, 2, 3.5), 0f);
+        ServerPlayer p = player(h);
+        h.assertTrue(v.getFuel() == 0f && v.weapons().equals(java.util.List.of(VehicleWeapon.HMG)), "no fuel, one .50 cal");
+        use(v, p, new ItemStack(ModItems.AMMO.get(de.modernarms.gun.Caliber.C50BMG).get(), 40));
+        h.assertTrue(v.getAmmo(VehicleWeapon.HMG) == 40, ".50 loaded");
+        p.stopRiding();
+        p.startRiding(v, true);
+        p.setYRot(0f);
+        p.setXRot(-60f);
+        Vec3 placed = v.position();
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(!v.engineRunning(), "no engine");
+            h.assertTrue(v.gunPitch >= -30.01f, "elevation stops at 30 degrees: " + v.gunPitch);
+            p.setXRot(0f);
+            v.setFiring(true);
+        });
+        h.runAfterDelay(25, () -> {
+            v.setFiring(false);
+            int left = v.getAmmo(VehicleWeapon.HMG);
+            h.assertTrue(left < 40 && left > 20, "fires bursts: " + left);
+            // swing round: the gun follows the view and the gunner moves round behind it
+            p.setYRot(90f);
+        });
+        h.runAfterDelay(50, () -> {
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(v.turretYaw - 90f)) < 1f, "turned to the gunner's view: " + v.turretYaw);
+            h.assertTrue(v.position().subtract(placed).horizontalDistance() < 0.01, "the tripod did not move");
+            v.positionRider(p);
+            Vec3 off = p.position().subtract(v.position());
+            Vec3 aim = v.gunDirection();
+            double along = off.x * aim.x + off.z * aim.z;
+            h.assertTrue(along < -0.8, "gunner sits behind the gun: " + off + " aim " + aim);
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(p.yBodyRot - 90f)) < 2f, "body faces along the gun: " + p.yBodyRot);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "mortar")
+    public static void mortarLaysItselfAndFiresOneBombAPull(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.MORTAR, new Vec3(4.5, 2, 3.5), 0f);
+        ServerPlayer p = player(h);
+        h.runAfterDelay(3, () -> h.assertTrue(Math.abs(v.gunPitch + 45f) < 0.01f, "unmanned the tube rests at 45 degrees: " + v.gunPitch));
+        h.runAfterDelay(4, () -> {
+            use(v, p, new ItemStack(ModItems.MORTAR_SHELL.get(), 3));
+            h.assertTrue(v.getAmmo(VehicleWeapon.MORTAR) == 3, "bombs loaded");
+            p.stopRiding();
+            p.startRiding(v, true);
+            // a spot on the floor of the range: much too close for a mortar
+            Vec3 target = h.absoluteVec(new Vec3(4.5, 2, 10.5));
+            Vec3 d = target.subtract(p.getEyePosition());
+            p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+        });
+        // (the bombs would come down in the neighbouring tests)
+        java.util.List<ShellEntity> seen = new java.util.ArrayList<>();
+        h.onEachTick(() -> h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(60)).forEach(sh -> {
+            if (!seen.contains(sh)) seen.add(sh);
+            sh.discard();
+        }));
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(v.aimState == VehicleEntity.AimState.TOO_CLOSE, "too close: " + v.aimState + " " + v.aimDistance);
+            h.assertTrue(v.gunPitch < -84f, "tube stands as steep as it goes: " + v.gunPitch);
+            v.setFiring(true);
+        });
+        h.runAfterDelay(44, () -> {
+            h.assertTrue(v.getAmmo(VehicleWeapon.MORTAR) == 2, "one bomb per pull: " + v.getAmmo(VehicleWeapon.MORTAR));
+            h.assertTrue(seen.size() == 1 && seen.get(0).kind() == ShellEntity.Kind.MORTAR_81, "a mortar bomb left the tube");
+            h.assertTrue(v.reloadTicks() > 40, "the next one takes a few seconds: " + v.reloadTicks());
+            v.setFiring(true);
+        });
+        h.runAfterDelay(60, () -> h.assertTrue(v.getAmmo(VehicleWeapon.MORTAR) == 2, "nothing until the crew has reloaded"));
+        h.runAfterDelay(110, () -> {
+            v.setFiring(true);
+        });
+        h.runAfterDelay(114, () -> {
+            h.assertTrue(v.getAmmo(VehicleWeapon.MORTAR) == 1, "second bomb: " + v.getAmmo(VehicleWeapon.MORTAR));
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void emplacementRecipesNeedTheirBlueprints(GameTestHelper h) {
+        var level = h.getLevel();
+        ItemStack I = new ItemStack(Items.IRON_INGOT), H = new ItemStack(ModItems.HEAVY_BARREL.get()),
+                R = new ItemStack(ModItems.RECEIVER.get()), E = ItemStack.EMPTY,
+                ZL = new ItemStack(ModItems.BLUEPRINTS.get(de.modernarms.gun.Blueprint.LMG).get()),
+                ZR = new ItemStack(ModItems.BLUEPRINTS.get(de.modernarms.gun.Blueprint.LAUNCHER).get()),
+                S = new ItemStack(Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
+        var hmgIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(R, H, H, I, ZL, I, I, E, I));
+        var hr = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, hmgIn, level);
+        h.assertTrue(hr.isPresent() && hr.get().value().assemble(hmgIn, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.HMG_TRIPOD).get()),
+                "heavy MG recipe");
+        var mIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(I, H, I, E, H, E, S, ZR, S));
+        var mr = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, mIn, level);
+        h.assertTrue(mr.isPresent() && mr.get().value().assemble(mIn, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.MORTAR).get()),
+                "mortar recipe");
+        h.assertTrue(mr.get().value().getRemainingItems(mIn).get(7).is(ZR.getItem()), "blueprint kept");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ attack helicopter
 
     @GameTest(template = RANGE)

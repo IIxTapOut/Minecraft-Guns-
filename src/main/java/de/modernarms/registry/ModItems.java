@@ -147,6 +147,7 @@ public final class ModItems {
     public static final DeferredItem<Item> AUTOCANNON_30MM = REGISTER.registerSimpleItem("autocannon_30mm", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> ROCKET_70MM = REGISTER.registerSimpleItem("rocket_70mm", new Item.Properties().stacksTo(19));
     public static final DeferredItem<Item> DECOY_FLARE = REGISTER.registerSimpleItem("decoy_flare", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> MORTAR_SHELL = REGISTER.registerSimpleItem("mortar_shell", new Item.Properties().stacksTo(16));
     /** Upgrade kits by kit id (a kit can fit several vehicles). */
     public static final Map<String, DeferredItem<Item>> UPGRADES = new java.util.LinkedHashMap<>();
 

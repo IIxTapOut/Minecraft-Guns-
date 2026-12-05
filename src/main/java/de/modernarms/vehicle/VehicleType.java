@@ -64,7 +64,27 @@ public enum VehicleType {
             .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
             .turretRing(new Vec3(0, 0.7, 2.25))
             .turret(new Vec3(0, 0.6, 2.25), 7f, 5f, 15f, 60f, 1.25).traverseLimit(110f)
-            .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f));
+            .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f)),
+    /**
+     * Browning .50 cal heavy machine gun on a low tripod: set it down, sit behind it and it swings with your view.
+     * Carried off again like a vehicle (sneak + use with an empty hand).
+     */
+    HMG_TRIPOD(new Builder("hmg_tripod").size(1.1f, 1.2f, 1.1f).health(50f).armor(0f, 1.0f)
+            .seats(new Vec3(0, 0.2, -1.3))
+            .weapons(VehicleWeapon.HMG)
+            .turretRing(new Vec3(0, 0.62, 0))
+            .turret(new Vec3(0, 0.92, -0.05), 12f, 8f, 30f, 15f, 1.6)
+            .camera(3.5f).emplacement()),
+    /**
+     * 81 mm mortar: the gunner looks at a spot, the tube lays itself between 45 and 85 degrees and lobs bombs onto
+     * it from about 15 to 110 blocks away. One round every three seconds.
+     */
+    MORTAR(new Builder("mortar").size(1.0f, 1.2f, 1.0f).health(40f).armor(0f, 1.0f)
+            .seats(new Vec3(-0.75, 0.12, -0.55))
+            .weapons(VehicleWeapon.MORTAR)
+            .turretRing(new Vec3(0, 0.1, -0.25))
+            .turret(new Vec3(0, 0.16, -0.25), 6f, 2.5f, 85f, -45f, 1.25)
+            .camera(4.5f).emplacement());
 
     public final String id;
     public final boolean tracked;
@@ -102,6 +122,8 @@ public enum VehicleType {
     public final float cameraDistance;
     /** Axle distance from the centre, half track width, wheel radius (for wheel spin and tilt sampling). */
     public final double axle, halfTrack, wheelRadius;
+    /** Set down on the ground and crewed, not driven: no engine, no fuel, the seat swings round with the gun. */
+    public final boolean emplacement;
     /** Engine sound pitch (the tracked vehicles share one deep diesel loop). */
     public final float enginePitch;
 
@@ -116,6 +138,7 @@ public enum VehicleType {
         elevationSpeed = b.elevSpeed; maxElevation = b.maxElev; maxDepression = b.maxDep; muzzle = b.muzzle;
         mounts = b.mounts; lamp = b.lamp; lampOnTurret = b.lampOnTurret;
         cameraDistance = b.camera; axle = b.axle; halfTrack = b.halfTrack; wheelRadius = b.wheelR; enginePitch = b.enginePitch;
+        emplacement = b.emplacement;
     }
 
     public String itemId() {
@@ -130,7 +153,7 @@ public enum VehicleType {
 
     private static final class Builder {
         final String id;
-        boolean tracked, lampOnTurret, aircraft;
+        boolean tracked, lampOnTurret, aircraft, emplacement;
         float traverseLimit;
         float width, height, length, health, armorClass, explosionFactor, turnRate, step, fuelCap, fuelUse, idle;
         double maxSpeed, accel, brake, muzzle, axle, halfTrack, wheelR;
@@ -164,5 +187,12 @@ public enum VehicleType {
         Builder aircraft() { aircraft = true; return this; }
         Builder traverseLimit(float deg) { traverseLimit = deg; return this; }
         Builder engine(float pitch) { enginePitch = pitch; return this; }
+        /** No engine or wheels: the seats turn with the turret. */
+        Builder emplacement() {
+            emplacement = true;
+            drive(0, 0, 0.1, 0f, 0.6f);
+            wheels(0.4, 0.4, 0.3);
+            return this;
+        }
     }
 }

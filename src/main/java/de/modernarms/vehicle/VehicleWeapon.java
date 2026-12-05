@@ -24,7 +24,9 @@ public enum VehicleWeapon {
     /** Helicopter chin gun: 30 mm high-explosive rounds, fast enough to walk onto a target. */
     CHAIN_GUN("chain_gun", "autocannon_30mm", 300, 600, 0f, 0f, 6.0f, 0.7f, 0f, ShellEntity.Kind.HE_30MM),
     /** 70 mm unguided rockets from the wing pods, fired along the nose, alternating left and right. */
-    HYDRA("heli_rockets", "rocket_70mm", 38, 300, 0f, 0f, 3.0f, 0.9f, 0f, ShellEntity.Kind.ROCKET_70MM);
+    HYDRA("heli_rockets", "rocket_70mm", 38, 300, 0f, 0f, 3.0f, 0.9f, 0f, ShellEntity.Kind.ROCKET_70MM),
+    /** 81 mm mortar: lobs a bomb high onto the point the gunner looks at, one round every few seconds. */
+    MORTAR("mortar", "mortar_shell", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_81);
 
     public final String id;
     /** Ammo item id (modernarms namespace) and how many rounds the vehicle can store. */
@@ -66,7 +68,7 @@ public enum VehicleWeapon {
 
     /** Indirect fire: the launcher elevates itself to land on the aim point instead of following the view. */
     public boolean artillery() {
-        return this == ROCKETS;
+        return this == ROCKETS || this == MORTAR;
     }
 
     /** Fixed to the airframe: fires along the nose (within a small cone), not where the turret points. */

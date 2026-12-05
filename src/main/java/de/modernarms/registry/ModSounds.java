@@ -68,6 +68,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CHAIN_GUN = reg("chain_gun");
     public static final DeferredHolder<SoundEvent, SoundEvent> HELI_ROCKET = reg("heli_rocket");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLARES = reg("flares");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MORTAR_FIRE = reg("mortar_fire");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MORTAR_WHISTLE = reg("mortar_whistle");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {
         return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(ModernArms.id(name)));

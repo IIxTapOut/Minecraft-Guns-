@@ -439,6 +439,7 @@ public class VehicleEntity extends Entity {
                 inputDown = false;
             }
             if (type.aircraft) fly();
+            else if (type.emplacement) settle();
             else drive();
         } else {
             setDeltaMovement(Vec3.ZERO);
@@ -500,6 +501,16 @@ public class VehicleEntity extends Entity {
                 speed *= 0.4;
             }
         }
+    }
+
+    /** Emplacements just sit where they were put down (and drop if the ground goes). */
+    private void settle() {
+        speed = 0;
+        double vy = getDeltaMovement().y;
+        vy = onGround() && vy < 0 ? -0.04 : (vy - 0.08) * 0.98;
+        if (isInWater()) vy = Math.max(vy, -0.05);
+        setDeltaMovement(0, vy, 0);
+        move(MoverType.SELF, getDeltaMovement());
     }
 
     private static double approach(double v, double target, double step) {
@@ -594,6 +605,7 @@ public class VehicleEntity extends Entity {
             turretInit = true;
             if (level().isClientSide) turretYaw = getYRot();
             yRotO = getYRot();
+            if (gunPitch == 0) gunPitch = restPitch();
         }
         prevTurretYaw = turretYaw;
         prevGunPitch = gunPitch;
@@ -601,7 +613,7 @@ public class VehicleEntity extends Entity {
         if (d == null) {
             // unmanned: the turret settles back to the front so every client ends up showing the same thing
             turretYaw = Mth.approachDegrees(turretYaw + getYRot() - yRotO, getYRot(), type.traverse * 0.25f);
-            gunPitch = (float) approach(gunPitch, 0, type.elevationSpeed);
+            gunPitch = (float) approach(gunPitch, restPitch(), type.elevationSpeed);
             return;
         }
         float wantYaw = d.getYRot();
@@ -626,11 +638,23 @@ public class VehicleEntity extends Entity {
                 target = -(float) solution;
             }
             // over the cab the rockets need a few degrees more to clear the roof
-            if (Math.abs(Mth.wrapDegrees(turretYaw - getYRot())) < CAB_SECTOR) target = Math.min(target, -(float) CAB_CLEARANCE);
+            if (type == VehicleType.ROCKET_TRUCK && Math.abs(Mth.wrapDegrees(turretYaw - getYRot())) < CAB_SECTOR)
+                target = Math.min(target, -(float) CAB_CLEARANCE);
+            target = Mth.clamp(target, -type.maxElevation, type.maxDepression);
         }
         turretYaw = Mth.approachDegrees(turretYaw, wantYaw, type.traverse);
         if (type.traverseLimit > 0) turretYaw = getYRot() + Mth.clamp(Mth.wrapDegrees(turretYaw - getYRot()), -type.traverseLimit, type.traverseLimit);
         gunPitch = (float) approach(gunPitch, target, type.elevationSpeed);
+    }
+
+    /** Where the gun points with nobody on it (level, or the mortar's lowest setting). */
+    private float restPitch() {
+        return Mth.clamp(0f, -type.maxElevation, type.maxDepression);
+    }
+
+    /** Ballistics of the indirect-fire weapon this vehicle carries. */
+    public Artillery.Profile ballistics() {
+        return Artillery.of(currentWeapon());
     }
 
     /** Elevation of the current firing solution (degrees, positive = up). */
@@ -664,20 +688,23 @@ public class VehicleEntity extends Entity {
         aimHeight = dy;
         float bearing = (float) Math.toDegrees(Math.atan2(-(aimPoint.x - pivot.x), aimPoint.z - pivot.z));
         aimBearing = bearing;
-        double min = Math.abs(Mth.wrapDegrees(bearing - getYRot())) < CAB_SECTOR ? CAB_CLEARANCE : Artillery.MIN_ELEVATION;
-        double e = min;
+        Artillery.Profile b = ballistics();
+        double min = type == VehicleType.ROCKET_TRUCK && Math.abs(Mth.wrapDegrees(bearing - getYRot())) < CAB_SECTOR
+                ? CAB_CLEARANCE : b.minElevation();
+        double e = b.highArc() ? b.maxElevation() : min;
         for (int i = 0; i < 2; i++) {
             double r = Math.toRadians(e);
-            double s = Artillery.solve(dist - type.muzzle * Math.cos(r), dy - type.muzzle * Math.sin(r), min);
+            double s = b.solve(dist - type.muzzle * Math.cos(r), dy - type.muzzle * Math.sin(r), min);
             if (Double.isNaN(s)) {
                 aimState = AimState.OUT_OF_RANGE;
-                solution = Artillery.MAX_ELEVATION;
+                solution = b.longestElevation();
                 return;
             }
             e = s;
         }
         solution = e;
-        aimState = Artillery.tooClose(dist - type.muzzle, dy, min) ? AimState.TOO_CLOSE : AimState.OK;
+        double r = Math.toRadians(e);
+        aimState = b.tooClose(dist - type.muzzle * Math.cos(r), dy - type.muzzle * Math.sin(r), min) ? AimState.TOO_CLOSE : AimState.OK;
     }
 
     /** Pod elevation and traverse match the firing solution. */
@@ -1101,7 +1128,7 @@ public class VehicleEntity extends Entity {
         fire(w);
         shotTimer += w.ticksPerShot();
         if (w.singleShot()) firing = false; // one round per pull of the trigger
-        if (w.artillery()) {
+        if (w == VehicleWeapon.ROCKETS) {
             int fired = entityData.get(POD_FIRED) + 1;
             if (fired >= POD_TUBES || getAmmo(w) <= 0) {
                 // pod empty: the crew swings the next twelve rockets in
@@ -1132,7 +1159,7 @@ public class VehicleEntity extends Entity {
             aim = rocket ? fixedAim(driver.getYRot(), driver.getXRot()) : driver.getLookAngle();
         }
         Vec3 dir = GunServerHandler.applySpread(aim, spread, random);
-        if (w.artillery()) {
+        if (w == VehicleWeapon.ROCKETS) {
             // each rocket leaves its own tube: 4 columns x 3 rows across the face of the pod
             int tube = entityData.get(POD_FIRED);
             Vec3 fwd = gunDirection();
@@ -1171,6 +1198,14 @@ public class VehicleEntity extends Entity {
                     sl.sendParticles(ParticleTypes.CLOUD, back.x, back.y, back.z, 8, 0.4, 0.3, 0.4, 0.05);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 128);
                     kick = 0f; // the view stays on the target area while the pod ripples
+                }
+                case MORTAR -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.MORTAR_FIRE.get(), SoundSource.PLAYERS, 6f, pitch);
+                    sl.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.15, 0.15, 0.15, 0.03);
+                    sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.1, getZ(), 8, 0.4, 0.02, 0.4, 0.04);
+                    level().broadcastEntityEvent(this, EVENT_RECOIL_SMALL);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 64);
+                    kick = 0f;
                 }
                 case CHAIN_GUN -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.CHAIN_GUN.get(), SoundSource.PLAYERS, 6f, pitch);
@@ -1567,6 +1602,11 @@ public class VehicleEntity extends Entity {
         int i = Math.max(0, getPassengers().indexOf(passenger));
         Vec3 seat = type.seats.get(Math.min(i, type.seats.size() - 1));
         double smooth = level().isClientSide && visualInit ? visualY - getY() : 0;
+        if (type.emplacement) {
+            // the crew stays behind the gun as it swings round
+            Vec3 ring = rotate(type.turretRing, getYRot());
+            return ring.add(rotate(seat.subtract(type.turretRing), turretYaw)).add(0, smooth, 0);
+        }
         return rotate(seat, getYRot()).add(0, smooth, 0);
     }
 
@@ -1574,14 +1614,14 @@ public class VehicleEntity extends Entity {
     protected void positionRider(Entity passenger, MoveFunction move) {
         super.positionRider(passenger, move);
         if (passenger instanceof LivingEntity le) {
-            le.yBodyRot = getYRot();
-            le.yBodyRotO = yRotO;
+            le.yBodyRot = type.emplacement ? turretYaw : getYRot();
+            le.yBodyRotO = type.emplacement ? prevTurretYaw : yRotO;
         }
     }
 
     @Override
     public void onPassengerTurned(Entity passenger) {
-        if (passenger instanceof LivingEntity le) le.setYBodyRot(getYRot());
+        if (passenger instanceof LivingEntity le) le.setYBodyRot(type.emplacement ? turretYaw : getYRot());
     }
 
     @Override

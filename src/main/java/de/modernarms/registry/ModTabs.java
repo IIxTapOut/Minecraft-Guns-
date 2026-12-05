@@ -54,6 +54,7 @@ public final class ModTabs {
                 out.accept(ModItems.AUTOCANNON_30MM);
                 out.accept(ModItems.ROCKET_70MM);
                 out.accept(ModItems.DECOY_FLARE);
+                out.accept(ModItems.MORTAR_SHELL);
                 ModItems.VEHICLES.values().forEach(out::accept);
                 ModItems.UPGRADES.values().forEach(out::accept);
             })

@@ -434,5 +434,16 @@
   "subtitles.modernarms.heli_start": "Turbine starts",
   "subtitles.modernarms.chain_gun": "Chain gun fires",
   "subtitles.modernarms.heli_rocket": "Rocket fires",
-  "subtitles.modernarms.flares": "Flares"
+  "subtitles.modernarms.flares": "Flares",
+  "item.modernarms.hmg_tripod": "Heavy MG (Tripod)",
+  "entity.modernarms.hmg_tripod": "Heavy MG",
+  "item.modernarms.mortar": "81 mm Mortar",
+  "entity.modernarms.mortar": "Mortar",
+  "item.modernarms.mortar_shell": "Mortar Bomb",
+  "vehicle_weapon.modernarms.mortar": "81 mm Mortar",
+  "tooltip.modernarms.emplacement.hmg_tripod": ".50 BMG, swings with your view. Right-click with ammo to load",
+  "tooltip.modernarms.emplacement.mortar": "Look at the target (15–110 blocks): the tube lays itself. Ammo: mortar bombs",
+  "tooltip.modernarms.emplacement.state": "Condition %s%%",
+  "subtitles.modernarms.mortar_fire": "Mortar fires",
+  "subtitles.modernarms.mortar_whistle": "Shell whistles in"
 }

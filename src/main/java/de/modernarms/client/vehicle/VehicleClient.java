@@ -72,7 +72,8 @@ public final class VehicleClient {
         if (ride != lastVehicle) {
             if (ride != null && lastVehicle == null) {
                 cameraBefore = mc.options.getCameraType();
-                if (cameraBefore == CameraType.FIRST_PERSON) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                // (a gun on the ground is aimed over its sights: no chase camera there)
+                if (cameraBefore == CameraType.FIRST_PERSON && !ride.type.emplacement) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             } else if (ride == null && cameraBefore != null) {
                 mc.options.setCameraType(cameraBefore);
                 cameraBefore = null;
@@ -173,13 +174,15 @@ public final class VehicleClient {
         g.drawString(font, name, x, y, 0xFFE8C547, true);
         int kmh = Math.round((float) v.measuredSpeed * 20f * 3.6f);
         String speed = kmh + " km/h";
-        g.drawString(font, speed, x + pw - font.width(speed), y, 0xFFFFFFFF, true);
+        if (!v.type.emplacement) g.drawString(font, speed, x + pw - font.width(speed), y, 0xFFFFFFFF, true);
         float hp = v.getHealth() / v.maxHealth();
         bar(g, font, x, y + 12, Component.translatable("hud.modernarms.vehicle.hull", Math.round(Math.max(0f, v.getHealth()))), hp,
                 hp > 0.5f ? 0xFF5FBF4A : hp > 0.25f ? 0xFFE0A030 : 0xFFE04030);
-        float fuel = v.getFuel() / v.fuelCapacity();
-        bar(g, font, x, y + 24, Component.translatable("hud.modernarms.vehicle.fuel", Math.round(v.getFuel())), fuel,
-                fuel > 0.15f ? 0xFFD9B44A : 0xFFE04030);
+        if (!v.type.emplacement) {
+            float fuel = v.getFuel() / v.fuelCapacity();
+            bar(g, font, x, y + 24, Component.translatable("hud.modernarms.vehicle.fuel", Math.round(v.getFuel())), fuel,
+                    fuel > 0.15f ? 0xFFD9B44A : 0xFFE04030);
+        }
         VehicleWeapon wpn = v.currentWeapon();
         int ammo = v.getAmmo(wpn);
         Component wname = Component.translatable("vehicle_weapon.modernarms." + wpn.id);
@@ -192,7 +195,7 @@ public final class VehicleClient {
         g.drawString(font, a, x + pw - font.width(a), y + 38, ammo == 0 ? 0xFFFF4040 : 0xFFFFFFFF, true);
         // main gun: loading bar under the weapon name
         int reload = v.reloadTicks();
-        if (wpn.artillery()) {
+        if (wpn == VehicleWeapon.ROCKETS) {
             float frac = reload <= 0 ? 1f : 1f - (float) reload / v.podReloadTicks();
             g.fill(x, y + 48, x + pw, y + 50, 0xFF202020);
             g.fill(x, y + 48, x + Math.round(pw * Mth.clamp(frac, 0f, 1f)), y + 50, reload <= 8 ? 0xFF60D060 : 0xFFE0A030);
@@ -201,7 +204,8 @@ public final class VehicleClient {
             float frac = reload <= 0 ? 1f : 1f - reload / wpn.ticksPerShot();
             g.fill(x, y + 48, x + pw, y + 50, 0xFF202020);
             g.fill(x, y + 48, x + Math.round(pw * Mth.clamp(frac, 0f, 1f)), y + 50, reload <= 0 ? 0xFF60D060 : 0xFFE0A030);
-            if (driver && reload > 0) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.loading"), w / 2, h / 2 + 14, 0xFFE0A030);
+            if (driver && reload > 0) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.loading"), w / 2,
+                    h / 2 + (wpn.artillery() ? 26 : 14), 0xFFE0A030);
         }
         if (v.hasSmoke() || v.hasFlares()) {
             String sm = Component.translatable(v.hasFlares() ? "hud.modernarms.vehicle.flares" : "hud.modernarms.vehicle.smoke",
@@ -223,7 +227,7 @@ public final class VehicleClient {
         }
         if (driver) {
             Component hint = null;
-            if (v.getFuel() <= 0) hint = Component.translatable("hud.modernarms.vehicle.no_fuel");
+            if (v.getFuel() <= 0 && !v.type.emplacement) hint = Component.translatable("hud.modernarms.vehicle.no_fuel");
             else if (ammo == 0) hint = Component.translatable("hud.modernarms.vehicle.no_ammo", Component.translatable("item.modernarms." + wpn.ammoItem));
             if (hint != null) g.drawCenteredString(font, hint, w / 2, h - 72, 0xFFFF6040);
             if (v.hasLight() && v.lightOn()) g.drawString(font, "☀", x + pw - 8, y + 12, 0xFFFFF0A0, true);
@@ -278,16 +282,16 @@ public final class VehicleClient {
     /** Rocket launcher: range to the aim point, whether it can be reached, rockets in the pod. */
     private static void drawFireControl(GuiGraphics g, Minecraft mc, VehicleEntity v, int cx, int cy, boolean aligned) {
         Font font = mc.font;
-        boolean fcs = v.has(de.modernarms.vehicle.VehicleUpgrade.TRUCK_FCS);
+        boolean fcs = v.has(de.modernarms.vehicle.VehicleUpgrade.TRUCK_FCS) || v.currentWeapon() == VehicleWeapon.MORTAR;
         Component line = switch (v.aimState) {
             case NONE -> Component.translatable("hud.modernarms.artillery.no_target");
             case OUT_OF_RANGE -> Component.translatable("hud.modernarms.artillery.out_of_range", Math.round(v.aimDistance),
-                    Math.round(de.modernarms.vehicle.Artillery.maxRange(v.aimHeight)));
+                    Math.round(v.ballistics().maxRange(v.aimHeight)));
             case TOO_CLOSE -> Component.translatable("hud.modernarms.artillery.too_close", Math.round(v.aimDistance));
             case OK -> fcs
                     ? Component.translatable("hud.modernarms.artillery.range_fcs", Math.round(v.aimDistance),
                     String.format(java.util.Locale.ROOT, "%.1f",
-                            de.modernarms.vehicle.Artillery.flightTicks(v.solution, v.aimHeight) / 20f))
+                            v.ballistics().flightTicks(v.solution, v.aimHeight) / 20f))
                     : Component.translatable("hud.modernarms.artillery.range", Math.round(v.aimDistance / 10.0) * 10);
         };
         int color = switch (v.aimState) {
@@ -296,6 +300,7 @@ public final class VehicleClient {
             default -> 0xFFFF6040;
         };
         g.drawCenteredString(font, line, cx, cy + 12, color);
+        if (v.currentWeapon() != VehicleWeapon.ROCKETS) return;
         g.drawCenteredString(font, Component.translatable("hud.modernarms.artillery.pod", v.podRounds(),
                 de.modernarms.vehicle.VehicleEntity.POD_TUBES), cx, cy + 24 + (v.reloadTicks() > 8 ? 12 : 0), 0xFFDDDDDD);
     }

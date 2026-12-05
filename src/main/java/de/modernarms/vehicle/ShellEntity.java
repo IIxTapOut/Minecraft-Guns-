@@ -55,7 +55,9 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** 30 mm HEDP from the helicopter's chain gun: a small blast that also gets through light armour. */
         HE_30MM(1.3f, 5, 16f, 0.006f, 0.95f, 0, () -> ModItems.AUTOCANNON_30MM.get()),
         /** 70 mm unguided rocket: the motor keeps pushing for a moment, a decent blast for soft targets and IFVs. */
-        ROCKET_70MM(2.2f, 8, 55f, 0.012f, 0.95f, 0, () -> ModItems.ROCKET_70MM.get());
+        ROCKET_70MM(2.2f, 8, 55f, 0.012f, 0.95f, 0, () -> ModItems.ROCKET_70MM.get()),
+        /** 81 mm mortar bomb: falls almost straight down, a wide shower of fragments. */
+        MORTAR_81(2.6f, 22, 30f, (float) Artillery.MORTAR_GRAVITY, 0.5f, 0, () -> ModItems.MORTAR_SHELL.get());
 
         public final float blast;
         public final int fragments;
@@ -92,8 +94,25 @@ public class ShellEntity extends ThrowableItemProjectile {
 
     private Kind kind = Kind.HE_40MM;
     private int life;
+    private static final int WHISTLE_TICKS = 50;
+
+    /** Follows the round's arc ahead (drag, gravity) and returns where it hits a block within the given ticks. */
+    private Vec3 impactWithin(int ticks) {
+        Vec3 p = position(), v = getDeltaMovement();
+        for (int i = 0; i < ticks; i++) {
+            Vec3 next = p.add(v);
+            BlockHitResult hit = level().clip(new ClipContext(p, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
+            if (hit.getType() != HitResult.Type.MISS) return hit.getLocation();
+            p = next;
+            v = new Vec3(v.x * 0.99, v.y * 0.99 - kind.gravity, v.z * 0.99);
+        }
+        return null;
+    }
+
     /** Guided missile lured away by decoy flares: no longer follows the gunner. */
     private boolean decoyed;
+    /** Mortar bomb past the top of its arc (whistle played). */
+    private boolean whistled;
     private Vec3 decoyDir = Vec3.ZERO;
     /**
      * Artillery rockets fly further than the usual simulation distance: they keep the chunks along their path ticking
@@ -148,7 +167,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     public void tick() {
         Vec3 before = position();
         if (!level().isClientSide && kind == Kind.ATGM) guide();
-        if (kind == Kind.ARTY && life % 4 == 0 && level() instanceof ServerLevel sl) {
+        if ((kind == Kind.ARTY || kind == Kind.MORTAR_81) && life % 4 == 0 && level() instanceof ServerLevel sl) {
             var cache = sl.getChunkSource();
             for (int k : new int[]{0, 12}) {
                 var cp = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(position().add(getDeltaMovement().scale(k))));
@@ -176,6 +195,15 @@ public class ShellEntity extends ThrowableItemProjectile {
         super.tick();
         if (isRemoved()) return;
         life++;
+        if (!level().isClientSide && kind == Kind.MORTAR_81 && !whistled && getDeltaMovement().y < 0 && life % 2 == 0) {
+            // coming down: the whistle is heard where the bomb is going to land, for its last two and a half seconds
+            Vec3 at = impactWithin(WHISTLE_TICKS);
+            if (at != null) {
+                whistled = true;
+                level().playSound(null, at.x, at.y + 6, at.z, ModSounds.MORTAR_WHISTLE.get(), SoundSource.NEUTRAL, 4f,
+                        0.95f + random.nextFloat() * 0.1f);
+            }
+        }
         // the RPG's warhead self-destructs after ~900 m
         if (life > (kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : 400)) {
             if (!level().isClientSide && kind.blast > 0) detonate(position());

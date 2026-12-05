@@ -286,6 +286,115 @@ public final class DevAutoTest {
         });
     }
 
+    private static void emplacementScenes() {
+        var HMG = de.modernarms.vehicle.VehicleType.HMG_TRIPOD;
+        var MOR = de.modernarms.vehicle.VehicleType.MORTAR;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnVehicle(lvl, HMG, 0.5, 8.5, 0f);
+                spawnVehicle(lvl, MOR, 5.5, 8.5, 0f);
+                // sandbag-ish wall and targets downrange
+                for (int x = -10; x <= 2; x++)
+                    for (int y = -60; y <= -56; y++) lvl.setBlockAndUpdate(new BlockPos(x, y, 40), Blocks.STONE_BRICKS.defaultBlockState());
+                for (int x = -6; x <= 14; x++)
+                    for (int z = 66; z <= 74; z++) if ((x + z) % 4 == 0) lvl.setBlockAndUpdate(new BlockPos(x, -60, z), Blocks.COBBLESTONE.defaultBlockState());
+                for (int i = 0; i < 5; i++) {
+                    var husk = EntityType.HUSK.create(lvl);
+                    husk.moveTo(2 + i * 2, -60, 70, 180, 0);
+                    husk.setNoAi(true);
+                    lvl.addFreshEntity(husk);
+                }
+                look(sp, -2.5, -58.6, 5.8, 0.5, -59.4, 8.3);
+            });
+        });
+        step(40, mc -> shot(mc, "emp_hmg"));
+        step(5, mc -> server(mc, sp -> look(sp, 3.0, -58.6, 11.8, 0.5, -59.4, 8.3)));
+        step(25, mc -> shot(mc, "emp_hmg_front"));
+        step(5, mc -> server(mc, sp -> look(sp, 8.5, -58.6, 6.0, 5.5, -59.4, 8.3)));
+        step(25, mc -> shot(mc, "emp_mortar"));
+        step(5, mc -> server(mc, sp -> look(sp, 3.0, -58.8, 10.5, 5.5, -59.2, 8.3)));
+        step(25, mc -> shot(mc, "emp_mortar_front"));
+        // man the heavy MG
+        step(5, mc -> server(mc, sp -> {
+            var v = find(sp, e -> e.type == HMG);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new ItemStack(ModItems.AMMO.get(de.modernarms.gun.Caliber.C50BMG).get(), 64));
+            v.interact(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            sp.stopRiding();
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.startRiding(v, true);
+        }));
+        step(10, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setYRot(0f);
+            mc.player.setXRot(2f);
+        });
+        step(20, mc -> shot(mc, "emp_hmg_fp"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(6, mc -> shot(mc, "emp_hmg_fire"));
+        step(6, mc -> key(mc.options.keyAttack, false));
+        step(5, mc -> {
+            mc.player.setYRot(-50f);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        });
+        step(25, mc -> shot(mc, "emp_hmg_swing"));
+        step(2, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        step(10, mc -> shot(mc, "emp_hmg_gunner"));
+        // the mortar: look at the target area 60 blocks away, the tube lays itself
+        step(5, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, sp -> {
+                var v = find(sp, e -> e.type == MOR);
+                sp.stopRiding();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.MORTAR_SHELL.get(), 8));
+                v.interact(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+                sp.stopRiding();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.startRiding(v, true);
+            });
+        });
+        step(10, mc -> {
+            var t = new net.minecraft.world.phys.Vec3(6.5, -60.0, 70.5);
+            var d = t.subtract(mc.player.getEyePosition());
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        });
+        step(5, mc -> shot(mc, "emp_mortar_lay"));
+        step(50, mc -> {
+            shot(mc, "emp_mortar_aim");
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("MORTAR aim {} state {} dist {} sol {} pitch {} onTarget {}", v.aimPoint, v.aimState, v.aimDistance, v.solution,
+                    v.gunPitch, v.onTarget());
+        });
+        step(2, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        step(10, mc -> shot(mc, "emp_mortar_3p"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(3, mc -> key(mc.options.keyAttack, false));
+        step(3, mc -> shot(mc, "emp_mortar_fire"));
+        for (int i = 0; i < 6; i++) step(i == 0 ? 0 : 16, mc -> server(mc, sp -> sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.ShellEntity.class,
+                sp.getBoundingBox().inflate(200)).forEach(sh -> LOG.info("MORTAR shell at {} v {}", sh.position(), sh.getDeltaMovement()))));
+        step(2, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        step(10, mc -> shot(mc, "emp_mortar_reload"));
+        step(2, mc -> {
+            shot(mc, "emp_mortar_impact");
+            server(mc, sp -> LOG.info("MORTAR husks left: {}", sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class,
+                    new net.minecraft.world.phys.AABB(-20, -64, 50, 30, -40, 90)).size()));
+        });
+        step(4, mc -> shot(mc, "emp_mortar_impact2"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void helicopterScenes() {
         var HT = de.modernarms.vehicle.VehicleType.HELICOPTER;
         step(20, mc -> {
@@ -928,6 +1037,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("early")) {
             earlyScenes();
+            return;
+        }
+        if (SCENE.equals("emplacements")) {
+            emplacementScenes();
             return;
         }
         if (SCENE.equals("artillery")) {

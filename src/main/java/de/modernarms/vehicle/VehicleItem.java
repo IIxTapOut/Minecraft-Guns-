@@ -77,8 +77,13 @@ public class VehicleItem extends Item {
         float fuel = t.contains("Fuel") ? t.getFloat("Fuel") : Math.min(10f, type.fuelCapacity);
         tip.add(Component.translatable("tooltip.modernarms.vehicle.stats", Math.round(max),
                 Component.translatable("armor_class.modernarms." + armorClassName(cls))).withStyle(ChatFormatting.GRAY));
-        tip.add(Component.translatable("tooltip.modernarms.vehicle.state", Math.round(100 * hp / max), Math.round(fuel))
-                .withStyle(ChatFormatting.GRAY));
+        if (type.emplacement) {
+            tip.add(Component.translatable("tooltip.modernarms.emplacement." + type.id).withStyle(ChatFormatting.GRAY));
+            tip.add(Component.translatable("tooltip.modernarms.emplacement.state", Math.round(100 * hp / max)).withStyle(ChatFormatting.GRAY));
+        } else {
+            tip.add(Component.translatable("tooltip.modernarms.vehicle.state", Math.round(100 * hp / max), Math.round(fuel))
+                    .withStyle(ChatFormatting.GRAY));
+        }
         for (VehicleUpgrade u : VehicleUpgrade.values()) {
             if (u.type == type && (upg & u.bit()) != 0) {
                 tip.add(Component.literal("+ ").append(Component.translatable(u.item().getDescriptionId())).withStyle(ChatFormatting.DARK_GREEN));

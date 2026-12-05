@@ -6,7 +6,8 @@ Dazu kommen echte Waffensounds mit Fern-Echo, Ego-Arme mit sichtbarem Magazinwec
 eine Waffenwerkbank, Granaten, bewaffnete Söldner, Militärstrukturen (Söldnerlager, Checkpoints,
 Bunker), Baupläne, ein Büchsenmacher-Dorfbewohner, Schutzausrüstung, Sanität, ein eigener
 Fortschrittsbaum, per Datapack anpassbare Waffenwerte sowie craftbare Fahrzeuge (Geländewagen,
-Kampfpanzer, Schützenpanzer, Raketenwerfer, Kampfhubschrauber) mit Treibstoff, Munition und sichtbaren Umbauten. Ausgelegt dafür, sich nahtlos in ein
+Kampfpanzer, Schützenpanzer, Raketenwerfer, Kampfhubschrauber) mit Treibstoff, Munition und sichtbaren Umbauten,
+dazu stationäre Waffen (schweres MG auf Dreibein, 81-mm-Mörser). Ausgelegt dafür, sich nahtlos in ein
 normales Vanilla-Survival einzufügen.
 
 ## Installation
@@ -158,7 +159,9 @@ einen **Bauplan**, der im Rezept in der dritten Reihe in der Mitte liegt und dab
 | MP | MP5, Uzi, P90, MP7, Benelli M4, SPAS-12 |
 | Sturmgewehr | AK-47, M4A1, AUG, AK-74, G36, SCAR-H |
 | Präzision | SWD, M24, Barrett M82, AWM |
-| MG | M249, PKM, RPK |
+| MG | M249, PKM, RPK, schweres MG (Dreibein) |
+| Werfer | RPG-7, M72 LAW, M320, 81-mm-Mörser |
+| Panzerfahrzeuge | Kampfpanzer, Schützenpanzer, Raketenwerfer, Kampfhubschrauber |
 
 Baupläne findet man in Waffenkisten und Militärstrukturen, kauft sie beim Büchsenmacher oder
 (selten) beim fahrenden Händler, und Söldner lassen sie mit 5 % fallen. Kopieren: Bauplan +
@@ -434,11 +437,39 @@ Alle Originalaufnahmen stammen von freesound.org und sind CC0 bzw. Public Domain
 AugustSandberg, mahecic, qubodup, barryshamir, straget, klangfabrik, jackthemurray, TotallyPhilip,
 Zott820, vabadus, craigsmith, modusmogulus und loganzsound.
 
+## Stationäre Waffen
+Werden wie Fahrzeuge auf den Boden gesetzt (Rechtsklick auf einen Block) und mit Schleichen + leerer Hand
+samt Munition wieder eingepackt. Kein Motor, kein Treibstoff. Du setzt dich mit Rechtsklick dahinter, die
+Waffe schwenkt mit deinem Blick und **du rutschst mit**: der Schütze bleibt immer hinter dem Rohr. Die Kamera
+bleibt in der Ego-Ansicht (über Kimme und Korn).
+
+| Waffe | Leben | Munition | Eigenschaften |
+|---|---|---|---|
+| **Schweres MG (Dreibein)** | 50 | .50 BMG (400 Schuss geladen) | Browning .50 auf niedrigem Dreibein, schwenkt 12°/Tick, +30° / −15° Höhenrichtung, Leuchtspur jede 4. Patrone |
+| **81-mm-Mörser** | 40 | Mörsergranaten (16) | Steilfeuer zwischen 45° und 85°, Reichweite etwa **15–110 Blöcke**, eine Granate alle 3 s |
+
+**Mörser**
+* Schau auf den Punkt, wo die Granate einschlagen soll: das Rohr dreht sich dorthin und **stellt die Erhöhung
+  selbst ein** (je näher das Ziel, desto steiler). Das HUD zeigt Entfernung und Flugzeit, „zu nah“ unter
+  ~15 Blöcken und „außer Reichweite“ über ~110. Der Kreis wird grün, sobald das Rohr gerichtet ist.
+* Ein Linksklick = eine Granate; die Besatzung braucht 3 s bis zur nächsten. Die Granate fliegt etwa 3–5 s und
+  **pfeift im Anflug** am Einschlagsort (gut zu hören für alle, die dort stehen). Splitterwirkung wie eine
+  große Handgranate.
+* Das Zweibein bleibt aufrecht stehen und verlängert die Beine mit der Rohrerhöhung.
+* Munition: **Mörsergranate** = TNT / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 4. Liegt auch in großen
+  Waffenkisten.
+
+**Bau**
+* Schweres MG: `Verschluss Schwerer Lauf Schwerer Lauf` / `Eisen Bauplan Eisen` / `Eisen _ Eisen` (Bauplan **MG**).
+* Mörser: `Eisen Schwerer Lauf Eisen` / `_ Schwerer Lauf _` / `Wägeplatte Bauplan Wägeplatte`
+  (schwere Wägeplatte, Bauplan **Werfer**).
+
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 29 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 70 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
-  normale Welt und fotografiert die generierten Militärstrukturen, `-Pscene=gear` die Schutzausrüstung.
+  normale Welt und fotografiert die generierten Militärstrukturen, `-Pscene=gear` die Schutzausrüstung,
+  `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag).

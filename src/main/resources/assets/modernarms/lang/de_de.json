@@ -434,5 +434,16 @@
   "subtitles.modernarms.heli_start": "Turbine startet",
   "subtitles.modernarms.chain_gun": "Bordkanone feuert",
   "subtitles.modernarms.heli_rocket": "Rakete zischt los",
-  "subtitles.modernarms.flares": "Täuschkörper"
+  "subtitles.modernarms.flares": "Täuschkörper",
+  "item.modernarms.hmg_tripod": "Schweres MG (Dreibein)",
+  "entity.modernarms.hmg_tripod": "Schweres MG",
+  "item.modernarms.mortar": "81-mm-Mörser",
+  "entity.modernarms.mortar": "Mörser",
+  "item.modernarms.mortar_shell": "Mörsergranate",
+  "vehicle_weapon.modernarms.mortar": "81 mm Mörser",
+  "tooltip.modernarms.emplacement.hmg_tripod": ".50 BMG, schwenkt mit deinem Blick. Munition per Rechtsklick nachfüllen",
+  "tooltip.modernarms.emplacement.mortar": "Schau auf den Zielpunkt (15–110 Blöcke): das Rohr richtet sich selbst. Munition: Mörsergranaten",
+  "tooltip.modernarms.emplacement.state": "Zustand %s %%",
+  "subtitles.modernarms.mortar_fire": "Mörser feuert",
+  "subtitles.modernarms.mortar_whistle": "Granate pfeift heran"
 }

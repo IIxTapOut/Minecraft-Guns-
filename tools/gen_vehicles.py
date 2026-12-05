@@ -98,6 +98,18 @@ class Part:
         c.b(xm + min(0, t), xm + max(0, t), y0, y1, zm - length / 2, zm + length / 2, mat)
         return c
 
+    def strut(self, name, a, b, t, mat):
+        """Square bar of thickness t from point a to point b (any direction: tripod and bipod legs)."""
+        a, b = np.array(a, float), np.array(b, float)
+        d = b - a
+        m = (a + b) / 2
+        length = float(np.linalg.norm(d))
+        rx = -math.degrees(math.atan2(d[1], math.hypot(d[0], d[2])))
+        ry = math.degrees(math.atan2(d[0], d[2]))
+        c = self.child(name, tuple(m), (rx, ry, 0))
+        c.b(m[0] - t / 2, m[0] + t / 2, m[1] - t / 2, m[1] + t / 2, m[2] - length / 2, m[2] + length / 2, mat)
+        return c
+
     def walk(self):
         yield self
         for c in self.children:
@@ -1231,8 +1243,95 @@ def helicopter():
     return root, Painter('attack_helicopter', 'heli')
 
 
+def hmg_tripod():
+    """Browning .50 cal on a low three-legged mount, ammunition box on the left of the cradle."""
+    root = Part('root')
+    body = root.child('body')
+    head = (0, 0.56, 0)
+    body.b(-0.07, 0.07, 0.44, 0.62, -0.07, 0.07, 'dark')               # tripod head
+    body.strut('leg_fl', (-0.05, 0.48, 0.04), (-0.5, 0.03, 0.5), 0.06, 'paint')
+    body.strut('leg_fr', (0.05, 0.48, 0.04), (0.5, 0.03, 0.5), 0.06, 'paint')
+    body.strut('leg_r', (0, 0.5, -0.05), (0, 0.03, -0.98), 0.07, 'paint')
+    body.sym(0.44, 0.58, 0, 0.04, 0.44, 0.58, 'dark')                  # feet
+    body.b(-0.08, 0.08, 0, 0.04, -1.04, -0.9, 'dark')
+    body.strut('brace', (-0.3, 0.25, 0.28), (0.3, 0.25, 0.28), 0.04, 'dark')
+    # traversing bar between the front legs and the rear leg (the gunner's T&E sits on it)
+    body.strut('tbar', (0, 0.35, -0.4), (0, 0.26, -0.6), 0.05, 'steel')
+    tur = root.child('turret', (0, 0.62, 0))
+    tur.b(-0.05, 0.05, 0.62, 0.84, -0.06, 0.06, 'dark')                # pintle
+    tur.sym(0.06, 0.11, 0.76, 0.96, -0.16, 0.12, 'paint')              # cradle cheeks
+    tur.b(-0.03, 0.03, 0.33, 0.82, -0.48, -0.42, 'steel')              # elevating screw
+    gun = tur.child('gun', (0, 0.92, -0.05))
+    gun.b(-0.1, 0.1, 0.82, 1.03, -0.56, 0.24, 'dark')                  # receiver
+    gun.b(-0.085, 0.085, 1.03, 1.07, -0.5, 0.18, 'dark')               # top cover
+    gun.b(-0.09, 0.09, 0.8, 0.84, -0.56, -0.2, 'black')
+    gun.b(-0.1, 0.1, 0.84, 1.0, -0.6, -0.56, 'dark')                   # back plate
+    gun.sym(0.07, 0.12, 0.86, 0.98, -0.76, -0.6, 'black')              # spade grips
+    gun.b(-0.04, 0.04, 0.88, 0.96, -0.66, -0.6, 'steel')               # butterfly trigger
+    gun.b(-0.12, -0.1, 0.94, 0.98, -0.12, 0.02, 'black')               # charging handle
+    gun.b(-0.02, 0.02, 1.07, 1.16, -0.46, -0.42, 'black')              # rear sight leaf
+    gun.cyl_z('jacket', 0, 0.93, 0.42, 0.075, 0.36, 'dark', n=4)       # perforated barrel support
+    for z in (0.3, 0.4, 0.5):
+        gun.b(-0.077, 0.077, 0.89, 0.97, z, z + 0.04, 'black')
+    gun.b(-0.015, 0.015, 1.0, 1.08, 0.52, 0.55, 'black')               # front sight
+    gun.cyl_z('barrel', 0, 0.93, 0.98, 0.036, 1.12, 'dark', n=2)
+    gun.b(-0.02, 0.02, 0.97, 1.1, 0.62, 0.66, 'steel')                 # carrying handle
+    gun.b(-0.02, 0.02, 1.08, 1.11, 0.62, 0.74, 'steel')
+    gun.cyl_z('flash', 0, 0.93, 1.53, 0.052, 0.08, 'black', n=2)
+    # ammo can on the tray, belt running into the feed tray
+    gun.b(-0.4, -0.16, 0.7, 0.96, -0.24, 0.12, 'can')
+    gun.b(-0.38, -0.18, 0.96, 0.99, -0.2, 0.08, 'dark')
+    gun.b(-0.16, -0.1, 0.84, 0.88, -0.14, 0.02, 'dark')
+    gun.b(-0.17, -0.1, 0.95, 1.0, -0.1, -0.0, 'brass')
+    return root, Painter('hmg_tripod', 'olive')
+
+
+#: elevation the mortar's bipod is modelled at (the renderer stretches its legs for the others)
+MORTAR_BIPOD_ELEVATION = 60.0
+
+
+def mortar():
+    """81 mm mortar: round baseplate, the tube pivots in its socket, bipod with elevating screw and sight."""
+    root = Part('root')
+    body = root.child('body')
+    bz = -0.25
+    half = 0.42 * math.tan(math.pi / 8)
+    for k in range(4):                                                  # round baseplate (octagon)
+        pl = body.child(f'plate{k}', (0, 0.03, bz), (0, k * 45.0, 0))
+        pl.b(-half, half, 0.001 * k, 0.06 - 0.001 * k, bz - 0.42, bz + 0.42, 'paint')
+    for a in (0, 90):
+        rib = body.child(f'rib{a}', (0, 0.06, bz), (0, a, 0))
+        rib.b(-0.36, 0.36, 0.06, 0.09, bz - 0.02, bz + 0.02, 'dark')
+    body.sym(0.38, 0.46, 0.03, 0.06, bz - 0.06, bz + 0.06, 'dark')     # carrying handles
+    tur = root.child('turret', (0, 0.1, bz))
+    tur.b(-0.08, 0.08, 0.06, 0.16, bz - 0.08, bz + 0.08, 'dark')        # socket
+    gun = tur.child('gun', (0, 0.16, bz), (-MORTAR_BIPOD_ELEVATION, 0, 0))
+    gun.cyl_z('tube', 0, 0.16, bz + 0.64, 0.06, 1.2, 'paint', n=4)
+    gun.cyl_z('breech', 0, 0.16, bz + 0.05, 0.07, 0.14, 'dark', n=4)
+    gun.b(-0.03, 0.03, 0.1, 0.22, bz - 0.06, bz + 0.0, 'steel')         # ball foot
+    gun.cyl_z('blast', 0, 0.16, bz + 1.21, 0.075, 0.08, 'dark', n=4)    # muzzle ring
+    gun.b(-0.075, 0.075, 0.085, 0.235, bz + 0.5, bz + 0.56, 'dark')     # firing table band
+    # bipod: hangs from the collar and stays upright whatever the tube's elevation
+    c = 0.8
+    e = math.radians(MORTAR_BIPOD_ELEVATION)
+    h0 = 0.16 + c * math.sin(e)
+    cz = bz + c
+    bip = gun.child('bipod', (0, 0.16, cz), (MORTAR_BIPOD_ELEVATION, 0, 0))
+    bip.b(-0.09, 0.09, 0.1, 0.22, cz - 0.07, cz + 0.07, 'dark')          # collar
+    bip.b(-0.03, 0.03, 0.16 - h0 * 0.55, 0.12, cz - 0.03, cz + 0.03, 'steel')  # elevating screw
+    bip.b(-0.06, 0.06, 0.16 - h0 * 0.62, 0.16 - h0 * 0.55, cz - 0.05, cz + 0.05, 'dark')
+    bip.strut('bleg_l', (-0.05, 0.16 - h0 * 0.55, cz), (-0.36, 0.16 - h0 + 0.02, cz + 0.12), 0.05, 'paint')
+    bip.strut('bleg_r', (0.05, 0.16 - h0 * 0.55, cz), (0.36, 0.16 - h0 + 0.02, cz + 0.12), 0.05, 'paint')
+    bip.strut('bchain', (-0.24, 0.16 - h0 * 0.82, cz + 0.08), (0.24, 0.16 - h0 * 0.82, cz + 0.08), 0.02, 'black')
+    bip.sym(0.32, 0.42, 0.16 - h0, 0.16 - h0 + 0.03, cz + 0.06, cz + 0.18, 'dark')   # feet
+    bip.b(0.1, 0.16, 0.16, 0.3, cz - 0.04, cz + 0.04, 'dark')            # sight mount
+    bip.b(0.12, 0.2, 0.3, 0.38, cz - 0.08, cz + 0.06, 'dark')            # sight
+    bip.b(0.14, 0.18, 0.32, 0.36, cz + 0.06, cz + 0.07, 'glass')
+    return root, Painter('mortar', 'olive')
+
+
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck,
-            'attack_helicopter': helicopter}
+            'attack_helicopter': helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar}
 
 if __name__ == '__main__':
     built = []

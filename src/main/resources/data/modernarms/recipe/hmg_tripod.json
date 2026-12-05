@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "RHH",
+    "IZI",
+    "I I"
+  ],
+  "key": {
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_lmg"
+    }
+  },
+  "result": {
+    "id": "modernarms:hmg_tripod",
+    "count": 1
+  }
+}

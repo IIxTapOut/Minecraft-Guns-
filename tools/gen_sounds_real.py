@@ -549,6 +549,36 @@ def helicopter():
     save('vehicle/flares', master(x, peak=0.8, drive=1.3, hp=120))
 
 
+def emplacements():
+    """81 mm mortar: the hollow "thoonk" of a bomb leaving the tube, and the falling whistle of the bomb coming down."""
+    rng = np.random.default_rng(83)
+    he = trim_start(load('he_blast'), 0.2)
+    for i, r in enumerate([1.0, 0.95, 1.05], 1):
+        t = np.arange(int(1.6 * SR)) / SR
+        # the charge: a short, low blast swallowed by the tube
+        boom = filt(pitch(he, 0.9 * r), 'lowpass', 900)[: len(t)]
+        # the tube rings like a pipe (a few hollow modes, quick decay)
+        ring = sum(a * np.sin(2 * np.pi * f * r * t) for f, a in [(155, 1.0), (412, 0.5), (780, 0.25)])
+        ring = ring * np.exp(-t * 14)
+        # the blast of air out of the muzzle
+        puff = filt(rng.standard_normal(len(t)), 'bandpass', [200, 2500]) * np.exp(-t * 22)
+        x = mix((boom, 0.9), (ring, 0.45), (puff, 0.5))
+        save(f'vehicle/mortar_fire_{i}', master(tail(x, 1.2, 0.25, lp=1800, seed=i + 60), peak=0.92, drive=1.5, hp=45,
+                                               length=1.8))
+    # incoming: a whistle sliding down in pitch over ~2.5 s, getting louder as the bomb falls
+    for i, r in enumerate([1.0, 0.92], 1):
+        secs = 2.6
+        t = np.arange(int(secs * SR)) / SR
+        f = (1900 - 700 * (t / secs) ** 1.3) * r
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        tone = np.sin(ph) + 0.3 * np.sin(2 * ph + 0.4)
+        air = filt(rng.standard_normal(len(t)), 'bandpass', [900, 4000]) * 0.35
+        wobble = 1 + 0.08 * np.sin(2 * np.pi * 7 * t)
+        env = (0.15 + 0.85 * (t / secs) ** 2) * np.clip((secs - t) / 0.05, 0, 1)
+        x = (tone * wobble + air) * env
+        save(f'vehicle/mortar_whistle_{i}', master(x, peak=0.7, drive=1.1, hp=300))
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -580,6 +610,9 @@ def main():
         return
     if sys.argv[1:] == ['stage2']:
         stage2()
+        return
+    if sys.argv[1:] == ['emplacements']:
+        emplacements()
         return
     if sys.argv[1:] == ['helicopter']:
         helicopter()

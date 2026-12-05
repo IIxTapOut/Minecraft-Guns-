@@ -43,7 +43,10 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
     }
 
     private final VehicleType type;
-    private final ModelPart root, turret, gun, recoilPart, rotorMain, rotorTail;
+    private final ModelPart root, turret, gun, recoilPart, rotorMain, rotorTail, bipod;
+    /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
+    private final float bipodCollar;
+    private static final float BIPOD_MODEL_ELEVATION = 60f;
     private final float recoilZ, recoilLength;
     private final List<ModelPart> pitchParts = new ArrayList<>();
     private final List<Wheel> wheels = new ArrayList<>();
@@ -88,6 +91,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         recoilPart = byName.get("recoil");
         rotorMain = byName.get("rotor_main");
         rotorTail = byName.get("rotor_tail");
+        bipod = byName.get("bipod");
+        bipodCollar = bipod != null ? bipod.z / UNITS : 0f;
         recoilZ = recoilPart != null ? recoilPart.z : 0f;
         recoilLength = switch (type) {
             case TANK -> 0.45f * UNITS;
@@ -134,6 +139,13 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         float gunPitch = -Mth.lerp(pt, v.prevGunPitch, v.gunPitch) * Mth.DEG_TO_RAD;
         if (gun != null) gun.xRot = gunPitch;
         for (ModelPart p : pitchParts) p.xRot = gunPitch;
+        if (bipod != null) {
+            // the bipod stands upright under its collar and its legs reach down to the ground at any elevation
+            bipod.xRot = -gunPitch;
+            float pivotY = (float) type.gunPivot.y;
+            bipod.yScale = (pivotY + bipodCollar * Mth.sin(gunPitch))
+                    / (pivotY + bipodCollar * Mth.sin(BIPOD_MODEL_ELEVATION * Mth.DEG_TO_RAD));
+        }
         if (recoilPart != null) {
             float r = Mth.lerp(pt, v.prevRecoil, v.recoil);
             recoilPart.z = recoilZ - r * r * recoilLength;

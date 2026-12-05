@@ -458,6 +458,23 @@ ICONS = {
         "#F#.............",
         ".#..............",
         "................"], {'#': BK, 'S': ST, 'L': OLL, 'O': OL, 'Y': YL, 'F': SD}),
+    'mortar_shell': ([
+        "..........###...",
+        ".........#SSS#..",
+        "........#OLLS#..",
+        ".......#OOLLL#..",
+        "......#OOOLL#...",
+        ".....#YOOOL#....",
+        ".....#YYOO#.....",
+        "....#OYYY#......",
+        "...#OOO##.......",
+        "..#SS##.........",
+        ".#SS#...........",
+        "#FSF#...........",
+        "#FFF#...........",
+        ".###............",
+        "................",
+        "................"], {'#': BK, 'S': ST, 'L': OLL, 'O': OL, 'Y': YL, 'F': SD}),
     'rotor_blade': ([
         "................",
         "..............##",
@@ -808,7 +825,7 @@ def refinery_model(lit, level):
 def main():
     for name, (rows, pal) in ICONS.items():
         gi.save_tex(name, gi.icon(rows, pal, seed=len(name)))
-    for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'attack_helicopter'):
+    for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'attack_helicopter', 'hmg_tripod', 'mortar'):
         gi.wjson(f'models/item/{vid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'modernarms:item/{vid}'}})
     gi.save_block_tex('refinery_brick', brick_tex())
     gi.save_block_tex('refinery_front', front_tex(False))

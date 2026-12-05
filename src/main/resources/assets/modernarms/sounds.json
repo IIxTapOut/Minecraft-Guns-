@@ -990,6 +990,36 @@
       }
     ]
   },
+  "mortar_fire": {
+    "subtitle": "subtitles.modernarms.mortar_fire",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/mortar_fire_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "modernarms:vehicle/mortar_fire_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "modernarms:vehicle/mortar_fire_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "mortar_whistle": {
+    "subtitle": "subtitles.modernarms.mortar_whistle",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/mortar_whistle_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "modernarms:vehicle/mortar_whistle_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "heli_rotor": {
     "subtitle": "subtitles.modernarms.heli_rotor",
     "sounds": [
