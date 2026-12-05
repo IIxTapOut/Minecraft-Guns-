@@ -41,7 +41,18 @@ public enum VehicleType {
             .mount(VehicleWeapon.COAX, new Vec3(0.3, 1.82, 0.9), 0.45)
             .mount(VehicleWeapon.ATGM, new Vec3(-1.1, 1.92, -0.2), 0.85)
             .lamp(new Vec3(0.56, 2.5, 0.5), true)
-            .camera(9f).wheels(1.8, 1.21, 0.27).tracked().engine(1.05f));
+            .camera(9f).wheels(1.8, 1.21, 0.27).tracked().engine(1.05f)),
+    /**
+     * 6x6 truck with a 12-tube artillery rocket pod on a turntable behind the cab. The pod elevates itself to land a
+     * ripple of rockets on the point the driver looks at, up to about 250 blocks away. Soft-skinned and slow to reload.
+     */
+    ROCKET_TRUCK(new Builder("rocket_truck").size(2.6f, 3.0f, 7.6f).health(180f).armor(0f, 0.9f)
+            .drive(0.55, 0.011, 0.04, 2.4f, 1.1f).fuel(180f, 0.009f, 0.0009f)
+            .seats(new Vec3(-0.55, 1.42, 2.95), new Vec3(0.55, 1.42, 2.95)).enclosed(2)
+            .weapons(VehicleWeapon.ROCKETS)
+            .turretRing(new Vec3(0, 1.5, -1.2))
+            .turret(new Vec3(0, 2.0, -2.9), 2.0f, 1.2f, 50f, 0f, 3.6)
+            .camera(11f).wheels(2.05, 1.0, 0.55).engine(0.8f));
 
     public final String id;
     public final boolean tracked;

@@ -842,13 +842,22 @@ public class GunGameTests {
         });
     }
 
-    @GameTest(template = RANGE, timeoutTicks = 100)
+    @GameTest(template = RANGE, timeoutTicks = 100, batch = "raid")
     public static void raidSquadAttacksAndDefendersAreRewarded(GameTestHelper h) {
         var level = h.getLevel();
         var center = h.absolutePos(new BlockPos(4, 2, 6));
         var player = h.makeMockServerPlayerInLevel();
         player.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        // the squad gathers 36-48 blocks out: keep that ring loaded, whichever way the test grid lies
+        var cc = new net.minecraft.world.level.ChunkPos(center);
+        for (int dx = -4; dx <= 4; dx++)
+            for (int dz = -4; dz <= 4; dz++) level.setChunkForced(cc.x + dx, cc.z + dz, true);
+        h.runAfterDelay(2, () -> raidStarted(h, level, center, player, cc));
+    }
+
+    private static void raidStarted(GameTestHelper h, net.minecraft.server.level.ServerLevel level, BlockPos center,
+                                    net.minecraft.server.level.ServerPlayer player, net.minecraft.world.level.ChunkPos cc) {
         var raid = de.modernarms.entity.MercenaryRaids.start(level, center);
         h.assertTrue(raid.total >= 4, "squad size " + raid.total);
         java.util.Set<de.modernarms.entity.MercenaryRole> roles = new java.util.HashSet<>();
@@ -866,6 +875,8 @@ public class GunGameTests {
             h.assertTrue(raid.finished && raid.won, "raid won");
             h.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE), "hero of the village");
             player.discard();
+            for (int dx = -4; dx <= 4; dx++)
+                for (int dz = -4; dz <= 4; dz++) level.setChunkForced(cc.x + dx, cc.z + dz, false);
         });
     }
 

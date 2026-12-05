@@ -951,7 +951,142 @@ def ifv():
     return root, Painter('ifv', 'olive')
 
 
-VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv}
+def split_long(root, max_len):
+    """Cut boxes that are long along z into pieces: the box UV layout wastes a d x d square per box, which for a
+    frame rail or a launch tube is most of its texture area."""
+    for p in root.walk():
+        out = []
+        for bx in p.boxes:
+            n = int(math.ceil((bx.z1 - bx.z0) / max_len - 1e-6))
+            if n <= 1:
+                out.append(bx)
+                continue
+            step = (bx.z1 - bx.z0) / n
+            for k in range(n):
+                out.append(Box(bx.x0, bx.x1, bx.y0, bx.y1, bx.z0 + k * step, bx.z0 + (k + 1) * step, bx.mat))
+        p.boxes = out
+
+
+def rocket_truck():
+    """6x6 cab-over truck with a 12-tube artillery rocket pod on a turntable behind the cab."""
+    root = Part('root')
+    body = root.child('body')
+    # frame and rear deck
+    body.sym(0.42, 0.6, 0.75, 1.0, -3.7, 3.5, 'dark')
+    for z in (-3.3, -1.95, -0.6, 0.8, 2.1, 3.3):
+        body.b(-0.6, 0.6, 0.8, 0.95, z, z + 0.12, 'dark')            # cross members
+    body.b(-1.2, 1.2, 1.15, 1.3, -3.75, 1.85, 'paint')               # deck
+    body.sym(1.18, 1.22, 1.0, 1.3, -3.75, 1.85, 'paint')             # deck edge
+    body.sym(0.75, 1.24, 1.12, 1.15, -3.25, -0.65, 'dark')           # rear mudguards
+    # cab (cab-over-engine)
+    body.b(-1.2, 1.2, 1.15, 2.15, 2.0, 3.72, 'paint')
+    body.b(-1.2, 1.2, 2.15, 2.65, 2.0, 3.62, 'paint')
+    body.b(-1.22, 1.22, 2.65, 2.76, 1.98, 3.74, 'paint')             # roof
+    body.b(0.25, 0.8, 2.76, 2.8, 2.45, 2.95, 'dark')                 # roof hatch
+    body.b(-1.08, -0.04, 2.2, 2.6, 3.62, 3.68, 'glass')              # split windscreen
+    body.b(0.04, 1.08, 2.2, 2.6, 3.62, 3.68, 'glass')
+    body.b(-1.2, 1.2, 2.6, 2.65, 3.62, 3.7, 'paint')
+    body.sym(1.2, 1.23, 2.2, 2.58, 2.95, 3.5, 'glass')               # door windows
+    body.sym(1.2, 1.23, 2.2, 2.58, 2.3, 2.7, 'glass')
+    body.sym(1.2, 1.24, 1.2, 2.62, 2.85, 2.9, 'dark')                # door seams
+    body.sym(1.2, 1.24, 1.75, 1.8, 3.1, 3.4, 'dark')                 # door handles
+    body.sym(1.22, 1.3, 2.2, 2.25, 3.42, 3.46, 'dark')               # mirror arms
+    body.sym(1.28, 1.34, 1.95, 2.45, 3.4, 3.47, 'dark')
+    body.sym(0.95, 1.22, 0.86, 0.92, 2.95, 3.45, 'dark')             # step
+    # front: grille, lights, bumper, winch
+    body.b(-0.7, 0.7, 1.25, 1.95, 3.72, 3.75, 'dark')
+    for i in range(6):
+        y = 1.32 + i * 0.11
+        body.b(-0.66, 0.66, y, y + 0.05, 3.75, 3.77, 'black')
+    body.sym(0.82, 1.08, 1.3, 1.5, 3.72, 3.77, 'light')
+    body.sym(0.86, 1.04, 1.55, 1.61, 3.72, 3.76, 'amber')
+    body.b(-1.25, 1.25, 0.78, 1.02, 3.6, 3.92, 'dark')
+    body.b(-0.4, 0.4, 0.82, 1.0, 3.92, 4.02, 'steel')                # winch drum
+    body.sym(0.55, 0.68, 0.84, 0.96, 3.92, 4.06, 'dark')             # tow hooks
+    # behind the cab: exhaust stack, air intake, spare wheel
+    body.b(1.0, 1.12, 1.3, 3.0, 1.84, 1.96, 'dark')
+    body.b(0.98, 1.14, 3.0, 3.06, 1.82, 1.98, 'black')
+    body.b(-1.16, -0.94, 1.3, 2.9, 1.8, 1.98, 'dark')
+    body.b(-1.2, -0.9, 2.9, 3.05, 1.76, 2.02, 'dark')
+    # side lockers and fuel tank between the axles
+    body.b(0.86, 1.22, 0.55, 1.12, -0.6, 1.75, 'paint')
+    body.b(1.22, 1.24, 0.65, 1.05, -0.5, 0.55, 'dark')
+    body.b(1.22, 1.24, 0.65, 1.05, 0.65, 1.65, 'dark')
+    body.cyl_z('fueltank', -1.0, 0.85, 0.55, 0.28, 2.2, 'dark', n=4)
+    # rear: bumper, lights, raised stabiliser jacks
+    body.b(-1.2, 1.2, 0.8, 1.0, -3.84, -3.7, 'dark')
+    body.sym(0.82, 1.05, 0.92, 1.04, -3.86, -3.82, 'redlight')
+    body.sym(1.05, 1.18, 0.45, 1.15, -3.6, -3.42, 'dark')
+    body.sym(1.0, 1.23, 0.4, 0.46, -3.65, -3.37, 'steel')
+    # wheels: 6x6, the front pair steers
+    for name, x, z in (('wheel_fl', -1.0, 2.6), ('wheel_fr', 1.0, 2.6), ('wheel_ml', -1.0, -1.35), ('wheel_mr', 1.0, -1.35),
+                       ('wheel_rl', -1.0, -2.55), ('wheel_rr', 1.0, -2.55)):
+        wh = root.child(name, (x, 0.55, z))
+        wh.cyl_x(name + '_tyre', x, 0.55, z, 0.55, 0.42, 'tire', n=6)
+        sg = 1 if x > 0 else -1
+        wh.cyl_x(name + '_hub', x + sg * 0.03, 0.55, z, 0.28, 0.4, 'paint', n=4)
+        wh.cyl_x(name + '_cap', x + sg * 0.05, 0.55, z, 0.1, 0.4, 'dark', n=2)
+    # turntable with the launcher cradle; the pod elevates around its rear trunnions
+    tur = root.child('turret', (0, 1.5, -1.2))
+    tur.b(-0.8, 0.8, 1.3, 1.45, -2.0, -0.4, 'dark')
+    tur.b(-0.7, 0.7, 1.45, 1.55, -1.9, -0.5, 'paint')
+    tur.sym(0.66, 0.78, 1.55, 2.12, -3.06, -2.74, 'paint')           # trunnion yokes
+    tur.beam('yoke_l', -0.78, -0.66, (-1.0, 1.52), (-2.9, 1.95), 0.12, 'paint')
+    tur.beam('yoke_r', 0.66, 0.78, (-1.0, 1.52), (-2.9, 1.95), 0.12, 'paint')
+    tur.b(-0.5, -0.1, 1.55, 1.95, -1.6, -1.1, 'paint')               # traverse drive / sight box
+    tur.b(-0.46, -0.14, 1.62, 1.8, -1.1, -1.08, 'glass')
+    gun = tur.child('gun', (0, 2.0, -2.9))
+    gun.b(-0.62, 0.62, 1.5, 1.57, -3.05, 0.6, 'paint')               # bottom plate
+    gun.sym(0.58, 0.64, 1.55, 2.45, -3.05, 0.6, 'paint')             # side plates
+    for z in (-2.9, -1.6, -0.3, 0.45):
+        gun.b(-0.64, 0.64, 2.44, 2.5, z, z + 0.12, 'dark')           # straps
+    gun.sym(0.64, 0.7, 1.95, 2.05, -2.95, -2.85, 'steel')            # trunnion pins
+    for i in range(12):
+        x, y = ((i % 4) - 1.5) * 0.28, 2.0 + ((i // 4) - 1) * 0.28
+        gun.cyl_z(f'tube{i}', x, y, -1.22, 0.125, 3.76, 'paint', n=2)
+        gun.b(x - 0.09, x + 0.09, y - 0.09, y + 0.09, 0.66, 0.67, 'black')
+        gun.b(x - 0.09, x + 0.09, y - 0.09, y + 0.09, -3.11, -3.1, 'black')
+        r = gun.child(f'rkt_{i}')
+        r.b(x - 0.07, x + 0.07, y - 0.07, y + 0.07, 0.55, 0.72, 'steel')
+        r.b(x - 0.035, x + 0.035, y - 0.035, y + 0.035, 0.72, 0.76, 'steel')
+    # ---- upgrades
+    arm = root.child('upg_armor')
+    arm.sym(1.23, 1.28, 1.2, 2.12, 2.05, 3.6, 'armor')              # door plates
+    arm.b(-1.22, 1.22, 2.76, 2.82, 2.0, 3.72, 'armor')               # roof plate
+    arm.b(-1.24, 1.24, 1.15, 1.22, 3.72, 3.8, 'armor')
+    for i in range(5):
+        y = 2.24 + i * 0.08
+        arm.b(-1.1, 1.1, y, y + 0.025, 3.69, 3.72, 'dark')           # window grille
+    for x in (-0.75, -0.35, 0.35, 0.75):
+        arm.b(x - 0.015, x + 0.015, 2.2, 2.6, 3.69, 3.72, 'dark')
+    arm.sym(1.23, 1.26, 2.24, 2.56, 2.3, 3.5, 'dark')
+    fcs = tur.child('upg_fcs')
+    fcs.b(0.82, 0.94, 1.45, 2.45, -1.0, -0.88, 'dark')               # mast
+    fcs.b(0.72, 1.06, 2.45, 2.7, -1.2, -0.7, 'dark')                 # laser rangefinder head
+    fcs.b(0.76, 0.88, 2.5, 2.64, -0.7, -0.68, 'glass')
+    fcs.b(0.92, 1.02, 2.52, 2.62, -0.7, -0.68, 'redlight')
+    fcs.b(0.84, 0.88, 2.7, 3.3, -1.0, -0.96, 'black')                # antenna
+    crane = root.child('upg_crane')
+    crane.b(0.82, 1.08, 1.3, 1.45, -3.7, -3.4, 'dark')
+    crane.b(0.88, 1.02, 1.45, 3.0, -3.62, -3.48, 'paint')            # post
+    crane.beam('crane_boom', 0.89, 1.01, (-3.55, 2.95), (-1.7, 3.15), 0.13, 'paint')
+    crane.b(0.93, 0.97, 2.45, 3.12, -1.78, -1.74, 'black')           # cable
+    crane.b(0.9, 1.0, 2.36, 2.46, -1.82, -1.7, 'dark')               # hook
+    crane.beam('crane_ram', 0.9, 1.0, (-3.5, 1.9), (-2.7, 3.0), 0.08, 'steel')
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_cab', -1.25, 1.25, 2.78, 2.0, 3.7, 12, drape=0.3)
+    camo_t = gun.child('upg_camo_t')
+    camo_net(camo_t, 'camo_pod', -0.66, 0.66, 2.5, -3.0, 0.5, 13, drape=0.35)
+    cans = root.child('upg_fuel')
+    for z in (-0.45, 0.0, 0.45, 0.9, 1.35):
+        cans.b(-1.4, -1.12, 0.5, 1.02, z, z + 0.36, 'can')
+        cans.b(-1.32, -1.2, 1.02, 1.08, z + 0.1, z + 0.26, 'dark')
+    cans.b(-1.42, -1.38, 0.74, 0.78, -0.5, 1.75, 'dark')
+    split_long(root, 1.3)
+    return root, Painter('rocket_truck', 'olive')
+
+
+VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck}
 
 if __name__ == '__main__':
     built = []

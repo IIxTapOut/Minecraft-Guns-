@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DDD",
+    "XEX",
+    "WZW"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:dispenser"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    },
+    "W": {
+      "item": "modernarms:wheel"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    }
+  },
+  "result": {
+    "id": "modernarms:rocket_truck",
+    "count": 1
+  }
+}

@@ -245,6 +245,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Geländewagen** | 4 | .50 BMG (alternativ 40-mm-Granatwerfer) | 80 (120 mit Panzerungssatz) | keine (Bausatz: leicht) | 100 % (70 %) | 60 l |
 | **Schützenpanzer** | 5, alle geschützt im Innenraum | 25-mm-Maschinenkanone, koaxiales MG | 260 (300 mit Gitter) | mittel | 40 % (32 %) | 150 l |
 | **Kampfpanzer** | Fahrer im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | 400 (480 mit ERA) | schwer | 25 % (19 %) | 200 l |
+| **Raketenwerfer** (6×6-LKW) | 2, geschützt in der Kabine | Werfer mit 12 Rohren für Artillerieraketen | 180 (240 mit Panzerkabine) | keine (Bausatz: leicht) | 90 % (68 %) | 180 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
@@ -256,7 +257,7 @@ Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
   gebrannt; sie braucht Brennstoff oder Lagerfeuer, Feuer, Lava bzw. Magmablock darunter und lässt sich per Trichter befüllen.
   Mit dem **Kanister** (20 l) abfüllen und per Rechtsklick ins Fahrzeug kippen.
 * **Munition:** Munitionsitem in die Hand nehmen und das Fahrzeug rechtsklicken
-  (Panzergranaten AP/HE, 25-mm-Gurt, Panzerabwehrlenkrakete, .50 BMG, 7,62×51, 40-mm-Granaten).
+  (Panzergranaten AP/HE, 25-mm-Gurt, Panzerabwehrlenkrakete, Artillerieraketen, .50 BMG, 7,62×51, 40-mm-Granaten).
 * **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
 
 **Panzerung:** Entscheidend ist der Durchschlag des Geschosses gegen die Panzerungsklasse:
@@ -278,6 +279,22 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 * **Nebelwurfbecher:** 3 Salven, jede legt eine Nebelwand vor den Turm. Monster und Söldner verlieren
   durch den Nebel das Ziel. Nachladen mit Nebelkanistern.
 
+**Raketenwerfer (Artillerie)**
+* Schau mit dem Fadenkreuz auf den Boden, wo die Raketen einschlagen sollen: Der Werfer schwenkt selbst
+  dorthin und **errechnet die Rohrerhöhung** für die Entfernung (Reichweite etwa **250 Blöcke**). Der Kreis
+  wird grün, sobald der Werfer gerichtet ist. Das HUD zeigt die Entfernung oder „außer Reichweite“ / „zu nah“.
+* Linksklick halten: die Raketen verlassen nacheinander die **12 Rohre** (eine alle 3 Ticks) und streuen
+  über das Zielgebiet. Jede Rakete hat einen großen Sprengkopf mit Splittern.
+* Ist das Paket leer, lädt die Besatzung **12 s** nach (mit Ladekran 6 s). Ein teilweise leeres Paket
+  wird nach einer kurzen Feuerpause aufgefüllt. Die Raketen in den Rohren sieht man am Modell.
+* Nach vorn über die Kabine braucht der Werfer mindestens 9° Erhöhung, die kürzeste Entfernung ist dort
+  größer. Zur Seite oder nach hinten geht es fast bis vor die Füße.
+* Raketen halten die Chunks auf ihrer Flugbahn kurz aktiv und schlagen deshalb auch jenseits der
+  Simulationsdistanz ein.
+* Munition: **Artillerierakete** = Eisen, TNT, Eisen / Kupfer, Schwarzpulver, Kupfer → 4 (36 Raketen an Bord).
+* Bau: `Werfer Werfer Werfer` / `Eisenblock Motor Eisenblock` / `Rad Bauplan Rad` (Werfer = Werfer-Block aus Vanilla,
+  Bauplan **Panzerfahrzeuge**).
+
 **Umbauten** (Bausatz in die Hand nehmen, Fahrzeug rechtsklicken; jeder ist am Modell sichtbar)
 | Fahrzeug | Umbau | Wirkung |
 |---|---|---|
@@ -294,6 +311,11 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 | Schützenpanzer | Gitterpanzerung | +40 Lebenspunkte, lässt Raketen vor der Wanne zünden (nur noch 35 % Schaden), −20 % Explosionsschaden |
 | Schützenpanzer | Lenkraketenwerfer | Doppelstarter am Turm, feuert Panzerabwehrlenkraketen |
 | Schützenpanzer | Suchscheinwerfer | am Turm, folgt der Kanone |
+| Raketenwerfer | Panzerkabine | Platten an Türen und Dach, Gitter vor den Scheiben: +60 Lebenspunkte, hält Gewehrfeuer, −25 % Explosionsschaden |
+| Raketenwerfer | Feuerleitrechner | Laser-Entfernungsmesser: halbe Streuung, genaue Entfernung und Flugzeit im HUD |
+| Raketenwerfer | Ladekran | Werfer doppelt so schnell nachgeladen |
+| Raketenwerfer | Tarnnetz | über Kabine und Werfer |
+| Raketenwerfer | Kanisterhalter | +60 l |
 
 **Bau:** Motor, Räder, Panzerplatten, Kettenglieder und Kanonenrohr sind Zwischenteile.
 Kampf- und Schützenpanzer brauchen den Bauplan **Panzerfahrzeuge** (beim Büchsenmacher auf Meisterstufe,

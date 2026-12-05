@@ -180,7 +180,12 @@ public final class VehicleClient {
         g.drawString(font, a, x + pw - font.width(a), y + 38, ammo == 0 ? 0xFFFF4040 : 0xFFFFFFFF, true);
         // main gun: loading bar under the weapon name
         int reload = v.reloadTicks();
-        if (wpn.singleShot()) {
+        if (wpn.artillery()) {
+            float frac = reload <= 0 ? 1f : 1f - (float) reload / v.podReloadTicks();
+            g.fill(x, y + 48, x + pw, y + 50, 0xFF202020);
+            g.fill(x, y + 48, x + Math.round(pw * Mth.clamp(frac, 0f, 1f)), y + 50, reload <= 8 ? 0xFF60D060 : 0xFFE0A030);
+            if (driver && reload > 8) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.pod_loading"), w / 2, h / 2 + 26, 0xFFE0A030);
+        } else if (wpn.singleShot()) {
             float frac = reload <= 0 ? 1f : 1f - reload / wpn.ticksPerShot();
             g.fill(x, y + 48, x + pw, y + 50, 0xFF202020);
             g.fill(x, y + 48, x + Math.round(pw * Mth.clamp(frac, 0f, 1f)), y + 50, reload <= 0 ? 0xFF60D060 : 0xFFE0A030);
@@ -227,13 +232,41 @@ public final class VehicleClient {
         double scale = (h / 2.0) / Math.tan(fov);
         int mx = cx + (int) Math.round(Math.tan(Math.toRadians(Mth.clamp(yawDiff, -80, 80))) * scale);
         int my = cy + (int) Math.round(Math.tan(Math.toRadians(Mth.clamp(pitchDiff, -80, 80))) * scale);
-        boolean aligned = Math.abs(mx - cx) < 3 && Math.abs(my - cy) < 3;
+        boolean artillery = v.currentWeapon().artillery();
+        if (artillery) my = cy; // the pod elevates for range, only its bearing has to match the crosshair
+        boolean aligned = artillery ? v.onTarget() : Math.abs(mx - cx) < 3 && Math.abs(my - cy) < 3;
         int col = aligned ? 0xE060FF60 : 0xE0FFB030;
+        if (artillery) drawFireControl(g, mc, v, cx, cy, aligned);
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8;
             int px = mx + (int) Math.round(Math.cos(a) * 7), py = my + (int) Math.round(Math.sin(a) * 7);
             g.fill(px, py, px + 1, py + 1, col);
         }
+    }
+
+    /** Rocket launcher: range to the aim point, whether it can be reached, rockets in the pod. */
+    private static void drawFireControl(GuiGraphics g, Minecraft mc, VehicleEntity v, int cx, int cy, boolean aligned) {
+        Font font = mc.font;
+        boolean fcs = v.has(de.modernarms.vehicle.VehicleUpgrade.TRUCK_FCS);
+        Component line = switch (v.aimState) {
+            case NONE -> Component.translatable("hud.modernarms.artillery.no_target");
+            case OUT_OF_RANGE -> Component.translatable("hud.modernarms.artillery.out_of_range", Math.round(v.aimDistance),
+                    Math.round(de.modernarms.vehicle.Artillery.maxRange(v.aimHeight)));
+            case TOO_CLOSE -> Component.translatable("hud.modernarms.artillery.too_close", Math.round(v.aimDistance));
+            case OK -> fcs
+                    ? Component.translatable("hud.modernarms.artillery.range_fcs", Math.round(v.aimDistance),
+                    String.format(java.util.Locale.ROOT, "%.1f",
+                            de.modernarms.vehicle.Artillery.flightTicks(v.solution, v.aimHeight) / 20f))
+                    : Component.translatable("hud.modernarms.artillery.range", Math.round(v.aimDistance / 10.0) * 10);
+        };
+        int color = switch (v.aimState) {
+            case OK -> aligned ? 0xFF60FF60 : 0xFFFFC040;
+            case NONE -> 0xFFBBBBBB;
+            default -> 0xFFFF6040;
+        };
+        g.drawCenteredString(font, line, cx, cy + 12, color);
+        g.drawCenteredString(font, Component.translatable("hud.modernarms.artillery.pod", v.podRounds(),
+                de.modernarms.vehicle.VehicleEntity.POD_TUBES), cx, cy + 24 + (v.reloadTicks() > 8 ? 12 : 0), 0xFFDDDDDD);
     }
 
     // ------------------------------------------------------------------ engine sound

@@ -49,7 +49,9 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** M72 rocket: lighter shaped charge, still enough for a tank's flank. */
         LAW(1.8f, 6, 90f, 0.012f, 1.25f, 0, () -> ModItems.ROCKET_66MM.get()),
         /** Smoke grenade from a vehicle discharger: bursts into a smoke screen after a short flight. */
-        SMOKE(0f, 0, 0f, 0.035f, 0f, 14, () -> ModItems.SMOKE_CANISTER.get());
+        SMOKE(0f, 0, 0f, 0.035f, 0f, 14, () -> ModItems.SMOKE_CANISTER.get()),
+        /** Unguided artillery rocket: a big high-explosive warhead and a shower of fragments, meant for areas. */
+        ARTY(3.2f, 16, 45f, (float) Artillery.GRAVITY, 0.8f, 0, () -> ModItems.ARTILLERY_ROCKET.get());
 
         public final float blast;
         public final int fragments;
@@ -86,6 +88,12 @@ public class ShellEntity extends ThrowableItemProjectile {
 
     private Kind kind = Kind.HE_40MM;
     private int life;
+    /**
+     * Artillery rockets fly further than the usual simulation distance: they keep the chunks along their path ticking
+     * for a moment (otherwise they would hang in the air at the edge of the simulated area).
+     */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> FLIGHT =
+            net.minecraft.server.level.TicketType.create("modernarms_rocket", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
 
     public ShellEntity(EntityType<? extends ShellEntity> type, Level level) {
         super(type, level);
@@ -128,6 +136,19 @@ public class ShellEntity extends ThrowableItemProjectile {
     public void tick() {
         Vec3 before = position();
         if (!level().isClientSide && kind == Kind.ATGM) guide();
+        if (kind == Kind.ARTY && life % 4 == 0 && level() instanceof ServerLevel sl) {
+            var cache = sl.getChunkSource();
+            for (int k : new int[]{0, 12}) {
+                var cp = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(position().add(getDeltaMovement().scale(k))));
+                cache.addRegionTicket(FLIGHT, cp, 2, cp);
+            }
+        }
+        if (kind() == Kind.ARTY && life < Artillery.BURN) {
+            // motor burn: the same thrust the fire control computes with (see Artillery.range)
+            Vec3 v = getDeltaMovement();
+            double speed = v.length();
+            if (speed > 1e-4) setDeltaMovement(v.scale((speed + Artillery.BOOST) / speed));
+        }
         if (!level().isClientSide && kind == Kind.RPG && life >= 2) {
             // sustainer motor: accelerates to ~300 m/s and flattens the arc
             Vec3 v = getDeltaMovement();
@@ -153,7 +174,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     private void trail(Vec3 before) {
         Vec3 now = position();
         switch (kind()) {
-            case ATGM, RPG, LAW -> {
+            case ATGM, RPG, LAW, ARTY -> {
                 level().addParticle(ParticleTypes.FLAME, before.x, before.y, before.z, 0, 0, 0);
                 for (int i = 0; i < 3; i++) {
                     Vec3 p = before.lerp(now, i / 3.0);

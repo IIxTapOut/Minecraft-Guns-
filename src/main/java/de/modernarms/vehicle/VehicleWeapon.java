@@ -18,7 +18,9 @@ public enum VehicleWeapon {
     /** 25 mm autocannon: explosive rounds in quick succession, chews through light armour. */
     AUTOCANNON("autocannon", "autocannon_25mm", 150, 200, 0f, 0f, 6.5f, 0.35f, 0f, ShellEntity.Kind.HE_25MM),
     /** Wire-guided anti-tank missile: follows the gunner's aim point, defeats heavy armour. */
-    ATGM("atgm", "atgm_missile", 4, 12, 0f, 0f, 0.9f, 0f, 0f, ShellEntity.Kind.ATGM);
+    ATGM("atgm", "atgm_missile", 4, 12, 0f, 0f, 0.9f, 0f, 0f, ShellEntity.Kind.ATGM),
+    /** 12-tube artillery rocket pod: ripples its rockets onto the point the driver is looking at. */
+    ROCKETS("rockets", "artillery_rocket", 36, 400, 0f, 0f, (float) Artillery.SPEED, 1.3f, 0f, ShellEntity.Kind.ARTY);
 
     public final String id;
     /** Ammo item id (modernarms namespace) and how many rounds the vehicle can store. */
@@ -56,5 +58,10 @@ public enum VehicleWeapon {
     /** Main gun rounds share the breech: switching between them means unloading and reloading. */
     public boolean mainGun() {
         return this == CANNON_AP || this == CANNON_HE;
+    }
+
+    /** Indirect fire: the launcher elevates itself to land on the aim point instead of following the view. */
+    public boolean artillery() {
+        return this == ROCKETS;
     }
 }

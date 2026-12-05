@@ -426,6 +426,24 @@ def launchers():
         save(f'shot/m320_{i}', master(mix((body, 1.0), (puff, 0.6), (tick, 0.25)), peak=0.85, drive=1.4, hp=40))
 
 
+def artillery():
+    """Salvo rocket launcher: each rocket leaves the tube with a tearing roar that climbs away."""
+    rng = np.random.default_rng(57)
+    he = trim_start(load('he_blast'), 0.2)
+    for i, r in enumerate([1.0, 0.94, 1.06], 1):
+        t = np.arange(int(3.0 * SR)) / SR
+        # ignition: a dull thump, the motor at full thrust at once (no booster/sustainer split)
+        thump = filt(pitch(he, 0.75 * r), 'lowpass', 700)[: len(t)]
+        roar = filt(rng.standard_normal(len(t)), 'bandpass', [180, 4500], 2)
+        # the roar swells for a moment, then recedes as the rocket climbs (and drops in pitch: Doppler)
+        env = np.clip(t / 0.05, 0, 1) * np.exp(-np.clip(t - 0.35, 0, None) * 1.3)
+        roar = roar * env
+        low = filt(rng.standard_normal(len(t)), 'lowpass', 220) * env * 1.6
+        crackle = filt(rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.01), 'bandpass', [800, 5000]) * env
+        x = mix((thump, 0.8), (roar, 1.0), (low, 0.6), (crackle, 0.35))
+        save(f'vehicle/rocket_salvo_{i}', master(tail(x, 1.8, 0.3, lp=1500, seed=i + 7), peak=0.95, drive=1.7, hp=40, length=3.0))
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -451,6 +469,9 @@ def main():
         return
     if sys.argv[1:] == ['launchers']:
         launchers()
+        return
+    if sys.argv[1:] == ['artillery']:
+        artillery()
         return
     G = guns()
     early_guns()

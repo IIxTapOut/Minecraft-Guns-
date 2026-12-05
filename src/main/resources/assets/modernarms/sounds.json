@@ -811,6 +811,23 @@
       }
     ]
   },
+  "rocket_salvo": {
+    "subtitle": "subtitles.modernarms.rocket_salvo",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/rocket_salvo_1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "modernarms:vehicle/rocket_salvo_2",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "modernarms:vehicle/rocket_salvo_3",
+        "attenuation_distance": 128
+      }
+    ]
+  },
   "shell_impact": {
     "subtitle": "subtitles.modernarms.shell_impact",
     "sounds": [

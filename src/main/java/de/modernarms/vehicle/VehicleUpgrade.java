@@ -44,7 +44,17 @@ public enum VehicleUpgrade {
     IFV_SMOKE(VehicleType.IFV, 2, "smoke_launcher", List.of("upg_smoke")),
     /** Turret searchlight: follows the gun. */
     IFV_SEARCHLIGHT(VehicleType.IFV, 3, "searchlight", List.of("upg_light")),
-    IFV_CAMO(VehicleType.IFV, 4, "camo_net", List.of("upg_camo", "upg_camo_t"));
+    IFV_CAMO(VehicleType.IFV, 4, "camo_net", List.of("upg_camo", "upg_camo_t")),
+
+    /** Armoured cab: plates on doors and roof, grilles over the windows - stops rifle fire, the crew sits safe. */
+    TRUCK_ARMOR(VehicleType.ROCKET_TRUCK, 0, "cab_armor_kit", List.of("upg_armor"), 60f, 0.6f, 0.75f),
+    /** Fire control computer with a laser rangefinder: half the dispersion, the impact point is marked. */
+    TRUCK_FCS(VehicleType.ROCKET_TRUCK, 1, "fire_control", List.of("upg_fcs")),
+    /** Loading crane on the deck: the pod is reloaded twice as fast. */
+    TRUCK_CRANE(VehicleType.ROCKET_TRUCK, 2, "loading_crane", List.of("upg_crane")),
+    TRUCK_CAMO(VehicleType.ROCKET_TRUCK, 3, "camo_net", List.of("upg_camo", "upg_camo_t")),
+    /** Jerry can rack behind the cab: +60 litres. */
+    TRUCK_FUEL(VehicleType.ROCKET_TRUCK, 4, "fuel_rack", List.of("upg_fuel"));
 
     public final VehicleType type;
     public final int index;

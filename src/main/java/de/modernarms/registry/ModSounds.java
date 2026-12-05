@@ -61,6 +61,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AUTOCANNON = reg("autocannon");
     public static final DeferredHolder<SoundEvent, SoundEvent> ATGM_LAUNCH = reg("atgm_launch");
     public static final DeferredHolder<SoundEvent, SoundEvent> SMOKE_LAUNCH = reg("smoke_launch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROCKET_SALVO = reg("rocket_salvo");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHELL_IMPACT = reg("shell_impact");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {

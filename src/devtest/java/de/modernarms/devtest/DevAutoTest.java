@@ -210,6 +210,82 @@ public final class DevAutoTest {
         });
     }
 
+    private static void artilleryScenes() {
+        var RT = de.modernarms.vehicle.VehicleType.ROCKET_TRUCK;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnVehicle(lvl, RT, 0.5, 12.5, 210f);
+                spawnVehicle(lvl, RT, 16.5, 12.5, 150f, de.modernarms.vehicle.VehicleUpgrade.TRUCK_ARMOR,
+                        de.modernarms.vehicle.VehicleUpgrade.TRUCK_FCS, de.modernarms.vehicle.VehicleUpgrade.TRUCK_CRANE,
+                        de.modernarms.vehicle.VehicleUpgrade.TRUCK_CAMO, de.modernarms.vehicle.VehicleUpgrade.TRUCK_FUEL);
+                look(sp, 6.5, -58.3, 5.0, 0.5, -59.0, 12.5);
+            });
+        });
+        step(40, mc -> shot(mc, "art_truck"));
+        step(5, mc -> server(mc, sp -> look(sp, -6.5, -57.8, 19.5, 0.5, -59.0, 12.5)));
+        step(25, mc -> shot(mc, "art_truck_rear"));
+        step(5, mc -> server(mc, sp -> look(sp, 22.5, -58.0, 6.0, 16.5, -59.0, 12.5)));
+        step(25, mc -> shot(mc, "art_truck_upg"));
+        step(5, mc -> server(mc, sp -> look(sp, 9.5, -57.5, 19.5, 16.5, -59.0, 12.5)));
+        step(25, mc -> shot(mc, "art_truck_upg_rear"));
+        // fire mission: the upgraded truck broadside to a target area 120 blocks away
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int x = -6; x <= 6; x++)
+                for (int z = 126; z <= 134; z++) if ((x + z) % 3 == 0) lvl.setBlockAndUpdate(new BlockPos(x, -60, z), Blocks.STONE_BRICKS.defaultBlockState());
+            for (int i = 0; i < 6; i++) {
+                var husk = EntityType.HUSK.create(lvl);
+                husk.moveTo(-5 + i * 2, -60, 130, 0, 0);
+                husk.setNoAi(true);
+                lvl.addFreshEntity(husk);
+            }
+            find(sp, e -> e.type == RT && e.upgrades() == 0).discard();
+            var v = find(sp, e -> e.type == RT && e.upgrades() != 0);
+            v.moveTo(0.5, -60, 10.5, 90f, 0f);
+            v.turretYaw = v.prevTurretYaw = 90f;
+            sp.teleportTo(lvl, 0.5, -60, 8.0, 0f, 0f);
+        }));
+        step(10, mc -> server(mc, sp -> sp.startRiding(find(sp, e -> e.type == RT && e.upgrades() != 0), true)));
+        step(10, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> sp.setGameMode(GameType.SURVIVAL));
+            var t = new net.minecraft.world.phys.Vec3(0.5, -59.0, 130.5);
+            var d = t.subtract(mc.player.getEyePosition());
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        });
+        step(5, mc -> shot(mc, "art_traverse"));
+        step(70, mc -> {
+            shot(mc, "art_aim");
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("ARTY aim {} state {} dist {} sol {} pitch {} yaw {} onTarget {}", v.aimPoint, v.aimState, v.aimDistance,
+                    v.solution, v.gunPitch, v.turretYaw, v.onTarget());
+        });
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(6, mc -> shot(mc, "art_fire"));
+        step(12, mc -> shot(mc, "art_ripple"));
+        step(30, mc -> key(mc.options.keyAttack, false));
+        step(10, mc -> shot(mc, "art_reload"));
+        step(30, mc -> shot(mc, "art_impact1"));
+        step(10, mc -> shot(mc, "art_impact2"));
+        step(15, mc -> {
+            shot(mc, "art_impact3");
+            server(mc, sp -> LOG.info("ARTY husks left: {}", sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class,
+                    new net.minecraft.world.phys.AABB(-20, -64, 110, 20, -40, 150)).size()));
+        });
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void gunScenes(String prefix, String[] ids, int[] totals) {
         step(20, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
@@ -728,6 +804,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("early")) {
             earlyScenes();
+            return;
+        }
+        if (SCENE.equals("artillery")) {
+            artilleryScenes();
             return;
         }
         if (SCENE.equals("launchers")) {

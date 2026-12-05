@@ -61,6 +61,17 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Integer> RELOAD = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     /** Muzzle flash gives a camouflaged vehicle away for a few seconds. */
     private static final EntityDataAccessor<Boolean> REVEALED = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Rocket pod: tubes fired since the last reload. */
+    private static final EntityDataAccessor<Integer> POD_FIRED = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    public static final int POD_TUBES = 12;
+    /** Fire control result, worked out on the server (the client may not have the target area loaded). */
+    private static final EntityDataAccessor<Integer> AIM_STATE = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> AIM_DIST = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> AIM_SOL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> AIM_DY = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> AIM_YAW = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
+    /** Ticks to reload all twelve tubes (halved with the loading crane). */
+    public static final int POD_RELOAD = 240;
     private static final int REVEAL_TICKS = 100;
     /** Entity events: main gun / autocannon recoil. */
     private static final byte EVENT_RECOIL_BIG = 60, EVENT_RECOIL_SMALL = 61;
@@ -99,6 +110,16 @@ public class VehicleEntity extends Entity {
     /** The loader keeps working on the main gun while the gunner uses another weapon. */
     private float mainTimer;
     private int shotsFired;
+    /** Rocket launcher: ticks since the trigger was let go (the crew tops the pod up after a pause). */
+    private int podIdle;
+    /** Artillery fire control: aim point under the driver's crosshair (server only), its distance and the solution. */
+    public Vec3 aimPoint;
+    /** World bearing from the turntable to the aim point. */
+    public float aimBearing;
+    public double aimDistance;
+    public AimState aimState = AimState.NONE;
+
+    public enum AimState { NONE, OK, TOO_CLOSE, OUT_OF_RANGE }
     private Vec3 lastPos;
     private double prevMeasuredSpeed;
     /** Server: measured speed smoothed over a few ticks (movement packets from the driver arrive unevenly). */
@@ -153,6 +174,12 @@ public class VehicleEntity extends Entity {
         b.define(SMOKE, 0);
         b.define(RELOAD, 0);
         b.define(REVEALED, false);
+        b.define(POD_FIRED, 0);
+        b.define(AIM_STATE, 0);
+        b.define(AIM_DIST, 0f);
+        b.define(AIM_SOL, 0f);
+        b.define(AIM_DY, 0f);
+        b.define(AIM_YAW, 0f);
     }
 
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
@@ -171,7 +198,23 @@ public class VehicleEntity extends Entity {
 
     public void setFuel(float f) { entityData.set(FUEL, Mth.clamp(f, 0f, fuelCapacity())); }
 
-    public float fuelCapacity() { return type.fuelCapacity + (has(VehicleUpgrade.JEEP_FUEL_RACK) ? 40f : 0f); }
+    public float fuelCapacity() {
+        return type.fuelCapacity + (has(VehicleUpgrade.JEEP_FUEL_RACK) ? 40f : 0f) + (has(VehicleUpgrade.TRUCK_FUEL) ? 60f : 0f);
+    }
+
+    /** Tubes fired since the pod was last loaded (the rockets leave tube 0 first). */
+    public int podFired() {
+        return entityData.get(POD_FIRED);
+    }
+
+    /** Loaded rockets in the pod (limited by what the vehicle carries). */
+    public int podRounds() {
+        return Math.min(POD_TUBES - entityData.get(POD_FIRED), getAmmo(VehicleWeapon.ROCKETS));
+    }
+
+    public int podReloadTicks() {
+        return has(VehicleUpgrade.TRUCK_CRANE) ? POD_RELOAD / 2 : POD_RELOAD;
+    }
 
     /** Hit points: the type's own plus what bolted-on armour adds. */
     public float maxHealth() {
@@ -202,6 +245,7 @@ public class VehicleEntity extends Entity {
         if (has(VehicleUpgrade.JEEP_ARMOR)) f *= 0.9;
         if (has(VehicleUpgrade.TANK_ERA)) f *= 0.95;
         if (has(VehicleUpgrade.IFV_SLAT)) f *= 0.95;
+        if (has(VehicleUpgrade.TRUCK_ARMOR)) f *= 0.92;
         if (has(VehicleUpgrade.TANK_ENGINE)) f *= 1.2;
         return type.maxSpeed * f;
     }
@@ -214,7 +258,7 @@ public class VehicleEntity extends Entity {
 
     public boolean hasSmoke() { return has(VehicleUpgrade.TANK_SMOKE) || has(VehicleUpgrade.IFV_SMOKE); }
 
-    public boolean hasCamo() { return has(VehicleUpgrade.TANK_CAMO) || has(VehicleUpgrade.IFV_CAMO); }
+    public boolean hasCamo() { return has(VehicleUpgrade.TANK_CAMO) || has(VehicleUpgrade.IFV_CAMO) || has(VehicleUpgrade.TRUCK_CAMO); }
 
     /** Camouflaged and (nearly) still: the crew is hard to spot. */
     public boolean hidden() { return hasCamo() && measuredSpeed < 0.08 && !entityData.get(REVEALED); }
@@ -448,9 +492,85 @@ public class VehicleEntity extends Entity {
             gunPitch = (float) approach(gunPitch, 0, type.elevationSpeed);
             return;
         }
-        turretYaw = Mth.approachDegrees(turretYaw, d.getYRot(), type.traverse);
+        float wantYaw = d.getYRot();
         float target = Mth.clamp(d.getXRot(), -type.maxElevation, type.maxDepression);
+        if (currentWeapon().artillery()) {
+            if (!level().isClientSide) {
+                fireControl(d);
+                entityData.set(AIM_STATE, aimState.ordinal());
+                entityData.set(AIM_DIST, (float) aimDistance);
+                entityData.set(AIM_SOL, (float) solution);
+                entityData.set(AIM_DY, (float) aimHeight);
+                entityData.set(AIM_YAW, aimBearing);
+            } else {
+                aimState = AimState.values()[Mth.clamp(entityData.get(AIM_STATE), 0, AimState.values().length - 1)];
+                aimDistance = entityData.get(AIM_DIST);
+                solution = entityData.get(AIM_SOL);
+                aimHeight = entityData.get(AIM_DY);
+                aimBearing = entityData.get(AIM_YAW);
+            }
+            if (aimState != AimState.NONE) {
+                wantYaw = aimBearing;
+                target = -(float) solution;
+            }
+            // over the cab the rockets need a few degrees more to clear the roof
+            if (Math.abs(Mth.wrapDegrees(turretYaw - getYRot())) < CAB_SECTOR) target = Math.min(target, -(float) CAB_CLEARANCE);
+        }
+        turretYaw = Mth.approachDegrees(turretYaw, wantYaw, type.traverse);
         gunPitch = (float) approach(gunPitch, target, type.elevationSpeed);
+    }
+
+    /** Elevation of the current firing solution (degrees, positive = up). */
+    public double solution;
+    /** Bearings (either side of the nose) over the cab, and the elevation the rockets need to clear its roof. */
+    private static final float CAB_SECTOR = 40f;
+    private static final double CAB_CLEARANCE = 9.0;
+    /** Height of the aim point relative to the pod (for the flight time on the HUD). */
+    public double aimHeight;
+
+    /**
+     * Finds the ground under the driver's crosshair and the elevation that drops the rockets on it. The rockets start
+     * at the muzzle, so the solution is refined once for where the muzzle ends up at that elevation.
+     */
+    private void fireControl(Entity d) {
+        if (tickCount % 2 == 0 || aimPoint == null) {
+            Vec3 eye = d.getEyePosition();
+            var hit = level().clip(new ClipContext(eye, eye.add(d.getLookAngle().scale(320)), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.ANY, d));
+            aimPoint = hit.getType() == HitResult.Type.MISS ? null : hit.getLocation();
+        }
+        if (aimPoint == null) {
+            aimState = AimState.NONE;
+            aimDistance = 0;
+            return;
+        }
+        Vec3 pivot = worldPoint(type.turretRing).add(0, type.gunPivot.y - type.turretRing.y, 0);
+        double dist = Math.hypot(aimPoint.x - pivot.x, aimPoint.z - pivot.z);
+        double dy = aimPoint.y - pivot.y;
+        aimDistance = dist;
+        aimHeight = dy;
+        float bearing = (float) Math.toDegrees(Math.atan2(-(aimPoint.x - pivot.x), aimPoint.z - pivot.z));
+        aimBearing = bearing;
+        double min = Math.abs(Mth.wrapDegrees(bearing - getYRot())) < CAB_SECTOR ? CAB_CLEARANCE : Artillery.MIN_ELEVATION;
+        double e = min;
+        for (int i = 0; i < 2; i++) {
+            double r = Math.toRadians(e);
+            double s = Artillery.solve(dist - type.muzzle * Math.cos(r), dy - type.muzzle * Math.sin(r), min);
+            if (Double.isNaN(s)) {
+                aimState = AimState.OUT_OF_RANGE;
+                solution = Artillery.MAX_ELEVATION;
+                return;
+            }
+            e = s;
+        }
+        solution = e;
+        aimState = Artillery.tooClose(dist - type.muzzle, dy, min) ? AimState.TOO_CLOSE : AimState.OK;
+    }
+
+    /** Pod elevation and traverse match the firing solution. */
+    public boolean onTarget() {
+        if (aimState != AimState.OK) return false;
+        return Math.abs(Mth.wrapDegrees(turretYaw - aimBearing)) < 1.5f && Math.abs(gunPitch + solution) < 1.0;
     }
 
     // ------------------------------------------------------------------ client visuals
@@ -513,6 +633,7 @@ public class VehicleEntity extends Entity {
         return switch (type) {
             case TANK -> new Vec3(random.nextBoolean() ? 0.7 : -0.7, 1.05, -3.35);
             case IFV -> new Vec3(1.45, 1.45, 1.1);
+            case ROCKET_TRUCK -> new Vec3(1.06, 3.05, 1.9);
             default -> new Vec3(type.halfTrack * 0.8, 0.55, -type.length / 2 + 0.1);
         };
     }
@@ -570,7 +691,8 @@ public class VehicleEntity extends Entity {
         mainTimer = Math.max(0f, mainTimer - 1f);
         if (!firing || getControllingPassenger() == null) shotTimer = Math.max(0f, shotTimer - 1f);
         else tickWeapons();
-        entityData.set(RELOAD, currentWeapon().singleShot() ? (int) Math.ceil(shotTimer) : 0);
+        if (type.weapons.contains(VehicleWeapon.ROCKETS)) tickPod();
+        entityData.set(RELOAD, currentWeapon().singleShot() || currentWeapon().artillery() ? (int) Math.ceil(shotTimer) : 0);
         smoothSpeed += (measuredSpeed - smoothSpeed) * 0.35;
         if (smoothSpeed > 0.18 && tickCount % 2 == 0) ram();
         if (isInLava()) hurt(damageSources().lava(), 4f);
@@ -713,6 +835,20 @@ public class VehicleEntity extends Entity {
         sl.playSound(null, getX(), getY() + 2, getZ(), ModSounds.SMOKE_LAUNCH.get(), SoundSource.PLAYERS, 2.5f, 1f);
     }
 
+    /** A partly fired pod is topped up by the crew once the trigger has been let go for a few seconds. */
+    private void tickPod() {
+        int fired = entityData.get(POD_FIRED);
+        if (firing || fired == 0) {
+            podIdle = 0;
+            return;
+        }
+        if (++podIdle < 60 || getAmmo(VehicleWeapon.ROCKETS) <= 0) return;
+        shotTimer = Math.max(shotTimer, (float) podReloadTicks() * fired / POD_TUBES);
+        entityData.set(POD_FIRED, 0);
+        podIdle = 0;
+        playSound(SoundEvents.PISTON_EXTEND, 1f, 0.6f);
+    }
+
     private void tickWeapons() {
         VehicleWeapon w = currentWeapon();
         shotTimer -= 1f;
@@ -726,6 +862,18 @@ public class VehicleEntity extends Entity {
         fire(w);
         shotTimer += w.ticksPerShot();
         if (w.singleShot()) firing = false; // one round per pull of the trigger
+        if (w.artillery()) {
+            int fired = entityData.get(POD_FIRED) + 1;
+            if (fired >= POD_TUBES || getAmmo(w) <= 0) {
+                // pod empty: the crew swings the next twelve rockets in
+                entityData.set(POD_FIRED, 0);
+                shotTimer += podReloadTicks();
+                firing = false;
+                playSound(SoundEvents.PISTON_EXTEND, 1f, 0.6f);
+            } else {
+                entityData.set(POD_FIRED, fired);
+            }
+        }
     }
 
     private void fire(VehicleWeapon w) {
@@ -735,7 +883,16 @@ public class VehicleEntity extends Entity {
         revealTicks = REVEAL_TICKS;
         entityData.set(REVEALED, true);
         Vec3 muzzle = muzzlePos(w);
-        Vec3 dir = GunServerHandler.applySpread(gunDirection(), w.spread, random);
+        float spread = w.artillery() && has(VehicleUpgrade.TRUCK_FCS) ? w.spread * 0.5f : w.spread;
+        Vec3 dir = GunServerHandler.applySpread(gunDirection(), spread, random);
+        if (w.artillery()) {
+            // each rocket leaves its own tube: 4 columns x 3 rows across the face of the pod
+            int tube = entityData.get(POD_FIRED);
+            Vec3 fwd = gunDirection();
+            Vec3 right = fwd.cross(new Vec3(0, 1, 0)).normalize();
+            Vec3 up = right.cross(fwd).normalize();
+            muzzle = muzzle.add(right.scale(((tube % 4) - 1.5) * 0.28)).add(up.scale(((tube / 4) - 1) * 0.28));
+        }
         if (w.shell != null) {
             sl.addFreshEntity(new ShellEntity(sl, driver, w.shell, muzzle, dir.scale(w.velocity)));
             float pitch = 0.95f + random.nextFloat() * 0.1f;
@@ -756,6 +913,16 @@ public class VehicleEntity extends Entity {
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 80);
                     kick = 0.7f;
                 }
+                case ROCKETS -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ROCKET_SALVO.get(), SoundSource.PLAYERS, 10f, pitch);
+                    sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.3, 0.2, 0.3, 0.02);
+                    sl.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 4, 0.15, 0.15, 0.15, 0.02);
+                    // the exhaust blasts out of the back of the pod
+                    Vec3 back = muzzle.subtract(gunDirection().scale(type.muzzle + 0.4));
+                    sl.sendParticles(ParticleTypes.CLOUD, back.x, back.y, back.z, 8, 0.4, 0.3, 0.4, 0.05);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 128);
+                    kick = 0f; // the view stays on the target area while the pod ripples
+                }
                 case ATGM -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ATGM_LAUNCH.get(), SoundSource.PLAYERS, 5f, pitch);
                     sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 12, 0.3, 0.2, 0.3, 0.02);
@@ -769,7 +936,7 @@ public class VehicleEntity extends Entity {
                     kick = 0.8f;
                 }
             }
-            if (driver instanceof ServerPlayer sp) de.modernarms.network.ModNetwork.sendTo(sp,
+            if (kick > 0f && driver instanceof ServerPlayer sp) de.modernarms.network.ModNetwork.sendTo(sp,
                     new de.modernarms.network.RecoilPayload(kick, (random.nextFloat() - 0.5f) * 0.4f));
             return;
         }
@@ -1248,6 +1415,7 @@ public class VehicleEntity extends Entity {
         tag.putInt("Weapon", entityData.get(WEAPON));
         tag.putBoolean("Light", lightOn());
         tag.putInt("Smoke", smokeSalvos());
+        tag.putInt("PodFired", entityData.get(POD_FIRED));
     }
 
     public void loadState(CompoundTag tag) {
@@ -1258,6 +1426,7 @@ public class VehicleEntity extends Entity {
         entityData.set(WEAPON, tag.getInt("Weapon"));
         entityData.set(LIGHT, tag.getBoolean("Light"));
         entityData.set(SMOKE, tag.getInt("Smoke"));
+        entityData.set(POD_FIRED, Mth.clamp(tag.getInt("PodFired"), 0, POD_TUBES - 1));
     }
 
     @Override

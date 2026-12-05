@@ -80,7 +80,7 @@ gun_recipes = {
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
 BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'benelli_m4'], 'rifle': ['ak47', 'm4a1', 'aug'],
               'marksman': ['svd', 'm24', 'barrett_m82'], 'lmg': ['m249', 'pkm'],
-              'launcher': ['rpg7', 'm72_law', 'm320'], 'armor': ['tank', 'ifv']}
+              'launcher': ['rpg7', 'm72_law', 'm320'], 'armor': ['tank', 'ifv', 'rocket_truck']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
     if gun in GUN_BLUEPRINT:
@@ -612,6 +612,12 @@ shaped('smoke_launcher', ['ISI', 'I I'], {'I': I, 'S': M('smoke_canister')}, M('
 shaped('camo_net', ['SLS', 'LSL', 'SLS'], {'S': 'minecraft:string', 'L': '#minecraft:leaves'}, M('camo_net'), group='vehicle_upgrades')
 shaped('power_pack', ['PRP', 'IEI'], {'P': 'minecraft:piston', 'R': 'minecraft:redstone_block', 'I': I, 'E': M('engine')}, M('power_pack'), group='vehicle_upgrades')
 shaped('slat_armor', ['BBB', 'BPB'], {'B': 'minecraft:iron_bars', 'P': P}, M('slat_armor'), group='vehicle_upgrades')
+# rocket artillery truck (armour blueprint as well)
+shaped('rocket_truck', ['DDD', 'XEX', 'WZW'], {'D': 'minecraft:dispenser', 'X': X, 'E': M('engine'), 'W': M('wheel'), 'Z': ZA}, M('rocket_truck'))
+shaped('artillery_rocket', ['ITI', 'CGC'], {'I': I, 'T': 'minecraft:tnt', 'C': C, 'G': G}, M('artillery_rocket'), 4)
+shaped('cab_armor_kit', ['PGP', 'P P'], {'P': P, 'G': 'minecraft:iron_bars'}, M('cab_armor_kit'), group='vehicle_upgrades')
+shaped('fire_control', ['SRS', 'ICI'], {'S': 'minecraft:spyglass', 'R': 'minecraft:redstone_block', 'I': I, 'C': 'minecraft:comparator'}, M('fire_control'), group='vehicle_upgrades')
+shaped('loading_crane', ['III', ' PI', ' XI'], {'I': I, 'P': 'minecraft:piston', 'X': X}, M('loading_crane'), group='vehicle_upgrades')
 shaped('atgm_launcher', ['IDI', 'CRC'], {'I': I, 'D': 'minecraft:dispenser', 'C': C, 'R': 'minecraft:comparator'}, M('atgm_launcher'), group='vehicle_upgrades')
 
 write(f'data/{MOD}/tags/item/biomass.json', {'values': [
@@ -643,6 +649,8 @@ for s_ in sounds['autocannon']['sounds']: s_['attenuation_distance'] = 96
 snd('atgm_launch', ['vehicle/atgm_launch'], 'atgm_launch')
 for s_ in sounds['atgm_launch']['sounds']: s_['attenuation_distance'] = 64
 snd('smoke_launch', ['vehicle/smoke_launch'], 'smoke_launch')
+snd('rocket_salvo', [f'vehicle/rocket_salvo_{i}' for i in range(1, 4)], 'rocket_salvo')
+for s_ in sounds['rocket_salvo']['sounds']: s_['attenuation_distance'] = 128
 snd('shell_impact', ['vehicle/shell_impact_1', 'vehicle/shell_impact_2'], 'shell_impact')
 for s_ in sounds['shell_impact']['sounds']: s_['attenuation_distance'] = 64
 write(f'assets/{MOD}/sounds.json', sounds)
@@ -674,7 +682,7 @@ VEH = {
                                                  'Door plates + gun shield: +40 hit points, stops rifle fire, −30% blast damage, shields the crew, a bit slower'),
     'tooltip.modernarms.upgrade.grenade_launcher_mount': ('Ersetzt das sMG: Sprenggranaten im Bogen (Munition: 40-mm-Granaten)', 'Replaces the HMG: arcing explosive rounds (ammo: 40 mm grenades)'),
     'tooltip.modernarms.upgrade.searchlight': ('Licht nach vorn, an/aus mit der Taschenlampen-Taste', 'Lights the way ahead, toggle with the flashlight key'),
-    'tooltip.modernarms.upgrade.fuel_rack': ('+40 L Tankinhalt', '+40 L fuel capacity'),
+    'tooltip.modernarms.upgrade.fuel_rack': ('+40 L Tankinhalt (Raketenwerfer: +60 L)', '+40 L fuel capacity (rocket launcher: +60 L)'),
     'tooltip.modernarms.upgrade.bullbar': ('Stärkeres Rammen, kein Aufprallschaden, bricht durch Laub', 'Harder rams, no crash damage, breaks through leaves'),
     'message.modernarms.vehicle.weapon': ('Waffe: %s', 'Weapon: %s'),
     'message.modernarms.vehicle.can_empty': ('Der Kanister ist leer', 'The jerry can is empty'),
@@ -768,6 +776,27 @@ VEH = {
     'subtitles.modernarms.atgm_launch': ('Lenkrakete startet', 'Missile launches'),
     'subtitles.modernarms.smoke_launch': ('Nebelwurfanlage feuert', 'Smoke dischargers fire'),
     'subtitles.modernarms.shell_impact': ('Geschoss schlägt ein', 'Round impacts'),
+    'item.modernarms.rocket_truck': ('Raketenwerfer', 'Rocket Launcher Truck'),
+    'entity.modernarms.rocket_truck': ('Raketenwerfer', 'Rocket Launcher Truck'),
+    'item.modernarms.artillery_rocket': ('Artillerierakete', 'Artillery Rocket'),
+    'item.modernarms.cab_armor_kit': ('Panzerkabine', 'Armoured Cab Kit'),
+    'item.modernarms.fire_control': ('Feuerleitrechner', 'Fire Control Computer'),
+    'item.modernarms.loading_crane': ('Ladekran', 'Loading Crane'),
+    'vehicle_weapon.modernarms.rockets': ('Raketen (12 Rohre)', 'Rockets (12 tubes)'),
+    'tooltip.modernarms.upgrade.cab_armor_kit': ('Platten an Türen und Dach, Gitter vor den Scheiben: +60 Lebenspunkte, hält Gewehrfeuer ab, −25 % Explosionsschaden, etwas langsamer',
+                                                'Plates on doors and roof, grilles over the windows: +60 hit points, stops rifle fire, −25% blast damage, slightly slower'),
+    'tooltip.modernarms.upgrade.fire_control': ('Laser-Entfernungsmesser und Rechner: halbe Streuung, genaue Entfernung und Flugzeit der Raketen',
+                                               'Laser rangefinder and computer: half the dispersion, exact range and rocket flight time'),
+    'tooltip.modernarms.upgrade.loading_crane': ('Kran auf der Ladefläche: das Werferpaket wird doppelt so schnell nachgeladen',
+                                                'Crane on the deck: the rocket pod reloads twice as fast'),
+    'hud.modernarms.artillery.no_target': ('Kein Ziel - schau auf den Boden', 'No target - look at the ground'),
+    'hud.modernarms.artillery.range': ('Ziel ca. %s m', 'Target approx. %s m'),
+    'hud.modernarms.artillery.range_fcs': ('Ziel %s m · Flugzeit %s s', 'Target %s m · flight time %s s'),
+    'hud.modernarms.artillery.out_of_range': ('Außer Reichweite: %s m (max. %s m)', 'Out of range: %s m (max %s m)'),
+    'hud.modernarms.artillery.too_close': ('Zu nah: %s m', 'Too close: %s m'),
+    'hud.modernarms.artillery.pod': ('Rohre geladen: %s / %s', 'Tubes loaded: %s / %s'),
+    'hud.modernarms.vehicle.pod_loading': ('Werfer wird nachgeladen...', 'Reloading the pod...'),
+    'subtitles.modernarms.rocket_salvo': ('Rakete startet', 'Rocket launches'),
 }
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')

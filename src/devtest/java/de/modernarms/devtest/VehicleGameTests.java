@@ -611,4 +611,111 @@ public class VehicleGameTests {
         h.assertTrue(hp - tank.getHealth() < law * 0.6f, "ERA against the LAW");
         h.succeed();
     }
+
+    @GameTest(template = RANGE)
+    public static void artilleryFireControlSolvesItsOwnArc(GameTestHelper h) {
+        for (double d = 45; d <= 225; d += 15) {
+            for (double dy : new double[]{-12, 0, 8}) {
+                if (de.modernarms.vehicle.Artillery.tooClose(d, dy)) continue;
+                double e = de.modernarms.vehicle.Artillery.solve(d, dy);
+                h.assertTrue(!Double.isNaN(e), "solution for " + d + " / " + dy);
+                double r = de.modernarms.vehicle.Artillery.range(e, dy);
+                h.assertTrue(Math.abs(r - d) < 0.3, "lands where aimed: " + d + " / " + dy + " -> " + r);
+            }
+        }
+        double max = de.modernarms.vehicle.Artillery.maxRange(0);
+        h.assertTrue(max > 220 && max < 280, "reach about 250 blocks: " + max);
+        h.assertTrue(Double.isNaN(de.modernarms.vehicle.Artillery.solve(max + 20, 0)), "beyond reach");
+        h.assertTrue(!de.modernarms.vehicle.Artillery.tooClose(50, 0) && de.modernarms.vehicle.Artillery.tooClose(50, 0, 9),
+                "over the cab the shortest range is much longer");
+        h.assertTrue(de.modernarms.vehicle.Artillery.tooClose(40, -12), "a target far below needs negative elevation");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 60, batch = "artillery_arc")
+    public static void artilleryRocketFliesTheComputedArc(GameTestHelper h) {
+        // a steep shot above the test's barrier roof; the rocket must follow the very steps the fire control computes with
+        ServerPlayer p = player(h);
+        Vec3 start = h.absoluteVec(new Vec3(4.5, 10, 6.5));
+        double elev = 80;
+        Vec3 dir = Vec3.directionFromRotation((float) -elev, 0f);
+        ShellEntity rocket = new ShellEntity(h.getLevel(), p, ShellEntity.Kind.ARTY, start, dir.scale(de.modernarms.vehicle.Artillery.SPEED));
+        h.getLevel().addFreshEntity(rocket);
+        h.runAfterDelay(20, () -> {
+            int t = rocket.tickCount;
+            double[] want = de.modernarms.vehicle.Artillery.position(elev, t);
+            double horiz = Math.hypot(rocket.getX() - start.x, rocket.getZ() - start.z), up = rocket.getY() - start.y;
+            rocket.discard();
+            h.assertTrue(t > 10, "rocket ticked: " + t);
+            h.assertTrue(Math.abs(horiz - want[0]) < 0.05 && Math.abs(up - want[1]) < 0.05,
+                    "after " + t + " ticks at " + horiz + " / " + up + ", computed " + want[0] + " / " + want[1]);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "artillery")
+    public static void rocketPodRipplesAndReloads(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.ROCKET_TRUCK, new Vec3(4.5, 2, 5.5), 0f);
+        ServerPlayer p = player(h);
+        h.assertTrue(v.weapons().equals(java.util.List.of(VehicleWeapon.ROCKETS)), "rocket truck weapons");
+        use(v, p, new ItemStack(ModItems.ARTILLERY_ROCKET.get(), 12));
+        use(v, p, new ItemStack(ModItems.ARTILLERY_ROCKET.get(), 2));
+        h.assertTrue(v.getAmmo(VehicleWeapon.ROCKETS) == 14 && v.podRounds() == 12, "14 rockets aboard, 12 in the pod: "
+                + v.getAmmo(VehicleWeapon.ROCKETS));
+        p.startRiding(v, true);
+        // (they would come down in the neighbouring tests)
+        h.onEachTick(() -> h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(40)).forEach(ShellEntity::discard));
+        v.setFiring(true);
+        h.runAfterDelay(15, () -> {
+            int left = v.getAmmo(VehicleWeapon.ROCKETS);
+            h.assertTrue(left < 14 && left > 2, "rippling: " + left);
+            h.assertTrue(v.podFired() == 14 - left, "tubes count down: " + v.podFired());
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(v.getAmmo(VehicleWeapon.ROCKETS) == 2, "twelve rockets, then the pod is empty: " + v.getAmmo(VehicleWeapon.ROCKETS));
+            h.assertTrue(v.podFired() == 0 && v.podRounds() == 2, "pod swung back for reloading");
+            h.assertTrue(v.reloadTicks() > 150, "reloading the pod takes a while: " + v.reloadTicks());
+            v.setFiring(true);
+        });
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(v.getAmmo(VehicleWeapon.ROCKETS) == 2, "nothing fires while the pod reloads");
+            // the loading crane halves the time
+            v.setFiring(false);
+            use(v, p, new ItemStack(VehicleUpgrade.TRUCK_CRANE.item()));
+            h.assertTrue(v.podReloadTicks() == VehicleEntity.POD_RELOAD / 2, "crane");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 100)
+    public static void rocketLauncherAimsAtTheGround(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.ROCKET_TRUCK, new Vec3(4.5, 2, 3.5), 0f);
+        ServerPlayer p = player(h);
+        use(v, p, new ItemStack(ModItems.ARTILLERY_ROCKET.get(), 12));
+        p.startRiding(v, true);
+        // a target on the floor of the range, too close for the rockets
+        Vec3 target = h.absoluteVec(new Vec3(4.5, 2, 11.5));
+        Vec3 eye = p.getEyePosition();
+        Vec3 d = target.subtract(eye);
+        p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+        p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+        h.runAfterDelay(4, () -> {
+            h.assertTrue(v.aimPoint != null && v.aimPoint.distanceTo(target) < 0.6 && v.aimState == VehicleEntity.AimState.TOO_CLOSE,
+                    "aim point found, too close: " + v.aimPoint + " " + v.aimState + " " + v.aimDistance);
+            h.assertTrue(v.gunPitch <= -8.9f || v.gunPitch < -1f, "pod lifts over the cab: " + v.gunPitch);
+            // a point off to the right: the turntable swings round to it
+            Vec3 side = h.absoluteVec(new Vec3(8.5, 2, 4.5));
+            Vec3 e2 = side.subtract(p.getEyePosition());
+            p.setYRot((float) Math.toDegrees(Math.atan2(-e2.x, e2.z)));
+            p.setXRot((float) -Math.toDegrees(Math.atan2(e2.y, Math.hypot(e2.x, e2.z))));
+        });
+        h.runAfterDelay(80, () -> {
+            Vec3 ring = v.position();
+            h.assertTrue(v.aimPoint != null, "new aim point");
+            float want = (float) Math.toDegrees(Math.atan2(-(v.aimPoint.x - v.getX()), v.aimPoint.z - v.getZ()));
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(v.turretYaw - v.getYRot())) > 20f,
+                    "turned away from the nose: " + v.turretYaw + " want ~" + want);
+            h.succeed();
+        });
+    }
 }

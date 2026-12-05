@@ -99,6 +99,13 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
                 if (p != null) toggles.add(new Toggle(p, v -> v.has(u)));
             }
         }
+        // rockets sitting in the pod's tubes: they leave from tube 0 on, and only as many as the truck carries
+        for (int i = 0; i < VehicleEntity.POD_TUBES; i++) {
+            ModelPart r = byName.get("rkt_" + i);
+            int tube = i;
+            if (r != null) toggles.add(new Toggle(r, v -> tube >= v.podFired()
+                    && tube < v.podFired() + v.getAmmo(VehicleWeapon.ROCKETS)));
+        }
         ModelPart mg = byName.get("alt_mg");
         if (mg != null) toggles.add(new Toggle(mg, v -> v.currentWeapon() == VehicleWeapon.HMG));
     }
