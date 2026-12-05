@@ -3,7 +3,8 @@
   "category": "equipment",
   "pattern": [
     "PRH",
-    "SGN"
+    "SGN",
+    " Z "
   ],
   "key": {
     "P": {
@@ -23,6 +24,9 @@
     },
     "N": {
       "item": "minecraft:netherite_ingot"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_marksman"
     }
   },
   "result": {

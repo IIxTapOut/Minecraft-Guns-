@@ -205,6 +205,9 @@ public class MercenaryEntity extends Monster {
             spawnAtLocation(new ItemStack(ModItems.ATTACHMENTS.get(all[rnd.nextInt(all.length)]).get()));
         }
         if (grenades > 0 && rnd.nextFloat() < 0.5f) spawnAtLocation(new ItemStack(ModItems.FRAG_GRENADE.get()));
+        // rarely a blueprint for the kind of gun it carried (only when killed by a player)
+        de.modernarms.gun.Blueprint bp = st == null ? null : de.modernarms.gun.Blueprint.forGun(st.id());
+        if (bp != null && recentlyHit && rnd.nextFloat() < 0.05f) spawnAtLocation(new ItemStack(ModItems.BLUEPRINTS.get(bp).get()));
     }
 
     @Override

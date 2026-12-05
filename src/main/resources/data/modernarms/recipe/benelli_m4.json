@@ -3,7 +3,8 @@
   "category": "equipment",
   "pattern": [
     "PRL",
-    " G "
+    " G ",
+    " Z "
   ],
   "key": {
     "P": {
@@ -17,6 +18,9 @@
     },
     "G": {
       "item": "modernarms:gas_system"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_smg"
     }
   },
   "result": {

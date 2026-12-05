@@ -57,6 +57,16 @@ public final class ModItems {
         }
     }
 
+    public static final Map<de.modernarms.gun.Blueprint, DeferredItem<de.modernarms.item.BlueprintItem>> BLUEPRINTS =
+            new EnumMap<>(de.modernarms.gun.Blueprint.class);
+
+    static {
+        for (de.modernarms.gun.Blueprint b : de.modernarms.gun.Blueprint.values()) {
+            BLUEPRINTS.put(b, REGISTER.registerItem(b.itemId(), p -> new de.modernarms.item.BlueprintItem(p, b),
+                    new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+        }
+    }
+
     public static final DeferredItem<Item> SHORT_BARREL = part("short_barrel");
     public static final DeferredItem<Item> BARREL = part("barrel");
     public static final DeferredItem<Item> LONG_BARREL = part("long_barrel");

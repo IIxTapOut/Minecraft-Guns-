@@ -23,6 +23,7 @@ public final class ModTabs {
                 out.accept(ModItems.FLASHBANG);
                 out.accept(ModItems.MERCENARY_SPAWN_EGG);
                 ModItems.PARTS.forEach(out::accept);
+                ModItems.BLUEPRINTS.values().forEach(out::accept);
             })
             .build());
 

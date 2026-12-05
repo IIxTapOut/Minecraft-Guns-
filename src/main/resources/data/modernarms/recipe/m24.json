@@ -3,7 +3,8 @@
   "category": "equipment",
   "pattern": [
     "WRL",
-    "SD "
+    "SD ",
+    " Z "
   ],
   "key": {
     "W": {
@@ -20,6 +21,9 @@
     },
     "D": {
       "item": "minecraft:diamond"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_marksman"
     }
   },
   "result": {

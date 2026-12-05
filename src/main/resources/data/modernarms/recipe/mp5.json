@@ -3,7 +3,8 @@
   "category": "equipment",
   "pattern": [
     "PRS",
-    " I "
+    " I ",
+    " Z "
   ],
   "key": {
     "P": {
@@ -17,6 +18,9 @@
     },
     "I": {
       "item": "minecraft:iron_ingot"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_smg"
     }
   },
   "result": {

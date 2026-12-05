@@ -68,8 +68,20 @@ gun_recipes = {
     'm249':          (['PRB', 'IGX'], {'P': PS, 'R': R, 'B': LB, 'I': I, 'G': GS, 'X': X}),
     'pkm':           (['WRL', 'IGX'], {'W': WS, 'R': R, 'L': LB, 'I': I, 'G': GS, 'X': X}),
 }
+# blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
+BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'benelli_m4'], 'rifle': ['ak47', 'm4a1', 'aug'],
+              'marksman': ['svd', 'm24', 'barrett_m82'], 'lmg': ['m249', 'pkm']}
+GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
+    if gun in GUN_BLUEPRINT:
+        assert len(pat) < 3 and len(pat[0]) == 3, gun
+        pat = pat + [' Z ']
+        keys = dict(keys, Z=M('blueprint_' + GUN_BLUEPRINT[gun]))
     shaped(gun, pat, keys, M(gun), group='guns')
+for b in BLUEPRINTS:
+    # copy: the original is handed back, so this yields one extra blueprint
+    shapeless(f'blueprint_{b}_copy', [M('blueprint_' + b), 'minecraft:paper', 'minecraft:paper', 'minecraft:paper', 'minecraft:blue_dye'],
+              M('blueprint_' + b), 1, group='blueprints')
 
 # ammo: copper case + gunpowder charge + iron projectile
 ammo = {
@@ -130,6 +142,7 @@ small = ([item_entry(M(p), 5) for p in PART_IDS]
          + [item_entry(M(a), 4, 4, 14) for a in common_ammo]
          + [item_entry(M('frag_grenade'), 2, 1, 2), item_entry(M('flashbang'), 1)]
          + [item_entry(M(a), 1) for a in ('red_dot', 'grip', 'suppressor', 'flashlight')]
+         + [item_entry(M('blueprint_smg'), 1), item_entry(M('blueprint_rifle'), 1)]
          + [{'type': 'minecraft:empty', 'weight': 14}])
 large = ([item_entry(M(p), 4) for p in PART_IDS]
          + [item_entry(M(a), 3, 8, 24) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28']]
@@ -137,6 +150,7 @@ large = ([item_entry(M(p), 4) for p in PART_IDS]
          + [item_entry(M('frag_grenade'), 3, 1, 3), item_entry(M('flashbang'), 2, 1, 2)]
          + [item_entry(M(a), 2) for a in ('red_dot', 'acog', 'grip', 'suppressor', 'extended_mag', 'laser', 'flashlight', 'bipod')]
          + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870')]
+         + [item_entry(M('blueprint_' + b), 2 if b in ('smg', 'rifle') else 1) for b in BLUEPRINTS]
          + [{'type': 'minecraft:empty', 'weight': 6}])
 write(f'data/{MOD}/loot_table/chests/arms_cache_small.json', {'type': 'minecraft:chest', 'pools': [
     {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': small}]})
@@ -291,6 +305,13 @@ def lang(de):
     L[f'entity.{MOD}.mercenary'] = t('Söldner', 'Mercenary')
     L[f'item.{MOD}.mercenary_spawn_egg'] = t('Söldner-Spawn-Ei', 'Mercenary Spawn Egg')
     L[f'item.{MOD}.frag_grenade'] = t('Splittergranate', 'Frag Grenade')
+    for b, (dn, en) in {'smg': ('Maschinenpistolen & Selbstladeflinten', 'Submachine Guns & Semi-Auto Shotguns'),
+                        'rifle': ('Sturmgewehre', 'Assault Rifles'), 'marksman': ('Präzisionsgewehre', 'Precision Rifles'),
+                        'lmg': ('Maschinengewehre', 'Machine Guns')}.items():
+        L[f'item.{MOD}.blueprint_{b}'] = t('Bauplan: ' + dn, 'Blueprint: ' + en)
+    L[f'tooltip.{MOD}.blueprint.for'] = t('Nötig zum Bau von:', 'Needed to build:')
+    L[f'tooltip.{MOD}.blueprint.kept'] = t('Bleibt beim Herstellen erhalten. Kopie: + 3 Papier + blauer Farbstoff',
+                                           'Kept when crafting. Copy: + 3 paper + blue dye')
     L[f'item.{MOD}.flashbang'] = t('Blendgranate', 'Flashbang')
     L[f'entity.{MOD}.grenade'] = t('Granate', 'Grenade')
     L[f'tooltip.{MOD}.grenade.frag'] = t('Explosion + Splitter: tödlich bis ~3 m, gefährlich bis ~8 m. Deckung schützt vor Splittern. Zünder: 4 s',

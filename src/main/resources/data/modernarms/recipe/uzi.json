@@ -3,7 +3,8 @@
   "category": "equipment",
   "pattern": [
     "IRS",
-    " I "
+    " I ",
+    " Z "
   ],
   "key": {
     "I": {
@@ -14,6 +15,9 @@
     },
     "S": {
       "item": "modernarms:short_barrel"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_smg"
     }
   },
   "result": {

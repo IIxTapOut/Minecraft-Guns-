@@ -125,6 +125,25 @@ public class GunGameTests {
     }
 
     @GameTest(template = RANGE)
+    public static void rifleNeedsBlueprintAndKeepsIt(GameTestHelper h) {
+        ItemStack W = new ItemStack(de.modernarms.registry.ModItems.WOODEN_STOCK.get()), R = new ItemStack(de.modernarms.registry.ModItems.RECEIVER.get()),
+                B = new ItemStack(de.modernarms.registry.ModItems.BARREL.get()), Fe = new ItemStack(Items.IRON_INGOT),
+                G = new ItemStack(de.modernarms.registry.ModItems.GAS_SYSTEM.get()),
+                Z = new ItemStack(de.modernarms.registry.ModItems.BLUEPRINTS.get(de.modernarms.gun.Blueprint.RIFLE).get()), E = ItemStack.EMPTY;
+        var rm = h.getLevel().getRecipeManager();
+        var without = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(W, R, B, E, Fe, G, E, E, E));
+        var with = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(W, R, B, E, Fe, G, E, Z, E));
+        h.assertTrue(rm.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, without, h.getLevel())
+                .map(r -> !r.value().getResultItem(h.getLevel().registryAccess()).is(de.modernarms.registry.ModItems.GUNS.get("ak47").get())).orElse(true),
+                "AK-47 must not be craftable without blueprint");
+        var recipe = rm.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, with, h.getLevel()).orElseThrow();
+        h.assertTrue(recipe.value().getResultItem(h.getLevel().registryAccess()).is(de.modernarms.registry.ModItems.GUNS.get("ak47").get()), "AK-47 with blueprint");
+        var rest = recipe.value().getRemainingItems(with);
+        h.assertTrue(rest.stream().anyMatch(st -> st.is(Z.getItem())), "blueprint must be handed back");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
     public static void gunsHaveNoDurability(GameTestHelper h) {
         for (var gun : de.modernarms.registry.ModItems.GUNS.values()) {
             ItemStack s = new ItemStack(gun.get());

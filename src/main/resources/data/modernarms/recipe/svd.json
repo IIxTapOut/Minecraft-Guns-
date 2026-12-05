@@ -3,7 +3,8 @@
   "category": "equipment",
   "pattern": [
     "WRL",
-    "SIG"
+    "SIG",
+    " Z "
   ],
   "key": {
     "W": {
@@ -23,6 +24,9 @@
     },
     "G": {
       "item": "modernarms:gas_system"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_marksman"
     }
   },
   "result": {

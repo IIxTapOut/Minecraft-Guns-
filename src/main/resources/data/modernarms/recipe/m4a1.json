@@ -3,7 +3,8 @@
   "category": "equipment",
   "pattern": [
     "PRB",
-    " IG"
+    " IG",
+    " Z "
   ],
   "key": {
     "P": {
@@ -20,6 +21,9 @@
     },
     "G": {
       "item": "modernarms:gas_system"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_rifle"
     }
   },
   "result": {
