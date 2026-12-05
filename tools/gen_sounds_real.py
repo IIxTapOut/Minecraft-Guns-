@@ -207,6 +207,33 @@ def guns():
     return G
 
 
+def early_guns():
+    """The early survival guns, derived from the same recordings (only these files are written)."""
+    v = [0.985, 1.0, 1.015]
+    G = {}
+    de1 = shot('deagle2', 0, 1.4)
+    m1911 = loudest_shots('m1911', 3, gap=0.4)
+    # .357 Magnum revolver: sharp, loud crack with a ringing tail (cylinder gap blast)
+    G['sw_686'] = [master(tail(mix((shelf(pitch(de1, 1.1 * r), 250, 2), 1.0),
+                                   (pitch(shot('m1911', m1911[i], 0.6), 1.05), 0.45)), 0.6, 0.3, lp=4200, seed=20 + i),
+                          length=1.3, decay=0.3) for i, r in enumerate(v)]
+    # side-by-side 12 gauge: longer barrels, deeper and rounder boom than the pump
+    G['double_barrel'] = [master(shelf(tail(pitch(shot('shotgun_dod', o, 1.0), 0.93), 0.9, 0.3, lp=2500, seed=30 + i),
+                                       120, 4), length=1.3, drive=1.6, decay=0.35)
+                          for i, o in enumerate(loudest_shots('shotgun_dod', 3, gap=0.5))]
+    # Mosin: full power 7.62x54R from a long barrel, a heavy crack and a rolling echo
+    sn = loudest_shots('sniper', 3, gap=0.5)
+    G['mosin_nagant'] = [master(shelf(tail(pitch(shot('sniper', o, 1.6), 0.95), 1.1, 0.3, lp=3000, seed=40 + i),
+                                      150, 3), length=1.8, decay=0.5) for i, o in enumerate(sn)]
+    for gid, xs in G.items():
+        for i, x in enumerate(xs, 1):
+            save(f'shot/{gid}_{i}', x)
+    # break action: heavy unlatching clack when the barrels drop, solid snap when they lock up again
+    save('mech/break_open', master(pitch(seg('bolt', 0.36, 0.34), 0.82), peak=0.75, drive=1.0))
+    save('mech/break_close', master(mix((pitch(seg('slide_rel', 0.06, 0.22), 0.78), 1.0),
+                                        (pitch(seg('bolt', 0.82, 0.25), 0.9), 0.5)), peak=0.8, drive=1.1))
+
+
 def suppressed():
     for i, o in enumerate(loudest_shots('p226_supp', 3, gap=0.3), 1):
         save(f'shot/suppressed_pistol_{i}', master(shot('p226_supp', o, 0.5), peak=0.8, length=0.5))
@@ -260,7 +287,12 @@ def impacts_and_grenades():
 
 
 def main():
+    import sys
+    if sys.argv[1:] == ['early']:
+        early_guns()
+        return
     G = guns()
+    early_guns()
     suppressed()
     distant(G)
     mech()

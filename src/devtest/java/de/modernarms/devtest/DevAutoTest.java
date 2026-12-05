@@ -167,6 +167,57 @@ public final class DevAutoTest {
         step(1, mc -> reloadAt(70, 0f, 0));
     }
 
+    // ------------------------------------------------------------------ early survival guns
+    private static void earlyScenes() {
+        String[] ids = {"sw_686", "double_barrel", "mosin_nagant"};
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            sp.setGameMode(GameType.CREATIVE);
+            for (int x = -4; x <= 4; x++)
+                for (int y = -60; y <= -58; y++) lvl.setBlockAndUpdate(new BlockPos(x, y, -6), Blocks.WHITE_CONCRETE.defaultBlockState());
+            for (int i = 0; i < ids.length; i++) {
+                var frame = new net.minecraft.world.entity.decoration.ItemFrame(lvl, new BlockPos(-2 + i * 2, -59, -5), net.minecraft.core.Direction.SOUTH);
+                frame.setItem(gun(ids[i]), false);
+                lvl.addFreshEntity(frame);
+            }
+            sp.teleportTo(lvl, 0.5, -60, -2.2, 180f, 10f);
+        }));
+        step(25, mc -> shot(mc, "early_frames"));
+        step(5, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), 0.5, -60, 0.5, 0f, 4f)));
+        step(10, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(4f);
+        });
+        int[] totals = {15, 46, 52};
+        float[] phases = {0.06f, 0.2f, 0.4f, 0.55f, 0.7f, 0.85f};
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            int total = totals[i];
+            step(5, mc -> server(mc, sp -> sp.getInventory().setItem(8, gun(id))));
+            step(3, mc -> select(mc, 8));
+            step(20, mc -> shot(mc, "early_hip_" + id));
+            step(2, mc -> key(mc.options.keyUse, true));
+            step(25, mc -> shot(mc, "early_ads_" + id));
+            step(2, mc -> key(mc.options.keyUse, false));
+            step(15, mc -> {});
+            for (float ph : phases) {
+                step(1, mc -> reloadAt(total, ph, 3));
+                step(3, mc -> shot(mc, "early_reload_" + id + "_" + Math.round(ph * 100)));
+            }
+            step(1, mc -> reloadAt(total, 0f, 0));
+        }
+        step(5, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        step(20, mc -> shot(mc, "early_third"));
+        step(5, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     // ------------------------------------------------------------------ military structures in a generated world
     private static final net.minecraft.world.level.levelgen.structure.BoundingBox[] found = new net.minecraft.world.level.levelgen.structure.BoundingBox[1];
 
@@ -360,6 +411,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear")) {
             gearScenes();
+            return;
+        }
+        if (SCENE.equals("early")) {
+            earlyScenes();
             return;
         }
         String[] hotbar = {"ak47", "m4a1", "glock_17", "mp5", "remington_870", "m24", "barrett_m82", "m249", "p90"};

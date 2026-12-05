@@ -39,6 +39,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BOLT = reg("bolt");
     public static final DeferredHolder<SoundEvent, SoundEvent> PUMP = reg("pump");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHELL_INSERT = reg("shell_insert");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BREAK_OPEN = reg("break_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BREAK_CLOSE = reg("break_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> BELT = reg("belt");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRY_FIRE = reg("dry_fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_MODE = reg("fire_mode");

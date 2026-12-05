@@ -79,6 +79,9 @@ FINISH = {
     'desert_eagle': ((1.25, 1.25, 1.27), (1, 1, 1)),      # brushed stainless look
     'remington_870': ((1.0, 1.0, 1.05), (1.0, 0.95, 0.9)),
     'm24': ((1.0, 1.0, 1.0), (1, 1, 1)),
+    'sw_686': ((1.32, 1.32, 1.34), (1.05, 0.95, 0.9)),    # stainless steel, walnut grip
+    'double_barrel': ((1.04, 1.0, 0.96), (1.15, 0.92, 0.8)),  # case hardened action, oiled walnut
+    'mosin_nagant': ((0.95, 0.97, 1.05), (1.14, 0.88, 0.76)),  # blued steel, shellacked birch
 }
 
 

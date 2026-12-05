@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IIS",
+    "PT "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "modernarms:short_barrel"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "T": {
+      "item": "modernarms:trigger_group"
+    }
+  },
+  "result": {
+    "id": "modernarms:sw_686",
+    "count": 1
+  },
+  "group": "guns"
+}

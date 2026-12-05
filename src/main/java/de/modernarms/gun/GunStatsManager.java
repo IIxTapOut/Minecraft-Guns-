@@ -127,7 +127,7 @@ public final class GunStatsManager {
                 b.singleShellReload(), f(o, "effective_range", b.effectiveRange(), 1, 1000), i(o, "pellets", b.pellets(), 1, 64),
                 f(o, "headshot_multiplier", b.headshotMultiplier(), 0, 20), f(o, "armor_penetration", b.armorPenetration(), 0, 1),
                 f(o, "ads_zoom", b.adsZoom(), 1, 20), b.builtInScope(), i(o, "aim_ticks", b.aimTicks(), 1, 200), slots,
-                b.moveSpeedPenalty(), b.boltAction(), b.pumpAction(),
+                b.moveSpeedPenalty(), b.boltAction(), b.pumpAction(), b.breakAction(),
                 f(o, "sound_volume", b.soundVolume(), 0, 50), f(o, "knockback", b.knockback(), 0, 10));
     }
 

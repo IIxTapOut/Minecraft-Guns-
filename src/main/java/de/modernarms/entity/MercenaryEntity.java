@@ -55,10 +55,10 @@ import java.util.List;
  * (configurable), so a single mercenary is dangerous but beatable.
  */
 public class MercenaryEntity extends Monster {
-    private static final List<String> PISTOLS = List.of("glock_17", "m1911", "desert_eagle");
+    private static final List<String> PISTOLS = List.of("glock_17", "m1911", "desert_eagle", "sw_686");
     private static final List<String> SMGS = List.of("mp5", "uzi", "p90");
     private static final List<String> RIFLES = List.of("ak47", "m4a1", "aug");
-    private static final List<String> SHOTGUNS = List.of("remington_870", "benelli_m4");
+    private static final List<String> SHOTGUNS = List.of("remington_870", "benelli_m4", "double_barrel");
 
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ROLE =
             net.minecraft.network.syncher.SynchedEntityData.defineId(MercenaryEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
@@ -467,19 +467,20 @@ public class MercenaryEntity extends Monster {
                         mob.sound(ModSounds.SHELL_INSERT.get(), 1f);
                     }
                     if (mob.ammo >= st.magazine()) reload = 0;
-                    if (reload == 0) mob.sound(ModSounds.PUMP.get(), 1f);
+                    if (reload == 0 && st.pumpAction()) mob.sound(ModSounds.PUMP.get(), 1f);
                 } else {
-                    if (reload == reloadTotal / 2) mob.sound(ModSounds.MAG_IN.get(), 1f);
+                    if (reload == reloadTotal / 2) mob.sound(st.breakAction() ? ModSounds.SHELL_INSERT.get() : ModSounds.MAG_IN.get(), 1f);
                     if (reload == 0) {
                         mob.ammo = GunHelper.capacity(st, GunHelper.data(mob.getMainHandItem()));
-                        mob.sound(st.boltAction() ? ModSounds.BOLT.get() : ModSounds.CHARGE.get(), 1f);
+                        mob.sound(st.breakAction() ? ModSounds.BREAK_CLOSE.get()
+                                : st.boltAction() ? ModSounds.BOLT.get() : ModSounds.CHARGE.get(), 1f);
                     }
                 }
                 return;
             }
             if (mob.ammo <= 0) {
                 reloadTotal = reload = st.singleShellReload() ? 12 * st.magazine() : st.reloadTicks() + 10;
-                if (!st.singleShellReload()) mob.sound(ModSounds.MAG_OUT.get(), 1f);
+                if (!st.singleShellReload()) mob.sound(st.breakAction() ? ModSounds.BREAK_OPEN.get() : ModSounds.MAG_OUT.get(), 1f);
                 burstLeft = 0;
                 return;
             }

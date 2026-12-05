@@ -15,6 +15,9 @@
     "modernarms:m24",
     "modernarms:barrett_m82",
     "modernarms:m249",
-    "modernarms:pkm"
+    "modernarms:pkm",
+    "modernarms:sw_686",
+    "modernarms:double_barrel",
+    "modernarms:mosin_nagant"
   ]
 }

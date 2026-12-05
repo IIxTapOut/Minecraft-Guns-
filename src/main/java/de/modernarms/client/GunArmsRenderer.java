@@ -62,7 +62,11 @@ public final class GunArmsRenderer {
     private GunArmsRenderer() {}
 
     /** Result of the reload animation: magazine offset, support hand target and a loose round (all hand space). */
-    record Anim(Vector3f magOffset, Vector3f supportHand, Vector3f round, boolean split) {}
+    record Anim(Vector3f magOffset, Vector3f supportHand, Vector3f round, boolean split, float magAngle, Vector3f pivot) {
+        Anim(Vector3f magOffset, Vector3f supportHand, Vector3f round, boolean split) {
+            this(magOffset, supportHand, round, split, 0f, null);
+        }
+    }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onRenderHand(RenderHandEvent e) {
@@ -98,7 +102,7 @@ public final class GunArmsRenderer {
         Anim anim = animate(st, rig, data, ClientGunState.reloadProgress(partial), right);
         GunModels.Parts parts = GunModels.parts(st.id());
         if (anim.split() && parts != null) {
-            renderSplit(mc, main, ctx, !right, ps, buf, light, data, parts, anim.magOffset());
+            renderSplit(mc, main, ctx, !right, ps, buf, light, data, parts, anim);
         } else {
             mc.getItemRenderer().renderStatic(p, main, ctx, !right, ps, buf, p.level(), light, OverlayTexture.NO_OVERLAY,
                     p.getId() + ctx.ordinal());
@@ -131,7 +135,8 @@ public final class GunArmsRenderer {
 
     /** Gun without its magazine, and the magazine (incl. an extended magazine) moved by the animation. */
     private static void renderSplit(Minecraft mc, ItemStack stack, ItemDisplayContext ctx, boolean leftHand, PoseStack ps,
-                                    MultiBufferSource buf, int light, GunData data, GunModels.Parts parts, Vector3f magOffset) {
+                                    MultiBufferSource buf, int light, GunData data, GunModels.Parts parts, Anim anim) {
+        Vector3f magOffset = anim.magOffset();
         List<BakedModel> bodyExtras = new ArrayList<>(), magExtras = new ArrayList<>();
         for (AttachmentType t : data.attachments()) {
             BakedModel m = parts.attachments().get(t);
@@ -142,6 +147,13 @@ public final class GunArmsRenderer {
         ir.render(stack, ctx, leftHand, ps, buf, light, OverlayTexture.NO_OVERLAY, new CompositeGunModel(parts.body(), bodyExtras));
         ps.pushPose();
         ps.translate(magOffset.x, magOffset.y, magOffset.z);
+        if (anim.magAngle() != 0f && anim.pivot() != null) {
+            // break action: the barrel group tips down around the hinge pin
+            Vector3f h = anim.pivot();
+            ps.translate(h.x, h.y, h.z);
+            ps.mulPose(com.mojang.math.Axis.XP.rotation(anim.magAngle()));
+            ps.translate(-h.x, -h.y, -h.z);
+        }
         ir.render(stack, ctx, leftHand, ps, buf, light, OverlayTexture.NO_OVERLAY, new CompositeGunModel(parts.mag(), magExtras));
         ps.popPose();
     }
@@ -164,6 +176,8 @@ public final class GunArmsRenderer {
         Vector3f rest = vec(d.has(AttachmentType.GRIP) ? rig.vgrip() : rig.support());
         if (!right) rest.x = -rest.x;
         if (r <= 0f) return new Anim(new Vector3f(), rest, null, false);
+
+        if (st.breakAction() && rig.breaks()) return animateBreak(rig, rest, r, right);
 
         if (st.singleShellReload() || !rig.hasMag()) {
             // round by round: fetch a round from the belt pouch and push it into the loading port
@@ -239,6 +253,42 @@ public final class GunArmsRenderer {
             }
         }
         return new Anim(offset, hand, null, true);
+    }
+
+    /** Break-open reload: tip the barrels down, thumb two fresh shells into the chambers, snap the action shut. */
+    private static Anim animateBreak(GunRigInfo.Rig rig, Vector3f rest, float r, boolean right) {
+        Vector3f hinge = vec(rig.hinge());
+        float open = -0.66f; // ~38 degrees, muzzle down
+        float angle;
+        if (r < 0.12f) angle = open * ease(r / 0.12f);
+        else if (r < 0.78f) angle = open;
+        else angle = open * (1f - ease((r - 0.78f) / 0.13f));
+        // the support hand rides on the forend while the barrels move
+        Vector3f forend = rotX(rest, hinge, angle);
+        Vector3f port = rotX(vec(rig.port()), hinge, open);
+        if (!right) port.x = -port.x;
+        Vector3f pouch = new Vector3f(port).add(-0.08f, -0.45f, 0.2f);
+        Vector3f below = new Vector3f(port).add(0f, 0.05f, 0.09f);
+        Vector3f hand, round = null;
+        if (r < 0.12f || r >= 0.78f) {
+            hand = forend;
+        } else if (r < 0.28f) {
+            hand = lerp(forend, pouch, ease((r - 0.12f) / 0.16f));
+        } else if (r < 0.48f) {
+            hand = lerp(pouch, below, ease((r - 0.28f) / 0.2f));
+            round = new Vector3f(hand);
+        } else if (r < 0.6f) {
+            float t = ease((r - 0.48f) / 0.12f);
+            hand = lerp(below, port, t);
+            if (t < 0.85f) round = new Vector3f(hand);
+        } else {
+            hand = lerp(port, forend, ease((r - 0.6f) / 0.18f));
+        }
+        return new Anim(new Vector3f(), hand, round, true, angle, hinge);
+    }
+
+    private static Vector3f rotX(Vector3f p, Vector3f pivot, float angle) {
+        return new Vector3f(p).sub(pivot).rotateX(angle).add(pivot);
     }
 
     // ------------------------------------------------------------------ arms

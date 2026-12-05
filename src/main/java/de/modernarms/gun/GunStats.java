@@ -37,6 +37,7 @@ public record GunStats(
         float moveSpeedPenalty,
         boolean boltAction,
         boolean pumpAction,
+        boolean breakAction,
         float soundVolume,
         float knockback
 ) {
@@ -71,7 +72,7 @@ public record GunStats(
         private int aimTicks = 5;
         private Set<AttachmentSlot> slots = EnumSet.allOf(AttachmentSlot.class);
         private float movePenalty = 0f;
-        private boolean bolt = false, pump = false;
+        private boolean bolt = false, pump = false, breaks = false;
         private float volume = 4f;
         private float knockback = 0.05f;
 
@@ -104,13 +105,15 @@ public record GunStats(
         public Builder movePenalty(float p) { movePenalty = p; return this; }
         public Builder boltAction() { bolt = true; return this; }
         public Builder pumpAction() { pump = true; return this; }
+        /** Break-open action (double barrel): the barrels tip down, all chambers are refilled at once. */
+        public Builder breakAction() { breaks = true; return this; }
         public Builder volume(float v) { volume = v; return this; }
         public Builder knockback(float k) { knockback = k; return this; }
 
         public GunStats build() {
             return new GunStats(id, cls, cal, damage, rpm, magazine, modes, velocity, recoilV, recoilH,
                     hipSpread, adsSpread, reload, emptyExtra, singleShell, range, pellets, headshot, ap,
-                    zoom, scope, aimTicks, slots, movePenalty, bolt, pump, volume, knockback);
+                    zoom, scope, aimTicks, slots, movePenalty, bolt, pump, breaks, volume, knockback);
         }
     }
 }

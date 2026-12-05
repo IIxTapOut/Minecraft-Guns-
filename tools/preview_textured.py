@@ -20,7 +20,7 @@ def render(elements, tex, scale=24):
     W, H = 50 * scale, 24 * scale
     img = Image.new('RGBA', (W, H), (205, 215, 225, 255))
     tw, th = tex.size
-    scr = lambda p: ((32 - p[2]) * scale, (26 - p[1]) * scale)
+    scr = lambda p: ((33 - p[2]) * scale, (26 - p[1]) * scale)
     for el in sorted(elements, key=lambda e: max(p[0] for p in corners(e))):
         f, t = el['from'], el['to']
         u0, v0, u1, v1 = el['faces']['east']['uv']
@@ -53,7 +53,7 @@ def render(elements, tex, scale=24):
         mask = Image.new('L', (bw, bh), 0)
         ImageDraw.Draw(mask).polygon([(a - bx0, b - by0) for a, b in q], fill=255)
         canvas.paste(warped, (0, 0), mask)
-        img.alpha_composite(canvas, (max(0, bx0), max(0, by0)) if bx0 >= 0 and by0 >= 0 else (0, 0))
+        img.paste(canvas, (bx0, by0), canvas)
     return img
 
 ids = sys.argv[2:] or ['ak47', 'm4a1', 'glock_17', 'remington_870']

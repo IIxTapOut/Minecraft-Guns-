@@ -418,8 +418,15 @@ public final class GunServerHandler {
             s.reloadTotal = st.reloadTicks() + 6;
         } else {
             s.reloadTotal = GunHelper.reloadTicks(st, d, s.reloadEmpty);
-            SoundEvent out = st.gunClass() == GunClass.LMG ? ModSounds.BELT.get() : ModSounds.MAG_OUT.get();
+            SoundEvent out = st.breakAction() ? ModSounds.BREAK_OPEN.get()
+                    : st.gunClass() == GunClass.LMG ? ModSounds.BELT.get() : ModSounds.MAG_OUT.get();
             play(sp, out);
+            if (st.breakAction()) {
+                // the extractors throw the fired hulls out as the barrels drop
+                Vec3 look = sp.getLookAngle();
+                Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
+                for (int i = d.ammo(); i < st.magazine(); i++) ejectCasing(sp.serverLevel(), sp, st, sp.getEyePosition(), look, right);
+            }
         }
         s.reloadLeft = s.reloadTotal;
         de.modernarms.network.ModNetwork.sendTo(sp, new ReloadStatePayload(s.reloadTotal));
@@ -432,8 +439,10 @@ public final class GunServerHandler {
         if (!st.singleShellReload()) {
             int elapsed = s.reloadTotal - s.reloadLeft;
             int magInAt = Math.round((s.reloadTotal - (s.reloadEmpty ? st.emptyReloadExtraTicks() : 0)) * 0.6f);
-            if (elapsed == magInAt) play(sp, st.gunClass() == GunClass.LMG ? ModSounds.BELT.get() : ModSounds.MAG_IN.get());
-            if (s.reloadEmpty && s.reloadLeft == 4) play(sp, st.boltAction() ? ModSounds.BOLT.get()
+            if (elapsed == magInAt) play(sp, st.breakAction() ? ModSounds.SHELL_INSERT.get()
+                    : st.gunClass() == GunClass.LMG ? ModSounds.BELT.get() : ModSounds.MAG_IN.get());
+            if (st.breakAction() && s.reloadLeft == 4) play(sp, ModSounds.BREAK_CLOSE.get());
+            else if (s.reloadEmpty && s.reloadLeft == 4) play(sp, st.boltAction() ? ModSounds.BOLT.get()
                     : st.gunClass() == GunClass.PISTOL ? ModSounds.SLIDE_RELEASE.get() : ModSounds.CHARGE.get());
             if (s.reloadLeft <= 0) {
                 int taken = consumeAmmo(sp, st.caliber(), d.ammoKind(), cap - d.ammo());

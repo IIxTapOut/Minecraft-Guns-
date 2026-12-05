@@ -7,6 +7,7 @@ package de.modernarms.gun;
 public enum Caliber {
     C9X19("9x19mm", "ammo_9mm"),
     C45ACP(".45 ACP", "ammo_45acp"),
+    C357(".357 Magnum", "ammo_357"),
     C50AE(".50 AE", "ammo_50ae"),
     C57X28("5.7x28mm", "ammo_57x28"),
     C556("5.56x45mm NATO", "ammo_556"),
@@ -21,6 +22,7 @@ public enum Caliber {
         return switch (this) {
             case C9X19 -> 9.0f;
             case C45ACP -> 11.5f;
+            case C357 -> 9.1f;
             case C50AE -> 12.7f;
             case C57X28 -> 5.7f;
             case C556 -> 5.6f;

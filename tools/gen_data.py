@@ -13,7 +13,8 @@ def write(path, obj):
         f.write('\n')
 
 GUNS = ['glock_17', 'm1911', 'desert_eagle', 'mp5', 'uzi', 'p90', 'ak47', 'm4a1', 'aug',
-        'remington_870', 'benelli_m4', 'svd', 'm24', 'barrett_m82', 'm249', 'pkm']
+        'remington_870', 'benelli_m4', 'svd', 'm24', 'barrett_m82', 'm249', 'pkm',
+        'sw_686', 'double_barrel', 'mosin_nagant']
 
 # ------------------------------------------------------------------ recipes
 def shaped(name, pattern, keys, result, count=1, group=None):
@@ -67,6 +68,10 @@ gun_recipes = {
     'barrett_m82':   (['PRH', 'SGN'], {'P': PS, 'R': R, 'H': HB, 'S': SG, 'G': GS, 'N': 'minecraft:netherite_ingot'}),
     'm249':          (['PRB', 'IGX'], {'P': PS, 'R': R, 'B': LB, 'I': I, 'G': GS, 'X': X}),
     'pkm':           (['WRL', 'IGX'], {'W': WS, 'R': R, 'L': LB, 'I': I, 'G': GS, 'X': X}),
+    # early survival guns: no receiver (no redstone-heavy parts) and no blueprint
+    'sw_686':        (['IIS', 'PT '], {'I': I, 'S': SB, 'P': '#minecraft:planks', 'T': M('trigger_group')}),
+    'double_barrel': (['WTB', '  B'], {'W': WS, 'T': M('trigger_group'), 'B': B}),
+    'mosin_nagant':  (['WTL', 'I  '], {'W': WS, 'T': M('trigger_group'), 'L': LB, 'I': I}),
 }
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
 BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'benelli_m4'], 'rifle': ['ak47', 'm4a1', 'aug'],
@@ -87,6 +92,7 @@ for b in BLUEPRINTS:
 ammo = {
     'ammo_9mm':     ([C, G, N], 24),
     'ammo_45acp':   ([C, G, N, N], 20),
+    'ammo_357':     ([C, G, N, N], 16),
     'ammo_50ae':    ([C, C, G, N, N], 12),
     'ammo_57x28':   ([C, G, N, F], 30),
     'ammo_556':     ([C, G, G, N], 24),
@@ -145,11 +151,12 @@ def item_entry(name, weight, lo=1, hi=1):
 
 PART_IDS = ['short_barrel', 'barrel', 'long_barrel', 'heavy_barrel', 'trigger_group', 'receiver', 'gas_system',
             'wooden_stock', 'polymer_stock']
-common_ammo = ['ammo_9mm', 'ammo_45acp', 'ammo_556', 'ammo_762x39', 'ammo_12g']
+common_ammo = ['ammo_9mm', 'ammo_45acp', 'ammo_357', 'ammo_556', 'ammo_762x39', 'ammo_12g']
 small = ([item_entry(M(p), 5) for p in PART_IDS]
          + [item_entry(M(a), 4, 4, 14) for a in common_ammo]
          + [item_entry(M('frag_grenade'), 2, 1, 2), item_entry(M('flashbang'), 1)]
          + [item_entry(M(a), 1) for a in ('red_dot', 'grip', 'suppressor', 'flashlight')]
+         + [item_entry(M(g), 1) for g in ('sw_686', 'double_barrel')]
          + [item_entry(M('blueprint_smg'), 1), item_entry(M('blueprint_rifle'), 1)]
          + [item_entry(M('bandage'), 3, 1, 3)]
          + [{'type': 'minecraft:empty', 'weight': 14}])
@@ -158,7 +165,7 @@ large = ([item_entry(M(p), 4) for p in PART_IDS]
          + [item_entry(M(a), 1, 4, 12) for a in ('ammo_556_ap', 'ammo_762x39_tracer', 'ammo_12g_slug')]
          + [item_entry(M('frag_grenade'), 3, 1, 3), item_entry(M('flashbang'), 2, 1, 2)]
          + [item_entry(M(a), 2) for a in ('red_dot', 'acog', 'grip', 'suppressor', 'extended_mag', 'laser', 'flashlight', 'bipod')]
-         + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870')]
+         + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870', 'sw_686', 'double_barrel', 'mosin_nagant')]
          + [item_entry(M('blueprint_' + b), 2 if b in ('smg', 'rifle') else 1) for b in BLUEPRINTS]
          + [item_entry(M('medkit'), 2), item_entry(M('ballistic_helmet'), 1), item_entry(M('plate_carrier'), 1)]
          + [{'type': 'minecraft:empty', 'weight': 6}])
@@ -212,6 +219,7 @@ snd('grenade_bounce', ['grenade/bounce_1', 'grenade/bounce_2'], 'grenade_bounce'
 sounds['plane'] = {'subtitle': f'subtitles.{MOD}.plane', 'sounds': [{'name': f'{MOD}:event/plane', 'attenuation_distance': 64, 'stream': True}]}
 for n, sub in [('mag_out', 'reload'), ('mag_in', 'reload'), ('charge', 'reload'), ('bolt', 'bolt'),
                ('pump', 'pump'), ('shell_insert', 'reload'), ('belt', 'reload'), ('dry_fire', 'dry_fire'),
+               ('break_open', 'reload'), ('break_close', 'reload'),
                ('fire_mode', 'fire_mode'), ('attach', 'attach')]:
     snd(n, [f'mech/{n}'], sub)
 snd('hit_marker', ['ui/hit_marker'], 'hit')
@@ -226,9 +234,10 @@ names_de = {
     'mp5': 'HK MP5', 'uzi': 'UZI', 'p90': 'FN P90', 'ak47': 'AK-47', 'm4a1': 'M4A1', 'aug': 'Steyr AUG',
     'remington_870': 'Remington 870', 'benelli_m4': 'Benelli M4', 'svd': 'SVD Dragunov',
     'm24': 'M24 SWS', 'barrett_m82': 'Barrett M82A1', 'm249': 'FN M249', 'pkm': 'PKM',
+    'sw_686': 'S&W Model 686', 'mosin_nagant': 'Mosin-Nagant M91/30',
 }
 ammo_names = {
-    'ammo_9mm': '9×19mm', 'ammo_45acp': '.45 ACP', 'ammo_50ae': '.50 AE', 'ammo_57x28': '5,7×28mm',
+    'ammo_9mm': '9×19mm', 'ammo_45acp': '.45 ACP', 'ammo_357': '.357 Magnum', 'ammo_50ae': '.50 AE', 'ammo_57x28': '5,7×28mm',
     'ammo_556': '5,56×45mm NATO', 'ammo_762x39': '7,62×39mm', 'ammo_762x54r': '7,62×54mmR',
     'ammo_762x51': '7,62×51mm NATO', 'ammo_12g': '12 Gauge', 'ammo_50bmg': '.50 BMG',
 }
@@ -238,6 +247,7 @@ def lang(de):
     L = {}
     L['itemGroup.modernarms'] = 'Modern Arms'
     for g, n in names_de.items(): L[f'item.{MOD}.{g}'] = n
+    L[f'item.{MOD}.double_barrel'] = 'Doppelflinte' if de else 'Double-Barrel Shotgun'
     for a, n in (ammo_names if de else ammo_names_en).items():
         L[f'item.{MOD}.{a}'] = (f'{n} Patronen' if de else f'{n} Rounds') if a != 'ammo_12g' else ('12 Gauge Schrotpatronen' if de else '12 Gauge Shells')
         if a in AP_CALS:

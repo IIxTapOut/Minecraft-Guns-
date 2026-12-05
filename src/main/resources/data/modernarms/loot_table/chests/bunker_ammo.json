@@ -40,6 +40,21 @@
         },
         {
           "type": "minecraft:item",
+          "name": "modernarms:ammo_357",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 32
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "name": "modernarms:ammo_556",
           "weight": 3,
           "functions": [

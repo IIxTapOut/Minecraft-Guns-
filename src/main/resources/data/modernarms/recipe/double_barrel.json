@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WTB",
+    "  B"
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:wooden_stock"
+    },
+    "T": {
+      "item": "modernarms:trigger_group"
+    },
+    "B": {
+      "item": "modernarms:barrel"
+    }
+  },
+  "result": {
+    "id": "modernarms:double_barrel",
+    "count": 1
+  },
+  "group": "guns"
+}

@@ -1,0 +1,26 @@
+{
+  "class": "pistol",
+  "caliber": "c357",
+  "damage": 8.5,
+  "rpm": 180,
+  "magazine": 6,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 440.0,
+  "recoil_vertical": 4.0,
+  "recoil_horizontal": 1.0,
+  "hip_spread": 2.5,
+  "ads_spread": 0.5,
+  "reload_ticks": 9,
+  "empty_reload_extra_ticks": 0,
+  "effective_range": 35.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.2,
+  "ads_zoom": 1.15,
+  "aim_ticks": 4,
+  "attachment_slots": [],
+  "sound_volume": 5.0,
+  "knockback": 0.1
+}

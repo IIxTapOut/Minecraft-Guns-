@@ -143,6 +143,58 @@ public class GunGameTests {
         h.succeed();
     }
 
+    /** The three early guns are built from simple parts without a blueprint; the double barrel fires two shots and
+     *  reloads both chambers at once (break action). */
+    @GameTest(template = RANGE, timeoutTicks = 140)
+    public static void earlyGunsCraftWithoutBlueprintAndBreakOpen(GameTestHelper h) {
+        var rm = h.getLevel().getRecipeManager();
+        ItemStack I = new ItemStack(Items.IRON_INGOT), P = new ItemStack(Items.OAK_PLANKS), E = ItemStack.EMPTY,
+                S = new ItemStack(ModItems.SHORT_BARREL.get()), T = new ItemStack(ModItems.TRIGGER_GROUP.get()),
+                W = new ItemStack(ModItems.WOODEN_STOCK.get()), B = new ItemStack(ModItems.BARREL.get()),
+                L = new ItemStack(ModItems.LONG_BARREL.get());
+        java.util.Map<String, java.util.List<ItemStack>> grids = java.util.Map.of(
+                "sw_686", java.util.List.of(I, I, S, P, T, E, E, E, E),
+                "double_barrel", java.util.List.of(W, T, B, E, E, B, E, E, E),
+                "mosin_nagant", java.util.List.of(W, T, L, I, E, E, E, E, E));
+        grids.forEach((id, grid) -> {
+            var in = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+            var r = rm.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, in, h.getLevel());
+            h.assertTrue(r.isPresent() && r.get().value().getResultItem(h.getLevel().registryAccess()).is(ModItems.GUNS.get(id).get()),
+                    id + " must be craftable without a blueprint");
+        });
+
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        Vec3 pos = h.absoluteVec(new Vec3(4.5, 2.0, 1.5));
+        p.moveTo(pos.x, pos.y, pos.z, 180f, -60f);
+        GunStats st = Guns.DOUBLE_BARREL;
+        h.assertTrue(st.breakAction() && !st.singleShellReload(), "double barrel is a break action");
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, ModItems.GUNS.get(st.id()).get().createFull());
+        p.getInventory().setItem(1, new ItemStack(ModItems.AMMO.get(Caliber.G12).get(), 10));
+        int[] tick = {0};
+        int reloadAt = 34;
+        h.onEachTick(() -> {
+            tick[0]++;
+            GunServerHandler.onPlayerTick(new PlayerTickEvent.Post(p));
+            if (tick[0] == 12 || tick[0] == 22) GunServerHandler.handleAction(p, GunActionPayload.Action.TRIGGER, true);
+            if (tick[0] == 13 || tick[0] == 23) GunServerHandler.handleAction(p, GunActionPayload.Action.TRIGGER, false);
+            if (tick[0] == reloadAt) {
+                h.assertTrue(GunHelper.data(p.getMainHandItem()).ammo() == 0, "both barrels fired");
+                GunServerHandler.handleAction(p, GunActionPayload.Action.RELOAD, true);
+            }
+            if (tick[0] == reloadAt + st.reloadTicks() / 2) {
+                h.assertTrue(GunHelper.data(p.getMainHandItem()).ammo() == 0, "chambers are filled together at the end");
+            }
+            if (tick[0] == reloadAt + GunHelper.reloadTicks(st, GunData.EMPTY, true) + 3) {
+                h.assertTrue(GunHelper.data(p.getMainHandItem()).ammo() == 2, "both chambers loaded");
+                h.assertTrue(p.getInventory().countItem(ModItems.AMMO.get(Caliber.G12).get()) == 8, "two shells used");
+                p.discard();
+                h.succeed();
+            }
+        });
+    }
+
     @GameTest(template = RANGE)
     public static void gunsHaveNoDurability(GameTestHelper h) {
         for (var gun : de.modernarms.registry.ModItems.GUNS.values()) {

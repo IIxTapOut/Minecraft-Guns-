@@ -11,7 +11,7 @@ import static de.modernarms.gun.FireMode.*;
 import static de.modernarms.gun.GunClass.*;
 
 /**
- * All 16 weapons, tuned after their real counterparts (calibre, cyclic rate,
+ * All weapons, tuned after their real counterparts (calibre, cyclic rate,
  * magazine, muzzle velocity). Damage is balanced for Minecraft: clearly stronger
  * than a bow, but armour still matters.
  */
@@ -36,6 +36,13 @@ public final class Guns {
             .recoil(6.0f, 1.5f).spread(3.0f, 0.8f).reload(40, 8).range(35)
             .armorPen(0.30f).zoom(1.15f).aimTicks(4).slots(OPTIC, MAGAZINE)
             .volume(5f).knockback(0.15f).build());
+
+    /** Early survival revolver: no blueprint, round-by-round loading, hard hitting but slow to refill. */
+    public static final GunStats SW_686 = add(GunStats.builder("sw_686", PISTOL, C357)
+            .damage(8.5f).rpm(180).mag(6).modes(SEMI).velocity(440)
+            .recoil(4.0f, 1.0f).spread(2.5f, 0.5f).singleShellReload(9).range(35)
+            .armorPen(0.20f).zoom(1.15f).aimTicks(4).slots()
+            .volume(5f).knockback(0.1f).build());
 
     // ---------------- SMGs ----------------
     public static final GunStats MP5 = add(GunStats.builder("mp5", SMG, C9X19)
@@ -85,7 +92,21 @@ public final class Guns {
             .armorPen(0.0f).headshot(1.25f).zoom(1.15f).aimTicks(6).slots(OPTIC, MAGAZINE, SIDE)
             .volume(6f).knockback(0.05f).build());
 
+    /** Early survival side-by-side: two quick shots, then a slow break-open reload. */
+    public static final GunStats DOUBLE_BARREL = add(GunStats.builder("double_barrel", SHOTGUN, G12)
+            .damage(2.6f).pellets(9).rpm(300).mag(2).modes(SEMI).velocity(410)
+            .recoil(6.0f, 1.6f).spread(5.5f, 4.5f).reload(46, 0).range(16)
+            .armorPen(0.0f).headshot(1.25f).zoom(1.1f).aimTicks(5).slots().breakAction()
+            .volume(6.5f).knockback(0.08f).build());
+
     // ---------------- Marksman / sniper ----------------
+    /** Early survival bolt action: iron sights only, stripper-clip reload, no blueprint needed. */
+    public static final GunStats MOSIN_NAGANT = add(GunStats.builder("mosin_nagant", SNIPER, C762X54R)
+            .damage(13f).rpm(35).mag(5).modes(SEMI).velocity(865)
+            .recoil(4.5f, 1.0f).spread(7.0f, 0.15f).reload(52, 0).range(110)
+            .headshot(2.0f).armorPen(0.50f).zoom(1.4f).aimTicks(8).slots(MUZZLE)
+            .boltAction().movePenalty(0.05f).volume(6f).knockback(0.12f).build());
+
     public static final GunStats SVD = add(GunStats.builder("svd", SNIPER, C762X54R)
             .damage(12f).rpm(150).mag(10).modes(SEMI).velocity(830)
             .recoil(3.5f, 1.0f).spread(5.0f, 0.1f).reload(56, 14).range(120)

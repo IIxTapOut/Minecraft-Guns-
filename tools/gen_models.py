@@ -98,17 +98,18 @@ class Gun:
         self.support = None          # (x, y, z) where the support hand holds the gun
         self.port = None             # (x, y, z) loading port for guns loaded round by round
         self.mag_dir = None          # (dx, dy) direction the magazine leaves the gun (default: along its first part)
+        self.hinge = None            # (x, y) break-action hinge: the "magazine" parts (barrels) tip down around it
 
     def b(self, x0, x1, y0, y1, w, mat, z=0.0, tilt=0.0, pivot=None, mag=False, only=False):
         if tilt and pivot is None:
             pivot = ((x0 + x1) / 2, max(y0, y1))
         self.parts.append(Part(x0, x1, y0, y1, w, mat, z, tilt, pivot, mag=mag, only=only))
 
-    def round(self, x0, x1, yc, d, mat, z=0.0):
+    def round(self, x0, x1, yc, d, mat, z=0.0, mag=False):
         """Octagonal cylinder along the bore axis (barrels, tubes, scopes)."""
-        self.parts.append(Part(x0, x1, yc - d / 2, yc + d / 2, d, mat, z))
+        self.parts.append(Part(x0, x1, yc - d / 2, yc + d / 2, d, mat, z, mag=mag))
         s = d * 0.82
-        self.parts.append(Part(x0 + 0.01, x1 - 0.01, yc - s / 2, yc + s / 2, s, mat, z, roll=True))
+        self.parts.append(Part(x0 + 0.01, x1 - 0.01, yc - s / 2, yc + s / 2, s, mat, z, roll=True, mag=mag))
 
     def chain(self, cx, ytop, wx, depth, segs, mat, z=0.0, mag=False):
         """Curved magazine made of rotated segments that stay connected."""
@@ -214,6 +215,39 @@ g.b(7.5, 9.0, 8.2, 8.7, 2.45, 'black_metal')                 # slide release
 g.sight = (1.1, 12.5, 0); g.grip = (3.3, 4.0); g.muzzle = (22.6, 10.2); g.bore_d = 1.0
 g.mag = (0.9, 5.7, -0.4, 2.4, 0, -22.5, (3.3, 7.6)); g.rail = (15.5, 12.3, 0)
 g.support = (4.6, 3.1, -2.3)
+
+g = gun('sw_686', 300, 'pistol')
+g.b(0.6, 5.4, 0.0, 7.6, 2.5, 'wood_dark', tilt=-22.5, pivot=(3.2, 7.6))   # wooden grip
+g.b(4.9, 5.5, 1.0, 7.2, 2.55, 'wood', tilt=-22.5, pivot=(3.2, 7.6))     # finger groove accent
+g.b(0.2, 11.0, 7.2, 8.9, 1.8, 'steel')                       # lower frame
+g.b(1.2, 5.6, 8.6, 12.0, 1.8, 'steel')                       # recoil shield behind the cylinder
+g.b(4.0, 12.6, 11.6, 12.3, 1.6, 'steel')                     # top strap
+g.round(5.6, 10.6, 9.7, 3.3, 'steel')                        # cylinder
+g.round(5.6, 5.9, 9.7, 3.36, 'gunmetal')                     # cylinder gap rings
+g.round(10.3, 10.6, 9.7, 3.36, 'gunmetal')
+g.b(6.6, 9.6, 11.15, 11.45, 0.5, 'gunmetal', z=1.25)         # flutes (right)
+g.b(6.6, 9.6, 11.15, 11.45, 0.5, 'gunmetal', z=-1.25)        # flutes (left)
+g.b(6.6, 9.6, 7.95, 8.25, 0.5, 'gunmetal', z=1.25)
+g.b(6.6, 9.6, 7.95, 8.25, 0.5, 'gunmetal', z=-1.25)
+g.b(10.6, 12.6, 8.6, 12.3, 1.6, 'steel')                     # frame window front
+g.round(12.6, 25.5, 10.7, 1.15, 'steel')                     # barrel
+g.b(12.6, 25.3, 8.6, 10.3, 1.15, 'steel')                    # full length underlug
+g.b(12.6, 25.5, 11.2, 11.6, 0.6, 'steel')                    # vent rib
+g.stripes(13.5, 23.5, 11.25, 11.62, 0.62, 'gunmetal', 8, gap=0.35)
+g.b(25.45, 25.6, 10.25, 11.15, 0.75, 'rubber')               # bore
+g.b(23.9, 25.0, 11.6, 12.5, 0.35, 'black_metal')             # front blade
+g.b(24.0, 24.5, 11.8, 12.35, 0.38, 'red')                    # red ramp insert
+g.b(4.4, 5.4, 12.3, 12.85, 0.45, 'black_metal', z=0.45)      # adjustable rear sight
+g.b(4.4, 5.4, 12.3, 12.85, 0.45, 'black_metal', z=-0.45)
+g.b(4.2, 5.6, 12.3, 12.45, 1.4, 'black_metal')
+g.b(-0.2, 1.4, 10.6, 12.8, 0.6, 'black_metal', tilt=-22.5, pivot=(1.0, 10.6))   # hammer spur
+g.b(5.0, 9.6, 5.2, 5.7, 0.9, 'steel')                        # trigger guard
+g.b(9.0, 9.6, 5.2, 7.2, 0.9, 'steel')
+g.b(6.5, 7.2, 5.8, 7.2, 0.5, 'steel')                        # trigger
+g.b(3.0, 4.4, 9.6, 10.3, 0.45, 'black_metal', z=-1.0)        # cylinder release
+g.b(12.8, 14.0, 8.9, 9.6, 1.2, 'gunmetal')                   # ejector rod tip
+g.sight = (4.9, 12.6, 0); g.grip = (3.2, 4.2); g.muzzle = (25.6, 10.7); g.bore_d = 0.9
+g.support = (4.4, 3.0, -2.2); g.port = (8.0, 9.7, -1.6)
 
 # ================================================================== SMGs
 g = gun('mp5', 680, 'smg')
@@ -449,6 +483,35 @@ g.muzzle = (46.0, 10.45); g.bore_d = 0.9
 g.mag = (40.0, 42.5, 8.4, 1.3, 0, 0, None)
 g.support = (27.0, 7.6, 0); g.port = (16.5, 7.6, 0)
 
+g = gun('double_barrel', 1100, 'shotgun')
+g.b(0.0, 9.0, 4.0, 9.0, 2.0, 'wood')                         # buttstock (drop at comb)
+g.b(8.0, 14.0, 6.6, 9.4, 1.7, 'wood')                        # straight English wrist
+g.b(0.0, 5.0, 9.0, 9.5, 1.8, 'wood')                         # comb
+g.b(0.0, 0.5, 4.0, 9.5, 2.1, 'wood_dark')                    # butt plate
+g.stripes(9.0, 13.0, 9.35, 9.45, 1.72, 'wood_dark', 6)       # checkering
+g.b(13.5, 19.2, 7.4, 10.8, 2.4, 'steel')                     # action (colour case hardened)
+g.b(12.6, 14.4, 10.45, 10.8, 0.8, 'black_metal')             # top lever
+g.b(14.0, 18.6, 7.0, 7.4, 1.4, 'steel')                      # trigger plate
+g.b(14.0, 18.6, 5.5, 6.0, 0.8, 'black_metal')                # guard
+g.b(18.0, 18.6, 5.5, 7.4, 0.8, 'black_metal')
+g.b(14.0, 14.5, 5.5, 7.0, 0.8, 'black_metal')
+g.b(15.2, 15.7, 6.0, 7.2, 0.4, 'steel', z=0.3)               # front trigger (right barrel)
+g.b(16.4, 16.9, 6.0, 7.2, 0.4, 'steel', z=-0.3)              # rear trigger (left barrel)
+g.b(14.6, 15.4, 10.8, 10.95, 0.5, 'steel')                   # safety
+g.b(18.8, 20.0, 7.6, 9.4, 2.2, 'steel')                      # hinge knuckle
+g.round(19.2, 47.0, 9.7, 1.1, 'black_metal', z=0.56, mag=True)  # right barrel
+g.round(19.2, 47.0, 9.7, 1.1, 'black_metal', z=-0.56, mag=True)        # left barrel
+g.b(19.2, 46.8, 10.05, 10.55, 0.7, 'black_metal', mag=True)            # top rib
+g.b(19.2, 46.8, 8.9, 9.4, 0.7, 'black_metal', mag=True)                # bottom rib
+g.b(46.0, 46.4, 10.55, 10.95, 0.35, 'brass', mag=True)                 # bead
+g.b(46.95, 47.05, 9.3, 10.1, 0.75, 'rubber', z=0.56, mag=True)  # bores
+g.b(46.95, 47.05, 9.3, 10.1, 0.75, 'rubber', z=-0.56, mag=True)
+g.b(20.0, 29.0, 7.8, 9.3, 1.9, 'wood', mag=True)                       # splinter forend
+g.b(20.0, 21.2, 7.6, 8.4, 1.5, 'steel', mag=True)                      # forend iron
+g.stripes(22.0, 28.0, 7.75, 7.85, 1.6, 'wood_dark', 6, mag=True)
+g.sight = (13.6, 11.1, 0); g.grip = (11.0, 8.2); g.muzzle = (47.0, 9.7); g.bore_d = 1.0
+g.support = (24.5, 7.8, 0); g.port = (19.6, 9.7, 0); g.hinge = (19.4, 8.2)
+
 # ================================================================== SNIPERS
 g = gun('svd', 1225, 'sniper')
 g.b(0.0, 6.0, 4.5, 10.0, 1.8, 'wood')                        # skeleton stock
@@ -516,6 +579,38 @@ g.b(29.0, 30.5, 7.0, 7.6, 1.8, 'black_metal')
 g.sight = (13.5, 13.2, 0); g.grip = (13.0, 6.0)
 g.muzzle = (46.0, 10.75); g.bore_d = 1.0
 g.support = (26.0, 7.4, 0); g.port = (20.0, 11.8, 0.9)
+
+g = gun('mosin_nagant', 1232, 'sniper')
+g.b(0.0, 12.0, 4.6, 9.6, 1.8, 'wood')                        # buttstock
+g.b(0.0, 0.4, 4.6, 9.6, 1.9, 'steel')                        # steel butt plate
+g.b(11.0, 17.5, 6.6, 9.8, 1.6, 'wood')                       # wrist
+g.b(17.0, 40.0, 7.4, 9.6, 1.8, 'wood')                       # forestock
+g.b(22.5, 38.6, 9.6, 10.6, 1.4, 'wood_dark')                 # upper handguard
+g.b(28.8, 29.5, 7.2, 10.85, 1.95, 'black_metal')             # barrel bands
+g.b(38.5, 39.2, 7.2, 10.85, 1.95, 'black_metal')
+g.b(6.0, 7.0, 6.5, 7.5, 1.85, 'black_metal')                 # sling slot
+g.round(16.5, 22.6, 9.95, 1.5, 'black_metal')                # receiver
+g.b(17.5, 21.6, 5.6, 7.4, 1.5, 'black_metal')                # magazine box
+g.b(15.0, 17.5, 5.6, 6.0, 0.8, 'black_metal')                # trigger guard
+g.b(14.8, 15.3, 5.6, 7.4, 0.8, 'black_metal')
+g.b(16.2, 16.7, 6.0, 7.4, 0.4, 'steel')                      # trigger
+g.round(13.2, 16.6, 9.85, 1.0, 'steel')                      # bolt body / cocking knob
+g.b(12.8, 13.4, 9.4, 10.3, 1.2, 'steel')
+g.b(17.0, 17.6, 9.4, 10.0, 2.2, 'steel', z=1.5)              # straight bolt handle
+g.b(16.8, 17.8, 9.2, 10.2, 1.0, 'steel', z=2.7)              # bolt knob
+g.round(22.6, 46.0, 9.95, 0.85, 'black_metal')               # barrel
+g.b(40.0, 45.0, 9.15, 9.4, 0.3, 'steel')                     # cleaning rod
+g.b(23.0, 26.2, 10.5, 11.1, 1.0, 'black_metal')              # tangent sight base
+g.b(24.4, 25.6, 11.1, 11.45, 0.8, 'black_metal')             # sight leaf
+g.b(24.4, 25.6, 11.45, 11.85, 0.25, 'black_metal', z=0.3)    # notch ears
+g.b(24.4, 25.6, 11.45, 11.85, 0.25, 'black_metal', z=-0.3)
+g.b(44.8, 45.8, 10.3, 11.7, 0.22, 'black_metal', z=0.45)     # hooded front sight
+g.b(44.8, 45.8, 10.3, 11.7, 0.22, 'black_metal', z=-0.45)
+g.b(44.8, 45.8, 11.6, 11.8, 1.1, 'black_metal')
+g.b(45.1, 45.5, 10.3, 11.55, 0.25, 'black_metal')            # front post
+g.sight = (25.0, 11.6, 0); g.grip = (13.5, 7.8)
+g.muzzle = (46.0, 9.95); g.bore_d = 0.9
+g.support = (31.0, 7.6, 0); g.port = (19.5, 10.8, 0.5)
 
 g = gun('barrett_m82', 1448, 'sniper')
 g.b(9.0, 30.0, 8.0, 11.5, 2.6, 'gunmetal')                   # upper receiver
@@ -781,7 +876,7 @@ GUN_SLOTS = {
     'ak47': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'm4a1': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
     'aug': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'remington_870': ['OPTIC', 'MAGAZINE', 'SIDE'],
     'benelli_m4': ['OPTIC', 'MAGAZINE', 'SIDE'], 'svd': ['MUZZLE', 'MAGAZINE', 'UNDERBARREL'], 'm24': ['MUZZLE', 'UNDERBARREL'],
-    'barrett_m82': ['UNDERBARREL'], 'm249': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'], 'pkm': ['OPTIC', 'UNDERBARREL'],
+    'barrett_m82': ['UNDERBARREL'], 'sw_686': [], 'double_barrel': [], 'mosin_nagant': ['MUZZLE'], 'm249': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'], 'pkm': ['OPTIC', 'UNDERBARREL'],
 }
 NO_ACOG = ('pistol', 'shotgun')
 
@@ -1050,9 +1145,10 @@ def rig_row(g, fr, s, sight, mags):
     port = hp(*g.port) if g.port else support
     # left side of the receiver, above the trigger: charging handle / slide
     charge = hp(g.grip[0] + (sup[0] - g.grip[0]) * 0.35, g.sight[1] - 1.5, -1.6)
-    vals = list(grip) + list(support) + list(vgrip) + list(bottom) + list(mdir) + [mlen] + list(port) + list(charge)
-    return '        put("%s", %s, new float[]{%s});' % (g.id, 'true' if has_mag else 'false',
-                                                       ', '.join('%.5ff' % v for v in vals))
+    hinge = hp(g.hinge[0], g.hinge[1], 0) if g.hinge else (0.0, 0.0, 0.0)
+    vals = list(grip) + list(support) + list(vgrip) + list(bottom) + list(mdir) + [mlen] + list(port) + list(charge) + list(hinge)
+    return '        put("%s", %s, %s, new float[]{%s});' % (g.id, 'true' if has_mag else 'false', 'true' if g.hinge else 'false',
+                                                           ', '.join('%.5ff' % v for v in vals))
 
 
 RIG_TEMPLATE = '''package de.modernarms.client;
@@ -1063,7 +1159,7 @@ import java.util.Map;
 /** GENERATED by tools/gen_models.py - first person hand / magazine points (hand space, blocks). */
 public final class GunRigInfo {
     public record Rig(boolean hasMag, float[] grip, float[] support, float[] vgrip, float[] magBottom, float[] magDir,
-                      float magLength, float[] port, float[] charge) {}
+                      float magLength, float[] port, float[] charge, boolean breaks, float[] hinge) {}
 
     private static final Map<String, Rig> MAP = new HashMap<>();
 
@@ -1071,8 +1167,8 @@ public final class GunRigInfo {
         return new float[]{a[i], a[i + 1], a[i + 2]};
     }
 
-    private static void put(String id, boolean mag, float[] a) {
-        MAP.put(id, new Rig(mag, v(a, 0), v(a, 3), v(a, 6), v(a, 9), v(a, 12), a[15], v(a, 16), v(a, 19)));
+    private static void put(String id, boolean mag, boolean breaks, float[] a) {
+        MAP.put(id, new Rig(mag, v(a, 0), v(a, 3), v(a, 6), v(a, 9), v(a, 12), a[15], v(a, 16), v(a, 19), breaks, v(a, 22)));
     }
 
     static {
@@ -1146,6 +1242,7 @@ AMMO = {
     # name: (case_len, case_d, bullet_len, bullet_d, case_mat, tip, count)
     'ammo_9mm': (1.9, 1.0, 1.0, 0.9, 'brass', None, 4),
     'ammo_45acp': (2.2, 1.2, 1.1, 1.15, 'brass', None, 4),
+    'ammo_357': (3.0, 1.05, 1.0, 0.95, 'chrome', None, 4),
     'ammo_50ae': (3.2, 1.4, 1.5, 1.3, 'chrome', None, 3),
     'ammo_57x28': (2.8, 0.8, 1.8, 0.6, 'brass', 'polymer', 4),
     'ammo_556': (4.5, 0.95, 2.4, 0.6, 'brass', 'od_green', 4),

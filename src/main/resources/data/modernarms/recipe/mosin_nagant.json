@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WTL",
+    "I  "
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:wooden_stock"
+    },
+    "T": {
+      "item": "modernarms:trigger_group"
+    },
+    "L": {
+      "item": "modernarms:long_barrel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "modernarms:mosin_nagant",
+    "count": 1
+  },
+  "group": "guns"
+}

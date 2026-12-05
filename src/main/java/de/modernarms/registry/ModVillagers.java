@@ -76,10 +76,12 @@ public final class ModVillagers {
                 buy(of(Items.COPPER_INGOT, 6), 16, 2),
                 sell(1, ammo(Caliber.C9X19, ball, 16), 16, 1),
                 sell(1, ammo(Caliber.C45ACP, ball, 12), 16, 1),
+                sell(1, ammo(Caliber.C357, ball, 10), 16, 1),
                 sell(1, of(ModItems.BANDAGE.get(), 3), 12, 1)));
         t.get(2).addAll(List.of(
                 sell(2, ammo(Caliber.G12, ball, 10), 12, 5),
                 sell(2, ammo(Caliber.C556, ball, 16), 12, 5),
+                sell(2, ammo(Caliber.C762X54R, ball, 10), 12, 5),
                 sell(3, of(ModItems.TRIGGER_GROUP.get(), 1), 8, 5),
                 sell(3, of(ModItems.SHORT_BARREL.get(), 1), 8, 5),
                 sell(5, att(AttachmentType.RED_DOT), 6, 10)));

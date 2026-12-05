@@ -271,6 +271,57 @@
       }
     ]
   },
+  "sw_686_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/sw_686_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/sw_686_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/sw_686_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "double_barrel_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/double_barrel_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/double_barrel_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/double_barrel_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "mosin_nagant_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/mosin_nagant_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/mosin_nagant_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/mosin_nagant_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "suppressed_pistol": {
     "subtitle": "subtitles.modernarms.suppressed",
     "sounds": [
@@ -500,6 +551,24 @@
     "sounds": [
       {
         "name": "modernarms:mech/dry_fire",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "break_open": {
+    "subtitle": "subtitles.modernarms.reload",
+    "sounds": [
+      {
+        "name": "modernarms:mech/break_open",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "break_close": {
+    "subtitle": "subtitles.modernarms.reload",
+    "sounds": [
+      {
+        "name": "modernarms:mech/break_close",
         "attenuation_distance": 16
       }
     ]

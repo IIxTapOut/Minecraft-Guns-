@@ -85,6 +85,21 @@
         },
         {
           "type": "minecraft:item",
+          "name": "modernarms:ammo_357",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 24
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "name": "modernarms:ammo_556",
           "weight": 3,
           "functions": [
@@ -316,6 +331,21 @@
         {
           "type": "minecraft:item",
           "name": "modernarms:remington_870",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:sw_686",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:double_barrel",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:mosin_nagant",
           "weight": 1
         },
         {
