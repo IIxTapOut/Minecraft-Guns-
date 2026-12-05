@@ -180,6 +180,23 @@ Alle Aufsätze werden am Waffenmodell angezeigt.
 Rechtsklick halten zieht den Stift, der Zünder läuft ab dann („kochen“) – zu lange halten ist keine gute Idee.
 Je länger du hältst, desto weiter fliegt sie; geduckt wird sie gerollt. Granaten prallen von Wänden ab.
 
+## Panzerabwehr und Werfer
+Gegen Fahrzeuge helfen Gewehre kaum (ab Panzerklasse „leicht“ prallen Kugeln ab). Dafür gibt es Werfer
+(Bauplan „Werfer“, Büchsenmacher Stufe 4):
+
+| Waffe | Munition | Wirkung | Rezept |
+|---|---|---|---|
+| **RPG-7** | PG-7V Rakete (Stapel 4) | Hohlladung 85 mm, Raketenmotor beschleunigt nach dem Abschuss, PGO-7-Optik 2,7×, 4 s Nachladen | Holzschaft, langer Lauf, Visier / Abzug, Eisen |
+| **M72 LAW** | kommt geladen | 66-mm-Hohlladung, Einwegrohr: nach dem Schuss weggeworfen | Eisen, 66-mm-Rakete, Eisen / Haken |
+| **HK M320** | 40-mm-Granate (Stapel 32) | Granatwerfer im Bogen, Splitter-Sprengladung gegen Gruppen, kein Rückstrahl | Eisen, kurzer Lauf, Abzug / Polymerschaft |
+
+* **Rückstrahl:** RPG und LAW blasen hinten einen Feuerstrahl heraus. Wer bis 6,5 Blöcke hinter dir steht,
+  wird verletzt und weggeschleudert. Steht eine Wand direkt hinter dir, prallt der Strahl zurück und trifft dich selbst.
+* Raketen treffen Fahrzeuge mit voller Panzerabwehr-Wirkung. Ein Kampfpanzer hält mehrere RPG-Treffer aus,
+  Geländewagen und Schützenpanzer deutlich weniger. **Gitter- und Reaktivpanzerung** schwächen Raketen ab.
+* Munition: PG-7V = TNT, 2 Kupfer, Schwarzpulver, Eisen (→ 2). 66-mm-Rakete = TNT + Kupfer + Schwarzpulver + Eisen (→ 2).
+  40-mm-Granate = Kupfer + TNT + Eisen (→ 8). Raketen findet man auch in Bunkern, der Büchsenmacher verkauft 66-mm-Raketen.
+
 ## Schutzausrüstung und Sanität
 | Gegenstand | Rezept | Wirkung |
 |---|---|---|

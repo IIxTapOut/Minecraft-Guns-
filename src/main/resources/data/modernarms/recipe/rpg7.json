@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WLS",
+    " TI",
+    " Z "
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:wooden_stock"
+    },
+    "L": {
+      "item": "modernarms:long_barrel"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "T": {
+      "item": "modernarms:trigger_group"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_launcher"
+    }
+  },
+  "result": {
+    "id": "modernarms:rpg7",
+    "count": 1
+  },
+  "group": "guns"
+}

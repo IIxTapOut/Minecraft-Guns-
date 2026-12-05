@@ -398,6 +398,34 @@ def armour():
     save_loop('vehicle/engine_tank', 0.8 * out / np.abs(out).max())
 
 
+def launchers():
+    """RPG-7, M72 LAW and M320: launch bang with the rocket motor's roar, and the hollow 40 mm 'bloop'."""
+    rng = np.random.default_rng(33)
+    on = loudest_shots('cal50', 3)
+    he = trim_start(load('he_blast'), 0.2)
+    for i, r in enumerate([1.0, 0.96, 1.04], 1):
+        t = np.arange(int(2.6 * SR)) / SR
+        # booster: a hard, flat bang (the gas escapes at both ends of the tube)
+        bang = mix((shelf(pitch(he, 1.15 * r), 150, 5)[: len(t)], 1.0), (seg('cal50', on[i - 1] - 0.002, 0.3), 0.5))
+        # sustainer: lights after ~0.15 s, a tearing roar that fades as the rocket flies off
+        roar = filt(rng.standard_normal(len(t)), 'bandpass', [300, 6000], 2)
+        roar *= np.clip((t - 0.14) / 0.04, 0, 1) * np.exp(-np.clip(t - 0.2, 0, None) * 2.2)
+        crackle = filt(rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.006), 'lowpass', 4000) * np.exp(-t * 2.5)
+        x = mix((bang, 1.0), (roar, 0.55), (crackle, 0.3))
+        save(f'shot/rpg7_{i}', master(tail(x, 1.6, 0.35, lp=1800, seed=i), peak=0.97, drive=2.0, hp=45, length=2.6))
+        # M72: sharper, shorter bang, the motor burns out inside the tube - just a whoosh after it
+        whoosh = filt(rng.standard_normal(len(t)), 'bandpass', [600, 5000], 2) * np.exp(-t * 5)
+        x = mix((pitch(he, 1.3 * r)[: len(t)], 1.0), (seg('cal50', on[(i) % 3] - 0.002, 0.3), 0.7), (whoosh, 0.35))
+        save(f'shot/m72_law_{i}', master(tail(x, 1.4, 0.35, lp=2000, seed=i + 3), peak=0.97, drive=2.0, hp=50, length=2.2))
+        # M320: low-velocity 'bloop' - a soft, hollow thump with a short metallic tick
+        tt = np.arange(int(0.6 * SR)) / SR
+        f = 95 * r + 60 * np.exp(-tt * 40)
+        body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 14)
+        puff = filt(rng.standard_normal(len(tt)), 'lowpass', 900) * np.exp(-tt * 30)
+        tick = filt(rng.standard_normal(len(tt)), 'highpass', 3000) * np.exp(-tt * 400)
+        save(f'shot/m320_{i}', master(mix((body, 1.0), (puff, 0.6), (tick, 0.25)), peak=0.85, drive=1.4, hp=40))
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -421,6 +449,9 @@ def main():
     if sys.argv[1:] == ['armour']:
         armour()
         return
+    if sys.argv[1:] == ['launchers']:
+        launchers()
+        return
     G = guns()
     early_guns()
     suppressed()
@@ -429,6 +460,7 @@ def main():
     impacts_and_grenades()
     vehicles()
     armour()
+    launchers()
     print('real sounds generated')
 
 

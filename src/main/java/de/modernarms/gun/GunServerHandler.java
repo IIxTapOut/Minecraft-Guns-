@@ -227,6 +227,10 @@ public final class GunServerHandler {
     // ------------------------------------------------------------------ firing
 
     private static void fire(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st, GunData d, boolean moving) {
+        if (st.gunClass() == GunClass.LAUNCHER) {
+            fireLauncher(sp, s, stack, st, d, moving);
+            return;
+        }
         ServerLevel level = sp.serverLevel();
         RandomSource rnd = sp.getRandom();
         int aimMax = GunHelper.aimTicks(st, d);
@@ -308,6 +312,78 @@ public final class GunServerHandler {
     }
 
     /**
+     * Rocket and grenade launchers: an explosive projectile instead of a bullet. Rocket launchers throw a backblast
+     * out of the rear of the tube that hurts whoever stands behind - or the shooter, with a wall right behind him.
+     */
+    private static void fireLauncher(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st, GunData d, boolean moving) {
+        ServerLevel level = sp.serverLevel();
+        RandomSource rnd = sp.getRandom();
+        int aimMax = GunHelper.aimTicks(st, d);
+        float aim = aimMax <= 0 ? 1f : (float) s.aimTicks / aimMax;
+        float spread = GunHelper.spread(st, d, aim, moving, sp.isSprinting(), !sp.onGround(), sp.isCrouching());
+        Vec3 eye = sp.getEyePosition();
+        Vec3 look = sp.getLookAngle();
+        Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
+        de.modernarms.vehicle.ShellEntity.Kind kind = switch (st.caliber()) {
+            case PG7 -> de.modernarms.vehicle.ShellEntity.Kind.RPG;
+            case R66 -> de.modernarms.vehicle.ShellEntity.Kind.LAW;
+            default -> de.modernarms.vehicle.ShellEntity.Kind.HE_40MM;
+        };
+        Vec3 dir = applySpread(look, spread, rnd);
+        // m/s -> blocks per tick
+        Vec3 from = eye.add(look.scale(0.9)).add(right.scale(0.12));
+        var shell = new de.modernarms.vehicle.ShellEntity(level, sp, kind, from, dir.scale(st.muzzleVelocity() / 20.0));
+        level.addFreshEntity(shell);
+        GunHelper.setData(stack, d.withAmmo(d.ammo() - 1));
+        playShotSound(level, sp, st, ModSounds.shot(st), st.soundVolume(), false, 0.96f + rnd.nextFloat() * 0.08f);
+        sp.gameEvent(GameEvent.PROJECTILE_SHOOT);
+        Vec3 muzzle = eye.add(look.scale(1.2)).add(right.scale(0.12));
+        level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 4, 0.05, 0.05, 0.05, 0.02);
+        level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.08, 0.08, 0.08, 0.02);
+        if (kind != de.modernarms.vehicle.ShellEntity.Kind.HE_40MM) backblast(level, sp, eye.add(right.scale(0.12)), look);
+        float pitch = st.recoilVertical() * (sp.isCrouching() ? 0.8f : 1f) * (0.85f + rnd.nextFloat() * 0.3f);
+        float yaw = st.recoilHorizontal() * (rnd.nextFloat() * 2f - 1f);
+        de.modernarms.network.ModNetwork.sendTo(sp, new RecoilPayload(pitch, yaw));
+        sp.setSprinting(false);
+        if (st.disposable()) {
+            // the empty tube is thrown away
+            level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON.value(),
+                    SoundSource.PLAYERS, 0.8f, 0.7f);
+            if (!sp.getAbilities().instabuild) stack.shrink(1);
+            else GunHelper.setData(stack, d); // creative: keep the loaded tube
+        }
+    }
+
+    /** Hot gas and debris out of the back of the tube, up to ~6 blocks in a cone. */
+    private static void backblast(ServerLevel level, ServerPlayer sp, Vec3 tube, Vec3 look) {
+        Vec3 back = look.scale(-1);
+        for (int i = 0; i < 14; i++) {
+            Vec3 v = back.scale(0.35 + level.random.nextDouble() * 0.4).add(level.random.nextGaussian() * 0.08,
+                    level.random.nextGaussian() * 0.08, level.random.nextGaussian() * 0.08);
+            level.sendParticles(ParticleTypes.CLOUD, tube.x - look.x * 0.6, tube.y - look.y * 0.6, tube.z - look.z * 0.6, 0, v.x, v.y, v.z, 1);
+        }
+        level.sendParticles(ParticleTypes.FLAME, tube.x - look.x * 0.7, tube.y - look.y * 0.7, tube.z - look.z * 0.7, 6, 0.1, 0.1, 0.1, 0.05);
+        var src = new net.minecraft.world.damagesource.DamageSource(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(de.modernarms.entity.ModDamageTypes.BACKBLAST), sp, sp);
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(7))) {
+            if (e == sp || !e.isAlive()) continue;
+            Vec3 to = e.getBoundingBox().getCenter().subtract(tube);
+            double dist = to.length();
+            if (dist > 6.5 || to.normalize().dot(back) < 0.75) continue;
+            e.hurt(src, (float) (10.0 * (1.0 - dist / 6.5)) + 1f);
+            e.push(back.x * 0.6, 0.2, back.z * 0.6);
+        }
+        // a wall right behind the tube throws the blast back at the shooter
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(tube, tube.add(back.scale(1.6)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, sp));
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            // (no attacker: hurting yourself must not count as PvP)
+            sp.hurt(new net.minecraft.world.damagesource.DamageSource(src.typeHolder()), 6f);
+            sp.displayClientMessage(Component.translatable("message.modernarms.backblast").withStyle(ChatFormatting.RED), true);
+        }
+    }
+
+    /**
      * Close sound for everyone near the shooter, plus a muffled, echoing distant variant for players further
      * away (a rifle is heard far beyond the 16 * volume blocks the close sound reaches).
      */
@@ -342,6 +418,7 @@ public final class GunServerHandler {
     }
 
     private static void ejectCasing(ServerLevel level, ServerPlayer sp, GunStats st, Vec3 eye, Vec3 look, Vec3 right) {
+        if (st.caliber().explosive()) return;
         ItemStack casing = new ItemStack(ModItems.AMMO.get(st.caliber()).get());
         Vec3 port = eye.add(look.scale(0.5)).add(right.scale(0.3)).add(0, -0.2, 0);
         Vec3 v = right.scale(0.25).add(0, 0.18, 0).add(look.scale(-0.05));
@@ -396,7 +473,7 @@ public final class GunServerHandler {
     }
 
     private static void startReload(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st) {
-        if (s.reloading()) return;
+        if (s.reloading() || st.disposable()) return;
         GunData d = GunHelper.data(stack);
         int cap = GunHelper.capacity(st, d);
         if (d.ammo() >= cap) return;

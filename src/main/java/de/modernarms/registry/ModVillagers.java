@@ -95,6 +95,8 @@ public final class ModVillagers {
                 sell(5, of(ModItems.MEDKIT.get(), 1), 6, 10)));
         t.get(4).addAll(List.of(
                 blueprint(Blueprint.RIFLE, 18, 20),
+                blueprint(Blueprint.LAUNCHER, 22, 25),
+                sell(6, of(ModItems.ROCKET_66MM.get(), 2), 6, 15),
                 sell(10, att(AttachmentType.ACOG), 4, 20),
                 sell(8, att(AttachmentType.EXTENDED_MAG), 4, 20),
                 sell(6, att(AttachmentType.LASER), 4, 15),

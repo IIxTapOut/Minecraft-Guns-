@@ -1,0 +1,26 @@
+{
+  "class": "launcher",
+  "caliber": "r66",
+  "damage": 0.0,
+  "rpm": 30,
+  "magazine": 1,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 145.0,
+  "recoil_vertical": 2.0,
+  "recoil_horizontal": 0.6,
+  "hip_spread": 3.0,
+  "ads_spread": 0.45,
+  "reload_ticks": 1,
+  "empty_reload_extra_ticks": 0,
+  "effective_range": 250.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.0,
+  "ads_zoom": 1.4,
+  "aim_ticks": 8,
+  "attachment_slots": [],
+  "sound_volume": 8.0,
+  "knockback": 0.0
+}

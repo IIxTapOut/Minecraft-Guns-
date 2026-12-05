@@ -322,6 +322,57 @@
       }
     ]
   },
+  "rpg7_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/rpg7_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/rpg7_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/rpg7_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "m72_law_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/m72_law_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m72_law_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m72_law_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "m320_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/m320_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m320_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m320_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "suppressed_pistol": {
     "subtitle": "subtitles.modernarms.suppressed",
     "sounds": [

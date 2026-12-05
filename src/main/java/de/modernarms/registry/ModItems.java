@@ -34,11 +34,12 @@ public final class ModItems {
     static {
         for (GunStats s : Guns.ALL.values()) {
             Rarity rarity = switch (s.gunClass()) {
-                case SNIPER, LMG -> Rarity.RARE;
+                case SNIPER, LMG, LAUNCHER -> Rarity.RARE;
                 case RIFLE -> Rarity.UNCOMMON;
                 default -> Rarity.COMMON;
             };
-            GunData def = GunData.EMPTY.withFireMode(s.fireModes().getLast());
+            GunData base = GunData.EMPTY.withFireMode(s.fireModes().getLast());
+            GunData def = s.disposable() ? base.withAmmo(s.magazine()) : base; // single-shot tubes leave the factory loaded
             GUNS.put(s.id(), REGISTER.register(s.id(), () -> new GunItem(new Item.Properties().stacksTo(1).rarity(rarity)
                     .component(ModComponents.GUN_DATA.get(), def)
                     .attributes(GunItem.createAttributes(s)), s)));
@@ -47,7 +48,13 @@ public final class ModItems {
             Map<AmmoKind, DeferredItem<AmmoItem>> kinds = new EnumMap<>(AmmoKind.class);
             for (AmmoKind k : AmmoKind.values()) {
                 if (!k.availableFor(c)) continue;
-                kinds.put(k, REGISTER.registerItem(k.itemId(c), p -> new AmmoItem(p, c, k), new Item.Properties()));
+                int stack = switch (c) {
+                    case PG7 -> 4;
+                    case R66 -> 8;
+                    case G40 -> 32;
+                    default -> 64;
+                };
+                kinds.put(k, REGISTER.registerItem(k.itemId(c), p -> new AmmoItem(p, c, k), new Item.Properties().stacksTo(stack)));
             }
             AMMO.put(c, kinds.get(AmmoKind.BALL));
             AMMO_KINDS.put(c, kinds);
@@ -124,7 +131,10 @@ public final class ModItems {
     }
 
     public static final DeferredItem<Item> ARMOR_PLATE = REGISTER.registerSimpleItem("armor_plate", new Item.Properties().stacksTo(16));
-    public static final DeferredItem<Item> GRENADE_40MM = REGISTER.registerSimpleItem("grenade_40mm", new Item.Properties().stacksTo(32));
+    /** 40 mm grenades are ammunition for the M320 and the vehicle grenade launcher alike. */
+    public static final DeferredItem<AmmoItem> GRENADE_40MM = AMMO.get(Caliber.G40);
+    public static final DeferredItem<AmmoItem> ROCKET_PG7 = AMMO.get(Caliber.PG7);
+    public static final DeferredItem<AmmoItem> ROCKET_66MM = AMMO.get(Caliber.R66);
     public static final DeferredItem<Item> TRACK_SEGMENT = REGISTER.registerSimpleItem("track_segment", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CANNON_BARREL = REGISTER.registerSimpleItem("cannon_barrel", new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> TANK_SHELL_AP = REGISTER.registerSimpleItem("tank_shell_ap", new Item.Properties().stacksTo(8));

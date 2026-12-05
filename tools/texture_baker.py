@@ -82,6 +82,9 @@ FINISH = {
     'sw_686': ((1.32, 1.32, 1.34), (1.05, 0.95, 0.9)),    # stainless steel, walnut grip
     'double_barrel': ((1.04, 1.0, 0.96), (1.15, 0.92, 0.8)),  # case hardened action, oiled walnut
     'mosin_nagant': ((0.95, 0.97, 1.05), (1.14, 0.88, 0.76)),  # blued steel, shellacked birch
+    'rpg7': ((0.94, 0.96, 1.0), (1.2, 0.86, 0.66)),        # dark phosphated tube, orange-brown laminated guards
+    'm72_law': ((1.0, 1.0, 1.0), (1, 1, 1)),
+    'm320': ((1.0, 1.0, 1.04), (1, 1, 1)),
 }
 
 

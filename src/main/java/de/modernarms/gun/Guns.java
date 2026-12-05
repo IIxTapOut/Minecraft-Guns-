@@ -125,6 +125,28 @@ public final class Guns {
             .headshot(2.0f).armorPen(0.85f).scope(10f).aimTicks(14).slots(UNDERBARREL)
             .movePenalty(0.25f).volume(9f).knockback(0.4f).build());
 
+    // ---------------- Launchers ----------------
+    /** RPG-7: reloadable rocket launcher, rockets boost after launch. Mind the backblast. */
+    public static final GunStats RPG7 = add(GunStats.builder("rpg7", LAUNCHER, PG7)
+            .damage(0f).rpm(30).mag(1).modes(SEMI).velocity(115)
+            .recoil(2.5f, 0.8f).spread(3.5f, 0.5f).reload(80, 0).range(300)
+            .armorPen(0f).scope(2.7f).aimTicks(10).slots()
+            .movePenalty(0.08f).volume(8f).knockback(0f).build());
+
+    /** M72 LAW: light, comes loaded, one shot and the tube is thrown away. */
+    public static final GunStats M72_LAW = add(GunStats.builder("m72_law", LAUNCHER, R66)
+            .damage(0f).rpm(30).mag(1).modes(SEMI).velocity(145)
+            .recoil(2.0f, 0.6f).spread(3.0f, 0.45f).reload(1, 0).range(250)
+            .armorPen(0f).zoom(1.4f).aimTicks(8).slots()
+            .movePenalty(0.04f).volume(8f).knockback(0f).disposable().build());
+
+    /** M320: stand-alone 40 mm grenade launcher, lobs grenades in an arc. */
+    public static final GunStats M320 = add(GunStats.builder("m320", LAUNCHER, G40)
+            .damage(0f).rpm(40).mag(1).modes(SEMI).velocity(76)
+            .recoil(3.0f, 0.8f).spread(2.5f, 0.8f).reload(40, 0).range(150)
+            .armorPen(0f).zoom(1.2f).aimTicks(5).slots().breakAction()
+            .volume(3f).knockback(0f).build());
+
     // ---------------- LMGs ----------------
     public static final GunStats M249 = add(GunStats.builder("m249", LMG, C556)
             .damage(5.5f).rpm(800).mag(100).modes(AUTO).velocity(915)

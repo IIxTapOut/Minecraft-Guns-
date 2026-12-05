@@ -370,6 +370,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "modernarms:blueprint_launcher",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "modernarms:blueprint_armor",
           "weight": 1
         },
@@ -387,6 +392,41 @@
           "type": "minecraft:item",
           "name": "modernarms:plate_carrier",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:m72_law",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:rocket_pg7",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:grenade_40mm",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
         },
         {
           "type": "minecraft:empty",

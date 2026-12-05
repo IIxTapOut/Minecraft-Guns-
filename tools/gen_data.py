@@ -14,7 +14,7 @@ def write(path, obj):
 
 GUNS = ['glock_17', 'm1911', 'desert_eagle', 'mp5', 'uzi', 'p90', 'ak47', 'm4a1', 'aug',
         'remington_870', 'benelli_m4', 'svd', 'm24', 'barrett_m82', 'm249', 'pkm',
-        'sw_686', 'double_barrel', 'mosin_nagant']
+        'sw_686', 'double_barrel', 'mosin_nagant', 'rpg7', 'm72_law', 'm320']
 
 # ------------------------------------------------------------------ recipes
 def shaped(name, pattern, keys, result, count=1, group=None):
@@ -72,10 +72,15 @@ gun_recipes = {
     'sw_686':        (['IIS', 'PT '], {'I': I, 'S': SB, 'P': '#minecraft:planks', 'T': M('trigger_group')}),
     'double_barrel': (['WTB', '  B'], {'W': WS, 'T': M('trigger_group'), 'B': B}),
     'mosin_nagant':  (['WTL', 'I  '], {'W': WS, 'T': M('trigger_group'), 'L': LB, 'I': I}),
+    # launchers: the RPG has a reusable tube and optic, the M72 is a throwaway tube around a 66 mm rocket
+    'rpg7':          (['WLS', ' TI'], {'W': WS, 'L': LB, 'S': SG, 'T': M('trigger_group'), 'I': I}),
+    'm72_law':       (['IRI', ' H '], {'I': I, 'R': M('rocket_66mm'), 'H': 'minecraft:tripwire_hook'}),
+    'm320':          (['IBT', ' P '], {'I': I, 'B': SB, 'T': M('trigger_group'), 'P': PS}),
 }
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
 BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'benelli_m4'], 'rifle': ['ak47', 'm4a1', 'aug'],
-              'marksman': ['svd', 'm24', 'barrett_m82'], 'lmg': ['m249', 'pkm'], 'armor': ['tank', 'ifv']}
+              'marksman': ['svd', 'm24', 'barrett_m82'], 'lmg': ['m249', 'pkm'],
+              'launcher': ['rpg7', 'm72_law', 'm320'], 'armor': ['tank', 'ifv']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
     if gun in GUN_BLUEPRINT:
@@ -168,6 +173,7 @@ large = ([item_entry(M(p), 4) for p in PART_IDS]
          + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870', 'sw_686', 'double_barrel', 'mosin_nagant')]
          + [item_entry(M('blueprint_' + b), 2 if b in ('smg', 'rifle') else 1) for b in BLUEPRINTS]
          + [item_entry(M('medkit'), 2), item_entry(M('ballistic_helmet'), 1), item_entry(M('plate_carrier'), 1)]
+         + [item_entry(M('m72_law'), 1), item_entry(M('rocket_pg7'), 1, 1, 2), item_entry(M('grenade_40mm'), 2, 2, 6)]
          + [{'type': 'minecraft:empty', 'weight': 6}])
 write(f'data/{MOD}/loot_table/chests/arms_cache_small.json', {'type': 'minecraft:chest', 'pools': [
     {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': small}]})
@@ -190,6 +196,7 @@ write('data/neoforge/loot_modifiers/global_loot_modifiers.json', {
 write(f'data/{MOD}/damage_type/bullet.json', {'message_id': f'{MOD}.bullet', 'exhaustion': 0.1, 'scaling': 'never'})
 write(f'data/{MOD}/damage_type/shrapnel.json', {'message_id': f'{MOD}.shrapnel', 'exhaustion': 0.1, 'scaling': 'never'})
 write(f'data/{MOD}/damage_type/headshot.json', {'message_id': f'{MOD}.headshot', 'exhaustion': 0.1, 'scaling': 'never'})
+write(f'data/{MOD}/damage_type/backblast.json', {'message_id': f'{MOD}.backblast', 'exhaustion': 0.1, 'scaling': 'never', 'effects': 'burning'})
 write(f'data/{MOD}/damage_type/bleeding.json', {'message_id': f'{MOD}.bleeding', 'exhaustion': 0.0, 'scaling': 'never'})
 write('data/minecraft/tags/damage_type/bypasses_armor.json', {'values': [f'{MOD}:bleeding']})
 write('data/minecraft/tags/damage_type/no_impact.json', {'values': [f'{MOD}:bleeding']})
@@ -235,6 +242,7 @@ names_de = {
     'remington_870': 'Remington 870', 'benelli_m4': 'Benelli M4', 'svd': 'SVD Dragunov',
     'm24': 'M24 SWS', 'barrett_m82': 'Barrett M82A1', 'm249': 'FN M249', 'pkm': 'PKM',
     'sw_686': 'S&W Model 686', 'mosin_nagant': 'Mosin-Nagant M91/30',
+    'rpg7': 'RPG-7', 'm72_law': 'M72 LAW', 'm320': 'HK M320',
 }
 ammo_names = {
     'ammo_9mm': '9×19mm', 'ammo_45acp': '.45 ACP', 'ammo_357': '.357 Magnum', 'ammo_50ae': '.50 AE', 'ammo_57x28': '5,7×28mm',
@@ -287,7 +295,8 @@ def lang(de):
              'side': ('Seitenschiene', 'Side rail')}
     for k, (d, e) in slots.items(): L[f'tooltip.{MOD}.slot.{k}'] = t(d, e)
     classes = {'pistol': ('Pistole', 'Pistol'), 'smg': ('Maschinenpistole', 'Submachine Gun'), 'rifle': ('Sturmgewehr', 'Assault Rifle'),
-               'shotgun': ('Schrotflinte', 'Shotgun'), 'sniper': ('Präzisionsgewehr', 'Sniper Rifle'), 'lmg': ('Leichtes Maschinengewehr', 'Light Machine Gun')}
+               'shotgun': ('Schrotflinte', 'Shotgun'), 'sniper': ('Präzisionsgewehr', 'Sniper Rifle'), 'lmg': ('Leichtes Maschinengewehr', 'Light Machine Gun'),
+               'launcher': ('Werfer', 'Launcher')}
     for k, (d, e) in classes.items(): L[f'tooltip.{MOD}.class.{k}'] = t(d, e)
     stats = {'caliber': ('Kaliber', 'Caliber'), 'ammo': ('Munition', 'Ammo'), 'damage': ('Schaden', 'Damage'),
              'rpm': ('Schuss/min', 'Rounds/min'), 'velocity': ('Mündungsgeschw.', 'Muzzle velocity'),
@@ -333,8 +342,19 @@ def lang(de):
     for b, (dn, en) in {'smg': ('Maschinenpistolen & Selbstladeflinten', 'Submachine Guns & Semi-Auto Shotguns'),
                         'rifle': ('Sturmgewehre', 'Assault Rifles'), 'marksman': ('Präzisionsgewehre', 'Precision Rifles'),
                         'lmg': ('Maschinengewehre', 'Machine Guns'),
+                        'launcher': ('Panzerabwehr & Granatwerfer', 'Anti-Tank & Grenade Launchers'),
                         'armor': ('Panzerfahrzeuge', 'Armoured Vehicles')}.items():
         L[f'item.{MOD}.blueprint_{b}'] = t('Bauplan: ' + dn, 'Blueprint: ' + en)
+    L[f'item.{MOD}.rocket_pg7'] = t('PG-7V Rakete (RPG-7)', 'PG-7V Rocket (RPG-7)')
+    L[f'item.{MOD}.rocket_66mm'] = t('66-mm-Rakete (M72)', '66 mm Rocket (M72)')
+    L[f'tooltip.{MOD}.warhead.pg7'] = t('Hohlladung: durchschlägt Panzer, Explosion + Splitter. Treibsatz zündet nach wenigen Metern',
+                                       'Shaped charge: defeats tank armour, blast + fragments. Rocket motor ignites after a few metres')
+    L[f'tooltip.{MOD}.warhead.r66'] = t('Hohlladung: durchschlägt leichte Panzerung und Panzerflanken, Explosion',
+                                       'Shaped charge: defeats light armour and tank flanks, blast')
+    L[f'tooltip.{MOD}.warhead.g40'] = t('40-mm-Sprenggranate im Bogenschuss, Explosion + Splitter', '40 mm HE grenade in a high arc, blast + fragments')
+    L[f'tooltip.{MOD}.backblast'] = t('Rückstrahl! Niemand hinter dir, keine Wand im Rücken', 'Backblast! Nobody behind you, no wall at your back')
+    L[f'tooltip.{MOD}.disposable'] = t('Einwegrohr: einmal feuern, dann weggeworfen', 'Disposable tube: fire once, then it is thrown away')
+    L[f'message.{MOD}.backblast'] = t('Der Rückstrahl prallt von der Wand hinter dir ab!', 'The backblast bounces off the wall behind you!')
     L[f'tooltip.{MOD}.blueprint.for'] = t('Nötig zum Bau von:', 'Needed to build:')
     L[f'tooltip.{MOD}.blueprint.kept'] = t('Bleibt beim Herstellen erhalten. Kopie: + 3 Papier + blauer Farbstoff',
                                            'Kept when crafting. Copy: + 3 paper + blue dye')
@@ -346,6 +366,8 @@ def lang(de):
                                           'Blinds and stuns everyone looking at it – looking away helps. Mobs lose their target. Fuse: 2 s')
     L[f'tooltip.{MOD}.grenade.use'] = t('Rechtsklick halten: Stift ziehen (Zünder läuft!) · Loslassen: werfen, länger halten = weiter · Schleichen: rollen',
                                         'Hold right-click: pull the pin (fuse is running!) · Release: throw, hold longer = farther · Sneak: underhand roll')
+    L[f'death.attack.{MOD}.backblast'] = t('%1$s stand im Rückstrahl von %2$s', "%1$s stood in %2$s's backblast")
+    L[f'death.attack.{MOD}.backblast.player'] = t('%1$s stand im Rückstrahl von %2$s', "%1$s stood in %2$s's backblast")
     L[f'death.attack.{MOD}.shrapnel'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
     L[f'death.attack.{MOD}.shrapnel.item'] = t('%1$s wurde von der Granate von %2$s zerfetzt', "%1$s was shredded by %2$s's grenade")
     L[f'block.{MOD}.gunsmith_table'] = t('Waffenwerkbank', 'Gunsmith Table')
@@ -565,6 +587,8 @@ shaped('refinery', ['IBI', 'ICI', 'SFS'], {'I': I, 'B': 'minecraft:bucket', 'C':
                                           'S': 'minecraft:bricks'}, M('refinery'))
 shaped('jeep', ['WIW', 'XEX', 'WIW'], {'W': M('wheel'), 'I': I, 'X': X, 'E': M('engine')}, M('jeep'))
 shapeless('grenade_40mm', [C, 'minecraft:tnt', I], M('grenade_40mm'), 8)
+shaped('rocket_pg7', [' T ', 'CGC', ' I '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'I': I}, M('rocket_pg7'), 2, group='ammo')
+shapeless('rocket_66mm', ['minecraft:tnt', C, G, I], M('rocket_66mm'), 2, group='ammo')
 P = M('armor_plate')
 shaped('jeep_armor_kit', ['PBP', 'P P'], {'P': P, 'B': 'minecraft:iron_bars'}, M('jeep_armor_kit'), group='vehicle_upgrades')
 shaped('grenade_launcher_mount', ['HRG', ' I '], {'H': HB, 'R': R, 'G': GS, 'I': X}, M('grenade_launcher_mount'), group='vehicle_upgrades')

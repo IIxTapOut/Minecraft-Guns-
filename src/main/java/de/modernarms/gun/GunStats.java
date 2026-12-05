@@ -39,7 +39,8 @@ public record GunStats(
         boolean pumpAction,
         boolean breakAction,
         float soundVolume,
-        float knockback
+        float knockback,
+        boolean disposable
 ) {
     public static Builder builder(String id, GunClass cls, Caliber cal) {
         return new Builder(id, cls, cal);
@@ -75,6 +76,7 @@ public record GunStats(
         private boolean bolt = false, pump = false, breaks = false;
         private float volume = 4f;
         private float knockback = 0.05f;
+        private boolean disposable = false;
 
         private Builder(String id, GunClass cls, Caliber cal) {
             this.id = id;
@@ -109,11 +111,13 @@ public record GunStats(
         public Builder breakAction() { breaks = true; return this; }
         public Builder volume(float v) { volume = v; return this; }
         public Builder knockback(float k) { knockback = k; return this; }
+        /** Single-shot tube that is thrown away after firing (comes loaded, cannot be reloaded). */
+        public Builder disposable() { disposable = true; return this; }
 
         public GunStats build() {
             return new GunStats(id, cls, cal, damage, rpm, magazine, modes, velocity, recoilV, recoilH,
                     hipSpread, adsSpread, reload, emptyExtra, singleShell, range, pellets, headshot, ap,
-                    zoom, scope, aimTicks, slots, movePenalty, bolt, pump, breaks, volume, knockback);
+                    zoom, scope, aimTicks, slots, movePenalty, bolt, pump, breaks, volume, knockback, disposable);
         }
     }
 }

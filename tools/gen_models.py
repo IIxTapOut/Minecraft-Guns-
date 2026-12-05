@@ -71,6 +71,7 @@ def mat_uv(m):
 
 class Part:
     def __init__(self, x0, x1, y0, y1, w, mat, z=0.0, tilt=0.0, pivot=None, roll=False, shade=True, mag=False, only=False):
+        assert tilt in (0, 0.0, 22.5, -22.5, 45, -45), f"Minecraft only allows +-22.5/45 deg element rotations, got {tilt}"
         self.x0, self.x1, self.y0, self.y1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
         self.w, self.mat, self.z = w, mat, z
         self.tilt, self.pivot, self.roll = tilt, pivot, roll
@@ -713,6 +714,89 @@ g.sight = (21.25, 12.8, 0); g.grip = (12.3, 5.0); g.rail = (17.0, 12.2, 0)
 g.muzzle = (46.0, 9.8); g.bore_d = 1.2
 g.support = (30.0, 7.6, 0)
 
+
+# ================================================================== LAUNCHERS
+g = gun('rpg7', 1300, 'launcher')
+g.round(0.0, 3.6, 10.0, 3.2, 'black_metal')                  # flared venturi
+g.round(3.6, 5.4, 10.0, 2.5, 'black_metal')
+g.round(0.0, 0.25, 10.0, 2.7, 'rubber')                      # nozzle opening
+g.round(5.4, 38.0, 10.0, 1.8, 'black_metal')                 # launch tube
+g.round(12.5, 21.5, 10.0, 2.5, 'wood')                       # wooden heat guards
+g.round(25.5, 30.5, 10.0, 2.5, 'wood')
+g.stripes(13.0, 21.0, 8.72, 11.28, 2.52, 'wood_dark', 6, gap=0.25)
+g.round(21.5, 22.0, 10.0, 2.6, 'black_metal')                # guard clamps
+g.round(25.0, 25.5, 10.0, 2.6, 'black_metal')
+g.b(22.4, 24.8, 3.6, 8.9, 1.6, 'bakelite', tilt=-22.5, pivot=(23.6, 8.9))   # pistol grip
+g.b(22.0, 26.6, 8.3, 9.0, 1.4, 'black_metal')                # trigger housing
+g.b(24.6, 27.4, 6.6, 7.0, 0.8, 'black_metal')                # trigger guard
+g.b(27.0, 27.4, 6.6, 8.4, 0.8, 'black_metal')
+g.b(25.2, 25.7, 7.0, 8.3, 0.45, 'steel')                     # trigger
+g.b(31.0, 33.0, 4.4, 8.9, 1.5, 'bakelite', tilt=0)    # front grip
+g.b(23.0, 23.8, 10.85, 11.9, 0.6, 'black_metal')             # folding iron sights
+g.b(35.4, 35.9, 10.85, 12.1, 0.35, 'black_metal')
+g.b(19.4, 25.0, 10.9, 11.5, 0.8, 'black_metal', z=-1.0)      # optic bracket (left side)
+g.round(17.8, 25.6, 12.6, 1.25, 'black_metal', z=-1.55)      # PGO-7 optic
+g.round(16.8, 17.8, 12.6, 1.45, 'rubber', z=-1.55)           # eye cup
+g.round(25.6, 26.6, 12.6, 1.5, 'black_metal', z=-1.55)       # objective
+g.b(26.55, 26.65, 12.0, 13.2, 1.2, 'glass', z=-1.55)
+g.round(37.5, 38.3, 10.0, 2.05, 'steel')                     # muzzle ring
+g.b(8.0, 9.0, 8.4, 8.8, 0.3, 'od_green', z=0.95)             # sling
+g.b(8.0, 36.0, 8.6, 8.75, 0.25, 'od_green', z=1.05)
+# PG-7V rocket in the muzzle (the "magazine": it goes in from the front)
+g.round(38.3, 41.4, 10.0, 1.35, 'od_green', mag=True)        # motor tube / neck
+g.round(41.4, 42.4, 10.0, 2.6, 'od_green', mag=True)         # ogive, widest
+g.round(42.4, 45.4, 10.0, 3.4, 'od_green', mag=True)
+g.round(45.4, 47.6, 10.0, 2.7, 'od_green', mag=True)
+g.round(47.6, 49.4, 10.0, 1.8, 'od_green', mag=True)
+g.round(49.4, 51.0, 10.0, 0.9, 'steel', mag=True)            # piezo fuze
+g.round(42.6, 43.0, 10.0, 3.45, 'black_metal', mag=True)     # marking band
+g.sight = (17.0, 12.6, -1.55); g.grip = (23.6, 6.4)
+g.muzzle = (38.3, 10.0); g.bore_d = 1.8
+g.support = (32.0, 6.8, 0); g.mag_dir = (1.0, 0.0)
+
+g = gun('m72_law', 880, 'launcher')
+g.round(0.0, 33.0, 10.0, 2.2, 'od_green')                    # inner tube (extended)
+g.round(0.0, 17.5, 10.0, 2.55, 'od_green')                   # outer tube
+g.round(0.0, 0.8, 10.0, 2.7, 'black_metal')                  # rear cover ring
+g.round(32.3, 33.2, 10.0, 2.4, 'black_metal')                # front ring
+g.round(17.3, 17.8, 10.0, 2.7, 'black_metal')                # telescoping joint
+g.round(27.0, 28.2, 10.0, 2.25, 'brass')                     # yellow HEAT band
+g.b(9.0, 15.0, 11.2, 12.2, 1.1, 'black_metal')               # trigger housing on top
+g.b(12.6, 13.8, 12.2, 12.75, 0.75, 'rubber')                 # trigger bar
+g.b(6.8, 7.6, 11.2, 13.4, 0.8, 'black_metal')                # pop-up rear sight
+g.b(6.8, 7.6, 13.0, 13.4, 1.4, 'black_metal')
+g.b(24.0, 24.4, 11.1, 13.9, 0.25, 'black_metal', z=0.7)      # front sight frame
+g.b(24.0, 24.4, 11.1, 13.9, 0.25, 'black_metal', z=-0.7)
+g.b(24.0, 24.4, 13.7, 13.95, 1.6, 'black_metal')
+g.b(24.05, 24.35, 12.4, 12.6, 1.2, 'glass')                  # reticle glass
+g.b(2.0, 31.0, 8.55, 8.7, 0.3, 'od_green', z=1.25)           # sling
+g.sight = (7.2, 13.1, 0); g.grip = (12.0, 8.8)
+g.muzzle = (33.2, 10.0); g.bore_d = 2.0
+g.support = (21.0, 8.8, 0)
+
+g = gun('m320', 600, 'launcher')
+g.b(0.0, 7.8, 6.2, 10.4, 1.5, 'polymer')                     # collapsible stock
+g.b(2.0, 6.5, 7.2, 9.4, 1.55, 'rubber')
+g.b(0.0, 0.6, 5.6, 10.8, 1.8, 'rubber')                      # butt pad
+g.b(7.0, 12.0, 8.6, 9.4, 0.9, 'black_metal')                 # stock tube
+g.b(11.0, 17.0, 7.8, 11.8, 2.5, 'polymer')                   # receiver
+g.b(12.0, 14.6, 2.6, 8.0, 1.9, 'polymer', tilt=-22.5, pivot=(13.3, 8.0))   # grip
+g.b(14.2, 17.6, 6.0, 6.5, 1.0, 'polymer')                    # trigger guard
+g.b(17.2, 17.7, 6.0, 7.8, 1.0, 'polymer')
+g.b(15.3, 15.8, 6.5, 7.6, 0.45, 'steel')                     # trigger
+g.b(12.4, 16.0, 11.8, 12.4, 1.4, 'black_metal')              # rail
+g.b(13.0, 13.8, 12.4, 13.5, 1.0, 'black_metal')              # rear sight
+g.b(13.1, 13.7, 13.0, 13.3, 1.05, 'rubber')
+g.b(16.8, 18.2, 9.0, 10.0, 1.1, 'steel', z=1.3)              # barrel latch
+g.round(17.0, 29.0, 10.6, 2.6, 'black_metal', mag=True)      # 40 mm barrel (swings out to load)
+g.round(28.4, 29.2, 10.6, 2.75, 'gunmetal', mag=True)
+g.b(26.8, 27.3, 11.9, 13.75, 0.3, 'black_metal', mag=True)   # front sight post
+g.b(19.0, 26.0, 8.9, 9.5, 1.0, 'black_metal', mag=True)      # barrel guide
+g.b(18.2, 20.2, 11.8, 14.4, 0.25, 'black_metal', z=-1.45)    # folded leaf sight (left)
+g.sight = (13.4, 13.7, 0); g.grip = (13.3, 4.6)
+g.muzzle = (29.2, 10.6); g.bore_d = 2.3
+g.support = (23.0, 8.8, 0); g.port = (17.2, 10.6, 0); g.hinge = (17.0, 9.2)
+
 # ------------------------------------------------------------------ attachment geometry (gun-space, relative)
 SUPPRESSOR_LEN = 6.0
 
@@ -877,6 +961,7 @@ GUN_SLOTS = {
     'aug': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'remington_870': ['OPTIC', 'MAGAZINE', 'SIDE'],
     'benelli_m4': ['OPTIC', 'MAGAZINE', 'SIDE'], 'svd': ['MUZZLE', 'MAGAZINE', 'UNDERBARREL'], 'm24': ['MUZZLE', 'UNDERBARREL'],
     'barrett_m82': ['UNDERBARREL'], 'sw_686': [], 'double_barrel': [], 'mosin_nagant': ['MUZZLE'], 'm249': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'], 'pkm': ['OPTIC', 'UNDERBARREL'],
+    'rpg7': [], 'm72_law': [], 'm320': [],
 }
 NO_ACOG = ('pistol', 'shotgun')
 
@@ -960,7 +1045,7 @@ def element(p, fr):
     return el
 
 
-CLASS_BOOST = {'pistol': 1.45, 'smg': 1.12, 'rifle': 1.0, 'shotgun': 1.0, 'sniper': 0.95, 'lmg': 0.95}
+CLASS_BOOST = {'pistol': 1.45, 'smg': 1.12, 'rifle': 1.0, 'shotgun': 1.0, 'sniper': 0.95, 'lmg': 0.95, 'launcher': 0.95}
 FP_HIP_TARGET = (0.0, 0.0, 0.0)       # sight point is placed at the hand origin; hand pos handles the rest
 GUI_ROT = [0, -90, 0]
 TP_ROT = [0, 0, 0]
@@ -1353,6 +1438,17 @@ def build_small():
     small_model('gas_system', [Part(1, 15, 5, 6.2, 1.2, 'black_metal'), Part(1.01, 14.99, 5.1, 6.1, 1.0, 'black_metal', roll=True),
                                Part(12, 14, 3, 7, 1.6, 'black_metal'), Part(1, 5, 4.6, 6.6, 1.8, 'steel')])
     small_model('wooden_stock', [Part(0, 7, 2, 9, 2.2, 'wood'), Part(6, 15, 4.5, 9.5, 1.9, 'wood'), Part(0, 0.6, 2, 9, 2.3, 'rubber')])
+    # rockets (lying, x = length)
+    small_model('rocket_pg7', [Part(0.5, 5.0, 3.4, 4.6, 1.2, 'od_green'), Part(0.5, 5.0, 3.5, 4.5, 1.0, 'od_green', roll=True),
+                               Part(0.2, 0.7, 2.6, 5.4, 0.25, 'steel', z=0.0), Part(0.2, 0.7, 3.85, 4.15, 2.8, 'steel'),
+                               Part(5.0, 6.5, 3.0, 5.0, 2.0, 'od_green'), Part(6.5, 10.5, 2.3, 5.7, 3.4, 'od_green'),
+                               Part(6.5, 10.5, 2.6, 5.4, 2.8, 'od_green', roll=True),
+                               Part(10.5, 13.0, 2.8, 5.2, 2.4, 'od_green'), Part(13.0, 14.6, 3.3, 4.7, 1.4, 'od_green'),
+                               Part(14.6, 15.8, 3.7, 4.3, 0.6, 'steel'), Part(7.0, 7.5, 2.25, 5.75, 3.45, 'black_metal')])
+    small_model('rocket_66mm', [Part(1.0, 9.0, 3.5, 4.5, 1.0, 'gunmetal'), Part(0.6, 1.4, 2.6, 5.4, 0.2, 'steel'),
+                                Part(0.6, 1.4, 3.9, 4.1, 2.8, 'steel'), Part(9.0, 13.0, 2.8, 5.2, 2.4, 'od_green'),
+                                Part(9.0, 13.0, 3.0, 5.0, 2.0, 'od_green', roll=True), Part(13.0, 14.6, 3.3, 4.7, 1.4, 'od_green'),
+                                Part(14.6, 15.4, 3.75, 4.25, 0.5, 'steel'), Part(10.0, 10.6, 2.75, 5.25, 2.45, 'brass')])
     small_model('polymer_stock', [Part(0, 7, 2, 9, 2.2, 'polymer'), Part(5, 9, 3, 8, 2.0, 'polymer'), Part(8, 16, 5.6, 7.2, 1.4, 'black_metal'),
                                   Part(0, 0.6, 2, 9, 2.3, 'rubber'), Part(1.5, 5.5, 3.5, 6.5, 2.25, 'rubber')])
 

@@ -169,7 +169,48 @@ public final class DevAutoTest {
 
     // ------------------------------------------------------------------ early survival guns
     private static void earlyScenes() {
-        String[] ids = {"sw_686", "double_barrel", "mosin_nagant"};
+        gunScenes("early", new String[]{"sw_686", "double_barrel", "mosin_nagant"}, new int[]{15, 46, 52});
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    private static void launcherScenes() {
+        gunScenes("launch", new String[]{"rpg7", "m72_law", "m320"}, new int[]{80, 0, 40});
+        // an RPG at a tank, seen from the side
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.TANK, 6.5, 26.5, 90f);
+            sp.getInventory().setItem(8, gun("rpg7"));
+            sp.teleportTo(lvl, 0.5, -60, 4.5, 0f, 0f);
+        }));
+        step(10, mc -> {
+            select(mc, 8);
+            mc.player.setYRot(-15f);
+            mc.player.setXRot(-2f);
+        });
+        step(10, mc -> {});
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(1, mc -> shot(mc, "launch_fire"));
+        step(2, mc -> {
+            shot(mc, "launch_flight");
+            server(mc, sp -> {
+                for (var e : sp.serverLevel().getEntities((net.minecraft.world.entity.Entity) null, sp.getBoundingBox().inflate(40), x -> true))
+                    LOG.info("ENT {} at {} v={}", e.getType(), e.position(), e.getDeltaMovement());
+                LOG.info("PLAYER rot {} {} hp {}", sp.getYRot(), sp.getXRot(), sp.getHealth());
+            });
+        });
+        step(4, mc -> shot(mc, "launch_impact"));
+        step(5, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    private static void gunScenes(String prefix, String[] ids, int[] totals) {
         step(20, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
             lvl.setDayTime(6000);
@@ -185,37 +226,33 @@ public final class DevAutoTest {
             }
             sp.teleportTo(lvl, 0.5, -60, -2.2, 180f, 10f);
         }));
-        step(25, mc -> shot(mc, "early_frames"));
+        step(25, mc -> shot(mc, prefix + "_frames"));
         step(5, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), 0.5, -60, 0.5, 0f, 4f)));
         step(10, mc -> {
             mc.player.setYRot(0f);
             mc.player.setXRot(4f);
         });
-        int[] totals = {15, 46, 52};
         float[] phases = {0.06f, 0.2f, 0.4f, 0.55f, 0.7f, 0.85f};
         for (int i = 0; i < ids.length; i++) {
             String id = ids[i];
             int total = totals[i];
             step(5, mc -> server(mc, sp -> sp.getInventory().setItem(8, gun(id))));
             step(3, mc -> select(mc, 8));
-            step(20, mc -> shot(mc, "early_hip_" + id));
+            step(20, mc -> shot(mc, prefix + "_hip_" + id));
             step(2, mc -> key(mc.options.keyUse, true));
-            step(25, mc -> shot(mc, "early_ads_" + id));
+            step(25, mc -> shot(mc, prefix + "_ads_" + id));
             step(2, mc -> key(mc.options.keyUse, false));
             step(15, mc -> {});
+            if (total <= 0) continue;
             for (float ph : phases) {
                 step(1, mc -> reloadAt(total, ph, 3));
-                step(3, mc -> shot(mc, "early_reload_" + id + "_" + Math.round(ph * 100)));
+                step(3, mc -> shot(mc, prefix + "_reload_" + id + "_" + Math.round(ph * 100)));
             }
             step(1, mc -> reloadAt(total, 0f, 0));
         }
         step(5, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-        step(20, mc -> shot(mc, "early_third"));
+        step(20, mc -> shot(mc, prefix + "_third"));
         step(5, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
-        step(10, mc -> {
-            LOG.info("AUTOTEST DONE");
-            mc.stop();
-        });
     }
 
     // ------------------------------------------------------------------ vehicles
@@ -691,6 +728,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("early")) {
             earlyScenes();
+            return;
+        }
+        if (SCENE.equals("launchers")) {
+            launcherScenes();
             return;
         }
         if (SCENE.equals("vehicles")) {

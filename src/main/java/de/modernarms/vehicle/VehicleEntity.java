@@ -839,7 +839,7 @@ public class VehicleEntity extends Entity {
         float cls = armorClass();
         float f = cls <= 0.1f || kind.penetration >= cls ? 1f : 0.3f * kind.penetration / cls;
         boolean defeated = false;
-        if (has(VehicleUpgrade.TANK_ERA) && (kind == ShellEntity.Kind.AP_120 || kind == ShellEntity.Kind.ATGM || kind == ShellEntity.Kind.HE_120)) {
+        if (has(VehicleUpgrade.TANK_ERA) && kind.antiTank()) {
             f *= 0.55f;
             defeated = true;
         }

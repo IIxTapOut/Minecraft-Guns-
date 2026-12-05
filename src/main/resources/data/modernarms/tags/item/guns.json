@@ -18,6 +18,9 @@
     "modernarms:pkm",
     "modernarms:sw_686",
     "modernarms:double_barrel",
-    "modernarms:mosin_nagant"
+    "modernarms:mosin_nagant",
+    "modernarms:rpg7",
+    "modernarms:m72_law",
+    "modernarms:m320"
   ]
 }

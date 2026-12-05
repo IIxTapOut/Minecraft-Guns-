@@ -485,4 +485,130 @@ public class VehicleGameTests {
             h.succeed();
         });
     }
+
+    // ------------------------------------------------------------------ infantry anti-tank weapons
+
+    /** A shooter holding the given launcher (loaded), driven through the real server weapon logic. */
+    private static ServerPlayer gunner(GameTestHelper h, String gun, Vec3 rel, float yaw) {
+        ServerPlayer p = player(h);
+        Vec3 pos = h.absoluteVec(rel);
+        p.moveTo(pos.x, pos.y, pos.z, yaw, 0f);
+        p.setYHeadRot(yaw);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, ModItems.GUNS.get(gun).get().createFull());
+        return p;
+    }
+
+    private static void tick(ServerPlayer p) {
+        de.modernarms.gun.GunServerHandler.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));
+    }
+
+    private static void pull(ServerPlayer p, boolean down) {
+        de.modernarms.gun.GunServerHandler.handleAction(p, de.modernarms.network.GunActionPayload.Action.TRIGGER, down);
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 200)
+    public static void rpgKnocksOutTanksAndReloads(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity tank = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 7.5), 90f);
+        ServerPlayer p = gunner(h, "rpg7", new Vec3(4.5, 2, 1.5), 0f);
+        p.getInventory().setItem(1, new ItemStack(ModItems.ROCKET_PG7.get(), 2));
+        float hp = tank.getHealth();
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            tick(p);
+            if (t[0] == 12) pull(p, true);
+            if (t[0] == 13) {
+                pull(p, false);
+                h.assertTrue(de.modernarms.gun.GunHelper.data(p.getMainHandItem()).ammo() == 0, "rocket away");
+            }
+            if (t[0] == 30) h.assertTrue(hp - tank.getHealth() >= 100f, "shaped charge goes through tank armour: " + (hp - tank.getHealth()));
+            if (t[0] == 32) de.modernarms.gun.GunServerHandler.handleAction(p, de.modernarms.network.GunActionPayload.Action.RELOAD, true);
+            if (t[0] == 32 + de.modernarms.gun.Guns.RPG7.reloadTicks() + 4) {
+                h.assertTrue(de.modernarms.gun.GunHelper.data(p.getMainHandItem()).ammo() == 1, "new rocket in the tube");
+                h.assertTrue(p.getInventory().countItem(ModItems.ROCKET_PG7.get()) == 1, "one rocket used");
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 100)
+    public static void backblastHurtsWhoeverIsBehind(GameTestHelper h) {
+        backstop(h);
+        ServerPlayer p = gunner(h, "m72_law", new Vec3(4.5, 2, 5.5), 0f);
+        Mob behind = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 2, 2));
+        float hp = behind.getHealth();
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            tick(p);
+            if (t[0] == 12) pull(p, true);
+            if (t[0] == 13) {
+                pull(p, false);
+                h.assertTrue(behind.getHealth() < hp, "the zombie behind the tube caught the backblast");
+                h.assertTrue(p.getMainHandItem().isEmpty(), "the empty M72 tube is thrown away");
+            }
+            if (t[0] == 30) {
+                // a wall right behind the shooter throws the blast back
+                h.setBlock(new BlockPos(4, 3, 4), Blocks.STONE);
+                h.setBlock(new BlockPos(4, 2, 4), Blocks.STONE);
+                p.getInventory().setItem(0, ModItems.GUNS.get("m72_law").get().createFull());
+                p.setHealth(p.getMaxHealth());
+            }
+            if (t[0] == 60) pull(p, true); // (after the 40 tick cycle time)
+            if (t[0] == 61) {
+                pull(p, false);
+                h.assertTrue(p.getHealth() < p.getMaxHealth(), "firing with a wall at your back hurts: hp " + p.getHealth()
+                        + " hand " + p.getMainHandItem() + " eye " + p.getEyePosition() + " wall " + h.absolutePos(new BlockPos(4, 3, 4)));
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 120)
+    public static void grenadeLauncherLobsHeRounds(GameTestHelper h) {
+        backstop(h);
+        ServerPlayer p = gunner(h, "m320", new Vec3(4.5, 2, 1.5), 0f);
+        Mob zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 2, 8));
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            tick(p);
+            if (t[0] == 12) pull(p, true);
+            if (t[0] == 13) {
+                pull(p, false);
+                var shells = h.getLevel().getEntitiesOfClass(ShellEntity.class, p.getBoundingBox().inflate(4));
+                h.assertTrue(shells.size() == 1 && shells.get(0).kind() == ShellEntity.Kind.HE_40MM, "40 mm grenade in the air");
+            }
+            if (t[0] == 60) {
+                h.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "the grenade landed by the zombie");
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void slatAndReactiveArmourBlunTheRockets(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var level = h.getLevel();
+        ShellEntity probe = new ShellEntity(level, null, ShellEntity.Kind.RPG, Vec3.ZERO, Vec3.ZERO);
+        VehicleEntity ifv = spawn(h, VehicleType.IFV, new Vec3(4.5, 2, 6.5), 0f);
+        float hp = ifv.getHealth();
+        ifv.shellHit(probe, ShellEntity.Kind.RPG, null);
+        float bare = hp - ifv.getHealth();
+        use(ifv, p, new ItemStack(VehicleUpgrade.IFV_SLAT.item()));
+        hp = ifv.getHealth();
+        ifv.shellHit(probe, ShellEntity.Kind.RPG, null);
+        h.assertTrue(hp - ifv.getHealth() < bare * 0.5f, "slat cage sets the RPG off early");
+        VehicleEntity tank = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
+        hp = tank.getHealth();
+        tank.shellHit(probe, ShellEntity.Kind.LAW, null);
+        float law = hp - tank.getHealth();
+        use(tank, p, new ItemStack(VehicleUpgrade.TANK_ERA.item()));
+        hp = tank.getHealth();
+        tank.shellHit(probe, ShellEntity.Kind.LAW, null);
+        h.assertTrue(hp - tank.getHealth() < law * 0.6f, "ERA against the LAW");
+        h.succeed();
+    }
 }

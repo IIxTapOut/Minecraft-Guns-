@@ -12,6 +12,8 @@ public enum Blueprint {
     RIFLE("rifle", List.of("ak47", "m4a1", "aug")),
     MARKSMAN("marksman", List.of("svd", "m24", "barrett_m82")),
     LMG("lmg", List.of("m249", "pkm")),
+    /** Anti-tank and grenade launchers. */
+    LAUNCHER("launcher", List.of("rpg7", "m72_law", "m320")),
     /** Armoured vehicles: main battle tank and infantry fighting vehicle. */
     ARMOR("armor", List.of("tank", "ifv"));
 

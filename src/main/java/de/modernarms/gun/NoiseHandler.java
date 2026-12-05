@@ -37,6 +37,7 @@ public final class NoiseHandler {
             case RIFLE -> 48;
             case LMG -> 56;
             case SNIPER -> 64;
+            case LAUNCHER -> st.caliber() == Caliber.G40 ? 32 : 72;
         };
     }
 

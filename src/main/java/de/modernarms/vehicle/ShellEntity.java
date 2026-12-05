@@ -44,6 +44,10 @@ public class ShellEntity extends ThrowableItemProjectile {
         HE_25MM(1.2f, 5, 14f, 0.006f, 0.9f, 0, () -> ModItems.AUTOCANNON_25MM.get()),
         /** Guided anti-tank missile with a shaped charge. */
         ATGM(2.2f, 6, 150f, 0f, 2.6f, 0, () -> ModItems.ATGM_MISSILE.get()),
+        /** RPG-7 rocket: shaped charge that beats tank armour, the motor kicks in after a few metres. */
+        RPG(2.2f, 8, 120f, 0.012f, 1.6f, 0, () -> ModItems.ROCKET_PG7.get()),
+        /** M72 rocket: lighter shaped charge, still enough for a tank's flank. */
+        LAW(1.8f, 6, 90f, 0.012f, 1.25f, 0, () -> ModItems.ROCKET_66MM.get()),
         /** Smoke grenade from a vehicle discharger: bursts into a smoke screen after a short flight. */
         SMOKE(0f, 0, 0f, 0.035f, 0f, 14, () -> ModItems.SMOKE_CANISTER.get());
 
@@ -71,7 +75,12 @@ public class ShellEntity extends ThrowableItemProjectile {
 
         /** Rockets and missiles: what slat armour is made for. */
         public boolean rocket() {
-            return this == ATGM;
+            return this == ATGM || this == RPG || this == LAW;
+        }
+
+        /** Shaped charges and penetrators: what reactive armour is made for. */
+        public boolean antiTank() {
+            return this == AP_120 || this == HE_120 || this == ATGM || this == RPG || this == LAW;
         }
     }
 
@@ -119,10 +128,17 @@ public class ShellEntity extends ThrowableItemProjectile {
     public void tick() {
         Vec3 before = position();
         if (!level().isClientSide && kind == Kind.ATGM) guide();
+        if (!level().isClientSide && kind == Kind.RPG && life >= 2) {
+            // sustainer motor: accelerates to ~300 m/s and flattens the arc
+            Vec3 v = getDeltaMovement();
+            double speed = v.length();
+            if (speed < 14.5) setDeltaMovement(v.scale(Math.min(14.5, speed + 1.2) / speed));
+        }
         super.tick();
         if (isRemoved()) return;
         life++;
-        if (life > (kind == Kind.ATGM ? 240 : 400)) {
+        // the RPG's warhead self-destructs after ~900 m
+        if (life > (kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : 400)) {
             if (!level().isClientSide && kind.blast > 0) detonate(position());
             discard();
             return;
@@ -137,7 +153,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     private void trail(Vec3 before) {
         Vec3 now = position();
         switch (kind()) {
-            case ATGM -> {
+            case ATGM, RPG, LAW -> {
                 level().addParticle(ParticleTypes.FLAME, before.x, before.y, before.z, 0, 0, 0);
                 for (int i = 0; i < 3; i++) {
                     Vec3 p = before.lerp(now, i / 3.0);

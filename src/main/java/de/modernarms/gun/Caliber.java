@@ -15,7 +15,13 @@ public enum Caliber {
     C762X54R("7.62x54mmR", "ammo_762x54r"),
     C762X51("7.62x51mm NATO", "ammo_762x51"),
     G12("12 Gauge", "ammo_12g"),
-    C50BMG(".50 BMG", "ammo_50bmg");
+    C50BMG(".50 BMG", "ammo_50bmg"),
+    /** RPG-7 rocket grenade (85 mm warhead). */
+    PG7("PG-7V 85 mm", "rocket_pg7"),
+    /** M72 LAW rocket: only used to build new launchers, the tube is thrown away after the shot. */
+    R66("66 mm", "rocket_66mm"),
+    /** Low velocity 40 mm grenade (M320, vehicle Mk 19). */
+    G40("40x46 mm", "grenade_40mm");
 
     /** Bullet diameter in mm (shotgun: a single pellet). */
     public float diameterMm() {
@@ -29,6 +35,9 @@ public enum Caliber {
             case C762X39, C762X54R, C762X51 -> 7.8f;
             case G12 -> 8.4f;
             case C50BMG -> 12.9f;
+            case PG7 -> 85f;
+            case R66 -> 66f;
+            case G40 -> 40f;
         };
     }
 
@@ -43,4 +52,9 @@ public enum Caliber {
     public String display() { return display; }
 
     public String itemId() { return itemId; }
+
+    /** Rockets and grenades: fired as explosive projectiles, not bullets. */
+    public boolean explosive() {
+        return this == PG7 || this == R66 || this == G40;
+    }
 }

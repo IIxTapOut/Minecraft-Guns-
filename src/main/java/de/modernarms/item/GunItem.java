@@ -116,14 +116,26 @@ public class GunItem extends Item {
             tip.add(Component.translatable("tooltip.modernarms.stat.ammo_kind").withStyle(ChatFormatting.GRAY).append(": ")
                     .append(Component.translatable("ammo_kind.modernarms." + d.ammoKind().key()).withStyle(ChatFormatting.BLUE)));
         }
-        String dmg = stats.pellets() > 1
-                ? stats.pellets() + " × " + fmt(GunHelper.damage(stats, d))
-                : fmt(GunHelper.damage(stats, d));
-        tip.add(line("damage", dmg));
-        tip.add(line("rpm", String.valueOf(stats.rpm())));
-        tip.add(line("velocity", (int) stats.muzzleVelocity() + " m/s"));
-        tip.add(line("range", (int) stats.effectiveRange() + " m"));
-        tip.add(line("armor_pen", Math.round(stats.armorPenetration() * 100) + " %"));
+        if (stats.gunClass() == de.modernarms.gun.GunClass.LAUNCHER) {
+            // what the warhead does matters, not a bullet's numbers
+            String w = stats.caliber().name().toLowerCase(Locale.ROOT);
+            tip.add(Component.translatable("tooltip.modernarms.warhead." + w).withStyle(ChatFormatting.GOLD));
+            tip.add(line("velocity", (int) stats.muzzleVelocity() + " m/s"));
+            tip.add(line("range", (int) stats.effectiveRange() + " m"));
+            if (stats.caliber() != de.modernarms.gun.Caliber.G40)
+                tip.add(Component.translatable("tooltip.modernarms.backblast").withStyle(ChatFormatting.RED));
+            if (stats.disposable())
+                tip.add(Component.translatable("tooltip.modernarms.disposable").withStyle(ChatFormatting.GRAY));
+        } else {
+            String dmg = stats.pellets() > 1
+                    ? stats.pellets() + " × " + fmt(GunHelper.damage(stats, d))
+                    : fmt(GunHelper.damage(stats, d));
+            tip.add(line("damage", dmg));
+            tip.add(line("rpm", String.valueOf(stats.rpm())));
+            tip.add(line("velocity", (int) stats.muzzleVelocity() + " m/s"));
+            tip.add(line("range", (int) stats.effectiveRange() + " m"));
+            tip.add(line("armor_pen", Math.round(stats.armorPenetration() * 100) + " %"));
+        }
         MutableComponent modes = Component.empty();
         for (int i = 0; i < stats.fireModes().size(); i++) {
             FireMode m = stats.fireModes().get(i);

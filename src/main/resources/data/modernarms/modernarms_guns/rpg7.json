@@ -1,0 +1,26 @@
+{
+  "class": "launcher",
+  "caliber": "pg7",
+  "damage": 0.0,
+  "rpm": 30,
+  "magazine": 1,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 115.0,
+  "recoil_vertical": 2.5,
+  "recoil_horizontal": 0.8,
+  "hip_spread": 3.5,
+  "ads_spread": 0.5,
+  "reload_ticks": 80,
+  "empty_reload_extra_ticks": 0,
+  "effective_range": 300.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.0,
+  "ads_zoom": 2.7,
+  "aim_ticks": 10,
+  "attachment_slots": [],
+  "sound_volume": 8.0,
+  "knockback": 0.0
+}
