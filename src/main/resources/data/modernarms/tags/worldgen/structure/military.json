@@ -2,6 +2,7 @@
   "values": [
     "modernarms:mercenary_camp",
     "modernarms:checkpoint",
-    "modernarms:bunker"
+    "modernarms:bunker",
+    "modernarms:mercenary_base"
   ]
 }

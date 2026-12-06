@@ -332,6 +332,22 @@ halten Abstand zu Dörfern.
 * **Bunker:** getarnter Betonbunker mit Schießscharten und Panzertür (Knopf drücken). Darunter eine
   Waffenkammer mit Werkbank, Kisten und Munitionsfässern sowie ein Mannschaftsraum mit
   Etagenbetten, 4 Söldner. Die reichste Beute.
+* **Söldnerstützpunkt** (selten, offene Ebenen, Savanne, Wüste, Tundra): ein ummauertes Gelände mit Sandsackwall,
+  Stacheldraht, Tor mit Schranke und Wachhaus, zwei Wachtürmen mit Scharfschützen, Gefechtsstand mit Dachstellung
+  und Funkmast, Zelten, Munitions- und Treibstofflager. Die Besatzung bedient selbst **zwei schwere MGs, einen
+  Mörser** (er schießt sich mit jeder Granate näher ein, aber nie in die eigenen Leute) und den Turm geparkter
+  Fahrzeuge.
+  * **Stärke nach Entfernung vom Weltspawn:** Stufe 1 (unter 800 Blöcken) mit Jeep, Stufe 2 (bis 2000) mit
+    zusätzlichem MRAP und mehr Söldnern, Stufe 3 (weiter draußen) dazu ein **Kampfpanzer** und Scharfschützen. Eine
+    Leiste oben zeigt die verbleibenden Verteidiger.
+  * Gerät der Kampf gegen sie, funkt der Gefechtsstand **Verstärkung** herbei, die am Tor eintrifft (so viele Wellen
+    wie die Stufe).
+  * Fällt der letzte Verteidiger, ist der Stützpunkt **eingenommen**: Beute am Funkgerät (je Stufe mehr), Erfahrung,
+    der Fortschritt *Stützpunkt eingenommen* – und die Fahrzeuge gehören dir. Das Funkgerät lässt sich erst danach
+    abbauen; Rechtsklick zeigt die Lage.
+  * Hier lohnen sich Artillerie, Drohne, Kampfhubschrauber und AC-130.
+* **Feindliche Fahrzeuge:** In ein Söldnerfahrzeug, an dessen Waffe noch jemand sitzt, kommst du nicht hinein –
+  erst die Besatzung ausschalten. Ein leeres steigst du einfach ein und **erbeutest** es.
 * Die Wachen bleiben dauerhaft (verschwinden nicht), Kisten haben eigene Loot-Tabellen.
 * **Sandsäcke** (Wolle + 4 Sand → 4): mit der Schaufel schnell abbaubar, aber so explosionsfest wie Stein.
 * **Waffenkisten** in Strukturen: Verliese, Minen, Schiffswracks, Waffenschmiede, Tempel,
@@ -778,13 +794,13 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 129 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 133 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
-  normale Welt und fotografiert die generierten Militärstrukturen, `-Pscene=gear` die Schutzausrüstung,
+  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen und Einnahme), `-Pscene=gear` die Schutzausrüstung,
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,

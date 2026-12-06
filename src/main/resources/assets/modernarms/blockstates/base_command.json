@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "captured=false,facing=north": {
+      "model": "modernarms:block/base_command",
+      "y": 0
+    },
+    "captured=false,facing=east": {
+      "model": "modernarms:block/base_command",
+      "y": 90
+    },
+    "captured=false,facing=south": {
+      "model": "modernarms:block/base_command",
+      "y": 180
+    },
+    "captured=false,facing=west": {
+      "model": "modernarms:block/base_command",
+      "y": 270
+    },
+    "captured=true,facing=north": {
+      "model": "modernarms:block/base_command_taken",
+      "y": 0
+    },
+    "captured=true,facing=east": {
+      "model": "modernarms:block/base_command_taken",
+      "y": 90
+    },
+    "captured=true,facing=south": {
+      "model": "modernarms:block/base_command_taken",
+      "y": 180
+    },
+    "captured=true,facing=west": {
+      "model": "modernarms:block/base_command_taken",
+      "y": 270
+    }
+  }
+}

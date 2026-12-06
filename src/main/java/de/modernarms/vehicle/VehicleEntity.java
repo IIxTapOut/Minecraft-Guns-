@@ -407,8 +407,8 @@ public class VehicleEntity extends Entity {
         if (g != null) return g;
         LivingEntity c = getControllingPassenger();
         if (c != null) return c;
-        // a soldier manning an emplacement works it from the only seat
-        return type.emplacement && getFirstPassenger() instanceof LivingEntity le ? le : null;
+        // a soldier manning an emplacement works it from the only seat; a crewman alone in a parked vehicle mans its gun
+        return getFirstPassenger() instanceof LivingEntity le && !(le instanceof Player) ? le : null;
     }
 
     /** Driver and a separate gunner aboard: each works their own weapons. */
@@ -617,6 +617,27 @@ public class VehicleEntity extends Entity {
         updateTurret();
         if (level().isClientSide) clientTick();
         else serverTick();
+    }
+
+    // ------------------------------------------------------------------ enemy vehicles
+
+    /** Side a vehicle placed with a mercenary base belongs to: their crews man it, a player who takes it over captures it. */
+    public static final String MERCENARY = "mercenary";
+    private String faction = "";
+
+    public boolean hostile() {
+        return MERCENARY.equals(faction);
+    }
+
+    public void setFaction(String f) {
+        faction = f == null ? "" : f;
+    }
+
+    /** Someone other than a player sits aboard a hostile vehicle. */
+    public boolean enemyCrewAboard() {
+        if (!hostile()) return false;
+        for (Entity e : getPassengers()) if (!(e instanceof Player) && e.isAlive()) return true;
+        return false;
     }
 
     /** This side moves the vehicle (it did last tick). */
@@ -2301,6 +2322,16 @@ public class VehicleEntity extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack st = player.getItemInHand(hand);
         boolean client = level().isClientSide;
+        if (enemyCrewAboard()) {
+            // the crew has to be dealt with first
+            if (!client) player.displayClientMessage(Component.translatable("message.modernarms.vehicle.enemy_crew"), true);
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (hostile() && !client) {
+            setFaction("");
+            player.displayClientMessage(Component.translatable("message.modernarms.vehicle.captured",
+                    Component.translatable("item.modernarms." + type.itemId())), true);
+        }
         if (st.getItem() instanceof JerryCanItem) {
             if (!client) refuel(player, st);
             return InteractionResult.sidedSuccess(client);
@@ -2506,6 +2537,7 @@ public class VehicleEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
+        if (enemyCrewAboard() && !(passenger instanceof de.modernarms.entity.MercenaryEntity)) return false;
         return getPassengers().size() < type.seats.size() && tower() == null;
     }
 
@@ -2791,11 +2823,13 @@ public class VehicleEntity extends Entity {
             if (terminal != null) tag.putLong("Terminal", terminal.asLong());
         }
         if (towerId != null) tag.putUUID("TowedBy", towerId);
+        if (!faction.isEmpty()) tag.putString("Faction", faction);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         loadState(tag);
+        faction = tag.getString("Faction");
         turretYaw = prevTurretYaw = tag.getFloat("Turret");
         entityData.set(THERMAL, tag.getBoolean("Thermal"));
         entityData.set(SENSOR, tag.getBoolean("Sensor"));

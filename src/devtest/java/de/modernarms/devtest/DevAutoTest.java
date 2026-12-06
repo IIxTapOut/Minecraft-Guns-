@@ -56,6 +56,8 @@ public final class DevAutoTest {
     /** Only the first person arm / reload animation scenes (-Parms=true). */
     private static final boolean ARMS = Boolean.getBoolean("modernarms.autotest.arms");
     private static final String SCENE = System.getProperty("modernarms.autotest.scene", "");
+    /** Scenes in a generated world (structures) instead of the flat test world. */
+    private static final boolean NORMAL_WORLD = SCENE.equals("structures") || SCENE.equals("base");
     private static boolean worldCreated;
     private static int inWorldTicks;
     private static final List<Step> steps = new ArrayList<>();
@@ -2586,6 +2588,10 @@ public final class DevAutoTest {
     }
 
     private static void structureScenes() {
+        structureScenes(new String[]{"mercenary_camp", "checkpoint", "bunker", "mercenary_base"});
+    }
+
+    private static void structureScenes(String[] names) {
         step(20, mc -> {
             mc.options.renderDistance().set(8);
             mc.options.hideGui = true;
@@ -2597,7 +2603,7 @@ public final class DevAutoTest {
                 sp.setGameMode(GameType.SPECTATOR);
             });
         });
-        for (String name : new String[]{"mercenary_camp", "checkpoint", "bunker"}) {
+        for (String name : names) {
             int[] tries = {0};
             // locate (searching from a different spot each structure keeps the world varied), then fly there
             step(5, mc -> server(mc, sp -> {
@@ -2650,6 +2656,7 @@ public final class DevAutoTest {
                 }));
                 step(200, mc -> shot(mc, "struct_" + name + "_" + vi));
             }
+            if (name.equals("mercenary_base")) baseExtraScenes();
             if (name.equals("bunker")) {
                 // from the doorway between the two basement rooms (the template centre, so rotation does not matter)
                 for (int yaw = 0; yaw < 360; yaw += 90) {
@@ -2667,6 +2674,52 @@ public final class DevAutoTest {
             LOG.info("AUTOTEST DONE");
             mc.stop();
         });
+    }
+
+    /** The base woken up as a far-out (tier 3) base: heavier vehicles, the guns manned; then it falls. */
+    private static void baseExtraScenes() {
+        de.modernarms.base.BaseCommandBlockEntity[] core = {null};
+        step(10, mc -> server(mc, sp -> {
+            var b = found[0];
+            if (b == null) return;
+            ServerLevel lvl = sp.serverLevel();
+            for (BlockPos p : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()))
+                if (lvl.getBlockEntity(p) instanceof de.modernarms.base.BaseCommandBlockEntity be) core[0] = be;
+            if (core[0] == null) {
+                LOG.error("AUTOTEST base: no command post");
+                return;
+            }
+            core[0].wake(lvl, 3);
+            LOG.info("AUTOTEST base: woke at {} defenders {}", core[0].getBlockPos(), core[0].defenders(lvl).size());
+            sp.setGameMode(GameType.CREATIVE);
+        }));
+        step(300, mc -> server(mc, sp -> {
+            var b = found[0];
+            if (b == null || core[0] == null) return;
+            ServerLevel lvl = sp.serverLevel();
+            int manned = 0;
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, net.minecraft.world.phys.AABB.of(b).inflate(4)))
+                if (!v.getPassengers().isEmpty()) manned++;
+            LOG.info("AUTOTEST base: manned guns {}", manned);
+            double cx = (b.minX() + b.maxX() + 1) / 2.0, cz = (b.minZ() + b.maxZ() + 1) / 2.0;
+            look(sp, cx + 26, b.minY() + 14, cz + 26, cx, b.minY() + 1, cz);
+        }));
+        step(80, mc -> shot(mc, "base_manned"));
+        step(10, mc -> server(mc, sp -> {
+            if (core[0] == null) return;
+            ServerLevel lvl = sp.serverLevel();
+            for (var m : core[0].defenders(lvl)) m.kill();
+            BlockPos c = core[0].getBlockPos();
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().invulnerable = true;
+            sp.teleportTo(lvl, c.getX() + 0.5, c.getY(), c.getZ() + 3.5, 180f, 30f);
+        }));
+        step(80, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> LOG.info("AUTOTEST base: captured {}", core[0] != null && core[0].captured()));
+        });
+        step(20, mc -> shot(mc, "base_captured"));
+        step(5, mc -> mc.options.hideGui = true);
     }
 
     private static void supplyScenes() {
@@ -2760,6 +2813,10 @@ public final class DevAutoTest {
     private static void buildSteps() {
         if (SCENE.equals("structures")) {
             structureScenes();
+            return;
+        }
+        if (SCENE.equals("base")) {
+            structureScenes(new String[]{"mercenary_base"});
             return;
         }
         if (SCENE.equals("supply")) {
@@ -3282,8 +3339,8 @@ public final class DevAutoTest {
             String name = "matest" + System.currentTimeMillis();
             LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.EASY, true,
                     new GameRules(), WorldDataConfiguration.DEFAULT);
-            mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(SCENE.equals("structures") ? 20261205L : 1234L, SCENE.equals("structures"), false),
-                    ra -> ra.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(SCENE.equals("structures") ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
+            mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(NORMAL_WORLD ? 20261205L : 1234L, NORMAL_WORLD, false),
+                    ra -> ra.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(NORMAL_WORLD ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
                     mc.screen);
             return;
         }

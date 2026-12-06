@@ -1,0 +1,88 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "modernarms:chests/arms_cache_large",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_smg",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_rifle",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_marksman",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_lmg",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_launcher",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_armor",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "modernarms:chests/bunker_ammo",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

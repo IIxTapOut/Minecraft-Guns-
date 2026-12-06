@@ -65,5 +65,13 @@ public final class ModBlocks {
             de.modernarms.vehicle.DroneTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                     .strength(3f).sound(SoundType.METAL).noOcclusion().lightLevel(st -> 5));
 
+    /** Radio set in a mercenary base's command post: runs the garrison, cannot be broken while the base holds. */
+    public static final DeferredBlock<de.modernarms.base.BaseCommandBlock> BASE_COMMAND = REGISTER.registerBlock("base_command",
+            de.modernarms.base.BaseCommandBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+                    .strength(3f, 1200f).sound(SoundType.METAL).noOcclusion().lightLevel(st -> 4));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.base.BaseCommandBlockEntity>> BASE_COMMAND_BE =
+            BLOCK_ENTITIES.register("base_command", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.base.BaseCommandBlockEntity::new, BASE_COMMAND.get()).build(null));
+
     private ModBlocks() {}
 }

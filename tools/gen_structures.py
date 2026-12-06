@@ -395,6 +395,203 @@ def bunker():
     return t
 
 
+# ------------------------------------------------------------------ mercenary base: walled compound with guns and vehicles
+BASE_COMMAND = f'{MOD}:base_command'
+
+
+def base():
+    W = 37
+    t = Template(W, 12, W, seed=4)
+    c = 18
+    concrete = [('gray_concrete', 10), ('light_gray_concrete', 2), ('andesite', 1)]
+
+    def vehicle(x, z, vid, yaw, ammo=None, fuel=0.0, xo=0.5, zo=0.5):
+        nbt = {'id': f'{MOD}:{vid}', 'Rotation': [Float(yaw), Float(0.0)], 'Faction': 'mercenary', 'Fuel': Float(fuel),
+               'Ammo': ammo or {}, 'Turret': Float(yaw)}
+        t.entities.append({'pos': [x + xo, 1.0, z + zo], 'blockPos': [x, 1, z], 'nbt': nbt})
+
+    def merc(x, y, z, yaw, role):
+        t.mob(x, y, z, f'{MOD}:mercenary', yaw, {'Role': role})
+
+    # ground: a packed yard, cleared up to the roofs
+    for x in range(1, W - 1):
+        for z in range(1, W - 1):
+            t.set(x, 0, z, t.pick([('gravel', 4), ('packed_mud', 3), ('dirt_path', 3), ('coarse_dirt', 1)]))
+            for y in range(1, 10): t.set(x, y, z, 'air')
+    # perimeter: two sandbags high, a gate in the south wall, barbed wire in front
+    gate = range(c - 2, c + 3)
+    for i in range(1, W - 1):
+        for x, z in ((i, 1), (i, W - 2), (1, i), (W - 2, i)):
+            if z == W - 2 and x in gate: continue
+            t.set(x, 1, z, SANDBAGS)
+            t.set(x, 2, z, SANDBAGS)
+            if (x + z) % 6 == 0: t.set(x, 3, z, SANDBAGS)
+    for i in range(0, W):
+        for x, z in ((i, 0), (i, W - 1), (0, i), (W - 1, i)):
+            if z == W - 1 and c - 3 <= x <= c + 3: continue
+            if t.rnd.random() < 0.8: t.set(x, 1, z, f'{MOD}:barbed_wire')
+    # gate: boom barrier and a guard booth
+    t.set(c - 3, 1, W - 2, 'polished_andesite')
+    t.set(c - 3, 2, W - 2, 'stone_brick_wall')
+    for x in range(c - 2, c + 3):
+        t.set(x, 2, W - 2, 'end_rod', {'facing': 'east'})
+    t.set(c + 3, 1, W - 2, 'stone_brick_wall')
+    for x in range(c + 4, c + 8):
+        for z in range(W - 6, W - 2):
+            edge = x in (c + 4, c + 7) or z in (W - 6, W - 3)
+            for y in (1, 2):
+                t.set(x, y, z, t.pick(concrete) if edge else 'air')
+            t.set(x, 3, z, 'smooth_stone_slab')
+    t.set(c + 4, 2, W - 4, 'glass_pane')
+    t.set(c + 5, 2, W - 3, 'glass_pane')
+    t.set(c + 4, 1, W - 5, 'air')
+    t.set(c + 4, 2, W - 5, 'air')
+
+    def tower(tx, tz):
+        for dx in (0, 2):
+            for dz in (0, 2):
+                t.fill(tx + dx, 1, tz + dz, tx + dx, 7, tz + dz, 'spruce_log')
+        t.fill(tx, 5, tz, tx + 2, 5, tz + 2, 'spruce_planks')
+        for y in range(1, 6):
+            t.set(tx + 1, y, tz + 3, 'ladder', {'facing': 'south'})
+        t.set(tx + 1, 5, tz + 3, 'ladder', {'facing': 'south'})
+        for x in range(tx, tx + 3):
+            for z in range(tz, tz + 3):
+                if (x, z) != (tx + 1, tz + 1) and x in (tx, tx + 2) or z == tz:
+                    if t.get(x, 6, z) in (None, 'minecraft:air'): t.set(x, 6, z, SANDBAGS)
+        t.set(tx + 1, 5, tz + 2, 'spruce_trapdoor', {'half': 'top', 'facing': 'south', 'open': 'false'})
+        t.fill(tx, 8, tz, tx + 2, 8, tz + 2, 'spruce_slab')
+        t.set(tx + 1, 7, tz + 1, 'lantern', {'hanging': 'true'})
+
+    tower(3, 3)
+    tower(W - 6, 3)
+    merc(4, 6, 4, 180, 'sniper')
+    merc(W - 5, 6, 4, 180, 'sniper')
+
+    # command post: concrete block house with a roof position and a radio mast
+    x0, x1, z0, z1 = c - 4, c + 4, 6, 13
+    t.fill(x0, 0, z0, x1, 0, z1, 'polished_andesite')
+    for y in (1, 2, 3):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                edge = x in (x0, x1) or z in (z0, z1)
+                t.set(x, y, z, t.pick(concrete) if edge else 'air')
+    t.fill(x0, 4, z0, x1, 4, z1, 'gray_concrete')
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                if (x + z) % 2 == 0: t.set(x, 5, z, SANDBAGS)
+                else: t.set(x, 5, z, 'air')
+            else:
+                t.set(x, 5, z, 'air')
+    for x in (x0 + 2, x1 - 2):
+        t.set(x, 2, z0, 'iron_bars')
+        t.set(x, 2, z1, 'iron_bars')
+    for z in (z0 + 2, z1 - 2):
+        t.set(x0, 2, z, 'iron_bars')
+        t.set(x1, 2, z, 'iron_bars')
+    t.set(c, 1, z1, 'iron_door', {'half': 'lower', 'facing': 'north', 'hinge': 'left'})
+    t.set(c, 2, z1, 'iron_door', {'half': 'upper', 'facing': 'north', 'hinge': 'left'})
+    t.set(c + 1, 2, z1 + 1, 'stone_button', {'face': 'wall', 'facing': 'south'})
+    t.set(c - 1, 2, z1 - 1, 'stone_button', {'face': 'wall', 'facing': 'north'})
+    # inside: the radio on a desk, map table, bunk, the paymaster's chest; a ladder to the roof
+    t.set(c, 1, z0 + 1, BASE_COMMAND, {'facing': 'north', 'captured': 'false'},
+          {'id': BASE_COMMAND, 'ParkX': [10, 14], 'ParkZ': [19, 19], 'ParkYaw': [180, 180], 'GateX': 0, 'GateZ': 24})
+    t.set(c - 1, 1, z0 + 1, 'cartography_table')
+    t.set(c + 1, 1, z0 + 1, 'spruce_stairs', {'facing': 'south'})
+    t.container(x1 - 1, 1, z0 + 1, 'chest', loot('military_base'), {'facing': 'south'})
+    t.set(x1 - 1, 1, z1 - 2, 'gray_bed', {'part': 'head', 'facing': 'north'})
+    t.set(x1 - 1, 1, z1 - 1, 'gray_bed', {'part': 'foot', 'facing': 'north'})
+    t.set(x0 + 1, 1, z1 - 1, GUNSMITH, {'facing': 'east'})
+    for y in range(1, 5):
+        t.set(x0 + 1, y, z0 + 2, 'ladder', {'facing': 'east'})
+    t.set(x0 + 1, 4, z0 + 2, 'spruce_trapdoor', {'half': 'top', 'facing': 'east', 'open': 'false'})
+    t.set(c, 3, c - 8, 'lantern', {'hanging': 'true'})
+    t.set(c, 3, z1 - 2, 'lantern', {'hanging': 'true'})
+    t.fill(x1 - 1, 5, z0 + 1, x1 - 1, 8, z0 + 1, 'iron_bars')
+    t.set(x1 - 1, 9, z0 + 1, 'lightning_rod')
+    t.fill(c - 6, 1, z1 + 1, c - 6, 5, z1 + 1, 'spruce_fence')
+    t.set(c - 6, 6, z1 + 1, 'black_banner', {'rotation': '8'})
+    merc(c, 1, z0 + 3, 0, 'officer')
+    merc(c - 2, 5, z1 - 1, 0, 'heavy')
+
+    # mortar pit (west), sandbag ring round the tube
+    mx, mz = 7, 18
+    for a in range(0, 360, 20):
+        x = round(mx + 2.2 * math.cos(math.radians(a)))
+        z = round(mz + 2.2 * math.sin(math.radians(a)))
+        t.set(x, 1, z, SANDBAGS)
+    t.set(mx + 2, 1, mz, 'air')
+    t.container(mx - 1, 1, mz + 1, 'barrel', loot('bunker_ammo'), {'facing': 'up'})
+    vehicle(mx, mz, 'mortar', 0, {'mortar_shell': 24})
+
+    # machine gun nests: covering the gate, and the north-east
+    def nest(nx, nz, yaw, open_side):
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                if (dx, dz) == (0, 0): continue
+                if (open_side == 'north' and dz == -1) or (open_side == 'south' and dz == 1): continue
+                t.set(nx + dx, 1, nz + dz, SANDBAGS)
+        vehicle(nx, nz, 'hmg_tripod', yaw, {'ammo_50bmg': 400})
+
+    nest(c - 6, W - 6, 0, 'north')
+    nest(W - 8, 9, 180, 'south')
+    merc(c - 5, 1, W - 8, 0, 'rifleman')
+    merc(W - 10, 1, 11, 180, 'rifleman')
+
+    # barracks tents (centre east)
+    def tent(tx0, tz0, tz1):
+        cloth = [('green_terracotta', 5), ('brown_terracotta', 1)]
+        for z in range(tz0, tz1 + 1):
+            for x, y in ((tx0, 1), (tx0 + 4, 1), (tx0 + 1, 2), (tx0 + 3, 2), (tx0 + 2, 3)):
+                t.set(x, y, z, t.pick(cloth))
+        t.fill(tx0 + 1, 1, tz1, tx0 + 3, 1, tz1, cloth)
+        t.set(tx0 + 2, 2, tz1, t.pick(cloth))
+        t.set(tx0 + 2, 2, tz0 + 2, 'lantern', {'hanging': 'true'})
+        for x in (tx0 + 1, tx0 + 3):
+            t.set(x, 1, tz1 - 1, 'green_bed', {'part': 'head', 'facing': 'south'})
+            t.set(x, 1, tz1 - 2, 'green_bed', {'part': 'foot', 'facing': 'south'})
+
+    tent(24, 14, 21)
+    tent(30, 14, 21)
+    t.container(26, 1, 20, 'chest', loot('military_camp'), {'facing': 'north'})
+
+    # vehicle park (south-east): concrete pad, the jeep, room for heavier vehicles
+    for x in range(22, W - 2):
+        for z in range(25, W - 2):
+            t.set(x, 0, z, t.pick([('gray_concrete', 6), ('light_gray_concrete', 1), ('cyan_terracotta', 0.3)]))
+    for z in range(25, W - 2):
+        for x in (26, 30):
+            if z % 2 == 0: t.set(x, 0, z, 'yellow_concrete')
+    vehicle(24, 29, 'jeep', 180, {'ammo_50bmg': 400}, 40.0)
+    merc(24, 1, 25, 180, 'rifleman')
+
+    # ammunition and fuel dump (south-west)
+    for x in range(4, 11):
+        for z in range(26, 33):
+            t.set(x, 0, z, 'polished_andesite')
+    for x, z in ((4, 26), (5, 26), (4, 27), (4, 28), (6, 26)):
+        t.container(x, 1, z, 'barrel', loot('bunker_ammo'), {'facing': 'up'})
+    t.set(5, 1, 27, 'barrel', {'facing': 'up'})
+    t.set(4, 2, 26, 'barrel', {'facing': 'up'})
+    t.container(9, 1, 27, 'chest', loot('military_base'), {'facing': 'west'})
+    for x, z in ((8, 30), (9, 30), (8, 31), (10, 31)):
+        t.set(x, 1, z, 'spruce_planks')
+    t.set(8, 2, 30, 'spruce_planks')
+    t.fill(7, 1, 32, 10, 1, 32, 'red_terracotta')  # fuel drums
+    for x in range(7, 11):
+        t.set(x, 2, 32, 'iron_trapdoor', {'half': 'bottom', 'facing': 'north', 'open': 'false'})
+    t.set(c - 9, 1, 24, 'campfire', {'lit': 'true'})
+    for x in (c - 11, c - 7):
+        t.set(x, 1, 24, 'stripped_spruce_log', {'axis': 'z'})
+    # lamp posts
+    for x, z in ((c - 3, 16), (c + 3, 16), (c, 30), (12, 22), (22, 23)):
+        t.set(x, 1, z, 'spruce_fence')
+        t.set(x, 2, z, 'spruce_fence')
+        t.set(x, 3, z, 'lantern')
+    return t
+
+
 # ------------------------------------------------------------------ worldgen JSON
 def wjson(rel, obj):
     path = os.path.join(DATA, rel)
@@ -408,11 +605,12 @@ BIOMES = {  # open land only: trees would grow through tents and roads (the grou
     'mercenary_camp': ['plains', 'sunflower_plains', 'savanna', 'savanna_plateau', 'snowy_plains', 'meadow', 'desert',
                        'badlands', 'taiga', 'snowy_taiga'],
     'checkpoint': ['plains', 'sunflower_plains', 'savanna', 'desert', 'snowy_plains', 'meadow', 'badlands'],
+    'mercenary_base': ['plains', 'sunflower_plains', 'savanna', 'snowy_plains', 'desert', 'badlands', 'meadow'],
     'bunker': ['plains', 'sunflower_plains', 'savanna', 'snowy_plains', 'meadow', 'taiga', 'snowy_taiga', 'forest',
                'windswept_hills', 'windswept_savanna'],
 }
 # spacing / separation in chunks, salt
-PLACEMENT = {'mercenary_camp': (36, 14, 917331), 'checkpoint': (40, 16, 552019), 'bunker': (52, 20, 330771)}
+PLACEMENT = {'mercenary_base': (56, 24, 448213), 'mercenary_camp': (36, 14, 917331), 'checkpoint': (40, 16, 552019), 'bunker': (52, 20, 330771)}
 
 
 def worldgen(name, ground_delta=None, offset=0):
@@ -428,7 +626,7 @@ def worldgen(name, ground_delta=None, offset=0):
          'terrain_adaptation': 'beard_thin', 'start_pool': f'{MOD}:{name}/start', 'size': 1,
          'start_height': {'absolute': offset}, 'project_start_to_heightmap': 'WORLD_SURFACE_WG',
          'max_distance_from_center': 80, 'use_expansion_hack': False, 'spawn_overrides': {}}
-    if name != 'bunker':
+    if name not in ('bunker', 'mercenary_base'):
         # reinforcements keep turning up while the camp stands (like pillagers at an outpost)
         s['spawn_overrides'] = {'monster': {'bounding_box': 'piece', 'spawns': [
             {'type': f'{MOD}:mercenary', 'weight': 1, 'minCount': 1, 'maxCount': 1}]}}
@@ -442,12 +640,13 @@ def worldgen(name, ground_delta=None, offset=0):
 
 
 if __name__ == '__main__':
-    for name, fn in (('mercenary_camp', camp), ('checkpoint', checkpoint), ('bunker', bunker)):
+    for name, fn in (('mercenary_camp', camp), ('checkpoint', checkpoint), ('bunker', bunker), ('mercenary_base', base)):
         t = fn()
         n = t.save(name)
         print(f'{name}: {t.w}x{t.h}x{t.d}, {n} blocks, {len(t.entities)} entities')
     worldgen('mercenary_camp')
     worldgen('checkpoint')
+    worldgen('mercenary_base')
     # ground layer at template y=5: the template starts 5 below the surface and the beard keeps it buried
     worldgen('bunker', ground_delta=BUNKER_GROUND + 1, offset=-BUNKER_GROUND)
-    wjson('tags/worldgen/structure/military.json', {'values': [f'{MOD}:mercenary_camp', f'{MOD}:checkpoint', f'{MOD}:bunker']})
+    wjson('tags/worldgen/structure/military.json', {'values': [f'{MOD}:mercenary_camp', f'{MOD}:checkpoint', f'{MOD}:bunker', f'{MOD}:mercenary_base']})

@@ -491,6 +491,17 @@ for name, cache, sup_rolls in (('military_camp', 'arms_cache_small', (2, 4)), ('
     write(f'data/{MOD}/loot_table/chests/{name}.json', {'type': 'minecraft:chest', 'pools': [
         {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': [cache_ref(cache)]},
         {'rolls': {'type': 'minecraft:uniform', 'min': sup_rolls[0], 'max': sup_rolls[1]}, 'entries': supplies}]})
+write(f'data/{MOD}/loot_table/chests/military_base.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': [cache_ref('arms_cache_large')]},
+    {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': [cache_ref('arms_cache_small')]},
+    {'rolls': {'type': 'minecraft:uniform', 'min': 3, 'max': 5}, 'entries': supplies}]})
+# the spoils handed out at the command post once the base falls (once per tier)
+write(f'data/{MOD}/loot_table/chests/military_base_command.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': 1, 'entries': [cache_ref('arms_cache_large')]},
+    {'rolls': 1, 'entries': [item_entry('minecraft:emerald', 1, 4, 10)]},
+    {'rolls': {'type': 'minecraft:uniform', 'min': 0, 'max': 1},
+     'entries': [item_entry(M('blueprint_' + b), 1) for b in BLUEPRINTS]},
+    {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': [cache_ref('bunker_ammo')]}]})
 write(f'data/{MOD}/loot_table/chests/bunker_ammo.json', {'type': 'minecraft:chest', 'pools': [
     {'rolls': {'type': 'minecraft:uniform', 'min': 2, 'max': 4}, 'entries': ammo_mix}]})
 
@@ -548,6 +559,9 @@ ADV += [
     ('all_outposts', 'outpost', 'gray_concrete', 'challenge', {n: visit(M(n)) for n in ('mercenary_camp', 'checkpoint', 'bunker')}, None, 100,
      'Aufklärer', 'Reconnaissance', 'Betrete ein Söldnerlager, einen Checkpoint und einen Bunker',
      'Enter a mercenary camp, a checkpoint and a bunker', False),
+    ('base_captured', 'outpost', 'base_command', 'challenge', {'captured': {'trigger': 'minecraft:impossible'}}, None, 150,
+     'Stützpunkt eingenommen', 'Base Taken', 'Schalte die ganze Besatzung eines Söldnerstützpunkts aus',
+     'Take out the whole garrison of a mercenary base', False),
     ('protected', 'gunsmith_table', 'plate_carrier', 'task', {'h': has(M('ballistic_helmet')), 'c': has(M('plate_carrier'))}, None, 0,
      'Schutzklasse IV', 'Level IV', 'Besitze einen ballistischen Helm und einen Plattenträger', 'Own a ballistic helmet and a plate carrier', False),
     ('medic', 'protected', 'medkit', 'task', {b: {'trigger': 'minecraft:consume_item', 'conditions': {'item': {'items': M(b)}}}
@@ -558,7 +572,7 @@ ADV += [
      'Waffenhändler', 'Arms Dealer', 'Handle mit einem Büchsenmacher', 'Trade with a gunsmith', False),
 ]
 
-ICON_NS = {'iron_ingot', 'emerald', 'gray_concrete'}
+ICON_NS = {'iron_ingot', 'emerald', 'gray_concrete'}  # (base_command is ours)
 for (aid, parent, icon, frame, crit, req, xp, tde, ten, dde, den, hidden) in ADV:
     display = {'icon': {'id': ('minecraft:' if icon in ICON_NS else f'{MOD}:') + icon},
                'title': {'translate': f'advancements.{MOD}.{aid}.title'},
@@ -1272,6 +1286,19 @@ CREW = {
     'message.modernarms.crew.took_over': ('Du übernimmst das Steuer von %s', 'You take the wheel from %s'),
 }
 DRONE.update(CREW)
+BASE = {
+    'block.modernarms.base_command': ('Gefechtsstand-Funkgerät', 'Command Post Radio'),
+    'event.modernarms.base': ('Söldnerstützpunkt – Verteidiger: %s', 'Mercenary base – defenders: %s'),
+    'message.modernarms.base.reinforcements': ('Funkspruch abgefangen: Verstärkung trifft am Tor ein!', 'Radio intercept: reinforcements arriving at the gate!'),
+    'message.modernarms.base.captured': ('Stützpunkt eingenommen! Die Beute liegt am Funkgerät, die Fahrzeuge gehören dir.',
+                                         'Base taken! The spoils are at the radio, the vehicles are yours.'),
+    'message.modernarms.base.status': ('Noch %s Verteidiger (Stufe %s)', '%s defenders left (tier %s)'),
+    'message.modernarms.base.status_quiet': ('Funkstille.', 'Radio silence.'),
+    'message.modernarms.base.status_captured': ('Dieser Stützpunkt ist eingenommen.', 'This base has been taken.'),
+    'message.modernarms.vehicle.enemy_crew': ('Feindliche Besatzung an Bord – erst ausschalten!', 'Enemy crew aboard – take them out first!'),
+    'message.modernarms.vehicle.captured': ('Erbeutet: %s', 'Captured: %s'),
+}
+DRONE.update(BASE)
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
     with open(path, encoding='utf-8') as f:

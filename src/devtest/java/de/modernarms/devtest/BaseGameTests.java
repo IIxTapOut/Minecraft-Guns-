@@ -1,0 +1,146 @@
+package de.modernarms.devtest;
+
+import de.modernarms.ModernArms;
+import de.modernarms.base.BaseCommandBlock;
+import de.modernarms.base.BaseCommandBlockEntity;
+import de.modernarms.entity.MercenaryEntity;
+import de.modernarms.entity.MercenaryRole;
+import de.modernarms.registry.ModBlocks;
+import de.modernarms.registry.ModEntities;
+import de.modernarms.vehicle.VehicleEntity;
+import de.modernarms.vehicle.VehicleType;
+import de.modernarms.vehicle.VehicleWeapon;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Mercenary bases: the command post, the garrison manning its guns, capture. */
+@GameTestHolder(ModernArms.MODID)
+@PrefixGameTestTemplate(false)
+public class BaseGameTests {
+    private static final String RANGE = "range";
+
+    private static MercenaryEntity merc(GameTestHelper h, Vec3 rel, MercenaryRole role) {
+        MercenaryEntity m = ModEntities.MERCENARY.get().create(h.getLevel());
+        Vec3 a = h.absoluteVec(rel);
+        m.moveTo(a.x, a.y, a.z, 0f, 0f);
+        m.setRole(role);
+        m.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.STRUCTURE, null);
+        h.getLevel().addFreshEntity(m);
+        return m;
+    }
+
+    private static VehicleEntity hostile(GameTestHelper h, VehicleType type, Vec3 rel, float yaw) {
+        VehicleEntity v = ModEntities.VEHICLES.get(type).get().create(h.getLevel());
+        Vec3 p = h.absoluteVec(rel);
+        v.moveTo(p.x, p.y, p.z, yaw, 0f);
+        v.initNew();
+        for (VehicleWeapon w : v.weapons()) v.setAmmo(w, w.capacity);
+        v.setFaction(VehicleEntity.MERCENARY);
+        h.getLevel().addFreshEntity(v);
+        return v;
+    }
+
+    private static ServerPlayer player(GameTestHelper h, Vec3 rel) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        Vec3 a = h.absoluteVec(rel);
+        p.moveTo(a.x, a.y, a.z, 0f, 0f);
+        return p;
+    }
+
+    /** The command post takes over the garrison; once it is down the base falls, spoils and all. */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "base_capture")
+    public static void baseFallsWhenTheGarrisonIsDown(GameTestHelper h) {
+        BlockPos rel = new BlockPos(4, 2, 4);
+        h.setBlock(rel, ModBlocks.BASE_COMMAND.get().defaultBlockState());
+        BlockPos pos = h.absolutePos(rel);
+        BaseCommandBlockEntity be = (BaseCommandBlockEntity) h.getLevel().getBlockEntity(pos);
+        MercenaryEntity m = merc(h, new Vec3(2.5, 2, 8.5), MercenaryRole.RIFLEMAN);
+        m.setNoAi(true);
+        ServerPlayer p = player(h, new Vec3(6.5, 2, 1.5));
+        be.wake(h.getLevel(), 1);
+        h.assertTrue(pos.equals(m.home()), "the mercenary joins the garrison");
+        h.assertTrue(be.defenders(h.getLevel()).size() == 1, "one defender");
+        float hardness = p.getDigSpeed(ModBlocks.BASE_COMMAND.get().defaultBlockState(), pos);
+        h.assertTrue(h.getLevel().getBlockState(pos).getDestroyProgress(p, h.getLevel(), pos) == 0f, "cannot be broken while defended: " + hardness);
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(!be.captured(), "still holds");
+            m.kill();
+        });
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(be.captured(), "taken");
+            h.assertTrue(h.getLevel().getBlockState(pos).getValue(BaseCommandBlock.CAPTURED), "the lamp shows it");
+            h.assertTrue(!h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3)).isEmpty(), "spoils at the radio");
+            h.succeed();
+        });
+    }
+
+    /** Garrison mercenaries get on their base's machine gun; a player cannot board while they sit there. */
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "base_gun")
+    public static void garrisonMansTheMachineGun(GameTestHelper h) {
+        VehicleEntity hmg = hostile(h, VehicleType.HMG_TRIPOD, new Vec3(4.5, 2, 6.5), 0f);
+        VehicleEntity own = ModEntities.VEHICLES.get(VehicleType.HMG_TRIPOD).get().create(h.getLevel());
+        Vec3 o = h.absoluteVec(new Vec3(1.5, 2, 10.5));
+        own.moveTo(o.x, o.y, o.z, 0f, 0f);
+        own.initNew();
+        own.setAmmo(VehicleWeapon.HMG, 400);
+        h.getLevel().addFreshEntity(own);
+        MercenaryEntity m = merc(h, new Vec3(6.5, 2, 2.5), MercenaryRole.RIFLEMAN);
+        m.setHome(h.absolutePos(new BlockPos(4, 2, 4)));
+        h.succeedWhen(() -> {
+            h.assertTrue(m.getVehicle() == hmg, "on the base's gun, not on a player's: " + m.getVehicle());
+            h.assertTrue(hmg.gunner() == m, "works it");
+            ServerPlayer p = player(h, new Vec3(4.5, 2, 3.5));
+            hmg.interact(p, InteractionHand.MAIN_HAND);
+            h.assertTrue(p.getVehicle() == null, "no boarding with the enemy at the gun");
+            h.assertTrue(own.getPassengers().isEmpty(), "player gun left alone");
+            p.discard();
+        });
+    }
+
+    /** An empty enemy vehicle changes sides when a player gets in. */
+    @GameTest(template = RANGE, batch = "base_loot")
+    public static void emptyEnemyVehicleIsCaptured(GameTestHelper h) {
+        VehicleEntity jeep = hostile(h, VehicleType.JEEP, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer p = player(h, new Vec3(4.5, 2, 2.5));
+        jeep.interact(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(!jeep.hostile(), "no longer the enemy's");
+        h.assertTrue(p.getVehicle() == jeep, "and the player drives it");
+        h.succeed();
+    }
+
+    /** A mortar crew lays its tube on a target out in the open and fires; it holds fire with friends near the target. */
+    @GameTest(template = RANGE, timeoutTicks = 260, batch = "base_mortar", skyAccess = true)
+    public static void mercenaryMortarCrewFires(GameTestHelper h) {
+        VehicleEntity mortar = hostile(h, VehicleType.MORTAR, new Vec3(4.5, 2, 2.5), 0f);
+        MercenaryEntity m = merc(h, new Vec3(4.5, 2, 4.5), MercenaryRole.RIFLEMAN);
+        m.startRiding(mortar, true);
+        IronGolem golem = EntityType.IRON_GOLEM.create(h.getLevel());
+        Vec3 g = h.absoluteVec(new Vec3(4.5, 2, 30.5));
+        golem.moveTo(g.x, g.y, g.z, 0f, 0f);
+        golem.setNoAi(true);
+        golem.setInvulnerable(true);
+        h.getLevel().addFreshEntity(golem);
+        int start = mortar.getAmmo(VehicleWeapon.MORTAR);
+        h.runAfterDelay(5, () -> m.setTarget(golem));
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(mortar.getAmmo(VehicleWeapon.MORTAR) < start, "rounds out: " + mortar.getAmmo(VehicleWeapon.MORTAR)
+                    + " aim " + mortar.aimState + " sol " + mortar.solution + " yaw " + mortar.turretYaw + "/" + mortar.aimBearing
+                    + " pitch " + mortar.gunPitch);
+            golem.discard();
+            h.succeed();
+        });
+    }
+}

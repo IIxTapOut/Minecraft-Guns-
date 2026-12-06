@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:base_command"
+    },
+    "title": {
+      "translate": "advancements.modernarms.base_captured.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.base_captured.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "captured": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:outpost",
+  "rewards": {
+    "experience": 150
+  }
+}

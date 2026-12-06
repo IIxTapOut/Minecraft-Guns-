@@ -304,7 +304,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MedicGoal(this));
-        goalSelector.addGoal(2, new VehicleGunGoal(this));
+        goalSelector.addGoal(2, new CrewGunGoal(this, false, (m, e) -> allied(m, e)));
         goalSelector.addGoal(2, new BoardGoal(this));
         goalSelector.addGoal(3, new GunAttackGoal(this));
         goalSelector.addGoal(5, new HoldGoal(this));
@@ -644,76 +644,6 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 return;
             }
             if (time % 10 == 1) s.getNavigation().moveTo(v, 1.25);
-        }
-    }
-
-    /**
-     * Works the gun station of the vehicle it sits in: turns the turret onto its target (with a little holdover for
-     * shells), fires once the gun is on and the line of fire is clear.
-     */
-    static class VehicleGunGoal extends Goal {
-        private final SoldierEntity s;
-
-        VehicleGunGoal(SoldierEntity s) {
-            this.s = s;
-            setFlags(EnumSet.of(Flag.LOOK));
-        }
-
-        private VehicleEntity station() {
-            return s.getVehicle() instanceof VehicleEntity v && v.gunner() == s ? v : null;
-        }
-
-        @Override
-        public boolean canUse() {
-            VehicleEntity v = station();
-            return v != null && !v.currentWeapon().artillery();
-        }
-
-        @Override
-        public void stop() {
-            if (s.getVehicle() instanceof VehicleEntity v && v.gunner() == s) v.setFiring(s, false);
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        public static double range(VehicleWeapon w) {
-            return w.shell == null ? Math.max(48, w.range) : w.mainGun() ? 120 : 80;
-        }
-
-        @Override
-        public void tick() {
-            VehicleEntity v = station();
-            if (v == null) return;
-            VehicleWeapon w = v.currentWeapon();
-            LivingEntity t = s.getTarget();
-            Vec3 muzzle = v.muzzlePos(w);
-            if (t == null || !t.isAlive() || v.getAmmo(w) <= 0 || t.distanceToSqr(muzzle) > range(w) * range(w)) {
-                v.setFiring(s, false);
-                return;
-            }
-            Vec3 aim = t.position().add(0, t.getBbHeight() * 0.55, 0);
-            Vec3 d = aim.subtract(muzzle);
-            double dist = d.length();
-            if (w.shell != null && w.velocity > 0) {
-                // the shell drops on the way: aim a little high
-                double ticks = dist / w.velocity;
-                aim = aim.add(0, 0.5 * w.shell.gravity * ticks * ticks, 0);
-                d = aim.subtract(muzzle);
-            }
-            float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-            float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
-            s.setYRot(yaw);
-            s.setYHeadRot(yaw);
-            s.setXRot(pitch);
-            Vec3 eye = s.getEyePosition();
-            s.getLookControl().setLookAt(eye.x + d.x / dist * 10, eye.y + d.y / dist * 10, eye.z + d.z / dist * 10, 360f, 90f);
-            var hit = s.level().clip(new ClipContext(muzzle, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, s));
-            boolean clear = hit.getType() == HitResult.Type.MISS;
-            double off = Math.toDegrees(Math.acos(Mth.clamp(v.gunDirection().dot(d.normalize()), -1, 1)));
-            v.setFiring(s, clear && off < (w.singleShot() ? 1.5 : 4.0));
         }
     }
 
