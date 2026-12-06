@@ -2716,16 +2716,17 @@ public final class DevAutoTest {
             LOG.info("AUTOTEST base: patrol at {}", jeepAt[0]);
             core[0].sendHelicopter(lvl);
         }));
-        step(200, mc -> server(mc, sp -> {
+        step(400, mc -> server(mc, sp -> {
             if (core[0] == null) return;
             ServerLevel lvl = sp.serverLevel();
             for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(core[0].getBlockPos()).inflate(150),
                     v -> v.getFirstPassenger() instanceof de.modernarms.entity.MercenaryEntity m && m.patrolling())) {
-                LOG.info("AUTOTEST base: {} at {} moved {} alt {}", v.type, v.position(), jeepAt[0] == null ? -1 : v.position().distanceTo(jeepAt[0]),
+                LOG.info("AUTOTEST base: {} at {} moved {} water {} alt {}", v.type, v.position(), jeepAt[0] == null ? -1 : v.position().distanceTo(jeepAt[0]),
+                        v.isInWater(),
                         v.getY() - lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, v.getBlockX(), v.getBlockZ()));
                 if (v.type == de.modernarms.vehicle.VehicleType.JEEP) {
                     Vec3 f = de.modernarms.vehicle.VehicleEntity.forward(v.getYRot());
-                    look(sp, v.getX() + f.x * 14 + f.z * 6, v.getY() + 5, v.getZ() + f.z * 14 - f.x * 6, v.getX(), v.getY() + 1, v.getZ());
+                    look(sp, v.getX() + f.x * 12 + f.z * 8, v.getY() + 9, v.getZ() + f.z * 12 - f.x * 8, v.getX(), v.getY() + 1, v.getZ());
                 }
             }
         }));

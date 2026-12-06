@@ -194,22 +194,41 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
                 waypoint = Math.floorMod((int) Math.round(a / (Math.PI * 2 / RING)) + 1, RING);
                 leg = 0;
             }
-            Vec3 p = ringPoint(waypoint);
-            // there, or it cannot get there (a lake, a cliff): on to the next one
-            if (flat(v.position(), p) < (v.type.aircraft ? 12 : 8) || ++leg > 500) {
+            Vec3 p = ringPoint(v, waypoint);
+            // there, or it cannot get there (stuck on the way): on to the next one; points over water are left out
+            for (int i = 0; i < RING && (p == null || flat(v.position(), p) < (v.type.aircraft ? 12 : 8) || leg > 500); i++) {
                 waypoint = (waypoint + 1) % RING;
                 leg = 0;
-                p = ringPoint(waypoint);
+                p = ringPoint(v, waypoint);
             }
-            return new DriveGoal(p, 3, false, true);
+            leg++;
+            return p == null ? null : new DriveGoal(p, 3, false, true);
         }
         if (parked != null && flat(v.position(), parked) > 3) return new DriveGoal(parked, 2.5, v.type.aircraft);
         return null;
     }
 
-    private Vec3 ringPoint(int i) {
+    /**
+     * A point of the ring, drawn in or pushed out a little to find dry ground about level with the base (a helicopter
+     * takes it as it is).
+     *
+     * @return null if there is none there (a lake, a cliff)
+     */
+    @org.jetbrains.annotations.Nullable
+    private Vec3 ringPoint(de.modernarms.vehicle.VehicleEntity v, int i) {
         double a = i * Math.PI * 2 / RING;
-        return patrolCenter.add(Math.cos(a) * patrolRadius, 0, Math.sin(a) * patrolRadius);
+        if (v.type.aircraft) return patrolCenter.add(Math.cos(a) * patrolRadius, 0, Math.sin(a) * patrolRadius);
+        Level level = level();
+        for (double r : new double[]{patrolRadius, patrolRadius - 4, patrolRadius + 4, patrolRadius - 8}) {
+            int x = Mth.floor(patrolCenter.x + Math.cos(a) * r), z = Mth.floor(patrolCenter.z + Math.sin(a) * r);
+            if (!level.hasChunkAt(new net.minecraft.core.BlockPos(x, 0, z))) continue;
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (Math.abs(y - patrolCenter.y) > 6) continue;
+            if (!level.getFluidState(new net.minecraft.core.BlockPos(x, y - 1, z)).isEmpty()) continue;
+            if (!level.getFluidState(new net.minecraft.core.BlockPos(x, y, z)).isEmpty()) continue;
+            return new Vec3(x + 0.5, y, z + 0.5);
+        }
+        return null;
     }
 
     private static final net.minecraft.resources.ResourceLocation VEHICLE_SIGHT = de.modernarms.ModernArms.id("vehicle_sight");
