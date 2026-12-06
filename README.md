@@ -759,6 +759,7 @@ Was ein Geschoss mit Blöcken macht, hängt von seiner Art ab (Standard: an, `te
 | RPG-7, M72, Panzerabwehrlenkrakete | Hohlladung: schmales Loch, 1–2 Blöcke tief durch Stein/Ziegel, tiefer durch Erde und Holz |
 | 120 mm Wuchtgeschoss (AP) | schlägt glatt durch bis zu 4 weiche Blöcke (Holz, Erde) und fliegt weiter; Stein stoppt es |
 | 120 mm HE, 70-mm-Rakete, Mörser, Artillerierakete | Krater: groß in Erde, kaum etwas in Fels; der Rand wird zu grober Erde |
+| 155-mm-Granate, Fliegerbombe | noch größerer Krater |
 | Taktische Rakete | der tiefste Krater von allen |
 
 Ein fester Block zwischen Explosion und Ziel schirmt ab (Deckung hinter einer Steinmauer schützt den

@@ -602,6 +602,8 @@ public class ShellEntity extends ThrowableItemProjectile {
             }
             case ROCKET_70MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.0, 5, this, owner);
             case BALLISTIC -> de.modernarms.world.TerrainDamage.crater(sl, c, 4.6, 10, this, owner);
+            case HE_155 -> de.modernarms.world.TerrainDamage.crater(sl, c, 3.8, 9, this, owner);
+            case BOMB -> de.modernarms.world.TerrainDamage.crater(sl, c, 4.3, 9.5, this, owner);
             case HE_120 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.6, 7, this, owner);
             case MORTAR_81 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.8, 6.5, this, owner);
             case ARTY -> de.modernarms.world.TerrainDamage.crater(sl, c, 3.6, 8.5, this, owner);
