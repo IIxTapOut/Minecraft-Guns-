@@ -130,6 +130,7 @@ MAT = {
     'light': (236, 228, 190), 'redlight': (170, 30, 24), 'canvas': (150, 132, 96), 'seat': (66, 70, 48),
     'net': (80, 88, 58), 'can': (78, 86, 54), 'black': (22, 22, 22), 'brass': (178, 140, 64), 'wood': (122, 86, 52),
     'mud': (92, 76, 56), 'deck': (70, 74, 76), 'nato_bomb': (84, 92, 60), 'flame': (255, 170, 70), 'green': (40, 150, 64), 'amber': (220, 140, 40), 'chrome': (180, 184, 186), 'tip': (196, 168, 52),
+    'mfd': (14, 22, 16), 'panel': (44, 46, 46), 'cockpit': (74, 78, 78),
 }
 
 
@@ -289,6 +290,31 @@ class Painter:
             holes |= rng.random((h, w)) < 0.12
             alpha[holes] = 0
             col += (grain * 6)[..., None]
+        elif mat == 'mfd':
+            # a multi-function display: dark glass, green symbols, a bezel with buttons
+            col = np.empty((h, w, 3)); col[:] = MAT['mfd']
+            yy, xx = np.mgrid[0:h, 0:w]
+            # a moving-map look: dark green terrain blotches, a lit horizon line and a few bright symbols
+            terr = fbm(X * 9, Y * 9, Z * 9, self.seed + 31, 2)
+            col[terr > 0.5] = (26, 58, 32)
+            col[rng.random((h, w)) < 0.1] = (90, 220, 110)
+            if h > 4:
+                col[h // 2, 1:w - 1] = (110, 240, 130)
+                col[1, 1:max(2, w // 3)] = (110, 240, 130)        # a line of text at the top
+            col[[0, -1], :] = (36, 38, 38); col[:, [0, -1]] = (36, 38, 38)
+            if w > 5:
+                col[-1, 1:w - 1:2] = (110, 112, 108)       # bezel keys
+        elif mat == 'panel':
+            # switch panels: dark grey with rows of switches and the odd lit annunciator
+            col = np.empty((h, w, 3)); col[:] = MAT['panel']
+            col += (grain * 3)[..., None]
+            yy, xx = np.mgrid[0:h, 0:w]
+            keys = (xx % 3 == 1) & (yy % 3 == 1) & (rng.random((h, w)) < 0.4)
+            col[keys] = (74, 76, 74)
+            lit = (xx % 3 == 1) & (yy % 3 == 1) & (rng.random((h, w)) < 0.06)
+            col[lit] = (60, 190, 80)
+            warn = (xx % 3 == 1) & (yy % 3 == 1) & (rng.random((h, w)) < 0.03)
+            col[warn] = (220, 150, 40)
         elif mat == 'can':
             col = np.empty((h, w, 3)); col[:] = MAT['can']
             col += (grain * 3)[..., None]
@@ -1152,12 +1178,20 @@ def helicopter():
     sec(3.04, 3.32, 0.24, 1.12, 1.98, 0.08)                           # nose behind the turret
     sec(2.62, 3.04, 0.31, 0.96, 2.0, 0.1)                             # cowl in front of the gunner
     # ---- forward fuselage: tall, narrow and flat-sided; the canopy sills sit low on its sides
-    sec(1.52, 2.62, 0.34, 0.86, 1.86, 0.1)                            # gunner station
-    sec(0.32, 1.52, 0.36, 0.82, 1.9, 0.11)                            # pilot station
+    # the two cockpit tubs are hollow: floor, side walls, bulkheads; the crew sits inside
+    sec(1.52, 2.62, 0.34, 0.86, 1.0, 0.1)                             # gunner station: floor
+    body.sym(0.31, 0.34, 0.96, 1.86, 1.52, 2.62, 'paint')
+    body.sym(0.29, 0.31, 1.0, 1.84, 1.56, 2.6, 'cockpit')
+    sec(0.32, 1.52, 0.36, 0.82, 1.0, 0.11)                            # pilot station: floor
+    body.sym(0.33, 0.36, 0.93, 1.9, 0.32, 1.52, 'paint')
+    body.sym(0.31, 0.33, 1.0, 1.88, 0.36, 1.5, 'cockpit')
+    body.b(-0.33, 0.33, 1.0, 1.86, 1.5, 1.56, 'cockpit')              # bulkhead between the seats
     body.b(-0.24, 0.24, 0.78, 0.84, -1.2, 2.5, 'dark')                # belly keel
     # avionics bays along the lower sides, rounded off at the front
-    sec(-0.45, 2.1, 0.44, 0.86, 1.74, 0.1)
-    sec(2.1, 2.26, 0.38, 0.94, 1.66, 0.12)
+    sec(-0.45, 0.32, 0.44, 0.86, 1.74, 0.1)
+    body.sym(0.34, 0.44, 0.96, 1.64, 0.32, 2.1, 'paint')
+    body.sym(0.34, 0.4, 0.86, 1.74, 0.32, 2.1, 'paint')
+    body.sym(0.34, 0.38, 0.94, 1.66, 2.1, 2.26, 'paint')
     body.sym(0.44, 0.45, 1.0, 1.62, 0.9, 0.94, 'dark')                # panel seams
     body.sym(0.44, 0.45, 1.0, 1.62, -0.1, -0.06, 'dark')
     body.sym(0.4, 0.45, 1.3, 1.36, 1.4, 1.9, 'dark')                  # cooling louvres
@@ -1169,8 +1203,44 @@ def helicopter():
     can.b(-0.3, 0.3, 2.2, 2.44, 1.56, 2.42, 'glass')
     can.b(-0.27, 0.27, 2.44, 2.48, 1.56, 2.42, 'paint')               # roof (out of the pilot's sight line)
     # blast shield between the seats, the pilot's windscreen rising behind the gunner's roof
-    body.b(-0.31, 0.31, 1.86, 2.2, 1.5, 1.56, 'paint')
-    can.b(-0.31, 0.31, 2.2, 2.46, 1.5, 1.56, 'glass')
+    body.b(-0.31, 0.31, 1.86, 2.04, 1.5, 1.56, 'paint')
+    # ---- inside. Gunner: the sight console with its hood and hand grips in the middle, a display either side
+    body.b(-0.29, 0.29, 1.0, 1.02, 1.56, 2.6, 'dark')                  # floor mat
+    body.b(-0.13, 0.13, 1.0, 1.82, 2.4, 2.58, 'dark')                 # sight console
+    body.b(-0.11, 0.11, 1.82, 1.9, 2.34, 2.58, 'black')               # hood over the eyepiece
+    body.b(-0.07, 0.07, 1.74, 1.82, 2.38, 2.4, 'glass')
+    body.sym(0.13, 0.18, 1.66, 1.76, 2.34, 2.42, 'black')             # hand grips
+    body.sym(0.13, 0.29, 1.48, 1.84, 2.5, 2.58, 'panel')
+    body.sym(0.15, 0.27, 1.64, 1.82, 2.49, 2.5, 'mfd')
+    body.b(-0.29, 0.29, 1.84, 1.88, 2.42, 2.62, 'dark')               # glare shield
+    body.sym(0.17, 0.29, 1.38, 1.46, 1.72, 2.4, 'panel')              # side consoles
+    body.b(-0.17, 0.17, 1.02, 1.12, 1.82, 2.12, 'dark')               # seat
+    body.b(-0.17, 0.17, 1.12, 1.2, 1.9, 2.2, 'seat')
+    body.b(-0.17, 0.17, 1.2, 2.0, 1.84, 1.91, 'seat')
+    body.b(-0.12, 0.12, 2.0, 2.22, 1.85, 1.9, 'seat')
+    body.sym(0.14, 0.17, 1.2, 1.4, 1.91, 2.15, 'dark')               # seat sides
+    # pilot: instrument panel with two large displays under a glare shield, stick, collective, side consoles
+    body.b(-0.31, 0.31, 1.0, 1.02, 0.36, 1.5, 'dark')                 # floor mat
+    body.b(-0.31, 0.31, 1.4, 1.76, 1.4, 1.5, 'panel')                 # lower panel
+    body.beam('ipanel', -0.31, 0.31, (1.48, 2.06), (1.3, 1.76), 0.05, 'panel')   # upper panel, leaning back
+    for sg, nm in ((-1, 'l'), (1, 'r')):
+        a, b = sorted((sg * 0.04, sg * 0.29))
+        body.beam(f'mfd_{nm}', a, b, (1.439, 2.04), (1.309, 1.823), 0.05, 'mfd')
+    body.b(-0.04, 0.04, 1.52, 1.7, 1.39, 1.4, 'mfd')
+    body.b(-0.31, 0.31, 2.06, 2.1, 1.46, 1.52, 'dark')                # glare shield
+    body.b(-0.08, 0.08, 1.0, 1.55, 1.42, 1.5, 'dark')                 # pedestal under the panel
+    body.sym(0.1, 0.18, 1.0, 1.08, 1.3, 1.42, 'steel')                # pedals
+    body.b(-0.02, 0.02, 1.0, 1.58, 1.18, 1.22, 'steel')               # cyclic stick
+    body.b(-0.035, 0.035, 1.58, 1.72, 1.17, 1.23, 'black')
+    body.beam('collective', 0.22, 0.26, (0.82, 1.4), (1.18, 1.54), 0.04, 'steel')
+    body.b(0.21, 0.27, 1.52, 1.6, 1.14, 1.24, 'black')
+    body.sym(0.19, 0.31, 1.46, 1.56, 0.74, 1.36, 'panel')             # side consoles
+    body.b(-0.15, 0.15, 1.0, 1.32, 0.8, 1.05, 'dark')                 # seat
+    body.b(-0.18, 0.18, 1.32, 1.42, 0.77, 1.1, 'seat')
+    body.b(-0.18, 0.18, 1.42, 2.25, 0.7, 0.77, 'seat')
+    body.b(-0.13, 0.13, 2.25, 2.45, 0.7, 0.76, 'seat')
+    body.sym(0.15, 0.18, 1.42, 1.62, 0.77, 1.02, 'dark')
+    can.b(-0.31, 0.31, 2.04, 2.46, 1.5, 1.56, 'glass')
     can.beam('ws_p', -0.28, 0.28, (1.5, 2.46), (1.28, 2.7), 0.04, 'glass')
     can.b(-0.36, 0.36, 1.9, 2.3, 0.36, 1.5, 'glass')
     can.b(-0.31, 0.31, 2.3, 2.46, 0.36, 1.5, 'glass')

@@ -1472,26 +1472,14 @@ public final class DevAutoTest {
             shot(mc, "heli_landed");
             key(mc.options.keySprint, false);
         });
-        // the view from the pilot's seat and from the gunner's
+        // the view from the pilot's seat (a second player cannot be had here: vanilla always seats a player in front)
         step(5, mc -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.player.setXRot(5f);
         });
         step(15, mc -> shot(mc, "heli_cockpit_pilot"));
-        step(5, mc -> server(mc, sp -> {
-            var v = sp.getVehicle();
-            var pass = EntityType.ARMOR_STAND.create(sp.serverLevel());
-            pass.moveTo(v.getX(), v.getY(), v.getZ());
-            sp.serverLevel().addFreshEntity(pass);
-            sp.stopRiding();
-            pass.startRiding(v, true);
-            sp.startRiding(v, true);
-        }));
-        step(15, mc -> {
-            mc.player.setXRot(5f);
-            mc.player.setYRot(mc.player.getVehicle().getYRot());
-        });
-        step(10, mc -> shot(mc, "heli_cockpit_gunner"));
+        step(2, mc -> mc.player.setXRot(30f));
+        step(5, mc -> shot(mc, "heli_cockpit_pilot_down"));
         step(10, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();

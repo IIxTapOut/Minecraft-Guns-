@@ -65,7 +65,7 @@ public enum VehicleType {
      */
     HELICOPTER(new Builder("attack_helicopter").size(2.4f, 3.0f, 9.4f).health(160f).armor(0.6f, 0.9f)
             .drive(1.5, 0.03, 0.04, 3.2f, 0.6f).fuel(240f, 0.012f, 0.005f)
-            .seats(new Vec3(0, 1.35, 0.9), new Vec3(0, 1.15, 2.05)).enclosed(2).gunner(1)
+            .seats(new Vec3(0, 1.28, 0.9), new Vec3(0, 1.15, 2.05)).enclosed(2).gunner(1)
             .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
             .turretRing(new Vec3(0, 0.7, 1.45))
             .turret(new Vec3(0, 0.62, 1.45), 7f, 5f, 15f, 60f, 1.35).traverseLimit(110f)
