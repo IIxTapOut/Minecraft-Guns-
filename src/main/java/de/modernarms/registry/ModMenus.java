@@ -14,5 +14,8 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<GunsmithMenu>> GUNSMITH =
             REGISTER.register("gunsmith", () -> new MenuType<>(GunsmithMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<de.modernarms.menu.BackpackMenu>> BACKPACK =
+            REGISTER.register("backpack", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(de.modernarms.menu.BackpackMenu::new));
+
     private ModMenus() {}
 }

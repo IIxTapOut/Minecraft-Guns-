@@ -881,7 +881,7 @@ public class GunGameTests {
         var sniper = merc(h, de.modernarms.entity.MercenaryRole.SNIPER, 1, 2);
         h.assertTrue(de.modernarms.entity.MercenaryRole.SNIPER.guns.contains(sniper.gun().id()), "sniper carries a marksman rifle: " + sniper.gun().id());
         var heavy = merc(h, de.modernarms.entity.MercenaryRole.HEAVY, 3, 2);
-        h.assertTrue(java.util.List.of("m249", "pkm").contains(heavy.gun().id()), "heavy carries a machine gun");
+        h.assertTrue(de.modernarms.entity.MercenaryRole.HEAVY.guns.contains(heavy.gun().id()), "heavy carries a machine gun");
         h.assertTrue(heavy.getMaxHealth() > 30 && heavy.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(ModItems.PLATE_CARRIER.get())
                 && heavy.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(ModItems.BALLISTIC_HELMET.get()), "heavy is armoured");
         var medic = merc(h, de.modernarms.entity.MercenaryRole.MEDIC, 5, 2);

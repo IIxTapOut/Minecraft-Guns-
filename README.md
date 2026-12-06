@@ -29,6 +29,8 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | **K** | Arm-Ansicht wechseln: Arme immer sichtbar / beim Zielen nur die Waffe |
 | Mausrad (beim Zielen) | Vergrößerung des variablen Zielfernrohrs 2–8× |
 | Rechtsklick halten (Granate) | Granate „kochen“, Loslassen wirft; geduckt = rollen |
+| **N** | Nachtsichtgerät herunter-/hochklappen |
+| Linksklick (durchs Fernglas) | Ziel markieren |
 
 Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
 
@@ -238,6 +240,19 @@ zusätzlich Haltbarkeit. Spieler, die von Kugeln oder Splittern getroffen werden
 (½ Herz alle 2 Sekunden, ignoriert Rüstung), bis ein Verband angelegt wird oder der Effekt ausläuft.
 Ein Plattenträger senkt die Gefahr stark. Verbände und Sanitätskästen werden nur benutzt, wenn man
 verletzt ist.
+
+## Ausrüstung
+| Gegenstand | Rezept | Wirkung |
+|---|---|---|
+| Nachtsichtgerät | `Nugget Eisen Nugget` / `Getöntes Glas Glühstaub Getöntes Glas` | Auf dem Kopf tragen oder mit dem Gefechtshelm in die Werkbank legen (wird montiert). **N** klappt es herunter: grünes Restlichtbild mit Körnung, helles Licht überstrahlt |
+| Fernglas | `Fernrohr Nugget Fernrohr` | 6× Zoom, Laser-Entfernungsmesser bis 320 Blöcke, **Linksklick markiert** das Ziel (leuchtet 30 s) |
+| Ghillie-Anzug | `Faden Laub Faden` / `Laub _ Laub` / `Laub _ Laub` | Als Hose: Mobs bemerken dich nur halb so weit; ducken, stillhalten und Gras/Laub machen es noch besser. Ein Schuss verrät dich für 5 s |
+| Magazintaschen | `L _ L` / `L Faden L` (Leder) | Mit dem Plattenträger in die Werkbank: **20 % schneller nachladen** |
+| Rucksack | `Faden Leder Faden` / `Leder Truhe Leder` / `Leder ×3` | 27 Plätze, Rechtsklick öffnet ihn; solange er im Inventar ist, sitzt er sichtbar auf dem Rücken. Keine Rucksäcke oder Shulkerkisten hinein |
+
+Nachtsichtgerät, Taschen, Ghillie und Rucksack werden am Spieler (und an Söldnern) dargestellt; das
+hochgeklappte Nachtsichtgerät sitzt oben auf dem Helm. Ein Nachtsicht-Trank wird beim Hochklappen
+nicht entfernt.
 
 ## Söldner und Beute
 * **Söldner** spawnen selten unter freiem Himmel in der Oberwelt, bei Tag und Nacht (Gruppen von 1–3).

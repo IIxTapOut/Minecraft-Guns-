@@ -92,6 +92,17 @@ public final class ModItems {
     public static final DeferredItem<de.modernarms.gear.BallisticArmorItem> PLATE_CARRIER = REGISTER.registerItem("plate_carrier",
             p -> new de.modernarms.gear.BallisticArmorItem(ModGear.BALLISTIC, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, p, 0.05f),
             new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE.getDurability(18)));
+    public static final DeferredItem<de.modernarms.gear.NightVisionItem> NIGHT_VISION_GOGGLES = REGISTER.registerItem("night_vision_goggles",
+            de.modernarms.gear.NightVisionItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<de.modernarms.gear.BinocularsItem> BINOCULARS = REGISTER.registerItem("binoculars",
+            de.modernarms.gear.BinocularsItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<de.modernarms.gear.GhillieSuitItem> GHILLIE_SUIT = REGISTER.registerItem("ghillie_suit",
+            p -> new de.modernarms.gear.GhillieSuitItem(ModGear.GHILLIE, p),
+            new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.LEGGINGS.getDurability(8)));
+    public static final DeferredItem<de.modernarms.gear.BackpackItem> BACKPACK = REGISTER.registerItem("backpack",
+            de.modernarms.gear.BackpackItem::new, new Item.Properties());
+    public static final DeferredItem<de.modernarms.gear.PouchesItem> AMMO_POUCHES = REGISTER.registerItem("ammo_pouches",
+            de.modernarms.gear.PouchesItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> BALLISTIC_PLATE = REGISTER.registerSimpleItem("ballistic_plate", new Item.Properties().stacksTo(16));
     public static final DeferredItem<de.modernarms.gear.MedicalItem> BANDAGE = REGISTER.registerItem("bandage",
             p -> new de.modernarms.gear.MedicalItem(p, 4f, 30, false), new Item.Properties().stacksTo(16));

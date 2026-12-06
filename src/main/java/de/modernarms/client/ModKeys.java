@@ -23,5 +23,9 @@ public final class ModKeys {
     public static final KeyMapping ARMS_MODE = new KeyMapping("key.modernarms.arms_mode", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY);
 
+    /** Night vision goggles up / down. */
+    public static final KeyMapping NVG = new KeyMapping("key.modernarms.nvg", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY);
+
     private ModKeys() {}
 }

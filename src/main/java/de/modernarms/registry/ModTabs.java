@@ -24,6 +24,11 @@ public final class ModTabs {
                 out.accept(ModItems.BALLISTIC_HELMET);
                 out.accept(ModItems.PLATE_CARRIER);
                 out.accept(ModItems.BALLISTIC_PLATE);
+                out.accept(ModItems.AMMO_POUCHES);
+                out.accept(ModItems.NIGHT_VISION_GOGGLES);
+                out.accept(ModItems.BINOCULARS);
+                out.accept(ModItems.GHILLIE_SUIT);
+                out.accept(ModItems.BACKPACK);
                 out.accept(ModItems.BANDAGE);
                 out.accept(ModItems.MEDKIT);
                 ModItems.GUNS.values().forEach(g -> out.accept(g.get().createFull()));

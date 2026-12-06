@@ -41,5 +41,10 @@ public class BallisticArmorItem extends ArmorItem {
         String key = getType() == Type.HELMET ? "helmet" : "carrier";
         tip.add(Component.translatable("tooltip.modernarms.ballistic." + key).withStyle(ChatFormatting.GRAY));
         tip.add(Component.translatable("tooltip.modernarms.ballistic.ap").withStyle(ChatFormatting.DARK_GRAY));
+        int bits = Gear.bits(stack);
+        if ((bits & Gear.NVG) != 0) tip.add(Component.literal("+ ").append(Component.translatable("item.modernarms.night_vision_goggles"))
+                .withStyle(ChatFormatting.DARK_GREEN));
+        if ((bits & Gear.POUCHES) != 0) tip.add(Component.literal("+ ").append(Component.translatable("item.modernarms.ammo_pouches"))
+                .withStyle(ChatFormatting.DARK_GREEN));
     }
 }

@@ -507,8 +507,14 @@ public final class GunServerHandler {
                 for (int i = d.ammo(); i < st.magazine(); i++) ejectCasing(sp.serverLevel(), sp, st, sp.getEyePosition(), look, right);
             }
         }
+        s.reloadTotal = pouched(sp, s.reloadTotal);
         s.reloadLeft = s.reloadTotal;
         de.modernarms.network.ModNetwork.sendTo(sp, new ReloadStatePayload(s.reloadTotal));
+    }
+
+    /** Magazine pouches on the plate carrier: the next magazine (or shell) is at hand. */
+    public static int pouched(ServerPlayer sp, int ticks) {
+        return de.modernarms.gear.Gear.pouches(sp) ? Math.max(1, Math.round(ticks * de.modernarms.gear.Gear.POUCH_RELOAD)) : ticks;
     }
 
     private static void tickReload(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st) {
@@ -536,7 +542,7 @@ public final class GunServerHandler {
                 play(sp, ModSounds.SHELL_INSERT.get());
             }
             if (taken > 0 && d.ammo() < cap && (infiniteAmmo(sp) || countAmmo(sp, st.caliber(), d.ammoKind()) > 0)) {
-                s.reloadTotal = st.reloadTicks();
+                s.reloadTotal = pouched(sp, st.reloadTicks());
                 s.reloadLeft = s.reloadTotal;
                 de.modernarms.network.ModNetwork.sendTo(sp, new ReloadStatePayload(s.reloadTotal));
             } else {

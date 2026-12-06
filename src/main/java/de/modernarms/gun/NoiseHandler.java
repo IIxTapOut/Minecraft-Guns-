@@ -42,6 +42,7 @@ public final class NoiseHandler {
     }
 
     public static void gunshot(ServerLevel level, LivingEntity shooter, GunStats st, boolean suppressed) {
+        de.modernarms.gear.Gear.fired(shooter);
         noise(level, shooter, shooter.getEyePosition(), shotRadius(st, suppressed));
     }
 

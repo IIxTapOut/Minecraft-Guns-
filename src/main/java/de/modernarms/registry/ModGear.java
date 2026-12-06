@@ -32,6 +32,17 @@ public final class ModGear {
             }), 8, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(Items.IRON_INGOT),
             List.of(new ArmorMaterial.Layer(ModernArms.id("ballistic"))), 1.0f, 0.05f));
 
+    /** Burlap and string: hardly any protection, the point is not being seen. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> GHILLIE = ARMOR_MATERIALS.register("ghillie", () -> new ArmorMaterial(
+            Util.make(new EnumMap<>(ArmorItem.Type.class), m -> {
+                m.put(ArmorItem.Type.BOOTS, 1);
+                m.put(ArmorItem.Type.LEGGINGS, 1);
+                m.put(ArmorItem.Type.CHESTPLATE, 1);
+                m.put(ArmorItem.Type.HELMET, 1);
+                m.put(ArmorItem.Type.BODY, 1);
+            }), 10, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.STRING),
+            List.of(new ArmorMaterial.Layer(ModernArms.id("ghillie"))), 0f, 0f));
+
     public static final DeferredHolder<MobEffect, BleedingEffect> BLEEDING = EFFECTS.register("bleeding", BleedingEffect::new);
 
     private ModGear() {}

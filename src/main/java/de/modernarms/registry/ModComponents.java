@@ -17,5 +17,10 @@ public final class ModComponents {
             REGISTER.registerComponentType("fuel", b -> b.persistent(com.mojang.serialization.Codec.intRange(0, 1000))
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    /** Gear mounted on a helmet / plate carrier and the goggles' up/down state (bits, see Gear). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GEAR =
+            REGISTER.registerComponentType("gear", b -> b.persistent(com.mojang.serialization.Codec.INT)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     private ModComponents() {}
 }

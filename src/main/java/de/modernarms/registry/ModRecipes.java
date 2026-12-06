@@ -14,5 +14,8 @@ public final class ModRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<AttachmentRecipe>> ATTACHMENT =
             REGISTER.register("attachment", () -> new SimpleCraftingRecipeSerializer<>(AttachmentRecipe::new));
 
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<de.modernarms.recipe.GearMountRecipe>> GEAR_MOUNT =
+            REGISTER.register("gear_mount", () -> new SimpleCraftingRecipeSerializer<>(de.modernarms.recipe.GearMountRecipe::new));
+
     private ModRecipes() {}
 }

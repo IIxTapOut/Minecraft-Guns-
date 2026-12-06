@@ -210,6 +210,129 @@ public final class DevAutoTest {
         });
     }
 
+    private static ItemStack geared(net.minecraft.world.item.Item item, int bits) {
+        ItemStack st = new ItemStack(item);
+        de.modernarms.gear.Gear.setBits(st, bits);
+        return st;
+    }
+
+    private static void kitScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int NVG = de.modernarms.gear.Gear.NVG, ON = de.modernarms.gear.Gear.NVG_ON, P = de.modernarms.gear.Gear.POUCHES;
+                Object[][] kit = {
+                        {geared(ModItems.BALLISTIC_HELMET.get(), NVG | ON), geared(ModItems.PLATE_CARRIER.get(), P), ItemStack.EMPTY},
+                        {geared(ModItems.BALLISTIC_HELMET.get(), NVG), geared(ModItems.PLATE_CARRIER.get(), P), ItemStack.EMPTY},
+                        {new ItemStack(ModItems.NIGHT_VISION_GOGGLES.get()), ItemStack.EMPTY, new ItemStack(ModItems.GHILLIE_SUIT.get())},
+                };
+                for (int i = 0; i < kit.length; i++) {
+                    var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                    m.moveTo(-1.5 + i * 1.5, -60, 6.5, 180f, 0f);
+                    m.setYHeadRot(180f);
+                    m.setYBodyRot(180f);
+                    m.setNoAi(true);
+                    m.setItemSlot(EquipmentSlot.HEAD, (ItemStack) kit[i][0]);
+                    m.setItemSlot(EquipmentSlot.CHEST, (ItemStack) kit[i][1]);
+                    m.setItemSlot(EquipmentSlot.LEGS, (ItemStack) kit[i][2]);
+                    m.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                    lvl.addFreshEntity(m);
+                }
+                // grass and bushes for the ghillie
+                for (int x = 4; x <= 9; x++)
+                    for (int z = 4; z <= 9; z++) {
+                        lvl.setBlockAndUpdate(new BlockPos(x, -61, z), Blocks.GRASS_BLOCK.defaultBlockState());
+                        if ((x * 7 + z * 3) % 3 == 0) lvl.setBlockAndUpdate(new BlockPos(x, -60, z), Blocks.SHORT_GRASS.defaultBlockState());
+                    }
+                var hidden = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                hidden.moveTo(6.5, -60, 6.5, 200f, 0f);
+                hidden.setNoAi(true);
+                hidden.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.GHILLIE_SUIT.get()));
+                hidden.setItemSlot(EquipmentSlot.MAINHAND, gun("m24"));
+                hidden.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+                lvl.addFreshEntity(hidden);
+                look(sp, 0.0, -58.4, 2.6, 0.0, -59.0, 6.5);
+            });
+        });
+        step(40, mc -> shot(mc, "gear_mercs"));
+        step(5, mc -> server(mc, sp -> look(sp, 3.2, -58.6, 5.0, 0.0, -59.0, 6.5)));
+        step(25, mc -> shot(mc, "gear_mercs_side"));
+        step(5, mc -> server(mc, sp -> look(sp, 6.5, -58.4, 1.0, 6.5, -59.6, 6.5)));
+        step(25, mc -> shot(mc, "gear_ghillie_grass"));
+        // the player in full kit
+        step(5, mc -> server(mc, sp -> {
+            sp.setItemSlot(EquipmentSlot.HEAD, geared(ModItems.BALLISTIC_HELMET.get(), de.modernarms.gear.Gear.NVG));
+            sp.setItemSlot(EquipmentSlot.CHEST, geared(ModItems.PLATE_CARRIER.get(), de.modernarms.gear.Gear.POUCHES));
+            sp.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.GHILLIE_SUIT.get()));
+            ItemStack pack = new ItemStack(ModItems.BACKPACK.get());
+            pack.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(
+                    java.util.List.of(new ItemStack(Items.BREAD, 16), new ItemStack(ModItems.MEDKIT.get(), 2), ItemStack.EMPTY,
+                            new ItemStack(ModItems.FRAG_GRENADE.get(), 4))));
+            sp.getInventory().setItem(1, pack);
+            sp.getInventory().setItem(0, new ItemStack(ModItems.BINOCULARS.get()));
+            sp.getInventory().selected = 0;
+            look(sp, -10.5, -60, 0.5, -10.5, -60, 10);
+        }));
+        step(10, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(30f);
+            mc.player.setXRot(10f);
+        });
+        step(25, mc -> shot(mc, "gear_player_back"));
+        step(2, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        step(20, mc -> shot(mc, "gear_player_front"));
+        // night: plain, then with the goggles down
+        step(5, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                sp.serverLevel().setDayTime(18000);
+                look(sp, 0.0, -58.4, 2.6, 0.0, -59.0, 6.5);
+            });
+        });
+        step(30, mc -> shot(mc, "gear_night"));
+        step(2, mc -> server(mc, de.modernarms.gear.GearEvents::toggleNvg));
+        step(20, mc -> shot(mc, "gear_nvg"));
+        step(2, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        step(20, mc -> shot(mc, "gear_nvg_down"));
+        // day again, binoculars on a target 60 blocks off
+        step(5, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, sp -> {
+                de.modernarms.gear.GearEvents.toggleNvg(sp);
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                for (int i = 0; i < 3; i++) {
+                    var husk = EntityType.HUSK.create(lvl);
+                    husk.moveTo(-12 + i * 2, -60, 62, 180, 0);
+                    husk.setNoAi(true);
+                    lvl.addFreshEntity(husk);
+                }
+                look(sp, -10.5, -60, 0.5, -9.9, -60.6, 62);
+            });
+        });
+        step(10, mc -> key(mc.options.keyUse, true));
+        step(25, mc -> shot(mc, "gear_bino"));
+        step(2, mc -> KeyMapping.click(mc.options.keyAttack.getKey()));
+        step(10, mc -> shot(mc, "gear_bino_mark"));
+        step(2, mc -> key(mc.options.keyUse, false));
+        step(15, mc -> shot(mc, "gear_marked"));
+        // open the backpack
+        step(2, mc -> mc.player.getInventory().selected = 1);
+        step(5, mc -> KeyMapping.click(mc.options.keyUse.getKey()));
+        step(20, mc -> shot(mc, "gear_backpack"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void artilleryScenes() {
         var RT = de.modernarms.vehicle.VehicleType.ROCKET_TRUCK;
         step(20, mc -> {
@@ -1027,8 +1150,8 @@ public final class DevAutoTest {
             supplyScenes();
             return;
         }
-        if (SCENE.equals("gear")) {
-            gearScenes();
+        if (SCENE.equals("gear2")) {
+            kitScenes();
             return;
         }
         if (SCENE.equals("stage2")) {
@@ -1041,6 +1164,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("emplacements")) {
             emplacementScenes();
+            return;
+        }
+        if (SCENE.equals("gear")) {
+            gearScenes();
             return;
         }
         if (SCENE.equals("artillery")) {

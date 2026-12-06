@@ -55,6 +55,7 @@ public final class ClientSetup {
         e.register(ModKeys.AMMO_TYPE);
         e.register(ModKeys.FLASHLIGHT);
         e.register(ModKeys.ARMS_MODE);
+        e.register(ModKeys.NVG);
     }
 
     @SubscribeEvent
@@ -72,6 +73,21 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions e) {
         de.modernarms.client.vehicle.VehicleRenderer.registerLayers(e);
+        e.registerLayerDefinition(GearLayer.GEAR, de.modernarms.client.model.GearModels::gear);
+        e.registerLayerDefinition(GearLayer.GHILLIE, GearLayer::ghillieMesh);
+    }
+
+    /** Worn gear on players (both skins) and mercenaries. */
+    @SubscribeEvent
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void addLayers(EntityRenderersEvent.AddLayers e) {
+        for (var skin : e.getSkins()) {
+            var r = e.getSkin(skin);
+            if (r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) pr.addLayer(new GearLayer<>(pr, e.getEntityModels()));
+        }
+        var merc = e.getRenderer(ModEntities.MERCENARY.get());
+        if (merc instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer lr
+                && lr.getModel() instanceof net.minecraft.client.model.HumanoidModel) lr.addLayer(new GearLayer(lr, e.getEntityModels()));
     }
 
     @SubscribeEvent
@@ -84,10 +100,13 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) {
         e.register(de.modernarms.registry.ModMenus.GUNSMITH.get(), GunsmithScreen::new);
+        e.register(de.modernarms.registry.ModMenus.BACKPACK.get(), BackpackScreen::new);
     }
 
     @SubscribeEvent
     public static void layers(RegisterGuiLayersEvent e) {
+        e.registerBelowAll(ModernArms.id("night_vision"), GearClient::renderNightVision);
+        e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("binoculars"), GearClient::renderBinoculars);
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("scope"), GunHud::renderScope);
         e.registerAbove(VanillaGuiLayers.CROSSHAIR, ModernArms.id("gun_crosshair"), GunHud::renderCrosshair);
         e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("ammo"), GunHud::renderAmmo);

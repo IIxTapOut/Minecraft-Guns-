@@ -189,6 +189,7 @@ large = ([item_entry(M(p), 4) for p in PART_IDS]
          + [item_entry(M('medkit'), 2), item_entry(M('ballistic_helmet'), 1), item_entry(M('plate_carrier'), 1)]
          + [item_entry(M('m72_law'), 1), item_entry(M('rocket_pg7'), 1, 1, 2), item_entry(M('grenade_40mm'), 2, 2, 6),
             item_entry(M('mortar_shell'), 1, 2, 4)]
+         + [item_entry(M(g), 1) for g in ('binoculars', 'night_vision_goggles', 'ghillie_suit', 'ammo_pouches')]
          + [{'type': 'minecraft:empty', 'weight': 6}])
 write(f'data/{MOD}/loot_table/chests/arms_cache_small.json', {'type': 'minecraft:chest', 'pools': [
     {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': small}]})
@@ -900,5 +901,48 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in VEH.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- gear
+shaped('night_vision_goggles', ['NIN', 'TGT'], {'N': 'minecraft:iron_nugget', 'I': 'minecraft:iron_ingot', 'T': 'minecraft:tinted_glass',
+                                                'G': 'minecraft:glowstone_dust'}, M('night_vision_goggles'), group='gear')
+shaped('binoculars', ['SNS'], {'S': 'minecraft:spyglass', 'N': 'minecraft:iron_nugget'}, M('binoculars'), group='gear')
+shaped('ghillie_suit', ['SLS', 'L L', 'L L'], {'S': 'minecraft:string', 'L': '#minecraft:leaves'}, M('ghillie_suit'), group='gear')
+shaped('backpack', ['SLS', 'LCL', 'LLL'], {'S': 'minecraft:string', 'L': 'minecraft:leather', 'C': 'minecraft:chest'}, M('backpack'), group='gear')
+shaped('ammo_pouches', ['L L', 'LSL'], {'L': 'minecraft:leather', 'S': 'minecraft:string'}, M('ammo_pouches'), group='gear')
+write(f'data/{MOD}/recipe/gear_mount.json', {'type': M('gear_mount'), 'category': 'equipment'})
+GEAR = {
+    'item.modernarms.night_vision_goggles': ('Nachtsichtgerät', 'Night Vision Goggles'),
+    'item.modernarms.binoculars': ('Fernglas', 'Binoculars'),
+    'item.modernarms.ghillie_suit': ('Ghillie-Anzug', 'Ghillie Suit'),
+    'item.modernarms.backpack': ('Rucksack', 'Backpack'),
+    'item.modernarms.ammo_pouches': ('Magazintaschen', 'Magazine Pouches'),
+    'key.modernarms.nvg': ('Nachtsichtgerät auf/ab', 'Night vision up/down'),
+    'tooltip.modernarms.nvg': ('Auf dem Kopf tragen, mit N herunterklappen: Nachtsicht', 'Wear on your head, flip down with N: night vision'),
+    'tooltip.modernarms.nvg.mount': ('Mit einem Gefechtshelm in die Werkbank legen, um es auf den Helm zu montieren',
+                                     'Combine with a combat helmet in a crafting grid to mount it on the helmet'),
+    'tooltip.modernarms.binoculars': ('6-fach Zoom mit Entfernungsmesser. Linksklick beim Durchschauen markiert das Ziel',
+                                      '6x zoom with rangefinder. Left-click while looking through marks the target'),
+    'tooltip.modernarms.ghillie': ('Als Hose tragen: Gegner bemerken dich erst viel später (ducken, stillhalten, im Grünen noch besser)',
+                                   'Wear as leggings: enemies notice you much later (crouching, keeping still and greenery help)'),
+    'tooltip.modernarms.ghillie.shot': ('Wer schießt, verrät sich für 5 Sekunden', 'Firing gives you away for 5 seconds'),
+    'tooltip.modernarms.pouches': ('Mit einem Plattenträger in die Werkbank legen: 20 % schneller nachladen',
+                                   'Combine with a plate carrier in a crafting grid: reload 20% faster'),
+    'tooltip.modernarms.backpack': ('%s / %s Plätze belegt. Rechtsklick öffnet ihn; im Inventar sitzt er auf deinem Rücken',
+                                    '%s / %s slots used. Right-click to open; in your inventory it rides on your back'),
+    'message.modernarms.nvg.none': ('Kein Nachtsichtgerät aufgesetzt', 'No night vision goggles worn'),
+    'message.modernarms.nvg.on': ('Nachtsicht an', 'Night vision on'),
+    'message.modernarms.nvg.off': ('Nachtsicht aus', 'Night vision off'),
+    'message.modernarms.mark.target': ('Markiert: %s (%s m)', 'Marked: %s (%s m)'),
+    'message.modernarms.mark.point': ('Punkt markiert (%s m)', 'Point marked (%s m)'),
+    'message.modernarms.mark.nothing': ('Kein Ziel in Reichweite', 'Nothing in range'),
+    'hud.modernarms.binoculars.hint': ('Linksklick: Ziel markieren', 'Left-click: mark target'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in GEAR.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
