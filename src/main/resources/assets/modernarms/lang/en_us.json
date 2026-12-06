@@ -520,5 +520,22 @@
   "message.modernarms.radio.no_target": "No target in sight",
   "message.modernarms.radio.no_vehicle": "Not looking at a vehicle",
   "tooltip.modernarms.radio.order": "Order: %s",
-  "tooltip.modernarms.radio.help": "Sneak + right-click: pick order · Right-click: send"
+  "tooltip.modernarms.radio.help": "Sneak + right-click: pick order · Right-click: send",
+  "item.modernarms.mrap": "MRAP",
+  "entity.modernarms.mrap": "MRAP",
+  "item.modernarms.fennek": "Fennek Scout Car",
+  "entity.modernarms.fennek": "Fennek Scout Car",
+  "item.modernarms.stryker_mgs": "Stryker MGS",
+  "entity.modernarms.stryker_mgs": "Stryker MGS",
+  "item.modernarms.gepard": "Gepard Anti-Aircraft Gun",
+  "entity.modernarms.gepard": "Gepard Anti-Aircraft Gun",
+  "item.modernarms.autocannon_35mm": "35 mm Flak Round",
+  "vehicle_weapon.modernarms.flak": "Twin 35 mm AA Guns",
+  "message.modernarms.vehicle.recon.on": "Sensor mast up – stop to scout",
+  "message.modernarms.vehicle.recon.off": "Sensor mast down",
+  "message.modernarms.vehicle.radar.on": "Search radar on",
+  "message.modernarms.vehicle.radar.off": "Search radar off",
+  "hud.modernarms.vehicle.recon": "Recon: %s contacts",
+  "hud.modernarms.vehicle.recon.moving": "Recon: only when stopped",
+  "hud.modernarms.vehicle.radar": "Radar: %s air contacts"
 }

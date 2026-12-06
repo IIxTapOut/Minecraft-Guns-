@@ -65,7 +65,20 @@ public enum VehicleUpgrade {
     /** Decoy flare dispensers (reload key): guided missiles in the air lose their lock. */
     HELI_FLARES(VehicleType.HELICOPTER, 3, "flare_dispenser", List.of("upg_flares")),
     /** Fuel cells along the fuselage: +120 litres. */
-    HELI_FUEL(VehicleType.HELICOPTER, 4, "sponson_tanks", List.of("upg_fuel"));
+    HELI_FUEL(VehicleType.HELICOPTER, 4, "sponson_tanks", List.of("upg_fuel")),
+
+    /** Smoke dischargers on the roof corners. */
+    MRAP_SMOKE(VehicleType.MRAP, 0, "smoke_launcher", List.of("upg_smoke")),
+    /** Searchlight on the roof (light key). */
+    MRAP_SEARCHLIGHT(VehicleType.MRAP, 1, "searchlight", List.of("upg_light")),
+    /** Camouflage net: hard to spot while it stands still. */
+    FENNEK_CAMO(VehicleType.FENNEK, 0, "camo_net", List.of("upg_camo")),
+    FENNEK_SMOKE(VehicleType.FENNEK, 1, "smoke_launcher", List.of("upg_smoke")),
+    /** Slat cage: rockets and missiles burst on the bars. */
+    STRYKER_SLAT(VehicleType.STRYKER_MGS, 0, "slat_armor", List.of("upg_slat"), 40f, 0f, 0.8f),
+    STRYKER_SMOKE(VehicleType.STRYKER_MGS, 1, "smoke_launcher", List.of("upg_smoke")),
+    GEPARD_SMOKE(VehicleType.GEPARD, 0, "smoke_launcher", List.of("upg_smoke")),
+    GEPARD_CAMO(VehicleType.GEPARD, 1, "camo_net", List.of("upg_camo", "upg_camo_t"));
 
     public final VehicleType type;
     public final int index;

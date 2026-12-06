@@ -43,7 +43,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
     }
 
     private final VehicleType type;
-    private final ModelPart root, turret, gun, recoilPart, rotorMain, rotorTail, bipod;
+    private final ModelPart root, turret, gun, recoilPart, rotorMain, rotorTail, bipod, radar;
     /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
     private final float bipodCollar;
     private static final float BIPOD_MODEL_ELEVATION = 60f;
@@ -94,11 +94,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         bipod = byName.get("bipod");
         bipodCollar = bipod != null ? bipod.z / UNITS : 0f;
         recoilZ = recoilPart != null ? recoilPart.z : 0f;
-        recoilLength = switch (type) {
-            case TANK -> 0.45f * UNITS;
-            case IFV -> 0.14f * UNITS;
-            default -> 0f;
-        };
+        recoilLength = type.recoilLength * UNITS;
+        radar = byName.get("radar");
         for (VehicleUpgrade u : VehicleUpgrade.values()) {
             if (u.type != type) continue;
             for (String name : u.parts) {
@@ -119,6 +116,10 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             var mc = net.minecraft.client.Minecraft.getInstance();
             return !(mc.options.getCameraType().isFirstPerson() && mc.player != null && mc.player.getVehicle() == v);
         }));
+        // scout car mast: stowed along the roof, or standing up while the sensor works
+        ModelPart up = byName.get("sensor_up"), down = byName.get("sensor_down");
+        if (up != null) toggles.add(new Toggle(up, VehicleEntity::sensorOn));
+        if (down != null) toggles.add(new Toggle(down, v -> !v.sensorOn()));
         ModelPart mg = byName.get("alt_mg");
         if (mg != null) toggles.add(new Toggle(mg, v -> v.currentWeapon() == VehicleWeapon.HMG));
     }
@@ -175,6 +176,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             rotorMain.yRot = -a;
             if (rotorTail != null) rotorTail.xRot = a * 4.7f;
         }
+
+        if (radar != null) radar.yRot = v.sensorOn() ? -(v.tickCount + pt) * 0.25f : 0f;
 
         int overlay = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(hurt > 4));
         root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);

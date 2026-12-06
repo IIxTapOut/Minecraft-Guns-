@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PSP",
+    "WEW",
+    " Z "
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "W": {
+      "item": "modernarms:wheel"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    }
+  },
+  "result": {
+    "id": "modernarms:fennek",
+    "count": 1
+  }
+}

@@ -30,6 +30,8 @@ public enum VehicleWeapon {
     /** 81 mm smoke bomb: a wide smoke screen where it lands. */
     MORTAR_SMOKE("mortar_smoke", "mortar_smoke", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_SMOKE),
     /** 81 mm illumination bomb: pops high above the target, a flare drifts down under its parachute and lights the area. */
+    /** Twin 35 mm anti-aircraft cannons: proximity-fuzed rounds that burst next to anything flying. */
+    FLAK("flak", "autocannon_35mm", 320, 550, 0f, 0f, 7.0f, 0.45f, 0f, ShellEntity.Kind.FLAK_35),
     MORTAR_FLARE("mortar_flare", "mortar_flare", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_FLARE);
 
     public final String id;

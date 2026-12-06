@@ -244,6 +244,12 @@ public final class VehicleClient {
             VehicleEntity t = v.towed();
             if (t != null) g.drawString(font, Component.translatable("hud.modernarms.vehicle.towing", t.getName()), x, y - 16, 0xFFD9B44A, true);
         }
+        if (v.type.ability.sensor() && v.sensorOn()) {
+            boolean radar = v.type.ability == de.modernarms.vehicle.VehicleType.Ability.RADAR;
+            Component c = !v.sensorWorking() ? Component.translatable("hud.modernarms.vehicle.recon.moving")
+                    : Component.translatable(radar ? "hud.modernarms.vehicle.radar" : "hud.modernarms.vehicle.recon", v.contacts());
+            g.drawString(font, c, x, y - 16, v.sensorWorking() ? (v.contacts() > 0 ? 0xFFFF7050 : 0xFF8FDF8F) : 0xFFE0A030, true);
+        }
         if (v.hidden()) {
             Component hid = Component.translatable("hud.modernarms.vehicle.hidden");
             g.drawString(font, hid, x + pw - font.width(hid), y + 54, 0xFF8FBF6A, true);

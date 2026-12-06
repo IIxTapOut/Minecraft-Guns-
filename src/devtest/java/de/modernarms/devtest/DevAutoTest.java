@@ -444,6 +444,74 @@ public final class DevAutoTest {
         });
     }
 
+    private static void groundVehicleScenes() {
+        var MR = de.modernarms.vehicle.VehicleType.MRAP;
+        var FE = de.modernarms.vehicle.VehicleType.FENNEK;
+        var ST = de.modernarms.vehicle.VehicleType.STRYKER_MGS;
+        var GE = de.modernarms.vehicle.VehicleType.GEPARD;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnVehicle(lvl, MR, -9.5, 6.5, 200f);
+                spawnVehicle(lvl, FE, -3.0, 6.5, 200f);
+                spawnVehicle(lvl, ST, 3.5, 6.5, 200f);
+                spawnVehicle(lvl, GE, 10.5, 6.5, 200f);
+                look(sp, 1.0, -55.5, -9.0, 1.0, -59.5, 6.5);
+            });
+        });
+        step(40, mc -> shot(mc, "gv_lineup_front"));
+        step(5, mc -> server(mc, sp -> look(sp, 4.0, -55.0, 22.0, 1.0, -59.5, 6.5)));
+        step(25, mc -> shot(mc, "gv_lineup_back"));
+        // upgrades, mast up, radar running
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(60))) v.discard();
+            spawnVehicle(lvl, MR, -9.5, 6.5, 160f, de.modernarms.vehicle.VehicleUpgrade.MRAP_SMOKE, de.modernarms.vehicle.VehicleUpgrade.MRAP_SEARCHLIGHT);
+            var f = spawnVehicle(lvl, FE, -3.0, 6.5, 160f, de.modernarms.vehicle.VehicleUpgrade.FENNEK_CAMO, de.modernarms.vehicle.VehicleUpgrade.FENNEK_SMOKE);
+            spawnVehicle(lvl, ST, 3.5, 6.5, 160f, de.modernarms.vehicle.VehicleUpgrade.STRYKER_SLAT, de.modernarms.vehicle.VehicleUpgrade.STRYKER_SMOKE);
+            var g = spawnVehicle(lvl, GE, 10.5, 6.5, 160f, de.modernarms.vehicle.VehicleUpgrade.GEPARD_SMOKE, de.modernarms.vehicle.VehicleUpgrade.GEPARD_CAMO);
+            f.ability(sp, true);
+            g.ability(sp, true);
+            look(sp, -2.0, -55.0, -8.0, 1.0, -59.5, 6.5);
+        }));
+        step(40, mc -> shot(mc, "gv_upgrades"));
+        // Gepard gunner: guns up at a hovering blaze, radar picks it up
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var g = find(sp, e -> e.type == GE);
+            g.setAmmo(de.modernarms.vehicle.VehicleWeapon.FLAK, 300);
+            var blaze = EntityType.BLAZE.create(lvl);
+            blaze.moveTo(30.5, -40, 40.5, 0, 0);
+            blaze.setNoAi(true);
+            lvl.addFreshEntity(blaze);
+            sp.startRiding(g, true);
+        }));
+        step(5, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            var g = mc.player.getVehicle();
+            double dx = 30.5 - g.getX(), dz = 40.5 - g.getZ(), dy = -39 - (g.getY() + 2.4);
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))));
+        });
+        step(50, mc -> {
+            mc.options.hideGui = false;
+        });
+        step(5, mc -> shot(mc, "gv_gepard_aim"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(12, mc -> shot(mc, "gv_gepard_fire"));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void abilityScenes() {
         var J = de.modernarms.vehicle.VehicleType.JEEP;
         var M = de.modernarms.vehicle.VehicleType.MORTAR;
@@ -1489,6 +1557,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("soldiers")) {
             soldierScenes();
+            return;
+        }
+        if (SCENE.equals("groundvehicles")) {
+            groundVehicleScenes();
             return;
         }
         if (SCENE.equals("abilities")) {

@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -61,6 +62,8 @@ public class ShellEntity extends ThrowableItemProjectile {
         MORTAR_81(2.6f, 22, 30f, (float) Artillery.MORTAR_GRAVITY, 0.5f, 0, () -> ModItems.MORTAR_SHELL.get()),
         /** 81 mm smoke: no blast, a broad smoke screen where it lands. */
         MORTAR_SMOKE(0f, 0, 8f, (float) Artillery.MORTAR_GRAVITY, 0f, 0, () -> ModItems.MORTAR_SMOKE.get()),
+        /** 35 mm anti-aircraft round: bursts next to aircraft and flying monsters, or after its flight time. */
+        FLAK_35(1.1f, 7, 12f, 0.006f, 0.8f, 0, () -> ModItems.AUTOCANNON_35MM.get()),
         /** 81 mm illumination: pops some 30 blocks above the ground, the flare comes down slowly on its parachute. */
         MORTAR_FLARE(0f, 0, 8f, (float) Artillery.MORTAR_GRAVITY, 0f, 0, () -> ModItems.MORTAR_FLARE.get());
 
@@ -220,8 +223,20 @@ public class ShellEntity extends ThrowableItemProjectile {
                         0.95f + random.nextFloat() * 0.1f);
             }
         }
-        // the RPG's warhead self-destructs after ~900 m
-        if (life > (kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : 400)) {
+        if (!level().isClientSide && kind == Kind.FLAK_35) {
+            Entity near = proximityTarget(before);
+            if (near != null) {
+                // burst at the point of the last stretch of flight that came closest to the target
+                Vec3 c = near.getBoundingBox().getCenter(), seg = position().subtract(before);
+                double t = seg.lengthSqr() < 1e-6 ? 1 : Mth.clamp(c.subtract(before).dot(seg) / seg.lengthSqr(), 0, 1);
+                Vec3 closest = before.add(seg.scale(t));
+                detonate(closest.lerp(c, 0.4));
+                discard();
+                return;
+            }
+        }
+        // the RPG's warhead self-destructs after ~900 m, flak rounds burst at the end of their flight time
+        if (life > (kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : kind == Kind.FLAK_35 ? 70 : 400)) {
             if (!level().isClientSide && kind.blast > 0) detonate(position());
             discard();
             return;
@@ -231,6 +246,35 @@ public class ShellEntity extends ThrowableItemProjectile {
             return;
         }
         if (level().isClientSide && life > 1) trail(before);
+    }
+
+    /** Proximity fuze reach (blocks from the round to the target's box). */
+    public static final double PROXIMITY = 2.5;
+
+    /** Something flying within reach of the proximity fuze (not the gun that fired it, nor anything on the ground). */
+    private Entity proximityTarget(Vec3 before) {
+        Entity owner = getOwner();
+        Entity ownVehicle = owner == null ? null : owner.getRootVehicle();
+        AABB area = getBoundingBox().expandTowards(before.subtract(position())).inflate(PROXIMITY);
+        for (Entity found : level().getEntities(this, area)) {
+            Entity e = found instanceof PartEntity<?> pe ? pe.getParent() : found;
+            if (e == owner || e == ownVehicle || !airTarget(e)) continue;
+            // the closest the round came to the target on its last stretch of flight
+            Vec3 c = e.getBoundingBox().getCenter(), seg = position().subtract(before);
+            double t = seg.lengthSqr() < 1e-6 ? 1 : Mth.clamp(c.subtract(before).dot(seg) / seg.lengthSqr(), 0, 1);
+            if (e.getBoundingBox().inflate(PROXIMITY).contains(before.add(seg.scale(t)))) return e;
+        }
+        return null;
+    }
+
+    /** What the anti-aircraft fuze reacts to: aircraft off the ground, flying monsters, players gliding on elytra. */
+    public static boolean airTarget(Entity e) {
+        if (e instanceof VehicleEntity v) return v.type.aircraft && !v.landed();
+        if (!(e instanceof LivingEntity le) || !le.isAlive()) return false;
+        if (le instanceof net.minecraft.world.entity.FlyingMob || le instanceof net.minecraft.world.entity.monster.Blaze
+                || le instanceof net.minecraft.world.entity.monster.Vex || le instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
+                || le instanceof net.minecraft.world.entity.boss.wither.WitherBoss) return true;
+        return le.isFallFlying();
     }
 
     private void trail(Vec3 before) {
@@ -244,6 +288,7 @@ public class ShellEntity extends ThrowableItemProjectile {
                 }
             }
             case SMOKE -> level().addParticle(ParticleTypes.WHITE_SMOKE, now.x, now.y, now.z, 0, 0, 0);
+            case FLAK_35 -> level().addParticle(ParticleTypes.SMALL_FLAME, now.x, now.y, now.z, 0, 0, 0);
             case AP_120, HE_120 -> {
                 for (int i = 0; i < 4; i++) {
                     Vec3 p = before.lerp(now, i / 4.0);

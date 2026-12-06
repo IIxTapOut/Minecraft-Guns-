@@ -74,6 +74,10 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Integer> TOWED_BY = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     /** The tank gunner's thermal sight is switched on. */
     private static final EntityDataAccessor<Boolean> THERMAL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Sensor mast raised (scout car) / search radar running (anti-aircraft gun). */
+    private static final EntityDataAccessor<Boolean> SENSOR = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    /** How many contacts the sensor holds right now (for the HUD). */
+    private static final EntityDataAccessor<Integer> CONTACTS = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     /** Ticks to reload all twelve tubes (halved with the loading crane). */
     public static final int POD_RELOAD = 240;
     private static final int REVEAL_TICKS = 100;
@@ -216,6 +220,8 @@ public class VehicleEntity extends Entity {
         b.define(AIM_YAW, 0f);
         b.define(TOWED_BY, -1);
         b.define(THERMAL, false);
+        b.define(SENSOR, false);
+        b.define(CONTACTS, 0);
     }
 
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
@@ -281,7 +287,7 @@ public class VehicleEntity extends Entity {
         double f = 1.0;
         if (has(VehicleUpgrade.JEEP_ARMOR)) f *= 0.9;
         if (has(VehicleUpgrade.TANK_ERA)) f *= 0.95;
-        if (has(VehicleUpgrade.IFV_SLAT)) f *= 0.95;
+        if (hasKit("slat_armor")) f *= 0.95;
         if (has(VehicleUpgrade.TRUCK_ARMOR)) f *= 0.92;
         if (has(VehicleUpgrade.HELI_ARMOR)) f *= 0.93;
         if (has(VehicleUpgrade.TANK_ENGINE)) f *= 1.2;
@@ -293,11 +299,17 @@ public class VehicleEntity extends Entity {
 
     private float fuelUse() { return type.fuelPerTick * (has(VehicleUpgrade.TANK_ENGINE) ? 1.35f : 1f); }
 
-    public boolean hasLight() { return has(VehicleUpgrade.JEEP_SEARCHLIGHT) || has(VehicleUpgrade.IFV_SEARCHLIGHT); }
+    /** An installed upgrade of this kit (searchlight, smoke launcher, camo net fit several vehicles). */
+    public boolean hasKit(String kitId) {
+        VehicleUpgrade u = VehicleUpgrade.forItem(type, kitId);
+        return u != null && has(u);
+    }
 
-    public boolean hasSmoke() { return has(VehicleUpgrade.TANK_SMOKE) || has(VehicleUpgrade.IFV_SMOKE); }
+    public boolean hasLight() { return type.lamp != null && hasKit("searchlight"); }
 
-    public boolean hasCamo() { return has(VehicleUpgrade.TANK_CAMO) || has(VehicleUpgrade.IFV_CAMO) || has(VehicleUpgrade.TRUCK_CAMO); }
+    public boolean hasSmoke() { return hasKit("smoke_launcher"); }
+
+    public boolean hasCamo() { return hasKit("camo_net"); }
 
     /** Camouflaged and (nearly) still: the crew is hard to spot. */
     public boolean hidden() { return hasCamo() && measuredSpeed < 0.08 && !entityData.get(REVEALED); }
@@ -522,7 +534,7 @@ public class VehicleEntity extends Entity {
         } else {
             setDeltaMovement(Vec3.ZERO);
         }
-        if (tickCount % 10 == 0 && type == VehicleType.JEEP) towing = towed() != null;
+        if (tickCount % 10 == 0 && type.ability == VehicleType.Ability.TOW) towing = towed() != null;
         updateParts();
         updateTurret();
         if (level().isClientSide) clientTick();
@@ -718,7 +730,7 @@ public class VehicleEntity extends Entity {
                 target = -(float) solution;
             }
             // over the cab the rockets need a few degrees more to clear the roof
-            if (type == VehicleType.ROCKET_TRUCK && Math.abs(Mth.wrapDegrees(turretYaw - getYRot())) < CAB_SECTOR)
+            if (type.cabClearance && Math.abs(Mth.wrapDegrees(turretYaw - getYRot())) < CAB_SECTOR)
                 target = Math.min(target, -(float) CAB_CLEARANCE);
             target = Mth.clamp(target, -type.maxElevation, type.maxDepression);
         }
@@ -771,7 +783,7 @@ public class VehicleEntity extends Entity {
         float bearing = (float) Math.toDegrees(Math.atan2(-(aimPoint.x - pivot.x), aimPoint.z - pivot.z));
         aimBearing = bearing;
         Artillery.Profile b = ballistics();
-        double min = type == VehicleType.ROCKET_TRUCK && Math.abs(Mth.wrapDegrees(bearing - getYRot())) < CAB_SECTOR
+        double min = type.cabClearance && Math.abs(Mth.wrapDegrees(bearing - getYRot())) < CAB_SECTOR
                 ? CAB_CLEARANCE : b.minElevation();
         double e = b.highArc() ? b.maxElevation() : min;
         for (int i = 0; i < 2; i++) {
@@ -896,12 +908,10 @@ public class VehicleEntity extends Entity {
     }
 
     private Vec3 exhaust() {
-        return switch (type) {
-            case TANK -> new Vec3(random.nextBoolean() ? 0.7 : -0.7, 1.05, -3.35);
-            case IFV -> new Vec3(1.45, 1.45, 1.1);
-            case ROCKET_TRUCK -> new Vec3(1.06, 3.05, 1.9);
-            default -> new Vec3(type.halfTrack * 0.8, 0.55, -type.length / 2 + 0.1);
-        };
+        if (type.exhaust == null) return new Vec3(type.halfTrack * 0.8, 0.55, -type.length / 2 + 0.1);
+        // twin exhausts at the back come out on both sides
+        boolean twin = type.exhaust.z < 0 && type.tracked;
+        return twin && random.nextBoolean() ? new Vec3(-type.exhaust.x, type.exhaust.y, type.exhaust.z) : type.exhaust;
     }
 
     @Override
@@ -968,6 +978,8 @@ public class VehicleEntity extends Entity {
         if (isInLava()) hurt(damageSources().lava(), 4f);
         if (type.emplacement) checkTow();
         if (thermalOn() && gunner() instanceof ServerPlayer sp && tickCount % 10 == 5) thermalSight(sp, 128);
+        if (sensorOn()) tickSensor();
+        if (spottedTicks > 0 && --spottedTicks == 0) setGlowingTag(false);
         if (has(VehicleUpgrade.JEEP_BULLBAR) && smoothSpeed > 0.1) clearFoliage();
         tickLight();
     }
@@ -1088,20 +1100,24 @@ public class VehicleEntity extends Entity {
      * here runs on the server.
      */
     public void ability(Player p, boolean asGunner) {
-        switch (type) {
-            case JEEP -> {
+        switch (type.ability) {
+            case TOW -> {
                 if (p == getControllingPassenger()) toggleTow(p);
             }
-            case TANK -> {
+            case THERMAL -> {
                 if (p == gunner()) toggleThermal(p);
             }
-            case IFV -> dismountTroops(p);
-            case HELICOPTER -> {
+            case DISMOUNT -> dismountTroops(p);
+            case MARK -> {
                 if (p == gunner() && p instanceof ServerPlayer sp) de.modernarms.gear.GearEvents.markFrom(sp, MARK_RANGE);
             }
+            case RECON, RADAR -> toggleSensor(p);
             default -> p.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_ability"), true);
         }
     }
+
+    /** The anti-aircraft gun's two barrels sit this far either side of the turret's centre line. */
+    public static final double FLAK_BARREL_X = 1.28;
 
     /** How far the helicopter gunner's sight marks targets. */
     public static final double MARK_RANGE = 320;
@@ -1222,6 +1238,73 @@ public class VehicleEntity extends Entity {
         if (!(e instanceof LivingEntity le)) return;
         var nv = le.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
         if (nv != null && nv.isAmbient() && nv.getDuration() <= 300) le.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+    }
+
+    // ------------------------------------------------------------------ sensors (scout car mast, anti-aircraft radar)
+
+    /** How far the scout car's mast sees and the anti-aircraft radar reaches. */
+    public static final double RECON_RANGE = 160, RADAR_RANGE = 192;
+    /** Contacts stay lit this long after a sweep. */
+    private static final int CONTACT_TICKS = 50;
+
+    public boolean sensorOn() {
+        return entityData.get(SENSOR);
+    }
+
+    /** Contacts of the last sweep. */
+    public int contacts() {
+        return entityData.get(CONTACTS);
+    }
+
+    /** The mast only works with the car standing (it is a telescopic pole, not a periscope). */
+    public boolean sensorWorking() {
+        return sensorOn() && (type.ability != VehicleType.Ability.RECON || measuredSpeed < 0.05);
+    }
+
+    /** Ticks the vehicle stays outlined after a sensor picked it up. */
+    private int spottedTicks;
+
+    public void spot(int ticks) {
+        spottedTicks = Math.max(spottedTicks, ticks);
+        setGlowingTag(true);
+    }
+
+    private void toggleSensor(Player p) {
+        boolean on = !sensorOn();
+        entityData.set(SENSOR, on);
+        entityData.set(CONTACTS, 0);
+        String key = (type.ability == VehicleType.Ability.RADAR ? "radar" : "recon") + (on ? ".on" : ".off");
+        p.displayClientMessage(Component.translatable("message.modernarms.vehicle." + key), true);
+        level().playSound(null, getX(), getY() + 2, getZ(), on ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT,
+                SoundSource.NEUTRAL, 0.6f, 1.3f);
+    }
+
+    /** One sweep: lights up hostile mobs the mast can see, or everything flying within the radar's reach. */
+    private void tickSensor() {
+        boolean radar = type.ability == VehicleType.Ability.RADAR;
+        if (tickCount % (radar ? 10 : 20) != 0) return;
+        if (!sensorWorking()) {
+            entityData.set(CONTACTS, 0);
+            return;
+        }
+        double range = radar ? RADAR_RANGE : RECON_RANGE;
+        Vec3 head = worldPoint(new Vec3(0, type.height + (radar ? 0.6 : 2.0), 0));
+        int n = 0;
+        for (Entity e : level().getEntities(this, getBoundingBox().inflate(range), e -> e.isAlive() && !e.isPassengerOfSameVehicle(this))) {
+            if (e.position().distanceToSqr(head) > range * range) continue;
+            if (radar ? !ShellEntity.airTarget(e) : !(e instanceof net.minecraft.world.entity.monster.Enemy && e instanceof LivingEntity)) continue;
+            if (!radar) {
+                Vec3 to = e.getBoundingBox().getCenter();
+                if (level().clip(new ClipContext(head, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
+            }
+            if (e instanceof LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.GLOWING, CONTACT_TICKS, 0, false, false, false));
+            else if (e instanceof VehicleEntity v) v.spot(CONTACT_TICKS);
+            n++;
+        }
+        entityData.set(CONTACTS, n);
+        if (radar && n > 0 && tickCount % 40 == 0) level().playSound(null, getX(), getY() + 2.5, getZ(), SoundEvents.NOTE_BLOCK_BIT.value(),
+                SoundSource.NEUTRAL, 0.5f, 1.8f);
     }
 
     // ------------------------------------------------------------------ dismounting the troops (IFV)
@@ -1442,6 +1525,10 @@ public class VehicleEntity extends Entity {
             muzzle = worldPoint(new Vec3(side * (rocket ? 0.99 : 1.7), rocket ? 1.08 : 1.12, rocket ? 0.75 : 0.62));
             aim = rocket ? fixedAim(driver.getYRot(), driver.getXRot()) : driver.getLookAngle();
         }
+        if (w == VehicleWeapon.FLAK) {
+            Vec3 right = gunDirection().cross(new Vec3(0, 1, 0)).normalize();
+            muzzle = muzzle.add(right.scale(shotsFired++ % 2 == 0 ? -FLAK_BARREL_X : FLAK_BARREL_X));
+        }
         Vec3 dir = GunServerHandler.applySpread(aim, spread, random);
         if (w == VehicleWeapon.ROCKETS) {
             // each rocket leaves its own tube: 4 columns x 3 rows across the face of the pod
@@ -1472,6 +1559,14 @@ public class VehicleEntity extends Entity {
                     level().broadcastEntityEvent(this, EVENT_RECOIL_SMALL);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 80);
                     kick = 0.7f;
+                }
+                case FLAK -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.AUTOCANNON.get(), SoundSource.PLAYERS, 8f, pitch * 0.85f);
+                    sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.08, 0.08, 0.08, 0.02);
+                    sl.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 1, 0.03, 0.03, 0.03, 0.0);
+                    level().broadcastEntityEvent(this, EVENT_RECOIL_SMALL);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
+                    kick = 0.4f;
                 }
                 case ROCKETS -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ROCKET_SALVO.get(), SoundSource.PLAYERS, 10f, pitch);
@@ -1593,7 +1688,7 @@ public class VehicleEntity extends Entity {
             f *= 0.55f;
             defeated = true;
         }
-        if (has(VehicleUpgrade.IFV_SLAT) && kind.rocket()) {
+        if (hasKit("slat_armor") && kind.rocket()) {
             f *= 0.35f;
             defeated = true;
         }
@@ -2041,6 +2136,7 @@ public class VehicleEntity extends Entity {
         saveState(tag);
         tag.putFloat("Turret", turretYaw);
         tag.putBoolean("Thermal", thermalOn());
+        tag.putBoolean("Sensor", sensorOn());
         if (towerId != null) tag.putUUID("TowedBy", towerId);
     }
 
@@ -2049,6 +2145,7 @@ public class VehicleEntity extends Entity {
         loadState(tag);
         turretYaw = prevTurretYaw = tag.getFloat("Turret");
         entityData.set(THERMAL, tag.getBoolean("Thermal"));
+        entityData.set(SENSOR, tag.getBoolean("Sensor"));
         towerId = tag.hasUUID("TowedBy") ? tag.getUUID("TowedBy") : null;
     }
 }

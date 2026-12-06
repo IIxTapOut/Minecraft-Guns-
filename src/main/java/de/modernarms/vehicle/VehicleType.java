@@ -20,7 +20,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.HMG)
             .turret(new Vec3(0, 2.2, -0.94), 14f, 3.5f, 22f, 12f, 1.62)
             .lamp(new Vec3(0.65, 1.98, 1.1), false)
-            .camera(6.5f).wheels(1.45, 0.9, 0.45)),
+            .camera(6.5f).wheels(1.45, 0.9, 0.45).ability(Ability.TOW)),
     /** Main battle tank: thick armour, 120 mm gun with AP and HE rounds plus a coaxial MG. */
     TANK(new Builder("tank").size(3.3f, 2.3f, 6.6f).health(400f).armor(1.2f, 0.25f)
             .drive(0.40, 0.010, 0.04, 2.4f, 1.1f).fuel(200f, 0.012f, 0.0012f)
@@ -32,7 +32,8 @@ public enum VehicleType {
             .turret(new Vec3(0, 1.72, 1.55), 3.0f, 1.5f, 18f, 9f, 3.45)
             .mount(VehicleWeapon.COAX, new Vec3(0.27, 1.63, 1.55), 0.6)
             .mount(VehicleWeapon.HMG, new Vec3(-0.44, 2.5, -0.25), 1.15)
-            .camera(10f).wheels(2.0, 1.33, 0.3).tracked().engine(0.85f)),
+            .camera(10f).wheels(2.0, 1.33, 0.3).tracked().engine(0.85f)
+            .ability(Ability.THERMAL).recoil(0.45f).exhaust(new Vec3(0.7, 1.05, -3.35))),
     /** Infantry fighting vehicle: carries four soldiers under armour, 25 mm autocannon, optional missiles. */
     IFV(new Builder("ifv").size(3.0f, 2.2f, 6.0f).health(260f).armor(0.9f, 0.4f)
             .drive(0.5, 0.013, 0.045, 3.0f, 1.1f).fuel(150f, 0.009f, 0.001f)
@@ -44,7 +45,8 @@ public enum VehicleType {
             .mount(VehicleWeapon.COAX, new Vec3(0.3, 1.82, 0.9), 0.45)
             .mount(VehicleWeapon.ATGM, new Vec3(-1.1, 1.92, -0.2), 0.85)
             .lamp(new Vec3(0.56, 2.5, 0.5), true)
-            .camera(9f).wheels(1.8, 1.21, 0.27).tracked().engine(1.05f)),
+            .camera(9f).wheels(1.8, 1.21, 0.27).tracked().engine(1.05f)
+            .ability(Ability.DISMOUNT).recoil(0.14f).exhaust(new Vec3(1.45, 1.45, 1.1))),
     /**
      * 6x6 truck with a 12-tube artillery rocket pod on a turntable behind the cab. The pod elevates itself to land a
      * ripple of rockets on the point the driver looks at, up to about 250 blocks away. Soft-skinned and slow to reload.
@@ -55,7 +57,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.ROCKETS)
             .turretRing(new Vec3(0, 1.5, -1.2))
             .turret(new Vec3(0, 2.0, -2.9), 2.0f, 1.2f, 50f, 0f, 3.6)
-            .camera(11f).wheels(2.05, 1.0, 0.55).engine(0.8f)),
+            .camera(11f).wheels(2.05, 1.0, 0.55).engine(0.8f).cabClearance().exhaust(new Vec3(1.06, 3.05, 1.9))),
     /**
      * Two-seat attack helicopter: flies (space climbs, sprint key sinks, W/S tilt it forwards and back, A/D turn), a
      * 30 mm chain gun in a chin turret that follows the pilot's view, and unguided rockets that leave the wing pods
@@ -67,7 +69,60 @@ public enum VehicleType {
             .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
             .turretRing(new Vec3(0, 0.7, 2.25))
             .turret(new Vec3(0, 0.6, 2.25), 7f, 5f, 15f, 60f, 1.25).traverseLimit(110f)
-            .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f)),
+            .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f).ability(Ability.MARK)),
+    /**
+     * Mine-resistant ambush-protected truck: a V-hull that shrugs off blasts from below, a remote weapon station on
+     * the roof (heavy MG or grenade launcher) and room for four in the back.
+     */
+    MRAP(new Builder("mrap").size(2.5f, 2.7f, 5.6f).health(170f).armor(0.7f, 0.4f)
+            .drive(0.56, 0.012, 0.045, 3.6f, 1.1f).fuel(120f, 0.0065f, 0.0006f)
+            .seats(new Vec3(-0.5, 1.25, 0.95), new Vec3(0.5, 1.25, 0.95), new Vec3(-0.55, 1.25, -0.6), new Vec3(0.55, 1.25, -0.6),
+                    new Vec3(-0.55, 1.25, -1.55), new Vec3(0.55, 1.25, -1.55)).enclosed(6).gunner(1)
+            .weapons(VehicleWeapon.HMG, VehicleWeapon.GL40)
+            .turretRing(new Vec3(0, 2.52, -0.2))
+            .turret(new Vec3(0, 2.98, -0.2), 10f, 4f, 50f, 15f, 1.45)
+            .mount(VehicleWeapon.GL40, new Vec3(0.32, 2.98, -0.2), 1.0)
+            .lamp(new Vec3(0.75, 2.85, 1.45), false)
+            .camera(8f).wheels(1.75, 1.0, 0.55).engine(0.9f).ability(Ability.DISMOUNT)
+            .exhaust(new Vec3(1.1, 2.45, 1.5))),
+    /**
+     * Small armoured scout car: low, quiet and quick, a grenade launcher or heavy MG on a remote mount, and a sensor
+     * mast that spots everything around once it is raised and the car stands still.
+     */
+    FENNEK(new Builder("fennek").size(2.2f, 1.8f, 5.0f).health(110f).armor(0.55f, 0.6f)
+            .drive(0.68, 0.016, 0.05, 4.0f, 1.1f).fuel(90f, 0.0045f, 0.0004f)
+            .seats(new Vec3(-0.42, 0.82, 0.55), new Vec3(0.42, 0.82, 0.55), new Vec3(0.0, 0.82, -0.45)).enclosed(3).gunner(1)
+            .weapons(VehicleWeapon.GL40, VehicleWeapon.HMG)
+            .turretRing(new Vec3(0, 1.6, 0.1))
+            .turret(new Vec3(0, 1.95, 0.1), 9f, 4f, 45f, 12f, 1.2)
+            .mount(VehicleWeapon.HMG, new Vec3(0.28, 1.95, 0.1), 1.4)
+            .camera(7f).wheels(1.55, 0.9, 0.48).engine(1.05f).ability(Ability.RECON)
+            .exhaust(new Vec3(0.9, 0.7, -2.5))),
+    /**
+     * 8x8 assault gun: a 105 mm gun in an unmanned turret on a fast wheeled hull. The same AP and HE rounds as the
+     * tank, half the armour, much more speed on roads.
+     */
+    STRYKER_MGS(new Builder("stryker_mgs").size(2.8f, 2.7f, 7.0f).health(220f).armor(0.85f, 0.5f)
+            .drive(0.64, 0.012, 0.045, 3.0f, 1.1f).fuel(170f, 0.0095f, 0.0009f)
+            .seats(new Vec3(-0.6, 1.4, 1.6), new Vec3(0.4, 1.4, -0.3), new Vec3(-0.4, 1.4, -0.3)).enclosed(3).gunner(1)
+            .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
+            .turretRing(new Vec3(0, 2.08, -0.3))
+            .turret(new Vec3(0, 2.42, 0.6), 3.5f, 2f, 18f, 8f, 3.4)
+            .mount(VehicleWeapon.COAX, new Vec3(0.32, 2.36, 0.6), 0.55)
+            .camera(10.5f).wheels(2.45, 1.08, 0.52).engine(0.9f).ability(Ability.THERMAL).recoil(0.4f)
+            .exhaust(new Vec3(1.2, 1.9, 2.2))),
+    /**
+     * Self-propelled anti-aircraft gun: two 35 mm cannons with proximity-fuzed rounds that burst next to aircraft
+     * and flying monsters, and a search radar that picks them out of the sky.
+     */
+    GEPARD(new Builder("gepard").size(3.2f, 2.9f, 6.8f).health(260f).armor(0.85f, 0.4f)
+            .drive(0.45, 0.011, 0.04, 2.6f, 1.1f).fuel(180f, 0.011f, 0.0012f)
+            .seats(new Vec3(-0.5, 1.1, 1.7), new Vec3(0.4, 1.95, -0.6), new Vec3(-0.4, 1.95, -0.6)).enclosed(3).gunner(1)
+            .weapons(VehicleWeapon.FLAK)
+            .turretRing(new Vec3(0, 1.42, -0.5))
+            .turret(new Vec3(0, 2.35, -0.25), 6.5f, 4.5f, 85f, 6f, 3.2)
+            .camera(10f).wheels(2.0, 1.31, 0.3).tracked().engine(0.85f).ability(Ability.RADAR)
+            .exhaust(new Vec3(0.7, 1.15, -3.45))),
     /**
      * Browning .50 cal heavy machine gun on a low tripod: set it down, sit behind it and it swings with your view.
      * Carried off again like a vehicle (sneak + use with an empty hand).
@@ -136,6 +191,24 @@ public enum VehicleType {
     /** Engine sound pitch (the tracked vehicles share one deep diesel loop). */
     public final float enginePitch;
 
+    /** What the ability key does (artillery opens its map view on the client instead). */
+    public final Ability ability;
+    /** How far the main gun's barrel runs back when it fires (blocks; 0 = it does not move). */
+    public final float recoilLength;
+    /** Where the exhaust smoke comes out (design space; null = low at the back). */
+    public final Vec3 exhaust;
+    /** The rocket pod has to clear the cab when it fires forwards. */
+    public final boolean cabClearance;
+
+    public enum Ability {
+        NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR;
+
+        /** Abilities that are switched on and off and keep running. */
+        public boolean sensor() {
+            return this == RECON || this == RADAR;
+        }
+    }
+
     public record Mount(Vec3 pivot, double muzzle) {}
 
     VehicleType(Builder b) {
@@ -148,6 +221,7 @@ public enum VehicleType {
         mounts = b.mounts; lamp = b.lamp; lampOnTurret = b.lampOnTurret;
         cameraDistance = b.camera; axle = b.axle; halfTrack = b.halfTrack; wheelRadius = b.wheelR; enginePitch = b.enginePitch;
         emplacement = b.emplacement;
+        ability = b.ability; recoilLength = b.recoil; exhaust = b.exhaust; cabClearance = b.cab;
     }
 
     public String itemId() {
@@ -172,6 +246,10 @@ public enum VehicleType {
         Vec3 gunPivot, ring, lamp;
         float traverse, elevSpeed, maxElev, maxDep, camera, enginePitch = 1f;
         final Map<VehicleWeapon, Mount> mounts = new EnumMap<>(VehicleWeapon.class);
+        Ability ability = Ability.NONE;
+        float recoil;
+        Vec3 exhaust;
+        boolean cab;
 
         Builder(String id) { this.id = id; }
         Builder size(float w, float h, float l) { width = w; height = h; length = l; return this; }
@@ -197,6 +275,10 @@ public enum VehicleType {
         Builder aircraft() { aircraft = true; return this; }
         Builder traverseLimit(float deg) { traverseLimit = deg; return this; }
         Builder engine(float pitch) { enginePitch = pitch; return this; }
+        Builder ability(Ability a) { ability = a; return this; }
+        Builder recoil(float blocks) { recoil = blocks; return this; }
+        Builder exhaust(Vec3 at) { exhaust = at; return this; }
+        Builder cabClearance() { cab = true; return this; }
         /** No engine or wheels: the seats turn with the turret. */
         Builder emplacement() {
             emplacement = true;

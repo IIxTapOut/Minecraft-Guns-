@@ -1048,3 +1048,37 @@ write(f'data/{MOD}/loot_table/blocks/barracks.json', {'type': 'minecraft:block',
     'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('barracks')}],
     'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 
+
+# ------------------------------------------------------------------ more ground vehicles (part 1)
+shaped('mrap', ['PGP', 'WEW', 'PZP'], {'P': P, 'G': 'minecraft:glass_pane', 'W': M('wheel'), 'E': M('engine'), 'Z': ZA}, M('mrap'))
+shaped('fennek', ['PSP', 'WEW', ' Z '], {'P': P, 'S': 'minecraft:spyglass', 'W': M('wheel'), 'E': M('engine'), 'Z': ZA}, M('fennek'))
+shaped('stryker_mgs', ['PCP', 'WEW', 'WZW'], {'P': P, 'C': M('cannon_barrel'), 'W': M('wheel'), 'E': M('engine'), 'Z': ZA}, M('stryker_mgs'))
+shaped('gepard', ['HOH', 'TET', 'PZP'], {'H': HB, 'O': 'minecraft:observer', 'T': M('track_segment'), 'E': M('engine'), 'P': P, 'Z': ZA},
+       M('gepard'))
+shapeless('autocannon_35mm', [C, G, 'minecraft:tnt', N, 'minecraft:redstone'], M('autocannon_35mm'), 10)
+VEHICLES2 = {
+    'item.modernarms.mrap': ('MRAP', 'MRAP'),
+    'entity.modernarms.mrap': ('MRAP', 'MRAP'),
+    'item.modernarms.fennek': ('Spähwagen Fennek', 'Fennek Scout Car'),
+    'entity.modernarms.fennek': ('Spähwagen Fennek', 'Fennek Scout Car'),
+    'item.modernarms.stryker_mgs': ('Radpanzer Stryker MGS', 'Stryker MGS'),
+    'entity.modernarms.stryker_mgs': ('Radpanzer Stryker MGS', 'Stryker MGS'),
+    'item.modernarms.gepard': ('Flakpanzer Gepard', 'Gepard Anti-Aircraft Gun'),
+    'entity.modernarms.gepard': ('Flakpanzer Gepard', 'Gepard Anti-Aircraft Gun'),
+    'item.modernarms.autocannon_35mm': ('35-mm-Flakpatrone', '35 mm Flak Round'),
+    'vehicle_weapon.modernarms.flak': ('35 mm Zwillingsflak', 'Twin 35 mm AA Guns'),
+    'message.modernarms.vehicle.recon.on': ('Sensormast ausgefahren – anhalten zum Aufklären', 'Sensor mast up – stop to scout'),
+    'message.modernarms.vehicle.recon.off': ('Sensormast eingefahren', 'Sensor mast down'),
+    'message.modernarms.vehicle.radar.on': ('Suchradar an', 'Search radar on'),
+    'message.modernarms.vehicle.radar.off': ('Suchradar aus', 'Search radar off'),
+    'hud.modernarms.vehicle.recon': ('Aufklärung: %s Ziele', 'Recon: %s contacts'),
+    'hud.modernarms.vehicle.recon.moving': ('Aufklärung: nur im Stand', 'Recon: only when stopped'),
+    'hud.modernarms.vehicle.radar': ('Radar: %s Luftziele', 'Radar: %s air contacts'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in VEHICLES2.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

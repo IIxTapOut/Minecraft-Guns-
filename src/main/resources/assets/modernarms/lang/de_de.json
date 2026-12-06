@@ -520,5 +520,22 @@
   "message.modernarms.radio.no_target": "Kein Ziel im Visier",
   "message.modernarms.radio.no_vehicle": "Kein Fahrzeug im Blick",
   "tooltip.modernarms.radio.order": "Befehl: %s",
-  "tooltip.modernarms.radio.help": "Schleichen + Rechtsklick: Befehl wählen · Rechtsklick: senden"
+  "tooltip.modernarms.radio.help": "Schleichen + Rechtsklick: Befehl wählen · Rechtsklick: senden",
+  "item.modernarms.mrap": "MRAP",
+  "entity.modernarms.mrap": "MRAP",
+  "item.modernarms.fennek": "Spähwagen Fennek",
+  "entity.modernarms.fennek": "Spähwagen Fennek",
+  "item.modernarms.stryker_mgs": "Radpanzer Stryker MGS",
+  "entity.modernarms.stryker_mgs": "Radpanzer Stryker MGS",
+  "item.modernarms.gepard": "Flakpanzer Gepard",
+  "entity.modernarms.gepard": "Flakpanzer Gepard",
+  "item.modernarms.autocannon_35mm": "35-mm-Flakpatrone",
+  "vehicle_weapon.modernarms.flak": "35 mm Zwillingsflak",
+  "message.modernarms.vehicle.recon.on": "Sensormast ausgefahren – anhalten zum Aufklären",
+  "message.modernarms.vehicle.recon.off": "Sensormast eingefahren",
+  "message.modernarms.vehicle.radar.on": "Suchradar an",
+  "message.modernarms.vehicle.radar.off": "Suchradar aus",
+  "hud.modernarms.vehicle.recon": "Aufklärung: %s Ziele",
+  "hud.modernarms.vehicle.recon.moving": "Aufklärung: nur im Stand",
+  "hud.modernarms.vehicle.radar": "Radar: %s Luftziele"
 }

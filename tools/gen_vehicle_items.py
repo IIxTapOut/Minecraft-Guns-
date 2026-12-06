@@ -543,6 +543,23 @@ ICONS = {
         "..#####..#####..",
         "................",
         "................"], {'#': BK, 'K': (40, 40, 40), 'O': (70, 74, 44), 'Y': BR, 'L': YL, 'B': (120, 86, 40)}),
+    'autocannon_35mm': ([
+        "................",
+        "....#......#....",
+        "...#R#....#R#...",
+        "...#K#....#K#...",
+        "..#OOO#..#OOO#..",
+        "..#OOO#..#OOO#..",
+        "..#YYY#..#YYY#..",
+        "..#LYY#..#LYY#..",
+        "..#YYY#..#YYY#..",
+        "..#YYY#..#YYY#..",
+        "..#YYY#..#YYY#..",
+        "..#LYY#..#LYY#..",
+        "..#YYY#..#YYY#..",
+        "..#BBB#..#BBB#..",
+        "..#####..#####..",
+        "................"], {'#': BK, 'K': (40, 40, 40), 'R': (170, 40, 30), 'O': (200, 170, 40), 'Y': BR, 'L': YL, 'B': (120, 86, 40)}),
     'rocket_70mm': ([
         "................",
         ".............#..",
@@ -859,7 +876,8 @@ def refinery_model(lit, level):
 def main():
     for name, (rows, pal) in ICONS.items():
         gi.save_tex(name, gi.icon(rows, pal, seed=len(name)))
-    for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'attack_helicopter', 'hmg_tripod', 'mortar'):
+    for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'attack_helicopter', 'hmg_tripod', 'mortar',
+                'mrap', 'fennek', 'stryker_mgs', 'gepard'):
         gi.wjson(f'models/item/{vid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'modernarms:item/{vid}'}})
     gi.save_block_tex('refinery_brick', brick_tex())
     gi.save_block_tex('refinery_front', front_tex(False))

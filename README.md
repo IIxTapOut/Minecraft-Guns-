@@ -315,6 +315,10 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Kampfpanzer** | Kommandant/Fahrer und Richtschütze im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | 400 (480 mit ERA) | schwer | 25 % (19 %) | 200 l |
 | **Raketenwerfer** (6×6-LKW) | 2, geschützt in der Kabine | Werfer mit 12 Rohren für Artillerieraketen | 180 (240 mit Panzerkabine) | keine (Bausatz: leicht) | 90 % (68 %) | 180 l |
 | **Kampfhubschrauber** | 2 im Tandem-Cockpit, geschützt | 30-mm-Bordkanone im Kinnturm, 70-mm-Raketen (optional Lenkraketen) | 160 (220 mit Cockpitpanzerung) | leicht (Bausatz: mittel) | 90 % (72 %) | 240 l |
+| **MRAP** | 6 (Fahrer, Schütze an der Waffenstation, 4 hinten), alle geschützt | Waffenstation: .50 BMG und 40-mm-Granatwerfer | 170 | leicht | 40 % | 120 l |
+| **Spähwagen Fennek** | 3, geschützt | Waffenstation: 40-mm-Granatwerfer und .50 BMG | 110 | leicht | 60 % | 90 l |
+| **Radpanzer Stryker MGS** (8×8) | 3, geschützt | 105-mm-Kanone (AP oder HE), koaxiales MG | 220 (260 mit Gitter) | mittel | 50 % (40 %) | 170 l |
+| **Flakpanzer Gepard** | 3, geschützt | 35-mm-Zwillingsflak mit Annäherungszünder | 260 | mittel | 40 % | 180 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
@@ -340,6 +344,10 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 | **Kampfpanzer** (Richtschütze) | **Wärmebildgerät** an/aus: graues Bild mit Nachtsicht, Lebewesen im Visier (bis 128 Blöcke) leuchten weiß auf. |
 | **Schützenpanzer** (Fahrer oder Schütze) | **Absitzen**: alle hinten im Kampfraum steigen über die Heckklappe aus und stehen in zwei Reihen hinter dem Fahrzeug. |
 | **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
+| **MRAP** | **Absitzen** wie beim Schützenpanzer (über die Hecktür). |
+| **Stryker MGS** (Richtschütze) | **Wärmebildgerät** wie im Kampfpanzer. |
+| **Spähwagen Fennek** | **Sensormast** aus-/einfahren. Steht der Wagen, leuchten alle feindlichen Monster auf, die die Kamera oben am Mast bis 160 Blöcke weit sieht (nicht durch Wände). Das HUD zählt die Ziele. Beim Fahren pausiert die Aufklärung. |
+| **Flakpanzer Gepard** | **Suchradar** an/aus: die Antenne dreht sich, alles, was fliegt (Hubschrauber in der Luft, Phantome, Ghasts, Lohen, Plagegeister, Spieler mit Elytren) leuchtet bis 192 Blöcke auf, auch hinter Hindernissen. Das HUD zählt die Luftziele. |
 | **Schweres MG** (passiv) | **Niederhalten**: was die .50 knapp verfehlt (bis 2,5 Blöcke neben der Flugbahn), wird kurz verlangsamt und geschwächt; Söldner schießen dann deutlich ungenauer. |
 
 **Versorgung**
@@ -347,14 +355,14 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
   gebrannt; sie braucht Brennstoff oder Lagerfeuer, Feuer, Lava bzw. Magmablock darunter und lässt sich per Trichter befüllen.
   Mit dem **Kanister** (20 l) abfüllen und per Rechtsklick ins Fahrzeug kippen.
 * **Munition:** Munitionsitem in die Hand nehmen und das Fahrzeug rechtsklicken
-  (Panzergranaten AP/HE, 25-mm-Gurt, 30-mm-Patronen, 70-mm-Raketen, Panzerabwehrlenkrakete, Artillerieraketen,
+  (Panzergranaten AP/HE, 25-mm-Gurt, 30-mm-Patronen, 35-mm-Flakpatronen, 70-mm-Raketen, Panzerabwehrlenkrakete, Artillerieraketen,
   .50 BMG, 7,62×51, 40-mm-Granaten).
 * **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
 
 **Panzerung:** Entscheidend ist der Durchschlag des Geschosses gegen die Panzerungsklasse:
 * **keine:** Kugeln wirken normal.
-* **leicht** (Geländewagen mit Panzerungssatz, Kampfhubschrauber): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
-* **mittel** (Schützenpanzer, Hubschrauber mit Cockpitpanzerung): hält Gewehre und MGs; .50 BMG kratzt nur, mit AP-Munition kommt sie durch.
+* **leicht** (Geländewagen mit Panzerungssatz, Kampfhubschrauber, MRAP, Fennek): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
+* **mittel** (Schützenpanzer, Stryker, Gepard, Hubschrauber mit Cockpitpanzerung): hält Gewehre und MGs; .50 BMG kratzt nur, mit AP-Munition kommt sie durch.
 * **schwer** (Kampfpanzer): keine Handwaffe richtet etwas aus, nur Kanonen, Lenkraketen und Sprengstoff.
 
 AP-Granaten und Lenkraketen durchschlagen alles, HE-Granaten und 25 mm schaffen den Kampfpanzer kaum,
@@ -369,6 +377,23 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 * **Panzerabwehrlenkrakete** (Schützenpanzer mit Werfer): folgt deinem Fadenkreuz bis ins Ziel.
 * **Nebelwurfbecher:** 3 Salven, jede legt eine Nebelwand vor den Turm. Monster und Söldner verlieren
   durch den Nebel das Ziel. Nachladen mit Nebelkanistern.
+
+**Radfahrzeuge und Flak**
+* **MRAP:** minengeschützter Lkw mit V-Rumpf: Explosionen richten nur 40 % aus, Gewehrfeuer prallt ab.
+  Die Waffenstation auf dem Dach bedient der Schütze von innen. **V** wechselt zwischen .50 und Granatwerfer.
+  Bau: `Panzerplatte Glasscheibe Panzerplatte` / `Rad Motor Rad` / `Panzerplatte Bauplan Panzerplatte`.
+* **Spähwagen Fennek:** klein, schnell (knapp 50 km/h) und sparsam, mit Sensormast (siehe Fähigkeiten).
+  Bau: `Panzerplatte Fernrohr Panzerplatte` / `Rad Motor Rad` / ` Bauplan `.
+* **Stryker MGS:** 8×8-Radpanzer, die vorderen zwei Achsen lenken. Er verschießt dieselben AP- und HE-Granaten
+  wie der Kampfpanzer, ist auf der Straße deutlich schneller, aber nur mittel gepanzert.
+  Bau: `Panzerplatte Kanonenrohr Panzerplatte` / `Rad Motor Rad` / `Rad Bauplan Rad`.
+* **Flakpanzer Gepard:** zwei 35-mm-Kanonen rechts und links am Turm feuern abwechselnd (550 Schuss/min,
+  bis 85° Rohrerhöhung). Die Granaten haben einen **Annäherungszünder**: Sie zerplatzen, sobald sie 2,5 Blöcke
+  an etwas Fliegendem vorbeikommen, und sonst nach etwa 350 Blöcken Flug. Am Boden schlagen sie wie kleine
+  Sprenggranaten ein. Bau: `schweres Rohr Beobachter schweres Rohr` / `Kette Motor Kette` /
+  `Panzerplatte Bauplan Panzerplatte`. Munition: **35-mm-Flakpatrone** (Kupfer, Schwarzpulver, TNT,
+  Eisennugget, Redstone → 10).
+* Alle vier brauchen den Bauplan **Panzerfahrzeuge**, der beim Bauen erhalten bleibt.
 
 **Kampfhubschrauber** (eigenes Design, angelehnt an Apache und Tiger)
 * **Fliegen:** Nach dem Einsteigen läuft der Rotor etwa 4,5 s hoch (Anzeige im HUD), erst dann hebt er ab.
@@ -433,6 +458,10 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 | Kampfhubschrauber | Mastvisier mit Wärmebild | Kugel über dem Rotor: Nachtsicht für den Piloten, Lebewesen in Blickrichtung (bis ~100 Blöcke) leuchten auf |
 | Kampfhubschrauber | Täuschkörperwerfer | **R** stößt Täuschkörper aus: Lenkraketen in bis zu 48 Blöcken verlieren ihr Ziel. 6 Salven, Nachladen mit Täuschkörpern |
 | Kampfhubschrauber | Rumpf-Zusatztanks | +120 l |
+| MRAP / Fennek / Stryker / Gepard | Nebelwurfanlage | wie beim Kampfpanzer |
+| MRAP | Suchscheinwerfer | auf dem Dach |
+| Fennek / Gepard | Tarnnetz | wie beim Kampfpanzer |
+| Stryker MGS | Gitterpanzerung | +40 Lebenspunkte, Raketen zünden am Gitter, −20 % Explosionsschaden |
 
 **Bau:** Motor, Räder, Panzerplatten, Kettenglieder und Kanonenrohr sind Zwischenteile.
 Kampf- und Schützenpanzer brauchen den Bauplan **Panzerfahrzeuge** (beim Büchsenmacher auf Meisterstufe,
@@ -552,7 +581,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 96 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 99 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -561,4 +590,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   normale Welt und fotografiert die generierten Militärstrukturen, `-Pscene=gear` die Schutzausrüstung,
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Kartenansicht,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
-  `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG.
+  `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
+  `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak.
