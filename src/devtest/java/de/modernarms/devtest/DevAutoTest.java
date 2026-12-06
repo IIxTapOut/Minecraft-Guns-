@@ -2836,6 +2836,69 @@ public final class DevAutoTest {
     }
 
     /** A flag point: neutral, half raised by the player (with the bar), the mercenaries' flag at the top. */
+    private static void militaryMapScenes() {
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().invulnerable = true;
+            // a hill (stone, grass on top), a pond and a road, so the map has something to show
+            for (int x = -40; x <= 0; x++)
+                for (int z = 10; z <= 50; z++) {
+                    double d = Math.hypot(x + 20, z - 30);
+                    int h = (int) Math.max(0, 22 - d);
+                    for (int y = 0; y < h; y++)
+                        lvl.setBlock(new BlockPos(x, -60 + y, z), y == h - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+                }
+            for (int x = 10; x <= 34; x++)
+                for (int z = -30; z <= -8; z++)
+                    if (Math.hypot(x - 22, z + 19) < 11) {
+                        lvl.setBlock(new BlockPos(x, -61, z), Blocks.WATER.defaultBlockState(), 2);
+                        if (Math.hypot(x - 22, z + 19) < 6) lvl.setBlock(new BlockPos(x, -62, z), Blocks.WATER.defaultBlockState(), 2);
+                    }
+            for (int x = -60; x <= 60; x++)
+                for (int z = -2; z <= 1; z++) lvl.setBlock(new BlockPos(x, -61, z), Blocks.GRAVEL.defaultBlockState(), 2);
+            var st = de.modernarms.registry.ModBlocks.FLAG.get().defaultBlockState();
+            BlockPos flag = new BlockPos(30, -60, 20);
+            lvl.setBlock(flag, st, 3);
+            de.modernarms.base.FlagBlock.raisePole(lvl, flag, st);
+            if (lvl.getBlockEntity(flag) instanceof de.modernarms.base.FlagBlockEntity be) be.setOwner(de.modernarms.base.FlagBlockEntity.MERCENARIES);
+            de.modernarms.map.MapIntel.note(lvl, flag, de.modernarms.map.MapMarker.Kind.FLAG_MERCENARIES);
+            de.modernarms.map.MapIntel.note(lvl, new BlockPos(-70, -60, -60), de.modernarms.map.MapMarker.Kind.BASE);
+            var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+            s.moveTo(4.5, -60, 6.5, 0f, 0f);
+            s.setOwner(sp);
+            s.setNoAi(true);
+            lvl.addFreshEntity(s);
+            var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+            m.moveTo(26.5, -60, 24.5, 0f, 0f);
+            m.setNoAi(true);
+            lvl.addFreshEntity(m);
+            m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 6000, 0, false, false, false));
+            spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.JEEP, 8.5, 12.5, 30f);
+            sp.getInventory().setItem(8, new net.minecraft.world.item.ItemStack(de.modernarms.registry.ModItems.MILITARY_MAP.get()));
+            sp.teleportTo(lvl, 0.5, -60, 2.5, 200f, 10f);
+            de.modernarms.map.MapIntel.setTarget(sp, new BlockPos(-20, 0, 30));
+        }));
+        // the land arrives and is surveyed; then the map
+        step(100, mc -> de.modernarms.client.map.MapClient.open());
+        step(40, mc -> shot(mc, "map_open"));
+        step(2, mc -> {
+            if (mc.screen != null) mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, 1);
+            if (mc.screen != null) mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, 1);
+        });
+        step(10, mc -> shot(mc, "map_zoom"));
+        step(2, mc -> mc.setScreen(null));
+        step(30, mc -> shot(mc, "map_hud"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST map markers {}", de.modernarms.client.map.MapClient.markers());
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void flagScenes() {
         BlockPos at = new BlockPos(0, -60, 8);
         step(20, mc -> server(mc, sp -> {
@@ -3066,6 +3129,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("dronefar")) {
             droneFarScenes();
+            return;
+        }
+        if (SCENE.equals("milmap")) {
+            militaryMapScenes();
             return;
         }
         if (SCENE.equals("m32")) {

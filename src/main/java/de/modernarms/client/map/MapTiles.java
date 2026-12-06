@@ -145,7 +145,7 @@ public final class MapTiles {
             for (int x = 0; x < 16; x++) {
                 int wx = cp.getMinBlockX() + x, wz = cp.getMinBlockZ() + z;
                 int h = surface(level, chunk, wx, wz);
-                if (h <= level.getMinBuildHeight()) continue;
+                if (h < level.getMinBuildHeight()) continue;
                 int c = colour(level, chunk, pos, wx, wz, h);
                 if (r.img.getPixelRGBA(ox + x, oz + z) != c) {
                     r.img.setPixelRGBA(ox + x, oz + z, c);
@@ -169,7 +169,7 @@ public final class MapTiles {
     }
 
     private static int colour(ClientLevel level, LevelChunk chunk, BlockPos.MutableBlockPos pos, int wx, int wz, int h) {
-        int y = h - 1;
+        int y = h; // ChunkAccess.getHeight is the top block itself
         BlockState st = chunk.getBlockState(pos.set(wx, y, wz));
         MapColor mc = st.getMapColor(level, pos);
         for (int i = 0; mc == MapColor.NONE && i < 6 && y > level.getMinBuildHeight(); i++) {

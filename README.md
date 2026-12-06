@@ -34,6 +34,7 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | **Alt** (halten) | Im Jet frei umsehen |
 | **F5** (im Fahrzeug) | Cockpit-/Ego-Sicht ↔ Verfolgerkamera; die Wahl wird gemerkt |
 | Linksklick (durchs Fernglas) | Ziel markieren |
+| **M** | Militärkarte öffnen (wenn eine im Inventar ist) |
 
 Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
 
@@ -275,6 +276,23 @@ verletzt ist.
 Nachtsichtgerät, Taschen, Ghillie und Rucksack werden am Spieler (und an Söldnern) dargestellt; das
 hochgeklappte Nachtsichtgerät sitzt oben auf dem Helm. Ein Nachtsicht-Trank wird beim Hochklappen
 nicht entfernt.
+
+## Militärkarte
+**Rezept:** Karte + Kompass + Leder + schwarzer Farbstoff (formlos). Rechtsklick oder **M** öffnet die Lagekarte.
+
+* **Gelände** erscheint überall, wo du warst, und auch dort, wo deine **Drohne** geflogen ist: Aufklärungsflüge
+  füllen die Karte. Gezeichnet wird in gedeckten Kartenfarben mit **Höhenlinien alle 8 Blöcke**, Wasser wird mit
+  der Tiefe dunkler. Die Karte bleibt pro Welt und Dimension gespeichert.
+* **Raster** mit Koordinaten (50 bis 1000 m je nach Zoom), Maßstab, Nordpfeil. Unten stehen Position, Entfernung
+  und **Peilung** unter dem Mauszeiger.
+* **Lage:** du (Pfeil), deine **Soldaten** und die Fahrzeuge, in denen sie oder du sitzen, deine Drohne,
+  Teamkameraden, **markierte Feinde** (Fernglas, Funkgerät, Sensormast, Wärmebild) und entdeckte Feindfahrzeuge,
+  dazu alle bekannten **Flaggenpunkte** (Farbe = Besitzer) und **Söldnerstützpunkte** (rot = besetzt, blau = eingenommen).
+  Mit der Maus darüberfahren zeigt Name, Koordinaten und Entfernung.
+* **Ziel setzen:** Rechtsklick auf die Karte (nochmal auf das Ziel = löschen). Solange du die Karte dabei hast,
+  zeigt eine Leiste oben im Bild Richtung, Entfernung und Peilung zum Ziel. Sitzt du als Richtschütze in einem
+  **Artilleriefahrzeug**, wird das Ziel sofort an die Feuerleitung übergeben (bis 400 Blöcke).
+* Bedienung: Ziehen verschiebt, Mausrad zoomt (1/8 bis 8 Pixel pro Block), Leertaste springt zu dir zurück.
 
 ## Söldner und Beute
 * **Söldner** spawnen selten unter freiem Himmel in der Oberwelt, bei Tag und Nacht (Gruppen von 1–3).
@@ -826,13 +844,13 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 141 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 142 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
-  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen, Patrouille, Hubschrauber und Einnahme), `-Pscene=flag` den Flaggenmast, `-Pscene=dronefar` einen Drohnenflug über 1000 Blöcke, `-Pscene=gear` die Schutzausrüstung,
+  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen, Patrouille, Hubschrauber und Einnahme), `-Pscene=flag` den Flaggenmast, `-Pscene=dronefar` einen Drohnenflug über 1000 Blöcke, `-Pscene=milmap` die Militärkarte, `-Pscene=gear` die Schutzausrüstung,
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
