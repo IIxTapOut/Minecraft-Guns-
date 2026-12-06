@@ -63,6 +63,7 @@ public final class AutoDriver {
             stuck = reverse = 0;
             return;
         }
+        if (reverse > 0 && blocked(v.getYRot() + 180f, v.type.length / 2 + 2.5)) reverse = 0; // nothing to back into
         if (reverse > 0) {
             // backing out of where it got stuck, wheels turned to come out at an angle
             reverse--;
@@ -75,6 +76,7 @@ public final class AutoDriver {
         float want = bearing(goal.at());
         // something in the way: the nearest free heading to the wanted one
         double probe = v.type.length / 2 + 2.5 + Math.abs(v.speed()) * 12;
+        boolean boxedIn = false;
         if (blocked(want, probe)) {
             float best = Float.NaN;
             for (float off : new float[]{30, -30, 60, -60, 90, -90, 135, -135}) {
@@ -84,6 +86,12 @@ public final class AutoDriver {
                 }
             }
             if (!Float.isNaN(best)) want = best;
+            else boxedIn = !blocked(v.getYRot() + 180f, v.type.length / 2 + 2.5);
+        }
+        if (boxedIn) {
+            // no way on from here: back out (and try again from a little way back)
+            reverse = 25;
+            reverseSteer = v.getRandom().nextBoolean() ? 1f : -1f;
         }
         float diff = Mth.wrapDegrees(want - yaw);
         float steer = Mth.clamp(-diff / 25f, -1f, 1f);

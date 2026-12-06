@@ -2717,6 +2717,7 @@ public final class DevAutoTest {
             core[0].sendHelicopter(lvl);
         }));
         double[] track = {0};
+        Vec3[] over = {null};
         Vec3[] lastAt = {null};
         for (int i = 0; i < 10; i++) {
             step(40, mc -> server(mc, sp -> {
@@ -2742,10 +2743,15 @@ public final class DevAutoTest {
                 if (v.type == de.modernarms.vehicle.VehicleType.JEEP) {
                     Vec3 f = de.modernarms.vehicle.VehicleEntity.forward(v.getYRot());
                     look(sp, v.getX() + f.x * 12 + f.z * 8, v.getY() + 9, v.getZ() + f.z * 12 - f.x * 8, v.getX(), v.getY() + 1, v.getZ());
+                    over[0] = Vec3.atCenterOf(core[0].getBlockPos());
                 }
             }
         }));
         step(10, mc -> shot(mc, "base_patrol"));
+        step(10, mc -> server(mc, sp -> {
+            if (over[0] != null) look(sp, over[0].x, over[0].y + 70, over[0].z + 0.5, over[0].x, over[0].y, over[0].z);
+        }));
+        step(40, mc -> shot(mc, "base_top"));
         step(10, mc -> server(mc, sp -> {
             if (core[0] == null) return;
             ServerLevel lvl = sp.serverLevel();
