@@ -65,7 +65,7 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** 81 mm smoke: no blast, a broad smoke screen where it lands. */
         MORTAR_SMOKE(0f, 0, 8f, (float) Artillery.MORTAR_GRAVITY, 0f, 0, () -> ModItems.MORTAR_SMOKE.get()),
         /** 155 mm high-explosive shell: the biggest blast and the widest shower of fragments. */
-        HE_155(3.8f, 30, 60f, (float) Artillery.HOWITZER_GRAVITY, 0.9f, 0, () -> ModItems.ARTILLERY_SHELL_155.get()),
+        HE_155(4.6f, 36, 60f, (float) Artillery.HOWITZER_GRAVITY, 0.9f, 0, () -> ModItems.ARTILLERY_SHELL_155.get()),
         /** 35 mm anti-aircraft round: bursts next to aircraft and flying monsters, or after its flight time. */
         FLAK_35(1.1f, 7, 12f, 0.006f, 0.8f, 0, () -> ModItems.AUTOCANNON_35MM.get()),
         /** 81 mm illumination: pops some 30 blocks above the ground, the flare comes down slowly on its parachute. */
@@ -81,7 +81,7 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** 105 mm howitzer shell from a gunship: a blast almost as big as the tank's HE round. */
         HE_105(3.4f, 26, 45f, 0.012f, 0.7f, 0, () -> ModItems.HOWITZER_SHELL_105.get()),
         /** Tactical missile: a conventional warhead far heavier than any shell, and a wide shower of fragments. */
-        BALLISTIC(6.0f, 40, 150f, 0f, 1.6f, 0, () -> ModItems.TACTICAL_MISSILE.get());
+        BALLISTIC(7.0f, 48, 180f, 0f, 1.6f, 0, () -> ModItems.TACTICAL_MISSILE.get());
 
         public final float blast;
         public final int fragments;
@@ -601,8 +601,8 @@ public class ShellEntity extends ThrowableItemProjectile {
                 de.modernarms.world.TerrainDamage.crater(sl, c, 1.3, 3, this, owner);
             }
             case ROCKET_70MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.0, 5, this, owner);
-            case BALLISTIC -> de.modernarms.world.TerrainDamage.crater(sl, c, 4.6, 10, this, owner);
-            case HE_155 -> de.modernarms.world.TerrainDamage.crater(sl, c, 3.8, 9, this, owner);
+            case BALLISTIC -> de.modernarms.world.TerrainDamage.crater(sl, c, 5.4, 11, this, owner);
+            case HE_155 -> de.modernarms.world.TerrainDamage.crater(sl, c, 4.2, 9.5, this, owner);
             case BOMB -> de.modernarms.world.TerrainDamage.crater(sl, c, 4.3, 9.5, this, owner);
             case HE_120 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.6, 7, this, owner);
             case MORTAR_81 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.8, 6.5, this, owner);

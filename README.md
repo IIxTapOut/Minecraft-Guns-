@@ -552,7 +552,7 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   Fadenkreuz oder in der Artilleriesicht. **V** wechselt zwischen **Flachfeuer** (0–32°, bis etwa **320 Blöcke**,
   kurze Flugzeit) und **Steilfeuer** (45–75°, etwa 120–300 Blöcke): Die Granate fällt dann fast senkrecht
   hinter Hügel und Mauern, ist aber doppelt so lange unterwegs. Beide Modi verschießen dieselben Granaten,
-  eine alle 5 s. Die Granate hat die größte Sprengwirkung aller Fahrzeugwaffen und pfeift im Anflug.
+  eine alle 5 s. Die Granate hat einen deutlich größeren Sprengradius als die 120-mm-Panzergranate (gut 9 statt 7 Blöcke) und pfeift im Anflug.
   Bau: `Kanonenrohr Kanonenrohr Panzerplatte` / `Kette Motor Kette` / `Panzerplatte Bauplan Panzerplatte`.
   Munition: **155-mm-Granate** (TNT / Kupfer TNT Kupfer / Eisen Schwarzpulver Eisen → 6).
 * **Raketenwerfer M270:** dieselben Artillerieraketen wie der Lkw-Werfer, aber auf Ketten, mit
@@ -567,7 +567,8 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   steil aus Richtung des Werfers herab und heult in den letzten Sekunden.
   * Flugzeit: etwa 9 s auf 150 Blöcke, 20 s auf 2000 Blöcke.
   * **Streukreis:** ±(6 + 1,2 % der Entfernung), also ±30 Blöcke auf 2000. Der Feuerleitrechner halbiert ihn.
-  * Wirkung: die größte Explosion im Arsenal, mit einem tiefen Krater.
+  * Wirkung: die größte Explosion im Arsenal (14 Blöcke Radius), mit einem tiefen Krater. Ein Volltreffer
+    schlägt auch durch schwere Panzerung, zwei zerstören einen Kampfpanzer.
   * Das Gebiet um den Einschlag wird kurz vorher geladen, die Rakete trifft also auch dort, wo gerade niemand ist.
   * Das HUD zeigt Entfernung, Streukreis, Flugzeit und den Zustand des Behälters (anhalten / richtet sich auf / startbereit).
   * Alle 6 s ein Start.
