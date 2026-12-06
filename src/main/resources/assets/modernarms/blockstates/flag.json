@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "modernarms:block/flag"
+    },
+    "facing=south": {
+      "model": "modernarms:block/flag"
+    },
+    "facing=west": {
+      "model": "modernarms:block/flag"
+    },
+    "facing=north": {
+      "model": "modernarms:block/flag"
+    }
+  }
+}

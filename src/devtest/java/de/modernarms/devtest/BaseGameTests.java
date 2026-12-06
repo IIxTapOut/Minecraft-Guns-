@@ -70,6 +70,7 @@ public class BaseGameTests {
         MercenaryEntity m = merc(h, new Vec3(2.5, 2, 8.5), MercenaryRole.RIFLEMAN);
         m.setNoAi(true);
         ServerPlayer p = player(h, new Vec3(6.5, 2, 1.5));
+        var forced = GroundVehicleGameTests.forceChunks(h, Vec3.atCenterOf(pos), 3); // the patrol starts out beyond the gate
         be.wake(h.getLevel(), 1);
         h.assertTrue(pos.equals(m.home()), "the mercenary joins the garrison");
         // and its jeep patrol: driver and gunner, on the road round the base
@@ -87,6 +88,7 @@ public class BaseGameTests {
             h.assertTrue(be.captured(), "taken");
             h.assertTrue(h.getLevel().getBlockState(pos).getValue(BaseCommandBlock.CAPTURED), "the lamp shows it");
             h.assertTrue(!h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3)).isEmpty(), "spoils at the radio");
+            GroundVehicleGameTests.unforce(h, forced);
             h.succeed();
         });
     }

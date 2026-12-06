@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:flag"
+    },
+    "title": {
+      "translate": "advancements.modernarms.flag_raised.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.flag_raised.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "raised": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:outpost",
+  "rewards": {
+    "experience": 30
+  }
+}

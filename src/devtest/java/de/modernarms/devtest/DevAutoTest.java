@@ -2779,6 +2779,46 @@ public final class DevAutoTest {
         step(5, mc -> mc.options.hideGui = true);
     }
 
+    /** A flag point: neutral, half raised by the player (with the bar), the mercenaries' flag at the top. */
+    private static void flagScenes() {
+        BlockPos at = new BlockPos(0, -60, 8);
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            sp.setGameMode(GameType.SPECTATOR);
+            var st = de.modernarms.registry.ModBlocks.FLAG.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.EAST);
+            lvl.setBlock(at, st, 3);
+            de.modernarms.base.FlagBlock.raisePole(lvl, at, st);
+            look(sp, -4.5, -57.5, 0.5, 2.5, -56.5, 8.5);
+        }));
+        step(30, mc -> mc.options.hideGui = true);
+        step(10, mc -> shot(mc, "flag_neutral"));
+        step(5, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().invulnerable = true;
+            look(sp, -4.5, -60, 2.5, 2.5, -56, 8.5);
+            mc.options.hideGui = false;
+        }));
+        step(130, mc -> shot(mc, "flag_rising"));
+        step(5, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SPECTATOR);
+            if (sp.serverLevel().getBlockEntity(at) instanceof de.modernarms.base.FlagBlockEntity be) {
+                LOG.info("AUTOTEST flag: progress {} owner {}", be.progress(), be.owner());
+                be.setOwner(de.modernarms.base.FlagBlockEntity.MERCENARIES);
+            }
+            look(sp, 9.5, -56.5, 1.5, 2.5, -56, 8.5);
+            mc.options.hideGui = true;
+        }));
+        step(30, mc -> shot(mc, "flag_enemy"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void supplyScenes() {
         step(20, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
@@ -2878,6 +2918,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("supply")) {
             supplyScenes();
+            return;
+        }
+        if (SCENE.equals("flag")) {
+            flagScenes();
             return;
         }
         if (SCENE.equals("gear2")) {

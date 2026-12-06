@@ -554,6 +554,13 @@ def base():
 
     tent(24, 14, 21)
     tent(30, 14, 21)
+
+    # the mercenaries' flag on the parade ground: take the base, then haul it down and raise your own
+    fx, fz = c + 3, 21
+    t.set(fx, 1, fz, f'{MOD}:flag', {'facing': 'east'}, {'id': f'{MOD}:flag', 'Owner': 2, 'Progress': Float(-1.0)})
+    for i in range(1, 6):
+        t.set(fx, 1 + i, fz, f'{MOD}:flag_pole', {'facing': 'east', 'top': 'true' if i == 5 else 'false',
+                                                  'cloth': 'mercenaries' if i == 5 else 'none'})
     t.container(26, 1, 20, 'chest', loot('military_camp'), {'facing': 'north'})
 
     # vehicle park (south-east): concrete pad, the jeep, room for heavier vehicles

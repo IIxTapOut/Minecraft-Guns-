@@ -562,6 +562,8 @@ ADV += [
     ('base_captured', 'outpost', 'base_command', 'challenge', {'captured': {'trigger': 'minecraft:impossible'}}, None, 150,
      'Stützpunkt eingenommen', 'Base Taken', 'Schalte die ganze Besatzung eines Söldnerstützpunkts aus',
      'Take out the whole garrison of a mercenary base', False),
+    ('flag_raised', 'outpost', 'flag', 'goal', {'raised': {'trigger': 'minecraft:impossible'}}, None, 30,
+     'Flagge zeigen', 'Show the Flag', 'Erobere einen Flaggenpunkt', 'Take a flag point', False),
     ('protected', 'gunsmith_table', 'plate_carrier', 'task', {'h': has(M('ballistic_helmet')), 'c': has(M('plate_carrier'))}, None, 0,
      'Schutzklasse IV', 'Level IV', 'Besitze einen ballistischen Helm und einen Plattenträger', 'Own a ballistic helmet and a plate carrier', False),
     ('medic', 'protected', 'medkit', 'task', {b: {'trigger': 'minecraft:consume_item', 'conditions': {'item': {'items': M(b)}}}
@@ -1167,7 +1169,8 @@ write(f'data/{MOD}/loot_table/blocks/drone_terminal.json', {'type': 'minecraft:b
     'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('drone_terminal')}],
     'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': [M('barbed_wire'), M('claymore'), M('refinery'),
-                                                                                      M('drone_terminal'), M('reloading_press')]})
+                                                                                      M('drone_terminal'), M('reloading_press'),
+                                                                                      M('flag'), M('flag_pole')]})
 DRONE = {
     'item.modernarms.predator': ('Drohne MQ-1 Predator', 'MQ-1 Predator Drone'),
     'entity.modernarms.predator': ('Drohne MQ-1 Predator', 'MQ-1 Predator Drone'),
@@ -1299,6 +1302,30 @@ BASE = {
     'message.modernarms.vehicle.captured': ('Erbeutet: %s', 'Captured: %s'),
 }
 DRONE.update(BASE)
+# ------------------------------------------------------------------ flag points
+shaped('flag', [' IW', ' IW', 'SSS'], {'I': I, 'W': 'minecraft:blue_wool', 'S': 'minecraft:smooth_stone_slab'}, M('flag'))
+write(f'data/{MOD}/loot_table/blocks/flag.json', {'type': 'minecraft:block', 'pools': [{
+    'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('flag')}],
+    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+FLAG = {
+    'block.modernarms.flag': ('Flaggenmast', 'Flag Pole'),
+    'block.modernarms.flag_pole': ('Flaggenmast', 'Flag Pole'),
+    'event.modernarms.flag': ('Flaggenpunkt: %s', 'Flag point: %s'),
+    'event.modernarms.flag.neutral': ('neutral', 'neutral'),
+    'event.modernarms.flag.held': ('gehalten', 'held'),
+    'event.modernarms.flag.enemy': ('in Feindeshand', 'held by the enemy'),
+    'event.modernarms.flag.rising': ('wird eingenommen', 'being taken'),
+    'event.modernarms.flag.falling': ('geht verloren', 'being lost'),
+    'event.modernarms.flag.contested': ('umkämpft', 'contested'),
+    'message.modernarms.flag.taken': ('Flagge gehisst! Rechtsklick auf den Mast: hier wieder einsteigen.',
+                                      'Flag raised! Right-click the pole to respawn here.'),
+    'message.modernarms.flag.falling': ('Der Feind holt deine Flagge ein!', 'The enemy is hauling down your flag!'),
+    'message.modernarms.flag.lost': ('Flaggenpunkt verloren!', 'Flag point lost!'),
+    'message.modernarms.flag.attack': ('Gegenangriff! Söldner rücken auf deinen Flaggenpunkt vor.',
+                                       'Counter-attack! Mercenaries are advancing on your flag point.'),
+    'message.modernarms.flag.respawn': ('Wiedereinstieg am Flaggenpunkt gesetzt', 'Respawn point set at the flag'),
+}
+DRONE.update(FLAG)
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
     with open(path, encoding='utf-8') as f:

@@ -123,6 +123,8 @@ public final class ModItems {
             REGISTER.registerSimpleBlockItem(ModBlocks.DRONE_TERMINAL);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BASE_COMMAND =
             REGISTER.registerSimpleBlockItem(ModBlocks.BASE_COMMAND);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> FLAG =
+            REGISTER.registerSimpleBlockItem(ModBlocks.FLAG);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> RELOADING_PRESS =
             REGISTER.registerSimpleBlockItem(ModBlocks.RELOADING_PRESS);
     public static final DeferredItem<de.modernarms.soldier.RadioItem> RADIO = REGISTER.registerItem("radio",

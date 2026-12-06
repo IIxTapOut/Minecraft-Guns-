@@ -1,0 +1,68 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "modernarms:block/flag_cloth_neutral",
+    "cloth": "modernarms:block/flag_cloth_neutral"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        5,
+        7.6
+      ],
+      "to": [
+        29,
+        16,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            16,
+            2.5,
+            0,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            2.5,
+            16,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            15,
+            2.5,
+            16,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            3,
+            16,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            12,
+            16,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

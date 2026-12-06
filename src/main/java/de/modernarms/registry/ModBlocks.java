@@ -73,5 +73,17 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("base_command", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.base.BaseCommandBlockEntity::new, BASE_COMMAND.get()).build(null));
 
+    /** Foot of a flag point: whoever holds the ground round it raises their flag. */
+    public static final DeferredBlock<de.modernarms.base.FlagBlock> FLAG = REGISTER.registerBlock("flag",
+            de.modernarms.base.FlagBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                    .strength(3f, 600f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
+    /** The pole above a {@link #FLAG}, with the flag on it (no item: it comes and goes with the foot). */
+    public static final DeferredBlock<de.modernarms.base.FlagPoleBlock> FLAG_POLE = REGISTER.registerBlock("flag_pole",
+            de.modernarms.base.FlagPoleBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(3f, 600f).sound(SoundType.METAL).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.base.FlagBlockEntity>> FLAG_BE =
+            BLOCK_ENTITIES.register("flag", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.base.FlagBlockEntity::new, FLAG.get()).build(null));
+
     private ModBlocks() {}
 }

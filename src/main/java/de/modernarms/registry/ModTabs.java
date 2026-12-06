@@ -21,6 +21,7 @@ public final class ModTabs {
                 out.accept(ModItems.BARRACKS);
                 out.accept(ModItems.DRONE_TERMINAL);
                 out.accept(ModItems.BASE_COMMAND);
+                out.accept(ModItems.FLAG);
                 out.accept(ModItems.RADIO);
                 out.accept(ModItems.BARBED_WIRE);
                 out.accept(ModItems.CLAYMORE);

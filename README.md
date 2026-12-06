@@ -361,6 +361,24 @@ halten Abstand zu Dörfern.
   vergrabene Schätze, Portalruinen (klein) sowie Plünderer-Außenposten, Waldanwesen, Festungen,
   antike Städte, Bastionen und Endstädte (groß) enthalten Munition, Waffenteile, Aufsätze und Granaten.
 
+## Eroberungsmodus: Flaggenpunkte
+
+* **Flaggenmast** (Werkbank: zwei Eisenbarren und zwei blaue Wolle übereinander, darunter drei glatte Steinstufen).
+  Beim Aufstellen braucht er fünf Blöcke Platz nach oben. Die Flagge weht zu deiner rechten Hand hin.
+* **Einnehmen:** Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge: du und deine Soldaten die blaue,
+  Söldner die rote. Eine fremde Flagge muss erst ganz herunter. Je mehr Leute dabeistehen, desto schneller geht es
+  (bis zu drei zählen). Einer allein braucht etwa 12 Sekunden vom Fuß bis zur Spitze. Stehen beide Seiten am Mast,
+  ist er **umkämpft**, und nichts bewegt sich. Bleibt niemand dort, kehrt die Flagge langsam dorthin zurück, wo ihr
+  Halter sie gelassen hat.
+* Eine Leiste oben zeigt, wie es um den Punkt steht (blau, rot, gelb für umkämpft), solange du in der Nähe bist.
+* Ein **gehaltener Punkt** dient als Wiedereinstieg: Rechtsklick auf den Mast, und nach dem Tod geht es dort weiter.
+  Das Einnehmen bringt Erfahrung und den Fortschritt *Flagge zeigen*.
+* **Gegenangriffe:** Solange du in der Nähe eines eigenen Punkts bist (bis 96 Blöcke), rücken alle 5 bis 10 Minuten
+  Söldnertrupps von 3 bis 6 Mann aus 40 bis 55 Blöcken Entfernung an und versuchen, die Flagge einzuholen. Mit jeder
+  Welle wird der Trupp größer, ab der zweiten führt ihn ein Offizier. Im friedlichen Modus kommt niemand.
+* Auf dem Exerzierplatz jedes **Söldnerstützpunkts** weht die rote Flagge. Erst die Besatzung ausschalten, dann
+  die Flagge einholen und die eigene hissen – danach kommen sie zurück, um sie wiederzuholen.
+
 ## Fahrzeuge
 Alle Fahrzeuge werden gecraftet, brauchen **Diesel** und **Munition** und lassen sich mit sichtbaren
 Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen sich mit dem Gelände.
@@ -801,13 +819,13 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 136 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 139 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
-  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen, Patrouille, Hubschrauber und Einnahme), `-Pscene=gear` die Schutzausrüstung,
+  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen, Patrouille, Hubschrauber und Einnahme), `-Pscene=flag` den Flaggenmast, `-Pscene=gear` die Schutzausrüstung,
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,

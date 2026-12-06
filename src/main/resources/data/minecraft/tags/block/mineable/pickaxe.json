@@ -5,6 +5,8 @@
     "modernarms:claymore",
     "modernarms:refinery",
     "modernarms:drone_terminal",
-    "modernarms:reloading_press"
+    "modernarms:reloading_press",
+    "modernarms:flag",
+    "modernarms:flag_pole"
   ]
 }

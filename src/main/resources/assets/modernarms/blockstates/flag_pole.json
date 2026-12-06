@@ -1,0 +1,137 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "modernarms:block/flag_pole"
+      }
+    },
+    {
+      "when": {
+        "top": "true"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_pole_top"
+      }
+    },
+    {
+      "when": {
+        "cloth": "neutral",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_neutral",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cloth": "neutral",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_neutral",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cloth": "neutral",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_neutral",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cloth": "neutral",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_neutral",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cloth": "players",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_players",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cloth": "players",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_players",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cloth": "players",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_players",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cloth": "players",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_players",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cloth": "mercenaries",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_mercenaries",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cloth": "mercenaries",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_mercenaries",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cloth": "mercenaries",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_mercenaries",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cloth": "mercenaries",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "modernarms:block/flag_cloth_mercenaries",
+        "y": 270
+      }
+    }
+  ]
+}
