@@ -704,6 +704,9 @@ snd('mortar_whistle', [f'vehicle/mortar_whistle_{i}' for i in range(1, 3)], 'mor
 for s_ in sounds['mortar_whistle']['sounds']: s_['attenuation_distance'] = 64
 sounds['heli_rotor'] = {'subtitle': f'subtitles.{MOD}.heli_rotor', 'sounds': [{'name': f'{MOD}:vehicle/heli_rotor', 'attenuation_distance': 128}]}
 sounds['heli_start'] = {'subtitle': f'subtitles.{MOD}.heli_start', 'sounds': [{'name': f'{MOD}:vehicle/heli_start', 'attenuation_distance': 64}]}
+sounds['engine_jet'] = {'subtitle': f'subtitles.{MOD}.engine_jet', 'sounds': [{'name': f'{MOD}:vehicle/engine_jet', 'attenuation_distance': 160}]}
+snd('gau8', [f'vehicle/gau8_{i}' for i in range(1, 4)], 'gau8')
+for s_ in sounds['gau8']['sounds']: s_['attenuation_distance'] = 160
 snd('shell_impact', ['vehicle/shell_impact_1', 'vehicle/shell_impact_2'], 'shell_impact')
 for s_ in sounds['shell_impact']['sounds']: s_['attenuation_distance'] = 64
 write(f'assets/{MOD}/sounds.json', sounds)
@@ -1175,9 +1178,51 @@ DRONE = {
     'hud.modernarms.drone.stall': ('ÜBERZOGEN – SCHUB GEBEN', 'STALL – THROTTLE UP'),
     'hud.modernarms.drone.range': ('AUSSER REICHWEITE – KEHRT UM', 'OUT OF RANGE – TURNING BACK'),
     'hud.modernarms.drone.takeoff': ('W hält Schub: über 50 % rollt sie los und hebt ab', 'Hold W for throttle: above 50 % it rolls and lifts off'),
-    'hud.modernarms.drone.help': ('W/S Schub · A/D Kurve · Leertaste/Strg Höhe · H Kreisen · L Wärmebild · Rechtsklick Zoom · Schleichen Trennen',
-                                  'W/S throttle · A/D turn · Space/Ctrl altitude · H orbit · L thermal · right click zoom · sneak to exit'),
+    'hud.modernarms.drone.help': ('W/S Schub · A/D Kurve · Leertaste/Strg Höhe · H Kreisen · J Wärmebild · Rechtsklick Zoom · Schleichen Trennen',
+                                  'W/S throttle · A/D turn · Space/Ctrl altitude · H orbit · J thermal · right click zoom · sneak to exit'),
 }
+# ------------------------------------------------------------------ jets
+shaped('jet_engine', ['IXI', 'BEB', 'IXI'], {'I': I, 'X': X, 'B': 'minecraft:blaze_rod', 'E': M('engine')}, M('jet_engine'),
+       group='vehicle_parts')
+shaped('a10', ['PGP', 'JHJ', 'PZP'], {'P': P, 'G': 'minecraft:glass_pane', 'J': M('jet_engine'), 'H': HB, 'Z': ZA}, M('a10'))
+shaped('f35', ['IGI', 'JCJ', 'XZX'], {'I': I, 'G': 'minecraft:glass_pane', 'J': M('jet_engine'), 'C': 'minecraft:comparator',
+                                      'X': X, 'Z': ZA}, M('f35'))
+shapeless('aam_missile', ['minecraft:tnt', I, I, C, 'minecraft:redstone', 'minecraft:blaze_powder'], M('aam_missile'), 2)
+shapeless('aircraft_bomb', ['minecraft:tnt', 'minecraft:tnt', 'minecraft:tnt', I, I, N], M('aircraft_bomb'))
+JETS = {
+    'item.modernarms.a10': ('Erdkampfflugzeug A-10', 'A-10 Attack Jet'),
+    'entity.modernarms.a10': ('Erdkampfflugzeug A-10', 'A-10 Attack Jet'),
+    'item.modernarms.f35': ('Kampfjet F-35', 'F-35 Fighter Jet'),
+    'entity.modernarms.f35': ('Kampfjet F-35', 'F-35 Fighter Jet'),
+    'item.modernarms.jet_engine': ('Strahltriebwerk', 'Jet Engine'),
+    'item.modernarms.aam_missile': ('Luft-Luft-Rakete', 'Air-to-Air Missile'),
+    'item.modernarms.aircraft_bomb': ('Fliegerbombe (500 lb)', 'Aircraft Bomb (500 lb)'),
+    'vehicle_weapon.modernarms.gau8': ('GAU-8 30 mm', 'GAU-8 30 mm'),
+    'vehicle_weapon.modernarms.jet_gun': ('Bordkanone 25 mm', 'Cannon 25 mm'),
+    'vehicle_weapon.modernarms.aam': ('Luft-Luft-Raketen (Infrarot)', 'Air-to-air missiles (heat-seeking)'),
+    'vehicle_weapon.modernarms.bomb': ('Bomben', 'Bombs'),
+    'subtitles.modernarms.engine_jet': ('Strahltriebwerk dröhnt', 'Jet engine roars'),
+    'subtitles.modernarms.gau8': ('GAU-8 feuert', 'GAU-8 fires'),
+    'message.modernarms.jet.afterburner.on': ('Nachbrenner an (bei Vollschub)', 'Afterburner on (at full throttle)'),
+    'message.modernarms.jet.afterburner.off': ('Nachbrenner aus', 'Afterburner off'),
+    'message.modernarms.jet.eject': ('Schleudersitz! Der Fallschirm öffnet sich', 'Ejected! The parachute opens'),
+    'message.modernarms.jet.fox2': ('Rakete los – Ziel erfasst', 'Fox two – target locked'),
+    'message.modernarms.jet.no_lock': ('Rakete los – ohne Zielerfassung', 'Missile away – no lock'),
+    'hud.modernarms.jet.speed': ('%s km/h', '%s km/h'),
+    'hud.modernarms.jet.throttle': ('Schub %s %%', 'Throttle %s %%'),
+    'hud.modernarms.jet.afterburner': ('NACHBRENNER', 'AFTERBURNER'),
+    'hud.modernarms.jet.stall': ('ÜBERZOGEN', 'STALL'),
+    'hud.modernarms.jet.pull_up': ('HOCHZIEHEN!', 'PULL UP!'),
+    'hud.modernarms.jet.lock': ('ERFASST', 'LOCK'),
+    'hud.modernarms.jet.gear': ('Fahrwerk ausgefahren', 'Gear down'),
+    'hud.modernarms.jet.takeoff': ('W: Schub geben – ab %s km/h hebt er ab (Leertaste zieht hoch)',
+                                   'W: throttle up – it lifts off at %s km/h (space pulls up)'),
+    'hud.modernarms.jet.help': ('Maus lenkt (Alt: frei umsehen) · W/S Schub · A/D Kurve · Leertaste/Strg steigen/sinken · Schleichen: Schleudersitz',
+                                'Mouse steers (Alt: free look) · W/S throttle · A/D bank · Space/Ctrl climb/dive · sneak: eject'),
+    'key.modernarms.free_look': ('Freie Sicht (Jet)', 'Free look (jet)'),
+    'hud.modernarms.vehicle.fuel_air': ('Treibstoff %s L', 'Fuel %s L'),
+}
+DRONE.update(JETS)
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
     with open(path, encoding='utf-8') as f:

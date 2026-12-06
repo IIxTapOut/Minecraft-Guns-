@@ -121,12 +121,15 @@ class Part:
 PAL = {
     'olive': (88, 96, 60), 'nato_green': (78, 90, 56), 'nato_brown': (92, 74, 50), 'nato_black': (36, 37, 33),
     'tan': (170, 150, 108), 'heli': (66, 72, 54), 'navy': (106, 112, 116), 'drone': (158, 162, 166),
+    'ghost_light': (128, 134, 138), 'ghost_dark': (96, 102, 108), 'stealth': (84, 89, 94), 'ghost': (118, 124, 128),
 }
+# aircraft paint: no mud, no dust
+AIR = ('drone', 'ghost', 'stealth')
 MAT = {
     'dark': (52, 54, 52), 'steel': (112, 114, 112), 'rubber': (30, 30, 30), 'track': (58, 55, 50), 'glass': (62, 86, 98),
     'light': (236, 228, 190), 'redlight': (170, 30, 24), 'canvas': (150, 132, 96), 'seat': (66, 70, 48),
     'net': (80, 88, 58), 'can': (78, 86, 54), 'black': (22, 22, 22), 'brass': (178, 140, 64), 'wood': (122, 86, 52),
-    'mud': (92, 76, 56), 'deck': (70, 74, 76), 'green': (40, 150, 64), 'amber': (220, 140, 40), 'chrome': (180, 184, 186), 'tip': (196, 168, 52),
+    'mud': (92, 76, 56), 'deck': (70, 74, 76), 'nato_bomb': (84, 92, 60), 'flame': (255, 170, 70), 'green': (40, 150, 64), 'amber': (220, 140, 40), 'chrome': (180, 184, 186), 'tip': (196, 168, 52),
 }
 
 
@@ -170,6 +173,20 @@ class Painter:
             col[n > 0.56] = PAL['nato_brown']
             col[(m > 0.62) & (n <= 0.56)] = PAL['nato_black']
             return col
+        if self.scheme == 'ghost':
+            # A-10 "compass ghost": two greys in large soft-edged patches
+            n = fbm(X * 0.35, Y * 0.35, Z * 0.35, self.seed, 3)
+            col = np.empty(X.shape + (3,))
+            col[:] = PAL['ghost_light']
+            col[n > 0.52] = PAL['ghost_dark']
+            return col
+        if self.scheme == 'stealth':
+            # radar-absorbent coating: dark grey with slightly lighter, patchy repair panels
+            n = fbm(X * 1.6, Y * 1.6, Z * 1.6, self.seed, 2)
+            col = np.empty(X.shape + (3,))
+            col[:] = PAL['stealth']
+            col[n > 0.6] = np.array(PAL['stealth']) + 9
+            return col
         base = PAL[self.scheme]
         col = np.empty(X.shape + (3,))
         col[:] = base
@@ -183,7 +200,7 @@ class Painter:
             col = self.paint_color(X, Y, Z)
             col += (grain * 3.0)[..., None]
             col += ((fbm(X * 2, Y * 2, Z * 2, self.seed + 3, 2) - 0.5) * 14)[..., None]  # blotchy fading
-            if kind == 'top':
+            if kind == 'top' and self.scheme not in AIR:
                 dust = np.clip(fbm(X * 1.3, Y, Z * 1.3, self.seed + 11, 3) - 0.35, 0, 1) * 0.55
                 col = col * (1 - dust[..., None]) + np.array(PAL['tan']) * dust[..., None]
             if kind == 'side' and self.scheme == 'navy':
@@ -196,7 +213,7 @@ class Painter:
                 streak = np.clip(fbm(X * 9 + Z * 9, Y * 0.6, Z * 9, self.seed + 23, 2) - 0.55, 0, 1) * 0.5
                 col = col * (1 - streak[..., None]) + np.array((96, 80, 62)) * streak[..., None]
                 col += np.linspace(5, -6, h)[:, None, None]
-            elif kind == 'side' and self.scheme != 'drone':
+            elif kind == 'side' and self.scheme not in AIR:
                 # mud splashed up from the ground, thinning out with height
                 low = np.clip((1.05 - Y) / 0.8, 0, 1)
                 spl = fbm(X * 3 + Z * 3, Y * 4, Z * 2, self.seed + 5, 3)
@@ -2107,11 +2124,144 @@ def predator():
     return root, Painter('predator', 'drone')
 
 
+def jet_gear(root, body, name, x, z, r, top, strut='steel'):
+    """Landing gear leg with its wheel: retracts in flight (the 'gear_' and 'wheel_' parts are hidden up there)."""
+    g = root.child('gear_' + name)
+    g.b(x - 0.04, x + 0.04, r, top, z - 0.04, z + 0.04, strut)
+    g.b(x - 0.1, x + 0.1, r * 1.8, r * 1.8 + 0.06, z - 0.1, z + 0.1, 'dark')
+    road_wheel(root, 'wheel_' + name, x, r, z, r, 0.12 if r > 0.22 else 0.09)
+
+
+def a10():
+    """A-10: long straight fuselage, bubble canopy far forward, the GAU-8 muzzle under the nose, thick straight low
+    wings with the main gear pods, two engines high on the rear fuselage, twin fins on the tailplane tips. Rocket pods
+    and bombs on the wing pylons."""
+    root = Part('root')
+    body = root.child('body')
+    # fuselage, nose and tail cone
+    body.b(-0.38, 0.38, 0.75, 1.55, -3.2, 3.3, 'paint')
+    body.b(-0.33, 0.33, 0.8, 1.48, 3.3, 3.85, 'paint')
+    body.b(-0.25, 0.25, 0.85, 1.35, 3.85, 4.2, 'paint')
+    body.b(-0.3, 0.3, 0.85, 1.45, -3.9, -3.2, 'paint')
+    body.b(-0.2, 0.2, 0.95, 1.4, -4.3, -3.9, 'paint')
+    body.b(-0.36, 0.36, 1.55, 1.62, -1.8, 2.0, 'paint')              # spine
+    body.b(-0.39, 0.39, 1.2, 1.24, 2.0, 3.2, 'dark')                  # armoured tub seam
+    body.b(-0.4, 0.4, 0.9, 1.0, 3.2, 3.3, 'dark')
+    # GAU-8: the seven barrels peek out under the nose
+    body.cyl_z('gau8', 0, 0.86, 4.35, 0.12, 0.5, 'dark', n=4)
+    body.cyl_z('gau8_bore', 0, 0.86, 4.61, 0.05, 0.04, 'black', n=2)
+    # bubble canopy (its own part: hidden from the inside) and the windscreen frame
+    can = root.child('canopy')
+    can.b(-0.3, 0.3, 1.55, 2.0, 1.9, 3.0, 'glass')
+    can.b(-0.22, 0.22, 2.0, 2.12, 2.0, 2.8, 'glass')
+    body.b(-0.31, 0.31, 1.55, 2.02, 2.98, 3.06, 'dark')
+    body.b(-0.31, 0.31, 1.55, 1.75, 1.85, 1.92, 'dark')
+    # wings: straight, thick at the root, the tips droop
+    for side in (-1, 1):
+        def sx(a, b):
+            return (a, b) if side > 0 else (-b, -a)
+        body.b(*sx(0.38, 2.2), 0.82, 1.02, -0.7, 1.0, 'paint')
+        body.b(*sx(2.2, 4.4), 0.86, 1.0, -0.55, 0.8, 'paint')
+        body.b(*sx(4.4, 4.75), 0.8, 0.95, -0.45, 0.7, 'paint')
+        body.b(*sx(0.38, 4.4), 0.83, 0.86, -0.78, -0.7, 'dark')      # flaps
+        # main gear pods under the wing
+        body.b(*sx(1.05, 1.45), 0.5, 0.84, -0.1, 1.45, 'paint')
+        # engine pylon and nacelle
+        body.b(*sx(0.38, 0.72), 1.45, 1.78, -2.4, -1.4, 'paint')
+    body.b(4.75, 4.8, 0.82, 0.95, -0.3, 0.55, 'green')
+    body.b(-4.8, -4.75, 0.82, 0.95, -0.3, 0.55, 'redlight')
+    for side in (-1, 1):
+        x = side * 0.98
+        body.cyl_z('nacelle_' + ('r' if side > 0 else 'l'), x, 1.85, -1.85, 0.42, 1.9, 'paint', n=4)
+        body.cyl_z('intake_' + ('r' if side > 0 else 'l'), x, 1.85, -0.88, 0.36, 0.04, 'dark', n=4)
+        body.cyl_z('nozzle_' + ('r' if side > 0 else 'l'), x, 1.85, -2.85, 0.3, 0.2, 'dark', n=4)
+    # tailplane with the twin fins at its tips
+    body.b(-1.85, 1.85, 1.38, 1.46, -4.1, -3.35, 'paint')
+    for side in (-1, 1):
+        x = side * 1.85
+        body.b(x - 0.05, x + 0.05, 0.95, 2.45, -4.15, -3.45, 'paint')
+        body.b(x - 0.05, x + 0.05, 1.6, 2.35, -3.45, -3.3, 'paint')
+    # landing gear: nose leg offset to the right, mains half out of their pods
+    jet_gear(root, body, 'f', 0.18, 3.0, 0.2, 0.8)
+    jet_gear(root, body, 'rr', 1.25, 0.75, 0.28, 0.6)
+    jet_gear(root, body, 'rl', -1.25, 0.75, 0.28, 0.6)
+    # pylons: rocket pods outboard, bombs in between (bomb_0..3 as many as are loaded)
+    for side in (-1, 1):
+        x = side * 2.6
+        body.b(x - 0.04, x + 0.04, 0.7, 0.84, 0.3, 1.1, 'dark')
+        body.cyl_z('pod_' + ('r' if side > 0 else 'l'), x, 0.55, 0.5, 0.19, 1.2, 'can', n=4)
+        body.cyl_z('pod_face_' + ('r' if side > 0 else 'l'), x, 0.55, 1.11, 0.15, 0.02, 'black', n=4)
+    for i, x in enumerate((1.9, -1.9, 3.4, -3.4)):
+        body.b(x - 0.04, x + 0.04, 0.7, 0.86, 0.0, 0.7, 'dark')
+        bm = root.child('bomb_%d' % i)
+        bm.cyl_z('bomb_%d_body' % i, x, 0.52, 0.3, 0.15, 1.05, 'nato_bomb', n=4)
+        bm.b(x - 0.06, x + 0.06, 0.46, 0.58, 0.83, 0.95, 'nato_bomb')
+        bm.b(x - 0.2, x + 0.2, 0.51, 0.53, -0.38, -0.2, 'dark')
+        bm.b(x - 0.01, x + 0.01, 0.32, 0.72, -0.38, -0.2, 'dark')
+        bm.b(x - 0.155, x + 0.155, 0.37, 0.67, 0.62, 0.66, 'tip')
+    return root, Painter('a10', 'ghost')
+
+
+def f35():
+    """F-35: wide blended fuselage with the side intakes, long canopy, trapezoid wings and tailplanes, twin canted
+    fins, one big engine nozzle. Weapons stay in the internal bays (stealth); the afterburner flame shows at the
+    nozzle."""
+    root = Part('root')
+    body = root.child('body')
+    body.b(-0.75, 0.75, 0.75, 1.42, -2.7, 1.9, 'paint')
+    body.b(-0.55, 0.55, 0.8, 1.45, 1.9, 2.9, 'paint')
+    body.b(-0.4, 0.4, 0.86, 1.38, 2.9, 3.4, 'paint')
+    body.b(-0.27, 0.27, 0.92, 1.3, 3.4, 3.8, 'paint')
+    body.b(-0.14, 0.14, 1.0, 1.2, 3.8, 4.1, 'paint')
+    body.b(-0.6, 0.6, 0.8, 1.35, -3.2, -2.7, 'paint')
+    body.b(-0.5, 0.5, 1.42, 1.5, -2.0, 1.2, 'paint')                 # spine
+    body.b(-0.76, 0.76, 0.74, 0.78, -1.8, 0.8, 'dark')               # bay doors
+    body.b(-0.01, 0.01, 0.72, 0.78, -1.8, 0.8, 'dark')
+    # intakes either side behind the canopy
+    for side in (-1, 1):
+        def sx(a, b):
+            return (a, b) if side > 0 else (-b, -a)
+        body.b(*sx(0.75, 0.98), 0.86, 1.32, 0.3, 1.7, 'paint')
+        body.b(*sx(0.76, 0.96), 0.9, 1.28, 1.7, 1.74, 'black')
+        # wings: trapezoid in steps, swept leading edge, straight trailing edge
+        for k, (a, b, z0, z1) in enumerate(((0.75, 1.3, -2.2, 0.9), (1.3, 1.85, -2.1, 0.3), (1.85, 2.4, -2.0, -0.3), (2.4, 2.85, -1.9, -0.9))):
+            body.b(*sx(a, b), 1.0, 1.08, z0, z1, 'paint')
+        # tailplanes
+        for a, b, z0, z1 in ((0.6, 1.2, -3.9, -2.75), (1.2, 1.75, -3.85, -3.15), (1.75, 2.05, -3.8, -3.45)):
+            body.b(*sx(a, b), 1.02, 1.07, z0, z1, 'paint')
+        # canted fins
+        fin = body.child('fin_' + ('r' if side > 0 else 'l'), (side * 0.6, 1.45, -3.0), (0, 0, side * -25))
+        x = side * 0.6
+        fin.b(x - 0.04, x + 0.04, 1.45, 2.05, -3.55, -2.45, 'paint')
+        fin.b(x - 0.04, x + 0.04, 2.05, 2.4, -3.6, -2.95, 'paint')
+    body.b(2.85, 2.88, 1.0, 1.08, -1.7, -1.0, 'green')
+    body.b(-2.88, -2.85, 1.0, 1.08, -1.7, -1.0, 'redlight')
+    # gun fairing over the left intake
+    body.b(-0.72, -0.5, 1.42, 1.52, 1.6, 2.6, 'paint')
+    body.b(-0.65, -0.57, 1.44, 1.5, 2.6, 2.64, 'black')
+    # canopy, one piece, and its frame
+    can = root.child('canopy')
+    can.b(-0.3, 0.3, 1.45, 1.76, 1.3, 2.9, 'glass')
+    can.b(-0.2, 0.2, 1.76, 1.84, 1.5, 2.5, 'glass')
+    body.b(-0.31, 0.31, 1.45, 1.58, 2.9, 3.0, 'dark')
+    # engine: nozzle and the afterburner flame inside it
+    body.cyl_z('nozzle', 0, 1.08, -3.45, 0.38, 0.5, 'dark', n=6)
+    body.cyl_z('nozzle_in', 0, 1.08, -3.71, 0.3, 0.02, 'black', n=4)
+    ab = root.child('burner')
+    ab.cyl_z('burner_core', 0, 1.08, -4.0, 0.26, 0.6, 'flame', n=4)
+    ab.cyl_z('burner_tip', 0, 1.08, -4.55, 0.16, 0.5, 'flame', n=4)
+    # landing gear
+    jet_gear(root, body, 'f', 0, 2.7, 0.17, 0.8)
+    jet_gear(root, body, 'rr', 0.95, -0.9, 0.22, 0.8)
+    jet_gear(root, body, 'rl', -0.95, -0.9, 0.22, 0.8)
+    return root, Painter('f35', 'stealth')
+
+
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck,
             'attack_helicopter': helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
-            'predator': predator}
+            'predator': predator, 'a10': a10, 'f35': f35}
 
 if __name__ == '__main__':
     built = []

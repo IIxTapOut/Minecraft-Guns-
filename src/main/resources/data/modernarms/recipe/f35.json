@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IGI",
+    "JCJ",
+    "XZX"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "J": {
+      "item": "modernarms:jet_engine"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    }
+  },
+  "result": {
+    "id": "modernarms:f35",
+    "count": 1
+  }
+}

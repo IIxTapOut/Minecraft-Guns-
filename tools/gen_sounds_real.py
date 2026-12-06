@@ -579,6 +579,46 @@ def emplacements():
         save(f'vehicle/mortar_whistle_{i}', master(x, peak=0.7, drive=1.1, hp=300))
 
 
+def jets():
+    """Jet engine loop (turbine whine over the roar of the exhaust) and the GAU-8's buzz: a burst of rounds so close
+    together that they blur into one tearing note, played once per tick while the trigger is held."""
+    rng = np.random.default_rng(97)
+    secs = 3.0
+    n = int(secs * SR)
+    t = np.arange(n) / SR
+
+    def periodic_noise(lo, hi):
+        x = rng.standard_normal(n)
+        f = np.abs(np.fft.fftfreq(n, 1 / SR))
+        return np.real(np.fft.ifft(np.fft.fft(x) * ((f > lo) & (f < hi))))
+
+    roar = periodic_noise(40, 900)
+    hiss = periodic_noise(1500, 7000)
+    rumble = periodic_noise(20, 120)
+    # whole numbers of cycles over the loop so it has no seam
+    def tone(f):
+        return np.sin(2 * np.pi * round(f * secs) / secs * t)
+    whine = tone(2650) + 0.5 * tone(2671) + 0.25 * tone(5300) + 0.4 * tone(860)
+    out = (roar / np.abs(roar).max() + 0.35 * hiss / np.abs(hiss).max() + 0.6 * rumble / np.abs(rumble).max()
+           + 0.07 * whine)
+    save_loop('vehicle/engine_jet', 0.8 * out / np.abs(out).max())
+    he = trim_start(load('he_blast'), 0.2)
+    for i, r in enumerate([1.0, 1.04, 0.96], 1):
+        L = int(0.16 * SR)
+        x = np.zeros(L + int(0.4 * SR))
+        click = filt(pitch(he, 2.2 * r), 'lowpass', 1800)[: int(0.03 * SR)]
+        click = click * np.exp(-np.arange(len(click)) / SR * 90)
+        rate = 65 * r  # 3900 rounds a minute
+        k = 0
+        while k / rate < 0.15:
+            a = int(k / rate * SR)
+            x[a:a + len(click)] += click * (0.85 + 0.3 * rng.random())
+            k += 1
+        body = filt(x, 'lowpass', 900, 2)
+        x = mix((x, 0.7), (body, 1.0))
+        save(f'vehicle/gau8_{i}', master(tail(x, 0.6, 0.2, lp=1500, seed=i + 90), peak=0.95, drive=1.8, hp=40, length=0.5))
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -613,6 +653,9 @@ def main():
         return
     if sys.argv[1:] == ['emplacements']:
         emplacements()
+        return
+    if sys.argv[1:] == ['jets']:
+        jets()
         return
     if sys.argv[1:] == ['helicopter']:
         helicopter()

@@ -17,16 +17,35 @@ public final class FixedWing {
     public static final float THROTTLE_RATE = 0.02f;
     /** Drone autopilot: the gentle left bank it holds while circling. */
     public static final float ORBIT_STEER = 0.4f;
-    /** Climb and sink rates in blocks per tick. */
-    public static final double CLIMB = 0.16, DIVE = 0.3, DROP = 0.55;
+    /** Climb and dive rates as shares of top speed (a fast jet climbs faster), and how fast a stalled wing drops. */
+    public static final double CLIMB = 0.2, DIVE = 0.375, DROP = 0.55;
+    /** Mouse flying: degrees between the nose and the view for full bank / full climb. */
+    public static final float AIM_YAW = 20f, AIM_PITCH = 15f;
     /** Speed lost to drag per tick when the engine gives less than the airspeed (more on the ground with brakes). */
     public static final double AIR_DRAG = 0.004;
 
     /** Forward airspeed and vertical speed (blocks per tick). */
     public record State(double speed, double vy) {}
 
-    /** Throttle lever, bank (-1..1, positive = left), climb / dive keys and the wheel brakes (on the ground only). */
-    public record Input(float throttle, float steer, boolean climb, boolean dive, boolean brake) {}
+    /**
+     * Throttle lever, bank (-1..1, positive = left), stick (-1 full dive .. 1 full climb) and the wheel brakes (on the
+     * ground only).
+     */
+    public record Input(float throttle, float steer, float pitch, boolean brake) {
+        /** With the climb and dive keys. */
+        public Input(float throttle, float steer, boolean climb, boolean dive, boolean brake) {
+            this(throttle, steer, climb ? 1f : dive ? -1f : 0f, brake);
+        }
+    }
+
+    /** Mouse flying: bank and stick that bring the nose round to where the pilot looks. */
+    public static float[] aim(float noseYaw, float viewYaw, float viewPitch) {
+        float steer = Mth.clamp(-Mth.wrapDegrees(viewYaw - noseYaw) / AIM_YAW, -1f, 1f);
+        float stick = Mth.clamp(-viewPitch / AIM_PITCH, -1f, 1f);
+        // a little dead zone so level flight stays level
+        if (Math.abs(stick) < 0.08f) stick = 0f;
+        return new float[]{steer, stick};
+    }
 
     /** How far the wings carry the aircraft at this speed (0 = stalled, 1 = flying). */
     public static double lift(double speed, double stall) {
@@ -44,7 +63,8 @@ public final class FixedWing {
         double vy = s.vy();
         if (air) {
             double lift = lift(v, stall);
-            double want = in.climb() ? CLIMB * (0.5 + 0.5 * Math.min(1, v / maxSpeed)) : in.dive() ? -DIVE : 0;
+            double want = in.pitch() > 0 ? CLIMB * maxSpeed * in.pitch() * (0.5 + 0.5 * Math.min(1, v / maxSpeed))
+                    : DIVE * maxSpeed * in.pitch();
             // stalled: it drops, and the dive picks up speed again
             want = want * lift - DROP * (1 - lift);
             vy += (want - vy) * 0.1;
@@ -52,7 +72,7 @@ public final class FixedWing {
             else if (vy > 0.05) v = Math.max(0, v - vy * 0.008);
         } else {
             // rotate and lift off once there is flying speed (space pulls it off a little earlier)
-            if (v >= stall * (in.climb() ? 1.0 : 1.2)) vy = 0.12;
+            if (v >= stall * (in.pitch() > 0.3f ? 1.0 : 1.2)) vy = 0.12;
             else vy = -0.08;
         }
         return new State(v, vy);

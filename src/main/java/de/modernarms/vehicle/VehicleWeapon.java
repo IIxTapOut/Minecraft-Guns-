@@ -38,6 +38,14 @@ public enum VehicleWeapon {
     FLAK("flak", "autocannon_35mm", 320, 550, 0f, 0f, 7.0f, 0.45f, 0f, ShellEntity.Kind.FLAK_35),
     /** Laser-guided missile off a drone's wing: flies to whatever the drone's camera looks at. */
     HELLFIRE("hellfire", "hellfire_missile", 2, 20, 0f, 0f, 0.9f, 0f, 0f, ShellEntity.Kind.HELLFIRE),
+    /** GAU-8 rotary cannon of the A-10: armour-piercing incendiary 30 mm in a torrent, along the nose. */
+    GAU8("gau8", "autocannon_30mm", 600, 1200, 0f, 0f, 6.5f, 0.6f, 0f, ShellEntity.Kind.API_30),
+    /** A fighter's internal cannon: 25 mm explosive rounds along the nose. */
+    JET_GUN("jet_gun", "autocannon_25mm", 220, 1200, 0f, 0f, 7.0f, 0.45f, 0f, ShellEntity.Kind.HE_25MM),
+    /** Heat-seeking air-to-air missile: locks onto something flying in front of the nose and chases it. */
+    AAM("aam", "aam_missile", 4, 40, 0f, 0f, 1.4f, 0f, 0f, ShellEntity.Kind.AAM),
+    /** 500 lb free-fall bomb: dropped with the aircraft's own speed, a huge blast where it lands. */
+    BOMB("bomb", "aircraft_bomb", 6, 150, 0f, 0f, 0f, 0f, 0f, ShellEntity.Kind.BOMB),
     MORTAR_FLARE("mortar_flare", "mortar_flare", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_FLARE);
 
     public final String id;
@@ -95,6 +103,11 @@ public enum VehicleWeapon {
 
     /** Fixed to the airframe: fires along the nose (within a small cone), not where the turret points. */
     public boolean fixedForward() {
-        return this == HYDRA;
+        return this == HYDRA || this == GAU8 || this == JET_GUN;
+    }
+
+    /** Carried in pairs under the wings (or in the bay): left and right in turn. */
+    public boolean paired() {
+        return this == HYDRA || this == AAM || this == BOMB || this == ATGM;
     }
 }

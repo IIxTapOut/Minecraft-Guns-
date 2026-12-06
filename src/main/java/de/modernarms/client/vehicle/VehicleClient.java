@@ -66,6 +66,9 @@ public final class VehicleClient {
         PacketDistributor.sendToServer(new VehicleActionPayload(a, state));
     }
 
+    /** Last throttle lever position reported to the server (fuel, afterburner and the engine sound for the others). */
+    private static float throttleSent = -1f;
+
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance();
@@ -94,6 +97,7 @@ public final class VehicleClient {
             v.inputSteer = p.input.leftImpulse;
             v.inputBrake = p.input.jumping;
             v.inputDown = v.type.aircraft && mc.screen == null && mc.options.keySprint.isDown();
+            v.freeLook = mc.screen == null && ModKeys.FREE_LOOK.isDown();
             if (ArtilleryView.active()) {
                 // WASD moves the map
                 v.inputForward = v.inputSteer = 0;
@@ -101,6 +105,10 @@ public final class VehicleClient {
                 v.inputDown = false;
             }
             while (ModKeys.FLASHLIGHT.consumeClick()) send(Action.LIGHT, true);
+            if (v.type.jet() && (Math.abs(v.throttle - throttleSent) > 0.005f || v.tickCount % 20 == 0)) {
+                PacketDistributor.sendToServer(new VehicleActionPayload(Action.THROTTLE, true, v.throttle));
+                throttleSent = v.throttle;
+            }
         }
         VehicleEntity op = operated();
         if (op != null) {
@@ -125,7 +133,8 @@ public final class VehicleClient {
             if (!(e instanceof VehicleEntity v) || ENGINES.containsKey(v.getId())) continue;
             if (v.type.aircraft) {
                 // the rotor is heard from far away, also while it winds down
-                if ((v.engineRunning() || v.rotor > 0.05f) && v.distanceToSqr(mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player) < 128 * 128) {
+                double hear = v.type.jet() ? 200 : 128;
+                if ((v.engineRunning() || v.rotor > 0.05f) && v.distanceToSqr(mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player) < hear * hear) {
                     EngineSound s = new EngineSound(v);
                     ENGINES.put(v.getId(), s);
                     if (v.engineRunning() && v.rotor < 0.15f && !v.type.fixedWing) mc.getSoundManager().play(new SimpleSoundInstance(ModSounds.HELI_START.get(),
@@ -183,6 +192,7 @@ public final class VehicleClient {
         float pt = dt.getGameTimeDeltaPartialTick(true);
 
         if (driver && !ArtilleryView.active()) drawAim(g, mc, v, pt, w, h);
+        if (driver && v.type.jet()) JetHud.render(g, mc, v, pt, w, h);
 
         int x = 10, y = h - 72;
         boolean extra = v.hasSmoke() || v.hasCamo() || v.type.aircraft;
@@ -198,7 +208,8 @@ public final class VehicleClient {
                 hp > 0.5f ? 0xFF5FBF4A : hp > 0.25f ? 0xFFE0A030 : 0xFFE04030);
         if (!v.type.emplacement) {
             float fuel = v.getFuel() / v.fuelCapacity();
-            bar(g, font, x, y + 24, Component.translatable("hud.modernarms.vehicle.fuel", Math.round(v.getFuel())), fuel,
+            bar(g, font, x, y + 24, Component.translatable(v.type.fixedWing ? "hud.modernarms.vehicle.fuel_air" : "hud.modernarms.vehicle.fuel",
+                    Math.round(v.getFuel())), fuel,
                     fuel > 0.15f ? 0xFFD9B44A : 0xFFE04030);
         }
         VehicleWeapon wpn = v.weaponOf(mc.player);
@@ -285,6 +296,7 @@ public final class VehicleClient {
         float pitchDiff = Mth.lerp(pt, v.prevGunPitch, v.gunPitch) - p.getViewXRot(pt);
         VehicleWeapon wpn = v.weaponOf(p);
         if (wpn == null) return; // driving while the gunner has the guns
+        if (v.type.jet() && !wpn.fixedForward()) return; // bombs and missiles: the jet HUD shows where they go
         if (wpn.fixedForward()) {
             // rockets go along the nose: the circle shows where, the crosshair has to be brought onto the target with it
             float[] a = v.fixedAimAngles(p.getViewYRot(pt), p.getViewXRot(pt));
@@ -341,7 +353,7 @@ public final class VehicleClient {
         private final VehicleEntity v;
 
         EngineSound(VehicleEntity v) {
-            super(v.type.fixedWing ? ModSounds.ENGINE_JEEP.get() : v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
+            super(v.type.jet() ? ModSounds.ENGINE_JET.get() : v.type.fixedWing ? ModSounds.ENGINE_JEEP.get() : v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
                     SoundSource.NEUTRAL, v.getRandom());
             this.v = v;
             this.looping = true;
@@ -361,6 +373,14 @@ public final class VehicleClient {
             x = v.getX();
             y = v.getY() + 0.8;
             z = v.getZ();
+            if (v.type.jet()) {
+                // the turbines spool up with the throttle; the afterburner adds a deep roar
+                float r = v.rotor;
+                float target = (0.55f + 0.5f * v.throttle) * v.type.enginePitch * (0.5f + 0.5f * r) - (v.afterburning() ? 0.08f : 0f);
+                pitch += (target - pitch) * 0.08f;
+                volume += ((0.25f + 0.55f * r * (0.4f + 0.6f * v.throttle) + (v.afterburning() ? 0.4f : 0f)) - volume) * 0.15f;
+                return;
+            }
             if (v.type.fixedWing) {
                 // a propeller buzzing higher with the throttle
                 float r = v.rotor;

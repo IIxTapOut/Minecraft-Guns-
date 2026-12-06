@@ -69,7 +69,13 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** 35 mm anti-aircraft round: bursts next to aircraft and flying monsters, or after its flight time. */
         FLAK_35(1.1f, 7, 12f, 0.006f, 0.8f, 0, () -> ModItems.AUTOCANNON_35MM.get()),
         /** 81 mm illumination: pops some 30 blocks above the ground, the flare comes down slowly on its parachute. */
-        MORTAR_FLARE(0f, 0, 8f, (float) Artillery.MORTAR_GRAVITY, 0f, 0, () -> ModItems.MORTAR_FLARE.get());
+        MORTAR_FLARE(0f, 0, 8f, (float) Artillery.MORTAR_GRAVITY, 0f, 0, () -> ModItems.MORTAR_FLARE.get()),
+        /** GAU-8 armour-piercing incendiary: hits hard enough for light and medium armour, a small burst. */
+        API_30(1.1f, 3, 24f, 0.006f, 1.7f, 0, () -> ModItems.AUTOCANNON_30MM.get()),
+        /** Air-to-air missile: a fragmentation warhead with a proximity fuze. */
+        AAM(2.4f, 12, 60f, 0f, 0.8f, 0, () -> ModItems.AAM_MISSILE.get()),
+        /** 500 lb bomb: the biggest blast in the arsenal. */
+        BOMB(5.0f, 32, 90f, 0.045f, 1.2f, 0, () -> ModItems.AIRCRAFT_BOMB.get());
 
         public final float blast;
         public final int fragments;
@@ -95,7 +101,7 @@ public class ShellEntity extends ThrowableItemProjectile {
 
         /** Rockets and missiles: what slat armour is made for. */
         public boolean rocket() {
-            return this == ATGM || this == HELLFIRE || this == RPG || this == LAW || this == ROCKET_70MM;
+            return this == ATGM || this == HELLFIRE || this == RPG || this == LAW || this == ROCKET_70MM || this == AAM;
         }
 
         /** Shaped charges and penetrators: what reactive armour is made for. */
@@ -110,7 +116,7 @@ public class ShellEntity extends ThrowableItemProjectile {
 
         /** Heard whistling down for the last seconds of the flight. */
         public boolean whistles() {
-            return this == HE_155 || this == MORTAR_81 || this == MORTAR_SMOKE;
+            return this == HE_155 || this == MORTAR_81 || this == MORTAR_SMOKE || this == BOMB;
         }
 
         /** Fired from the 81 mm tube (keeps the chunks loaded, whistles on the way down). */
@@ -138,6 +144,8 @@ public class ShellEntity extends ThrowableItemProjectile {
 
     /** Guided missile lured away by decoy flares: no longer follows the gunner. */
     private boolean decoyed;
+    /** Heat seeker: what it locked onto at launch (null: flies straight on). */
+    private Entity seekerTarget;
     /** Mortar bomb past the top of its arc (whistle played). */
     private boolean whistled;
     /** Soft blocks a kinetic penetrator has gone through. */
@@ -196,6 +204,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     public void tick() {
         Vec3 before = position();
         if (!level().isClientSide && (kind == Kind.ATGM || kind == Kind.HELLFIRE)) guide();
+        if (!level().isClientSide && kind == Kind.AAM) seek();
         if (kind.indirect() && life % 4 == 0 && level() instanceof ServerLevel sl) {
             var cache = sl.getChunkSource();
             for (int k : new int[]{0, 12}) {
@@ -237,7 +246,7 @@ public class ShellEntity extends ThrowableItemProjectile {
                         0.95f + random.nextFloat() * 0.1f);
             }
         }
-        if (!level().isClientSide && kind == Kind.FLAK_35) {
+        if (!level().isClientSide && (kind == Kind.FLAK_35 || kind == Kind.AAM && life > 3)) {
             Entity near = proximityTarget(before);
             if (near != null) {
                 // burst at the point of the last stretch of flight that came closest to the target
@@ -250,7 +259,7 @@ public class ShellEntity extends ThrowableItemProjectile {
             }
         }
         // the RPG's warhead self-destructs after ~900 m, flak rounds burst at the end of their flight time
-        if (life > (kind == Kind.HELLFIRE ? 400 : kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : kind == Kind.FLAK_35 ? 70 : 400)) {
+        if (life > (kind == Kind.AAM ? 200 : kind == Kind.HELLFIRE ? 400 : kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : kind == Kind.FLAK_35 ? 70 : 400)) {
             if (!level().isClientSide && kind.blast > 0) detonate(position());
             discard();
             return;
@@ -312,6 +321,91 @@ public class ShellEntity extends ThrowableItemProjectile {
             }
             default -> level().addParticle(ParticleTypes.SMOKE, now.x, now.y, now.z, 0, 0, 0);
         }
+    }
+
+    /**
+     * Where a round of this kind let go at `from` with velocity `vel` meets a block (null: not within `ticks`): the same
+     * steps as its flight (move, then drag and gravity). The bomb sight shows this point.
+     */
+    public static Vec3 predictImpact(Level level, Vec3 from, Vec3 vel, Kind kind, Entity ignore, int ticks) {
+        Vec3 p = from;
+        for (int i = 0; i < ticks; i++) {
+            Vec3 next = p.add(vel);
+            HitResult hit = level.clip(ignore != null ? new ClipContext(p, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, ignore)
+                    : new ClipContext(p, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            if (hit.getType() != HitResult.Type.MISS) return hit.getLocation();
+            p = next;
+            vel = new Vec3(vel.x * 0.99, vel.y * 0.99 - kind.gravity, vel.z * 0.99);
+        }
+        return null;
+    }
+
+    /** Heat seeker's field of view (cosine of the half angle) and reach. */
+    public static final double SEEKER_COS = Math.cos(Math.toRadians(18)), SEEKER_RANGE = 180;
+    /** Air-to-air missile: top speed and turn per tick (degrees). */
+    public static final double AAM_SPEED = 3.6, AAM_TURN = 7;
+
+    /**
+     * What a heat seeker looking along `look` from `eye` locks onto: the flying target closest to the middle of its
+     * field of view that it can see (not the shooter's own aircraft).
+     */
+    public static Entity seekerLock(Level level, Entity shooter, Vec3 eye, Vec3 look) {
+        Entity own = shooter == null ? null : shooter.getRootVehicle();
+        AABB area = new AABB(eye, eye.add(look.scale(SEEKER_RANGE))).inflate(SEEKER_RANGE * 0.35);
+        Entity best = null;
+        double bestCos = SEEKER_COS;
+        for (Entity e : level.getEntities(own, area, e -> !(e instanceof PartEntity<?>) && airTarget(e))) {
+            if (e == shooter || e == own) continue;
+            Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+            double d = to.length();
+            if (d < 4 || d > SEEKER_RANGE) continue;
+            double cos = to.scale(1 / d).dot(look);
+            if (cos <= bestCos) continue;
+            HitResult wall = level.clip(new ClipContext(eye, e.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                    shooter != null ? shooter : e));
+            if (wall.getType() != HitResult.Type.MISS) continue;
+            best = e;
+            bestCos = cos;
+        }
+        return best;
+    }
+
+    /** Locks the seeker onto this target before launch. */
+    public void lockOn(Entity target) {
+        seekerTarget = target;
+    }
+
+    /** Heat seeker: accelerates and turns towards where its target will be, unless flares lure it away. */
+    private void seek() {
+        Vec3 v = getDeltaMovement();
+        double speed = Math.min(AAM_SPEED, v.length() + 0.18);
+        Vec3 dir = v.normalize();
+        if (!decoyed && seekerTarget != null && life % 2 == 0) {
+            for (VehicleEntity heli : level().getEntitiesOfClass(VehicleEntity.class, getBoundingBox().inflate(VehicleEntity.FLARE_RADIUS),
+                    VehicleEntity::flaresActive)) {
+                decoyed = true;
+                decoyDir = new Vec3(dir.x + random.nextGaussian() * 0.4, dir.y - 0.3, dir.z + random.nextGaussian() * 0.4).normalize();
+                break;
+            }
+        }
+        if (decoyed) {
+            setDeltaMovement(slerp(dir, decoyDir, 0.25).scale(speed));
+            return;
+        }
+        Entity t = seekerTarget;
+        if (t != null && (t.isRemoved() || !airTarget(t))) seekerTarget = t = null;
+        if (t != null) {
+            Vec3 c = t.getBoundingBox().getCenter();
+            double eta = Math.min(20, c.distanceTo(position()) / speed);
+            // (a piloted aircraft is moved by its pilot's client: its velocity shows in how far it moved since last tick)
+            Vec3 vel = new Vec3(t.getX() - t.xo, t.getY() - t.yo, t.getZ() - t.zo);
+            Vec3 lead = c.add(vel.scale(eta * 0.8));
+            Vec3 want = lead.subtract(position()).normalize();
+            double angle = Math.acos(Mth.clamp(dir.dot(want), -1, 1));
+            double max = Math.toRadians(AAM_TURN);
+            dir = angle <= max ? want : slerp(dir, want, max / angle);
+        }
+        setDeltaMovement(dir.scale(speed));
     }
 
     /** Wire guidance: turn towards whatever the gunner is looking at, accelerating to full speed after launch. */

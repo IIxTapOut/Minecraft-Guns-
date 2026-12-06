@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PGP",
+    "JHJ",
+    "PZP"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "J": {
+      "item": "modernarms:jet_engine"
+    },
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    }
+  },
+  "result": {
+    "id": "modernarms:a10",
+    "count": 1
+  }
+}

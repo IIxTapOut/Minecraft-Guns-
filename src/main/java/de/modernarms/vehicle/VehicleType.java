@@ -209,6 +209,35 @@ public enum VehicleType {
             .camera(8f).wheels(1.4, 0.7, 0.14).fixedWing().remote().engine(1.6f).ability(Ability.ORBIT)
             .exhaust(new Vec3(0, 0.75, -2.6))),
     /**
+     * A-10 ground-attack jet: slow for a jet but tough (an armoured tub around the pilot), the huge GAU-8 rotary
+     * cannon along the nose, rocket pods and bombs under the wings. No afterburner.
+     */
+    A10(new Builder("a10").size(3.0f, 2.4f, 8.8f).health(240f).armor(0.8f, 0.7f)
+            .drive(1.3, 0.010, 0.035, 2.6f, 0.6f).fuel(300f, 0.03f, 0.004f)
+            .seats(new Vec3(0, 1.0, 2.3)).enclosed(1)
+            .weapons(VehicleWeapon.GAU8, VehicleWeapon.HYDRA, VehicleWeapon.BOMB)
+            .turretRing(new Vec3(0, 0.55, 4.3))
+            .turret(new Vec3(0, 0.55, 4.3), 30f, 30f, 15f, 30f, 0.3)
+            .mount(VehicleWeapon.GAU8, new Vec3(0, 0.55, 4.3), 0.3)
+            .mount(VehicleWeapon.HYDRA, new Vec3(2.6, 0.55, 1.0), 0.8)
+            .mount(VehicleWeapon.BOMB, new Vec3(1.5, 0.3, 0.4), 0)
+            .camera(16f).wheels(2.2, 1.3, 0.3).jet().engine(1.0f).exhaust(new Vec3(1.0, 1.95, -2.4))),
+    /**
+     * F-35 stealth multirole fighter: fast, an internal 25 mm cannon, heat-seeking missiles and bombs. The afterburner
+     * (ability key) gives a quarter more speed and drinks fuel.
+     */
+    F35(new Builder("f35").size(2.6f, 1.9f, 8.0f).health(160f).armor(0.4f, 0.9f)
+            .drive(1.9, 0.016, 0.04, 3.4f, 0.6f).fuel(260f, 0.04f, 0.004f)
+            .seats(new Vec3(0, 0.95, 1.9)).enclosed(1)
+            .weapons(VehicleWeapon.JET_GUN, VehicleWeapon.AAM, VehicleWeapon.BOMB)
+            .turretRing(new Vec3(0, 1.0, 2.6))
+            .turret(new Vec3(0, 1.0, 2.6), 30f, 30f, 15f, 30f, 0.3)
+            .mount(VehicleWeapon.JET_GUN, new Vec3(-0.55, 1.05, 2.4), 0.3)
+            .mount(VehicleWeapon.AAM, new Vec3(1.8, 0.55, 0.0), 0.6)
+            .mount(VehicleWeapon.BOMB, new Vec3(0.55, 0.35, 0.2), 0)
+            .camera(14f).wheels(1.8, 1.0, 0.25).jet().engine(1.0f).ability(Ability.AFTERBURNER)
+            .exhaust(new Vec3(0, 1.0, -3.9))),
+    /**
      * Browning .50 cal heavy machine gun on a low tripod: set it down, sit behind it and it swings with your view.
      * Carried off again like a vehicle (sneak + use with an empty hand).
      */
@@ -237,6 +266,11 @@ public enum VehicleType {
     public final boolean fixedWing;
     /** Unmanned: flown from a drone terminal, nobody rides it. */
     public final boolean remote;
+
+    /** A piloted aeroplane (flown from its own cockpit, with an ejection seat). */
+    public boolean jet() {
+        return fixedWing && !remote;
+    }
     /** Turrets that cannot go all the way round (the chin gun): degrees either side of the nose, 0 = unlimited. */
     public final float traverseLimit;
     /** Hitbox: square side (main box and the extra front/rear boxes), height and overall length. */
@@ -298,7 +332,7 @@ public enum VehicleType {
     public final boolean bowRamp;
 
     public enum Ability {
-        NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR, ORBIT;
+        NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR, ORBIT, AFTERBURNER;
 
         /** Abilities that are switched on and off and keep running. */
         public boolean sensor() {
@@ -374,6 +408,8 @@ public enum VehicleType {
         Builder aircraft() { aircraft = true; return this; }
         Builder fixedWing() { aircraft = true; fixedWing = true; return this; }
         Builder remote() { remote = true; return this; }
+        /** A piloted aeroplane. */
+        Builder jet() { return fixedWing(); }
         Builder traverseLimit(float deg) { traverseLimit = deg; return this; }
         Builder engine(float pitch) { enginePitch = pitch; return this; }
         Builder ability(Ability a) { ability = a; return this; }

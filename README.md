@@ -24,12 +24,14 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | **R** | Nachladen |
 | **V** | Feuermodus wechseln (Einzel / 3er-Feuerstoß / Dauerfeuer) |
 | **B** | Munitionsart wechseln (Standard / AP / Leuchtspur / Slug) |
-| **L** | Waffenlicht an/aus |
+| **J** | Waffenlicht an/aus (im Fahrzeug: Scheinwerfer bzw. Wärmebild) |
 | **G** | Alle Aufsätze abnehmen |
 | **K** | Arm-Ansicht wechseln: Arme immer sichtbar / beim Zielen nur die Waffe |
 | Mausrad (beim Zielen) | Vergrößerung des variablen Zielfernrohrs 2–8× |
 | Rechtsklick halten (Granate) | Granate „kochen“, Loslassen wirft; geduckt = rollen |
 | **N** | Nachtsichtgerät herunter-/hochklappen |
+| **H** | Fahrzeug-Fähigkeit (Artillerie-Karte, Drohnen-Autopilot, Nachbrenner …) |
+| **Alt** (halten) | Im Jet frei umsehen |
 | Linksklick (durchs Fernglas) | Ziel markieren |
 
 Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
@@ -197,7 +199,7 @@ Alle Aufsätze werden am Waffenmodell angezeigt.
 | Vordergriff | Unterlauf | −30 % Rückstoß, −20 % Hüftstreuung | `I I` / Leder |
 | Zweibein | Unterlauf | Geduckt und stillstehend: −60 % Rückstoß, −50 % Streuung | `I I I` / `Stock _ Stock` |
 | Erweitertes Magazin | Magazin | +50 % Kapazität (Schrotflinte +2), +15 % Nachladezeit | `I Haken I` / `I I I` |
-| Waffenlicht | Seite | Beleuchtet wirklich, worauf du zielst (**L**), verhindert dort Monster-Spawns | Eisen Glowstone Glasscheibe |
+| Waffenlicht | Seite | Beleuchtet wirklich, worauf du zielst (**J**), verhindert dort Monster-Spawns | Eisen Glowstone Glasscheibe |
 | Laser-Zielmodul | Seite | −40 % Streuung aus der Hüfte, sichtbarer Laserpunkt (auch für andere Spieler) | Eisen Redstone Amethyst |
 
 ## Granaten
@@ -325,10 +327,12 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Patrouillenboot** | 4 (Steuermann, Schütze am Bug, 2 hinten), offen | Doppellafette: .50 BMG und 40-mm-Granatwerfer | 110 (140 mit Bootspanzerung) | keine (Bausatz: leicht) | 100 % (85 %) | 120 l |
 | **Landungsboot** | 8 (Steuermann, MG-Schütze am Heck, 6 Soldaten), offen | .50 BMG am Heck | 160 (200 mit Bootspanzerung) | leicht | 80 % (68 %) | 150 l |
 | **Drohne MQ-1 Predator** | keiner – ferngesteuert von der Bodenstation | 2 Hellfire-Lenkraketen | 60 | keine | 100 % | 80 l |
+| **Erdkampfflugzeug A-10** | 1 (Pilot, gepanzerte Wanne) | GAU-8 30 mm, 70-mm-Raketen, Bomben | 240 | mittel | 70 % | 300 l |
+| **Kampfjet F-35** | 1 (Pilot) | Bordkanone 25 mm, Luft-Luft-Raketen, Bomben | 160 | leicht | 90 % | 260 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
-(AP ↔ HE kostet eine Nachladezeit; während das MG feuert, lädt die Kanone weiter), **R** feuert die Nebelwurfanlage ab, **L** schaltet den Suchscheinwerfer.
+(AP ↔ HE kostet eine Nachladezeit; während das MG feuert, lädt die Kanone weiter), **R** feuert die Nebelwurfanlage ab, **J** schaltet den Suchscheinwerfer.
 Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
 
 **Besatzung:** Jedes bewaffnete Fahrzeug hat einen **Richtschützen-Sitz** (Geländewagen: am MG hinten,
@@ -432,6 +436,34 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   `Boot Motor Boot` / `Eisenblock Eisenblock Eisenblock`.
 * Beide brauchen keinen Bauplan. Wer vom Boot ins tiefe Wasser absitzt, landet im Wasser.
 
+**Kampfjets** (A-10, F-35)
+* **Starten:** Auf einer geraden Fläche (Startbahn, gut 30–60 Blöcke) mit **W** den Schubhebel nach vorn
+  schieben – er bleibt stehen, wo du ihn lässt, **S** nimmt Schub weg. Ab der Abhebegeschwindigkeit (HUD) hebt
+  der Jet ab, **Leertaste** zieht ihn etwas früher hoch. Das Fahrwerk fährt in der Luft ein.
+* **Fliegen mit der Maus:** Der Jet dreht und steigt dorthin, wohin du schaust. **A/D** fliegen Kurven,
+  **Leertaste/Strg** steigen und sinken auch per Taste. **Alt** halten: frei umsehen, ohne dass der Jet folgt.
+  Zu langsam überzieht er und sackt durch („ÜBERZOGEN“), im Sturzflug warnt das HUD rechtzeitig („HOCHZIEHEN!“).
+* **Landen:** Schub zurücknehmen, flach anschweben und aufsetzen, **S** bremst am Boden. Wer irgendwo
+  hineinfliegt, zerlegt den Jet.
+* **Schleudersitz:** In der Luft **Schleichen** – du wirst herauskatapultiert und schwebst am Fallschirm herunter.
+  Der verlassene Jet nimmt das Gas weg und stürzt ab.
+* **F-35:** schnell (bis ~140 km/h, mit **Nachbrenner** – Taste **H**, nur bei Vollschub, frisst Treibstoff –
+  gut 170 km/h). Bordkanone 25 mm entlang der Nase, **Luft-Luft-Raketen** mit Infrarot-Suchkopf: Das HUD zeigt
+  den Suchkreis und rahmt ein erfasstes Ziel ein („ERFASST“) – Hubschrauber, andere Jets, Phantome, Ghasts,
+  Spieler mit Elytren. Täuschkörper des Gegners lenken sie ab. Waffen und Bomben stecken im Rumpf (Tarnkappe).
+* **A-10:** langsamer, aber zäh. Die **GAU-8** feuert 30-mm-Panzerbrandgeschosse in einem Strom (auch gegen
+  Schützenpanzer), dazu 70-mm-Raketenbehälter und **Bomben**. Die Bomben hängen sichtbar unter den Flügeln.
+* **Bomben:** fallen mit der Geschwindigkeit des Jets. Der gelbe Kreis im HUD zeigt laufend, wo eine jetzt
+  ausgeklinkte Bombe einschlagen würde; liegt der Punkt unter dem Bildrand, zeigt ein Pfeil nach unten –
+  Nase leicht senken (Sturzangriff). Riesige Explosion.
+* **Täuschkörper** (**R**) haben Jets immer an Bord (wie beim Hubschrauber nachladbar).
+* Munition: **Luft-Luft-Rakete** (TNT, 2 Eisen, Kupfer, Redstone, Lohenstaub → 2), **Fliegerbombe** (3 TNT,
+  2 Eisen, Eisennugget), GAU-8 und F-35 nutzen die 30- bzw. 25-mm-Patronen der anderen Fahrzeuge.
+* Bau: **Strahltriebwerk** `Eisen Eisenblock Eisen` / `Lohenrute Motor Lohenrute` / `Eisen Eisenblock Eisen`.
+  A-10: `Panzerplatte Glasscheibe Panzerplatte` / `Triebwerk schweres Rohr Triebwerk` / `Panzerplatte Bauplan Panzerplatte`,
+  F-35: `Eisen Glasscheibe Eisen` / `Triebwerk Komparator Triebwerk` / `Eisenblock Bauplan Eisenblock`
+  (Bauplan **Panzerfahrzeuge**).
+
 **Drohne MQ-1 Predator** (ferngesteuert)
 * **Bodenstation:** Die Drohne wird nicht bestiegen, sondern von einer **Drohnen-Bodenstation** (Block) aus
   geflogen. Drohne in höchstens 24 Blöcken Umkreis abstellen, dann die Bodenstation rechtsklicken: beide sind
@@ -442,7 +474,7 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 * **Fliegen:** **W/S** stellen den Schubhebel (er bleibt stehen, wo du ihn loslässt), über 50 % rollt sie los
   und hebt bei gut 30 km/h ab. **A/D** Kurven, **Leertaste** steigen, **Strg** sinken, nichts = Höhe halten.
   Zu langsam überzieht sie und sackt durch. **H** schaltet den **Autopiloten** (weite Kreise über dem Gebiet),
-  **L** das **Wärmebild** (Lebewesen im Blickfeld leuchten), **Rechtsklick** halten zoomt 4×.
+  **J** das **Wärmebild** (Lebewesen im Blickfeld leuchten), **Rechtsklick** halten zoomt 4×.
 * **Hellfire:** Linksklick feuert von den Flügelstationen (2 an Bord). Die Rakete fliegt **dorthin, wohin
   die Kamera schaut**, solange du das Ziel im Fadenkreuz hältst (schwerer panzerbrechender Sprengkopf).
 * HUD: Höhe, Tempo, Kurs, Schub, Kraftstoff, Funkentfernung, Zustand der Zelle, Zielentfernung.
@@ -642,7 +674,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 110 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 117 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -655,4 +687,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,
-  `-Pscene=drone` Bodenstation, Drohnenkamera mit HUD, Zoom, Wärmebild und Hellfire-Angriff.
+  `-Pscene=drone` Bodenstation, Drohnenkamera mit HUD, Zoom, Wärmebild und Hellfire-Angriff,
+  `-Pscene=jets` Startbahn, F-35 im Flug mit Nachbrenner und Raketenabschuss, A-10 mit Bombenvisier und GAU-8.

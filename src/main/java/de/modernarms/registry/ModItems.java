@@ -159,9 +159,12 @@ public final class ModItems {
     public static final DeferredItem<Item> AUTOCANNON_25MM = REGISTER.registerSimpleItem("autocannon_25mm", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> ATGM_MISSILE = REGISTER.registerSimpleItem("atgm_missile", new Item.Properties().stacksTo(2));
     public static final DeferredItem<Item> HELLFIRE_MISSILE = REGISTER.registerSimpleItem("hellfire_missile", new Item.Properties().stacksTo(2));
+    public static final DeferredItem<Item> AAM_MISSILE = REGISTER.registerSimpleItem("aam_missile", new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> AIRCRAFT_BOMB = REGISTER.registerSimpleItem("aircraft_bomb", new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> SMOKE_CANISTER = REGISTER.registerSimpleItem("smoke_canister", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> ARTILLERY_ROCKET = REGISTER.registerSimpleItem("artillery_rocket", new Item.Properties().stacksTo(12));
     public static final DeferredItem<Item> ROTOR_BLADE = REGISTER.registerSimpleItem("rotor_blade", new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> JET_ENGINE = REGISTER.registerSimpleItem("jet_engine", new Item.Properties().stacksTo(2));
     public static final DeferredItem<Item> AUTOCANNON_30MM = REGISTER.registerSimpleItem("autocannon_30mm", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> AUTOCANNON_35MM = REGISTER.registerSimpleItem("autocannon_35mm", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> ARTILLERY_SHELL_155 = REGISTER.registerSimpleItem("artillery_shell_155", new Item.Properties().stacksTo(16));

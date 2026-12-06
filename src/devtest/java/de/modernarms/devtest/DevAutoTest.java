@@ -701,6 +701,172 @@ public final class DevAutoTest {
         });
     }
 
+    /** Client: the jet the player flies (the client simulates it). */
+    private static de.modernarms.vehicle.VehicleEntity jet(Minecraft mc) {
+        return mc.player.getVehicle() instanceof de.modernarms.vehicle.VehicleEntity v ? v : null;
+    }
+
+    private static void lookAt(Minecraft mc, Vec3 target) {
+        Vec3 to = target.subtract(mc.player.getEyePosition());
+        mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+        mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+    }
+
+    private static void jetScenes() {
+        var F = de.modernarms.vehicle.VehicleType.F35;
+        var A = de.modernarms.vehicle.VehicleType.A10;
+        Vec3[] target = {Vec3.ZERO};
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                // a runway with its centre line
+                for (int x = -6; x <= 12; x++)
+                    for (int z = -12; z <= 60; z++)
+                        lvl.setBlock(new BlockPos(x, -61, z), (x == 3 && (z / 3) % 2 == 0 ? Blocks.WHITE_CONCRETE : Blocks.GRAY_CONCRETE).defaultBlockState(), 2);
+                spawnVehicle(lvl, A, -0.5, 4.5, 160f);
+                spawnVehicle(lvl, F, 7.5, 3.5, 200f);
+                look(sp, 3.5, -57.0, 18.0, 3.5, -59.8, 4.0);
+            });
+        });
+        step(50, mc -> shot(mc, "jets_lineup"));
+        step(5, mc -> server(mc, sp -> look(sp, -7.0, -58.6, -3.0, 3.0, -59.5, 4.0)));
+        step(25, mc -> shot(mc, "jets_lineup_back"));
+        // the F-35 in flight: chase camera and the pilot's HUD
+        step(5, mc -> server(mc, sp -> {
+            for (var v : sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80))) v.discard();
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            sp.setGameMode(GameType.SURVIVAL);
+            var f = spawnVehicle(sp.serverLevel(), F, 3.5, -40.5, 0f);
+            f.setPos(3.5, -34, -40.5);
+            sp.startRiding(f, true);
+            // a few targets on the ground ahead
+            ServerLevel lvl = sp.serverLevel();
+            for (int i = 0; i < 3; i++) spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.TANK, -6.5 + i * 9, 150.5 + i * 4, 180f);
+        }));
+        step(3, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.options.hideGui = false;
+            var v = jet(mc);
+            // (the client flies it: it has to be put up in the air here too)
+            v.setPos(3.5, -34, -40.5);
+            v.launch(1.5, 0.85f);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(0f);
+        });
+        step(30, mc -> {
+            var v = jet(mc);
+            LOG.info("AUTOTEST f35: pos={} speed={} throttle={} alt={}", v.position(), v.speed(), v.throttle, v.altitude);
+            shot(mc, "jet_f35_flight");
+        });
+        // the pilot looks left: the jet banks round after the view
+        step(2, mc -> mc.player.setYRot(-50f));
+        step(14, mc -> {
+            var v = jet(mc);
+            LOG.info("AUTOTEST f35 bank: yaw={} roll={}", v.getYRot(), v.tiltRoll);
+            shot(mc, "jet_f35_bank");
+        });
+        // afterburner at full throttle
+        step(2, mc -> {
+            var v = jet(mc);
+            mc.player.setYRot(v.getYRot());
+            v.throttle = 1f;
+            server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).ability(sp, false));
+        });
+        step(20, mc -> {
+            var v = jet(mc);
+            LOG.info("AUTOTEST afterburner: on={} burning={} speed={}", v.afterburnerOn(), v.afterburning(), v.speed());
+        });
+        step(3, mc -> shot(mc, "jet_afterburner"));
+        // heat seeker: a phantom ahead, the seeker locks on, fox two
+        step(2, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            server(mc, sp -> {
+                var v = (de.modernarms.vehicle.VehicleEntity) sp.getVehicle();
+                while (v.currentWeapon() != de.modernarms.vehicle.VehicleWeapon.AAM) v.cycleWeapon(sp);
+                Vec3 ahead = v.position().add(Vec3.directionFromRotation(0f, v.getYRot()).scale(70)).add(6, 6, 0);
+                var ph = net.minecraft.world.entity.EntityType.PHANTOM.create(sp.serverLevel());
+                ph.moveTo(ahead.x, ahead.y, ahead.z);
+                ph.setNoAi(true);
+                sp.serverLevel().addFreshEntity(ph);
+                target[0] = ahead;
+            });
+        });
+        for (int i = 0; i < 8; i++) step(1, mc -> lookAt(mc, target[0]));
+        step(1, mc -> shot(mc, "jet_lock"));
+        step(1, mc -> server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).setFiring(sp, true)));
+        step(1, mc -> server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).setFiring(sp, false)));
+        for (int i = 0; i < 6; i++) step(1, mc -> lookAt(mc, target[0]));
+        step(1, mc -> shot(mc, "jet_aam"));
+        for (int i = 0; i < 10; i++) step(1, mc -> lookAt(mc, target[0]));
+        step(1, mc -> shot(mc, "jet_aam_hit"));
+        // the A-10 on a bomb run: the sight shows where the bomb lands
+        step(5, mc -> server(mc, sp -> {
+            var old = sp.getVehicle();
+            sp.stopRiding();
+            if (old != null) old.discard();
+            var a = spawnVehicle(sp.serverLevel(), A, 3.5, 60.5, 0f);
+            a.setPos(3.5, -38, 60.5);
+            sp.startRiding(a, true);
+            while (a.currentWeapon() != de.modernarms.vehicle.VehicleWeapon.BOMB) a.cycleWeapon(sp);
+        }));
+        step(3, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            var v = jet(mc);
+            v.setPos(3.5, -38, 60.5);
+            v.launch(1.1, 0.8f);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(0f);
+        });
+        step(25, mc -> {
+            // a shallow dive onto the target
+            mc.player.setXRot(6f);
+            var v = jet(mc);
+            LOG.info("AUTOTEST a10: pos={} speed={} alt={}", v.position(), v.speed(), v.altitude);
+        });
+        step(2, mc -> shot(mc, "jet_a10_ccip"));
+        step(1, mc -> server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).setFiring(sp, true)));
+        step(2, mc -> server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).setFiring(sp, false)));
+        step(6, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        step(2, mc -> shot(mc, "jet_a10_drop"));
+        step(30, mc -> shot(mc, "jet_bomb_impact"));
+        // GAU-8 strafing the tanks
+        step(5, mc -> server(mc, sp -> {
+            var old = sp.getVehicle();
+            sp.stopRiding();
+            if (old != null) old.discard();
+            var a = spawnVehicle(sp.serverLevel(), A, 3.5, 95.5, 0f);
+            a.setPos(3.5, -46, 95.5);
+            sp.startRiding(a, true);
+        }));
+        step(3, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            var v = jet(mc);
+            v.setPos(3.5, -46, 95.5);
+            v.launch(1.0, 0.7f);
+            lookAt(mc, new Vec3(3.5, -60, 155));
+        });
+        step(4, mc -> {
+            lookAt(mc, new Vec3(3.5, -60, 155));
+            server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).setFiring(sp, true));
+        });
+        for (int i = 0; i < 12; i++) step(1, mc -> lookAt(mc, new Vec3(3.5, -60, 155)));
+        step(1, mc -> shot(mc, "jet_gau8"));
+        step(3, mc -> server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).setFiring(sp, false)));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void groundVehicleScenes2() {
         var PZ = de.modernarms.vehicle.VehicleType.PZH2000;
         var MR = de.modernarms.vehicle.VehicleType.M270;
@@ -1885,6 +2051,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("soldiers")) {
             soldierScenes();
+            return;
+        }
+        if (SCENE.equals("jets")) {
+            jetScenes();
             return;
         }
         if (SCENE.equals("drone")) {

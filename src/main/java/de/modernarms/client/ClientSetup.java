@@ -57,6 +57,7 @@ public final class ClientSetup {
         e.register(ModKeys.ARMS_MODE);
         e.register(ModKeys.NVG);
         e.register(ModKeys.ABILITY);
+        e.register(ModKeys.FREE_LOOK);
     }
 
     @SubscribeEvent

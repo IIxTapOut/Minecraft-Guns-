@@ -31,5 +31,9 @@ public final class ModKeys {
     public static final KeyMapping ABILITY = new KeyMapping("key.modernarms.vehicle_ability", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
 
+    /** Held while flying a jet: look around without the jet turning after the view. */
+    public static final KeyMapping FREE_LOOK = new KeyMapping("key.modernarms.free_look", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
+
     private ModKeys() {}
 }

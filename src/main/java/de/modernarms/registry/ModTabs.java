@@ -57,9 +57,12 @@ public final class ModTabs {
                 out.accept(ModItems.AUTOCANNON_25MM);
                 out.accept(ModItems.ATGM_MISSILE);
                 out.accept(ModItems.HELLFIRE_MISSILE);
+                out.accept(ModItems.AAM_MISSILE);
+                out.accept(ModItems.AIRCRAFT_BOMB);
                 out.accept(ModItems.SMOKE_CANISTER);
                 out.accept(ModItems.ARTILLERY_ROCKET);
                 out.accept(ModItems.ROTOR_BLADE);
+                out.accept(ModItems.JET_ENGINE);
                 out.accept(ModItems.AUTOCANNON_30MM);
                 out.accept(ModItems.AUTOCANNON_35MM);
                 out.accept(ModItems.ARTILLERY_SHELL_155);

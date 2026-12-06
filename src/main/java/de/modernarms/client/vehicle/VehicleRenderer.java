@@ -109,6 +109,21 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             int n = i;
             if (m != null) toggles.add(new Toggle(m, v -> n < v.getAmmo(VehicleWeapon.HELLFIRE)));
         }
+        // bombs on the pylons: as many as are loaded
+        for (int i = 0; i < 8; i++) {
+            ModelPart m = byName.get("bomb_" + i);
+            int n = i;
+            if (m != null) toggles.add(new Toggle(m, v -> n < v.getAmmo(VehicleWeapon.BOMB)));
+        }
+        // a jet folds its landing gear away once it is up, the afterburner flame shows while it burns
+        if (type.jet()) {
+            for (Map.Entry<String, ModelPart> e : byName.entrySet()) {
+                String n = e.getKey();
+                if ((n.startsWith("gear_") || n.startsWith("wheel_")) && !n.contains("_s")) toggles.add(new Toggle(e.getValue(), VehicleEntity::gearDown));
+            }
+            ModelPart burner = byName.get("burner");
+            if (burner != null) toggles.add(new Toggle(burner, VehicleEntity::afterburning));
+        }
         for (VehicleUpgrade u : VehicleUpgrade.values()) {
             if (u.type != type) continue;
             for (String name : u.parts) {

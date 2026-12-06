@@ -46,12 +46,22 @@ public final class VehicleEvents {
         }
     }
 
-    /** Sneaking out of a helicopter in mid-air is not an exit: land first. */
+    /** Sneaking out of a helicopter in mid-air is not an exit: land first (a jet's pilot ejects instead). */
     @SubscribeEvent
     public static void onDismount(net.neoforged.neoforge.event.entity.EntityMountEvent e) {
         if (!e.isDismounting() || !(e.getEntityBeingMounted() instanceof VehicleEntity v) || !v.type.aircraft) return;
         if (!(e.getEntityMounting() instanceof net.minecraft.world.entity.player.Player p) || !p.isAlive() || !p.isShiftKeyDown()) return;
         if (v.isRemoved() || v.getHealth() <= 0f || v.landed()) return;
+        if (v.type.jet()) {
+            // ejection seat: out and up, then down under the parachute
+            if (!p.level().isClientSide) {
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 900, 0));
+                p.level().playSound(null, v.getX(), v.getY() + 1, v.getZ(), net.minecraft.sounds.SoundEvents.FIRECHARGE_USE,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 2f, 0.7f);
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.modernarms.jet.eject"), true);
+            }
+            return;
+        }
         e.setCanceled(true);
         if (!p.level().isClientSide) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.modernarms.vehicle.land_first"), true);
     }

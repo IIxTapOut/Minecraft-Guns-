@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Crew input that is not movement (driver or gunner): trigger, weapon switch, searchlight, smoke - and crashes, which only the driver's client sees. */
 public record VehicleActionPayload(Action action, boolean state, float value) implements CustomPacketPayload {
-    public enum Action { FIRE, SWITCH_WEAPON, LIGHT, CRASH, SMOKE, ABILITY }
+    public enum Action { FIRE, SWITCH_WEAPON, LIGHT, CRASH, SMOKE, ABILITY, THROTTLE }
 
     public VehicleActionPayload(Action action, boolean state) {
         this(action, state, 0f);
@@ -47,6 +47,9 @@ public record VehicleActionPayload(Action action, boolean state, float value) im
             case ABILITY -> v.ability(sp, gunner && v.crewed());
             case CRASH -> {
                 if (driver && Float.isFinite(p.value()) && p.value() > 0.3f) v.crash(p.value());
+            }
+            case THROTTLE -> {
+                if (driver) v.reportThrottle(p.value());
             }
         }
     }

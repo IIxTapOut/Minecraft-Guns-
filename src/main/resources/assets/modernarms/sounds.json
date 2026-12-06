@@ -1038,6 +1038,32 @@
       }
     ]
   },
+  "engine_jet": {
+    "subtitle": "subtitles.modernarms.engine_jet",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/engine_jet",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "gau8": {
+    "subtitle": "subtitles.modernarms.gau8",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/gau8_1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "modernarms:vehicle/gau8_2",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "modernarms:vehicle/gau8_3",
+        "attenuation_distance": 160
+      }
+    ]
+  },
   "shell_impact": {
     "subtitle": "subtitles.modernarms.shell_impact",
     "sounds": [

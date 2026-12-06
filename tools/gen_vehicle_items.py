@@ -322,6 +322,57 @@ ICONS = {
         "..#SS##.........",
         "..##............",
         "................"], {'#': BK, 'S': SD, 'G': (150, 152, 140), 'L': (186, 188, 178), 'K': (40, 40, 40)}),
+    'aam_missile': ([
+        "................",
+        "...............#",
+        "..............#W",
+        ".............#WW",
+        "............#WG#",
+        "......#....#WG#.",
+        ".....#W#..#WG#..",
+        "......#W##WG#...",
+        ".......##WG#....",
+        "........#G#.....",
+        ".......#WG##....",
+        "......#WG#W#....",
+        "...#.#WG#..#W#..",
+        "..#O#WW#....#...",
+        "..#OO##.........",
+        "...##..........."], {'#': BK, 'W': (214, 216, 210), 'G': (160, 164, 160), 'O': (220, 120, 40)}),
+    'aircraft_bomb': ([
+        "................",
+        "................",
+        "...........##...",
+        "..........#YY#..",
+        ".........#OOOY#.",
+        "........#OOLOO#.",
+        ".......#OOLOO#..",
+        "......#OOLOO#...",
+        ".....#OOLOO#....",
+        "....#OOLOO#.....",
+        "...#OOLOO#......",
+        "..##OOOO#.......",
+        ".#S##OO#........",
+        "#SS#.##.........",
+        ".##.............",
+        "................"], {'#': BK, 'O': (84, 92, 60), 'L': (110, 120, 80), 'Y': (196, 168, 52), 'S': SD}),
+    'jet_engine': ([
+        "................",
+        "................",
+        "...##########...",
+        "..#SSSSSSSSSS#..",
+        ".#SDDDDDDDDDDS#.",
+        "#SD#BBBBBBBB#DS#",
+        "#SD#BTTTTTTB#DS#",
+        "#SD#BT####TB#DS#",
+        "#SD#BT####TB#DS#",
+        "#SD#BTTTTTTB#DS#",
+        "#SD#BBBBBBBB#DS#",
+        ".#SDDDDDDDDDDS#.",
+        "..#SSSSSSSSSS#..",
+        "...##########...",
+        "................",
+        "................"], {'#': SD, 'S': ST, 'D': (88, 90, 94), 'B': BK, 'T': (150, 120, 70)}),
     'smoke_canister': ([
         "................",
         "......####......",
@@ -929,7 +980,7 @@ def main():
     for name, (rows, pal) in ICONS.items():
         gi.save_tex(name, gi.icon(rows, pal, seed=len(name)))
     for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'attack_helicopter', 'hmg_tripod', 'mortar',
-                'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav', 'patrol_boat', 'landing_craft', 'predator'):
+                'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav', 'patrol_boat', 'landing_craft', 'predator', 'a10', 'f35'):
         gi.wjson(f'models/item/{vid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'modernarms:item/{vid}'}})
     gi.save_block_tex('refinery_brick', brick_tex())
     gi.save_block_tex('refinery_front', front_tex(False))
