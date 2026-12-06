@@ -537,5 +537,14 @@
   "message.modernarms.vehicle.radar.off": "Suchradar aus",
   "hud.modernarms.vehicle.recon": "Aufklärung: %s Ziele",
   "hud.modernarms.vehicle.recon.moving": "Aufklärung: nur im Stand",
-  "hud.modernarms.vehicle.radar": "Radar: %s Luftziele"
+  "hud.modernarms.vehicle.radar": "Radar: %s Luftziele",
+  "item.modernarms.pzh2000": "Panzerhaubitze 2000",
+  "entity.modernarms.pzh2000": "Panzerhaubitze 2000",
+  "item.modernarms.m270": "Raketenwerfer M270",
+  "entity.modernarms.m270": "Raketenwerfer M270",
+  "item.modernarms.aav": "Amphibienpanzer",
+  "entity.modernarms.aav": "Amphibienpanzer",
+  "item.modernarms.artillery_shell_155": "155-mm-Granate",
+  "vehicle_weapon.modernarms.howitzer": "155 mm Flachfeuer",
+  "vehicle_weapon.modernarms.howitzer_high": "155 mm Steilfeuer"
 }

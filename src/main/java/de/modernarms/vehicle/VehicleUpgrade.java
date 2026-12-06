@@ -78,7 +78,16 @@ public enum VehicleUpgrade {
     STRYKER_SLAT(VehicleType.STRYKER_MGS, 0, "slat_armor", List.of("upg_slat"), 40f, 0f, 0.8f),
     STRYKER_SMOKE(VehicleType.STRYKER_MGS, 1, "smoke_launcher", List.of("upg_smoke")),
     GEPARD_SMOKE(VehicleType.GEPARD, 0, "smoke_launcher", List.of("upg_smoke")),
-    GEPARD_CAMO(VehicleType.GEPARD, 1, "camo_net", List.of("upg_camo", "upg_camo_t"));
+    GEPARD_CAMO(VehicleType.GEPARD, 1, "camo_net", List.of("upg_camo", "upg_camo_t")),
+    /** Laser rangefinder and ballistic computer: half the spread. */
+    PZH_FCS(VehicleType.PZH2000, 0, "fire_control", List.of("upg_fcs")),
+    PZH_CAMO(VehicleType.PZH2000, 1, "camo_net", List.of("upg_camo", "upg_camo_t")),
+    M270_FCS(VehicleType.M270, 0, "fire_control", List.of("upg_fcs")),
+    M270_CAMO(VehicleType.M270, 1, "camo_net", List.of("upg_camo", "upg_camo_t")),
+    /** Reload crane on the launcher box: the pods are swapped twice as fast. */
+    M270_CRANE(VehicleType.M270, 2, "loading_crane", List.of("upg_crane")),
+    AAV_SMOKE(VehicleType.AAV, 0, "smoke_launcher", List.of("upg_smoke")),
+    AAV_SEARCHLIGHT(VehicleType.AAV, 1, "searchlight", List.of("upg_light"));
 
     public final VehicleType type;
     public final int index;

@@ -256,7 +256,7 @@ public class VehicleEntity extends Entity {
     }
 
     public int podReloadTicks() {
-        return has(VehicleUpgrade.TRUCK_CRANE) ? POD_RELOAD / 2 : POD_RELOAD;
+        return hasKit("loading_crane") ? POD_RELOAD / 2 : POD_RELOAD;
     }
 
     /** Hit points: the type's own plus what bolted-on armour adds. */
@@ -414,8 +414,16 @@ public class VehicleEntity extends Entity {
     public boolean engineRunning() { return getControllingPassenger() != null && getFuel() > 0 && !engineDrowned(); }
 
     private boolean engineDrowned() {
-        return getFluidHeight(net.minecraft.tags.FluidTags.WATER) > type.height * 0.55;
+        return getFluidHeight(net.minecraft.tags.FluidTags.WATER) > type.height * (type.draft > 0 ? 0.95 : 0.55);
     }
+
+    /** An amphibious vehicle afloat (deep enough water under it to swim). */
+    public boolean swimming() {
+        return type.draft > 0 && getFluidHeight(net.minecraft.tags.FluidTags.WATER) > type.draft * 0.6;
+    }
+
+    /** Top speed in the water (blocks per tick, about 12 km/h). */
+    public static final double SWIM_SPEED = 0.17;
 
     // ------------------------------------------------------------------ geometry helpers
 
@@ -549,7 +557,9 @@ public class VehicleEntity extends Entity {
         else if (throttle < 0) speed += (speed > 0 ? type.brake : accel() * 0.6) * throttle;
         else speed = approach(speed * 0.992, 0, 0.0025);
         if (inputBrake) speed = approach(speed, 0, type.brake * 1.4);
-        if (isInWater()) speed = Mth.clamp(speed * 0.93, -0.12, 0.18);
+        boolean swim = swimming();
+        if (swim) speed = Mth.clamp(speed * 0.985, -SWIM_SPEED * 0.5, SWIM_SPEED);
+        else if (isInWater()) speed = Mth.clamp(speed * 0.93, -0.12, 0.18);
         speed = Mth.clamp(speed, -maxRev, max);
         if (!onGround() && getDeltaMovement().y < -0.2) speed *= 0.995;
 
@@ -576,7 +586,11 @@ public class VehicleEntity extends Entity {
         }
         double vy = getDeltaMovement().y;
         vy = onGround() && vy < 0 ? -0.04 : (vy - 0.08) * 0.98;
-        if (isInWater()) vy = Math.max(vy, -0.05) + 0.01;
+        if (swim) {
+            // buoyancy: the hull settles with the waterline at its draft, bobbing a little
+            double sink = getFluidHeight(net.minecraft.tags.FluidTags.WATER) - type.draft;
+            vy = (getDeltaMovement().y + Mth.clamp(sink * 0.06, -0.03, 0.04)) * 0.85;
+        } else if (isInWater()) vy = Math.max(vy, -0.05) + 0.01;
         setDeltaMovement(dx, vy, dz);
         move(MoverType.SELF, getDeltaMovement());
         if (horizontalCollision) {
@@ -846,11 +860,23 @@ public class VehicleEntity extends Entity {
         } else {
             visualY += (getY() - visualY) * 0.35;
         }
-        // tilt from the ground under the wheels
-        double hf = groundAt(0, type.axle), hb = groundAt(0, -type.axle);
-        double hl = groundAt(-type.halfTrack, 0), hr = groundAt(type.halfTrack, 0);
-        float tp = (float) Math.toDegrees(Math.atan2(hf - hb, type.axle * 2));
-        float tr = (float) Math.toDegrees(Math.atan2(hl - hr, type.halfTrack * 2));
+        // tilt from the ground under the wheels (afloat: rolling gently on the water, bow up when under way)
+        float tp, tr;
+        if (swimming()) {
+            tp = (float) (fwdSpeed / SWIM_SPEED * 3.5) + Mth.sin(tickCount * 0.11f) * 0.8f;
+            tr = Mth.sin(tickCount * 0.07f + 1f) * 1.2f;
+            if (Math.abs(fwdSpeed) > 0.03) {
+                Vec3 bow = worldPoint(new Vec3((random.nextDouble() - 0.5) * type.width, type.draft, type.length / 2));
+                level().addParticle(ParticleTypes.SPLASH, bow.x, bow.y + 0.1, bow.z, 0, 0.1, 0);
+                Vec3 wake = worldPoint(new Vec3((random.nextBoolean() ? -1 : 1) * type.width * 0.45, type.draft, -type.length / 2));
+                level().addParticle(ParticleTypes.BUBBLE_POP, wake.x, wake.y + 0.05, wake.z, 0, 0.02, 0);
+            }
+        } else {
+            double hf = groundAt(0, type.axle), hb = groundAt(0, -type.axle);
+            double hl = groundAt(-type.halfTrack, 0), hr = groundAt(type.halfTrack, 0);
+            tp = (float) Math.toDegrees(Math.atan2(hf - hb, type.axle * 2));
+            tr = (float) Math.toDegrees(Math.atan2(hl - hr, type.halfTrack * 2));
+        }
         tiltPitch += (Mth.clamp(tp, -32f, 32f) - tiltPitch) * 0.3f;
         tiltRoll += (Mth.clamp(tr, -28f, 28f) - tiltRoll) * 0.3f;
         // exhaust and damage smoke
@@ -1516,7 +1542,7 @@ public class VehicleEntity extends Entity {
         revealTicks = REVEAL_TICKS;
         entityData.set(REVEALED, true);
         Vec3 muzzle = muzzlePos(w);
-        float spread = w.artillery() && has(VehicleUpgrade.TRUCK_FCS) ? w.spread * 0.5f : w.spread;
+        float spread = w.artillery() && hasKit("fire_control") ? w.spread * 0.5f : w.spread;
         Vec3 aim = gunDirection();
         if (type.aircraft && (w.fixedForward() || w == VehicleWeapon.ATGM)) {
             // wing stations, left and right in turn: rockets along the nose, missiles off the rails towards the sight line
@@ -1536,7 +1562,9 @@ public class VehicleEntity extends Entity {
             Vec3 fwd = gunDirection();
             Vec3 right = fwd.cross(new Vec3(0, 1, 0)).normalize();
             Vec3 up = right.cross(fwd).normalize();
-            muzzle = muzzle.add(right.scale(((tube % 4) - 1.5) * 0.28)).add(up.scale(((tube / 4) - 1) * 0.28));
+            int col = tube % 4;
+            double x = (col - 1.5) * 0.28 + (col < 2 ? -type.podGap : type.podGap) * 0.5;
+            muzzle = muzzle.add(right.scale(x)).add(up.scale(((tube / 4) - 1) * 0.28));
         }
         if (w.shell != null) {
             // rounds leave a flying aircraft with its speed added
@@ -1559,6 +1587,14 @@ public class VehicleEntity extends Entity {
                     level().broadcastEntityEvent(this, EVENT_RECOIL_SMALL);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 80);
                     kick = 0.7f;
+                }
+                case HOWITZER, HOWITZER_HIGH -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.TANK_CANNON.get(), SoundSource.PLAYERS, 16f, pitch * 0.75f);
+                    sl.sendParticles(ParticleTypes.EXPLOSION, muzzle.x, muzzle.y, muzzle.z, 3, 0.2, 0.2, 0.2, 0);
+                    sl.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 24, 0.6, 0.4, 0.6, 0.05);
+                    level().broadcastEntityEvent(this, EVENT_RECOIL_BIG);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 160);
+                    kick = 0f; // the gunner aims from the map: keep the view still
                 }
                 case FLAK -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.AUTOCANNON.get(), SoundSource.PLAYERS, 8f, pitch * 0.85f);

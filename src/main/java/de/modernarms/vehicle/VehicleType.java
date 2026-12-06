@@ -124,6 +124,47 @@ public enum VehicleType {
             .camera(10f).wheels(2.0, 1.31, 0.3).tracked().engine(0.85f).ability(Ability.RADAR)
             .exhaust(new Vec3(0.7, 1.15, -3.45))),
     /**
+     * Self-propelled 155 mm howitzer: a tracked hull with a big turret at the back. Fires low-angle (up to about 320
+     * blocks) or high-angle over cover, one heavy shell every few seconds, aimed from the map view.
+     */
+    PZH2000(new Builder("pzh2000").size(3.4f, 3.2f, 7.6f).health(300f).armor(0.85f, 0.4f)
+            .drive(0.42, 0.010, 0.04, 2.4f, 1.1f).fuel(220f, 0.012f, 0.0012f)
+            .seats(new Vec3(-0.6, 1.0, 2.4), new Vec3(0.5, 1.75, -0.9), new Vec3(-0.5, 1.75, -0.9), new Vec3(0.5, 1.75, -2.0),
+                    new Vec3(-0.5, 1.75, -2.0)).enclosed(5).gunner(1)
+            .weapons(VehicleWeapon.HOWITZER, VehicleWeapon.HOWITZER_HIGH)
+            .turretRing(new Vec3(0, 1.48, -1.1))
+            .turret(new Vec3(0, 2.3, 0.5), 3.0f, 2.0f, 75f, 2.5f, 5.3)
+            .camera(12f).wheels(2.2, 1.38, 0.3).tracked().engine(0.85f).recoil(0.6f)
+            .exhaust(new Vec3(1.45, 1.55, 2.6))),
+    /**
+     * Tracked rocket launcher: two six-tube pods on a launcher box behind an armoured cab. Same rockets as the truck,
+     * better protected and at home off the road.
+     */
+    M270(new Builder("m270").size(3.0f, 3.0f, 7.0f).health(240f).armor(0.55f, 0.6f)
+            .drive(0.48, 0.011, 0.04, 2.6f, 1.1f).fuel(200f, 0.011f, 0.0011f)
+            .seats(new Vec3(-0.6, 1.25, 2.4), new Vec3(0.0, 1.25, 2.4), new Vec3(0.6, 1.25, 2.4)).enclosed(3).gunner(1)
+            .weapons(VehicleWeapon.ROCKETS)
+            .turretRing(new Vec3(0, 1.5, -1.3))
+            .turret(new Vec3(0, 2.05, -3.1), 2.0f, 1.2f, 50f, 0f, 3.8)
+            .camera(11f).wheels(2.1, 1.3, 0.28).tracked().engine(0.9f).cabClearance().podGap(0.32)
+            .exhaust(new Vec3(1.2, 2.2, 1.6))),
+    /**
+     * Amphibious assault vehicle: a tall boat-shaped tracked hull that swims, a turret with a grenade launcher and a
+     * heavy MG, and room for six in the back.
+     */
+    AAV(new Builder("aav").size(3.2f, 3.0f, 7.6f).health(230f).armor(0.6f, 0.55f)
+            .drive(0.46, 0.011, 0.04, 2.8f, 1.1f).fuel(200f, 0.01f, 0.001f)
+            .seats(new Vec3(-0.6, 1.3, 2.4), new Vec3(0.75, 1.6, 1.7), new Vec3(-0.55, 1.1, -0.6), new Vec3(0.55, 1.1, -0.6),
+                    new Vec3(-0.55, 1.1, -1.6), new Vec3(0.55, 1.1, -1.6), new Vec3(-0.55, 1.1, -2.6), new Vec3(0.55, 1.1, -2.6))
+            .enclosed(8).gunner(1)
+            .weapons(VehicleWeapon.GL40, VehicleWeapon.HMG)
+            .turretRing(new Vec3(0.75, 2.55, 1.7))
+            .turret(new Vec3(0.55, 2.95, 1.9), 8f, 4f, 45f, 10f, 1.25)
+            .mount(VehicleWeapon.HMG, new Vec3(0.97, 2.95, 1.9), 1.55)
+            .lamp(new Vec3(-1.1, 2.6, 2.6), false)
+            .camera(11f).wheels(2.3, 1.3, 0.3).tracked().engine(0.95f).ability(Ability.DISMOUNT).amphibious(1.25)
+            .exhaust(new Vec3(1.4, 2.6, 1.0))),
+    /**
      * Browning .50 cal heavy machine gun on a low tripod: set it down, sit behind it and it swings with your view.
      * Carried off again like a vehicle (sneak + use with an empty hand).
      */
@@ -199,6 +240,10 @@ public enum VehicleType {
     public final Vec3 exhaust;
     /** The rocket pod has to clear the cab when it fires forwards. */
     public final boolean cabClearance;
+    /** Rocket launcher with two pods side by side: gap between their inner columns (blocks; 0 = one pod). */
+    public final double podGap;
+    /** Swims: floats with the water this far up its hull (blocks), 0 for vehicles that sink. */
+    public final double draft;
 
     public enum Ability {
         NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR;
@@ -221,7 +266,7 @@ public enum VehicleType {
         mounts = b.mounts; lamp = b.lamp; lampOnTurret = b.lampOnTurret;
         cameraDistance = b.camera; axle = b.axle; halfTrack = b.halfTrack; wheelRadius = b.wheelR; enginePitch = b.enginePitch;
         emplacement = b.emplacement;
-        ability = b.ability; recoilLength = b.recoil; exhaust = b.exhaust; cabClearance = b.cab;
+        ability = b.ability; recoilLength = b.recoil; exhaust = b.exhaust; cabClearance = b.cab; podGap = b.podGap; draft = b.draft;
     }
 
     public String itemId() {
@@ -250,6 +295,7 @@ public enum VehicleType {
         float recoil;
         Vec3 exhaust;
         boolean cab;
+        double podGap, draft;
 
         Builder(String id) { this.id = id; }
         Builder size(float w, float h, float l) { width = w; height = h; length = l; return this; }
@@ -279,6 +325,8 @@ public enum VehicleType {
         Builder recoil(float blocks) { recoil = blocks; return this; }
         Builder exhaust(Vec3 at) { exhaust = at; return this; }
         Builder cabClearance() { cab = true; return this; }
+        Builder podGap(double g) { podGap = g; return this; }
+        Builder amphibious(double waterline) { draft = waterline; return this; }
         /** No engine or wheels: the seats turn with the turret. */
         Builder emplacement() {
             emplacement = true;

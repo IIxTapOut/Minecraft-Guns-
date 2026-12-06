@@ -444,6 +444,77 @@ public final class DevAutoTest {
         });
     }
 
+    private static void groundVehicleScenes2() {
+        var PZ = de.modernarms.vehicle.VehicleType.PZH2000;
+        var MR = de.modernarms.vehicle.VehicleType.M270;
+        var AA = de.modernarms.vehicle.VehicleType.AAV;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                // a lake to the east: 4 deep, with a ramp up out of it at the far end
+                for (int x = 14; x <= 44; x++)
+                    for (int z = -8; z <= 14; z++)
+                        for (int y = -64; y <= -61; y++)
+                            lvl.setBlock(new BlockPos(x, y, z), Blocks.WATER.defaultBlockState(), 2);
+                spawnVehicle(lvl, PZ, -8.5, 6.5, 200f, de.modernarms.vehicle.VehicleUpgrade.PZH_FCS);
+                spawnVehicle(lvl, MR, 0.5, 6.5, 200f, de.modernarms.vehicle.VehicleUpgrade.M270_CRANE);
+                spawnVehicle(lvl, AA, 9.5, 6.5, 200f, de.modernarms.vehicle.VehicleUpgrade.AAV_SMOKE);
+                look(sp, -0.5, -55.5, -10.0, 0.0, -59.5, 6.5);
+            });
+        });
+        step(40, mc -> shot(mc, "gv2_lineup_front"));
+        step(5, mc -> server(mc, sp -> look(sp, 3.0, -55.0, 22.0, 0.0, -59.5, 6.5)));
+        step(25, mc -> shot(mc, "gv2_lineup_back"));
+        // fire positions: howitzer laid for a high-angle shot, launcher raised
+        step(5, mc -> server(mc, sp -> {
+            var pz = find(sp, e -> e.type == PZ);
+            var m = find(sp, e -> e.type == MR);
+            pz.turretYaw = pz.prevTurretYaw = pz.getYRot() - 40f;
+            pz.gunPitch = pz.prevGunPitch = 55f;
+            m.turretYaw = m.prevTurretYaw = m.getYRot() + 180f;
+            m.gunPitch = m.prevGunPitch = 35f;
+            look(sp, -18.0, -55.0, -6.0, -3.0, -58.5, 6.5);
+        }));
+        step(30, mc -> shot(mc, "gv2_fire_positions"));
+        // the amphibian drives into the lake and swims
+        step(5, mc -> server(mc, sp -> {
+            for (var v : sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(60)))
+                v.discard();
+            var a = spawnVehicle(sp.serverLevel(), AA, 8.5, 2.5, -90f, de.modernarms.vehicle.VehicleUpgrade.AAV_SMOKE);
+            a.setFuel(100f);
+            sp.startRiding(a, true);
+        }));
+        step(5, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(-60f);
+            mc.player.setXRot(20f);
+            key(mc.options.keyUp, true);
+        });
+        step(120, mc -> {
+            var v = mc.player.getVehicle();
+            LOG.info("AUTOTEST swim: x={} y={} swimming={} speed={}", v.getX(), v.getY(),
+                    ((de.modernarms.vehicle.VehicleEntity) v).swimming(), ((de.modernarms.vehicle.VehicleEntity) v).speed());
+            shot(mc, "gv2_swimming");
+        });
+        step(60, mc -> {
+            var v = mc.player.getVehicle();
+            LOG.info("AUTOTEST swim2: x={} y={}", v.getX(), v.getY());
+            mc.options.hideGui = false;
+        });
+        step(5, mc -> shot(mc, "gv2_swimming_hud"));
+        step(2, mc -> key(mc.options.keyUp, false));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void groundVehicleScenes() {
         var MR = de.modernarms.vehicle.VehicleType.MRAP;
         var FE = de.modernarms.vehicle.VehicleType.FENNEK;
@@ -1557,6 +1628,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("soldiers")) {
             soldierScenes();
+            return;
+        }
+        if (SCENE.equals("groundvehicles2")) {
+            groundVehicleScenes2();
             return;
         }
         if (SCENE.equals("groundvehicles")) {

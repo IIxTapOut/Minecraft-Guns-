@@ -537,5 +537,14 @@
   "message.modernarms.vehicle.radar.off": "Search radar off",
   "hud.modernarms.vehicle.recon": "Recon: %s contacts",
   "hud.modernarms.vehicle.recon.moving": "Recon: only when stopped",
-  "hud.modernarms.vehicle.radar": "Radar: %s air contacts"
+  "hud.modernarms.vehicle.radar": "Radar: %s air contacts",
+  "item.modernarms.pzh2000": "PzH 2000 Howitzer",
+  "entity.modernarms.pzh2000": "PzH 2000 Howitzer",
+  "item.modernarms.m270": "M270 Rocket Launcher",
+  "entity.modernarms.m270": "M270 Rocket Launcher",
+  "item.modernarms.aav": "Amphibious Assault Vehicle",
+  "entity.modernarms.aav": "Amphibious Assault Vehicle",
+  "item.modernarms.artillery_shell_155": "155 mm Shell",
+  "vehicle_weapon.modernarms.howitzer": "155 mm Low Angle",
+  "vehicle_weapon.modernarms.howitzer_high": "155 mm High Angle"
 }

@@ -1082,3 +1082,27 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in VEHICLES2.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ------------------------------------------------------------------ more ground vehicles (part 2)
+shaped('pzh2000', ['CCP', 'TET', 'PZP'], {'C': M('cannon_barrel'), 'P': P, 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('pzh2000'))
+shaped('m270', ['DDP', 'TET', 'PZP'], {'D': 'minecraft:dispenser', 'P': P, 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('m270'))
+shaped('aav', ['PHP', 'TET', 'BZB'], {'P': P, 'H': HB, 'T': M('track_segment'), 'E': M('engine'), 'B': '#minecraft:boats', 'Z': ZA}, M('aav'))
+shaped('artillery_shell_155', [' T ', 'CTC', 'IGI'], {'T': 'minecraft:tnt', 'C': C, 'I': I, 'G': G}, M('artillery_shell_155'), 2, group='ammo')
+VEHICLES3 = {
+    'item.modernarms.pzh2000': ('Panzerhaubitze 2000', 'PzH 2000 Howitzer'),
+    'entity.modernarms.pzh2000': ('Panzerhaubitze 2000', 'PzH 2000 Howitzer'),
+    'item.modernarms.m270': ('Raketenwerfer M270', 'M270 Rocket Launcher'),
+    'entity.modernarms.m270': ('Raketenwerfer M270', 'M270 Rocket Launcher'),
+    'item.modernarms.aav': ('Amphibienpanzer', 'Amphibious Assault Vehicle'),
+    'entity.modernarms.aav': ('Amphibienpanzer', 'Amphibious Assault Vehicle'),
+    'item.modernarms.artillery_shell_155': ('155-mm-Granate', '155 mm Shell'),
+    'vehicle_weapon.modernarms.howitzer': ('155 mm Flachfeuer', '155 mm Low Angle'),
+    'vehicle_weapon.modernarms.howitzer_high': ('155 mm Steilfeuer', '155 mm High Angle'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in VEHICLES3.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

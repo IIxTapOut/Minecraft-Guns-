@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PHP",
+    "TET",
+    "BZB"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "T": {
+      "item": "modernarms:track_segment"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    },
+    "B": {
+      "tag": "minecraft:boats"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    }
+  },
+  "result": {
+    "id": "modernarms:aav",
+    "count": 1
+  }
+}

@@ -60,6 +60,7 @@ public final class ModTabs {
                 out.accept(ModItems.ROTOR_BLADE);
                 out.accept(ModItems.AUTOCANNON_30MM);
                 out.accept(ModItems.AUTOCANNON_35MM);
+                out.accept(ModItems.ARTILLERY_SHELL_155);
                 out.accept(ModItems.ROCKET_70MM);
                 out.accept(ModItems.DECOY_FLARE);
                 out.accept(ModItems.MORTAR_SHELL);

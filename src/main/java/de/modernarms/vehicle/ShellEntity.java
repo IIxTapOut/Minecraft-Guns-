@@ -62,6 +62,8 @@ public class ShellEntity extends ThrowableItemProjectile {
         MORTAR_81(2.6f, 22, 30f, (float) Artillery.MORTAR_GRAVITY, 0.5f, 0, () -> ModItems.MORTAR_SHELL.get()),
         /** 81 mm smoke: no blast, a broad smoke screen where it lands. */
         MORTAR_SMOKE(0f, 0, 8f, (float) Artillery.MORTAR_GRAVITY, 0f, 0, () -> ModItems.MORTAR_SMOKE.get()),
+        /** 155 mm high-explosive shell: the biggest blast and the widest shower of fragments. */
+        HE_155(3.8f, 30, 60f, (float) Artillery.HOWITZER_GRAVITY, 0.9f, 0, () -> ModItems.ARTILLERY_SHELL_155.get()),
         /** 35 mm anti-aircraft round: bursts next to aircraft and flying monsters, or after its flight time. */
         FLAK_35(1.1f, 7, 12f, 0.006f, 0.8f, 0, () -> ModItems.AUTOCANNON_35MM.get()),
         /** 81 mm illumination: pops some 30 blocks above the ground, the flare comes down slowly on its parachute. */
@@ -97,6 +99,16 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** Shaped charges and penetrators: what reactive armour is made for. */
         public boolean antiTank() {
             return this == AP_120 || this == HE_120 || this == ATGM || this == RPG || this == LAW;
+        }
+
+        /** Indirect fire: flies further than the simulation distance, so it keeps the chunks along its path loaded. */
+        public boolean indirect() {
+            return this == ARTY || this == HE_155 || mortar();
+        }
+
+        /** Heard whistling down for the last seconds of the flight. */
+        public boolean whistles() {
+            return this == HE_155 || this == MORTAR_81 || this == MORTAR_SMOKE;
         }
 
         /** Fired from the 81 mm tube (keeps the chunks loaded, whistles on the way down). */
@@ -182,7 +194,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     public void tick() {
         Vec3 before = position();
         if (!level().isClientSide && kind == Kind.ATGM) guide();
-        if ((kind == Kind.ARTY || kind.mortar()) && life % 4 == 0 && level() instanceof ServerLevel sl) {
+        if (kind.indirect() && life % 4 == 0 && level() instanceof ServerLevel sl) {
             var cache = sl.getChunkSource();
             for (int k : new int[]{0, 12}) {
                 var cp = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(position().add(getDeltaMovement().scale(k))));
@@ -214,7 +226,7 @@ public class ShellEntity extends ThrowableItemProjectile {
             popFlare();
             return;
         }
-        if (!level().isClientSide && kind.mortar() && kind != Kind.MORTAR_FLARE && !whistled && getDeltaMovement().y < 0 && life % 2 == 0) {
+        if (!level().isClientSide && kind.whistles() && !whistled && getDeltaMovement().y < 0 && life % 2 == 0) {
             // coming down: the whistle is heard where the bomb is going to land, for its last two and a half seconds
             Vec3 at = impactWithin(WHISTLE_TICKS);
             if (at != null) {

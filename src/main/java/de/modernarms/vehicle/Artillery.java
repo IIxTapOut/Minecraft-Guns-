@@ -141,11 +141,20 @@ public final class Artillery {
     public static final double MORTAR_SPEED = 2.9, MORTAR_GRAVITY = 0.05;
     public static final Profile MORTAR = new Profile(MORTAR_SPEED, 0, 0, MORTAR_GRAVITY, 45.0, 85.0, true);
 
+    /** 155 mm shell: no motor, a fast and flat round. Low-angle fire up to 32 degrees (about 320 blocks). */
+    public static final double HOWITZER_SPEED = 5.0, HOWITZER_GRAVITY = 0.03;
+    public static final Profile HOWITZER = new Profile(HOWITZER_SPEED, 0, 0, HOWITZER_GRAVITY, 0.0, 32.0, false);
+    /** High-angle fire: 45 to 75 degrees, plunges onto targets behind cover, about 120 to 300 blocks. */
+    public static final Profile HOWITZER_HIGH = new Profile(HOWITZER_SPEED, 0, 0, HOWITZER_GRAVITY, 45.0, 75.0, true);
+
     private Artillery() {}
 
     /** The ballistics a weapon fires with. */
     public static Profile of(VehicleWeapon w) {
-        return w.mortar() ? MORTAR : ROCKET;
+        if (w.mortar()) return MORTAR;
+        if (w == VehicleWeapon.HOWITZER) return HOWITZER;
+        if (w == VehicleWeapon.HOWITZER_HIGH) return HOWITZER_HIGH;
+        return ROCKET;
     }
 
     /**

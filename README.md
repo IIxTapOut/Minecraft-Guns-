@@ -319,6 +319,9 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Spähwagen Fennek** | 3, geschützt | Waffenstation: 40-mm-Granatwerfer und .50 BMG | 110 | leicht | 60 % | 90 l |
 | **Radpanzer Stryker MGS** (8×8) | 3, geschützt | 105-mm-Kanone (AP oder HE), koaxiales MG | 220 (260 mit Gitter) | mittel | 50 % (40 %) | 170 l |
 | **Flakpanzer Gepard** | 3, geschützt | 35-mm-Zwillingsflak mit Annäherungszünder | 260 | mittel | 40 % | 180 l |
+| **Panzerhaubitze 2000** | 5 (Fahrer, Richtschütze, 3 im Turm), geschützt | 155-mm-Haubitze, Flach- oder Steilfeuer | 300 | mittel | 40 % | 220 l |
+| **Raketenwerfer M270** (Kette) | 3 in der Panzerkabine | 2 Werferkästen mit je 6 Artillerieraketen | 240 | leicht | 60 % | 200 l |
+| **Amphibienpanzer** | 8 (Fahrer, Schütze im Turm, 6 hinten), geschützt | 40-mm-Granatwerfer und .50 BMG im Turm | 230 | leicht | 55 % | 200 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
@@ -344,7 +347,8 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 | **Kampfpanzer** (Richtschütze) | **Wärmebildgerät** an/aus: graues Bild mit Nachtsicht, Lebewesen im Visier (bis 128 Blöcke) leuchten weiß auf. |
 | **Schützenpanzer** (Fahrer oder Schütze) | **Absitzen**: alle hinten im Kampfraum steigen über die Heckklappe aus und stehen in zwei Reihen hinter dem Fahrzeug. |
 | **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
-| **MRAP** | **Absitzen** wie beim Schützenpanzer (über die Hecktür). |
+| **MRAP** / **Amphibienpanzer** | **Absitzen** wie beim Schützenpanzer (über die Hecktür bzw. -rampe). |
+| **Panzerhaubitze 2000** / **M270** (Richtschütze) | **Kartenansicht** wie beim Raketenwerfer. |
 | **Stryker MGS** (Richtschütze) | **Wärmebildgerät** wie im Kampfpanzer. |
 | **Spähwagen Fennek** | **Sensormast** aus-/einfahren. Steht der Wagen, leuchten alle feindlichen Monster auf, die die Kamera oben am Mast bis 160 Blöcke weit sieht (nicht durch Wände). Das HUD zählt die Ziele. Beim Fahren pausiert die Aufklärung. |
 | **Flakpanzer Gepard** | **Suchradar** an/aus: die Antenne dreht sich, alles, was fliegt (Hubschrauber in der Luft, Phantome, Ghasts, Lohen, Plagegeister, Spieler mit Elytren) leuchtet bis 192 Blöcke auf, auch hinter Hindernissen. Das HUD zählt die Luftziele. |
@@ -355,14 +359,14 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
   gebrannt; sie braucht Brennstoff oder Lagerfeuer, Feuer, Lava bzw. Magmablock darunter und lässt sich per Trichter befüllen.
   Mit dem **Kanister** (20 l) abfüllen und per Rechtsklick ins Fahrzeug kippen.
 * **Munition:** Munitionsitem in die Hand nehmen und das Fahrzeug rechtsklicken
-  (Panzergranaten AP/HE, 25-mm-Gurt, 30-mm-Patronen, 35-mm-Flakpatronen, 70-mm-Raketen, Panzerabwehrlenkrakete, Artillerieraketen,
+  (Panzergranaten AP/HE, 155-mm-Granaten, 25-mm-Gurt, 30-mm-Patronen, 35-mm-Flakpatronen, 70-mm-Raketen, Panzerabwehrlenkrakete, Artillerieraketen,
   .50 BMG, 7,62×51, 40-mm-Granaten).
 * **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
 
 **Panzerung:** Entscheidend ist der Durchschlag des Geschosses gegen die Panzerungsklasse:
 * **keine:** Kugeln wirken normal.
-* **leicht** (Geländewagen mit Panzerungssatz, Kampfhubschrauber, MRAP, Fennek): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
-* **mittel** (Schützenpanzer, Stryker, Gepard, Hubschrauber mit Cockpitpanzerung): hält Gewehre und MGs; .50 BMG kratzt nur, mit AP-Munition kommt sie durch.
+* **leicht** (Geländewagen mit Panzerungssatz, Kampfhubschrauber, MRAP, Fennek, M270, Amphibienpanzer): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
+* **mittel** (Schützenpanzer, Stryker, Gepard, Panzerhaubitze, Hubschrauber mit Cockpitpanzerung): hält Gewehre und MGs; .50 BMG kratzt nur, mit AP-Munition kommt sie durch.
 * **schwer** (Kampfpanzer): keine Handwaffe richtet etwas aus, nur Kanonen, Lenkraketen und Sprengstoff.
 
 AP-Granaten und Lenkraketen durchschlagen alles, HE-Granaten und 25 mm schaffen den Kampfpanzer kaum,
@@ -394,6 +398,22 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   `Panzerplatte Bauplan Panzerplatte`. Munition: **35-mm-Flakpatrone** (Kupfer, Schwarzpulver, TNT,
   Eisennugget, Redstone → 10).
 * Alle vier brauchen den Bauplan **Panzerfahrzeuge**, der beim Bauen erhalten bleibt.
+
+**Panzerhaubitze, M270 und Amphibienpanzer**
+* **Panzerhaubitze 2000:** Die 155-mm-Haubitze richtet sich wie der Raketenwerfer selbst auf den Punkt im
+  Fadenkreuz oder in der Kartenansicht. **V** wechselt zwischen **Flachfeuer** (0–32°, bis etwa **320 Blöcke**,
+  kurze Flugzeit) und **Steilfeuer** (45–75°, etwa 120–300 Blöcke): Die Granate fällt dann fast senkrecht
+  hinter Hügel und Mauern, ist aber doppelt so lange unterwegs. Beide Modi verschießen dieselben Granaten,
+  eine alle 5 s. Die Granate hat die größte Sprengwirkung aller Fahrzeugwaffen und pfeift im Anflug.
+  Bau: `Kanonenrohr Kanonenrohr Panzerplatte` / `Kette Motor Kette` / `Panzerplatte Bauplan Panzerplatte`.
+  Munition: **155-mm-Granate** (TNT / Kupfer TNT Kupfer / Eisen Schwarzpulver Eisen → 2).
+* **Raketenwerfer M270:** dieselben Artillerieraketen wie der Lkw-Werfer, aber auf Ketten, mit
+  Panzerkabine und zwei Werferkästen zu je 6 Raketen. Bau: `Werfer Werfer Panzerplatte` / `Kette Motor Kette` /
+  `Panzerplatte Bauplan Panzerplatte`.
+* **Amphibienpanzer:** fährt einfach ins Wasser und **schwimmt** (gut 12 km/h, langsamer rückwärts). Der
+  Rumpf liegt zur Hälfte über Wasser, am Bug schäumt die Bugwelle. Ans Ufer klettert er über eine
+  Blockstufe wieder hinaus. Andere Fahrzeuge gehen in tiefem Wasser unter, und der Motor säuft ab.
+  Bau: `Panzerplatte schweres Rohr Panzerplatte` / `Kette Motor Kette` / `Boot Bauplan Boot`.
 
 **Kampfhubschrauber** (eigenes Design, angelehnt an Apache und Tiger)
 * **Fliegen:** Nach dem Einsteigen läuft der Rotor etwa 4,5 s hoch (Anzeige im HUD), erst dann hebt er ab.
@@ -462,6 +482,10 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 | MRAP | Suchscheinwerfer | auf dem Dach |
 | Fennek / Gepard | Tarnnetz | wie beim Kampfpanzer |
 | Stryker MGS | Gitterpanzerung | +40 Lebenspunkte, Raketen zünden am Gitter, −20 % Explosionsschaden |
+| Panzerhaubitze / M270 | Feuerleitrechner | halbe Streuung |
+| Panzerhaubitze / M270 | Tarnnetz | über Wanne und Turm bzw. Werferkasten |
+| M270 | Ladekran | Werferkästen doppelt so schnell nachgeladen |
+| Amphibienpanzer | Nebelwurfanlage, Suchscheinwerfer | wie bei den anderen |
 
 **Bau:** Motor, Räder, Panzerplatten, Kettenglieder und Kanonenrohr sind Zwischenteile.
 Kampf- und Schützenpanzer brauchen den Bauplan **Panzerfahrzeuge** (beim Büchsenmacher auf Meisterstufe,
@@ -581,7 +605,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 99 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 103 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -591,4 +615,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Kartenansicht,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak.
+  `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
+  `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See.

@@ -126,4 +126,88 @@ public class GroundVehicleGameTests {
             h.assertFalse(hidden.hasEffect(MobEffects.GLOWING), "nothing through solid walls");
         });
     }
+
+    @GameTest(template = RANGE)
+    public static void howitzerSolvesLowAndHighAngle(GameTestHelper h) {
+        var low = de.modernarms.vehicle.Artillery.HOWITZER;
+        var high = de.modernarms.vehicle.Artillery.HOWITZER_HIGH;
+        h.assertTrue(de.modernarms.vehicle.Artillery.of(VehicleWeapon.HOWITZER) == low
+                && de.modernarms.vehicle.Artillery.of(VehicleWeapon.HOWITZER_HIGH) == high, "a profile per fire mode");
+        double maxLow = low.maxRange(0), maxHigh = high.maxRange(0);
+        h.assertTrue(maxLow > 300 && maxLow < 345, "low angle reaches about 320 blocks: " + maxLow);
+        h.assertTrue(maxHigh > 270 && maxHigh < maxLow, "high angle a little less: " + maxHigh);
+        for (double d = 140; d <= 280; d += 35) {
+            double el = low.solve(d, 0), eh = high.solve(d, 0);
+            h.assertTrue(el >= 0 && el <= 32 && Math.abs(low.range(el, 0) - d) < 0.5, "low solution for " + d);
+            h.assertTrue(eh >= 45 && eh <= 75 && Math.abs(high.range(eh, 0) - d) < 0.5, "high solution for " + d);
+            h.assertTrue(high.flightTicks(eh, 0) > low.flightTicks(el, 0) * 1.5, "the lob takes much longer");
+        }
+        h.assertTrue(high.tooClose(60, 0, high.minElevation()), "high angle cannot reach close in");
+        // both fire modes draw on the same store of shells
+        VehicleEntity pzh = spawn(h, VehicleType.PZH2000, new Vec3(4.5, 2, 5.5), 0f);
+        pzh.setAmmo(VehicleWeapon.HOWITZER, 12);
+        h.assertTrue(pzh.getAmmo(VehicleWeapon.HOWITZER_HIGH) == 12, "one magazine");
+        h.assertTrue(pzh.weaponForAmmo(new ItemStack(ModItems.ARTILLERY_SHELL_155.get())) != null, "shells load");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 60, batch = "howitzer_arc")
+    public static void howitzerShellFliesTheComputedArc(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Vec3 start = h.absoluteVec(new Vec3(4.5, 10, 6.5));
+        double elev = 82;
+        Vec3 dir = Vec3.directionFromRotation((float) -elev, 0f);
+        ShellEntity shell = new ShellEntity(h.getLevel(), p, ShellEntity.Kind.HE_155, start, dir.scale(de.modernarms.vehicle.Artillery.HOWITZER_SPEED));
+        h.getLevel().addFreshEntity(shell);
+        h.runAfterDelay(20, () -> {
+            int t = shell.tickCount;
+            double[] want = de.modernarms.vehicle.Artillery.HOWITZER.position(elev, t);
+            double horiz = Math.hypot(shell.getX() - start.x, shell.getZ() - start.z), up = shell.getY() - start.y;
+            shell.discard();
+            h.assertTrue(t > 10, "shell ticked: " + t);
+            h.assertTrue(Math.abs(horiz - want[0]) < 0.05 && Math.abs(up - want[1]) < 0.05,
+                    "after " + t + " ticks at " + horiz + " / " + up + ", computed " + want[0] + " / " + want[1]);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE)
+    public static void twinPodLauncherAndHowitzerKit(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        VehicleEntity m270 = spawn(h, VehicleType.M270, new Vec3(4.5, 2, 5.5), 0f);
+        h.assertTrue(m270.weapons().contains(VehicleWeapon.ROCKETS) && VehicleType.M270.podGap > 0, "two pods of rockets");
+        int slow = m270.podReloadTicks();
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(VehicleUpgrade.M270_CRANE.item()));
+        m270.interact(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(m270.podReloadTicks() == slow / 2, "the crane halves the reload");
+        for (VehicleType t : new VehicleType[]{VehicleType.PZH2000, VehicleType.M270, VehicleType.AAV}) {
+            var r = h.getLevel().getRecipeManager().byKey(ModernArms.id(t.id));
+            h.assertTrue(r.isPresent() && r.get().value().getResultItem(h.getLevel().registryAccess()).is(ModItems.VEHICLES.get(t).get()),
+                    t.id + " recipe");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 140, batch = "swim")
+    public static void amphibianFloatsTheOthersSink(GameTestHelper h) {
+        // a glass basin four blocks deep across the range
+        for (int x = 0; x <= 8; x++)
+            for (int z = 0; z <= 10; z++)
+                for (int y = 2; y <= 5; y++) {
+                    boolean wall = x == 0 || x == 8 || z == 0 || z == 10;
+                    h.setBlock(new BlockPos(x, y, z), wall ? Blocks.GLASS : Blocks.WATER);
+                }
+        VehicleEntity aav = spawn(h, VehicleType.AAV, new Vec3(2.5, 5, 5.0), 0f);
+        VehicleEntity jeep = spawn(h, VehicleType.JEEP, new Vec3(6.5, 5, 5.0), 0f);
+        double floor = h.absoluteVec(new Vec3(0, 2, 0)).y;
+        h.runAfterDelay(120, () -> {
+            h.assertTrue(aav.swimming(), "the amphibian swims");
+            double surface = floor + 4;
+            double line = aav.getY() + VehicleType.AAV.draft;
+            h.assertTrue(Math.abs(line - surface) < 0.35, "floats with its waterline at the surface: " + (line - surface));
+            h.assertFalse(jeep.swimming(), "a jeep does not swim");
+            h.assertTrue(jeep.getY() < floor + 0.3, "the jeep sank to the bottom: " + (jeep.getY() - floor));
+            h.succeed();
+        });
+    }
 }

@@ -1666,9 +1666,214 @@ def gepard():
     return root, Painter('gepard', 'nato')
 
 
+def pzh2000():
+    """PzH 2000: long tracked hull with the engine up front, big turret at the back, 155 mm gun with muzzle brake."""
+    root = Part('root')
+    body = root.child('body')
+    running_gear(root, body, 1.08, 1.62, [-2.85, -2.0, -1.15, -0.3, 0.55, 1.4, 2.25], 0.3, 0.32,
+                 drive=(3.2, 0.66, 0.28), idler=(-3.4, 0.6, 0.26), rear_drive=False)
+    body.b(-1.08, 1.08, 0.28, 1.05, -3.55, 3.0, 'paint')
+    body.b(-1.7, 1.7, 1.03, 1.48, -3.7, 2.6, 'armor')
+    body.beam('glacis_u', -1.7, 1.7, (2.6, 1.48), (3.55, 1.05), 0.1, 'armor')
+    body.beam('glacis_l', -1.08, 1.08, (3.55, 1.06), (2.9, 0.3), 0.1, 'armor')
+    body.sym(1.08, 1.7, 1.0, 1.06, 2.6, 3.5, 'paint')
+    body.sym(1.7, 1.76, 0.5, 1.06, -3.5, 2.5, 'armor')                 # skirts
+    for z in (-2.6, -1.6, -0.6, 0.4, 1.4):
+        body.sym(1.76, 1.78, 0.54, 1.02, z - 0.02, z + 0.02, 'dark')
+    body.b(-1.3, -0.7, 1.48, 1.54, 1.6, 2.3, 'armor')                 # driver hatch, periscopes
+    for k in range(3):
+        body.b(-1.28 + k * 0.2, -1.14 + k * 0.2, 1.48, 1.56, 2.3, 2.34, 'glass')
+    for i in range(6):                                                 # engine grilles front right
+        z = 1.1 + i * 0.22
+        body.b(0.2, 1.5, 1.48, 1.5, z, z + 0.12, 'black')
+    body.b(1.38, 1.52, 1.48, 1.6, 2.5, 2.7, 'dark')
+    body.b(-0.18, 0.18, 1.48, 2.2, 3.0, 3.12, 'dark')                 # travel lock
+    body.b(-0.3, 0.3, 2.1, 2.22, 2.96, 3.16, 'dark')
+    body.sym(1.25, 1.55, 1.15, 1.35, 3.0, 3.06, 'light')
+    body.b(-0.55, 0.55, 0.55, 1.4, -3.72, -3.7, 'armor')               # ammunition door
+    body.b(0.3, 0.42, 0.95, 1.0, -3.74, -3.72, 'dark')
+    body.sym(1.25, 1.6, 1.2, 1.36, -3.72, -3.7, 'redlight')
+    body.sym(1.3, 1.66, 1.48, 1.7, 0.2, 1.0, 'can')
+    # turret: long box, wedge front, commander cupola, stowage
+    tur = root.child('turret', (0, 1.48, -1.1))
+    tur.b(-1.55, 1.55, 1.48, 2.85, -3.5, 0.9, 'armor')
+    tur.b(-1.5, 1.5, 2.85, 2.92, -3.45, 0.85, 'paint')
+    tur.beam('tur_front', -1.55, 1.55, (0.9, 2.85), (1.55, 2.25), 0.1, 'armor')
+    tur.b(-1.55, 1.55, 1.48, 2.25, 0.9, 1.55, 'armor')
+    tur.b(0.55, 1.15, 2.92, 3.12, -1.6, -1.0, 'paint')                 # commander cupola
+    tur.b(0.6, 1.1, 3.12, 3.18, -1.55, -1.05, 'dark')
+    for k in range(4):
+        tur.b(0.53, 0.55, 2.96, 3.06, -1.55 + k * 0.14, -1.47 + k * 0.14, 'glass')
+    tur.b(-1.15, -0.55, 2.92, 2.98, -1.8, -1.2, 'paint')               # loader hatch
+    tur.b(-1.0, -0.65, 2.92, 3.25, 0.2, 0.55, 'paint')                 # gunner's sight
+    tur.b(-0.96, -0.69, 2.98, 3.18, 0.55, 0.57, 'glass')
+    tur.sym(1.55, 1.6, 1.7, 2.6, -3.3, 0.6, 'dark')                    # side rails
+    tur.b(1.6, 1.85, 1.7, 2.3, -2.8, -1.2, 'can')
+    tur.b(-1.85, -1.6, 1.72, 2.2, -2.9, -1.0, 'canvas')
+    tur.b(1.3, 1.34, 2.92, 4.0, -3.3, -3.26, 'dark')                   # antennas
+    tur.b(-1.34, -1.3, 2.92, 3.7, -3.3, -3.26, 'dark')
+    # 155 mm gun: mantlet, long barrel with fume extractor and a big muzzle brake
+    gp = (0, 2.3, 0.5)
+    gun = tur.child('gun', gp)
+    gun.b(-0.48, 0.48, 1.95, 2.65, 1.2, 1.78, 'armor')
+    rec = gun.child('recoil', gp)
+    rec.cyl_z('barrel', 0, 2.3, 3.75, 0.095, 4.1, 'dark', n=4)
+    rec.cyl_z('sleeve', 0, 2.3, 2.3, 0.13, 1.0, 'paint', n=4)
+    rec.cyl_z('evacuator', 0, 2.3, 3.6, 0.15, 0.55, 'paint', n=4)
+    rec.b(-0.22, 0.22, 2.12, 2.48, 5.42, 5.8, 'dark')                  # muzzle brake
+    rec.b(-0.23, 0.23, 2.2, 2.4, 5.5, 5.72, 'black')
+    # ---- upgrades
+    fcs = tur.child('upg_fcs')
+    fcs.b(-1.45, -1.3, 2.92, 3.4, -0.5, -0.35, 'dark')
+    fcs.b(-1.6, -1.15, 3.4, 3.62, -0.62, -0.2, 'dark')
+    fcs.b(-1.55, -1.2, 3.45, 3.58, -0.2, -0.18, 'glass')
+    fcs.b(-1.25, -1.17, 3.46, 3.56, -0.2, -0.18, 'redlight')
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_deck', -1.7, 1.7, 1.52, 0.9, 2.6, 19, drape=0.3)
+    camo_t = tur.child('upg_camo_t')
+    camo_net(camo_t, 'camo_turret', -1.55, 1.55, 2.92, -3.5, 0.6, 20, drape=0.5)
+    return root, Painter('pzh2000', 'nato')
+
+
+def m270():
+    """M270: tracked chassis with an armoured three-man cab up front and a launcher box with two six-rocket pods."""
+    root = Part('root')
+    body = root.child('body')
+    running_gear(root, body, 1.0, 1.5, [-2.4, -1.55, -0.7, 0.15, 1.0, 1.85], 0.28, 0.3,
+                 drive=(2.65, 0.62, 0.27), idler=(-3.1, 0.55, 0.25), rear_drive=False)
+    body.b(-1.0, 1.0, 0.28, 1.0, -3.3, 2.8, 'paint')
+    body.b(-1.5, 1.5, 0.98, 1.45, -3.4, 0.9, 'armor')
+    body.sym(1.5, 1.55, 0.48, 1.0, -3.2, 2.5, 'armor')
+    # cab: sloped front with three armoured windows, side windows, roof hatches
+    body.b(-1.5, 1.5, 0.98, 2.55, 0.9, 2.6, 'armor')
+    body.beam('cab_front', -1.5, 1.5, (2.6, 2.55), (3.2, 1.3), 0.1, 'armor')
+    body.b(-1.5, 1.5, 0.98, 1.3, 2.6, 3.2, 'armor')
+    for x0, x1 in ((-1.3, -0.48), (-0.4, 0.4), (0.48, 1.3)):
+        body.beam(f'win{int(x0 * 10)}', x0, x1, (2.714, 2.451), (2.954, 1.951), 0.04, 'glass')
+    body.sym(1.5, 1.52, 1.85, 2.3, 1.35, 2.35, 'glass')
+    body.b(-1.45, 1.45, 2.55, 2.62, 0.95, 2.55, 'paint')
+    body.b(-1.1, -0.5, 2.62, 2.68, 1.3, 1.9, 'armor')
+    body.b(0.5, 1.1, 2.62, 2.68, 1.3, 1.9, 'armor')
+    body.sym(1.1, 1.4, 1.5, 1.66, 3.05, 3.12, 'light')
+    body.b(-1.0, 1.0, 0.4, 0.6, 3.1, 3.3, 'dark')
+    body.b(1.15, 1.27, 1.6, 2.2, 1.55, 1.67, 'dark')                   # exhaust
+    body.b(-1.35, -1.31, 2.62, 3.6, 1.0, 1.04, 'dark')                 # antenna
+    body.sym(1.25, 1.5, 1.1, 1.25, -3.42, -3.4, 'redlight')
+    body.b(-1.4, 1.4, 1.45, 1.5, -3.35, 0.85, 'dark')                  # deck
+    # turntable and launcher box: two pods, six rockets each, raised from the rear hinge
+    tur = root.child('turret', (0, 1.5, -1.3))
+    tur.b(-1.2, 1.2, 1.5, 1.6, -3.2, 0.6, 'dark')
+    tur.sym(0.95, 1.1, 1.6, 2.15, -3.25, -2.95, 'paint')               # hinge brackets
+    tur.beam('lift_l', -1.08, -0.98, (-1.2, 1.6), (-2.6, 2.0), 0.12, 'steel')
+    tur.beam('lift_r', 0.98, 1.08, (-1.2, 1.6), (-2.6, 2.0), 0.12, 'steel')
+    gun = tur.child('gun', (0, 2.05, -3.1))
+    gun.b(-1.0, 1.0, 1.6, 1.66, -3.2, 0.7, 'armor')                    # box floor, sides, roof
+    gun.sym(0.94, 1.0, 1.66, 2.5, -3.2, 0.7, 'armor')
+    gun.b(-1.0, 1.0, 2.5, 2.56, -3.2, 0.7, 'armor')
+    gun.b(-0.06, 0.06, 1.66, 2.5, -3.2, 0.7, 'paint')                  # between the pods
+    gun.b(-1.0, 1.0, 1.66, 2.5, -3.22, -3.2, 'paint')
+    for z in (-2.4, -1.2, 0.0):
+        gun.b(-1.02, 1.02, 2.56, 2.6, z, z + 0.14, 'dark')
+    gun.sym(1.0, 1.06, 2.0, 2.1, -3.15, -3.05, 'steel')
+    for i in range(12):
+        col = i % 4
+        x = (col - 1.5) * 0.28 + (-0.16 if col < 2 else 0.16)
+        y = 2.05 + ((i // 4) - 1) * 0.28
+        gun.b(x - 0.12, x + 0.12, y - 0.12, y + 0.12, 0.66, 0.7, 'paint')   # tube face
+        gun.b(x - 0.09, x + 0.09, y - 0.09, y + 0.09, 0.7, 0.71, 'black')
+        r = gun.child(f'rkt_{i}')
+        r.b(x - 0.07, x + 0.07, y - 0.07, y + 0.07, 0.6, 0.76, 'steel')
+        r.b(x - 0.035, x + 0.035, y - 0.035, y + 0.035, 0.76, 0.8, 'steel')
+    # ---- upgrades
+    fcs = root.child('upg_fcs')
+    fcs.b(0.95, 1.1, 2.62, 3.0, 1.0, 1.15, 'dark')
+    fcs.b(0.82, 1.24, 3.0, 3.22, 0.9, 1.3, 'dark')
+    fcs.b(0.86, 1.2, 3.05, 3.18, 1.3, 1.32, 'glass')
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_cab', -1.5, 1.5, 2.62, 0.9, 2.6, 21, drape=0.35)
+    camo_t = gun.child('upg_camo_t')
+    camo_net(camo_t, 'camo_box', -1.0, 1.0, 2.6, -3.2, 0.4, 22, drape=0.4)
+    crane = tur.child('upg_crane')
+    crane.b(1.1, 1.3, 1.6, 1.75, -0.2, 0.2, 'dark')
+    crane.b(1.14, 1.26, 1.75, 3.2, -0.06, 0.06, 'paint')
+    crane.beam('crane_boom', 1.14, 1.26, (0.0, 3.15), (-2.4, 3.3), 0.12, 'paint')
+    crane.b(1.18, 1.22, 2.7, 3.25, -2.36, -2.32, 'black')
+    crane.b(1.14, 1.26, 2.6, 2.7, -2.4, -2.28, 'dark')
+    return root, Painter('m270', 'olive')
+
+
+def aav():
+    """Amphibious assault vehicle: tall boat-shaped hull on tracks, sloped bow with a trim vane, weapon turret front right."""
+    root = Part('root')
+    body = root.child('body')
+    running_gear(root, body, 1.05, 1.55, [-2.5, -1.6, -0.7, 0.2, 1.1, 2.0], 0.28, 0.3,
+                 drive=(2.75, 0.62, 0.27), idler=(-3.2, 0.55, 0.25), rear_drive=False)
+    body.b(-1.05, 1.05, 0.3, 1.0, -3.7, 2.9, 'paint')
+    body.b(-1.58, 1.58, 0.98, 2.5, -3.75, 2.3, 'armor')
+    body.b(-1.56, 1.56, 2.5, 2.56, -3.7, 2.25, 'paint')
+    # boat bow: stepped fill under a long sloping plate, a trim vane folded against it
+    body.b(-1.56, 1.56, 0.98, 2.45, 2.3, 2.7, 'armor')
+    body.b(-1.56, 1.56, 0.7, 1.7, 2.7, 3.3, 'armor')
+    body.b(-1.4, 1.4, 0.5, 1.15, 3.3, 3.7, 'armor')
+    body.beam('bow', -1.58, 1.58, (2.7, 2.52), (3.85, 1.12), 0.1, 'armor')
+    body.beam('bow_low', -1.4, 1.4, (3.85, 1.14), (3.35, 0.42), 0.1, 'armor')
+    body.beam('trim_vane', -1.45, 1.45, (2.95, 2.3), (3.7, 1.38), 0.05, 'paint')
+    body.sym(1.2, 1.45, 1.6, 1.8, 3.2, 3.26, 'light')
+    # driver's cupola with vision blocks, commander behind him
+    body.b(-1.25, -0.55, 2.56, 2.82, 1.7, 2.3, 'armor')
+    for k in range(4):
+        body.b(-1.2 + k * 0.17, -1.08 + k * 0.17, 2.6, 2.74, 2.3, 2.32, 'glass')
+    body.b(-1.2, -0.6, 2.82, 2.86, 1.75, 2.25, 'dark')
+    body.b(-1.2, -0.6, 2.56, 2.78, 0.9, 1.5, 'armor')
+    body.b(-1.15, -0.65, 2.78, 2.82, 0.95, 1.45, 'dark')
+    # deck: troop hatches, grilles, rub rails, side bolts, rear ramp, water jets
+    body.b(-1.3, -0.1, 2.56, 2.6, -3.3, -0.6, 'paint')
+    body.b(0.1, 1.3, 2.56, 2.6, -3.3, -0.6, 'paint')
+    for i in range(5):
+        z = 0.3 + i * 0.16
+        body.b(0.3, 1.45, 2.56, 2.58, z - 0.6, z - 0.52, 'black')
+    body.sym(1.58, 1.64, 1.9, 1.98, -3.6, 2.3, 'dark')
+    body.sym(1.58, 1.64, 1.2, 1.26, -3.6, 2.3, 'dark')
+    for z in (-3.0, -2.0, -1.0, 0.0, 1.0, 2.0):
+        body.sym(1.58, 1.6, 1.3, 1.85, z - 0.03, z + 0.03, 'dark')
+    body.b(-1.25, 1.25, 0.45, 2.35, -3.78, -3.75, 'armor')
+    body.b(-0.5, 0.5, 0.6, 2.0, -3.8, -3.78, 'armor')
+    body.b(-0.12, 0.12, 1.55, 1.75, -3.82, -3.8, 'glass')
+    body.sym(0.85, 1.4, 0.45, 0.95, -3.92, -3.75, 'dark')              # water jets
+    body.sym(1.3, 1.5, 1.4, 1.55, -3.78, -3.76, 'redlight')
+    body.b(1.35, 1.5, 2.3, 2.75, 0.92, 1.08, 'dark')                   # exhaust
+    body.b(-1.45, -1.41, 2.56, 3.7, -3.4, -3.36, 'dark')               # antennas
+    body.b(1.41, 1.45, 2.56, 3.4, -3.4, -3.36, 'dark')
+    body.b(-1.56, -1.2, 2.56, 2.8, -0.4, 0.4, 'can')
+    # up-gun weapon station: turret front right, 40 mm grenade launcher and .50 side by side
+    tur = root.child('turret', (0.75, 2.55, 1.7))
+    tur.b(0.22, 1.28, 2.56, 3.2, 1.2, 2.25, 'armor')
+    tur.b(0.26, 1.24, 3.2, 3.24, 1.25, 2.2, 'paint')
+    tur.b(0.32, 0.7, 3.24, 3.32, 1.3, 1.7, 'paint')
+    tur.b(0.9, 1.15, 3.2, 3.45, 1.4, 1.7, 'paint')
+    tur.b(0.94, 1.11, 3.25, 3.4, 1.7, 1.72, 'glass')
+    gun = tur.child('gun', (0.55, 2.95, 1.9))
+    gun.b(0.35, 1.15, 2.78, 3.1, 2.1, 2.4, 'armor')
+    gun.cyl_z('gl_barrel', 0.55, 2.95, 2.75, 0.075, 0.75, 'dark', n=4)
+    gun.b(0.47, 0.63, 2.87, 3.03, 3.1, 3.16, 'black')
+    gun.cyl_z('mg_barrel', 0.97, 2.95, 2.95, 0.035, 1.0, 'dark', n=2)
+    gun.cyl_z('mg_jacket', 0.97, 2.95, 2.55, 0.06, 0.3, 'dark', n=4)
+    # ---- upgrades
+    smoke = tur.child('upg_smoke')
+    smoke_dischargers(smoke, 0.35, 3.2, 2.05, -1, 'smk_l')
+    smoke_dischargers(smoke, 1.15, 3.2, 2.05, 1, 'smk_r')
+    lamp = root.child('upg_light')
+    lamp.b(-1.15, -1.05, 2.56, 2.5 + 0.0, 2.4, 2.5, 'dark')
+    lamp.b(-1.15, -1.05, 2.5, 2.52, 2.4, 2.5, 'dark')
+    lamp.cyl_z('lamp_body', -1.1, 2.6, 2.5, 0.1, 0.22, 'dark', n=4)
+    lamp.b(-1.18, -1.02, 2.52, 2.68, 2.61, 2.63, 'light')
+    return root, Painter('aav', 'nato')
+
+
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck,
             'attack_helicopter': helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
-            'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard}
+            'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
+            'pzh2000': pzh2000, 'm270': m270, 'aav': aav}
 
 if __name__ == '__main__':
     built = []
