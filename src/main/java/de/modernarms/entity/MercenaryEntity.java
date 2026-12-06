@@ -143,6 +143,8 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
     private Vec3 patrolCenter;
     private double patrolRadius;
     private int waypoint = -1, leg;
+    /** How near it has got to the waypoint so far. */
+    private double closest = Double.MAX_VALUE;
     /** Where it took over a parked vehicle: it drives back there after a fight. */
     private Vec3 parked;
 
@@ -193,15 +195,24 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
                 double a = Math.atan2(v.getZ() - patrolCenter.z, v.getX() - patrolCenter.x);
                 waypoint = Math.floorMod((int) Math.round(a / (Math.PI * 2 / RING)) + 1, RING);
                 leg = 0;
+                closest = Double.MAX_VALUE;
             }
             Vec3 p = ringPoint(v, waypoint);
-            // there, or it cannot get there (stuck on the way): on to the next one; points over water are left out
-            for (int i = 0; i < RING && (p == null || flat(v.position(), p) < (v.type.aircraft ? 12 : 8) || leg > 500); i++) {
+            // getting no closer for a while (a hill, a pond in the way): give that point up
+            if (p != null) {
+                double d = flat(v.position(), p);
+                if (d < closest - 1) {
+                    closest = d;
+                    leg = 0;
+                } else if (++leg > 120) p = null;
+            }
+            // there, or it cannot get there: on to the next one; points over water are left out
+            for (int i = 0; i < RING && (p == null || flat(v.position(), p) < (v.type.aircraft ? 12 : 9)); i++) {
                 waypoint = (waypoint + 1) % RING;
                 leg = 0;
                 p = ringPoint(v, waypoint);
+                closest = p == null ? Double.MAX_VALUE : flat(v.position(), p);
             }
-            leg++;
             return p == null ? null : new DriveGoal(p, 3, false, true);
         }
         if (parked != null && flat(v.position(), parked) > 3) return new DriveGoal(parked, 2.5, v.type.aircraft);
