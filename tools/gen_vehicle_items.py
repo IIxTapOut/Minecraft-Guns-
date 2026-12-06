@@ -629,6 +629,40 @@ ICONS = {
         ".....######.....",
         "................"], {'#': BK, 'R': (200, 170, 40), 'O': (78, 88, 54), 'L': (110, 122, 80), 'Y': (200, 170, 40),
                               'B': (150, 110, 50)}),
+    'autocannon_40mm': ([
+        "................",
+        "......#.........",
+        ".....#R#........",
+        ".....#K#........",
+        "....#OOO#.......",
+        "....#OOO#.......",
+        "....#OOO#.......",
+        "....#YYY#.......",
+        "....#LYY#.......",
+        "....#YYY#.......",
+        "....#YYY#.......",
+        "....#LYY#.......",
+        "....#YYY#.......",
+        "...#BBBBB#......",
+        "...#######......",
+        "................"], {'#': BK, 'K': (40, 40, 40), 'R': (170, 40, 30), 'O': (78, 88, 54), 'Y': BR, 'L': YL, 'B': (120, 86, 40)}),
+    'howitzer_shell_105': ([
+        "................",
+        ".......##.......",
+        "......#SS#......",
+        "......#OO#......",
+        ".....#OOOO#.....",
+        ".....#OOOO#.....",
+        ".....#OLOO#.....",
+        ".....#OOOO#.....",
+        ".....#YYYY#.....",
+        ".....#YLYY#.....",
+        ".....#YLYY#.....",
+        ".....#YYYY#.....",
+        ".....#YYYY#.....",
+        "....#BBBBBB#....",
+        "....########....",
+        "................"], {'#': BK, 'S': SD, 'O': (70, 74, 44), 'L': (96, 100, 64), 'Y': BR, 'B': (120, 86, 40)}),
     'autocannon_35mm': ([
         "................",
         "....#......#....",
@@ -980,7 +1014,8 @@ def main():
     for name, (rows, pal) in ICONS.items():
         gi.save_tex(name, gi.icon(rows, pal, seed=len(name)))
     for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'attack_helicopter', 'hmg_tripod', 'mortar',
-                'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav', 'patrol_boat', 'landing_craft', 'predator', 'a10', 'f35'):
+                'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav', 'patrol_boat', 'landing_craft', 'predator', 'a10', 'f35',
+                'eurofighter', 'b21', 'ac130'):
         gi.wjson(f'models/item/{vid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'modernarms:item/{vid}'}})
     gi.save_block_tex('refinery_brick', brick_tex())
     gi.save_block_tex('refinery_front', front_tex(False))

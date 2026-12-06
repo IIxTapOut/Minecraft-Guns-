@@ -44,10 +44,14 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
 
     private final VehicleType type;
     private final ModelPart root, turret, gun, recoilPart, rotorMain, rotorTail, bipod, radar;
+    /** The afterburner flame inside the nozzle: drawn a second time, glowing. */
+    private ModelPart burner;
     /** Landing craft bow ramp (hinged at its lower edge) and how far it folds down. */
     private final ModelPart ramp;
     /** Pusher propeller of an aeroplane (spins around the length axis). */
     private final ModelPart prop;
+    /** A turboprop's propellers (prop_0, prop_1, ...). */
+    private final java.util.List<ModelPart> props = new java.util.ArrayList<>();
     private static final float RAMP_ANGLE = 104f;
     /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
     private final float bipodCollar;
@@ -103,6 +107,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         radar = byName.get("radar");
         ramp = byName.get("ramp");
         prop = byName.get("prop");
+        for (int i = 0; byName.get("prop_" + i) != null; i++) props.add(byName.get("prop_" + i));
         // drone missiles under the wings: as many as are loaded
         for (int i = 0; i < 2; i++) {
             ModelPart m = byName.get("msl_" + i);
@@ -121,7 +126,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
                 String n = e.getKey();
                 if ((n.startsWith("gear_") || n.startsWith("wheel_")) && !n.contains("_s")) toggles.add(new Toggle(e.getValue(), VehicleEntity::gearDown));
             }
-            ModelPart burner = byName.get("burner");
+            burner = byName.get("burner");
             if (burner != null) toggles.add(new Toggle(burner, VehicleEntity::afterburning));
         }
         for (VehicleUpgrade u : VehicleUpgrade.values()) {
@@ -207,13 +212,17 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
 
         if (radar != null) radar.yRot = v.sensorOn() ? -(v.tickCount + pt) * 0.25f : 0f;
         if (prop != null) prop.zRot = Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * Mth.DEG_TO_RAD * 3f;
+        for (int i = 0; i < props.size(); i++)
+            props.get(i).zRot = (Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * 3f + i * 23f) * Mth.DEG_TO_RAD * (i % 2 == 0 ? 1 : -1);
         if (ramp != null) {
             float r = Mth.lerp(pt, v.prevRamp, v.ramp);
             ramp.xRot = -r * r * (3 - 2 * r) * RAMP_ANGLE * Mth.DEG_TO_RAD;
         }
 
         int overlay = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(hurt > 4));
-        root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);
+        root.render(pose, buffers.getBuffer(RenderType.entityCutout(texture)), light, overlay);
+        if (burner != null && burner.visible)
+            burner.render(pose, buffers.getBuffer(RenderType.eyes(texture)), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay);
         pose.popPose();
         super.render(v, entityYaw, pt, pose, buffers, light);
     }

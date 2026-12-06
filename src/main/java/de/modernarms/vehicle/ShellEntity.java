@@ -75,7 +75,11 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** Air-to-air missile: a fragmentation warhead with a proximity fuze. */
         AAM(2.4f, 12, 60f, 0f, 0.8f, 0, () -> ModItems.AAM_MISSILE.get()),
         /** 500 lb bomb: the biggest blast in the arsenal. */
-        BOMB(5.0f, 32, 90f, 0.045f, 1.2f, 0, () -> ModItems.AIRCRAFT_BOMB.get());
+        BOMB(5.0f, 32, 90f, 0.045f, 1.2f, 0, () -> ModItems.AIRCRAFT_BOMB.get()),
+        /** 40 mm cannon round from a gunship: flatter and harder-hitting than the grenade launcher's. */
+        HE_40_GUN(2.2f, 12, 16f, 0.012f, 0.8f, 0, () -> ModItems.AUTOCANNON_40MM.get()),
+        /** 105 mm howitzer shell from a gunship: a blast almost as big as the tank's HE round. */
+        HE_105(3.4f, 26, 45f, 0.012f, 0.7f, 0, () -> ModItems.HOWITZER_SHELL_105.get());
 
         public final float blast;
         public final int fragments;
@@ -542,7 +546,8 @@ public class ShellEntity extends ThrowableItemProjectile {
         Vec3 dir = getDeltaMovement();
         switch (kind) {
             case HE_25MM, HE_30MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 1.1, 2.2, this, owner);
-            case HE_40MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 1.8, 3.5, this, owner);
+            case HE_40MM, HE_40_GUN -> de.modernarms.world.TerrainDamage.crater(sl, c, 1.8, 3.5, this, owner);
+            case HE_105 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.5, 6.5, this, owner);
             case LAW -> {
                 de.modernarms.world.TerrainDamage.punch(sl, c, dir, 2.2, 7, this, owner);
                 de.modernarms.world.TerrainDamage.crater(sl, c, 1.0, 2.5, this, owner);
@@ -567,7 +572,8 @@ public class ShellEntity extends ThrowableItemProjectile {
     private void detonate(Vec3 c) {
         if (!(level() instanceof ServerLevel sl)) return;
         sl.explode(this, null, null, c.x, c.y, c.z, kind.blast, false, Level.ExplosionInteraction.NONE,
-                ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, ModSounds.GRENADE_EXPLOSION);
+                de.modernarms.registry.ModParticles.FIREBALL.get(), de.modernarms.registry.ModParticles.FIREBALL.get(), ModSounds.GRENADE_EXPLOSION);
+        de.modernarms.world.Effects.explosion(sl, c, kind.blast);
         terrain(sl, c);
         LivingEntity shooter = getOwner() instanceof LivingEntity le ? le : null;
         for (int i = 0; i < kind.fragments; i++) {
@@ -581,8 +587,6 @@ public class ShellEntity extends ThrowableItemProjectile {
             frag.launch(c.add(dir.scale(0.2)), dir, 350f + random.nextFloat() * 200f);
             sl.addFreshEntity(frag);
         }
-        int smoke = (int) (6 + kind.blast * 6);
-        sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 0.3, c.z, smoke, kind.blast * 0.25, 0.3, kind.blast * 0.25, 0.02);
         NoiseHandler.noise(sl, shooter, c, kind.blast >= 3 ? 80 : 56);
     }
 

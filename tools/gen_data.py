@@ -1187,6 +1187,14 @@ shaped('jet_engine', ['IXI', 'BEB', 'IXI'], {'I': I, 'X': X, 'B': 'minecraft:bla
 shaped('a10', ['PGP', 'JHJ', 'PZP'], {'P': P, 'G': 'minecraft:glass_pane', 'J': M('jet_engine'), 'H': HB, 'Z': ZA}, M('a10'))
 shaped('f35', ['IGI', 'JCJ', 'XZX'], {'I': I, 'G': 'minecraft:glass_pane', 'J': M('jet_engine'), 'C': 'minecraft:comparator',
                                       'X': X, 'Z': ZA}, M('f35'))
+shaped('eurofighter', ['ZGI', 'JCJ', 'IXI'], {'I': I, 'G': 'minecraft:glass_pane', 'J': M('jet_engine'),
+                                              'C': 'minecraft:comparator', 'X': X, 'Z': ZA}, M('eurofighter'))
+shaped('b21', ['XGX', 'JZJ', 'PJP'], {'X': X, 'G': 'minecraft:glass_pane', 'J': M('jet_engine'), 'Z': ZA, 'P': P}, M('b21'))
+# AC-130: four engines, the howitzer barrel and an armour plate for the gun deck
+shaped('ac130', ['JGJ', 'HZP', 'JXJ'], {'J': M('jet_engine'), 'G': 'minecraft:glass_pane', 'H': M('heavy_barrel'), 'Z': ZA,
+                                       'P': P, 'X': X}, M('ac130'))
+shapeless('autocannon_40mm', [C, C, 'minecraft:tnt', N, 'minecraft:gunpowder'], M('autocannon_40mm'), 6)
+shapeless('howitzer_shell_105', [C, 'minecraft:tnt', 'minecraft:tnt', I, I], M('howitzer_shell_105'), 2)
 shapeless('aam_missile', ['minecraft:tnt', I, I, C, 'minecraft:redstone', 'minecraft:blaze_powder'], M('aam_missile'), 2)
 shapeless('aircraft_bomb', ['minecraft:tnt', 'minecraft:tnt', 'minecraft:tnt', I, I, N], M('aircraft_bomb'))
 JETS = {
@@ -1194,6 +1202,19 @@ JETS = {
     'entity.modernarms.a10': ('Erdkampfflugzeug A-10', 'A-10 Attack Jet'),
     'item.modernarms.f35': ('Kampfjet F-35', 'F-35 Fighter Jet'),
     'entity.modernarms.f35': ('Kampfjet F-35', 'F-35 Fighter Jet'),
+    'item.modernarms.eurofighter': ('Eurofighter Typhoon', 'Eurofighter Typhoon'),
+    'entity.modernarms.eurofighter': ('Eurofighter Typhoon', 'Eurofighter Typhoon'),
+    'item.modernarms.b21': ('Bomber B-21 Raider', 'B-21 Raider Bomber'),
+    'entity.modernarms.b21': ('Bomber B-21 Raider', 'B-21 Raider Bomber'),
+    'vehicle_weapon.modernarms.bomb_bay': ('Bombenschacht', 'Bomb Bay'),
+    'item.modernarms.ac130': ('Gunship AC-130', 'AC-130 Gunship'),
+    'entity.modernarms.ac130': ('Gunship AC-130', 'AC-130 Gunship'),
+    'vehicle_weapon.modernarms.gunship_gatling': ('25-mm-Gatling', '25 mm Gatling'),
+    'vehicle_weapon.modernarms.bofors': ('40-mm-Kanone', '40 mm Cannon'),
+    'vehicle_weapon.modernarms.howitzer_105': ('105-mm-Haubitze', '105 mm Howitzer'),
+    'item.modernarms.autocannon_40mm': ('40-mm-Kanonenpatrone', '40 mm Cannon Round'),
+    'item.modernarms.howitzer_shell_105': ('105-mm-Granate', '105 mm Shell'),
+    'hud.modernarms.gunship.left': ('Geschütze nur nach links ◄', 'Guns fire to the left only ◄'),
     'item.modernarms.jet_engine': ('Strahltriebwerk', 'Jet Engine'),
     'item.modernarms.aam_missile': ('Luft-Luft-Rakete', 'Air-to-Air Missile'),
     'item.modernarms.aircraft_bomb': ('Fliegerbombe (500 lb)', 'Aircraft Bomb (500 lb)'),

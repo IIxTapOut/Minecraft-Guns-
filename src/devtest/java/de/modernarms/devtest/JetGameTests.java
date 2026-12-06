@@ -43,7 +43,7 @@ public class JetGameTests {
     @GameTest(template = RANGE)
     public static void jetsCraftAndTakeOffFromARunway(GameTestHelper h) {
         var level = h.getLevel();
-        for (VehicleType t : new VehicleType[]{VehicleType.A10, VehicleType.F35}) {
+        for (VehicleType t : new VehicleType[]{VehicleType.A10, VehicleType.F35, VehicleType.EUROFIGHTER, VehicleType.B21, VehicleType.AC130}) {
             var r = level.getRecipeManager().byKey(ModernArms.id(t.id));
             h.assertTrue(r.isPresent() && r.get().value().getResultItem(level.registryAccess()).is(ModItems.VEHICLES.get(t).get()),
                     t.id + " recipe");
@@ -69,6 +69,8 @@ public class JetGameTests {
         }
         // the faster jet climbs faster
         h.assertTrue(VehicleType.F35.maxSpeed > VehicleType.A10.maxSpeed * 1.3, "the F-35 is much faster than the A-10");
+        h.assertTrue(VehicleType.EUROFIGHTER.maxSpeed >= VehicleType.F35.maxSpeed, "the Eurofighter is the fastest");
+        h.assertTrue(VehicleType.B21.maxSpeed < VehicleType.EUROFIGHTER.maxSpeed, "the bomber is slower than the fighter");
         h.succeed();
     }
 
@@ -215,6 +217,93 @@ public class JetGameTests {
             h.assertTrue(b[0].isRemoved(), "the bomb went off");
             double off = Math.hypot(last[0].x - want[0].x, last[0].z - want[0].z);
             h.assertTrue(off < 1.5, "landed " + off + " blocks from the sight's point");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "jet_bay", skyAccess = true)
+    public static void bomberEmptiesItsBombBay(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        VehicleEntity b = spawn(h, VehicleType.B21, new Vec3(4.5, 22, 4.5), 0f);
+        b.setNoGravity(true);
+        b.setFuel(100f);
+        h.assertTrue(b.weapons().equals(java.util.List.of(VehicleWeapon.BOMB_BAY)), "only bombs: " + b.weapons());
+        h.assertTrue(VehicleWeapon.BOMB_BAY.dropped() && VehicleWeapon.BOMB.dropped() && !VehicleWeapon.AAM.dropped(), "dropped, not launched");
+        b.setAmmo(VehicleWeapon.BOMB_BAY, VehicleWeapon.BOMB_BAY.capacity);
+        int full = b.getAmmo(VehicleWeapon.BOMB_BAY);
+        h.assertTrue(full >= 12, "a full bay: " + full);
+        p.startRiding(b, true);
+        // alone on board the pilot works the bay; with a second crew member it is theirs
+        h.assertTrue(b.weaponOf(p) == VehicleWeapon.BOMB_BAY, "the pilot drops when flying alone");
+        h.runAfterDelay(10, () -> b.setFiring(p, true));
+        h.runAfterDelay(40, () -> b.setFiring(p, false));
+        h.runAfterDelay(50, () -> {
+            int left = b.getAmmo(VehicleWeapon.BOMB_BAY);
+            h.assertTrue(left < full - 2, "a stick of bombs: " + (full - left));
+            var bombs = h.getLevel().getEntitiesOfClass(ShellEntity.class, b.getBoundingBox().inflate(40));
+            h.assertTrue(!bombs.isEmpty() || left < full, "bombs on their way down");
+            b.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "gunship_orbit", skyAccess = true)
+    public static void gunshipAutopilotCircles(GameTestHelper h) {
+        Vec3 start = h.absoluteVec(new Vec3(4.5, 40, 4.5));
+        var forced = GroundVehicleGameTests.forceChunks(h, start, 4);
+        VehicleEntity g = ModEntities.VEHICLES.get(VehicleType.AC130).get().create(h.getLevel());
+        g.moveTo(start.x, start.y, start.z, 0f, 0f);
+        g.initNew();
+        g.setFuel(200f);
+        h.getLevel().addFreshEntity(g);
+        g.launch(g.type.maxSpeed * 0.8, 0.8f);
+        g.setOrbit(true);
+        h.assertTrue(g.autopilot() && g.engineRunning(), "the autopilot flies it with nobody at the controls");
+        float[] turned = {0f};
+        float[] last = {g.getYRot()};
+        h.onEachTick(() -> {
+            turned[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(g.getYRot() - last[0]));
+            last[0] = g.getYRot();
+        });
+        h.runAfterDelay(160, () -> {
+            GroundVehicleGameTests.unforce(h, forced);
+            h.assertTrue(turned[0] > 120f, "circling: " + turned[0] + " degrees");
+            h.assertTrue(Math.abs(g.getY() - start.y) < 4, "height held: " + (g.getY() - start.y));
+            h.assertTrue(g.position().distanceTo(start) < 110, "stays over the area (a circle some 80 blocks across): " + g.position().distanceTo(start));
+            g.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "gunship_guns", skyAccess = true)
+    public static void gunshipFiresOutOfTheLeftSide(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        VehicleEntity g = spawn(h, VehicleType.AC130, new Vec3(4.5, 24, 4.5), 0f);
+        g.setNoGravity(true);
+        g.setFuel(100f);
+        g.setAmmo(VehicleWeapon.GUNSHIP_25, 100);
+        p.startRiding(g, true);
+        h.assertTrue(g.weaponOf(p) == VehicleWeapon.GUNSHIP_25, "alone, the pilot works the guns: " + g.weaponOf(p));
+        h.assertTrue(g.weapons().size() == 3, "Gatling, 40 mm and 105 mm");
+        // looking out to the right: the guns cannot reach
+        p.setYRot(g.getYRot() + 90f);
+        p.setXRot(30f);
+        h.assertTrue(!g.bears(p), "nothing to the right");
+        h.runAfterDelay(5, () -> g.setFiring(p, true));
+        h.runAfterDelay(20, () -> {
+            g.setFiring(p, false);
+            h.assertTrue(g.getAmmo(VehicleWeapon.GUNSHIP_25) == 100, "no rounds wasted: " + g.getAmmo(VehicleWeapon.GUNSHIP_25));
+            // out of the left side and down
+            p.setYRot(g.getYRot() - 90f);
+            p.setXRot(40f);
+            h.assertTrue(g.bears(p), "the guns bear to the left");
+            g.setFiring(p, true);
+        });
+        h.runAfterDelay(40, () -> {
+            g.setFiring(p, false);
+            int used = 100 - g.getAmmo(VehicleWeapon.GUNSHIP_25);
+            h.assertTrue(used > 5, "a burst: " + used);
+            g.discard();
             h.succeed();
         });
     }

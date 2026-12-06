@@ -93,6 +93,7 @@ public class ClaymoreBlockEntity extends BlockEntity {
         Player ownerPlayer = owner == null ? null : sl.getPlayerByUUID(owner);
         sl.playSound(null, pos, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.BLOCKS, 1f, 2f);
         sl.explode(null, c.x, c.y, c.z, 1.2f, Level.ExplosionInteraction.NONE);
+        de.modernarms.world.Effects.explosion(sl, c, 1.6f);
         sl.playSound(null, pos, ModSounds.GRENADE_EXPLOSION.get(), SoundSource.BLOCKS, 4f, 1.1f);
         double base = Math.atan2(f.getStepZ(), f.getStepX());
         var rnd = sl.getRandom();

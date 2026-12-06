@@ -37,7 +37,7 @@ public enum VehicleType {
     /** Infantry fighting vehicle: carries four soldiers under armour, 25 mm autocannon, optional missiles. */
     IFV(new Builder("ifv").size(3.0f, 2.2f, 6.0f).health(260f).armor(0.9f, 0.4f)
             .drive(0.5, 0.013, 0.045, 3.0f, 1.1f).fuel(150f, 0.009f, 0.001f)
-            .seats(new Vec3(0.4, 0.95, 0.1), new Vec3(-0.4, 0.95, 0.1), new Vec3(-0.5, 0.65, -1.45), new Vec3(0.5, 0.65, -1.45),
+            .seats(new Vec3(-0.85, 0.95, 1.2), new Vec3(-0.45, 1.27, -0.15), new Vec3(-0.5, 0.65, -1.45), new Vec3(0.5, 0.65, -1.45),
                     new Vec3(-0.5, 0.65, -2.25), new Vec3(0.5, 0.65, -2.25)).enclosed(6).gunner(1)
             .weapons(VehicleWeapon.AUTOCANNON, VehicleWeapon.COAX)
             .turretRing(new Vec3(0, 1.56, 0))
@@ -104,7 +104,7 @@ public enum VehicleType {
      */
     STRYKER_MGS(new Builder("stryker_mgs").size(2.8f, 2.7f, 7.0f).health(220f).armor(0.85f, 0.5f)
             .drive(0.64, 0.012, 0.045, 3.0f, 1.1f).fuel(170f, 0.0095f, 0.0009f)
-            .seats(new Vec3(-0.6, 1.4, 1.6), new Vec3(0.4, 1.4, -0.3), new Vec3(-0.4, 1.4, -0.3)).enclosed(3).gunner(1)
+            .seats(new Vec3(-0.6, 1.4, 1.6), new Vec3(-0.45, 1.75, -0.2), new Vec3(-0.4, 1.4, -0.3)).enclosed(3).gunner(1)
             .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
             .turretRing(new Vec3(0, 2.08, -0.3))
             .turret(new Vec3(0, 2.42, 0.6), 3.5f, 2f, 18f, 8f, 3.4)
@@ -129,7 +129,7 @@ public enum VehicleType {
      */
     PZH2000(new Builder("pzh2000").size(3.4f, 3.2f, 7.6f).health(300f).armor(0.85f, 0.4f)
             .drive(0.42, 0.010, 0.04, 2.4f, 1.1f).fuel(220f, 0.012f, 0.0012f)
-            .seats(new Vec3(-0.6, 1.0, 2.4), new Vec3(0.5, 1.75, -0.9), new Vec3(-0.5, 1.75, -0.9), new Vec3(0.5, 1.75, -2.0),
+            .seats(new Vec3(-0.6, 1.0, 2.4), new Vec3(0.85, 2.3, -1.3), new Vec3(-0.5, 1.75, -0.9), new Vec3(0.5, 1.75, -2.0),
                     new Vec3(-0.5, 1.75, -2.0)).enclosed(5).gunner(1)
             .weapons(VehicleWeapon.HOWITZER, VehicleWeapon.HOWITZER_HIGH)
             .turretRing(new Vec3(0, 1.48, -1.1))
@@ -154,7 +154,7 @@ public enum VehicleType {
      */
     AAV(new Builder("aav").size(3.2f, 3.0f, 7.6f).health(230f).armor(0.6f, 0.55f)
             .drive(0.46, 0.011, 0.04, 2.8f, 1.1f).fuel(200f, 0.01f, 0.001f)
-            .seats(new Vec3(-0.6, 1.3, 2.4), new Vec3(0.75, 1.6, 1.7), new Vec3(-0.55, 1.1, -0.6), new Vec3(0.55, 1.1, -0.6),
+            .seats(new Vec3(-0.9, 1.83, 2.0), new Vec3(0.5, 2.4, 1.5), new Vec3(-0.55, 1.1, -0.6), new Vec3(0.55, 1.1, -0.6),
                     new Vec3(-0.55, 1.1, -1.6), new Vec3(0.55, 1.1, -1.6), new Vec3(-0.55, 1.1, -2.6), new Vec3(0.55, 1.1, -2.6))
             .enclosed(8).gunner(1)
             .weapons(VehicleWeapon.GL40, VehicleWeapon.HMG)
@@ -214,7 +214,7 @@ public enum VehicleType {
      */
     A10(new Builder("a10").size(3.0f, 2.4f, 8.8f).health(240f).armor(0.8f, 0.7f)
             .drive(1.3, 0.010, 0.035, 2.6f, 0.6f).fuel(300f, 0.03f, 0.004f)
-            .seats(new Vec3(0, 1.0, 2.3)).enclosed(1)
+            .seats(new Vec3(0, 0.92, 2.3)).enclosed(1)
             .weapons(VehicleWeapon.GAU8, VehicleWeapon.HYDRA, VehicleWeapon.BOMB)
             .turretRing(new Vec3(0, 0.55, 4.3))
             .turret(new Vec3(0, 0.55, 4.3), 30f, 30f, 15f, 30f, 0.3)
@@ -228,7 +228,7 @@ public enum VehicleType {
      */
     F35(new Builder("f35").size(2.6f, 1.9f, 8.0f).health(160f).armor(0.4f, 0.9f)
             .drive(1.9, 0.016, 0.04, 3.4f, 0.6f).fuel(260f, 0.04f, 0.004f)
-            .seats(new Vec3(0, 0.95, 1.9)).enclosed(1)
+            .seats(new Vec3(0, 0.82, 1.9)).enclosed(1)
             .weapons(VehicleWeapon.JET_GUN, VehicleWeapon.AAM, VehicleWeapon.BOMB)
             .turretRing(new Vec3(0, 1.0, 2.6))
             .turret(new Vec3(0, 1.0, 2.6), 30f, 30f, 15f, 30f, 0.3)
@@ -237,6 +237,50 @@ public enum VehicleType {
             .mount(VehicleWeapon.BOMB, new Vec3(0.55, 0.35, 0.2), 0)
             .camera(14f).wheels(1.8, 1.0, 0.25).jet().engine(1.0f).ability(Ability.AFTERBURNER)
             .exhaust(new Vec3(0, 1.0, -3.9))),
+    /**
+     * Eurofighter Typhoon: a canard delta built to turn - quicker and nimbler than the F-35, with a 27 mm cannon in
+     * the wing root, missiles under the wings and bombs on the inner pylons. Afterburner on the ability key.
+     */
+    EUROFIGHTER(new Builder("eurofighter").size(2.6f, 2.0f, 8.2f).health(150f).armor(0.35f, 0.9f)
+            .drive(2.0, 0.018, 0.04, 3.8f, 0.6f).fuel(280f, 0.042f, 0.004f)
+            .seats(new Vec3(0, 0.78, 2.15)).enclosed(1)
+            .weapons(VehicleWeapon.JET_GUN, VehicleWeapon.AAM, VehicleWeapon.BOMB)
+            .turretRing(new Vec3(0, 1.1, 2.6))
+            .turret(new Vec3(0, 1.1, 2.6), 30f, 30f, 15f, 30f, 0.3)
+            .mount(VehicleWeapon.JET_GUN, new Vec3(0.55, 1.16, 1.5), 0.3)
+            .mount(VehicleWeapon.AAM, new Vec3(2.15, 0.8, -0.4), 0.3)
+            .mount(VehicleWeapon.BOMB, new Vec3(1.3, 0.6, -1.0), 0)
+            .camera(14f).wheels(1.6, 0.95, 0.22).jet().engine(1.05f).ability(Ability.AFTERBURNER)
+            .exhaust(new Vec3(0.25, 1.12, -3.95))),
+    /**
+     * B-21 Raider: a flying-wing heavy bomber, slow and steady, with a crew of two. The pilot flies; the second seat
+     * works the bomb bay and drops sticks of bombs (alone, the pilot does both).
+     */
+    B21(new Builder("b21").size(4.0f, 1.6f, 5.0f).health(320f).armor(0.6f, 0.8f)
+            .drive(1.4, 0.008, 0.03, 1.7f, 0.6f).fuel(520f, 0.05f, 0.005f)
+            .seats(new Vec3(-0.24, 0.48, 1.25), new Vec3(0.24, 0.48, 1.25)).enclosed(2).gunner(1)
+            .weapons(VehicleWeapon.BOMB_BAY)
+            .turretRing(new Vec3(0, 1.2, 1.6))
+            .turret(new Vec3(0, 1.2, 1.6), 30f, 30f, 15f, 60f, 0.3)
+            .mount(VehicleWeapon.BOMB_BAY, new Vec3(0.3, 0.6, -0.2), 0)
+            .camera(20f).wheels(1.2, 1.0, 0.22).jet().engine(0.85f)
+            .exhaust(new Vec3(1.1, 1.22, -1.15))),
+    /**
+     * AC-130 gunship: a four-engined turboprop with its guns pointing out of the left side - a 25 mm Gatling, a 40 mm
+     * cannon and a 105 mm howitzer. The pilot can switch on the orbit autopilot (left-hand circle, height held); the
+     * gunner (or the pilot himself, flying alone) then fires at whatever he looks at on the left.
+     */
+    AC130(new Builder("ac130").size(4.0f, 2.6f, 9.0f).health(380f).armor(0.4f, 0.8f)
+            .drive(1.15, 0.008, 0.03, 1.5f, 0.6f).fuel(600f, 0.05f, 0.005f)
+            .seats(new Vec3(-0.28, 0.68, 3.1), new Vec3(-0.2, 0.68, -0.6)).enclosed(2).gunner(1)
+            .weapons(VehicleWeapon.GUNSHIP_25, VehicleWeapon.BOFORS_40, VehicleWeapon.HOWITZER_105)
+            .turretRing(new Vec3(-0.3, 0.6, 3.25))
+            .turret(new Vec3(-0.3, 0.46, 3.25), 30f, 20f, 10f, 85f, 0.15).traverseLimit(80f).sideGuns()
+            .mount(VehicleWeapon.GUNSHIP_25, new Vec3(-1.1, 1.05, 1.4), 0)
+            .mount(VehicleWeapon.BOFORS_40, new Vec3(-1.4, 1.08, 0.1), 0)
+            .mount(VehicleWeapon.HOWITZER_105, new Vec3(-1.62, 1.12, -1.15), 0)
+            .camera(22f).wheels(1.8, 0.7, 0.25).jet().props().engine(0.55f).ability(Ability.ORBIT)
+            .exhaust(new Vec3(1.55, 1.8, -1.1))),
     /**
      * Browning .50 cal heavy machine gun on a low tripod: set it down, sit behind it and it swings with your view.
      * Carried off again like a vehicle (sneak + use with an empty hand).
@@ -273,6 +317,10 @@ public enum VehicleType {
     }
     /** Turrets that cannot go all the way round (the chin gun): degrees either side of the nose, 0 = unlimited. */
     public final float traverseLimit;
+    /** Gunship: the guns point out of the left side (the turret's limits are counted from there). */
+    public final boolean sideGuns;
+    /** Turboprops instead of jet engines: propellers turn, no afterburner glow. */
+    public final boolean props;
     /** Hitbox: square side (main box and the extra front/rear boxes), height and overall length. */
     public final float width, height, length;
     public final float maxHealth;
@@ -343,7 +391,7 @@ public enum VehicleType {
     public record Mount(Vec3 pivot, double muzzle) {}
 
     VehicleType(Builder b) {
-        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; traverseLimit = b.traverseLimit; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
+        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
         idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons; gunnerSeat = b.gunner;
@@ -381,7 +429,7 @@ public enum VehicleType {
         Ability ability = Ability.NONE;
         float recoil;
         Vec3 exhaust;
-        boolean cab, boat, bowRamp;
+        boolean cab, boat, bowRamp, sideGuns, props;
         double podGap, draft;
 
         Builder(String id) { this.id = id; }
@@ -420,6 +468,8 @@ public enum VehicleType {
         Builder amphibious(double waterline) { draft = waterline; return this; }
         Builder boat(double waterline) { draft = waterline; boat = true; return this; }
         Builder bowRamp() { bowRamp = true; return this; }
+        Builder sideGuns() { sideGuns = true; return this; }
+        Builder props() { props = true; return this; }
         /** No engine or wheels: the seats turn with the turret. */
         Builder emplacement() {
             emplacement = true;

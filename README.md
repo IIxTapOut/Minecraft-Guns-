@@ -32,6 +32,7 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | **N** | Nachtsichtgerät herunter-/hochklappen |
 | **H** | Fahrzeug-Fähigkeit (Artillerie-Karte, Drohnen-Autopilot, Nachbrenner …) |
 | **Alt** (halten) | Im Jet frei umsehen |
+| **F5** (im Fahrzeug) | Cockpit-/Ego-Sicht ↔ Verfolgerkamera; die Wahl wird gemerkt |
 | Linksklick (durchs Fernglas) | Ziel markieren |
 
 Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
@@ -104,6 +105,11 @@ Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
 
 ### Sounds
 * Echte Aufnahmen von Schüssen, Nachladen, Verschlüssen und Explosionen (CC0/Public Domain, siehe unten).
+* **Explosionen** mit eigenen Partikeln: Blitz, rollender Feuerball (bei großen Ladungen eine Feuersäule),
+  glühende Splitter, aufgeworfene Erde aus dem Boden darunter, eine Staubwalze und eine dunkle Rauchsäule,
+  die noch ein paar Sekunden weiter aufsteigt. Je größer die Ladung, desto größer alles.
+* **Triebwerke:** Jets ziehen einen feinen Abgasschleier hinter sich her, mit Nachbrenner leuchten die Düsen
+  und eine Flamme schlägt heraus.
 * Jede Waffe hat einen Nah- und einen Fern-Sound: Weiter weg hört man ein dumpfes Echo aus der
   Richtung des Schützen – Pistolen bis ca. 140, Gewehre 240 und die .50 BMG bis 320 Blöcke.
 * Schalldämpfer klingen wirklich gedämpft, vorbeifliegende Kugeln zischen.
@@ -329,11 +335,20 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Drohne MQ-1 Predator** | keiner – ferngesteuert von der Bodenstation | 2 Hellfire-Lenkraketen | 60 | keine | 100 % | 80 l |
 | **Erdkampfflugzeug A-10** | 1 (Pilot, gepanzerte Wanne) | GAU-8 30 mm, 70-mm-Raketen, Bomben | 240 | mittel | 70 % | 300 l |
 | **Kampfjet F-35** | 1 (Pilot) | Bordkanone 25 mm, Luft-Luft-Raketen, Bomben | 160 | leicht | 90 % | 260 l |
+| **Eurofighter Typhoon** | 1 (Pilot) | Bordkanone, Luft-Luft-Raketen, Bomben | 150 | leicht | 90 % | 280 l |
+| **Bomber B-21 Raider** | 2 (Pilot, Bombenschütze) | Bombenschacht (16 Bomben) | 320 | mittel | 80 % | 520 l |
+| **Gunship AC-130** | 2 (Pilot, Richtschütze) | 25-mm-Gatling, 40-mm-Kanone, 105-mm-Haubitze (alle nach links) | 380 | leicht | 80 % | 600 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
 (AP ↔ HE kostet eine Nachladezeit; während das MG feuert, lädt die Kanone weiter), **R** feuert die Nebelwurfanlage ab, **J** schaltet den Suchscheinwerfer.
 Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
+
+**Kamera:** Jedes Fahrzeug lässt sich aus der **Ego-Sicht** (vom Sitz aus, mit Cockpit bzw. Innenraum) oder mit der
+**Verfolgerkamera** steuern. **F5** wechselt zwischen beiden (die Sicht von vorn wird im Fahrzeug übersprungen).
+Die Wahl wird getrennt für Luft- und Bodenfahrzeuge gemerkt, auch über Neustarts hinweg
+(`config/modernarms-camera.properties`); beim Aussteigen kehrt die Kamera zur vorherigen Ansicht zurück.
+Stationäre Waffen behalten die Ansicht, mit der du einsteigst.
 
 **Besatzung:** Jedes bewaffnete Fahrzeug hat einen **Richtschützen-Sitz** (Geländewagen: am MG hinten,
 Panzer/Schützenpanzer: im Turm, Raketenwerfer: Beifahrer, Hubschrauber: vorderer Sitz). Wer dort sitzt,
@@ -436,7 +451,7 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   `Boot Motor Boot` / `Eisenblock Eisenblock Eisenblock`.
 * Beide brauchen keinen Bauplan. Wer vom Boot ins tiefe Wasser absitzt, landet im Wasser.
 
-**Kampfjets** (A-10, F-35)
+**Kampfjets** (A-10, F-35, Eurofighter), **Bomber** (B-21) **und Gunship** (AC-130)
 * **Starten:** Auf einer geraden Fläche (Startbahn, gut 30–60 Blöcke) mit **W** den Schubhebel nach vorn
   schieben – er bleibt stehen, wo du ihn lässt, **S** nimmt Schub weg. Ab der Abhebegeschwindigkeit (HUD) hebt
   der Jet ab, **Leertaste** zieht ihn etwas früher hoch. Das Fahrwerk fährt in der Luft ein.
@@ -445,6 +460,8 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   Zu langsam überzieht er und sackt durch („ÜBERZOGEN“), im Sturzflug warnt das HUD rechtzeitig („HOCHZIEHEN!“).
 * **Landen:** Schub zurücknehmen, flach anschweben und aufsetzen, **S** bremst am Boden. Wer irgendwo
   hineinfliegt, zerlegt den Jet.
+* **Cockpit:** In der Ego-Ansicht sitzt du im Cockpit: Instrumentenbrett mit Displays, Blendschutz, HUD-Rahmen,
+  Steuerknüppel, Schubhebel und Seitenkonsolen; die Haube ist von innen frei.
 * **Schleudersitz:** In der Luft **Schleichen** – du wirst herauskatapultiert und schwebst am Fallschirm herunter.
   Der verlassene Jet nimmt das Gas weg und stürzt ab.
 * **F-35:** schnell (bis ~140 km/h, mit **Nachbrenner** – Taste **H**, nur bei Vollschub, frisst Treibstoff –
@@ -453,6 +470,22 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   Spieler mit Elytren. Täuschkörper des Gegners lenken sie ab. Waffen und Bomben stecken im Rumpf (Tarnkappe).
 * **A-10:** langsamer, aber zäh. Die **GAU-8** feuert 30-mm-Panzerbrandgeschosse in einem Strom (auch gegen
   Schützenpanzer), dazu 70-mm-Raketenbehälter und **Bomben**. Die Bomben hängen sichtbar unter den Flügeln.
+* **Eurofighter Typhoon:** Deltaflügel mit Canards vorn, der wendigste und schnellste Jet (~145 km/h, mit
+  Nachbrenner gut 175 km/h, dreht am engsten). Bordkanone, Luft-Luft-Raketen sichtbar unter den Flügeln, Bomben.
+* **B-21 Raider:** Nurflügel-Bomber, langsam und träge (~100 km/h), dafür viel Treibstoff und 320 Lebenspunkte.
+  Einzige Waffe ist der **Bombenschacht** mit 16 Bomben, die in schneller Folge als Teppich fallen. Allein
+  wirft der Pilot selbst; steigt ein Zweiter ein, übernimmt er als Bombenschütze den Schacht und bekommt
+  das Bombenvisier ins HUD. Braucht eine lange Startbahn.
+* **AC-130 Gunship:** viermotoriges Propellerflugzeug, langsam (~80 km/h), mit drei Geschützen, die aus der
+  **linken Seite** ragen: 25-mm-Gatling (Dauerfeuer), 40-mm-Kanone (schwere Sprenggranaten, gut gegen leichte
+  Fahrzeuge) und 105-mm-Haubitze (alle paar Sekunden ein großer Einschlag). Sie schießen dorthin, wohin der Schütze
+  schaut – aber nur nach links; schaust du woandershin, meldet das HUD „Geschütze nur nach links“.
+  **H** schaltet den **Autopiloten** ein: Das Gunship zieht einen Linkskreis von gut 80 Blöcken Durchmesser und hält
+  die Höhe, das Ziel in der Kreismitte bleibt im linken Fenster. Allein fliegst du und schießt selbst (großes
+  Seitenfenster links im Cockpit); zu zweit sitzt der Richtschütze im Geschützdeck an der offenen Seitenluke.
+  Der Autopilot fliegt weiter, auch wenn niemand mehr am Steuer sitzt.
+  Munition: **40-mm-Kanonenpatrone** (2 Kupfer, TNT, Eisennugget, Schwarzpulver → 6), **105-mm-Granate**
+  (Kupfer, 2 TNT, 2 Eisen → 2), die Gatling nutzt die 25-mm-Patronen.
 * **Bomben:** fallen mit der Geschwindigkeit des Jets. Der gelbe Kreis im HUD zeigt laufend, wo eine jetzt
   ausgeklinkte Bombe einschlagen würde; liegt der Punkt unter dem Bildrand, zeigt ein Pfeil nach unten –
   Nase leicht senken (Sturzangriff). Riesige Explosion.
@@ -461,7 +494,10 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   2 Eisen, Eisennugget), GAU-8 und F-35 nutzen die 30- bzw. 25-mm-Patronen der anderen Fahrzeuge.
 * Bau: **Strahltriebwerk** `Eisen Eisenblock Eisen` / `Lohenrute Motor Lohenrute` / `Eisen Eisenblock Eisen`.
   A-10: `Panzerplatte Glasscheibe Panzerplatte` / `Triebwerk schweres Rohr Triebwerk` / `Panzerplatte Bauplan Panzerplatte`,
-  F-35: `Eisen Glasscheibe Eisen` / `Triebwerk Komparator Triebwerk` / `Eisenblock Bauplan Eisenblock`
+  F-35: `Eisen Glasscheibe Eisen` / `Triebwerk Komparator Triebwerk` / `Eisenblock Bauplan Eisenblock`,
+  Eurofighter: `Bauplan Glasscheibe Eisen` / `Triebwerk Komparator Triebwerk` / `Eisen Eisenblock Eisen`,
+  B-21: `Eisenblock Glasscheibe Eisenblock` / `Triebwerk Bauplan Triebwerk` / `Panzerplatte Triebwerk Panzerplatte`,
+  AC-130: `Triebwerk Glasscheibe Triebwerk` / `Schwerer Lauf Bauplan Panzerplatte` / `Triebwerk Eisenblock Triebwerk`
   (Bauplan **Panzerfahrzeuge**).
 
 **Drohne MQ-1 Predator** (ferngesteuert)
@@ -674,7 +710,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 117 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 120 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -688,4 +724,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,
   `-Pscene=drone` Bodenstation, Drohnenkamera mit HUD, Zoom, Wärmebild und Hellfire-Angriff,
-  `-Pscene=jets` Startbahn, F-35 im Flug mit Nachbrenner und Raketenabschuss, A-10 mit Bombenvisier und GAU-8.
+  `-Pscene=jets` Startbahn, F-35 im Flug mit Nachbrenner und Raketenabschuss, A-10 mit Bombenvisier und GAU-8,
+  `-Pscene=jets2` Eurofighter und B-21 (am Boden, im Flug, Bombenteppich), `-Pscene=explosions` Explosionen
+  von 40-mm-Granate bis Fliegerbombe, `-Pscene=gunship` AC-130 am Boden, Cockpit, Autopilot-Kreis und Feuer
+  auf eine Panzerkolonne.

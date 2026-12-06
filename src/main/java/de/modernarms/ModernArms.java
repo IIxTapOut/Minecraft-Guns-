@@ -17,6 +17,7 @@ public class ModernArms {
         Guns.init();
         ModComponents.REGISTER.register(modBus);
         ModSounds.REGISTER.register(modBus);
+        ModParticles.REGISTER.register(modBus);
         ModEntities.REGISTER.register(modBus);
         ModBlocks.REGISTER.register(modBus);
         ModBlocks.BLOCK_ENTITIES.register(modBus);

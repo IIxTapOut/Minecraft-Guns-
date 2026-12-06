@@ -155,7 +155,8 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     private void frag(ServerLevel sl) {
         Vec3 c = position().add(0, 0.15, 0);
         sl.explode(this, null, null, c.x, c.y, c.z, 2.5f, false, Level.ExplosionInteraction.NONE,
-                ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, ModSounds.GRENADE_EXPLOSION);
+                de.modernarms.registry.ModParticles.FIREBALL.get(), de.modernarms.registry.ModParticles.FIREBALL.get(), ModSounds.GRENADE_EXPLOSION);
+        de.modernarms.world.Effects.explosion(sl, c, 2.0f);
         de.modernarms.world.TerrainDamage.crater(sl, c, 1.9, 3.2, this, getOwner());
         LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
         for (int i = 0; i < FRAGMENTS; i++) {
@@ -170,7 +171,6 @@ public class GrenadeEntity extends ThrowableItemProjectile {
             frag.launch(c.add(dir.scale(0.2)), dir, 350f + random.nextFloat() * 250f);
             sl.addFreshEntity(frag);
         }
-        sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 0.3, c.z, 18, 0.6, 0.4, 0.6, 0.02);
     }
 
     private void flash(ServerLevel sl) {

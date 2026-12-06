@@ -167,6 +167,8 @@ public final class ModItems {
     public static final DeferredItem<Item> JET_ENGINE = REGISTER.registerSimpleItem("jet_engine", new Item.Properties().stacksTo(2));
     public static final DeferredItem<Item> AUTOCANNON_30MM = REGISTER.registerSimpleItem("autocannon_30mm", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> AUTOCANNON_35MM = REGISTER.registerSimpleItem("autocannon_35mm", new Item.Properties().stacksTo(64));
+    public static final DeferredItem<Item> AUTOCANNON_40MM = REGISTER.registerSimpleItem("autocannon_40mm", new Item.Properties().stacksTo(32));
+    public static final DeferredItem<Item> HOWITZER_SHELL_105 = REGISTER.registerSimpleItem("howitzer_shell_105", new Item.Properties().stacksTo(8));
     public static final DeferredItem<Item> ARTILLERY_SHELL_155 = REGISTER.registerSimpleItem("artillery_shell_155", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> ROCKET_70MM = REGISTER.registerSimpleItem("rocket_70mm", new Item.Properties().stacksTo(19));
     public static final DeferredItem<Item> DECOY_FLARE = REGISTER.registerSimpleItem("decoy_flare", new Item.Properties().stacksTo(16));

@@ -46,6 +46,14 @@ public enum VehicleWeapon {
     AAM("aam", "aam_missile", 4, 40, 0f, 0f, 1.4f, 0f, 0f, ShellEntity.Kind.AAM),
     /** 500 lb free-fall bomb: dropped with the aircraft's own speed, a huge blast where it lands. */
     BOMB("bomb", "aircraft_bomb", 6, 150, 0f, 0f, 0f, 0f, 0f, ShellEntity.Kind.BOMB),
+    /** A bomber's internal bay: the same bombs, many of them, released in a quick stick while the trigger is held. */
+    BOMB_BAY("bomb_bay", "aircraft_bomb", 16, 300, 0f, 0f, 0f, 0f, 0f, ShellEntity.Kind.BOMB),
+    /** Gunship's 25 mm Gatling: a hose of explosive rounds out of the left side, at whatever the gunner looks at. */
+    GUNSHIP_25("gunship_gatling", "autocannon_25mm", 300, 1800, 0f, 0f, 7.0f, 0.5f, 0f, ShellEntity.Kind.HE_25MM),
+    /** Gunship's 40 mm cannon: a steady beat of heavier explosive rounds, good against light vehicles. */
+    BOFORS_40("bofors", "autocannon_40mm", 64, 100, 0f, 0f, 6.5f, 0.25f, 0f, ShellEntity.Kind.HE_40_GUN),
+    /** Gunship's 105 mm howitzer: one big shell every few seconds, the heaviest punch of the three. */
+    HOWITZER_105("howitzer_105", "howitzer_shell_105", 20, 10, 0f, 0f, 6.0f, 0.12f, 0f, ShellEntity.Kind.HE_105),
     MORTAR_FLARE("mortar_flare", "mortar_flare", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_FLARE);
 
     public final String id;
@@ -108,6 +116,11 @@ public enum VehicleWeapon {
 
     /** Carried in pairs under the wings (or in the bay): left and right in turn. */
     public boolean paired() {
-        return this == HYDRA || this == AAM || this == BOMB || this == ATGM;
+        return this == HYDRA || this == AAM || this == BOMB || this == BOMB_BAY || this == ATGM;
+    }
+
+    /** Free-fall bombs: let go with the aircraft's own speed, no push of their own. */
+    public boolean dropped() {
+        return this == BOMB || this == BOMB_BAY;
     }
 }

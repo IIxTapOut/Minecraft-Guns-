@@ -43,6 +43,7 @@ public final class ModNetwork {
         r.playToClient(HitMarkerPayload.TYPE, HitMarkerPayload.CODEC, (p, ctx) -> ClientPacketHandler.hitMarker(p));
         r.playToClient(ImpactPayload.TYPE, ImpactPayload.CODEC, (p, ctx) -> ClientPacketHandler.impact(p));
         r.playToClient(GunStatsPayload.TYPE, GunStatsPayload.CODEC, (p, ctx) -> de.modernarms.gun.GunStatsManager.load(p.json()));
+        r.playToClient(ExplosionFxPayload.TYPE, ExplosionFxPayload.CODEC, (p, ctx) -> de.modernarms.client.fx.ExplosionFx.spawn(p.x(), p.y(), p.z(), p.size()));
         r.playToClient(FlashPayload.TYPE, FlashPayload.CODEC, (p, ctx) -> de.modernarms.client.FlashOverlay.flash(p.strength()));
         r.playToClient(ReloadStatePayload.TYPE, ReloadStatePayload.CODEC, (p, ctx) -> ClientPacketHandler.reload(p));
     }

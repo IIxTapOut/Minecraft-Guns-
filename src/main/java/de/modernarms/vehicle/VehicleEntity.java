@@ -443,7 +443,12 @@ public class VehicleEntity extends Entity {
     public boolean engineRunning() {
         // a drone flies on by itself once it is up; on the ground it waits for its operator
         if (type.remote) return getFuel() > 0 && !engineDrowned() && (operator() != null || !onGround());
-        return getControllingPassenger() != null && getFuel() > 0 && !engineDrowned();
+        return (getControllingPassenger() != null || autopilot()) && getFuel() > 0 && !engineDrowned();
+    }
+
+    /** A gunship's autopilot circling: it keeps the engines running and the aircraft in its circle on its own. */
+    public boolean autopilot() {
+        return !type.remote && type.ability == VehicleType.Ability.ORBIT && orbiting() && !onGround();
     }
 
     private boolean engineDrowned() {
@@ -767,12 +772,19 @@ public class VehicleEntity extends Entity {
         boolean power = engineRunning();
         boolean flown = type.remote ? operator() != null : getControllingPassenger() != null;
         if (flown) throttle = Mth.clamp(throttle + inputForward * FixedWing.THROTTLE_RATE, 0f, 1f);
-        else if (type.jet()) throttle = Math.max(0f, throttle - 0.02f); // nobody at the controls: the engines wind down
+        else if (type.jet() && !autopilot()) throttle = Math.max(0f, throttle - 0.02f); // nobody at the controls: the engines wind down
         float steer = inputSteer;
         float stick = inputBrake ? 1f : inputDown ? -1f : 0f;
         boolean air = !onGround();
+        // the gunship's autopilot: a steady left-hand circle at the height it had, the pilot free to look and shoot
+        boolean autoOrbit = autopilot() && air;
+        if (autoOrbit) {
+            // a tight pylon turn: some 80 blocks across at cruising speed, the target in view out of the left side
+            if (steer == 0) steer = 0.8f;
+            if (stick == 0) stick = Mth.clamp((float) -getDeltaMovement().y * 12f, -1f, 1f);
+        }
         // a jet follows the pilot's view unless the keys fly it (A/D bank, space / sprint climb and dive)
-        if (type.jet() && flown && !freeLook && getControllingPassenger() instanceof LivingEntity pilot) {
+        if (type.jet() && flown && !freeLook && !autoOrbit && getControllingPassenger() instanceof LivingEntity pilot) {
             float[] aim = FixedWing.aim(getYRot(), pilot.getYRot(), pilot.getXRot());
             if (steer == 0) steer = aim[0];
             if (stick == 0 && air) stick = aim[1];
@@ -987,7 +999,10 @@ public class VehicleEntity extends Entity {
             target = Mth.clamp(target, -type.maxElevation, type.maxDepression);
         }
         turretYaw = Mth.approachDegrees(turretYaw, wantYaw, type.traverse);
-        if (type.traverseLimit > 0) turretYaw = getYRot() + Mth.clamp(Mth.wrapDegrees(turretYaw - getYRot()), -type.traverseLimit, type.traverseLimit);
+        if (type.traverseLimit > 0) {
+            float centre = getYRot() + (type.sideGuns ? -90f : 0f);
+            turretYaw = centre + Mth.clamp(Mth.wrapDegrees(turretYaw - centre), -type.traverseLimit, type.traverseLimit);
+        }
         gunPitch = (float) approach(gunPitch, target, type.elevationSpeed);
     }
 
@@ -1169,16 +1184,32 @@ public class VehicleEntity extends Entity {
         Vec3 c = position();
         HitResult hit = level().clip(new ClipContext(c.add(0, 0.5, 0), c.add(0, -256, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         altitude = hit.getType() == HitResult.Type.MISS ? 256 : Math.max(0, c.y - hit.getLocation().y);
-        if (engineRunning() && tickCount % (type.jet() ? 2 : 4) == 0) {
+        if (engineRunning() && type.jet()) {
+            // hot exhaust trailing behind the nozzles, the afterburner's flame right behind them
             Vec3 e0 = exhaust();
+            Vec3 vel = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
+            Vec3 back = forward(getYRot()).scale(-1);
+            boolean burn = afterburning();
             for (int sg = (e0.x != 0 ? -1 : 1); sg <= 1; sg += 2) {
                 Vec3 ex = worldPoint(new Vec3(e0.x * sg, e0.y, e0.z));
-                level().addParticle(type.jet() ? ParticleTypes.WHITE_SMOKE : ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.01, 0);
-                if (afterburning()) {
-                    Vec3 back = forward(getYRot()).scale(-0.4);
-                    level().addParticle(ParticleTypes.FLAME, ex.x, ex.y, ex.z, back.x, 0, back.z);
+                int puffs = throttle > 0.6f ? 2 : 1;
+                for (int i = 0; i < puffs; i++) {
+                    Vec3 p = ex.add(back.scale(0.3 + random.nextDouble() * 0.4));
+                    Vec3 v = vel.scale(0.9).add(back.scale(0.08 + 0.12 * throttle));
+                    level().addParticle(de.modernarms.registry.ModParticles.EXHAUST.get(), p.x, p.y, p.z, v.x, v.y, v.z);
+                }
+                if (burn) {
+                    for (int k = 0; k < 3; k++) {
+                        Vec3 p = ex.add(back.scale(0.15 + k * 0.32));
+                        Vec3 v = vel.add(back.scale(0.12));
+                        level().addParticle(de.modernarms.registry.ModParticles.AFTERBURNER.get(), p.x, p.y, p.z, v.x, v.y, v.z);
+                    }
                 }
             }
+        } else if (engineRunning() && tickCount % 4 == 0) {
+            Vec3 ex = exhaust();
+            ex = worldPoint(ex);
+            level().addParticle(ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.01, 0);
         }
         float hp = getHealth() / maxHealth();
         if (hp < 0.5f && random.nextFloat() < (0.6f - hp)) {
@@ -1865,8 +1896,14 @@ public class VehicleEntity extends Entity {
         }
     }
 
+    /** A gunship's guns only reach out to the left: is the shooter looking that way? */
+    public boolean bears(LivingEntity shooter) {
+        return !type.sideGuns || shooter.getLookAngle().dot(rotate(new Vec3(-1, 0, 0), getYRot())) > 0.25;
+    }
+
     private void fire(VehicleWeapon w, LivingEntity shooter) {
         if (!(level() instanceof ServerLevel sl) || shooter == null) return;
+        if (!bears(shooter)) return;
         LivingEntity driver = shooter;
         boolean infinite = driver instanceof ServerPlayer sp && GunServerHandler.infiniteAmmo(sp);
         if (!infinite) setAmmo(w, getAmmo(w) - 1);
@@ -1882,7 +1919,7 @@ public class VehicleEntity extends Entity {
             Vec3 at = m.pivot();
             if (w.paired()) at = new Vec3((shotsFired++ % 2 == 0 ? -1 : 1) * Math.abs(at.x), at.y, at.z);
             muzzle = worldPoint(at.add(0, 0, m.muzzle()));
-            aim = w.fixedForward() ? fixedAim(driver.getYRot(), driver.getXRot()) : w == VehicleWeapon.BOMB ? Vec3.ZERO : driver.getLookAngle();
+            aim = w.fixedForward() ? fixedAim(driver.getYRot(), driver.getXRot()) : w.dropped() ? Vec3.ZERO : driver.getLookAngle();
             if (w == VehicleWeapon.AAM) {
                 lock = ShellEntity.seekerLock(sl, driver, driver.getEyePosition(), driver.getLookAngle());
                 // the missile leaves the rail along the nose and then turns after its target
@@ -1987,6 +2024,27 @@ public class VehicleEntity extends Entity {
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 160);
                     kick = 0.15f;
                 }
+                case GUNSHIP_25 -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.GAU8.get(), SoundSource.PLAYERS, 8f, pitch * 1.25f);
+                    sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.05, 0.05, 0.05, 0.02);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 128);
+                    kick = 0.05f;
+                }
+                case BOFORS_40 -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.AUTOCANNON.get(), SoundSource.PLAYERS, 9f, pitch * 0.7f);
+                    sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 5, 0.1, 0.1, 0.1, 0.03);
+                    sl.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 1, 0.04, 0.04, 0.04, 0.0);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 128);
+                    kick = 0.3f;
+                }
+                case HOWITZER_105 -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.TANK_CANNON.get(), SoundSource.PLAYERS, 14f, pitch * 0.85f);
+                    sl.sendParticles(ParticleTypes.EXPLOSION, muzzle.x, muzzle.y, muzzle.z, 2, 0.1, 0.1, 0.1, 0);
+                    sl.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 12, 0.3, 0.3, 0.3, 0.04);
+                    level().broadcastEntityEvent(this, EVENT_RECOIL_BIG);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 160);
+                    kick = 1.2f;
+                }
                 case JET_GUN -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.AUTOCANNON.get(), SoundSource.PLAYERS, 6f, pitch * 1.15f);
                     sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.05, 0.05, 0.05, 0.02);
@@ -2001,7 +2059,7 @@ public class VehicleEntity extends Entity {
                             lock != null ? "message.modernarms.jet.fox2" : "message.modernarms.jet.no_lock"), true);
                     kick = 0f;
                 }
-                case BOMB -> {
+                case BOMB, BOMB_BAY -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 2f, 0.6f);
                     kick = 0f;
                 }
@@ -2165,6 +2223,7 @@ public class VehicleEntity extends Entity {
         ejectPassengers();
         level().explode(this, c.x, c.y, c.z, type.tracked ? 4f : 2.6f, Level.ExplosionInteraction.NONE);
         if (level() instanceof ServerLevel sl) {
+            de.modernarms.world.Effects.explosion(sl, c, type.tracked || type.fixedWing ? 4f : 3f);
             sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 40, type.width * 0.4, 0.6, type.width * 0.4, 0.05);
             sl.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 30, type.width * 0.4, 0.4, type.width * 0.4, 0.05);
             // salvage: some scrap metal and, with luck, the engine

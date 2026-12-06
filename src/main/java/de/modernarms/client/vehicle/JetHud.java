@@ -70,7 +70,12 @@ public final class JetHud {
             g.drawCenteredString(font, Component.translatable("hud.modernarms.jet.help"), cx, h - 88, 0xC0BBBBBB);
 
         VehicleWeapon wpn = v.weaponOf(mc.player);
-        if (wpn == VehicleWeapon.BOMB && bombImpact != null) {
+        if (v.type.sideGuns) {
+            if (v.orbiting()) g.drawString(font, Component.translatable("message.modernarms.drone.orbit.on"), tx, ty + 41, GREEN, true);
+            if (wpn != null && !v.bears(mc.player))
+                g.drawCenteredString(font, Component.translatable("hud.modernarms.gunship.left"), cx, cy + 24, AMBER);
+        }
+        if (wpn != null && wpn.dropped() && bombImpact != null) {
             // continuously computed impact point: a circle with a line down from the nose
             int[] s = project(mc, bombImpact, w, h);
             if (s != null && s[1] < h - 30) {
@@ -101,14 +106,16 @@ public final class JetHud {
 
     private static void update(Minecraft mc, VehicleEntity v) {
         VehicleWeapon wpn = v.weaponOf(mc.player);
-        bombImpact = wpn == VehicleWeapon.BOMB ? bombImpact(mc, v) : null;
+        bombImpact = wpn != null && wpn.dropped() ? bombImpact(mc, v, wpn) : null;
         lock = wpn == VehicleWeapon.AAM ? ShellEntity.seekerLock(mc.level, mc.player, mc.player.getEyePosition(), mc.player.getLookAngle()) : null;
     }
 
     /** Follows a bomb dropped now: the aircraft's velocity, drag and gravity, until it meets the ground. */
-    private static Vec3 bombImpact(Minecraft mc, VehicleEntity v) {
-        Vec3 at = v.worldPoint(v.type.mountFor(VehicleWeapon.BOMB).pivot());
-        return ShellEntity.predictImpact(mc.level, at, v.getDeltaMovement(), ShellEntity.Kind.BOMB, v, 300);
+    private static Vec3 bombImpact(Minecraft mc, VehicleEntity v, VehicleWeapon wpn) {
+        Vec3 at = v.worldPoint(v.type.mountFor(wpn).pivot());
+        // the pilot's client flies the aircraft; anyone else sees it move by how far it got since last tick
+        Vec3 vel = v.isControlledByLocalInstance() ? v.getDeltaMovement() : new Vec3(v.getX() - v.xo, v.getY() - v.yo, v.getZ() - v.zo);
+        return ShellEntity.predictImpact(mc.level, at, vel, ShellEntity.Kind.BOMB, v, 300);
     }
 
     /** The ground ahead along the present flight path within a couple of seconds. */

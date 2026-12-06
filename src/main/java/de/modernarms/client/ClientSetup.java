@@ -48,6 +48,16 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void particles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent e) {
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.FIREBALL.get(), de.modernarms.client.fx.FxParticles.FireballProvider::new);
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.SMOKE.get(), de.modernarms.client.fx.FxParticles.SmokeProvider::new);
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.DUST.get(), de.modernarms.client.fx.FxParticles.DustProvider::new);
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.EXHAUST.get(), de.modernarms.client.fx.FxParticles.ExhaustProvider::new);
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.SPARK.get(), de.modernarms.client.fx.FxParticles.SparkProvider::new);
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.AFTERBURNER.get(), de.modernarms.client.fx.FxParticles.FlameProvider::new);
+    }
+
+    @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent e) {
         e.register(ModKeys.RELOAD);
         e.register(ModKeys.FIRE_MODE);

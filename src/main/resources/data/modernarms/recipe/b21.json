@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XGX",
+    "JZJ",
+    "PJP"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:iron_block"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "J": {
+      "item": "modernarms:jet_engine"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    },
+    "P": {
+      "item": "modernarms:armor_plate"
+    }
+  },
+  "result": {
+    "id": "modernarms:b21",
+    "count": 1
+  }
+}

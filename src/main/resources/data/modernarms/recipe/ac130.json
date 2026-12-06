@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "JGJ",
+    "HZP",
+    "JXJ"
+  ],
+  "key": {
+    "J": {
+      "item": "modernarms:jet_engine"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    },
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "modernarms:ac130",
+    "count": 1
+  }
+}

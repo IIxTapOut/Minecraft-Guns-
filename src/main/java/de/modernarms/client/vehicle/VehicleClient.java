@@ -79,17 +79,21 @@ public final class VehicleClient {
             return;
         }
         VehicleEntity ride = riding();
-        // chase camera while aboard, back to whatever it was afterwards
+        // the camera the player last chose aboard this kind of vehicle (F5), back to whatever it was on foot afterwards
         if (ride != lastVehicle) {
             if (ride != null && lastVehicle == null) {
                 cameraBefore = mc.options.getCameraType();
-                // (a gun on the ground is aimed over its sights: no chase camera there)
-                if (cameraBefore == CameraType.FIRST_PERSON && !ride.type.emplacement) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                // (a gun on the ground is aimed over its sights: it keeps the camera as it is)
+                if (!ride.type.emplacement) mc.options.setCameraType(VehicleCamera.preferred(ride));
             } else if (ride == null && cameraBefore != null) {
                 mc.options.setCameraType(cameraBefore);
                 cameraBefore = null;
+            } else if (ride != null && !ride.type.emplacement) {
+                mc.options.setCameraType(VehicleCamera.preferred(ride));
             }
             lastVehicle = ride;
+        } else if (ride != null && !ride.type.emplacement && !ArtilleryView.active() && !DroneClient.active()) {
+            VehicleCamera.track(mc, ride);
         }
         VehicleEntity v = driven();
         if (v != null) {
@@ -192,7 +196,7 @@ public final class VehicleClient {
         float pt = dt.getGameTimeDeltaPartialTick(true);
 
         if (driver && !ArtilleryView.active()) drawAim(g, mc, v, pt, w, h);
-        if (driver && v.type.jet()) JetHud.render(g, mc, v, pt, w, h);
+        if (v.type.jet() && (driver || v.weaponOf(mc.player) != null)) JetHud.render(g, mc, v, pt, w, h);
 
         int x = 10, y = h - 72;
         boolean extra = v.hasSmoke() || v.hasCamo() || v.type.aircraft;
