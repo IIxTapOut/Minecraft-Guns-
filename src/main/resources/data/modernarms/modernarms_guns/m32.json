@@ -1,0 +1,26 @@
+{
+  "class": "launcher",
+  "caliber": "g40",
+  "damage": 0.0,
+  "rpm": 100,
+  "magazine": 6,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 76.0,
+  "recoil_vertical": 3.2,
+  "recoil_horizontal": 1.0,
+  "hip_spread": 2.2,
+  "ads_spread": 0.9,
+  "reload_ticks": 16,
+  "empty_reload_extra_ticks": 0,
+  "effective_range": 160.0,
+  "pellets": 1,
+  "headshot_multiplier": 1.5,
+  "armor_penetration": 0.0,
+  "ads_zoom": 1.4,
+  "aim_ticks": 7,
+  "attachment_slots": [],
+  "sound_volume": 3.0,
+  "knockback": 0.0
+}

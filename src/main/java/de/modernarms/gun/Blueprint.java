@@ -14,7 +14,7 @@ public enum Blueprint {
     /** Light machine guns and the heavy MG on its tripod. */
     LMG("lmg", List.of("m249", "pkm", "rpk", "hmg_tripod")),
     /** Anti-tank and grenade launchers, and the mortar. */
-    LAUNCHER("launcher", List.of("rpg7", "m72_law", "m320", "mortar")),
+    LAUNCHER("launcher", List.of("rpg7", "m72_law", "m320", "m32", "mortar")),
     /** Armoured and heavy vehicles: main battle tank, infantry fighting vehicle, rocket launcher, attack helicopter. */
     ARMOR("armor", List.of("tank", "ifv", "rocket_truck", "attack_helicopter"));
 

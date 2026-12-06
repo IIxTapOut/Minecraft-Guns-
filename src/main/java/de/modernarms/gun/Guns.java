@@ -186,6 +186,16 @@ public final class Guns {
             .armorPen(0f).zoom(1.2f).aimTicks(5).slots().breakAction()
             .volume(3f).knockback(0f).build());
 
+    /**
+     * Milkor M32A1: six-shot revolving 40 mm launcher. The spring-driven cylinder turns itself, so the grenades go
+     * out as fast as the trigger is pulled; reloading means feeding the cylinder one grenade at a time.
+     */
+    public static final GunStats M32 = add(GunStats.builder("m32", LAUNCHER, G40)
+            .damage(0f).rpm(100).mag(6).modes(SEMI).velocity(76)
+            .recoil(3.2f, 1.0f).spread(2.2f, 0.9f).singleShellReload(16).range(160)
+            .armorPen(0f).zoom(1.4f).aimTicks(7).slots()
+            .movePenalty(0.12f).volume(3f).knockback(0f).build());
+
     // ---------------- LMGs ----------------
     public static final GunStats M249 = add(GunStats.builder("m249", LMG, C556)
             .damage(5.5f).rpm(800).mag(100).modes(AUTO).velocity(915)

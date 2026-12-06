@@ -236,9 +236,10 @@ Gegen Fahrzeuge helfen Gewehre kaum (ab Panzerklasse „leicht“ prallen Kugeln
 
 | Waffe | Munition | Wirkung | Rezept |
 |---|---|---|---|
-| **RPG-7** | PG-7V Rakete (Stapel 4) | Hohlladung 85 mm, Raketenmotor beschleunigt nach dem Abschuss, PGO-7-Optik 2,7×, 4 s Nachladen | Holzschaft, langer Lauf, Visier / Abzug, Eisen |
+| **RPG-7** | PG-7V Rakete (Stapel 8) | Hohlladung 85 mm, Raketenmotor beschleunigt nach dem Abschuss, PGO-7-Optik 2,7×, 4 s Nachladen | Holzschaft, langer Lauf, Visier / Abzug, Eisen |
 | **M72 LAW** | kommt geladen | 66-mm-Hohlladung, Einwegrohr: nach dem Schuss weggeworfen | Eisen, 66-mm-Rakete, Eisen / Haken |
 | **HK M320** | 40-mm-Granate (Stapel 32) | Granatwerfer im Bogen, Splitter-Sprengladung gegen Gruppen, kein Rückstrahl | Eisen, kurzer Lauf, Abzug / Polymerschaft |
+| **M32A1 MGL** | 40-mm-Granate | Trommelwerfer mit 6 Schuss: so schnell wie du abdrückst, Reflexvisier 1,4×, Trommel wird Granate für Granate nachgeladen | Polymerschaft, Uhr, kurzer Lauf / Eisen, Abzug, Eisen |
 
 * **Rückstrahl:** RPG und LAW blasen hinten einen Feuerstrahl heraus. Wer bis 6,5 Blöcke hinter dir steht,
   wird verletzt und weggeschleudert. Steht eine Wand direkt hinter dir, prallt der Strahl zurück und trifft dich selbst.
@@ -825,7 +826,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 140 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 141 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,

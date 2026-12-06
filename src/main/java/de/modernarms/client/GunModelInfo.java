@@ -43,6 +43,7 @@ public final class GunModelInfo {
         put("rpg7", new Info(0.41688f, 0.00000f, 0.00000f, 0.00000f, 0.00000f, 0.00000f, 0.00000f));
         put("m72_law", new Info(0.40289f, 0.00000f, 0.00000f, 0.00000f, 0.00000f, 0.00000f, 0.00000f));
         put("m320", new Info(0.31233f, 0.00000f, 0.00000f, 0.00000f, 0.00000f, 0.00000f, 0.00000f));
+        put("m32", new Info(0.30996f, 0.00000f, 0.00000f, 0.00000f, 0.00000f, 0.00000f, 0.00000f));
     }
 
     public static Info get(String id) {

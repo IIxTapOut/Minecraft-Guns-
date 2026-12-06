@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRB",
+    "ITI",
+    " Z "
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "minecraft:clock"
+    },
+    "B": {
+      "item": "modernarms:short_barrel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "modernarms:trigger_group"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_launcher"
+    }
+  },
+  "result": {
+    "id": "modernarms:m32",
+    "count": 1
+  },
+  "group": "guns"
+}

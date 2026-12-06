@@ -492,6 +492,26 @@
       }
     ]
   },
+  "m32_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/m320_1",
+        "attenuation_distance": 16,
+        "pitch": 0.92
+      },
+      {
+        "name": "modernarms:shot/m320_2",
+        "attenuation_distance": 16,
+        "pitch": 0.92
+      },
+      {
+        "name": "modernarms:shot/m320_3",
+        "attenuation_distance": 16,
+        "pitch": 0.92
+      }
+    ]
+  },
   "suppressed_pistol": {
     "subtitle": "subtitles.modernarms.suppressed",
     "sounds": [

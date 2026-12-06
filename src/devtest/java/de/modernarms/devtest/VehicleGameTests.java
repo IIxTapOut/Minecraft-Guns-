@@ -589,6 +589,38 @@ public class VehicleGameTests {
         });
     }
 
+    /** The revolving M32 empties its six chambers as fast as the trigger goes, then feeds them back one by one. */
+    @GameTest(template = RANGE, timeoutTicks = 260)
+    public static void m32FiresSixAndReloadsRoundByRound(GameTestHelper h) {
+        backstop(h);
+        ServerPlayer p = gunner(h, "m32", new Vec3(4.5, 2, 1.5), 0f);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().setItem(1, new ItemStack(ModItems.GRENADE_40MM.get(), 16));
+        h.assertTrue(de.modernarms.gun.Blueprint.forGun("m32") != null, "the M32 needs the launcher blueprint");
+        int[] t = {0}, fired = {0}, loaded = {-1};
+        h.onEachTick(() -> {
+            t[0]++;
+            tick(p);
+            if (t[0] >= 10 && t[0] < 90 && t[0] % 2 == 0) pull(p, true);
+            if (t[0] >= 10 && t[0] < 90 && t[0] % 2 == 1) pull(p, false);
+            if (t[0] == 90) {
+                int ammo = de.modernarms.gun.GunHelper.data(p.getMainHandItem()).ammo();
+                h.assertTrue(ammo == 0, "six grenades out in four seconds, " + ammo + " left");
+                h.assertTrue(p.getInventory().getItem(1).getCount() == 16, "nothing reloaded yet");
+                de.modernarms.gun.GunServerHandler.handleAction(p, de.modernarms.network.GunActionPayload.Action.RELOAD, true);
+            }
+            if (t[0] == 110) {
+                loaded[0] = de.modernarms.gun.GunHelper.data(p.getMainHandItem()).ammo();
+                h.assertTrue(loaded[0] >= 1 && loaded[0] < 6, "the cylinder fills a grenade at a time: " + loaded[0]);
+            }
+            if (t[0] == 230) {
+                int ammo = de.modernarms.gun.GunHelper.data(p.getMainHandItem()).ammo();
+                h.assertTrue(ammo == 6 && p.getInventory().getItem(1).getCount() == 10, "full cylinder from the pouch: " + ammo);
+                h.succeed();
+            }
+        });
+    }
+
     @GameTest(template = RANGE)
     public static void slatAndReactiveArmourBlunTheRockets(GameTestHelper h) {
         ServerPlayer p = player(h);

@@ -15,7 +15,7 @@ def write(path, obj):
 GUNS = ['glock_17', 'm1911', 'desert_eagle', 'mp5', 'uzi', 'p90', 'ak47', 'm4a1', 'aug',
         'remington_870', 'benelli_m4', 'svd', 'm24', 'barrett_m82', 'm249', 'pkm',
         'sw_686', 'double_barrel', 'mosin_nagant', 'rpg7', 'm72_law', 'm320',
-        'mp7', 'ak74', 'g36', 'scar_h', 'spas_12', 'awm', 'rpk']
+        'mp7', 'ak74', 'g36', 'scar_h', 'spas_12', 'awm', 'rpk', 'm32']
 
 # ------------------------------------------------------------------ recipes
 def shaped(name, pattern, keys, result, count=1, group=None):
@@ -77,6 +77,7 @@ gun_recipes = {
     'rpg7':          (['WLS', ' TI'], {'W': WS, 'L': LB, 'S': SG, 'T': M('trigger_group'), 'I': I}),
     'm72_law':       (['IRI', ' H '], {'I': I, 'R': M('rocket_66mm'), 'H': 'minecraft:tripwire_hook'}),
     'm320':          (['IBT', ' P '], {'I': I, 'B': SB, 'T': M('trigger_group'), 'P': PS}),
+    'm32':           (['PRB', 'ITI'], {'P': PS, 'R': 'minecraft:clock', 'B': SB, 'I': I, 'T': M('trigger_group')}),
     # stage 2
     'mp7':           (['PRS', ' D '], {'P': PS, 'R': R, 'S': SB, 'D': D}),
     'ak74':          (['PRB', ' IG'], {'P': PS, 'R': R, 'B': B, 'I': I, 'G': GS}),
@@ -89,7 +90,7 @@ gun_recipes = {
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
 BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'mp7', 'benelli_m4', 'spas_12'], 'rifle': ['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h'],
               'marksman': ['svd', 'm24', 'barrett_m82', 'awm'], 'lmg': ['m249', 'pkm', 'rpk', 'hmg_tripod'],
-              'launcher': ['rpg7', 'm72_law', 'm320', 'mortar'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
+              'launcher': ['rpg7', 'm72_law', 'm320', 'm32', 'mortar'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
     if gun in GUN_BLUEPRINT:
@@ -228,7 +229,9 @@ def snd(name, files, subtitle):
     sounds[name] = {'subtitle': f'subtitles.{MOD}.{subtitle}',
                     'sounds': [{'name': f'{MOD}:{f}', 'attenuation_distance': 16} for f in files]}
 for g in GUNS:
-    snd(f'{g}_shot', [f'shot/{g}_{i}' for i in range(1, 4)], 'shot')
+    snd(f'{g}_shot', [f'shot/{"m320" if g == "m32" else g}_{i}' for i in range(1, 4)], 'shot')
+# the M32 fires the same 40 mm 'bloop' as the M320, a touch deeper from the longer barrel
+for s_ in sounds['m32_shot']['sounds']: s_['pitch'] = 0.92
 snd('suppressed_pistol', [f'shot/suppressed_pistol_{i}' for i in range(1, 4)], 'suppressed')
 snd('suppressed_rifle', [f'shot/suppressed_rifle_{i}' for i in range(1, 4)], 'suppressed')
 for c in ('pistol', 'rifle', 'heavy'):
@@ -258,7 +261,7 @@ names_de = {
     'remington_870': 'Remington 870', 'benelli_m4': 'Benelli M4', 'svd': 'SVD Dragunov',
     'm24': 'M24 SWS', 'barrett_m82': 'Barrett M82A1', 'm249': 'FN M249', 'pkm': 'PKM',
     'sw_686': 'S&W Model 686', 'mosin_nagant': 'Mosin-Nagant M91/30',
-    'rpg7': 'RPG-7', 'm72_law': 'M72 LAW', 'm320': 'HK M320',
+    'rpg7': 'RPG-7', 'm72_law': 'M72 LAW', 'm320': 'HK M320', 'm32': 'Milkor M32A1 MGL',
     'mp7': 'HK MP7A1', 'ak74': 'AK-74M', 'g36': 'HK G36', 'scar_h': 'FN SCAR-H', 'spas_12': 'Franchi SPAS-12',
     'awm': 'Accuracy International AWM', 'rpk': 'RPK',
 }

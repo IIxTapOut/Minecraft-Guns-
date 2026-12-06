@@ -1059,6 +1059,46 @@ g.sight = (13.4, 13.7, 0); g.grip = (13.3, 4.6)
 g.muzzle = (29.2, 10.6); g.bore_d = 2.3
 g.support = (23.0, 8.8, 0); g.port = (17.2, 10.6, 0); g.hinge = (17.0, 9.2)
 
+g = gun('m32', 780, 'launcher')
+g.b(0.0, 9.0, 6.6, 10.6, 1.6, 'polymer')                      # collapsible stock
+g.b(0.0, 0.7, 5.8, 11.2, 1.9, 'rubber')                       # butt pad
+g.b(1.5, 7.5, 9.6, 10.2, 1.65, 'black_metal')                 # cheek rest edge
+g.b(8.5, 13.0, 8.4, 9.4, 1.0, 'black_metal')                  # stock tube
+g.b(12.5, 16.6, 7.2, 13.6, 2.6, 'black_metal')                # rear frame (hammer housing)
+g.b(13.0, 15.6, 2.4, 7.8, 1.9, 'polymer', tilt=-22.5, pivot=(14.3, 7.8))   # pistol grip
+g.b(15.2, 18.6, 5.8, 6.3, 1.0, 'black_metal')                 # trigger guard
+g.b(18.1, 18.6, 5.8, 7.4, 1.0, 'black_metal')
+g.b(16.2, 16.7, 6.3, 7.3, 0.45, 'steel')                      # trigger
+g.round(16.6, 25.4, 10.2, 6.8, 'black_metal')                 # six-shot cylinder
+g.round(18.0, 24.0, 10.2, 7.0, 'gunmetal')                    # cylinder flutes band
+g.round(25.35, 25.65, 12.350, 1.7, 'rubber', z=0.000)
+g.round(25.35, 25.65, 11.275, 1.7, 'rubber', z=-1.862)
+g.round(25.35, 25.65, 9.125, 1.7, 'rubber', z=-1.862)
+g.round(25.35, 25.65, 8.050, 1.7, 'rubber', z=-0.000)
+g.round(25.35, 25.65, 9.125, 1.7, 'rubber', z=1.862)
+g.round(25.35, 25.65, 11.275, 1.7, 'rubber', z=1.862)
+g.b(16.6, 26.4, 6.4, 7.0, 1.5, 'black_metal')                 # lower arbor strap
+g.b(25.4, 26.6, 6.6, 14.0, 2.6, 'black_metal')                # front frame plate
+g.b(14.0, 27.0, 13.6, 14.2, 1.6, 'black_metal')               # top strap
+g.b(14.5, 26.5, 14.2, 14.7, 1.3, 'black_metal')               # rail
+g.stripes(15.0, 26.0, 14.7, 15.0, 1.3, 'gunmetal', 8)
+g.round(26.6, 38.0, 12.35, 3.0, 'black_metal')                # rifled 40 mm barrel
+g.round(37.2, 38.2, 12.35, 3.2, 'gunmetal')                   # muzzle ring
+g.b(38.15, 38.25, 11.4, 13.3, 1.9, 'rubber')                  # bore
+g.b(27.0, 34.0, 10.2, 10.85, 1.6, 'black_metal')              # under rail
+g.b(29.0, 31.2, 4.6, 10.2, 1.5, 'polymer')                    # vertical fore grip
+g.b(17.0, 21.0, 14.7, 15.0, 1.7, 'black_metal')               # reflex sight: base
+g.b(17.0, 21.0, 15.0, 17.0, 0.25, 'black_metal', z=0.75)      # open frame, sides and hood
+g.b(17.0, 21.0, 15.0, 17.0, 0.25, 'black_metal', z=-0.75)
+g.b(17.0, 21.0, 16.75, 17.0, 1.7, 'black_metal')
+g.b(20.6, 20.7, 15.0, 16.75, 1.25, 'glass')                   # tinted window
+g.b(20.55, 20.75, 15.85, 15.95, 0.1, 'red')                   # dot
+g.b(19.0, 20.2, 14.0, 14.6, 0.5, 'steel', z=1.35)             # cylinder release / crank
+g.b(2.0, 36.0, 8.4, 8.55, 0.3, 'od_green', z=1.4)             # sling
+g.sight = (17.2, 15.9, 0); g.grip = (14.3, 4.6)
+g.muzzle = (38.2, 12.35); g.bore_d = 2.6
+g.support = (30.1, 6.0, 0); g.port = (21.0, 10.2, 0)
+
 # ------------------------------------------------------------------ attachment geometry (gun-space, relative)
 SUPPRESSOR_LEN = 6.0
 
@@ -1223,7 +1263,7 @@ GUN_SLOTS = {
     'aug': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'remington_870': ['OPTIC', 'MAGAZINE', 'SIDE'],
     'benelli_m4': ['OPTIC', 'MAGAZINE', 'SIDE'], 'svd': ['MUZZLE', 'MAGAZINE', 'UNDERBARREL'], 'm24': ['MUZZLE', 'UNDERBARREL'],
     'barrett_m82': ['UNDERBARREL'], 'sw_686': [], 'double_barrel': [], 'mosin_nagant': ['MUZZLE'], 'm249': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'], 'pkm': ['OPTIC', 'UNDERBARREL'],
-    'rpg7': [], 'm72_law': [], 'm320': [],
+    'rpg7': [], 'm72_law': [], 'm320': [], 'm32': [],
     'mp7': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'ak74': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
     'g36': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'scar_h': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
     'spas_12': ['OPTIC', 'MAGAZINE', 'SIDE'], 'awm': ['MUZZLE', 'UNDERBARREL'], 'rpk': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'],

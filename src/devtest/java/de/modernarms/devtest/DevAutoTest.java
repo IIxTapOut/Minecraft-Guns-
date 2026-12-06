@@ -179,6 +179,14 @@ public final class DevAutoTest {
         });
     }
 
+    private static void m32Scenes() {
+        gunScenes("m32", new String[]{"m32", "m320"}, new int[]{16, 40});
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void launcherScenes() {
         gunScenes("launch", new String[]{"rpg7", "m72_law", "m320"}, new int[]{80, 0, 40});
         // an RPG at a tank, seen from the side
@@ -3058,6 +3066,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("dronefar")) {
             droneFarScenes();
+            return;
+        }
+        if (SCENE.equals("m32")) {
+            m32Scenes();
             return;
         }
         if (SCENE.equals("boats")) {
