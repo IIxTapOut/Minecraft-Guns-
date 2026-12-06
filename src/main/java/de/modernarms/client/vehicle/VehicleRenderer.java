@@ -113,6 +113,12 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             if (r != null) toggles.add(new Toggle(r, v -> tube >= v.podFired()
                     && tube < v.podFired() + v.getAmmo(VehicleWeapon.ROCKETS)));
         }
+        // canopy glass: seen from the seat it would only be in the way
+        ModelPart canopy = byName.get("canopy");
+        if (canopy != null) toggles.add(new Toggle(canopy, v -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            return !(mc.options.getCameraType().isFirstPerson() && mc.player != null && mc.player.getVehicle() == v);
+        }));
         ModelPart mg = byName.get("alt_mg");
         if (mg != null) toggles.add(new Toggle(mg, v -> v.currentWeapon() == VehicleWeapon.HMG));
     }

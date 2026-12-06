@@ -1099,84 +1099,106 @@ def rocket_truck():
 
 
 def helicopter():
-    """Two-seat attack helicopter (own design): tandem cockpit, stub wings with rocket pods, chin cannon in a
-    turret under the nose, four-blade main rotor and a tail rotor on the right of the fin."""
+    """Two-seat attack helicopter (own design): a slim fuselage with chamfered (octagonal) sections, a stepped tandem
+    canopy of flat panes - gunner low in front, pilot raised behind -, engine nacelles high on the sides, stub wings
+    with rocket pods, a chin cannon under the nose, four-blade main rotor and a tail rotor on the right of the fin."""
     root = Part('root')
     body = root.child('body')
-    # fuselage: belly, sides, upper deck behind the cockpit
-    body.b(-0.5, 0.5, 0.78, 1.85, -1.6, 1.9, 'paint')
-    body.b(-0.48, 0.48, 1.85, 2.42, -1.6, 0.1, 'paint')
-    body.b(-0.44, 0.44, 0.84, 1.78, 1.9, 2.7, 'paint')               # nose
-    body.b(-0.34, 0.34, 0.92, 1.6, 2.7, 3.12, 'paint')
-    body.b(-0.4, 0.4, 0.7, 0.78, -1.2, 1.6, 'dark')                  # belly keel / avionics bay
-    # nose sensor turret: two round windows
-    body.b(-0.26, 0.26, 0.98, 1.48, 3.12, 3.46, 'dark')
-    body.b(-0.2, -0.04, 1.12, 1.34, 3.46, 3.5, 'glass')
-    body.b(0.04, 0.2, 1.12, 1.34, 3.46, 3.5, 'glass')
-    body.b(-0.3, 0.3, 1.48, 1.54, 3.1, 3.4, 'dark')
-    # front (gunner) and rear (pilot, raised) canopies with frames
-    body.b(-0.42, 0.42, 1.85, 2.3, 1.35, 2.62, 'glass')
-    body.b(-0.4, 0.4, 1.78, 2.12, 2.62, 2.78, 'glass')               # windscreen
-    body.b(-0.42, 0.42, 1.85, 2.62, 0.12, 1.35, 'glass')
-    body.b(-0.44, 0.44, 2.3, 2.36, 1.3, 2.62, 'dark')                # frames
-    body.b(-0.44, 0.44, 2.62, 2.68, 0.1, 1.35, 'dark')
-    body.b(-0.44, 0.44, 1.84, 2.64, 1.3, 1.38, 'dark')
-    body.b(-0.44, 0.44, 1.84, 2.66, 0.1, 0.18, 'dark')
-    body.sym(0.42, 0.44, 1.85, 2.3, 1.95, 2.0, 'dark')
-    body.sym(0.42, 0.44, 1.85, 2.62, 0.7, 0.75, 'dark')
-    body.b(-0.04, 0.04, 2.3, 2.37, 1.38, 2.62, 'dark')               # canopy spine
-    body.b(-0.04, 0.04, 2.62, 2.69, 0.18, 1.3, 'dark')
-    # engine nacelles with intakes and upturned exhausts
+
+    def sec(z0, z1, hw, y0, y1, ch, mat='paint'):
+        """Fuselage section with chamfered edges (an octagon in cross-section)."""
+        body.b(-hw, hw, y0 + ch, y1 - ch, z0, z1, mat)
+        body.b(-hw + ch, hw - ch, y0, y1, z0, z1, mat)
+
+    # ---- fuselage, nose to tail
+    sec(3.28, 3.48, 0.2, 1.02, 1.42, 0.07)                           # nose tip
+    sec(3.0, 3.28, 0.27, 0.95, 1.55, 0.09)
+    sec(2.7, 3.0, 0.31, 0.88, 1.72, 0.1)                             # gunner station
+    sec(1.9, 2.7, 0.33, 0.84, 1.78, 0.11)
+    sec(0.6, 1.9, 0.35, 0.82, 1.94, 0.12)                            # pilot station
+    sec(-1.5, 0.6, 0.37, 0.8, 2.28, 0.13)                            # centre: fuel, transmission
+    sec(-1.0, 0.25, 0.27, 2.28, 2.5, 0.08)                           # upper deck
+    sec(-0.72, 0.06, 0.22, 2.5, 2.66, 0.07)                          # mast fairing
+    body.b(-0.12, 0.12, 2.66, 3.02, -0.45, -0.21, 'dark')            # mast
+    body.b(-0.3, 0.3, 0.76, 0.82, -1.1, 1.7, 'dark')                 # belly keel / avionics bay
+    # nose sensor turret: a drum with two windows
+    sec(3.48, 3.68, 0.17, 1.0, 1.38, 0.06, 'dark')
+    body.b(-0.13, -0.02, 1.12, 1.28, 3.68, 3.7, 'glass')
+    body.b(0.02, 0.13, 1.12, 1.28, 3.68, 3.7, 'glass')
+    # ---- stepped canopy: flat panes, the pilot's sits higher (the glass is its own part: hidden from the inside)
+    can = root.child('canopy')
+    can.b(-0.27, 0.27, 1.72, 2.0, 2.98, 3.08, 'glass')              # gunner's windscreen, sloping in two steps
+    can.b(-0.26, 0.26, 1.72, 2.14, 2.82, 2.98, 'glass')
+    can.b(-0.27, 0.27, 1.78, 2.24, 1.98, 2.82, 'glass')             # gunner's side and roof panes
+    body.b(-0.29, 0.29, 1.94, 2.08, 1.86, 1.98, 'dark')              # blast shield between the seats
+    can.b(-0.28, 0.28, 2.08, 2.42, 1.8, 1.98, 'glass')              # pilot's windscreen above it
+    can.b(-0.29, 0.29, 1.94, 2.52, 0.66, 1.8, 'glass')              # pilot's side and roof panes
+    can.b(-0.25, 0.25, 2.52, 2.58, 0.7, 1.6, 'glass')
+    body.b(-0.2, 0.2, 2.24, 2.27, 2.02, 2.78, 'dark')                # gunner's roof frame
+    body.b(-0.25, 0.25, 2.58, 2.6, 0.74, 1.55, 'dark')               # pilot's roof frame
+    body.sym(0.27, 0.29, 1.78, 2.24, 2.38, 2.42, 'dark')             # side frames
+    body.sym(0.29, 0.31, 1.94, 2.52, 1.2, 1.24, 'dark')
+    body.sym(0.27, 0.29, 1.72, 2.24, 2.82, 2.86, 'dark')
+    body.b(-0.03, 0.03, 2.24, 2.27, 2.78, 2.98, 'dark')
+    body.b(-0.31, 0.31, 1.9, 1.96, 0.6, 1.86, 'dark')                # sill
+    body.b(-0.31, 0.31, 1.74, 1.8, 1.86, 2.9, 'dark')
+    # ---- engine nacelles high on the sides, intakes forward, exhausts turned outwards
     for sg in (-1, 1):
-        x0, x1 = sorted((sg * 0.48, sg * 0.95))
-        body.b(x0, x1, 1.72, 2.32, -1.5, 0.28, 'paint')
-        body.b(x0 + 0.06, x1 - 0.06, 1.8, 2.24, 0.28, 0.36, 'black')  # intake
-        body.b(x0 + 0.04, x1 - 0.04, 1.76, 2.28, 0.26, 0.3, 'dark')
-        body.b(x0 + 0.05, x1 - 0.05, 1.82, 2.22, -1.62, -1.5, 'black')  # exhaust
-        body.b(x0, x1, 2.32, 2.36, -1.3, 0.1, 'dark')                # cowling seam
-    # rotor mast fairing and the IR jammer behind it
-    body.b(-0.3, 0.3, 2.42, 2.7, -1.0, 0.2, 'paint')
-    body.b(-0.14, 0.14, 2.7, 3.02, -0.47, -0.19, 'dark')            # mast
-    body.b(-0.12, 0.12, 2.42, 2.66, -1.4, -1.12, 'dark')
-    body.b(-0.08, 0.08, 2.66, 2.72, -1.34, -1.18, 'glass')
-    # stub wings with two pylons each, wingtip stations
-    body.sym(0.5, 2.0, 1.44, 1.56, -0.5, 0.32, 'paint')
-    body.sym(1.95, 2.05, 1.38, 1.6, -0.55, 0.36, 'dark')
-    body.sym(1.0, 1.1, 1.3, 1.44, -0.4, 0.2, 'dark')                 # inner pylons
-    body.sym(1.65, 1.75, 1.3, 1.44, -0.4, 0.2, 'dark')               # outer pylons
+        x0, x1 = sorted((sg * 0.37, sg * 0.74))
+        xi0, xi1 = sorted((sg * 0.42, sg * 0.69))
+        body.b(x0, x1, 1.86, 2.3, -1.35, 0.2, 'paint')
+        body.b(xi0, xi1, 1.8, 2.36, -1.3, 0.15, 'paint')              # rounded off top and bottom
+        body.b(xi0 + 0.03, xi1 - 0.03, 1.9, 2.26, 0.2, 0.28, 'black')   # intake
+        body.b(x0, x1, 1.84, 2.32, 0.18, 0.22, 'dark')
+        ex0, ex1 = sorted((sg * 0.6, sg * 0.86))
+        body.b(ex0, ex1, 1.94, 2.2, -1.5, -1.2, 'dark')               # exhaust suppressor
+        eo0, eo1 = sorted((sg * 0.86, sg * 0.88))
+        body.b(eo0, eo1, 1.98, 2.16, -1.46, -1.24, 'black')
+        body.b(x0, x1, 2.3, 2.33, -1.1, 0.0, 'dark')                 # cowling seam
+    # IR jammer on the deck behind the mast
+    body.b(-0.11, 0.11, 2.28, 2.5, -1.35, -1.1, 'dark')
+    body.b(-0.07, 0.07, 2.5, 2.56, -1.3, -1.15, 'glass')
+    # ---- stub wings: thin, two pylons each, wingtip stations
+    body.sym(0.37, 1.85, 1.44, 1.52, -0.42, 0.22, 'paint')
+    body.sym(0.37, 1.85, 1.46, 1.5, 0.22, 0.3, 'paint')              # rounded leading edge
+    body.sym(1.8, 1.9, 1.38, 1.58, -0.46, 0.3, 'dark')
+    body.sym(0.95, 1.03, 1.3, 1.44, -0.3, 0.12, 'dark')              # inner pylons
+    body.sym(1.5, 1.58, 1.3, 1.44, -0.3, 0.12, 'dark')               # outer pylons
     # rocket pods on the inner pylons (19 tubes behind a perforated face)
     for sg in (-1, 1):
-        x = sg * 1.05
-        body.cyl_z(f'pod_{"l" if sg < 0 else "r"}', x, 1.06, -0.15, 0.22, 1.5, 'paint', n=4)
-        body.b(x - 0.15, x + 0.15, 0.91, 1.21, 0.6, 0.62, 'black')
-        for dx in (-0.08, 0.0, 0.08):
-            for dy in (-0.08, 0.0, 0.08):
-                body.b(x + dx - 0.025, x + dx + 0.025, 1.06 + dy - 0.025, 1.06 + dy + 0.025, 0.62, 0.63, 'steel')
-        body.b(x - 0.16, x + 0.16, 0.9, 1.22, -0.92, -0.9, 'dark')
-    # tail boom, fin, stabiliser
-    body.b(-0.36, 0.36, 1.55, 2.2, -2.8, -1.6, 'paint')
-    body.b(-0.28, 0.28, 1.66, 2.14, -4.0, -2.8, 'paint')
-    body.b(-0.22, 0.22, 1.72, 2.1, -4.9, -4.0, 'paint')
-    body.b(-0.07, 0.07, 2.1, 2.7, -5.0, -4.35, 'paint')
-    body.b(-0.07, 0.07, 2.7, 3.3, -5.25, -4.65, 'paint')
-    body.b(-0.08, 0.08, 3.3, 3.36, -5.27, -4.67, 'dark')
-    body.b(-0.9, 0.9, 1.96, 2.02, -4.85, -4.45, 'paint')              # stabiliser
-    body.sym(0.88, 0.92, 1.9, 2.14, -4.88, -4.42, 'dark')
-    body.b(-0.04, 0.04, 2.2, 2.26, -4.3, -1.6, 'dark')                # drive shaft cover
-    body.b(0.07, 0.2, 2.86, 3.04, -5.04, -4.86, 'dark')               # tail rotor gearbox
-    body.sym(0.36, 0.38, 1.6, 2.15, -2.6, -1.8, 'dark')               # access panels
-    body.b(-0.06, 0.06, 2.42, 2.8, -2.2, -2.14, 'black')              # antenna
-    body.sym(0.48, 0.5, 1.0, 1.05, -0.5, 1.5, 'dark')                 # side step strip
-    body.sym(0.5, 0.52, 1.25, 1.75, 1.45, 2.4, 'dark')                # gunner door seam
-    # landing gear: two main wheels on trailing struts, tail wheel
+        x = sg * 0.99
+        body.cyl_z(f'pod_{"l" if sg < 0 else "r"}', x, 1.08, -0.1, 0.2, 1.4, 'paint', n=4)
+        body.b(x - 0.14, x + 0.14, 0.94, 1.22, 0.6, 0.62, 'black')
+        for dx in (-0.075, 0.0, 0.075):
+            for dy in (-0.075, 0.0, 0.075):
+                body.b(x + dx - 0.022, x + dx + 0.022, 1.08 + dy - 0.022, 1.08 + dy + 0.022, 0.62, 0.63, 'steel')
+        body.b(x - 0.15, x + 0.15, 0.93, 1.23, -0.82, -0.8, 'dark')
+    # ---- tail boom tapering back, swept fin, stabiliser with end plates
+    sec(-2.7, -1.5, 0.3, 1.52, 2.24, 0.1)
+    sec(-3.9, -2.7, 0.24, 1.62, 2.16, 0.08)
+    sec(-4.95, -3.9, 0.18, 1.7, 2.08, 0.06)
+    body.b(-0.06, 0.06, 2.08, 2.5, -5.0, -4.3, 'paint')             # fin, swept back in steps
+    body.b(-0.06, 0.06, 2.5, 2.9, -5.12, -4.55, 'paint')
+    body.b(-0.06, 0.06, 2.9, 3.3, -5.24, -4.75, 'paint')
+    body.b(-0.07, 0.07, 3.3, 3.35, -5.26, -4.8, 'dark')
+    body.b(-0.85, 0.85, 1.92, 1.98, -4.9, -4.48, 'paint')            # stabiliser
+    body.sym(0.83, 0.87, 1.8, 2.16, -4.92, -4.46, 'dark')             # end plates
+    body.b(-0.03, 0.03, 2.24, 2.29, -4.3, -1.5, 'dark')               # drive shaft cover
+    body.b(0.06, 0.18, 2.86, 3.04, -5.04, -4.86, 'dark')              # tail rotor gearbox
+    body.sym(0.29, 0.31, 1.62, 2.14, -2.6, -1.8, 'dark')              # access panels
+    body.b(-0.05, 0.05, 2.24, 2.6, -2.2, -2.14, 'black')              # antenna
+    body.sym(0.36, 0.38, 0.96, 1.0, -0.6, 1.5, 'dark')                # side step strip
+    body.sym(0.33, 0.35, 1.0, 1.7, 1.95, 2.75, 'dark')                # gunner door seam
+    body.sym(0.35, 0.37, 1.0, 1.86, 0.65, 1.75, 'dark')               # pilot door seam
+    # ---- landing gear: two main wheels on trailing struts, tail wheel
     for sg, nm in ((-1, 'gear_l'), (1, 'gear_r')):
         x = sg * 0.8
         g = body
-        g.b(min(x, sg * 0.5), max(x, sg * 0.5), 0.78, 0.86, 1.2, 1.4, 'dark')   # cross strut
-        g.b(x - 0.04, x + 0.04, 0.24, 0.86, 1.08, 1.2, 'steel')               # leg
+        g.b(min(x, sg * 0.35), max(x, sg * 0.35), 0.86, 0.94, 1.2, 1.36, 'dark')  # cross strut
+        g.b(x - 0.04, x + 0.04, 0.24, 0.94, 1.08, 1.2, 'steel')               # leg
         body.cyl_x(nm, x + sg * 0.06, 0.24, 1.14, 0.24, 0.14, 'tire', n=4)
-    body.b(-0.05, 0.05, 1.0, 1.72, -4.85, -4.2, 'paint')              # ventral fin carrying the tail wheel
-    body.b(-0.05, 0.05, 0.55, 1.0, -4.85, -4.5, 'paint')
+    body.b(-0.04, 0.04, 1.0, 1.72, -4.85, -4.2, 'paint')              # ventral fin carrying the tail wheel
+    body.b(-0.04, 0.04, 0.55, 1.0, -4.85, -4.5, 'paint')
     body.b(-0.035, 0.035, 0.2, 0.55, -4.72, -4.6, 'steel')
     body.cyl_x('gear_t', 0, 0.14, -4.66, 0.14, 0.1, 'tire', n=3)
     # chin turret with the 30 mm chain gun
@@ -1209,9 +1231,9 @@ def helicopter():
         bl.b(0.22, 0.26, 2.27, 2.37, -5.0, -4.9, 'tip')
     # ---- upgrades
     arm = root.child('upg_armor')
-    arm.sym(0.5, 0.55, 0.86, 1.82, 0.2, 2.4, 'armor')                 # cockpit side plates
-    arm.sym(0.95, 0.99, 1.74, 2.3, -1.4, 0.2, 'armor')               # nacelle plates
-    arm.b(-0.38, 0.38, 0.72, 0.78, 1.6, 2.6, 'armor')                 # belly plate
+    arm.sym(0.35, 0.39, 0.92, 1.72, 0.6, 2.7, 'armor')                # cockpit side plates
+    arm.sym(0.74, 0.78, 1.86, 2.3, -1.25, 0.1, 'armor')               # nacelle plates
+    arm.b(-0.26, 0.26, 0.72, 0.77, 1.5, 2.7, 'armor')                 # belly plate
     atgm = root.child('upg_atgm')
     for sg in (-1, 1):
         x = sg * 1.7
@@ -1229,14 +1251,14 @@ def helicopter():
     flir.b(-0.26, 0.26, 3.6, 3.66, -0.59, -0.07, 'black')
     fl = root.child('upg_flares')
     for sg in (-1, 1):
-        x0, x1 = sorted((sg * 0.36, sg * 0.46))
-        fl.b(x0, x1, 1.62, 2.0, -2.5, -2.0, 'dark')
+        x0, x1 = sorted((sg * 0.3, sg * 0.4))
+        fl.b(x0, x1, 1.66, 2.04, -2.5, -2.0, 'dark')
         for z in (-2.4, -2.25, -2.1):
-            for y in (1.7, 1.86):
+            for y in (1.74, 1.9):
                 fl.b(x0 - 0.01 if sg < 0 else x1, x0 if sg < 0 else x1 + 0.01, y, y + 0.1, z, z + 0.1, 'black')
     tanks = root.child('upg_fuel')
     for sg in (-1, 1):
-        x = sg * 0.66
+        x = sg * 0.6
         tanks.cyl_z(f'sponson_{"l" if sg < 0 else "r"}', x, 1.16, -0.5, 0.2, 1.8, 'paint', n=4)
         tanks.b(x - 0.12, x + 0.12, 1.05, 1.27, 0.4, 0.46, 'dark')
         tanks.b(x - 0.06, x + 0.06, 1.34, 1.42, -0.2, -0.05, 'dark')   # filler cap
