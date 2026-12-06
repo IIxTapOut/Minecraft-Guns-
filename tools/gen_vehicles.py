@@ -22,6 +22,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, '..', 'src', 'main', 'resources', 'assets', 'modernarms')
 JAVA = os.path.join(HERE, '..', 'src', 'main', 'java', 'de', 'modernarms', 'client', 'model', 'VehicleModels.java')
 U = 32  # model units per block
+# Aircraft are built at player-fit proportions and then brought up to the size of the ground vehicles (which are
+# some 85-100 % of the real thing: jeep, tank, IFV): k times, about their origin; cockpits stay at human scale.
+# (The same factors are in VehicleType: .scale(...))
+HELI_K, PREDATOR_K, A10_K, F35_K, EF_K, B21_K, AC130_K = 1.5, 1.3, 1.6, 1.55, 1.5, 3.6, 3.0
 
 # ------------------------------------------------------------------ geometry
 
@@ -36,6 +40,8 @@ class Part:
     def __init__(self, name, pivot=(0, 0, 0), rot=(0, 0, 0)):
         self.name, self.pivot, self.rot = name, tuple(pivot), tuple(rot)
         self.boxes, self.children = [], []
+        # crew-scale part: when the vehicle is scaled up, it keeps its size and only moves with this point
+        self.anchor = None
 
     def b(self, x0, x1, y0, y1, z0, z1, mat):
         self.boxes.append(Box(x0, x1, y0, y1, z0, z1, mat))
@@ -195,6 +201,37 @@ class Part:
         yield self
         for c in self.children:
             yield from c.walk()
+
+
+def crew_part(parent, name, anchor):
+    """A part at human scale (seats, sticks, panels, consoles): scale_vehicle moves it with its anchor instead of
+    enlarging it, so the cockpit still fits a player when the airframe around it grows."""
+    c = parent.child(name, anchor)
+    c.anchor = tuple(anchor)
+    return c
+
+
+def scale_vehicle(root, k, tex=1):
+    """Enlarges a vehicle k times about its origin (airframes built at player-fit proportions, brought up to the
+    size of the ground vehicles). Crew parts only move: by (k - 1) times their anchor, so whatever sat at the
+    anchor ends up where the anchor goes. tex: the texture keeps tex times fewer texels per block (big airframes
+    would otherwise need a texture too large to load)."""
+    def rec(p, off):
+        if off is None and p.anchor is not None:
+            off = tuple((k - 1) * a for a in p.anchor)
+        if off is None:
+            p.pivot = tuple(c * k for c in p.pivot)
+            for bx in p.boxes:
+                bx.x0, bx.x1, bx.y0, bx.y1, bx.z0, bx.z1 = (c * k for c in (bx.x0, bx.x1, bx.y0, bx.y1, bx.z0, bx.z1))
+        else:
+            p.pivot = tuple(c + o for c, o in zip(p.pivot, off))
+            for bx in p.boxes:
+                bx.x0 += off[0]; bx.x1 += off[0]; bx.y0 += off[1]; bx.y1 += off[1]; bx.z0 += off[2]; bx.z1 += off[2]
+        for c in p.children:
+            rec(c, off)
+    rec(root, None)
+    root.tex = tex
+    return root
 
 
 # ------------------------------------------------------------------ materials
@@ -442,14 +479,20 @@ class Packer:
 
 
 def bake(vid, root, painter):
+    """Packs every box's UV region and paints it. With a texture scale t (scale_vehicle) the regions are laid out
+    in a t times larger "virtual" texture (one texel per model unit, as the boxes expect) and painted at 1/t of
+    that size; the model reads the texture with texScale t."""
+    t = getattr(root, 'tex', 1)
     boxes = [(p, bx) for p in root.walk() for bx in p.boxes]
     regions = []
     for p, bx in boxes:
         w, h, d = box_dims(bx)
-        regions.append((2 * d + 2 * w, d + h, p, bx))
+        rw, rh = 2 * d + 2 * w, d + h
+        # (whole real texels per region, so neighbouring boxes never share one)
+        regions.append((-(-rw // t) * t, -(-rh // t) * t, p, bx))
     order = sorted(range(len(regions)), key=lambda i: (-regions[i][1], -regions[i][0]))
     area = sum(r[0] * r[1] for r in regions)
-    width = 64
+    width = 64 * t
     while width * width < area * 1.15 or width < max(r[0] for r in regions):
         width *= 2
     pk = Packer(width)
@@ -457,10 +500,10 @@ def bake(vid, root, painter):
     for i in order:
         rw, rh, p, bx = regions[i]
         uv[id(bx)] = pk.place(rw, rh)
-    height = 64
+    height = 64 * t
     while height < pk.y + pk.row:
         height *= 2
-    img = np.zeros((height, width, 4))
+    img = np.zeros((height // t, width // t, 4))
     rng = np.random.default_rng(painter.seed)
     for p, bx in boxes:
         u, v = uv[id(bx)]
@@ -469,31 +512,36 @@ def bake(vid, root, painter):
         x0, x1, y0, y1, z0, z1 = bx.x0, bx.x1, bx.y0, bx.y1, bx.z0, bx.z1
         def grid(a0, a1, n):
             return a0 + (np.arange(n) + 0.5) / n * (a1 - a0)
-        gx, gy, gz = grid(x0, x1, w), grid(y1, y0, h), grid(z0, z1, d)
         faces = [
-            ('top', u + d, v, w, d, lambda: np.meshgrid(gx[::-1], 0, gz)),
+            ('top', u + d, v, w, d, None),
             ('bottom', u + d + w, v, w, d, None),
             ('side', u, v + d, d, h, 'x0'), ('side', u + d, v + d, w, h, 'z0'),
             ('side', u + d + w, v + d, d, h, 'x1'), ('side', u + 2 * d + w, v + d, w, h, 'z1'),
         ]
         for kind, fu, fv, fw, fh, axis in faces:
+            # the face in real texels: from the texel its start falls in to the one its end falls in
+            ru0, rv0 = fu // t, fv // t
+            rfw, rfh = max(1, -(-(fu + fw) // t) - ru0), max(1, -(-(fv + fh) // t) - rv0)
             if kind in ('top', 'bottom'):
-                X = np.tile(gx[::-1][None, :], (fh, 1)); Z = np.tile(gz[:, None], (1, fw))
-                Y = np.full((fh, fw), y1 if kind == 'top' else y0)
+                gx, gz = grid(x0, x1, rfw), grid(z0, z1, rfh)
+                X = np.tile(gx[::-1][None, :], (rfh, 1)); Z = np.tile(gz[:, None], (1, rfw))
+                Y = np.full((rfh, rfw), y1 if kind == 'top' else y0)
             elif axis in ('x0', 'x1'):
-                Z = np.tile(gz[None, :], (fh, 1)); Y = np.tile(gy[:, None], (1, fw))
-                X = np.full((fh, fw), x0 if axis == 'x0' else x1)
+                gz, gy = grid(z0, z1, rfw), grid(y1, y0, rfh)
+                Z = np.tile(gz[None, :], (rfh, 1)); Y = np.tile(gy[:, None], (1, rfw))
+                X = np.full((rfh, rfw), x0 if axis == 'x0' else x1)
             else:
-                X = np.tile(gx[None, :], (fh, 1)); Y = np.tile(gy[:, None], (1, fw))
-                Z = np.full((fh, fw), z0 if axis == 'z0' else z1)
-            img[fv:fv + fh, fu:fu + fw] = painter.face(bx.mat, kind, X, Y, Z, fw, fh, bx, rng)
+                gx, gy = grid(x0, x1, rfw), grid(y1, y0, rfh)
+                X = np.tile(gx[None, :], (rfh, 1)); Y = np.tile(gy[:, None], (1, rfw))
+                Z = np.full((rfh, rfw), z0 if axis == 'z0' else z1)
+            img[rv0:rv0 + rfh, ru0:ru0 + rfw] = painter.face(bx.mat, kind, X, Y, Z, rfw, rfh, bx, rng)
     out = os.path.join(RES, 'textures', 'entity', 'vehicle', vid + '.png')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     Image.fromarray(img.astype(np.uint8), 'RGBA').save(out, optimize=True)
-    return uv, width, height
+    return uv, width // t, height // t
 
 
-def java_part(p, parent, uv, lines, var_of, counter):
+def java_part(p, parent, uv, lines, var_of, counter, tex=1):
     v = f'p{counter[0]}'; counter[0] += 1
     var_of[p.name] = v
     cubes = 'CubeListBuilder.create()'
@@ -503,7 +551,10 @@ def java_part(p, parent, uv, lines, var_of, counter):
         mx = to_units(bx.x0) - to_units(p.pivot[0])
         my = -(to_units(bx.y1) - to_units(p.pivot[1]))
         mz = to_units(bx.z0) - to_units(p.pivot[2])
-        cubes += f'.texOffs({u0}, {v0}).addBox({mx}f, {my}f, {mz}f, {w}f, {h}f, {d}f)'
+        if tex == 1:
+            cubes += f'.texOffs({u0}, {v0}).addBox({mx}f, {my}f, {mz}f, {w}f, {h}f, {d}f)'
+        else:
+            cubes += f'.texOffs({u0}, {v0}).addBox({mx}f, {my}f, {mz}f, {w}f, {h}f, {d}f, CubeDeformation.NONE, {tex}f, {tex}f)'
     if parent is None:
         ox = oy = oz = 0
     else:
@@ -515,7 +566,7 @@ def java_part(p, parent, uv, lines, var_of, counter):
     pv = 'root' if parent is None else var_of[parent.name]
     lines.append(f'        PartDefinition {v} = {pv}.addOrReplaceChild("{p.name}", {cubes}, {pose});')
     for c in p.children:
-        java_part(c, p, uv, lines, var_of, counter)
+        java_part(c, p, uv, lines, var_of, counter, tex)
 
 
 def part_paths(root):
@@ -538,7 +589,7 @@ def write_java(vehicles):
     for vid, root, uv, tw, th in vehicles:
         paths.append(f'        PATHS.put("{vid}", new String[]{{' + ', '.join(f'"{x}"' for x in part_paths(root)) + '});')
         lines = []
-        java_part(root, None, uv, lines, {}, [0])
+        java_part(root, None, uv, lines, {}, [0], getattr(root, 'tex', 1))
         methods.append(f'''    public static LayerDefinition {vid}() {{
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -549,6 +600,7 @@ def write_java(vehicles):
     java = f'''package de.modernarms.client.model;
 
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -1291,41 +1343,44 @@ def helicopter():
     # blast shield between the seats, the pilot's windscreen rising behind the gunner's roof
     body.b(-0.31, 0.31, 1.86, 2.04, 1.5, 1.56, 'paint')
     # ---- inside. Gunner: the sight console with its hood and hand grips in the middle, a display either side
-    body.b(-0.29, 0.29, 1.0, 1.02, 1.56, 2.6, 'dark')                  # floor mat
-    body.b(-0.13, 0.13, 1.0, 1.82, 2.4, 2.58, 'dark')                 # sight console
-    body.b(-0.11, 0.11, 1.82, 1.9, 2.34, 2.58, 'black')               # hood over the eyepiece
-    body.b(-0.07, 0.07, 1.74, 1.82, 2.38, 2.4, 'glass')
-    body.sym(0.13, 0.18, 1.66, 1.76, 2.34, 2.42, 'black')             # hand grips
-    body.sym(0.13, 0.29, 1.48, 1.84, 2.5, 2.58, 'panel')
-    body.sym(0.15, 0.27, 1.64, 1.82, 2.49, 2.5, 'mfd')
-    body.b(-0.29, 0.29, 1.84, 1.88, 2.42, 2.62, 'dark')               # glare shield
-    body.sym(0.17, 0.29, 1.38, 1.46, 1.72, 2.4, 'panel')              # side consoles
-    body.b(-0.17, 0.17, 1.02, 1.12, 1.82, 2.12, 'dark')               # seat
-    body.b(-0.17, 0.17, 1.12, 1.2, 1.9, 2.2, 'seat')
-    body.b(-0.17, 0.17, 1.2, 2.0, 1.84, 1.91, 'seat')
-    body.b(-0.12, 0.12, 2.0, 2.22, 1.85, 1.9, 'seat')
-    body.sym(0.14, 0.17, 1.2, 1.4, 1.91, 2.15, 'dark')               # seat sides
+    # (crew parts: they keep their size when the airframe is scaled up, anchored at the canopy sills)
+    cg = crew_part(body, 'crew_g', (0, 1.86, 2.05))
+    cg.b(-0.29 * HELI_K, 0.29 * HELI_K, 1.0, 1.02, 1.56, 2.6, 'dark')       # floor mat
+    cg.b(-0.13, 0.13, 1.0, 1.82, 2.4, 2.58, 'dark')                 # sight console
+    cg.b(-0.11, 0.11, 1.82, 1.9, 2.34, 2.58, 'black')               # hood over the eyepiece
+    cg.b(-0.07, 0.07, 1.74, 1.82, 2.38, 2.4, 'glass')
+    cg.sym(0.13, 0.18, 1.66, 1.76, 2.34, 2.42, 'black')             # hand grips
+    cg.sym(0.13, 0.29, 1.48, 1.84, 2.5, 2.58, 'panel')
+    cg.sym(0.15, 0.27, 1.64, 1.82, 2.49, 2.5, 'mfd')
+    cg.b(-0.29, 0.29, 1.84, 1.88, 2.42, 2.62, 'dark')               # glare shield
+    cg.sym(0.17, 0.29, 1.38, 1.46, 1.72, 2.4, 'panel')              # side consoles
+    cg.b(-0.17, 0.17, 1.02, 1.12, 1.82, 2.12, 'dark')               # seat
+    cg.b(-0.17, 0.17, 1.12, 1.2, 1.9, 2.2, 'seat')
+    cg.b(-0.17, 0.17, 1.2, 2.0, 1.84, 1.91, 'seat')
+    cg.b(-0.12, 0.12, 2.0, 2.22, 1.85, 1.9, 'seat')
+    cg.sym(0.14, 0.17, 1.2, 1.4, 1.91, 2.15, 'dark')               # seat sides
     # pilot: instrument panel with two large displays under a glare shield, stick, collective, side consoles
-    body.b(-0.31, 0.31, 1.0, 1.02, 0.36, 1.5, 'dark')                 # floor mat
-    body.b(-0.31, 0.31, 1.4, 1.76, 1.4, 1.5, 'panel')                 # lower panel
-    body.beam('ipanel', -0.31, 0.31, (1.48, 2.06), (1.3, 1.76), 0.05, 'panel')   # upper panel, leaning back
+    cp = crew_part(body, 'crew_p', (0, 1.9, 0.9))
+    cp.b(-0.31 * HELI_K, 0.31 * HELI_K, 1.0, 1.02, 0.36, 1.5, 'dark')      # floor mat
+    cp.b(-0.31, 0.31, 1.4, 1.76, 1.4, 1.5, 'panel')                 # lower panel
+    cp.beam('ipanel', -0.31, 0.31, (1.48, 2.06), (1.3, 1.76), 0.05, 'panel')   # upper panel, leaning back
     for sg, nm in ((-1, 'l'), (1, 'r')):
         a, b = sorted((sg * 0.04, sg * 0.29))
-        body.beam(f'mfd_{nm}', a, b, (1.439, 2.04), (1.309, 1.823), 0.05, 'mfd')
-    body.b(-0.04, 0.04, 1.52, 1.7, 1.39, 1.4, 'mfd')
-    body.b(-0.31, 0.31, 2.06, 2.1, 1.46, 1.52, 'dark')                # glare shield
-    body.b(-0.08, 0.08, 1.0, 1.55, 1.42, 1.5, 'dark')                 # pedestal under the panel
-    body.sym(0.1, 0.18, 1.0, 1.08, 1.3, 1.42, 'steel')                # pedals
-    body.b(-0.02, 0.02, 1.0, 1.58, 1.18, 1.22, 'steel')               # cyclic stick
-    body.b(-0.035, 0.035, 1.58, 1.72, 1.17, 1.23, 'black')
-    body.beam('collective', 0.22, 0.26, (0.82, 1.4), (1.18, 1.54), 0.04, 'steel')
-    body.b(0.21, 0.27, 1.52, 1.6, 1.14, 1.24, 'black')
-    body.sym(0.19, 0.31, 1.46, 1.56, 0.74, 1.36, 'panel')             # side consoles
-    body.b(-0.15, 0.15, 1.0, 1.32, 0.8, 1.05, 'dark')                 # seat
-    body.b(-0.18, 0.18, 1.32, 1.42, 0.77, 1.1, 'seat')
-    body.b(-0.18, 0.18, 1.42, 2.25, 0.7, 0.77, 'seat')
-    body.b(-0.13, 0.13, 2.25, 2.45, 0.7, 0.76, 'seat')
-    body.sym(0.15, 0.18, 1.42, 1.62, 0.77, 1.02, 'dark')
+        cp.beam(f'mfd_{nm}', a, b, (1.439, 2.04), (1.309, 1.823), 0.05, 'mfd')
+    cp.b(-0.04, 0.04, 1.52, 1.7, 1.39, 1.4, 'mfd')
+    cp.b(-0.31, 0.31, 2.06, 2.1, 1.46, 1.52, 'dark')                # glare shield
+    cp.b(-0.08, 0.08, 1.0, 1.55, 1.42, 1.5, 'dark')                 # pedestal under the panel
+    cp.sym(0.1, 0.18, 1.0, 1.08, 1.3, 1.42, 'steel')                # pedals
+    cp.b(-0.02, 0.02, 1.0, 1.58, 1.18, 1.22, 'steel')               # cyclic stick
+    cp.b(-0.035, 0.035, 1.58, 1.72, 1.17, 1.23, 'black')
+    cp.beam('collective', 0.22, 0.26, (0.82, 1.4), (1.18, 1.54), 0.04, 'steel')
+    cp.b(0.21, 0.27, 1.52, 1.6, 1.14, 1.24, 'black')
+    cp.sym(0.19, 0.31, 1.46, 1.56, 0.74, 1.36, 'panel')             # side consoles
+    cp.b(-0.15, 0.15, 1.0, 1.32, 0.8, 1.05, 'dark')                 # seat
+    cp.b(-0.18, 0.18, 1.32, 1.42, 0.77, 1.1, 'seat')
+    cp.b(-0.18, 0.18, 1.42, 2.25, 0.7, 0.77, 'seat')
+    cp.b(-0.13, 0.13, 2.25, 2.45, 0.7, 0.76, 'seat')
+    cp.sym(0.15, 0.18, 1.42, 1.62, 0.77, 1.02, 'dark')
     can.b(-0.31, 0.31, 2.04, 2.46, 1.5, 1.56, 'glass')
     can.beam('ws_p', -0.28, 0.28, (1.5, 2.46), (1.28, 2.7), 0.04, 'glass')
     can.b(-0.36, 0.36, 1.9, 2.3, 0.36, 1.5, 'glass')
@@ -1467,7 +1522,7 @@ def helicopter():
         tanks.cyl_z(f'sponson_{"l" if sg < 0 else "r"}', x, 1.1, -1.4, 0.19, 1.4, 'paint', n=4)
         tanks.b(x - 0.12, x + 0.12, 0.99, 1.21, -0.72, -0.66, 'dark')
         tanks.b(x - 0.06, x + 0.06, 1.28, 1.34, -1.6, -1.45, 'dark')   # filler cap
-    return root, Painter('attack_helicopter', 'heli')
+    return scale_vehicle(root, HELI_K), Painter('attack_helicopter', 'heli')
 
 
 def hmg_tripod():
@@ -2326,7 +2381,7 @@ def predator():
         m.b(x - 0.05, x + 0.05, 0.47, 0.57, 0.67, 0.72, 'dark')
         m.b(x - 0.14, x + 0.14, 0.51, 0.53, -0.22, -0.12, 'dark')
         m.b(x - 0.01, x + 0.01, 0.38, 0.66, -0.22, -0.12, 'dark')
-    return root, Painter('predator', 'drone')
+    return scale_vehicle(root, PREDATOR_K), Painter('predator', 'drone')
 
 
 def hollow_section(body, z0, z1, w, y0, rail, ch, hw, floor, mat='paint'):
@@ -2340,10 +2395,13 @@ def hollow_section(body, z0, z1, w, y0, rail, ch, hw, floor, mat='paint'):
         body.b(a, b, rail - ch, rail, z0, z1, mat)
 
 
-def jet_cockpit(body, cz, eye, hw, floor, d=0.6, hud=True, stick_x=0.0, seats=(0.0,)):
+def jet_cockpit(body, cz, eye, hw, floor, d=0.6, hud=True, stick_x=0.0, seats=(0.0,), anchor_y=None):
     """Cockpit tub of a jet, seen by its pilot: floor and side walls, side consoles, the tilted instrument panel with
     its displays, the glare shield (and the head-up display's frame on fighters), stick, throttle and seats.
-    cz: seat z, eye: the pilot's eye height, hw: half width of the tub, d: distance from the eye to the panel."""
+    cz: seat z, eye: the pilot's eye height, hw: half width of the tub, d: distance from the eye to the panel.
+    The tub is a crew part (human scale) anchored at (0, anchor_y, cz): anchor_y is the canopy rail, so a scaled-up
+    airframe keeps the rail where the pilot's eye expects it. hw is given at the scaled size (the airframe's)."""
+    body = crew_part(body, 'crew_%d' % len(body.children), (0, floor if anchor_y is None else anchor_y, cz))
     body.b(-hw, hw, floor, floor + 0.03, cz - 0.55, cz + d + 0.25, 'cockpit')
     for sg in (-1, 1):
         a, b = sorted((sg * (hw - 0.03), sg * hw))
@@ -2391,7 +2449,7 @@ def a10():
     body.oct(-0.38, 0.38, 0.75, 1.55, -3.2, 1.75, 0.13, 'paint')
     hollow_section(body, 1.75, 3.15, 0.38, 0.75, 1.55, 0.13, 0.3, 1.0)
     body.oct(-0.38, 0.38, 0.75, 1.55, 3.15, 3.2, 0.13, 'paint')
-    jet_cockpit(body, 2.3, 1.94, 0.3, 1.0)
+    jet_cockpit(body, 2.3, 1.94, 0.3 * A10_K, 1.0, anchor_y=1.55)
     body.oct(-0.35, 0.35, 0.78, 1.52, 3.2, 3.6, 0.13, 'paint')
     body.oct(-0.3, 0.3, 0.82, 1.45, 3.6, 3.9, 0.12, 'paint')
     body.oct(-0.24, 0.24, 0.85, 1.36, 3.9, 4.12, 0.1, 'paint')
@@ -2476,7 +2534,7 @@ def a10():
         bm.b(x - 0.2, x + 0.2, 0.51, 0.53, -0.38, -0.2, 'dark')
         bm.b(x - 0.01, x + 0.01, 0.32, 0.72, -0.38, -0.2, 'dark')
         bm.b(x - 0.155, x + 0.155, 0.37, 0.67, 0.62, 0.66, 'tip')
-    return root, Painter('a10', 'ghost')
+    return scale_vehicle(root, A10_K), Painter('a10', 'ghost')
 
 
 def f35():
@@ -2490,7 +2548,7 @@ def f35():
     hollow_section(body, 1.9, 2.5, 0.6, 0.78, 1.45, 0.15, 0.36, 0.95)
     hollow_section(body, 2.5, 2.75, 0.48, 0.82, 1.42, 0.14, 0.36, 0.95)
     body.oct(-0.48, 0.48, 0.82, 1.42, 2.75, 3.0, 0.14, 'paint')
-    jet_cockpit(body, 1.9, 1.84, 0.36, 0.95, stick_x=0.24)
+    jet_cockpit(body, 1.9, 1.84, 0.36 * F35_K, 0.95, stick_x=0.24 + 0.36 * (F35_K - 1), anchor_y=1.45)
     body.oct(-0.36, 0.36, 0.88, 1.36, 3.0, 3.45, 0.12, 'paint')
     body.oct(-0.25, 0.25, 0.94, 1.28, 3.45, 3.85, 0.09, 'paint')
     body.oct(-0.14, 0.14, 1.0, 1.2, 3.85, 4.15, 0.06, 'paint')
@@ -2541,7 +2599,7 @@ def f35():
     jet_gear(root, body, 'f', 0, 2.7, 0.17, 0.8)
     jet_gear(root, body, 'rr', 0.95, -0.9, 0.22, 0.8)
     jet_gear(root, body, 'rl', -0.95, -0.9, 0.22, 0.8)
-    return root, Painter('f35', 'stealth')
+    return scale_vehicle(root, F35_K), Painter('f35', 'stealth')
 
 
 def eurofighter():
@@ -2559,7 +2617,7 @@ def eurofighter():
     hollow_section(body, 2.8, 3.0, 0.34, 0.9, 1.5, 0.11, 0.3, 0.95)
     hollow_section(body, 1.6, 2.8, 0.38, 0.86, 1.54, 0.12, 0.3, 0.95)  # cockpit section
     body.oct(-0.38, 0.38, 0.86, 1.54, 1.5, 1.6, 0.12, 'paint')
-    jet_cockpit(body, 2.15, 1.8, 0.3, 0.95, stick_x=0.0)
+    jet_cockpit(body, 2.15, 1.8, 0.3 * EF_K, 0.95, stick_x=0.0, anchor_y=1.54)
     body.oct(-0.46, 0.46, 0.84, 1.5, -2.9, 1.5, 0.13, 'paint')       # centre and rear fuselage
     body.oct(-0.4, 0.4, 1.4, 1.62, -2.6, 1.2, 0.1, 'paint')          # spine behind the canopy
     body.oct(-0.5, 0.5, 0.86, 1.4, -3.5, -2.9, 0.12, 'paint')         # engine bay
@@ -2624,7 +2682,7 @@ def eurofighter():
     jet_gear(root, body, 'f', 0, 2.0, 0.16, 0.6)
     jet_gear(root, body, 'rr', 0.95, -1.1, 0.22, 0.95)
     jet_gear(root, body, 'rl', -0.95, -1.1, 0.22, 0.95)
-    return root, Painter('eurofighter', 'ghost')
+    return scale_vehicle(root, EF_K), Painter('eurofighter', 'ghost')
 
 
 def b21():
@@ -2657,7 +2715,7 @@ def b21():
         body.b(x - 0.26, x + 0.26, 1.06, 1.1, -1.5, -1.25, 'black')
     # the cockpit hump: rises from the nose, low windscreens in front, falls away behind
     # two seats side by side: floor just over the wing's centre section, walls up to the rail, a low roof over them
-    jet_cockpit(body, 1.25, 1.5, 0.48, 1.17, d=0.4, hud=False, seats=(-0.24, 0.24))
+    jet_cockpit(body, 1.25, 1.5, 0.48 * B21_K, 1.17, d=0.4, hud=False, seats=(-0.24, 0.24), anchor_y=1.44)
     for sg in (-1, 1):
         a, b = sorted((sg * 0.48, sg * 0.66))
         body.b(a, b, 1.0, 1.44, 0.6, 1.62, 'paint')                           # cockpit side walls
@@ -2688,7 +2746,7 @@ def b21():
     jet_gear(root, body, 'f', 0, 1.5, 0.17, 0.78)
     jet_gear(root, body, 'rr', 1.05, -0.4, 0.22, 0.85)
     jet_gear(root, body, 'rl', -1.05, -0.4, 0.22, 0.85)
-    return root, Painter('b21', 'ghost')
+    return scale_vehicle(root, B21_K, tex=2), Painter('b21', 'ghost')
 
 
 def ac130():
@@ -2723,7 +2781,7 @@ def ac130():
         body.b(a, b, 0.75, 1.5 if sg > 0 else 1.05, 2.4, 3.5, 'cockpit')
         body.b(a, b, 1.82, 1.9, 2.4, 3.5, 'cockpit')
     body.b(-0.56, 0.56, 1.86, 1.9, 2.4, 3.46, 'cockpit')
-    jet_cockpit(body, 3.1, 1.7, 0.52, 0.75, d=0.36, hud=False, seats=(-0.28, 0.28))
+    jet_cockpit(body, 3.1, 1.7, 0.52 * AC130_K, 0.75, d=0.36, hud=False, seats=(-0.28, 0.28), anchor_y=1.7)
     # gun deck: floor, lining, and the open gun port on the left
     body.b(-0.56, 0.56, 0.72, 0.75, -2.0, 2.36, 'cockpit')
     body.b(0.52, 0.56, 0.75, 1.9, -2.0, 2.36, 'cockpit')
@@ -2746,9 +2804,10 @@ def ac130():
     te = lambda x: -0.38 + 0.05 * x
     for sg in (-1, 1):
         sd = 'r' if sg > 0 else 'l'
-        body.wing('wing_' + sd, sg * 0.4, sg * 4.8, le, te, 1.95, 2.12, 'paint', steps=8, edge=0.1)
-        body.b(*sorted((sg * 4.8, sg * 4.95)), 1.97, 2.1, te(4.8) + 0.06, le(4.8) - 0.04, 'paint')
-        lo, hi = sorted((sg * 0.7, sg * 4.6))
+        # (a long, slender wing: the span is a third more than the fuselage is long)
+        body.wing('wing_' + sd, sg * 0.4, sg * 5.8, le, te, 1.95, 2.12, 'paint', steps=9, edge=0.1)
+        body.b(*sorted((sg * 5.8, sg * 5.95)), 1.97, 2.1, te(5.8) + 0.06, le(5.8) - 0.04, 'paint')
+        lo, hi = sorted((sg * 0.7, sg * 5.5))
         body.b(lo, hi, 2.11, 2.125, -0.36, -0.12, 'dark')                          # flaps
         for k, x in enumerate((1.55, 3.0)):
             x *= sg
@@ -2762,8 +2821,8 @@ def ac130():
         x = sg * 2.3
         body.cyl_z('tank_' + sd, x, 1.72, 0.25, 0.13, 1.7, 'paint', n=4)
         body.b(x - 0.02, x + 0.02, 1.82, 1.96, -0.1, 0.5, 'dark')
-    body.b(4.93, 4.97, 1.98, 2.08, 0.1, 0.5, 'green')
-    body.b(-4.97, -4.93, 1.98, 2.08, 0.1, 0.5, 'redlight')
+    body.b(5.93, 5.97, 1.98, 2.08, 0.05, 0.45, 'green')
+    body.b(-5.97, -5.93, 1.98, 2.08, 0.05, 0.45, 'redlight')
     # tail: the tall fin with its dorsal fillet, tailplane at its foot
     body.fin('fin', 0, 0.12, 1.95, 3.9, lambda y: -3.0 - (y - 1.95) * 0.5, lambda y: -4.6 - (y - 1.95) * 0.04,
              'paint', steps=7, edge=0.22)
@@ -2783,7 +2842,7 @@ def ac130():
     gun = tur.child('gun', (-0.3, 0.46, 3.25))
     gun.cyl_x('ball', -0.3, 0.46, 3.25, 0.12, 0.22, 'dark', n=4)
     gun.b(-0.36, -0.24, 0.41, 0.51, 3.36, 3.38, 'glass')
-    return root, Painter('ac130', 'ghost')
+    return scale_vehicle(root, AC130_K, tex=2), Painter('ac130', 'ghost')
 
 
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck,

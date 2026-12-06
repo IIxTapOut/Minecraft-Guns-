@@ -69,6 +69,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
             .turretRing(new Vec3(0, 0.7, 1.45))
             .turret(new Vec3(0, 0.62, 1.45), 7f, 5f, 15f, 60f, 1.35).traverseLimit(110f)
+            .scale(1.5).span(8.6).crew(new Vec3(0, 1.9, 0.9), 0).crew(new Vec3(0, 1.86, 2.05), 1)
             .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f).ability(Ability.MARK)),
     /**
      * Mine-resistant ambush-protected truck: a V-hull that shrugs off blasts from below, a remote weapon station on
@@ -210,6 +211,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.HELLFIRE)
             .turretRing(new Vec3(0, 0.62, 1.55))
             .turret(new Vec3(0, 0.42, 1.55), 20f, 15f, 15f, 90f, 0.3)
+            .scale(1.3).span(9.9)
             .camera(8f).wheels(1.4, 0.7, 0.14).fixedWing().remote().engine(1.6f).ability(Ability.ORBIT)
             .exhaust(new Vec3(0, 0.75, -2.6))),
     /**
@@ -225,6 +227,7 @@ public enum VehicleType {
             .mount(VehicleWeapon.GAU8, new Vec3(0, 0.55, 4.3), 0.3)
             .mount(VehicleWeapon.HYDRA, new Vec3(2.6, 0.55, 1.0), 0.8)
             .mount(VehicleWeapon.BOMB, new Vec3(1.5, 0.3, 0.4), 0)
+            .scale(1.6).span(9.6).crew(new Vec3(0, 1.55, 2.3), 0)
             .camera(16f).wheels(2.2, 1.3, 0.3).jet().engine(1.0f).exhaust(new Vec3(1.0, 1.95, -2.4))),
     /**
      * F-35 stealth multirole fighter: fast, an internal 25 mm cannon, heat-seeking missiles and bombs. The afterburner
@@ -239,6 +242,7 @@ public enum VehicleType {
             .mount(VehicleWeapon.JET_GUN, new Vec3(-0.55, 1.05, 2.4), 0.3)
             .mount(VehicleWeapon.AAM, new Vec3(1.8, 0.55, 0.0), 0.6)
             .mount(VehicleWeapon.BOMB, new Vec3(0.55, 0.35, 0.2), 0)
+            .scale(1.55).span(5.7).crew(new Vec3(0, 1.45, 1.9), 0)
             .camera(14f).wheels(1.8, 1.0, 0.25).jet().engine(1.0f).ability(Ability.AFTERBURNER)
             .exhaust(new Vec3(0, 1.0, -3.9))),
     /**
@@ -254,6 +258,7 @@ public enum VehicleType {
             .mount(VehicleWeapon.JET_GUN, new Vec3(0.55, 1.16, 1.5), 0.3)
             .mount(VehicleWeapon.AAM, new Vec3(2.15, 0.8, -0.4), 0.3)
             .mount(VehicleWeapon.BOMB, new Vec3(1.3, 0.6, -1.0), 0)
+            .scale(1.5).span(5.9).crew(new Vec3(0, 1.54, 2.15), 0)
             .camera(14f).wheels(1.6, 0.95, 0.22).jet().engine(1.05f).ability(Ability.AFTERBURNER)
             .exhaust(new Vec3(0.25, 1.12, -3.95))),
     /**
@@ -267,6 +272,7 @@ public enum VehicleType {
             .turretRing(new Vec3(0, 1.2, 1.6))
             .turret(new Vec3(0, 1.2, 1.6), 30f, 30f, 15f, 60f, 0.3)
             .mount(VehicleWeapon.BOMB_BAY, new Vec3(0.3, 0.6, -0.2), 0)
+            .scale(3.6).span(9.2).hitWidth(10).crew(new Vec3(0, 1.44, 1.25), 0, 1)
             .camera(20f).wheels(1.2, 1.0, 0.22).jet().engine(0.85f)
             .exhaust(new Vec3(1.1, 1.22, -1.15))),
     /**
@@ -284,6 +290,7 @@ public enum VehicleType {
             .mount(VehicleWeapon.GUNSHIP_25, new Vec3(-1.1, 1.05, 1.4), 0)
             .mount(VehicleWeapon.BOFORS_40, new Vec3(-1.4, 1.08, 0.1), 0)
             .mount(VehicleWeapon.HOWITZER_105, new Vec3(-1.62, 1.12, -1.15), 0)
+            .scale(3.0).span(11.9).hitWidth(6).crew(new Vec3(0, 1.7, 3.1), 0).crew(new Vec3(-0.2, 0.75, -0.6), 1)
             .camera(22f).wheels(1.8, 0.7, 0.25).jet().props().engine(0.55f).ability(Ability.ORBIT)
             .exhaust(new Vec3(1.55, 1.8, -1.1))),
     /**
@@ -406,7 +413,23 @@ public enum VehicleType {
 
     public record Mount(Vec3 pivot, double muzzle) {}
 
+    /**
+     * How much larger than its drawn design the vehicle is built (aircraft are drawn small and scaled up to stand
+     * beside the ground vehicles at the right size). Every point of the definition is already scaled; {@link #at}
+     * scales a hand-placed design point the same way.
+     */
+    public final double scale;
+    /** Widest extent in any direction (wingspan, rotor disc), for drawing it when only a wingtip is on screen. */
+    public final double span;
+
+    /** A point placed in the drawn design, where it ends up on the full-size vehicle. */
+    public Vec3 at(double x, double y, double z) {
+        return new Vec3(x * scale, y * scale, z * scale);
+    }
+
     VehicleType(Builder b) {
+        b.applyScale();
+        scale = b.scale; span = Math.max(b.span, Math.max(b.width, b.length));
         id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; sight = b.sight != null ? b.sight : deriveSight(b); sightPoint = sight == Sight.NONE ? null : b.sightPoint != null ? b.sightPoint : defaultSightPoint(b, sight); width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
@@ -492,8 +515,57 @@ public enum VehicleType {
         Vec3 exhaust;
         boolean cab, boat, bowRamp, sideGuns, props;
         double podGap, draft;
+        double scale = 1, span, hitWidth;
+        final List<Crew> crews = new java.util.ArrayList<>();
+
+        /** Seats that sit in a cockpit drawn at human size: they move with it instead of growing with the hull. */
+        record Crew(Vec3 anchor, int[] seats) {}
 
         Builder(String id) { this.id = id; }
+        /** Builds the drawn design this much larger: size, seats, turret, mounts, wheels, exhaust and camera. */
+        Builder scale(double k) { scale = k; return this; }
+        /**
+         * Seats in a cockpit that keeps human size while the airframe around it grows: they are carried along with
+         * the point the cockpit is pinned to (its canopy rail) rather than scaled.
+         */
+        Builder crew(Vec3 anchor, int... seatIdx) { crews.add(new Crew(anchor, seatIdx)); return this; }
+        /** Widest extent in the drawn design (wingspan, rotor disc). */
+        Builder span(double s) { span = s; return this; }
+        /** Width of the hitbox after scaling, when the fuselage is much narrower than the scaled design width. */
+        Builder hitWidth(double w) { hitWidth = w; return this; }
+
+        void applyScale() {
+            if (scale == 1) {
+                if (hitWidth > 0) width = (float) hitWidth;
+                return;
+            }
+            double k = scale;
+            width = (float) (hitWidth > 0 ? hitWidth : width * k);
+            height *= (float) k;
+            length *= (float) k;
+            span *= k;
+            if (seats != null) {
+                List<Vec3> out = new java.util.ArrayList<>();
+                for (int i = 0; i < seats.size(); i++) {
+                    Vec3 s = seats.get(i);
+                    Vec3 anchor = null;
+                    for (Crew c : crews) for (int idx : c.seats) if (idx == i) anchor = c.anchor;
+                    out.add(anchor != null ? s.add(anchor.scale(k - 1)) : s.scale(k));
+                }
+                seats = List.copyOf(out);
+            }
+            if (gunPivot != null) gunPivot = gunPivot.scale(k);
+            if (ring != null) ring = ring.scale(k);
+            if (lamp != null) lamp = lamp.scale(k);
+            if (exhaust != null) exhaust = exhaust.scale(k);
+            if (sightPoint != null) sightPoint = sightPoint.scale(k);
+            mounts.replaceAll((w, m) -> new Mount(m.pivot().scale(k), m.muzzle() * k));
+            muzzle *= k;
+            axle *= k; halfTrack *= k; wheelR *= k;
+            recoil *= (float) k;
+            podGap *= k; draft *= k;
+            camera *= (float) (1 + (k - 1) * 0.7);
+        }
         Builder size(float w, float h, float l) { width = w; height = h; length = l; return this; }
         Builder health(float h) { health = h; return this; }
         Builder armor(float cls, float explosion) { armorClass = cls; explosionFactor = explosion; return this; }

@@ -1239,17 +1239,17 @@ public class VehicleEntity extends Entity {
         altitude = hit.getType() == HitResult.Type.MISS ? 256 : Math.max(0, c.y - hit.getLocation().y);
         if (engineRunning() && tickCount % 3 == 0) {
             for (int sg = -1; sg <= 1; sg += 2) {
-                Vec3 ex = worldPoint(new Vec3(sg * 0.72, 2.02, -1.66));
+                Vec3 ex = worldPoint(type.at(sg * 0.72, 2.02, -1.66));
                 level().addParticle(ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.02, 0);
             }
         }
         // downwash: dust (or spray) blown out from under the rotor
-        if (rotor > 0.6f && altitude < 9 && hit.getType() != HitResult.Type.MISS) {
+        if (rotor > 0.6f && altitude < 9 * type.scale && hit.getType() != HitResult.Type.MISS) {
             Vec3 g = hit.getLocation();
             boolean water = level().getFluidState(BlockPos.containing(g.x, g.y - 0.1, g.z)).is(net.minecraft.tags.FluidTags.WATER);
-            int n = (int) (rotor * (9 - altitude) * 0.5) + 1;
+            int n = (int) (rotor * (9 - altitude / type.scale) * 0.5) + 1;
             for (int i = 0; i < n; i++) {
-                double a = random.nextDouble() * Math.PI * 2, r = 1.5 + random.nextDouble() * 3.5;
+                double a = random.nextDouble() * Math.PI * 2, r = (1.5 + random.nextDouble() * 3.5) * type.scale;
                 double vx = Math.cos(a) * 0.25, vz = Math.sin(a) * 0.25;
                 level().addParticle(water ? ParticleTypes.SPLASH : ParticleTypes.POOF, g.x + Math.cos(a) * r, g.y + 0.1, g.z + Math.sin(a) * r,
                         vx, 0.02, vz);
@@ -1257,7 +1257,7 @@ public class VehicleEntity extends Entity {
         }
         float hp = getHealth() / maxHealth();
         if (hp < 0.5f && random.nextFloat() < (0.6f - hp)) {
-            Vec3 eng = worldPoint(new Vec3(random.nextBoolean() ? 0.72 : -0.72, 2.2, -0.6));
+            Vec3 eng = worldPoint(type.at(random.nextBoolean() ? 0.72 : -0.72, 2.2, -0.6));
             level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.06, 0);
             if (hp < 0.2f && random.nextFloat() < 0.2f) level().addParticle(ParticleTypes.FLAME, eng.x, eng.y, eng.z, 0, 0.02, 0);
         }
@@ -1352,7 +1352,7 @@ public class VehicleEntity extends Entity {
             flareTicks--;
             if (flareTicks > 38 && level() instanceof ServerLevel sl) {
                 // a fan of burning flares falling away behind the tail boom
-                Vec3 from = worldPoint(new Vec3(0, 1.8, -2.2));
+                Vec3 from = worldPoint(type.at(0, 1.8, -2.2));
                 for (int sg = -1; sg <= 1; sg += 2) {
                     Vec3 out = rotate(new Vec3(sg * (0.5 + random.nextDouble() * 0.4), -0.15 - random.nextDouble() * 0.2, -0.3), getYRot());
                     sl.sendParticles(ParticleTypes.FIREWORK, from.x, from.y, from.z, 0, out.x, out.y, out.z, 0.6);
@@ -1367,11 +1367,11 @@ public class VehicleEntity extends Entity {
 
     /** Main rotor blades sweeping through blocks: leaves are chopped away, anything solid damages the rotor. */
     private void rotorStrike() {
-        Vec3 hub = worldPoint(new Vec3(0, 3.1, -0.33));
+        Vec3 hub = worldPoint(type.at(0, 3.1, -0.33));
         boolean grief = net.neoforged.neoforge.event.EventHooks.canEntityGrief((ServerLevel) level(), this);
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8;
-            for (double r : new double[]{2.4, 4.1}) {
+            for (double r : new double[]{2.4 * type.scale, 4.1 * type.scale}) {
                 BlockPos bp = BlockPos.containing(hub.x + Math.cos(a) * r, hub.y, hub.z + Math.sin(a) * r);
                 var state = level().getBlockState(bp);
                 if (state.isAir() || state.getCollisionShape(level(), bp).isEmpty()) continue;
@@ -1933,13 +1933,13 @@ public class VehicleEntity extends Entity {
         } else if (w == VehicleWeapon.HELLFIRE) {
             // off the wing pylons in turn, straight at what the camera looks at
             int side = shotsFired++ % 2 == 0 ? -1 : 1;
-            muzzle = worldPoint(new Vec3(side * 1.55, 0.52, 0.7));
+            muzzle = worldPoint(type.at(side * 1.55, 0.52, 0.7));
             aim = driver.getLookAngle();
         } else if (type.aircraft && (w.fixedForward() || w == VehicleWeapon.ATGM)) {
             // wing stations, left and right in turn: rockets along the nose, missiles off the rails towards the sight line
             int side = shotsFired++ % 2 == 0 ? -1 : 1;
             boolean rocket = w.fixedForward();
-            muzzle = worldPoint(new Vec3(side * (rocket ? 0.99 : 1.7), rocket ? 1.08 : 1.12, rocket ? 0.75 : 0.62));
+            muzzle = worldPoint(type.at(side * (rocket ? 0.99 : 1.7), rocket ? 1.08 : 1.12, rocket ? 0.75 : 0.62));
             aim = rocket ? fixedAim(driver.getYRot(), driver.getXRot()) : driver.getLookAngle();
         }
         if (w == VehicleWeapon.FLAK) {
@@ -2586,7 +2586,15 @@ public class VehicleEntity extends Entity {
 
     @Override
     public boolean shouldRenderAtSqrDistance(double d) {
-        return d < 160 * 160;
+        double r = type.aircraft ? 256 : 160;
+        return d < r * r;
+    }
+
+    /** Wings and rotor reach far past the hitbox: keep drawing the vehicle while any of it is on screen. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        double h = type.span / 2 + 1;
+        return new AABB(getX() - h, getY() - h * 0.5, getZ() - h, getX() + h, getY() + type.height + h * 0.5, getZ() + h);
     }
 
     private void saveState(CompoundTag tag) {

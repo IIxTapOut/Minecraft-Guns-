@@ -498,8 +498,15 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   `Boot Motor Boot` / `Eisenblock Eisenblock Eisenblock`.
 * Beide brauchen keinen Bauplan. Wer vom Boot ins tiefe Wasser absitzt, landet im Wasser.
 
+**Größen:** Alle Fahrzeuge sind ungefähr im selben Maßstab gebaut (gut 0,85–0,9 der echten Maße; ein Block ≈ 1 m),
+gemessen am Geländewagen (4,6 Blöcke lang), Schützenpanzer (6,5) und Kampfpanzer (8,3). Der Kampfhubschrauber ist
+gut 14 Blöcke lang (Rotor 13), A-10, F-35 und Eurofighter sind etwa 14 lang (Spannweite 9–15), die B-21 hat
+33 Blöcke Spannweite und die AC-130 ist 27 Blöcke lang mit 36 Blöcken Spannweite. Die Cockpits bleiben dabei in
+Menschengröße, damit die Sicht aus dem Sitz stimmt. Große Maschinen brauchen entsprechend Platz zum Landen und
+Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannweite.
+
 **Kampfjets** (A-10, F-35, Eurofighter), **Bomber** (B-21) **und Gunship** (AC-130)
-* **Starten:** Auf einer geraden Fläche (Startbahn, gut 30–60 Blöcke) mit **W** den Schubhebel nach vorn
+* **Starten:** Auf einer geraden Fläche (Startbahn, gut 30–60 Blöcke lang; B-21 und AC-130 brauchen auch die Breite für ihre Flügel) mit **W** den Schubhebel nach vorn
   schieben – er bleibt stehen, wo du ihn lässt, **S** nimmt Schub weg. Ab der Abhebegeschwindigkeit (HUD) hebt
   der Jet ab, **Leertaste** zieht ihn etwas früher hoch. Das Fahrwerk fährt in der Luft ein.
 * **Fliegen mit der Maus:** Der Jet dreht und steigt dorthin, wohin du schaust. **A/D** fliegen Kurven,
@@ -775,6 +782,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=jets` Startbahn, F-35 im Flug mit Nachbrenner und Raketenabschuss, A-10 mit Bombenvisier und GAU-8,
   `-Pscene=jets2` Eurofighter und B-21 (am Boden, im Flug, Bombenteppich), `-Pscene=explosions` Explosionen
   von 40-mm-Granate bis Fliegerbombe, `-Pscene=gunship` AC-130 am Boden, Cockpit, Autopilot-Kreis und Feuer
-  auf eine Panzerkolonne, `-Pscene=povs` die Ego-Sicht aus Schützenpanzer, MRAP, LKW, M270, AAV, Jeep, A-10 und
-  AC-130 sowie den F5-Wechsel, `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen,
+  auf eine Panzerkolonne, `-Pscene=povs` die Ego-Sicht aus Schützenpanzer, MRAP, LKW, M270, AAV, Jeep, A-10,
+  AC-130, Kampfhubschrauber, F-35, Eurofighter und B-21 (Luftfahrzeuge auch mit Blick nach unten) sowie den F5-Wechsel,
+  `-Pscene=sizes` alle Luftfahrzeuge neben Jeep, Schützenpanzer und Kampfpanzer (von der Seite und von oben), `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen,
   `-Pscene=sights` die Ego-Sicht jedes Fahrzeugs mit eigener Turmsicht (inkl. Zoom und Turmschwenk).

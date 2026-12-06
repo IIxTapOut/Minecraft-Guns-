@@ -1027,11 +1027,61 @@ public final class DevAutoTest {
     }
 
     /** The view from the driver's seat of every kind of vehicle, and F5 back and forth. */
+    /**
+     * Size check: the aircraft in a row beside the jeep, the IFV and the tank, side on, then the AC-130 and the
+     * B-21 beside them, and the same from above.
+     */
+    private static void sizeScenes() {
+        de.modernarms.vehicle.VehicleType[][] rows = {
+                {de.modernarms.vehicle.VehicleType.JEEP, de.modernarms.vehicle.VehicleType.IFV, de.modernarms.vehicle.VehicleType.TANK,
+                        de.modernarms.vehicle.VehicleType.HELICOPTER, de.modernarms.vehicle.VehicleType.A10,
+                        de.modernarms.vehicle.VehicleType.F35, de.modernarms.vehicle.VehicleType.EUROFIGHTER,
+                        de.modernarms.vehicle.VehicleType.PREDATOR},
+                {de.modernarms.vehicle.VehicleType.JEEP, de.modernarms.vehicle.VehicleType.IFV, de.modernarms.vehicle.VehicleType.TANK,
+                        de.modernarms.vehicle.VehicleType.AC130, de.modernarms.vehicle.VehicleType.B21}};
+        String[] names = {"sizes_jets", "sizes_big"};
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+            });
+        });
+        for (int r = 0; r < rows.length; r++) {
+            var row = rows[r];
+            String n = names[r];
+            double[] mid = {0};
+            step(5, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(150))) v.discard();
+                double x = 0;
+                for (var t : row) {
+                    // side on, nose to the left of the camera, a gap of six blocks between them
+                    spawnVehicle(lvl, t, x + t.length / 2 + 0.5, 0.5, 90f);
+                    x += t.length + 6;
+                }
+                mid[0] = x / 2;
+                look(sp, mid[0], -60 + x * 0.12, -x * 0.62, mid[0], -58, 0.5);
+            }));
+            step(60, mc -> shot(mc, n));
+            step(5, mc -> server(mc, sp -> look(sp, mid[0] - 2, -60 + mid[0] * 1.5, -mid[0] * 0.45, mid[0], -60, 0.5)));
+            step(30, mc -> shot(mc, n + "_above"));
+        }
+        step(10, mc -> {});
+    }
+
     private static void povScenes() {
         de.modernarms.vehicle.VehicleType[] types = {
                 de.modernarms.vehicle.VehicleType.IFV, de.modernarms.vehicle.VehicleType.MRAP, de.modernarms.vehicle.VehicleType.ROCKET_TRUCK,
                 de.modernarms.vehicle.VehicleType.M270, de.modernarms.vehicle.VehicleType.AAV, de.modernarms.vehicle.VehicleType.JEEP,
-                de.modernarms.vehicle.VehicleType.A10, de.modernarms.vehicle.VehicleType.AC130};
+                de.modernarms.vehicle.VehicleType.A10, de.modernarms.vehicle.VehicleType.AC130, de.modernarms.vehicle.VehicleType.HELICOPTER,
+                de.modernarms.vehicle.VehicleType.F35, de.modernarms.vehicle.VehicleType.EUROFIGHTER, de.modernarms.vehicle.VehicleType.B21};
         step(20, mc -> {
             mc.options.hideGui = false;
             server(mc, sp -> {
@@ -1060,7 +1110,15 @@ public final class DevAutoTest {
                 mc.player.setYRot(mc.player.getVehicle().getYRot());
                 mc.player.setXRot(8f);
             });
-            step(15, mc -> shot(mc, "pov_" + n));
+            step(15, mc -> {
+                var v = mc.player.getVehicle();
+                LOG.info("AUTOTEST pov {} eye above vehicle: {}", n, mc.player.getEyePosition().subtract(v.position()));
+                shot(mc, "pov_" + n);
+            });
+            if (type.aircraft) {
+                step(3, mc -> mc.player.setXRot(35f));
+                step(10, mc -> shot(mc, "pov_" + n + "_down"));
+            }
         }
         // F5 aboard: chase camera, then (skipping the view from the front) straight back to the cockpit
         step(2, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
@@ -2630,6 +2688,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("reload")) {
             reloadScenes();
+            return;
+        }
+        if (SCENE.equals("sizes")) {
+            sizeScenes();
             return;
         }
         if (SCENE.equals("povs")) {
