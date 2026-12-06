@@ -93,7 +93,7 @@ public final class AutoDriver {
         else forward = 1f;
         // slow down coming in
         double slowFrom = 12 + v.maxSpeed() * 60;
-        if (dist - goal.arrive() < slowFrom) forward *= (float) Mth.clamp((dist - goal.arrive()) / slowFrom, 0.3, 1);
+        if (!goal.pass() && dist - goal.arrive() < slowFrom) forward *= (float) Mth.clamp((dist - goal.arrive()) / slowFrom, 0.3, 1);
         boolean brake = false;
         if (forward < 1f && v.speed() > v.maxSpeed() * forward + 0.02) {
             forward = 0f;
@@ -201,7 +201,7 @@ public final class AutoDriver {
             float diff = Mth.wrapDegrees(bearing(goal.at()) - v.getYRot());
             turn = Mth.clamp(-diff / 20f, -1f, 1f);
             double stopDist = vf > 0 ? vf * vf / (2 * v.accel() * 0.8) * 1.4 + vf * 10 : 0;
-            if (dist - goal.arrive() < stopDist) forward = vf > 0.03 ? -1f : 0f;
+            if (!goal.pass() && dist - goal.arrive() < stopDist) forward = vf > 0.03 ? -1f : 0f;
             else if (Math.abs(diff) < 35) forward = 1f;
             else if (vf > v.maxSpeed() * 0.5) forward = -0.5f;
         } else if (vf > 0.03) forward = -1f; // there: bleed off the speed and hover

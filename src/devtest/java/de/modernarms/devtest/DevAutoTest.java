@@ -2705,10 +2705,45 @@ public final class DevAutoTest {
             look(sp, cx + 26, b.minY() + 14, cz + 26, cx, b.minY() + 1, cz);
         }));
         step(80, mc -> shot(mc, "base_manned"));
+        // the jeep patrol on its ring, and the helicopter the base sends for
+        Vec3[] jeepAt = {null};
         step(10, mc -> server(mc, sp -> {
             if (core[0] == null) return;
             ServerLevel lvl = sp.serverLevel();
-            for (var m : core[0].defenders(lvl)) m.kill();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(core[0].getBlockPos()).inflate(60),
+                    v -> v.getFirstPassenger() instanceof de.modernarms.entity.MercenaryEntity m && m.patrolling()))
+                jeepAt[0] = v.position();
+            LOG.info("AUTOTEST base: patrol at {}", jeepAt[0]);
+            core[0].sendHelicopter(lvl);
+        }));
+        step(200, mc -> server(mc, sp -> {
+            if (core[0] == null) return;
+            ServerLevel lvl = sp.serverLevel();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(core[0].getBlockPos()).inflate(150),
+                    v -> v.getFirstPassenger() instanceof de.modernarms.entity.MercenaryEntity m && m.patrolling())) {
+                LOG.info("AUTOTEST base: {} at {} moved {} alt {}", v.type, v.position(), jeepAt[0] == null ? -1 : v.position().distanceTo(jeepAt[0]),
+                        v.getY() - lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, v.getBlockX(), v.getBlockZ()));
+                if (v.type == de.modernarms.vehicle.VehicleType.JEEP) {
+                    Vec3 f = de.modernarms.vehicle.VehicleEntity.forward(v.getYRot());
+                    look(sp, v.getX() + f.x * 14 + f.z * 6, v.getY() + 5, v.getZ() + f.z * 14 - f.x * 6, v.getX(), v.getY() + 1, v.getZ());
+                }
+            }
+        }));
+        step(10, mc -> shot(mc, "base_patrol"));
+        step(10, mc -> server(mc, sp -> {
+            if (core[0] == null) return;
+            ServerLevel lvl = sp.serverLevel();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(core[0].getBlockPos()).inflate(150),
+                    v -> v.type == de.modernarms.vehicle.VehicleType.HELICOPTER)) {
+                Vec3 f = de.modernarms.vehicle.VehicleEntity.forward(v.getYRot());
+                look(sp, v.getX() + f.x * 18 + f.z * 8, v.getY() + 3, v.getZ() + f.z * 18 - f.x * 8, v.getX(), v.getY(), v.getZ());
+            }
+        }));
+        step(10, mc -> shot(mc, "base_heli"));
+        step(10, mc -> server(mc, sp -> {
+            if (core[0] == null) return;
+            ServerLevel lvl = sp.serverLevel();
+            for (var m : lvl.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, new net.minecraft.world.phys.AABB(core[0].getBlockPos()).inflate(150))) m.kill();
             BlockPos c = core[0].getBlockPos();
             sp.setGameMode(GameType.SURVIVAL);
             sp.getAbilities().invulnerable = true;

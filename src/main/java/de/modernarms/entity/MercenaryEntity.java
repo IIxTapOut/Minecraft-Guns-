@@ -54,7 +54,7 @@ import java.util.List;
  * flush a player out of cover with a frag grenade. Mobs aim worse than players and deal reduced damage
  * (configurable), so a single mercenary is dangerous but beatable.
  */
-public class MercenaryEntity extends Monster implements ArmedMob {
+public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.vehicle.VehicleCrew {
     private static final List<String> PISTOLS = List.of("glock_17", "m1911", "desert_eagle", "sw_686");
     private static final List<String> SMGS = List.of("mp5", "uzi", "p90", "mp7");
     private static final List<String> RIFLES = List.of("ak47", "m4a1", "aug", "ak74", "g36", "scar_h");
@@ -127,13 +127,115 @@ public class MercenaryEntity extends Monster implements ArmedMob {
 
     /** Joins the garrison of a base: stays round it and mans its guns. */
     public void setHome(net.minecraft.core.BlockPos pos) {
+        // no restrictTo: that would also stop it from targeting anyone outside the base (see GarrisonGoal)
         home = pos == null ? null : pos.immutable();
-        if (home != null) restrictTo(home, (int) GARRISON_RANGE);
-        else clearRestriction();
     }
 
     /** How far a garrison strays from its command post outside a fight. */
     public static final double GARRISON_RANGE = 22;
+
+    // ------------------------------------------------------------------ at the wheel
+
+    /** A crew chases a target only this far from its base (or route, or parking place). */
+    public static final double LEASH = 80;
+    private static final int RING = 8;
+    /** Middle of the ring a patrol drives round (null: no patrol). */
+    private Vec3 patrolCenter;
+    private double patrolRadius;
+    private int waypoint = -1, leg;
+    /** Where it took over a parked vehicle: it drives back there after a fight. */
+    private Vec3 parked;
+
+    /** Drives (or flies) a ring of this radius round the point whenever there is nobody to fight. */
+    public void setPatrol(Vec3 center, double radius) {
+        patrolCenter = center;
+        patrolRadius = radius;
+        waypoint = -1;
+    }
+
+    public boolean patrolling() {
+        return patrolCenter != null;
+    }
+
+    /** What the crew of this vehicle is fighting: the driver's own target, or the one a crewmate called out. */
+    @org.jetbrains.annotations.Nullable
+    private LivingEntity crewTarget(de.modernarms.vehicle.VehicleEntity v) {
+        if (live(getTarget())) return getTarget();
+        for (net.minecraft.world.entity.Entity e : v.getPassengers())
+            if (e instanceof net.minecraft.world.entity.Mob m && live(m.getTarget())) return m.getTarget();
+        return null;
+    }
+
+    private static boolean live(LivingEntity t) {
+        return t != null && t.isAlive() && !(t instanceof Player p && (p.isCreative() || p.isSpectator()));
+    }
+
+    private static double flat(Vec3 a, Vec3 b) {
+        return Math.hypot(a.x - b.x, a.z - b.z);
+    }
+
+    @org.jetbrains.annotations.Nullable
+    @Override
+    public DriveGoal driveGoal(de.modernarms.vehicle.VehicleEntity v) {
+        Vec3 anchor = patrolCenter != null ? patrolCenter : home != null ? Vec3.atBottomCenterOf(home) : parked;
+        LivingEntity t = crewTarget(v);
+        if (t != null && (anchor == null || flat(t.position(), anchor) < LEASH)) {
+            // into range of the guns, then stand and fight (a helicopter hovers off to one side)
+            double standoff = v.type.aircraft ? 18
+                    : Mth.clamp(CrewGunGoal.range(v.currentWeapon()) * 0.25, 14, 30);
+            double d = flat(v.position(), t.position());
+            if (d < standoff * 1.3 && hasLineOfSight(t)) return null;
+            return new DriveGoal(t.position(), standoff, false);
+        }
+        if (patrolCenter != null) {
+            if (waypoint < 0) {
+                // join the ring at the point after the nearest one, going round anticlockwise (seen from above)
+                double a = Math.atan2(v.getZ() - patrolCenter.z, v.getX() - patrolCenter.x);
+                waypoint = Math.floorMod((int) Math.round(a / (Math.PI * 2 / RING)) + 1, RING);
+                leg = 0;
+            }
+            Vec3 p = ringPoint(waypoint);
+            // there, or it cannot get there (a lake, a cliff): on to the next one
+            if (flat(v.position(), p) < (v.type.aircraft ? 12 : 8) || ++leg > 500) {
+                waypoint = (waypoint + 1) % RING;
+                leg = 0;
+                p = ringPoint(waypoint);
+            }
+            return new DriveGoal(p, 3, false, true);
+        }
+        if (parked != null && flat(v.position(), parked) > 3) return new DriveGoal(parked, 2.5, v.type.aircraft);
+        return null;
+    }
+
+    private Vec3 ringPoint(int i) {
+        double a = i * Math.PI * 2 / RING;
+        return patrolCenter.add(Math.cos(a) * patrolRadius, 0, Math.sin(a) * patrolRadius);
+    }
+
+    private static final net.minecraft.resources.ResourceLocation VEHICLE_SIGHT = de.modernarms.ModernArms.id("vehicle_sight");
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        // a vehicle crew looks out farther (the gun reaches farther, and it can drive there)
+        var range = getAttribute(Attributes.FOLLOW_RANGE);
+        boolean riding = getVehicle() instanceof de.modernarms.vehicle.VehicleEntity;
+        if (range != null && riding != range.hasModifier(VEHICLE_SIGHT)) {
+            if (riding) range.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(VEHICLE_SIGHT, 40,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+            else range.removeModifier(VEHICLE_SIGHT);
+        }
+    }
+
+    @Override
+    public boolean friendly(net.minecraft.world.entity.Entity e) {
+        return e instanceof MercenaryEntity;
+    }
+
+    @Override
+    public void tookTheWheel(de.modernarms.vehicle.VehicleEntity v) {
+        if (parked == null && patrolCenter == null) parked = v.position();
+    }
 
     public int bandages() {
         return bandages;
@@ -159,7 +261,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         goalSelector.addGoal(1, new ManGunGoal(this));
         goalSelector.addGoal(2, new CrewGunGoal(this, true, (m, e) -> e instanceof MercenaryEntity));
         goalSelector.addGoal(2, new GunAttackGoal(this));
-        goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 1.0));
+        goalSelector.addGoal(5, new GarrisonGoal(this));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -345,6 +447,17 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         tag.putInt("Bandages", bandages);
         if (raidCenter != null) tag.putLong("RaidCenter", raidCenter.asLong());
         if (home != null) tag.putLong("Home", home.asLong());
+        if (patrolCenter != null) {
+            tag.putDouble("PatrolX", patrolCenter.x);
+            tag.putDouble("PatrolY", patrolCenter.y);
+            tag.putDouble("PatrolZ", patrolCenter.z);
+            tag.putDouble("PatrolRadius", patrolRadius);
+        }
+        if (parked != null) {
+            tag.putDouble("ParkedX", parked.x);
+            tag.putDouble("ParkedY", parked.y);
+            tag.putDouble("ParkedZ", parked.z);
+        }
     }
 
     @Override
@@ -355,6 +468,9 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         bandages = tag.getInt("Bandages");
         raidCenter = tag.contains("RaidCenter") ? net.minecraft.core.BlockPos.of(tag.getLong("RaidCenter")) : null;
         if (tag.contains("Home")) setHome(net.minecraft.core.BlockPos.of(tag.getLong("Home")));
+        if (tag.contains("PatrolRadius"))
+            setPatrol(new Vec3(tag.getDouble("PatrolX"), tag.getDouble("PatrolY"), tag.getDouble("PatrolZ")), tag.getDouble("PatrolRadius"));
+        if (tag.contains("ParkedX")) parked = new Vec3(tag.getDouble("ParkedX"), tag.getDouble("ParkedY"), tag.getDouble("ParkedZ"));
         for (MercenaryRole r : MercenaryRole.values()) {
             if (r.id().equals(tag.getString("Role"))) {
                 entityData.set(ROLE, r.ordinal());
@@ -450,6 +566,40 @@ public class MercenaryEntity extends Monster implements ArmedMob {
                     sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
                 }
             }
+        }
+    }
+
+    /** A garrison mercenary with nothing to fight walks back into its base when it has strayed. */
+    static class GarrisonGoal extends Goal {
+        private final MercenaryEntity mob;
+
+        GarrisonGoal(MercenaryEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        private boolean away() {
+            return mob.home != null && !mob.isPassenger() && mob.getTarget() == null
+                    && !mob.home.closerToCenterThan(mob.position(), GARRISON_RANGE);
+        }
+
+        @Override
+        public boolean canUse() {
+            return (mob.tickCount + mob.getId()) % 20 == 0 && away();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return mob.home != null && !mob.isPassenger() && mob.getTarget() == null && !mob.getNavigation().isDone()
+                    && !mob.home.closerToCenterThan(mob.position(), GARRISON_RANGE * 0.5);
+        }
+
+        @Override
+        public void start() {
+            Vec3 h = Vec3.atBottomCenterOf(mob.home);
+            Vec3 p = DefaultRandomPos.getPosTowards(mob, 12, 6, h, Math.PI / 2);
+            if (p == null || p.distanceToSqr(h) > mob.distanceToSqr(h)) p = h;
+            mob.getNavigation().moveTo(p.x, p.y, p.z, 1.0);
         }
     }
 

@@ -345,6 +345,13 @@ halten Abstand zu Dörfern.
   * Fällt der letzte Verteidiger, ist der Stützpunkt **eingenommen**: Beute am Funkgerät (je Stufe mehr), Erfahrung,
     der Fortschritt *Stützpunkt eingenommen* – und die Fahrzeuge gehören dir. Das Funkgerät lässt sich erst danach
     abbauen; Rechtsklick zeigt die Lage.
+  * **Jeep-Patrouille:** Sobald der Stützpunkt aufwacht, fährt ein Jeep mit Fahrer und MG-Schütze seine Runde um das
+    Lager. Sieht die Besatzung jemanden, fährt sie bis auf MG-Reichweite heran, hält und schießt.
+  * **Fahrzeuge rücken aus:** Söldner, die sich in den Jeep, das MRAP oder den Panzer der Fahrzeughalle setzen, fahren
+    damit dem Gegner entgegen, wenn er sich hinter Deckung hält, und nach dem Gefecht zurück auf ihren Platz. Weiter als
+    80 Blöcke verfolgen sie niemanden. In Fahrzeugen sehen Söldner weiter (80 statt 40 Blöcke).
+  * **Hubschrauber:** Ein Stützpunkt der Stufe 3 schickt mit der ersten Verstärkung einen Kampfhubschrauber mit
+    Pilot und Bordschütze. Er greift an, schwebt seitlich versetzt über dem Ziel und kreist sonst über dem Lager.
   * Hier lohnen sich Artillerie, Drohne, Kampfhubschrauber und AC-130.
 * **Feindliche Fahrzeuge:** In ein Söldnerfahrzeug, an dessen Waffe noch jemand sitzt, kommst du nicht hinein –
   erst die Besatzung ausschalten. Ein leeres steigst du einfach ein und **erbeutest** es.
@@ -794,13 +801,13 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 133 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 136 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
-  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen und Einnahme), `-Pscene=gear` die Schutzausrüstung,
+  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen, Patrouille, Hubschrauber und Einnahme), `-Pscene=gear` die Schutzausrüstung,
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,

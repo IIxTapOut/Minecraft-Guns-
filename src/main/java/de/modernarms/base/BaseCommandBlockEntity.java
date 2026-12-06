@@ -67,7 +67,7 @@ public class BaseCommandBlockEntity extends BlockEntity {
     private boolean captured;
     private int garrison, waves, cooldown;
     private final List<int[]> park = new ArrayList<>();
-    private int[] gate = {0, 12};
+    private int[] gate = {0, 24};
     private ServerBossEvent bar;
 
     public BaseCommandBlockEntity(BlockPos pos, BlockState state) {
@@ -141,6 +141,10 @@ public class BaseCommandBlockEntity extends BlockEntity {
             if (spawnMercenary(sl, MercenaryRole.RIFLEMAN, around(sl, slot, 3)) != null) added++;
         }
         garrison = claimed + added;
+        // a jeep patrol out on the road round the base
+        VehicleEntity jeep = spawnVehicle(sl, VehicleType.JEEP, new int[]{gate[0], gate[1] + 8, 0});
+        if (jeep != null) jeep.setFuel(VehicleType.JEEP.fuelCapacity);
+        crew(sl, jeep, PATROL_RING, MercenaryRole.RIFLEMAN, MercenaryRole.HEAVY);
         waves = tier;
         bar = new ServerBossEvent(Component.translatable("event.modernarms.base", garrison),
                 tier == 3 ? BossEvent.BossBarColor.RED : tier == 2 ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.WHITE,
@@ -161,10 +165,27 @@ public class BaseCommandBlockEntity extends BlockEntity {
             }
         }
         Vec3 g = world(gate);
+        // the far bases also call in their helicopter, the first time
+        if (tier >= 3 && waves == tier - 1) sendHelicopter(sl);
         sl.playSound(null, g.x, g.y, g.z, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 1.5f, 0.7f);
         for (ServerPlayer p : bar == null ? List.<ServerPlayer>of() : List.copyOf(bar.getPlayers()))
             p.displayClientMessage(Component.translatable("message.modernarms.base.reinforcements"), true);
         setChanged();
+    }
+
+    /** An attack helicopter flies in from well beyond the gate, already up and running, and joins the fight. */
+    public void sendHelicopter(ServerLevel sl) {
+        Vec3 c = world(center()), g = world(gate);
+        Vec3 out = g.subtract(c).normalize();
+        Vec3 at = c.add(out.scale(90));
+        double y = Math.max(worldPosition.getY(), sl.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z))) + 30;
+        float yaw = (float) Math.toDegrees(Math.atan2(out.x, -out.z)); // facing in, towards the base
+        VehicleEntity heli = spawnVehicle(sl, VehicleType.HELICOPTER, new Vec3(at.x, y, at.z), yaw);
+        if (heli == null) return;
+        heli.rotor = heli.prevRotor = 1f;
+        crew(sl, heli, AIR_RING, MercenaryRole.RIFLEMAN, MercenaryRole.RIFLEMAN);
+        Player p = sl.getNearestPlayer(c.x, c.y, c.z, AREA * 2, e -> !e.isSpectator() && !((Player) e).isCreative());
+        if (p != null) for (var e : heli.getPassengers()) if (e instanceof MercenaryEntity m) m.setTarget(p);
     }
 
     /** The last defender is down: spoils, the vehicles become fair game, no more reinforcements. */
@@ -259,20 +280,48 @@ public class BaseCommandBlockEntity extends BlockEntity {
         return m;
     }
 
-    private void spawnVehicle(ServerLevel sl, VehicleType type, int[] slot) {
-        VehicleEntity v = ModEntities.VEHICLES.get(type).get().create(sl);
-        if (v == null) return;
+    /** A vehicle on the ground at a template-frame slot {dx, dz, yaw}. */
+    private VehicleEntity spawnVehicle(ServerLevel sl, VehicleType type, int[] slot) {
         Vec3 at = world(slot);
         int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
-        float yaw = rotation().rotate(0, 4) * 90f + (slot.length > 2 ? slot[2] : 0);
-        v.moveTo(at.x, y, at.z, yaw, 0f);
+        return spawnVehicle(sl, type, new Vec3(at.x, y, at.z), rotation().rotate(0, 4) * 90f + (slot.length > 2 ? slot[2] : 0));
+    }
+
+    private VehicleEntity spawnVehicle(ServerLevel sl, VehicleType type, Vec3 at, float yaw) {
+        VehicleEntity v = ModEntities.VEHICLES.get(type).get().create(sl);
+        if (v == null) return null;
+        v.moveTo(at.x, at.y, at.z, yaw, 0f);
         v.turretYaw = v.prevTurretYaw = yaw;
         v.initNew();
         v.setFuel(type.fuelCapacity * 0.5f);
         for (VehicleWeapon w : v.weapons()) v.setAmmo(w, w.mainGun() ? Math.min(w.capacity, 12) : w.capacity);
         v.setFaction(VehicleEntity.MERCENARY);
         sl.addFreshEntity(v);
+        return v;
     }
+
+    /** Mercenaries who get straight into a vehicle (driver first, then the gunner) and work a route round the base. */
+    private void crew(ServerLevel sl, VehicleEntity v, double ring, MercenaryRole... roles) {
+        if (v == null) return;
+        Vec3 c = world(center());
+        for (MercenaryRole r : roles) {
+            MercenaryEntity m = spawnMercenary(sl, r, v.position());
+            if (m == null) continue;
+            m.setPatrol(c, ring);
+            m.startRiding(v, true);
+            garrison++;
+        }
+    }
+
+    /** Middle of the base: the gate is in the middle of the south wall, 17 blocks out (template frame). */
+    private int[] center() {
+        return new int[]{gate[0], gate[1] - 17};
+    }
+
+    /** Radius of the ring the jeep patrol drives round the base: well clear of the wire at the corners. */
+    public static final double PATROL_RING = 34;
+    /** Radius of the ring the helicopter flies. */
+    public static final double AIR_RING = 26;
 
     // ------------------------------------------------------------------ data
 

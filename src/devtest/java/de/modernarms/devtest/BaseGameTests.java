@@ -72,12 +72,16 @@ public class BaseGameTests {
         ServerPlayer p = player(h, new Vec3(6.5, 2, 1.5));
         be.wake(h.getLevel(), 1);
         h.assertTrue(pos.equals(m.home()), "the mercenary joins the garrison");
-        h.assertTrue(be.defenders(h.getLevel()).size() == 1, "one defender");
+        // and its jeep patrol: driver and gunner, on the road round the base
+        var patrol = h.getLevel().getEntitiesOfClass(VehicleEntity.class, new AABB(pos).inflate(48), v -> v.type == VehicleType.JEEP && v.getFirstPassenger() instanceof MercenaryEntity d && d.patrolling());
+        h.assertTrue(patrol.size() == 1 && patrol.get(0).getPassengers().size() == 2 && patrol.get(0).hostile(), "a patrol: " + patrol);
+        h.assertTrue(patrol.get(0).getFirstPassenger() instanceof MercenaryEntity d && d.patrolling(), "on its route");
+        h.assertTrue(be.defenders(h.getLevel()).size() == 3, "three defenders: " + be.defenders(h.getLevel()).size());
         float hardness = p.getDigSpeed(ModBlocks.BASE_COMMAND.get().defaultBlockState(), pos);
         h.assertTrue(h.getLevel().getBlockState(pos).getDestroyProgress(p, h.getLevel(), pos) == 0f, "cannot be broken while defended: " + hardness);
         h.runAfterDelay(25, () -> {
             h.assertTrue(!be.captured(), "still holds");
-            m.kill();
+            for (MercenaryEntity d : be.defenders(h.getLevel())) d.kill();
         });
         h.runAfterDelay(70, () -> {
             h.assertTrue(be.captured(), "taken");
@@ -134,11 +138,13 @@ public class BaseGameTests {
         golem.setInvulnerable(true);
         h.getLevel().addFreshEntity(golem);
         int start = mortar.getAmmo(VehicleWeapon.MORTAR);
+        // stand-in players other tests leave lying about would draw its fire
+        for (ServerPlayer o : h.getLevel().getEntitiesOfClass(ServerPlayer.class, mortar.getBoundingBox().inflate(100))) o.discard();
         h.runAfterDelay(5, () -> m.setTarget(golem));
         h.runAfterDelay(200, () -> {
             h.assertTrue(mortar.getAmmo(VehicleWeapon.MORTAR) < start, "rounds out: " + mortar.getAmmo(VehicleWeapon.MORTAR)
                     + " aim " + mortar.aimState + " sol " + mortar.solution + " yaw " + mortar.turretYaw + "/" + mortar.aimBearing
-                    + " pitch " + mortar.gunPitch);
+                    + " pitch " + mortar.gunPitch + " target " + m.getTarget());
             golem.discard();
             h.succeed();
         });

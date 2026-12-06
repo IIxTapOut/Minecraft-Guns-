@@ -45,6 +45,11 @@ public interface VehicleCrew {
      * @param at     the point
      * @param arrive how close counts as there (blocks, measured flat)
      * @param land   a helicopter sets down there instead of hovering over it
+     * @param pass   a waypoint on a route: the vehicle keeps its speed instead of slowing down to stop there
      */
-    record DriveGoal(Vec3 at, double arrive, boolean land) {}
+    record DriveGoal(Vec3 at, double arrive, boolean land, boolean pass) {
+        public DriveGoal(Vec3 at, double arrive, boolean land) {
+            this(at, arrive, land, false);
+        }
+    }
 }
