@@ -119,7 +119,7 @@ def main():
         tex = '#cloth'
         gi.wjson(f'models/block/flag_cloth_{side}.json', {
             'parent': 'minecraft:block/block', 'textures': {'particle': b + 'cloth_' + side, 'cloth': b + 'cloth_' + side},
-            'elements': [{'from': [9, 5, 7.6], 'to': [29, 16, 8.4], 'faces': {
+            'elements': [{'from': [9, 2, 7.6], 'to': [32, 16, 8.4], 'faces': {
                 'north': {'texture': tex, 'uv': [16, 2.5, 0, 13]},
                 'south': {'texture': tex, 'uv': [0, 2.5, 16, 13]},
                 'east': {'texture': tex, 'uv': [15, 2.5, 16, 13]},
