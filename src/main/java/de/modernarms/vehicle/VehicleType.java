@@ -65,10 +65,10 @@ public enum VehicleType {
      */
     HELICOPTER(new Builder("attack_helicopter").size(2.4f, 3.0f, 9.4f).health(160f).armor(0.6f, 0.9f)
             .drive(1.5, 0.03, 0.04, 3.2f, 0.6f).fuel(240f, 0.012f, 0.005f)
-            .seats(new Vec3(0, 1.4, 1.25), new Vec3(0, 1.12, 2.42)).enclosed(2).gunner(1)
+            .seats(new Vec3(0, 1.35, 0.9), new Vec3(0, 1.15, 2.05)).enclosed(2).gunner(1)
             .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
-            .turretRing(new Vec3(0, 0.7, 2.25))
-            .turret(new Vec3(0, 0.6, 2.25), 7f, 5f, 15f, 60f, 1.25).traverseLimit(110f)
+            .turretRing(new Vec3(0, 0.7, 1.45))
+            .turret(new Vec3(0, 0.62, 1.45), 7f, 5f, 15f, 60f, 1.35).traverseLimit(110f)
             .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f).ability(Ability.MARK)),
     /**
      * Mine-resistant ambush-protected truck: a V-hull that shrugs off blasts from below, a remote weapon station on
