@@ -784,5 +784,6 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   von 40-mm-Granate bis Fliegerbombe, `-Pscene=gunship` AC-130 am Boden, Cockpit, Autopilot-Kreis und Feuer
   auf eine Panzerkolonne, `-Pscene=povs` die Ego-Sicht aus Schützenpanzer, MRAP, LKW, M270, AAV, Jeep, A-10,
   AC-130, Kampfhubschrauber, F-35, Eurofighter und B-21 (Luftfahrzeuge auch mit Blick nach unten) sowie den F5-Wechsel,
+  `-Pscene=cockpits` die Cockpitverglasung von B-21 und AC-130 aus der Nähe,
   `-Pscene=sizes` alle Luftfahrzeuge neben Jeep, Schützenpanzer und Kampfpanzer (von der Seite und von oben), `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen,
   `-Pscene=sights` die Ego-Sicht jedes Fahrzeugs mit eigener Turmsicht (inkl. Zoom und Turmschwenk).

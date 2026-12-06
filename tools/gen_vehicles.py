@@ -175,6 +175,38 @@ class Part:
             dz, dy = -dz, -dy
         self.beam(name + '_le', x - t / 2 - 0.005, x + t / 2 + 0.005, (za + dz, y0 + dy), (zb + dz, y1 + dy), edge, mat)
 
+    def glazed(self, glass_part, name, x0, x1, a, b, t, panes, mat, frame='dark', ft=0.012, fw=0.025):
+        """Slanted plate like beam() from (z, y) a to b with window panes let into it. panes: (x0, x1, f0, f1), f the
+        fraction of the way from a to b. The panes go into glass_part (the canopy, hidden from the seat), the plate has
+        real holes there so the crew sees out, and a dark frame stands proud around each pane."""
+        (za, ya), (zb, yb) = a, b
+        zm, ym = (za + zb) / 2, (ya + yb) / 2
+        length = math.hypot(zb - za, yb - ya)
+        rx = -math.degrees(math.atan2(yb - ya, zb - za))
+        c = self.child(name, (0, ym, zm), (rx, 0, 0))
+        g = glass_part.child(name + '_glass', (0, ym, zm), (rx, 0, 0))
+        z0 = zm - length / 2
+        holes = [(p[0], p[1], z0 + p[2] * length, z0 + p[3] * length) for p in panes]
+        c.wall('y', ym - t / 2, t, x0, x1, z0, z0 + length, holes, mat, glass_part=g)
+        top = ym + t / 2
+        for u0, u1, v0, v1 in holes:
+            c.b(u0 - fw, u1 + fw, top, top + ft, v0 - fw, v0, frame)
+            c.b(u0 - fw, u1 + fw, top, top + ft, v1, v1 + fw, frame)
+            c.b(u0 - fw, u0, top, top + ft, v0, v1, frame)
+            c.b(u1, u1 + fw, top, top + ft, v0, v1, frame)
+        return c
+
+    def side_window(self, glass_part, x, out, z0, z1, y0, y1, frame='dark', ft=0.012, fw=0.025):
+        """Window pane on a flat side at x, the outside towards out (+1/-1): glass flush with a frame round it."""
+        a, b = sorted((x, x + out * 0.006))
+        glass_part.b(a, b, y0, y1, z0, z1, 'glass')
+        a, b = sorted((x, x + out * ft))
+        self.b(a, b, y0 - fw, y0, z0 - fw, z1 + fw, frame)
+        self.b(a, b, y1, y1 + fw, z0 - fw, z1 + fw, frame)
+        self.b(a, b, y0, y1, z0 - fw, z0, frame)
+        self.b(a, b, y0, y1, z1, z1 + fw, frame)
+        return self
+
     def yplate(self, name, a, b, y0, y1, t, mat):
         """Vertical plate along the (x, z) line a -> b, t thick towards +local x (negative t: the other way)."""
         (xa, za), (xb, zb) = a, b
@@ -2715,10 +2747,18 @@ def b21():
         body.b(x - 0.26, x + 0.26, 1.06, 1.1, -1.5, -1.25, 'black')
     # the cockpit hump: rises from the nose, low windscreens in front, falls away behind
     # two seats side by side: floor just over the wing's centre section, walls up to the rail, a low roof over them
-    jet_cockpit(body, 1.25, 1.5, 0.48 * B21_K, 1.17, d=0.4, hud=False, seats=(-0.24, 0.24), anchor_y=1.44)
+    jet_cockpit(body, 1.25, 1.5, 0.48 * B21_K, 1.17, d=0.4, hud=False, seats=(-0.8, 0.8), anchor_y=1.44)
+    can = root.child('canopy')
+    slit = (1.1, 1.5, 1.3, 1.42)
     for sg in (-1, 1):
-        a, b = sorted((sg * 0.48, sg * 0.66))
-        body.b(a, b, 1.0, 1.44, 0.6, 1.62, 'paint')                           # cockpit side walls
+        # side walls with a long low slit window each (outer skin with the pane, the wall behind cut out too)
+        body.wall('x', sg * 0.66, -sg * 0.03, 0.6, 1.62, 1.0, 1.44, [slit], 'paint', glass_part=can)
+        body.wall('x', sg * 0.63, -sg * 0.15, 0.6, 1.62, 1.0, 1.44, [slit + (False,)], 'paint')
+        z0, z1, y0, y1 = slit
+        a, b = sorted((sg * 0.66, sg * 0.672))
+        for box in ((y0 - 0.025, y0, z0 - 0.025, z1 + 0.025), (y1, y1 + 0.025, z0 - 0.025, z1 + 0.025),
+                    (y0, y1, z0 - 0.025, z0), (y0, y1, z1, z1 + 0.025)):
+            body.b(a, b, box[0], box[1], box[2], box[3], 'dark')
         a, b = sorted((sg * 0.48, sg * 0.58))
         body.b(a, b, 1.44, 1.6, 0.6, 1.62, 'paint')
         a, b = sorted((sg * 0.66, sg * 0.8))
@@ -2728,14 +2768,20 @@ def b21():
     body.beam('hump_aft', -0.58, 0.58, (0.62, 1.64), (-1.1, 1.12), 0.12, 'paint')
     body.beam('hump_aft2', -0.75, 0.75, (0.5, 1.4), (-0.9, 1.08), 0.14, 'paint')
     body.oct(-0.42, 0.42, 1.1, 1.3, 1.6, 2.2, 0.1, 'paint')                    # nose under the windscreens
-    can = root.child('canopy')
+    # windscreen: one smallish pane in front of each pilot, a narrower one angled off at the outer corner
+    ws_a, ws_b = (1.62, 1.66), (2.08, 1.28)
+    panes = []
     for sg in (-1, 1):
-        a, b = sorted((sg * 0.04, sg * 0.5))
-        can.beam('ws_' + ('r' if sg > 0 else 'l'), a, b, (1.62, 1.66), (2.08, 1.28), 0.04, 'glass')
-        a, b = sorted((sg * 0.655, sg * 0.665))
-        can.b(a, b, 1.2, 1.38, 1.0, 1.45, 'glass')                             # side windows
-    can.beam('ws_post', -0.035, 0.035, (1.62, 1.66), (2.08, 1.28), 0.05, 'dark')
-    body.b(-0.58, 0.58, 1.62, 1.68, 1.58, 1.64, 'dark')                        # windscreen arch
+        for u0, u1, f0, f1 in ((0.1, 0.36, 0.3, 0.72), (0.4, 0.54, 0.36, 0.66)):
+            a, b = sorted((sg * u0, sg * u1))
+            panes.append((a, b, f0, f1))
+    body.glazed(can, 'windscreen', -0.64, 0.64, ws_a, ws_b, 0.04, panes, 'paint')
+    for k in range(4):
+        za = ws_a[0] + (ws_b[0] - ws_a[0]) * k / 4
+        zb = ws_a[0] + (ws_b[0] - ws_a[0]) * (k + 1) / 4
+        top = ws_a[1] + (ws_b[1] - ws_a[1]) * (k + 0.5) / 4
+        body.sym(0.56, 0.64, 1.0, top, za, zb, 'paint')
+    body.b(-0.62, 0.62, 1.62, 1.68, 1.58, 1.64, 'dark')                        # windscreen arch
     # underside: bay doors and their seams
     body.b(-0.36, 0.36, 0.76, 0.78, -1.3, 0.9, 'dark')
     body.b(-0.01, 0.01, 0.74, 0.78, -1.3, 0.9, 'black')
@@ -2759,26 +2805,51 @@ def ac130():
     can = root.child('canopy')
     # fuselage: a long rounded box, the nose tapering to the radome, the tail sweeping up to the fin
     body.oct(-0.62, 0.62, 0.55, 1.95, -2.0, 3.0, 0.22, 'paint')
-    body.oct(-0.58, 0.58, 0.6, 1.92, 3.0, 3.5, 0.22, 'paint')
+    # (smaller chamfers on the flight deck section: the pilots' eyes must sit inside both of its boxes, or the edge of
+    # one would cut across their view)
+    body.oct(-0.58, 0.58, 0.6, 1.92, 3.0, 3.5, 0.1, 'paint')
     body.oct(-0.5, 0.5, 0.66, 1.5, 3.5, 3.95, 0.2, 'paint')
     body.oct(-0.38, 0.38, 0.74, 1.42, 3.95, 4.25, 0.15, 'paint')
     body.oct(-0.24, 0.24, 0.84, 1.3, 4.25, 4.45, 0.09, 'paint')
+    # skin over the steps of the nose: falling from the windscreen to the radome, the cheeks closing in
+    for k in range(4):
+        # in four pieces, each as wide as the nose where it ends, so no corner sticks out past the cheeks
+        f0, f1 = k / 4, (k + 1) / 4
+        hw = 0.5 - 0.25 * f1
+        body.beam('nose_top_%d' % k, -hw, hw, (3.9 + 0.56 * f0, 1.49 - 0.29 * f0), (3.9 + 0.56 * f1, 1.49 - 0.29 * f1), 0.05, 'paint')
+    for sg in (-1, 1):
+        body.yplate('nose_side_' + ('r' if sg > 0 else 'l'), (sg * 0.5, 3.9), (sg * 0.25, 4.46), 0.76, 1.46, -sg * 0.05, 'paint')
     for k, (z0, z1, y0, w) in enumerate(((-2.6, -2.0, 0.72, 0.6), (-3.2, -2.6, 0.95, 0.52), (-3.8, -3.2, 1.22, 0.42),
                                           (-4.3, -3.8, 1.5, 0.3), (-4.62, -4.3, 1.66, 0.18))):
         body.oct(-w, w, y0, 1.95, z0, z1, min(0.2, w * 0.4), 'paint')
     body.beam('ramp', -0.5, 0.5, (-2.05, 0.6), (-3.9, 1.3), 0.03, 'dark')          # cargo ramp seam
     # flight deck glazing: the sloped windscreen, side windows and the "eyebrow" windows over them
-    can.beam('windscreen', -0.48, 0.48, (3.5, 1.9), (3.98, 1.5), 0.06, 'glass')
+    # windscreen: the nose roof slopes down to the radome with a row of four panes across it (two in front of the
+    # pilots, a corner pane either side) and two small eyebrow windows above them, each in a dark frame
+    ws_a, ws_b = (3.5, 1.93), (3.94, 1.47)
+    front = [(0.025, 0.215, 0.38, 0.8), (0.245, 0.41, 0.4, 0.78)]
+    panes = [(sg * u0, sg * u1, f0, f1) for sg in (-1, 1) for u0, u1, f0, f1 in front]
+    panes = [(min(a, b), max(a, b), f0, f1) for a, b, f0, f1 in panes]
+    panes += [(-0.2, -0.06, 0.1, 0.26), (0.06, 0.2, 0.1, 0.26)]
+    body.glazed(can, 'windscreen', -0.5, 0.5, ws_a, ws_b, 0.04, panes, 'paint')
+    # cheeks under the sloping roof, stepping down with it
+    for k in range(4):
+        za = ws_a[0] + (ws_b[0] - ws_a[0]) * k / 4
+        zb = ws_a[0] + (ws_b[0] - ws_a[0]) * (k + 1) / 4
+        top = ws_a[1] + (ws_b[1] - ws_a[1]) * (k + 0.5) / 4
+        body.sym(0.42, 0.5, 1.48, top, za, zb, 'paint')
+    # side windows: two a side at eye height, on the left a third one lower down - the pilot sights the guns
+    # through it while circling
+    side = [(3.05, 3.24, 1.56, 1.8), (3.28, 3.46, 1.56, 1.8)]
     for sg in (-1, 1):
-        a, b = sorted((sg * 0.585, sg * 0.6))
-        # on the left a tall window down to the pilot's knees: he sights the guns through it while circling
-        can.b(a, b, 1.5 if sg > 0 else 1.05, 1.82, 2.75, 3.45, 'glass')
-    body.beam('ws_post', -0.03, 0.03, (3.52, 1.92), (4.0, 1.5), 0.08, 'dark')
+        for z0, z1, y0, y1 in side + ([(3.05, 3.46, 1.12, 1.42)] if sg < 0 else []):
+            body.side_window(can, sg * 0.58, sg, z0, z1, y0, y1)
     # the flight deck inside: bulkhead behind, lining with the window gaps, two seats and the panel
     body.b(-0.56, 0.56, 0.72, 1.9, 2.36, 2.4, 'cockpit')
     for sg in (-1, 1):
+        holes = side + ([(3.05, 3.46, 1.12, 1.42)] if sg < 0 else [])
+        body.wall('x', sg * 0.56, -sg * 0.04, 2.4, 3.5, 0.75, 1.82, [(h[0], h[1], h[2], h[3], False) for h in holes], 'cockpit')
         a, b = sorted((sg * 0.52, sg * 0.56))
-        body.b(a, b, 0.75, 1.5 if sg > 0 else 1.05, 2.4, 3.5, 'cockpit')
         body.b(a, b, 1.82, 1.9, 2.4, 3.5, 'cockpit')
     body.b(-0.56, 0.56, 1.86, 1.9, 2.4, 3.46, 'cockpit')
     jet_cockpit(body, 3.1, 1.7, 0.52 * AC130_K, 0.75, d=0.36, hud=False, seats=(-0.28, 0.28), anchor_y=1.7)

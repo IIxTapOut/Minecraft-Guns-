@@ -1027,6 +1027,47 @@ public final class DevAutoTest {
     }
 
     /** The view from the driver's seat of every kind of vehicle, and F5 back and forth. */
+    /** Close-ups of the B-21 and AC-130 cockpit glazing from outside, a person on the ground for scale. */
+    private static void cockpitScenes() {
+        Object[][] cases = {
+                {de.modernarms.vehicle.VehicleType.B21, new Vec3(0, 5.2, 6.0)},
+                {de.modernarms.vehicle.VehicleType.AC130, new Vec3(0, 5.0, 11.0)}};
+        Vec3[][] views = {{new Vec3(-7, 3, 8)}, {new Vec3(-11, 0.5, 0)}, {new Vec3(0, 1.5, 12)}, {new Vec3(-3, 5, 2)}};
+        String[] viewNames = {"q", "side", "front", "top"};
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SPECTATOR);
+            });
+        });
+        for (Object[] c : cases) {
+            var type = (de.modernarms.vehicle.VehicleType) c[0];
+            Vec3 t = ((Vec3) c[1]).add(0.5, -60, 0.5);
+            String n = type.name().toLowerCase();
+            step(5, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(150))) v.discard();
+                for (var a : lvl.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, sp.getBoundingBox().inflate(150))) a.discard();
+                spawnVehicle(lvl, type, 0.5, 0.5, 0f);
+                var stand = new net.minecraft.world.entity.decoration.ArmorStand(lvl, -2.5, -60, t.z + 1.5);
+                stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+                lvl.addFreshEntity(stand);
+            }));
+            for (int i = 0; i < views.length; i++) {
+                Vec3 eye = t.add(views[i][0]);
+                String vn = viewNames[i];
+                step(5, mc -> server(mc, sp -> look(sp, eye.x, eye.y, eye.z, t.x, t.y, t.z)));
+                step(i == 0 ? 50 : 20, mc -> shot(mc, "cockpit_" + n + "_" + vn));
+            }
+        }
+        step(10, mc -> {});
+    }
+
     /**
      * Size check: the aircraft in a row beside the jeep, the IFV and the tank, side on, then the AC-130 and the
      * B-21 beside them, and the same from above.
@@ -1118,6 +1159,12 @@ public final class DevAutoTest {
             if (type.aircraft) {
                 step(3, mc -> mc.player.setXRot(35f));
                 step(10, mc -> shot(mc, "pov_" + n + "_down"));
+                step(3, mc -> {
+                    mc.options.hideGui = true;
+                    mc.player.setXRot(0f);
+                });
+                step(10, mc -> shot(mc, "pov_" + n + "_level"));
+                step(3, mc -> mc.options.hideGui = false);
             }
         }
         // F5 aboard: chase camera, then (skipping the view from the front) straight back to the cockpit
@@ -2688,6 +2735,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("reload")) {
             reloadScenes();
+            return;
+        }
+        if (SCENE.equals("cockpits")) {
+            cockpitScenes();
             return;
         }
         if (SCENE.equals("sizes")) {

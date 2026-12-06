@@ -267,7 +267,7 @@ public enum VehicleType {
      */
     B21(new Builder("b21").size(4.0f, 1.6f, 5.0f).health(320f).armor(0.6f, 0.8f)
             .drive(1.4, 0.008, 0.03, 1.7f, 0.6f).fuel(520f, 0.05f, 0.005f)
-            .seats(new Vec3(-0.24, 0.48, 1.25), new Vec3(0.24, 0.48, 1.25)).enclosed(2).gunner(1)
+            .seats(new Vec3(-0.8, 0.48, 1.25), new Vec3(0.8, 0.48, 1.25)).enclosed(2).gunner(1)
             .weapons(VehicleWeapon.BOMB_BAY)
             .turretRing(new Vec3(0, 1.2, 1.6))
             .turret(new Vec3(0, 1.2, 1.6), 30f, 30f, 15f, 60f, 0.3)
