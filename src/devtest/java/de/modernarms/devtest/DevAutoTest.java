@@ -749,6 +749,115 @@ public final class DevAutoTest {
         }
     }
 
+    /** Puts the player in the gunner's seat behind an AI driver (vanilla seats a boarding player in front otherwise). */
+    private static void boardAsGunner(ServerPlayer sp, de.modernarms.vehicle.VehicleEntity v) {
+        var driver = de.modernarms.registry.ModEntities.SOLDIER.get().create(sp.serverLevel());
+        driver.moveTo(v.getX(), v.getY(), v.getZ());
+        driver.setNoAi(true);
+        sp.serverLevel().addFreshEntity(driver);
+        driver.startRiding(v, true);
+        sp.startRiding(v, true);
+        try {
+            var f = net.minecraft.world.entity.Entity.class.getDeclaredField("passengers");
+            f.setAccessible(true);
+            var list = new java.util.ArrayList<>(v.getPassengers());
+            java.util.Collections.reverse(list);
+            f.set(v, com.google.common.collect.ImmutableList.copyOf(list));
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPassengersPacket(v));
+        } catch (ReflectiveOperationException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    private static void leaveVehicle(ServerPlayer sp) {
+        var old = sp.getVehicle();
+        sp.stopRiding();
+        if (old != null) {
+            old.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+            old.discard();
+        }
+    }
+
+    /**
+     * The artillery view: it opens by itself for the gunner, the ellipse slides onto the target as the launcher lays,
+     * a wall in front blocks the howitzer's flat fire and the high angle clears it, H swaps to the direct view, the
+     * mortar opens it as well.
+     */
+    private static void artyViewScenes() {
+        var RT = de.modernarms.vehicle.VehicleType.ROCKET_TRUCK;
+        var PZH = de.modernarms.vehicle.VehicleType.PZH2000;
+        var MOR = de.modernarms.vehicle.VehicleType.MORTAR;
+        step(20, mc -> {
+            mc.options.hideGui = false;
+            mc.options.renderDistance().set(14);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                // a compound out on the plain to shell
+                for (int x = -6; x <= 6; x++)
+                    for (int z = 124; z <= 136; z++)
+                        for (int y = -60; y <= -58; y++)
+                            if (x == -6 || x == 6 || z == 124 || z == 136) lvl.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
+                sp.teleportTo(lvl, 0.5, -60, 0.5, 0f, 0f);
+            });
+        });
+        // rocket truck, the player at the launcher: the view opens by itself, the ellipse swings onto the target
+        step(60, mc -> server(mc, sp -> boardAsGunner(sp, spawnVehicle(sp.serverLevel(), RT, 0.5, 0.5, 0f))));
+        step(4, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(10f);
+        });
+        step(6, mc -> {
+            shot(mc, "arty_rt_laying");
+        });
+        step(80, mc -> shot(mc, "arty_rt_on_target"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(30, mc -> key(mc.options.keyAttack, false));
+        step(70, mc -> shot(mc, "arty_rt_impact"));
+        // H: the direct view (launcher camera) with the hint back
+        step(2, mc -> KeyMapping.click(ModKeysAccess.ability()));
+        step(15, mc -> shot(mc, "arty_rt_direct"));
+        // the howitzer behind a wall: flat fire runs into it, high angle goes over
+        step(5, mc -> server(mc, sp -> {
+            leaveVehicle(sp);
+            ServerLevel lvl = sp.serverLevel();
+            for (int x = -12; x <= 12; x++)
+                for (int y = -60; y <= -48; y++) lvl.setBlockAndUpdate(new BlockPos(x, y, 22), Blocks.SMOOTH_STONE.defaultBlockState());
+            boardAsGunner(sp, spawnVehicle(lvl, PZH, 0.5, 0.5, 0f));
+        }));
+        step(4, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(10f);
+        });
+        step(120, mc -> shot(mc, "arty_pzh_blocked"));
+        step(2, mc -> KeyMapping.click(ModKeysAccess.fireMode()));
+        step(140, mc -> shot(mc, "arty_pzh_high"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(4, mc -> key(mc.options.keyAttack, false));
+        step(40, mc -> shot(mc, "arty_pzh_shell"));
+        step(2, mc -> KeyMapping.click(ModKeysAccess.ability()));
+        step(15, mc -> shot(mc, "arty_pzh_direct"));
+        // the mortar: sitting down at it opens the view
+        step(5, mc -> server(mc, sp -> {
+            leaveVehicle(sp);
+            var m = spawnVehicle(sp.serverLevel(), MOR, 0.5, -20.5, 0f);
+            sp.startRiding(m, true);
+        }));
+        step(4, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(10f);
+        });
+        step(90, mc -> shot(mc, "arty_mortar"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** First person through the turret: gunner's sights, TV cameras, the launcher camera; zoom and a turret slewing. */
     private static void sightScenes() {
         step(20, mc -> {
@@ -806,6 +915,7 @@ public final class DevAutoTest {
                 }
             }));
             step(25, mc -> {
+                de.modernarms.client.vehicle.ArtilleryView.stop(mc);
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
                 float yaw = mc.player.getVehicle().getYRot() + (type.sideGuns ? -90f : 0f);
                 mc.player.setYRot(yaw);
@@ -1597,6 +1707,10 @@ public final class DevAutoTest {
     private static final class ModKeysAccess {
         static com.mojang.blaze3d.platform.InputConstants.Key ability() {
             return de.modernarms.client.ModKeys.ABILITY.getKey();
+        }
+
+        static com.mojang.blaze3d.platform.InputConstants.Key fireMode() {
+            return de.modernarms.client.ModKeys.FIRE_MODE.getKey();
         }
     }
 
@@ -2459,6 +2573,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("explosions")) {
             explosionScenes();
+            return;
+        }
+        if (SCENE.equals("artyview")) {
+            artyViewScenes();
             return;
         }
         if (SCENE.equals("sights")) {

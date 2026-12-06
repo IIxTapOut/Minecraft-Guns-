@@ -496,6 +496,11 @@ public class VehicleEntity extends Entity {
         return position().add(rotate(design, getYRot()));
     }
 
+    /** Cone (degrees, full angle) the weapon's rounds leave in: the fire control kit halves it for indirect fire. */
+    public float spread(VehicleWeapon w) {
+        return w.artillery() && hasKit("fire_control") ? w.spread * 0.5f : w.spread;
+    }
+
     public Vec3 gunDirection() {
         return Vec3.directionFromRotation(gunPitch, turretYaw);
     }
@@ -1910,7 +1915,7 @@ public class VehicleEntity extends Entity {
         revealTicks = REVEAL_TICKS;
         entityData.set(REVEALED, true);
         Vec3 muzzle = muzzlePos(w);
-        float spread = w.artillery() && hasKit("fire_control") ? w.spread * 0.5f : w.spread;
+        float spread = spread(w);
         Vec3 aim = gunDirection();
         Entity lock = null;
         if (type.jet()) {

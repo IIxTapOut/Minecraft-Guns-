@@ -216,6 +216,68 @@ public class GroundVehicleGameTests {
         });
     }
 
+    /**
+     * The artillery view follows the round from the barrel: the predicted arc stops at the first block in its way (a
+     * wall in front of the launcher), and on open ground it comes down where the ballistics say.
+     */
+    @GameTest(template = RANGE)
+    public static void artilleryViewArcStopsAtWhatIsInTheWay(GameTestHelper h) {
+        for (int x = 2; x <= 6; x++)
+            for (int y = 1; y <= 5; y++) h.setBlock(new BlockPos(x, y, 10), Blocks.STONE);
+        Vec3 muzzle = h.absoluteVec(new Vec3(4.5, 3.5, 2.5));
+        var wall = de.modernarms.vehicle.Artillery.impact(h.getLevel(), de.modernarms.vehicle.Artillery.ROCKET, muzzle, 0f, 3.0);
+        double face = h.absoluteVec(new Vec3(0, 0, 10)).z;
+        h.assertTrue(wall.landed() && Math.abs(wall.point().z - face) < 0.01 && Math.abs(wall.point().x - muzzle.x) < 0.01,
+                "stops at the wall: " + wall.point() + " (wall face at z " + face + ")");
+        h.assertTrue(wall.arc().get(0).equals(muzzle) && wall.arc().get(wall.arc().size() - 1).equals(wall.point()), "arc runs muzzle to impact");
+        Vec3 high = h.absoluteVec(new Vec3(4.5, 5.5, 1.5));
+        var floor = de.modernarms.vehicle.Artillery.impact(h.getLevel(), de.modernarms.vehicle.Artillery.ROCKET, high, 0f, -25.0);
+        double top = h.absoluteVec(new Vec3(0, 2, 0)).y; // (the floor of the test range is two blocks deep)
+        double want = de.modernarms.vehicle.Artillery.ROCKET.range(-25.0, top - high.y);
+        double got = floor.point().z - high.z;
+        h.assertTrue(floor.landed() && Math.abs(floor.point().y - top) < 0.01 && Math.abs(got - want) < 0.05,
+                "comes down on the floor where the ballistics say: " + got + " / " + want);
+        h.succeed();
+    }
+
+    /**
+     * The scatter ellipse the artillery view draws holds every round: rounds leave the barrel anywhere inside the
+     * weapon's cone, and wherever they come down lies inside the ellipse worked out for that range and elevation.
+     */
+    @GameTest(template = RANGE)
+    public static void artilleryScatterEllipseHoldsEveryRound(GameTestHelper h) {
+        var rnd = net.minecraft.util.RandomSource.create(42);
+        Object[][] cases = {
+                {de.modernarms.vehicle.Artillery.ROCKET, VehicleWeapon.ROCKETS, 180.0},
+                {de.modernarms.vehicle.Artillery.HOWITZER, VehicleWeapon.HOWITZER, 250.0},
+                {de.modernarms.vehicle.Artillery.HOWITZER_HIGH, VehicleWeapon.HOWITZER_HIGH, 200.0},
+                {de.modernarms.vehicle.Artillery.MORTAR, VehicleWeapon.MORTAR, 80.0}};
+        for (Object[] c : cases) {
+            var b = (de.modernarms.vehicle.Artillery.Profile) c[0];
+            var w = (VehicleWeapon) c[1];
+            double dist = (Double) c[2], dy = -2;
+            double e = b.solve(dist, dy);
+            h.assertTrue(!Double.isNaN(e), w + " reaches " + dist);
+            double mid = b.range(e, dy);
+            double[] ell = de.modernarms.vehicle.Artillery.dispersion(b, e, mid, dy, w.spread);
+            Vec3 dir = Vec3.directionFromRotation((float) -e, 0f);
+            double worst = 0;
+            for (int i = 0; i < 400; i++) {
+                Vec3 d = de.modernarms.gun.GunServerHandler.applySpread(dir, w.spread, rnd);
+                double e2 = Math.toDegrees(Math.asin(d.y));
+                double bearing = Math.atan2(-d.x, d.z);
+                double r = b.range(e2, dy);
+                if (r < 0) continue;
+                double x = -Math.sin(bearing) * r, z = Math.cos(bearing) * r;
+                double k = Math.pow(x / ell[0], 2) + Math.pow((z - mid) / ell[1], 2);
+                worst = Math.max(worst, k);
+            }
+            h.assertTrue(worst <= 1.05, w + ": a round lands outside the ellipse " + ell[0] + " x " + ell[1] + " (" + worst + ")");
+            h.assertTrue(ell[0] < dist * 0.2 && ell[1] < dist * 0.3, w + ": the ellipse is not just huge: " + ell[0] + " x " + ell[1]);
+        }
+        h.succeed();
+    }
+
     @GameTest(template = RANGE)
     public static void twinPodLauncherAndHowitzerKit(GameTestHelper h) {
         ServerPlayer p = player(h);

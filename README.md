@@ -30,7 +30,7 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | Mausrad (beim Zielen) | Vergrößerung des variablen Zielfernrohrs 2–8× |
 | Rechtsklick halten (Granate) | Granate „kochen“, Loslassen wirft; geduckt = rollen |
 | **N** | Nachtsichtgerät herunter-/hochklappen |
-| **H** | Fahrzeug-Fähigkeit (Artillerie-Karte, Drohnen-Autopilot, Nachbrenner …) |
+| **H** | Fahrzeug-Fähigkeit (Artilleriesicht ↔ Direktsicht, Drohnen-Autopilot, Nachbrenner …) |
 | **Alt** (halten) | Im Jet frei umsehen |
 | **F5** (im Fahrzeug) | Cockpit-/Ego-Sicht ↔ Verfolgerkamera; die Wahl wird gemerkt |
 | Linksklick (durchs Fernglas) | Ziel markieren |
@@ -386,10 +386,27 @@ richtet den Turm mit der Maus, schießt mit Linksklick und wechselt mit **V** di
 noch. Im Hubschrauber behält der Pilot die Raketen entlang der Flugrichtung, der Schütze hat Bordkanone und
 Lenkraketen. Ist der Schützensitz leer, macht der Fahrer alles allein.
 
-**Fahrzeug-Fähigkeit (H):** Auf Raketenwerfer und Mörser öffnet **H** die **Kartenansicht**: senkrecht von
-oben auf das Zielgebiet, Maus oder WASD verschieben den Zielpunkt, das Mausrad ändert die Höhe. Die
-Feuerleitung richtet den Werfer auf die Bildmitte, Linksklick feuert, die Einschläge sieht man von oben.
-Ein Kästchen zeigt, wo das eigene Fahrzeug steht. Reichweite der Karte: 400 Blöcke.
+**Artilleriesicht:** Alle Steilfeuerwaffen – Raketenwerfer (Lkw und M270), Panzerhaubitze 2000 und Mörser –
+schießen vor allem im Bogen auf weite Entfernung und haben dafür eine eigene Hauptsicht, ähnlich wie die Artillerie in
+World of Tanks. Wer am Werfer, an der Haubitze (Richtschützensitz) oder am Mörser Platz nimmt, sieht sofort steil von
+oben auf das Zielgebiet, die Ansicht in Schussrichtung gedreht:
+
+* **Maus oder WASD** schieben den Zielpunkt (Fadenkreuz in der Mitte), das **Mausrad** zoomt, **Linksklick** feuert,
+  **V** wechselt Munition bzw. Modus (bei der Haubitze Flach-/Steilfeuer).
+* Am Boden liegt eine **Streuellipse**: Sie zeigt, wo die Geschosse mit dem Rohr **so wie es gerade liegt**
+  einschlagen würden, und rutscht beim Richten aufs Ziel – orange „Richtet …“, grün „Ziel erfasst – Feuer frei“.
+  Ihre Größe ist die echte Streuung der Waffe auf diese Entfernung (quer und längs, oben rechts in Metern; der
+  Feuerleitrechner halbiert sie).
+* Die **Flugbahn** wird gestrichelt eingezeichnet. Läuft sie in einen Hügel oder eine Mauer, meldet die Sicht
+  **„Flugbahn blockiert“** in Rot – dann Steilfeuer nehmen oder den Standort wechseln.
+* Liegt das Zielgebiet hinter der Sichtweite (dort schickt Minecraft kein Gelände), zeigt ein **Gitter auf
+  Zielhöhe**, wohin man schießt; die Feuerleitung rechnet trotzdem genau.
+* Ein blauer Pfahl markiert den eigenen Werfer.
+
+**H** wechselt zur **Direktsicht** (Werferkamera bzw. Richtschützen-Optik), um direkt auf etwas vor dem Fahrzeug zu
+schießen, und wieder zurück. Wer allein fährt und schießt, öffnet die Artilleriesicht mit **H**, wenn er steht. Ob eine
+Waffe diese Sicht bekommt, hängt nur davon ab, ob sie Steilfeuer schießt – neue Artillerie bekommt sie automatisch.
+Reichweite: 400 Blöcke.
 
 Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 
@@ -401,7 +418,7 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 | **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
 | **MRAP** / **Amphibienpanzer** | **Absitzen** wie beim Schützenpanzer (über die Hecktür bzw. -rampe). |
 | **Landungsboot** | **Rampe runter**: die Bugrampe klappt auf den Strand, die Soldaten stürmen nach vorn hinaus. Nach 5 s geht sie wieder hoch. |
-| **Panzerhaubitze 2000** / **M270** (Richtschütze) | **Kartenansicht** wie beim Raketenwerfer. |
+| **Raketenwerfer**, **Panzerhaubitze 2000**, **M270**, **Mörser** | Wechsel zwischen **Artilleriesicht** und **Direktsicht** (siehe oben). |
 | **Stryker MGS** (Richtschütze) | **Wärmebildgerät** wie im Kampfpanzer. |
 | **Spähwagen Fennek** | **Sensormast** aus-/einfahren. Steht der Wagen, leuchten alle feindlichen Monster auf, die die Kamera oben am Mast bis 160 Blöcke weit sieht (nicht durch Wände). Das HUD zählt die Ziele. Beim Fahren pausiert die Aufklärung. |
 | **Flakpanzer Gepard** | **Suchradar** an/aus: die Antenne dreht sich, alles, was fliegt (Hubschrauber in der Luft, Phantome, Ghasts, Lohen, Plagegeister, Spieler mit Elytren) leuchtet bis 192 Blöcke auf, auch hinter Hindernissen. Das HUD zählt die Luftziele. |
@@ -454,7 +471,7 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 
 **Panzerhaubitze, M270 und Amphibienpanzer**
 * **Panzerhaubitze 2000:** Die 155-mm-Haubitze richtet sich wie der Raketenwerfer selbst auf den Punkt im
-  Fadenkreuz oder in der Kartenansicht. **V** wechselt zwischen **Flachfeuer** (0–32°, bis etwa **320 Blöcke**,
+  Fadenkreuz oder in der Artilleriesicht. **V** wechselt zwischen **Flachfeuer** (0–32°, bis etwa **320 Blöcke**,
   kurze Flugzeit) und **Steilfeuer** (45–75°, etwa 120–300 Blöcke): Die Granate fällt dann fast senkrecht
   hinter Hügel und Mauern, ist aber doppelt so lange unterwegs. Beide Modi verschießen dieselben Granaten,
   eine alle 5 s. Die Granate hat die größte Sprengwirkung aller Fahrzeugwaffen und pfeift im Anflug.
@@ -741,14 +758,14 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 123 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 125 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
   normale Welt und fotografiert die generierten Militärstrukturen, `-Pscene=gear` die Schutzausrüstung,
-  `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Kartenansicht,
+  `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,

@@ -197,6 +197,7 @@ public final class VehicleClient {
 
         if (VehicleSight.active() == v) VehicleSight.renderOverlay(g, mc, v, pt, w, h);
         else if (driver && !ArtilleryView.active()) drawAim(g, mc, v, pt, w, h);
+        if (!ArtilleryView.active()) ArtilleryView.directHint(g, mc, v, w, h);
         // (the gunner in the sensor picture does not need the pilot's flight instruments)
         if (v.type.jet() && (driver || v.weaponOf(mc.player) != null) && VehicleSight.active() != v) JetHud.render(g, mc, v, pt, w, h);
 

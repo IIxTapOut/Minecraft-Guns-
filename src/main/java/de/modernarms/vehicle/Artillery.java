@@ -149,6 +149,70 @@ public final class Artillery {
 
     private Artillery() {}
 
+    /**
+     * Where a round fired from {@code muzzle} along a bearing and elevation comes down: the arc is followed tick by
+     * tick (the same steps the round flies) and stops at the first block in its way, so a hill or wall between the
+     * launcher and the target shows up as an impact short of it.
+     *
+     * @param arc the arc points (muzzle first, impact last), for drawing the trajectory
+     * @param ticks flight time to the impact
+     */
+    public record Impact(net.minecraft.world.phys.Vec3 point, java.util.List<net.minecraft.world.phys.Vec3> arc, int ticks, boolean landed) {}
+
+    public static Impact impact(net.minecraft.world.level.Level level, Profile b, net.minecraft.world.phys.Vec3 muzzle,
+                                float bearing, double elevation) {
+        double rad = Math.toRadians(bearing);
+        double fx = -Math.sin(rad), fz = Math.cos(rad);
+        var arc = new java.util.ArrayList<net.minecraft.world.phys.Vec3>();
+        arc.add(muzzle);
+        double r = Math.toRadians(elevation);
+        double vx = b.speed() * Math.cos(r), vy = b.speed() * Math.sin(r), x = 0, y = 0;
+        var prev = muzzle;
+        for (int life = 0; life < 400; life++) {
+            if (life < b.burn()) {
+                double sp = Math.sqrt(vx * vx + vy * vy);
+                double f = (sp + b.boost()) / sp;
+                vx *= f;
+                vy *= f;
+            }
+            x += vx;
+            y += vy;
+            vx *= DRAG;
+            vy = vy * DRAG - b.gravity();
+            var next = muzzle.add(fx * x, y, fz * x);
+            if (next.y < level.getMinBuildHeight()) return new Impact(prev, arc, life, false);
+            var hit = level.clip(new net.minecraft.world.level.ClipContext(prev, next, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                arc.add(hit.getLocation());
+                return new Impact(hit.getLocation(), arc, life + 1, true);
+            }
+            arc.add(next);
+            prev = next;
+        }
+        return new Impact(prev, arc, 400, false);
+    }
+
+    /**
+     * How far the rounds scatter around the aim point (blocks): {across, along} the line of fire. A round leaves the
+     * barrel up to {@code spread / 2} degrees off; across the line that moves it sideways (more so the steeper the
+     * barrel, as a steep barrel turns a small sideways error into a big change of bearing), along the line it
+     * changes the elevation and so the range.
+     */
+    public static double[] dispersion(Profile b, double elevation, double distance, double dy, float spreadDeg) {
+        double half = spreadDeg * 0.5;
+        double cos = Math.max(0.2, Math.cos(Math.toRadians(elevation)));
+        double across = distance * Math.tan(Math.toRadians(Math.min(60, half / cos)));
+        double lo = b.range(elevation - half, dy), hi = b.range(elevation + half, dy), mid = b.range(elevation, dy);
+        double along = 0;
+        if (mid > 0) {
+            if (lo > 0) along = Math.max(along, Math.abs(mid - lo));
+            if (hi > 0) along = Math.max(along, Math.abs(hi - mid));
+        }
+        return new double[]{across + 0.5, along + 0.5};
+    }
+
+
     /** The ballistics a weapon fires with. */
     public static Profile of(VehicleWeapon w) {
         if (w.mortar()) return MORTAR;
