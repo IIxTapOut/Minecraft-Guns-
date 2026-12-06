@@ -1144,7 +1144,7 @@ write(f'data/{MOD}/loot_table/blocks/drone_terminal.json', {'type': 'minecraft:b
     'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('drone_terminal')}],
     'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': [M('barbed_wire'), M('claymore'), M('refinery'),
-                                                                                      M('drone_terminal')]})
+                                                                                      M('drone_terminal'), M('reloading_press')]})
 DRONE = {
     'item.modernarms.predator': ('Drohne MQ-1 Predator', 'MQ-1 Predator Drone'),
     'entity.modernarms.predator': ('Drohne MQ-1 Predator', 'MQ-1 Predator Drone'),
@@ -1249,5 +1249,33 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in DRONE.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ------------------------------------------------------------------ reloading: brass and the press
+shaped('reloading_press', ['ILI', ' P ', 'SSS'], {'I': I, 'L': 'minecraft:lever', 'P': 'minecraft:piston',
+                                                 'S': 'minecraft:smooth_stone_slab'}, M('reloading_press'))
+write(f'data/{MOD}/loot_table/blocks/reloading_press.json', {'type': 'minecraft:block', 'pools': [{
+    'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('reloading_press')}],
+    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+RELOAD = {
+    'block.modernarms.reloading_press': ('Wiederladepresse', 'Reloading Press'),
+    'message.modernarms.press.hint': ('Leere Hülsen in die Hand nehmen und auf die Presse klicken',
+                                      'Hold empty cases and click the press'),
+    'message.modernarms.press.missing': ('Es fehlt etwas: gebraucht werden %s× Schwarzpulver und %s× Eisennugget',
+                                         'Missing materials: needs %s× gunpowder and %s× iron nugget'),
+    'message.modernarms.press.done': ('%s Patronen %s gepresst', '%s rounds of %s pressed'),
+}
+for a, n in ammo_names.items():
+    cid = 'casing_' + a[len('ammo_'):]
+    if a == 'ammo_12g':
+        RELOAD[f'item.{MOD}.{cid}'] = ('Leere Schrothülsen 12 Gauge', 'Empty 12 Gauge Hulls')
+    else:
+        RELOAD[f'item.{MOD}.{cid}'] = (f'Leere Hülsen {n}', f'Empty {ammo_names_en[a]} Cases')
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in RELOAD.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

@@ -16,6 +16,7 @@ public final class ModTabs {
             .icon(() -> new ItemStack(ModItems.GUNS.get("ak47").get()))
             .displayItems((params, out) -> {
                 out.accept(ModItems.GUNSMITH_TABLE);
+                out.accept(ModItems.RELOADING_PRESS);
                 out.accept(ModItems.SANDBAGS);
                 out.accept(ModItems.BARRACKS);
                 out.accept(ModItems.DRONE_TERMINAL);
@@ -36,6 +37,7 @@ public final class ModTabs {
                 out.accept(ModItems.MEDKIT);
                 ModItems.GUNS.values().forEach(g -> out.accept(g.get().createFull()));
                 ModItems.AMMO_KINDS.values().forEach(m -> m.values().forEach(out::accept));
+                ModItems.CASINGS.values().forEach(out::accept);
                 ModItems.ATTACHMENTS.values().forEach(out::accept);
                 out.accept(ModItems.FRAG_GRENADE);
                 out.accept(ModItems.FLASHBANG);

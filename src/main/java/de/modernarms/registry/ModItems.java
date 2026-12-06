@@ -28,6 +28,8 @@ public final class ModItems {
     public static final Map<Caliber, DeferredItem<AmmoItem>> AMMO = new EnumMap<>(Caliber.class);
     /** Every ammo item incl. variants, by caliber and kind. */
     public static final Map<Caliber, Map<AmmoKind, DeferredItem<AmmoItem>>> AMMO_KINDS = new EnumMap<>(Caliber.class);
+    /** Empty cases (the shotgun's: hulls) to reload at the press. */
+    public static final Map<Caliber, DeferredItem<Item>> CASINGS = new EnumMap<>(Caliber.class);
     public static final Map<AttachmentType, DeferredItem<AttachmentItem>> ATTACHMENTS = new EnumMap<>(AttachmentType.class);
     public static final List<DeferredItem<Item>> PARTS = new ArrayList<>();
 
@@ -58,6 +60,8 @@ public final class ModItems {
             }
             AMMO.put(c, kinds.get(AmmoKind.BALL));
             AMMO_KINDS.put(c, kinds);
+            if (!c.explosive())
+                CASINGS.put(c, REGISTER.registerSimpleItem("casing_" + c.itemId().substring("ammo_".length()), new Item.Properties()));
         }
         for (AttachmentType t : AttachmentType.values()) {
             ATTACHMENTS.put(t, REGISTER.registerItem(t.id(), p -> new AttachmentItem(p, t), new Item.Properties().stacksTo(16)));
@@ -117,6 +121,8 @@ public final class ModItems {
             REGISTER.registerSimpleBlockItem(ModBlocks.BARRACKS);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> DRONE_TERMINAL =
             REGISTER.registerSimpleBlockItem(ModBlocks.DRONE_TERMINAL);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> RELOADING_PRESS =
+            REGISTER.registerSimpleBlockItem(ModBlocks.RELOADING_PRESS);
     public static final DeferredItem<de.modernarms.soldier.RadioItem> RADIO = REGISTER.registerItem("radio",
             de.modernarms.soldier.RadioItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =

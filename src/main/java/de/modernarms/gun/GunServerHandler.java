@@ -428,6 +428,8 @@ public final class GunServerHandler {
             if (other == sp) continue;
             level.sendParticles(other, particle, false, port.x, port.y, port.z, 0, v.x, v.y, v.z, 1.0);
         }
+        // and the real thing lands on the ground to be picked up for the reloading press
+        de.modernarms.reload.Reloading.eject(level, sp, st.caliber(), port, v.scale(0.6), 0.75f);
     }
 
     public static Vec3 applySpread(Vec3 dir, float spreadDeg, RandomSource rnd) {

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/reloading_press",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "modernarms:block/reloading_press",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/reloading_press",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/reloading_press",
+      "y": 270
+    }
+  }
+}

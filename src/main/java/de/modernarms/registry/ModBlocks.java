@@ -50,6 +50,11 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("refinery", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.vehicle.RefineryBlockEntity::new, REFINERY.get()).build(null));
 
+    /** Presses picked-up brass into fresh rounds. */
+    public static final DeferredBlock<de.modernarms.reload.ReloadingPressBlock> RELOADING_PRESS = REGISTER.registerBlock("reloading_press",
+            de.modernarms.reload.ReloadingPressBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+
     /** Recruit soldiers for emeralds. */
     public static final DeferredBlock<de.modernarms.soldier.BarracksBlock> BARRACKS = REGISTER.registerBlock("barracks",
             de.modernarms.soldier.BarracksBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)

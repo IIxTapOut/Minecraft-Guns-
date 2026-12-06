@@ -118,6 +118,9 @@ public interface ArmedMob {
         Vec3 muzzle = eye.add(look.scale(1.1)).add(right.scale(0.3)).add(0, -0.25, 0);
         if (!quiet) sl.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.005);
         sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.03, 0.03, 0.03, 0.01);
+        // after a firefight the brass lies where the shooters stood
+        de.modernarms.reload.Reloading.eject(sl, mob, st.caliber(), eye.add(right.scale(0.3)).add(0, -0.3, 0),
+                right.scale(0.15).add(0, 0.12, 0), 0.35f);
         return true;
     }
 

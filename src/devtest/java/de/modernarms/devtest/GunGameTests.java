@@ -811,6 +811,47 @@ public class GunGameTests {
     }
 
     @GameTest(template = RANGE)
+    public static void reloadingPressTurnsBrassIntoRounds(GameTestHelper h) {
+        BlockPos rel = new BlockPos(3, 2, 3);
+        h.setBlock(rel, de.modernarms.registry.ModBlocks.RELOADING_PRESS.get());
+        BlockPos pos = h.absolutePos(rel);
+        var p = h.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack cases = new ItemStack(ModItems.CASINGS.get(Caliber.C9X19).get(), 30);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, cases);
+        p.getInventory().add(new ItemStack(Items.GUNPOWDER, 2));
+        p.getInventory().add(new ItemStack(Items.IRON_NUGGET, 2));
+        int n = de.modernarms.reload.ReloadingPressBlock.press(p, cases, Caliber.C9X19, h.getLevel(), pos);
+        h.assertValueEqual(n, 24, "one batch of 9 mm");
+        h.assertValueEqual(cases.getCount(), 6, "cases used up");
+        h.assertValueEqual(p.getInventory().countItem(ModItems.AMMO.get(Caliber.C9X19).get()), 24, "rounds in the inventory");
+        h.assertValueEqual(p.getInventory().countItem(Items.GUNPOWDER), 1, "one gunpowder per batch");
+        n = de.modernarms.reload.ReloadingPressBlock.press(p, cases, Caliber.C9X19, h.getLevel(), pos);
+        h.assertValueEqual(n, 6, "the rest of the cases");
+        h.assertValueEqual(p.getInventory().countItem(Items.IRON_NUGGET), 0, "a part batch still takes a nugget");
+        // no powder left: nothing happens
+        ItemStack rifle = new ItemStack(ModItems.CASINGS.get(Caliber.C556).get(), 10);
+        n = de.modernarms.reload.ReloadingPressBlock.press(p, rifle, Caliber.C556, h.getLevel(), pos);
+        h.assertValueEqual(n, 0, "no gunpowder, no rounds");
+        h.assertValueEqual(rifle.getCount(), 10, "cases kept");
+        h.assertTrue(de.modernarms.reload.Reloading.batch(Caliber.PG7) == null && ModItems.CASINGS.get(Caliber.PG7) == null,
+                "rockets leave no case");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
+    public static void spentCasesPileUpAtTheShootersFeet(GameTestHelper h) {
+        var shooter = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 3, 2, 3);
+        Vec3 at = shooter.position().add(0.5, 1.2, 0);
+        for (int i = 0; i < 5; i++)
+            de.modernarms.reload.Reloading.eject(h.getLevel(), shooter, Caliber.C762X39, at, new Vec3(0.1, 0.1, 0), 1f);
+        var piles = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, shooter.getBoundingBox().inflate(4));
+        h.assertValueEqual(piles.size(), 1, "one heap of brass");
+        h.assertValueEqual(piles.get(0).getItem().getCount(), 5, "five cases in it");
+        h.assertTrue(piles.get(0).getItem().is(ModItems.CASINGS.get(Caliber.C762X39).get()), "the shooter's caliber");
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
     public static void advancementsLoad(GameTestHelper h) {
         var adv = h.getLevel().getServer().getAdvancements();
         String[] ids = {"root", "gunsmith_table", "first_gun", "blueprint", "assault_rifle", "heavy_hitter", "first_kill", "headshot",

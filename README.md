@@ -143,6 +143,19 @@ Hülse = Kupferbarren, Treibladung = Schwarzpulver, Geschoss = Eisennugget.
 | 5,45×39 mm | Kupfer, 2 Schwarzpulver, Nugget | 24 |
 | .338 Lapua Magnum | 2 Kupfer, 3 Schwarzpulver, 3 Nuggets | 10 |
 
+## Wiederladen: Hülsen und Wiederladepresse
+Jeder Schuss wirft seine **leere Hülse** aus (Schrotflinten: die Schrothülse, Repetierer beim Durchladen).
+Etwa drei von vier Hülsen landen als Gegenstand neben dir – bei Dauerfeuer wachsen sie zu **einem Haufen**
+statt hunderte Einzelteile zu erzeugen. Auch Soldaten und Söldner hinterlassen nach einem Gefecht Messing am
+Boden. Raketen und Granaten haben keine Hülse; im Kreativmodus fallen keine Hülsen.
+
+Die **Wiederladepresse** (Eisenbarren – Hebel – Eisenbarren / Kolben / 3 glatte Steinstufen) macht aus Hülsen
+neue Patronen desselben Kalibers: Hülsen in die Hand nehmen und auf die Presse rechtsklicken. Pro Hebelzug
+wird eine Charge gepresst (so viele Patronen wie das Werkbank-Rezept liefert); Schwarzpulver und Eisennuggets
+kommen aus dem Inventar – **das Kupfer sparst du**, denn das steckt schon in der Hülse. Eine angebrochene
+Charge braucht anteilig Material (aufgerundet). Beispiel: 24 Hülsen 9×19 mm + 1 Schwarzpulver + 1 Nugget
+→ 24 Patronen.
+
 ## Waffenteile
 | Teil | Rezept |
 |---|---|
@@ -664,6 +677,7 @@ python3 tools/gen_sounds_real.py   # schneidet/mischt daraus die echten Waffenso
 python3 tools/gen_gunsmith.py      # Waffenwerkbank: Block, Texturen, GUI
 python3 tools/gen_mercenary.py     # Söldner-Skin
 python3 tools/gen_items.py         # Baupläne, Sandsäcke, Schutzausrüstung, Sanität, Büchsenmacher-Kleidung
+python3 tools/gen_reloading.py     # Hülsen-Symbole, Wiederladepresse (Block, Texturen)
 python3 tools/gen_structures.py    # Söldnerlager, Checkpoint, Bunker (NBT + Worldgen-JSON)
 python3 tools/gen_data.py          # Rezepte, Sprachdateien, Loot, Spawns, Fortschritte, sounds.json
 ```
@@ -710,7 +724,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 120 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 122 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -727,4 +741,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=jets` Startbahn, F-35 im Flug mit Nachbrenner und Raketenabschuss, A-10 mit Bombenvisier und GAU-8,
   `-Pscene=jets2` Eurofighter und B-21 (am Boden, im Flug, Bombenteppich), `-Pscene=explosions` Explosionen
   von 40-mm-Granate bis Fliegerbombe, `-Pscene=gunship` AC-130 am Boden, Cockpit, Autopilot-Kreis und Feuer
-  auf eine Panzerkolonne.
+  auf eine Panzerkolonne, `-Pscene=povs` die Ego-Sicht aus Schützenpanzer, MRAP, LKW, M270, AAV, Jeep, A-10 und
+  AC-130 sowie den F5-Wechsel, `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen.

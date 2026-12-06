@@ -749,6 +749,54 @@ public final class DevAutoTest {
         }
     }
 
+    /** The reloading press on a bench, brass on the ground and the cases in the hotbar. */
+    private static void reloadScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SURVIVAL);
+                for (int x = -4; x <= 4; x++)
+                    for (int z = -2; z <= 6; z++)
+                        lvl.setBlock(new BlockPos(x, -61, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(0, -60, 3), de.modernarms.registry.ModBlocks.RELOADING_PRESS.get().defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(1, -60, 3), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+                var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(lvl);
+                zombie.moveTo(-1.5, -60, 2.0);
+                zombie.setNoAi(true);
+                zombie.setInvisible(true);
+                lvl.addFreshEntity(zombie);
+                for (int i = 0; i < 6; i++)
+                    de.modernarms.reload.Reloading.eject(lvl, zombie, i < 3 ? de.modernarms.gun.Caliber.C556 : de.modernarms.gun.Caliber.G12,
+                            new net.minecraft.world.phys.Vec3(-1.5 + (i % 3) * 0.7, -59.8, 1.5 + (i / 3) * 0.6), net.minecraft.world.phys.Vec3.ZERO, 1f);
+                sp.getInventory().clearContent();
+                int slot = 0;
+                for (var c : new de.modernarms.gun.Caliber[]{de.modernarms.gun.Caliber.C9X19, de.modernarms.gun.Caliber.C556,
+                        de.modernarms.gun.Caliber.C762X51, de.modernarms.gun.Caliber.C50BMG, de.modernarms.gun.Caliber.G12,
+                        de.modernarms.gun.Caliber.C338LM})
+                    sp.getInventory().setItem(slot++, new ItemStack(de.modernarms.registry.ModItems.CASINGS.get(c).get(), 24));
+                sp.getInventory().setItem(slot++, new ItemStack(net.minecraft.world.item.Items.GUNPOWDER, 16));
+                sp.getInventory().setItem(slot, new ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 16));
+                sp.getInventory().selected = 0;
+                look(sp, 0.5, -58.4, 0.6, 0.5, -59.6, 3.5);
+            });
+        });
+        step(40, mc -> shot(mc, "reload_press"));
+        step(5, mc -> server(mc, sp -> look(sp, 2.6, -58.6, 1.2, -0.8, -60.0, 2.0)));
+        step(25, mc -> shot(mc, "reload_brass"));
+        step(5, mc -> server(mc, sp -> {
+            var pos = new BlockPos(0, -60, 3);
+            var st = sp.getInventory().getItem(0);
+            de.modernarms.reload.ReloadingPressBlock.press(sp, st, de.modernarms.gun.Caliber.C9X19, sp.serverLevel(), pos);
+            look(sp, 0.5, -58.4, 0.6, 0.5, -59.6, 3.5);
+        }));
+        step(10, mc -> shot(mc, "reload_pressed"));
+        step(20, mc -> {});
+    }
+
     /** The view from the driver's seat of every kind of vehicle, and F5 back and forth. */
     private static void povScenes() {
         de.modernarms.vehicle.VehicleType[] types = {
@@ -2333,6 +2381,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("explosions")) {
             explosionScenes();
+            return;
+        }
+        if (SCENE.equals("reload")) {
+            reloadScenes();
             return;
         }
         if (SCENE.equals("povs")) {
