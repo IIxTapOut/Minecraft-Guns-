@@ -154,9 +154,9 @@ public class GrenadeEntity extends ThrowableItemProjectile {
 
     private void frag(ServerLevel sl) {
         Vec3 c = position().add(0, 0.15, 0);
-        sl.explode(this, null, null, c.x, c.y, c.z, 2.5f, false,
-                Config.GRENADE_BLOCK_DAMAGE.get() ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE,
+        sl.explode(this, null, null, c.x, c.y, c.z, 2.5f, false, Level.ExplosionInteraction.NONE,
                 ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, ModSounds.GRENADE_EXPLOSION);
+        de.modernarms.world.TerrainDamage.crater(sl, c, 1.9, 3.2, this, getOwner());
         LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
         for (int i = 0; i < FRAGMENTS; i++) {
             // roughly uniform on the sphere, but the ground reflects most of the downward half

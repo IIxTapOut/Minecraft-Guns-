@@ -333,6 +333,63 @@ public final class DevAutoTest {
         });
     }
 
+    private static void terrainScenes() {
+        var K = new Object() {
+            void fire(ServerLevel lvl, de.modernarms.vehicle.ShellEntity.Kind kind, double x, double y, double z, double vx, double vy, double vz) {
+                lvl.addFreshEntity(new de.modernarms.vehicle.ShellEntity(lvl, null, kind, new net.minecraft.world.phys.Vec3(x, y, z),
+                        new net.minecraft.world.phys.Vec3(vx, vy, vz)));
+            }
+        };
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                // a field of grass on dirt, a brick wall, a plank shed and a stone slab
+                for (int x = -14; x <= 14; x++)
+                    for (int z = 8; z <= 30; z++) {
+                        for (int y = -64; y <= -62; y++) lvl.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
+                        lvl.setBlockAndUpdate(new BlockPos(x, -61, z), Blocks.GRASS_BLOCK.defaultBlockState());
+                    }
+                for (int x = -12; x <= -6; x++)
+                    for (int y = -60; y <= -56; y++) {
+                        lvl.setBlockAndUpdate(new BlockPos(x, y, 14), Blocks.BRICKS.defaultBlockState());
+                        lvl.setBlockAndUpdate(new BlockPos(x, y, 15), Blocks.BRICKS.defaultBlockState());
+                    }
+                for (int x = 6; x <= 12; x++)
+                    for (int y = -60; y <= -57; y++) lvl.setBlockAndUpdate(new BlockPos(x, y, 14), Blocks.OAK_PLANKS.defaultBlockState());
+                for (int x = -3; x <= 3; x++)
+                    for (int z = 22; z <= 28; z++) lvl.setBlockAndUpdate(new BlockPos(x, -61, z), Blocks.STONE.defaultBlockState());
+                look(sp, 0.5, -55, -6, 0.5, -60, 16);
+            });
+        });
+        step(30, mc -> shot(mc, "terrain_before"));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            K.fire(lvl, de.modernarms.vehicle.ShellEntity.Kind.RPG, -9.5, -58.5, 6, 0, 0, 4);
+            K.fire(lvl, de.modernarms.vehicle.ShellEntity.Kind.AP_120, 9.5, -58.5, 6, 0, 0, 8);
+            K.fire(lvl, de.modernarms.vehicle.ShellEntity.Kind.MORTAR_81, -1.5, -50, 12, 0, -2.5, 0);
+            K.fire(lvl, de.modernarms.vehicle.ShellEntity.Kind.HE_120, 1.5, -50, 25, 0, -3, 0);
+            K.fire(lvl, de.modernarms.vehicle.ShellEntity.Kind.HE_40MM, 9.5, -50, 20, 0, -2, 0);
+            K.fire(lvl, de.modernarms.vehicle.ShellEntity.Kind.ARTY, -9.5, -45, 24, 0, -3, 0);
+        }));
+        step(60, mc -> shot(mc, "terrain_after"));
+        step(5, mc -> server(mc, sp -> look(sp, 0.5, -57, 6, -9.5, -58.5, 15)));
+        step(25, mc -> shot(mc, "terrain_wall"));
+        step(5, mc -> server(mc, sp -> look(sp, 9.5, -57.5, 9, 9.5, -59, 14)));
+        step(25, mc -> shot(mc, "terrain_shed"));
+        step(5, mc -> server(mc, sp -> look(sp, 0.5, -54, 16, 0, -61, 24)));
+        step(25, mc -> shot(mc, "terrain_craters"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void artilleryScenes() {
         var RT = de.modernarms.vehicle.VehicleType.ROCKET_TRUCK;
         step(20, mc -> {
@@ -1168,6 +1225,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear")) {
             gearScenes();
+            return;
+        }
+        if (SCENE.equals("terrain")) {
+            terrainScenes();
             return;
         }
         if (SCENE.equals("artillery")) {

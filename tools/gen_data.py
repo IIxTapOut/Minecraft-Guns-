@@ -946,3 +946,10 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in GEAR.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- terrain damage
+# blocks no round can damage (add your own bunker blocks with a datapack)
+write(f'data/{MOD}/tags/block/bulletproof.json', {'values': [
+    'minecraft:obsidian', 'minecraft:crying_obsidian', 'minecraft:reinforced_deepslate', 'minecraft:netherite_block',
+    'minecraft:ancient_debris', 'minecraft:respawn_anchor', 'minecraft:enchanting_table', 'minecraft:end_portal_frame',
+    'minecraft:bedrock', 'minecraft:barrier']})

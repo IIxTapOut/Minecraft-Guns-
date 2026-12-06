@@ -255,8 +255,9 @@ public class BulletEntity extends Projectile {
     }
 
     private boolean tryShatter(BlockPos pos) {
-        if (!Config.BREAK_GLASS.get()) return false;
         BlockState state = level().getBlockState(pos);
+        if (de.modernarms.world.TerrainDamage.bulletInLeaves(level(), pos, state, damage, getOwner())) return true;
+        if (!Config.BREAK_GLASS.get()) return false;
         boolean glass = state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)
                 || state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)
                 || state.getBlock() instanceof StainedGlassBlock

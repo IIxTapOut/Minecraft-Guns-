@@ -17,9 +17,11 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue CREATIVE_INFINITE_AMMO = BUILDER
             .comment("Players in creative mode don't need ammunition to reload")
             .define("creativeInfiniteAmmo", true);
-    public static final ModConfigSpec.BooleanValue GRENADE_BLOCK_DAMAGE = BUILDER
-            .comment("Frag grenades destroy blocks (like TNT, but weaker)")
-            .define("grenadeBlockDamage", false);
+    public static final ModConfigSpec.EnumValue<de.modernarms.world.TerrainDamage.Mode> TERRAIN_DAMAGE = BUILDER
+            .comment("What projectiles and explosions do to blocks: OFF = nothing (bullets still break glass if enabled),",
+                    "LIGHT = only glass, leaves and plants, FULL = craters and holes depending on the round",
+                    "(blocks in the tag modernarms:bulletproof and blocks with contents such as chests are never touched)")
+            .defineEnum("terrainDamage", de.modernarms.world.TerrainDamage.Mode.FULL);
     public static final ModConfigSpec.DoubleValue MERCENARY_DAMAGE = BUILDER
             .comment("Damage multiplier for guns fired by mercenaries (they aim worse than players, this keeps them fair)")
             .defineInRange("mercenaryDamageMultiplier", 0.6, 0.0, 5.0);

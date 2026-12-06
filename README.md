@@ -391,13 +391,31 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 Kampf- und Schützenpanzer brauchen den Bauplan **Panzerfahrzeuge** (beim Büchsenmacher auf Meisterstufe,
 bleibt beim Craften erhalten). Wird ein Fahrzeug zerstört, bleiben Teile als Schrott zurück.
 
+## Geländeschaden
+Was ein Geschoss mit Blöcken macht, hängt von seiner Art ab (Standard: an, `terrainDamage = FULL`):
+
+| Geschoss | Wirkung |
+|---|---|
+| Gewehr- und Pistolenkugeln | Glas, Eis, Glowstone; im Laub reißen sie ab und zu Blätter ab |
+| 25/30-mm-Sprenggeschoss | kleine Delle in weichem Boden (Erde, Sand, Wolle) |
+| 40-mm-Granate, Handgranate | kleine Mulde, Holz an der Einschlagstelle |
+| RPG-7, M72, Panzerabwehrlenkrakete | Hohlladung: schmales Loch, 1–2 Blöcke tief durch Stein/Ziegel, tiefer durch Erde und Holz |
+| 120 mm Wuchtgeschoss (AP) | schlägt glatt durch bis zu 4 weiche Blöcke (Holz, Erde) und fliegt weiter; Stein stoppt es |
+| 120 mm HE, 70-mm-Rakete, Mörser, Artillerierakete | Krater: groß in Erde, kaum etwas in Fels; der Rand wird zu grober Erde |
+
+Ein fester Block zwischen Explosion und Ziel schirmt ab (Deckung hinter einer Steinmauer schützt den
+Boden dahinter). Nie beschädigt werden Blöcke mit Inhalt (Truhen, Öfen ...), Flüssigkeiten, unzerstörbare
+Blöcke und alles im Block-Tag `modernarms:bulletproof` (Obsidian, Weinender Obsidian, verstärkter
+Tiefenschiefer, Netheritblock ... per Datapack erweiterbar). Feuern Mobs (Söldner) und ist `mobGriefing`
+aus, bleibt es bei leichtem Schaden. Zerstörte Blöcke droppen nur selten etwas.
+
 ## Konfiguration
 `config/modernarms-common.toml`:
 * `damageMultiplier`: globaler Schadensfaktor (Standard 1.0)
 * `headshots`: Kopftreffer an/aus
 * `bulletsBreakGlass`: Kugeln zerbrechen Glas
 * `creativeInfiniteAmmo`: im Kreativmodus ohne Munition nachladen
-* `grenadeBlockDamage`: Splittergranaten zerstören Blöcke (Standard aus)
+* `terrainDamage`: Geländeschaden `FULL` (Standard), `LIGHT` (nur Glas, Laub, Pflanzen) oder `OFF`
 * `mercenaryDamageMultiplier`: Schadensfaktor für Söldner-Waffen (Standard 0.6)
 * `mercenarySpawns`: Söldner spawnen natürlich (Standard an)
 * `gunshotNoise`: Schüsse locken Monster an (Standard an), `noiseRangeMultiplier`: Reichweite dafür

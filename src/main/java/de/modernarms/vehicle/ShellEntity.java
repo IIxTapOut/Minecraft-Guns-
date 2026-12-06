@@ -113,6 +113,8 @@ public class ShellEntity extends ThrowableItemProjectile {
     private boolean decoyed;
     /** Mortar bomb past the top of its arc (whistle played). */
     private boolean whistled;
+    /** Soft blocks a kinetic penetrator has gone through. */
+    private int pierced;
     private Vec3 decoyDir = Vec3.ZERO;
     /**
      * Artillery rockets fly further than the usual simulation distance: they keep the chunks along their path ticking
@@ -320,8 +322,28 @@ public class ShellEntity extends ThrowableItemProjectile {
             if (result instanceof BlockHitResult bh) {
                 var state = sl.getBlockState(bh.getBlockPos());
                 sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), c.x, c.y, c.z, 30, 0.3, 0.3, 0.3, 0.2);
-                if (Config.GRENADE_BLOCK_DAMAGE.get() && state.getDestroySpeed(sl, bh.getBlockPos()) >= 0
-                        && state.getDestroySpeed(sl, bh.getBlockPos()) < 3f) sl.destroyBlock(bh.getBlockPos(), true, this);
+                // straight through dirt, wood and the like, a few blocks deep - and on to whatever is behind them
+                Vec3 dir = getDeltaMovement().normalize();
+                Vec3 end = position().add(getDeltaMovement());
+                BlockHitResult at = bh;
+                boolean through = false;
+                while (pierced < AP_PIERCE
+                        && de.modernarms.world.TerrainDamage.pierce(sl, at.getBlockPos(), AP_PIERCE_RESISTANCE, this, getOwner())) {
+                    pierced++;
+                    var next = sl.clip(new net.minecraft.world.level.ClipContext(at.getLocation().add(dir.scale(0.01)), end,
+                            net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this));
+                    if (next.getType() == HitResult.Type.MISS) {
+                        through = true;
+                        break;
+                    }
+                    at = next;
+                }
+                if (through) {
+                    setDeltaMovement(getDeltaMovement().scale(0.8));
+                    sl.playSound(null, c.x, c.y, c.z, ModSounds.SHELL_IMPACT.get(), SoundSource.NEUTRAL, 2f, 1.1f + random.nextFloat() * 0.2f);
+                    return;
+                }
+                c = at.getLocation().add(dir.scale(-0.25));
             }
             sl.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
             sl.playSound(null, c.x, c.y, c.z, ModSounds.SHELL_IMPACT.get(), SoundSource.NEUTRAL, 3f, 0.9f + random.nextFloat() * 0.2f);
@@ -330,11 +352,43 @@ public class ShellEntity extends ThrowableItemProjectile {
         discard();
     }
 
+    /** Most a 120 mm penetrator goes through, and the toughest block it smashes (planks 3, logs 2, dirt 0.5). */
+    public static final int AP_PIERCE = 4;
+    public static final double AP_PIERCE_RESISTANCE = 3.5;
+
+    /** What the burst does to the ground and walls (see {@link de.modernarms.world.TerrainDamage}). */
+    private void terrain(ServerLevel sl, Vec3 c) {
+        Entity owner = getOwner();
+        Vec3 dir = getDeltaMovement();
+        switch (kind) {
+            case HE_25MM, HE_30MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 1.1, 2.2, this, owner);
+            case HE_40MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 1.8, 3.5, this, owner);
+            case LAW -> {
+                de.modernarms.world.TerrainDamage.punch(sl, c, dir, 2.2, 7, this, owner);
+                de.modernarms.world.TerrainDamage.crater(sl, c, 1.0, 2.5, this, owner);
+            }
+            case RPG -> {
+                de.modernarms.world.TerrainDamage.punch(sl, c, dir, 3.0, 9, this, owner);
+                de.modernarms.world.TerrainDamage.crater(sl, c, 1.2, 2.5, this, owner);
+            }
+            case ATGM -> {
+                de.modernarms.world.TerrainDamage.punch(sl, c, dir, 3.5, 10, this, owner);
+                de.modernarms.world.TerrainDamage.crater(sl, c, 1.3, 3, this, owner);
+            }
+            case ROCKET_70MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.0, 5, this, owner);
+            case HE_120 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.6, 7, this, owner);
+            case MORTAR_81 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.8, 6.5, this, owner);
+            case ARTY -> de.modernarms.world.TerrainDamage.crater(sl, c, 3.6, 8.5, this, owner);
+            default -> {
+            }
+        }
+    }
+
     private void detonate(Vec3 c) {
         if (!(level() instanceof ServerLevel sl)) return;
-        sl.explode(this, null, null, c.x, c.y, c.z, kind.blast, false,
-                Config.GRENADE_BLOCK_DAMAGE.get() ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE,
+        sl.explode(this, null, null, c.x, c.y, c.z, kind.blast, false, Level.ExplosionInteraction.NONE,
                 ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, ModSounds.GRENADE_EXPLOSION);
+        terrain(sl, c);
         LivingEntity shooter = getOwner() instanceof LivingEntity le ? le : null;
         for (int i = 0; i < kind.fragments; i++) {
             double y = random.nextDouble() * 1.2 - 0.2;
