@@ -30,7 +30,6 @@ public enum VehicleType {
             .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
             .turretRing(new Vec3(0, 1.34, -0.3))
             .turret(new Vec3(0, 1.72, 1.55), 3.0f, 1.5f, 18f, 9f, 3.45)
-            .sight(Sight.GUNNER, new Vec3(0.35, 2.05, 1.3))
             .mount(VehicleWeapon.COAX, new Vec3(0.27, 1.63, 1.55), 0.6)
             .mount(VehicleWeapon.HMG, new Vec3(-0.44, 2.5, -0.25), 1.15)
             .camera(10f).wheels(2.0, 1.33, 0.3).tracked().engine(0.85f)
@@ -43,7 +42,6 @@ public enum VehicleType {
             .weapons(VehicleWeapon.AUTOCANNON, VehicleWeapon.COAX)
             .turretRing(new Vec3(0, 1.56, 0))
             .turret(new Vec3(0, 1.86, 0.9), 4.0f, 2.5f, 40f, 8f, 2.55)
-            .sight(Sight.GUNNER, new Vec3(0.3, 2.15, 0.7))
             .mount(VehicleWeapon.COAX, new Vec3(0.3, 1.82, 0.9), 0.45)
             .mount(VehicleWeapon.ATGM, new Vec3(-1.1, 1.92, -0.2), 0.85)
             .lamp(new Vec3(0.56, 2.5, 0.5), true)
@@ -59,7 +57,6 @@ public enum VehicleType {
             .weapons(VehicleWeapon.ROCKETS)
             .turretRing(new Vec3(0, 1.5, -1.2))
             .turret(new Vec3(0, 2.0, -2.9), 2.0f, 1.2f, 50f, 0f, 3.6)
-            .sight(Sight.LAUNCHER, new Vec3(0, 3.2, -5.4))
             .camera(11f).wheels(2.05, 1.0, 0.55).engine(0.8f).cabClearance().exhaust(new Vec3(1.06, 3.05, 1.9))),
     /**
      * Two-seat attack helicopter: flies (space climbs, sprint key sinks, W/S tilt it forwards and back, A/D turn), a
@@ -72,7 +69,6 @@ public enum VehicleType {
             .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
             .turretRing(new Vec3(0, 0.7, 1.45))
             .turret(new Vec3(0, 0.62, 1.45), 7f, 5f, 15f, 60f, 1.35).traverseLimit(110f)
-            .sight(Sight.CAMERA, new Vec3(0, 0.5, 1.62))
             .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f).ability(Ability.MARK)),
     /**
      * Mine-resistant ambush-protected truck: a V-hull that shrugs off blasts from below, a remote weapon station on
@@ -85,7 +81,6 @@ public enum VehicleType {
             .weapons(VehicleWeapon.HMG, VehicleWeapon.GL40)
             .turretRing(new Vec3(0, 2.52, -0.2))
             .turret(new Vec3(0, 2.98, -0.2), 10f, 4f, 50f, 15f, 1.45)
-            .sight(Sight.CAMERA, new Vec3(0, 3.25, -0.05))
             .mount(VehicleWeapon.GL40, new Vec3(0.32, 2.98, -0.2), 1.0)
             .lamp(new Vec3(0.75, 2.85, 1.45), false)
             .camera(8f).wheels(1.75, 1.0, 0.55).engine(0.9f).ability(Ability.DISMOUNT)
@@ -100,7 +95,6 @@ public enum VehicleType {
             .weapons(VehicleWeapon.GL40, VehicleWeapon.HMG)
             .turretRing(new Vec3(0, 1.6, 0.1))
             .turret(new Vec3(0, 1.95, 0.1), 9f, 4f, 45f, 12f, 1.2)
-            .sight(Sight.CAMERA, new Vec3(0, 2.2, 0.25))
             .mount(VehicleWeapon.HMG, new Vec3(0.28, 1.95, 0.1), 1.4)
             .camera(7f).wheels(1.55, 0.9, 0.48).engine(1.05f).ability(Ability.RECON)
             .exhaust(new Vec3(0.9, 0.7, -2.5))),
@@ -114,7 +108,6 @@ public enum VehicleType {
             .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
             .turretRing(new Vec3(0, 2.08, -0.3))
             .turret(new Vec3(0, 2.42, 0.6), 3.5f, 2f, 18f, 8f, 3.4)
-            .sight(Sight.GUNNER, new Vec3(0.35, 2.75, 0.4))
             .mount(VehicleWeapon.COAX, new Vec3(0.32, 2.36, 0.6), 0.55)
             .camera(10.5f).wheels(2.45, 1.08, 0.52).engine(0.9f).ability(Ability.THERMAL).recoil(0.4f)
             .exhaust(new Vec3(1.2, 1.9, 2.2))),
@@ -128,7 +121,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.FLAK)
             .turretRing(new Vec3(0, 1.42, -0.5))
             .turret(new Vec3(0, 2.35, -0.25), 6.5f, 4.5f, 85f, 6f, 3.2)
-            .sight(Sight.GUNNER, new Vec3(0, 2.75, 0.2))
+            .sightAt(new Vec3(0, 2.75, 0.2))
             .camera(10f).wheels(2.0, 1.31, 0.3).tracked().engine(0.85f).ability(Ability.RADAR)
             .exhaust(new Vec3(0.7, 1.15, -3.45))),
     /**
@@ -142,7 +135,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.HOWITZER, VehicleWeapon.HOWITZER_HIGH)
             .turretRing(new Vec3(0, 1.48, -1.1))
             .turret(new Vec3(0, 2.3, 0.5), 3.0f, 2.0f, 75f, 2.5f, 5.3)
-            .sight(Sight.GUNNER, new Vec3(-0.8, 3.2, 0.3))
+            .sightAt(new Vec3(-0.8, 3.2, 0.3))
             .camera(12f).wheels(2.2, 1.38, 0.3).tracked().engine(0.85f).recoil(0.6f)
             .exhaust(new Vec3(1.45, 1.55, 2.6))),
     /**
@@ -155,7 +148,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.ROCKETS)
             .turretRing(new Vec3(0, 1.5, -1.3))
             .turret(new Vec3(0, 2.05, -3.1), 2.0f, 1.2f, 50f, 0f, 3.8)
-            .sight(Sight.LAUNCHER, new Vec3(0, 3.5, -5.8))
+            .sightAt(new Vec3(0, 3.5, -5.8))
             .camera(11f).wheels(2.1, 1.3, 0.28).tracked().engine(0.9f).cabClearance().podGap(0.32)
             .exhaust(new Vec3(1.2, 2.2, 1.6))),
     /**
@@ -170,7 +163,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.GL40, VehicleWeapon.HMG)
             .turretRing(new Vec3(0.75, 2.55, 1.7))
             .turret(new Vec3(0.55, 2.95, 1.9), 8f, 4f, 45f, 10f, 1.25)
-            .sight(Sight.GUNNER, new Vec3(0.55, 3.25, 1.8))
+            .sightAt(new Vec3(0.55, 3.25, 1.8))
             .mount(VehicleWeapon.HMG, new Vec3(0.97, 2.95, 1.9), 1.55)
             .lamp(new Vec3(-1.1, 2.6, 2.6), false)
             .camera(11f).wheels(2.3, 1.3, 0.3).tracked().engine(0.95f).ability(Ability.DISMOUNT).amphibious(1.25)
@@ -287,7 +280,7 @@ public enum VehicleType {
             .weapons(VehicleWeapon.GUNSHIP_25, VehicleWeapon.BOFORS_40, VehicleWeapon.HOWITZER_105)
             .turretRing(new Vec3(-0.3, 0.6, 3.25))
             .turret(new Vec3(-0.3, 0.46, 3.25), 30f, 20f, 10f, 85f, 0.15).traverseLimit(80f).sideGuns()
-            .sight(Sight.CAMERA, new Vec3(-0.3, 0.4, 3.25))
+            .sightAt(new Vec3(-0.3, 0.4, 3.25))
             .mount(VehicleWeapon.GUNSHIP_25, new Vec3(-1.1, 1.05, 1.4), 0)
             .mount(VehicleWeapon.BOFORS_40, new Vec3(-1.4, 1.08, 0.1), 0)
             .mount(VehicleWeapon.HOWITZER_105, new Vec3(-1.62, 1.12, -1.15), 0)
@@ -414,7 +407,7 @@ public enum VehicleType {
     public record Mount(Vec3 pivot, double muzzle) {}
 
     VehicleType(Builder b) {
-        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; sight = b.sight; sightPoint = b.sightPoint; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
+        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; sight = b.sight != null ? b.sight : deriveSight(b); sightPoint = sight == Sight.NONE ? null : b.sightPoint != null ? b.sightPoint : defaultSightPoint(b, sight); width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
         idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons; gunnerSeat = b.gunner;
@@ -425,6 +418,49 @@ public enum VehicleType {
         emplacement = b.emplacement;
         ability = b.ability; recoilLength = b.recoil; exhaust = b.exhaust; cabClearance = b.cab; podGap = b.podGap; draft = b.draft;
         boat = b.boat; bowRamp = b.bowRamp;
+    }
+
+    /**
+     * The first-person view of whoever works the turret, worked out from the vehicle itself so that a new vehicle
+     * gets the right one without being told:
+     * <ul>
+     * <li>no view of its own for emplacements, drones (their terminal), turretless vehicles, aircraft without a
+     * separate gunner (the pilot keeps the cockpit) and vehicles whose weapons all fire along the nose or drop;</li>
+     * <li>{@link Sight#NONE} too for a gunner out in the open (pintle MG on a jeep or boat: he looks over the gun);</li>
+     * <li>{@link Sight#LAUNCHER} when the turret carries artillery rockets;</li>
+     * <li>{@link Sight#CAMERA} for an aircraft's gunner (sensor turret) and for a gunner sitting in the hull well
+     * below the turret ring (remote weapon station on the roof);</li>
+     * <li>{@link Sight#GUNNER} otherwise: the gunner sits in or at the turret and looks through its sight.</li>
+     * </ul>
+     */
+    static Sight deriveSight(Builder b) {
+        if (b.emplacement || b.remote || b.gunPivot == null || b.weapons == null) return Sight.NONE;
+        List<VehicleWeapon> aimed = b.weapons.stream().filter(w -> !w.fixedForward() && !w.dropped()).toList();
+        if (aimed.isEmpty() || b.seats == null || b.seats.isEmpty()) return Sight.NONE;
+        if (b.aircraft) return b.gunner >= 0 ? Sight.CAMERA : Sight.NONE;
+        int seat = Math.max(b.gunner, 0);
+        if (seat >= b.enclosed || seat >= b.seats.size()) return Sight.NONE;
+        if (aimed.stream().anyMatch(VehicleWeapon::rocketArtillery)) return Sight.LAUNCHER;
+        Vec3 ring = b.ring != null ? b.ring : b.gunPivot;
+        return b.seats.get(seat).y < ring.y - REMOTE_STATION_DROP ? Sight.CAMERA : Sight.GUNNER;
+    }
+
+    /** A gunner sitting this far below the turret ring is in the hull, working a roof station by camera. */
+    static final double REMOTE_STATION_DROP = 0.5;
+
+    /**
+     * Where the derived sight's camera sits when no point was placed by hand: the gunner's sight beside and above
+     * the gun, a weapon station's camera on top of it, an aircraft's sensor under it, the launcher camera above
+     * and behind the launcher, looking along it.
+     */
+    static Vec3 defaultSightPoint(Builder b, Sight s) {
+        Vec3 g = b.gunPivot;
+        return switch (s) {
+            case GUNNER -> g.add(0.3, 0.3, -0.2);
+            case CAMERA -> b.aircraft ? g.add(0, -0.08, 0.15) : g.add(0, 0.27, 0.15);
+            case LAUNCHER -> g.add(0, b.height * 0.4, -b.muzzle * 0.7);
+            case NONE -> null;
+        };
     }
 
     public String itemId() {
@@ -447,7 +483,7 @@ public enum VehicleType {
         int enclosed, gunner = -1;
         List<VehicleWeapon> weapons;
         Vec3 gunPivot, ring, lamp;
-        Sight sight = Sight.NONE;
+        Sight sight;
         Vec3 sightPoint;
         float traverse, elevSpeed, maxElev, maxDep, camera, enginePitch = 1f;
         final Map<VehicleWeapon, Mount> mounts = new EnumMap<>(VehicleWeapon.class);
@@ -495,7 +531,10 @@ public enum VehicleType {
         Builder bowRamp() { bowRamp = true; return this; }
         Builder sideGuns() { sideGuns = true; return this; }
         Builder props() { props = true; return this; }
+        /** Overrides the derived sight (see {@link #deriveSight}); only for a vehicle the rules get wrong. */
         Builder sight(Sight s, Vec3 at) { sight = s; sightPoint = at; return this; }
+        /** Moves the camera of the derived sight to a hand-placed point. */
+        Builder sightAt(Vec3 at) { sightPoint = at; return this; }
         /** No engine or wheels: the seats turn with the turret. */
         Builder emplacement() {
             emplacement = true;

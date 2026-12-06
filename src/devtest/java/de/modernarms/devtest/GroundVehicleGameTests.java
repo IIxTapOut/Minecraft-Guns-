@@ -55,6 +55,39 @@ public class GroundVehicleGameTests {
         return m;
     }
 
+    /**
+     * The first-person view of whoever works the turret comes from the vehicle's own make-up (turret, gunner's
+     * seat, weapons), not from a list: every vehicle gets the view its role calls for, and so will new ones.
+     */
+    @GameTest(template = RANGE)
+    public static void everyVehicleGetsTheSightItsTurretCallsFor(GameTestHelper h) {
+        var expected = new java.util.EnumMap<VehicleType, VehicleType.Sight>(VehicleType.class);
+        for (VehicleType t : new VehicleType[]{VehicleType.TANK, VehicleType.IFV, VehicleType.STRYKER_MGS, VehicleType.GEPARD,
+                VehicleType.PZH2000, VehicleType.AAV}) expected.put(t, VehicleType.Sight.GUNNER);
+        for (VehicleType t : new VehicleType[]{VehicleType.MRAP, VehicleType.FENNEK, VehicleType.HELICOPTER, VehicleType.AC130})
+            expected.put(t, VehicleType.Sight.CAMERA);
+        expected.put(VehicleType.ROCKET_TRUCK, VehicleType.Sight.LAUNCHER);
+        expected.put(VehicleType.M270, VehicleType.Sight.LAUNCHER);
+        for (VehicleType t : VehicleType.values()) {
+            VehicleType.Sight want = expected.getOrDefault(t, VehicleType.Sight.NONE);
+            h.assertTrue(t.sight == want, t + ": " + t.sight + " instead of " + want);
+            // rules that hold for any vehicle, whatever it is
+            if (t.emplacement || t.remote || (t.fixedWing && t.gunnerSeat < 0))
+                h.assertTrue(t.sight == VehicleType.Sight.NONE, t + " keeps its own view");
+            if (t.sight == VehicleType.Sight.NONE) {
+                h.assertTrue(t.sightPoint == null, t + ": no camera without a sight");
+                continue;
+            }
+            Vec3 c = t.sightPoint;
+            h.assertTrue(c != null, t + ": the sight needs a camera");
+            h.assertTrue(Math.abs(c.x) < t.width && c.y > -0.5 && c.y < t.height + 2 && Math.abs(c.z) < t.length,
+                    t + ": camera " + c + " lies on the vehicle");
+            if (t.sight == VehicleType.Sight.LAUNCHER)
+                h.assertTrue(t.weapons.stream().anyMatch(VehicleWeapon::rocketArtillery), t + ": a launcher view needs rockets");
+        }
+        h.succeed();
+    }
+
     @GameTest(template = RANGE)
     public static void newVehiclesCraftAndCarryTheirKit(GameTestHelper h) {
         var level = h.getLevel();

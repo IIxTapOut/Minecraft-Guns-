@@ -767,14 +767,11 @@ public final class DevAutoTest {
                 for (int i = 0; i < 3; i++) spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.JEEP, -6.5 + i * 6, 30.5, 90f);
             });
         });
-        Object[][] cases = {
-                {de.modernarms.vehicle.VehicleType.HELICOPTER, true}, {de.modernarms.vehicle.VehicleType.AC130, true},
-                {de.modernarms.vehicle.VehicleType.TANK, false}, {de.modernarms.vehicle.VehicleType.IFV, false},
-                {de.modernarms.vehicle.VehicleType.GEPARD, false}, {de.modernarms.vehicle.VehicleType.MRAP, false},
-                {de.modernarms.vehicle.VehicleType.ROCKET_TRUCK, false}, {de.modernarms.vehicle.VehicleType.M270, false}};
-        for (Object[] c : cases) {
-            var type = (de.modernarms.vehicle.VehicleType) c[0];
-            boolean gunnerSeat = (Boolean) c[1];
+        // every vehicle whose turret has a view of its own, new ones included
+        for (var type : de.modernarms.vehicle.VehicleType.values()) {
+            if (type.sight == de.modernarms.vehicle.VehicleType.Sight.NONE) continue;
+            // in an aircraft the player takes the gunner's seat behind an AI pilot; on the ground a lone driver works the turret
+            boolean gunnerSeat = type.aircraft;
             String n = type.name().toLowerCase();
             step(5, mc -> server(mc, sp -> {
                 var old = sp.getVehicle();
@@ -784,7 +781,7 @@ public final class DevAutoTest {
                     old.discard();
                 }
                 var v = spawnVehicle(sp.serverLevel(), type, 0.5, 4.5, 0f);
-                if (type == de.modernarms.vehicle.VehicleType.AC130) v.setPos(0.5, -40, 4.5);
+                if (type.fixedWing) v.setPos(0.5, -40, 4.5);
                 if (gunnerSeat) {
                     // a pilot up front, the player takes the gun
                     var pilot = de.modernarms.registry.ModEntities.SOLDIER.get().create(sp.serverLevel());
@@ -810,9 +807,9 @@ public final class DevAutoTest {
             }));
             step(25, mc -> {
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-                float yaw = mc.player.getVehicle().getYRot() + (type == de.modernarms.vehicle.VehicleType.AC130 ? -90f : 0f);
+                float yaw = mc.player.getVehicle().getYRot() + (type.sideGuns ? -90f : 0f);
                 mc.player.setYRot(yaw);
-                mc.player.setXRot(type == de.modernarms.vehicle.VehicleType.AC130 ? 40f : 3f);
+                mc.player.setXRot(type.sideGuns ? 40f : 3f);
             });
             step(30, mc -> shot(mc, "sight_" + n));
             if (type == de.modernarms.vehicle.VehicleType.TANK) {

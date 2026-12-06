@@ -371,7 +371,13 @@ Was „Ego-Sicht“ heißt, hängt von deiner Aufgabe im Fahrzeug ab – wie in 
 
 Die Optik hängt am Turm: Die Maus gibt die Richtung vor, Turm und Kanone folgen mit ihrer echten
 Richtgeschwindigkeit, eine orange Raute zeigt, wohin sie gerade schwenken. Unten zeigt ein kleines Symbol, wie die
-Wanne zum Turm steht. Beim Zoomen wird die Maus entsprechend feiner. Stationäre Waffen behalten die Ansicht, mit der
+Wanne zum Turm steht. Beim Zoomen wird die Maus entsprechend feiner.
+Welche Sicht ein Fahrzeug bekommt, ergibt sich aus seinem Aufbau (`VehicleType.deriveSight`), nicht aus einer Liste – ein
+neues Fahrzeug bekommt sie also automatisch: Schütze sitzt im oder am Turm → Richtschützen-Optik; Schütze sitzt in
+der Wanne, deutlich unter dem Turmring → TV-Kamera der Waffenstation; Luftfahrzeug mit eigenem Schützensitz →
+Sensorkamera; Artillerieraketen auf dem Turm → Werferkamera. Keine eigene Sicht bekommen Stellungen, Drohnen,
+Schützen im Freien (MG auf Jeep oder Boot) und Flugzeuge ohne Schützen (der Pilot bleibt im Cockpit). Auch die
+Kameraposition wird aus Turm und Kanone abgeleitet; `sightAt(...)` verschiebt sie nur, wo ein Fahrzeug es braucht. Stationäre Waffen behalten die Ansicht, mit der
 du einsteigst.
 
 **Besatzung:** Jedes bewaffnete Fahrzeug hat einen **Richtschützen-Sitz** (Geländewagen: am MG hinten,
@@ -735,7 +741,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 122 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 123 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -754,4 +760,4 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   von 40-mm-Granate bis Fliegerbombe, `-Pscene=gunship` AC-130 am Boden, Cockpit, Autopilot-Kreis und Feuer
   auf eine Panzerkolonne, `-Pscene=povs` die Ego-Sicht aus Schützenpanzer, MRAP, LKW, M270, AAV, Jeep, A-10 und
   AC-130 sowie den F5-Wechsel, `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen,
-  `-Pscene=sights` Richtschützen-Optiken, TV-Kameras und Werferkameras (inkl. Zoom und Turmschwenk).
+  `-Pscene=sights` die Ego-Sicht jedes Fahrzeugs mit eigener Turmsicht (inkl. Zoom und Turmschwenk).

@@ -99,6 +99,11 @@ public enum VehicleWeapon {
         return this == ROCKETS || mortar() || howitzer();
     }
 
+    /** Artillery rockets from a launcher (not a gun barrel): ripple-fired from a pod on a turntable. */
+    public boolean rocketArtillery() {
+        return artillery() && !howitzer() && !mortar();
+    }
+
     /** The 155 mm gun in either of its two fire modes (one store of shells). */
     public boolean howitzer() {
         return this == HOWITZER || this == HOWITZER_HIGH;
