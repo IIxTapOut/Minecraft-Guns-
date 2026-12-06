@@ -104,20 +104,20 @@ for b in BLUEPRINTS:
 
 # ammo: copper case + gunpowder charge + iron projectile
 ammo = {
-    'ammo_9mm':     ([C, G, N], 24),
-    'ammo_45acp':   ([C, G, N, N], 20),
-    'ammo_357':     ([C, G, N, N], 16),
-    'ammo_50ae':    ([C, C, G, N, N], 12),
-    'ammo_57x28':   ([C, G, N, F], 30),
-    'ammo_556':     ([C, G, G, N], 24),
-    'ammo_762x39':  ([C, G, G, N, N], 20),
-    'ammo_762x54r': ([C, C, G, G, N, N], 16),
-    'ammo_762x51':  ([C, C, G, G, N, N, N], 16),
-    'ammo_12g':     (['minecraft:paper', C, G, N, N, N], 12),
-    'ammo_50bmg':   ([C, C, C, G, G, G, I], 8),
-    'ammo_46x30':   ([C, G, N, F], 30),
-    'ammo_545x39':  ([C, G, G, N], 24),
-    'ammo_338lm':   ([C, C, G, G, G, N, N, N], 10),
+    'ammo_9mm':     ([C, G, N], 48),
+    'ammo_45acp':   ([C, G, N, N], 40),
+    'ammo_357':     ([C, G, N, N], 32),
+    'ammo_50ae':    ([C, C, G, N, N], 24),
+    'ammo_57x28':   ([C, G, N, F], 60),
+    'ammo_556':     ([C, G, G, N], 48),
+    'ammo_762x39':  ([C, G, G, N, N], 40),
+    'ammo_762x54r': ([C, C, G, G, N, N], 32),
+    'ammo_762x51':  ([C, C, G, G, N, N, N], 40),
+    'ammo_12g':     (['minecraft:paper', C, G, N, N, N], 24),
+    'ammo_50bmg':   ([C, C, C, G, G, G, I], 32),
+    'ammo_46x30':   ([C, G, N, F], 60),
+    'ammo_545x39':  ([C, G, G, N], 48),
+    'ammo_338lm':   ([C, C, G, G, G, N, N, N], 20),
 }
 for name, (ing, count) in ammo.items():
     shapeless(name, ing, M(name), count, group='ammo')
@@ -128,7 +128,7 @@ for name in AP_CALS:
     shapeless(f'{name}_ap', [M(name)] * 8 + [I], M(f'{name}_ap'), 8, group='ammo_ap')
 for name in TRACER_CALS:
     shapeless(f'{name}_tracer', [M(name)] * 8 + ['minecraft:glowstone_dust'], M(f'{name}_tracer'), 8, group='ammo_tracer')
-shapeless('ammo_12g_slug', ['minecraft:paper', C, G, I], M('ammo_12g_slug'), 6, group='ammo')
+shapeless('ammo_12g_slug', ['minecraft:paper', C, G, I], M('ammo_12g_slug'), 12, group='ammo')
 
 # attachments
 shaped('red_dot', [' G ', 'IRI'], {'G': 'minecraft:glass_pane', 'I': I, 'R': 'minecraft:redstone'}, M('red_dot'))
@@ -139,7 +139,7 @@ shaped('extended_mag', ['ITI', 'III'], {'I': I, 'T': 'minecraft:tripwire_hook'},
 shaped('variable_scope', ['ASA', 'IRI'], {'A': 'minecraft:amethyst_shard', 'S': SG, 'I': I, 'R': 'minecraft:redstone'}, M('variable_scope'))
 shaped('bipod', ['III', 'S S'], {'I': I, 'S': 'minecraft:stick'}, M('bipod'))
 shaped('flashlight', ['IGP'], {'I': I, 'G': 'minecraft:glowstone_dust', 'P': 'minecraft:glass_pane'}, M('flashlight'))
-shaped('frag_grenade', [' N ', 'IGI', 'IGI'], {'N': N, 'I': I, 'G': G}, M('frag_grenade'), 2)
+shaped('frag_grenade', [' N ', 'IGI', 'IGI'], {'N': N, 'I': I, 'G': G}, M('frag_grenade'), 4)
 shaped('flashbang', [' N ', 'IGI', 'ILI'], {'N': N, 'I': I, 'G': G, 'L': 'minecraft:glowstone_dust'}, M('flashbang'), 2)
 shaped('gunsmith_table', ['III', 'PTP', 'P P'], {'I': I, 'T': 'minecraft:crafting_table', 'P': '#minecraft:planks'}, M('gunsmith_table'))
 shaped('ballistic_helmet', ['III', 'ILI'], {'I': I, 'L': 'minecraft:leather'}, M('ballistic_helmet'))
@@ -622,9 +622,9 @@ shaped('jerry_can', ['NI', 'IB'], {'N': N, 'I': I, 'B': 'minecraft:bucket'}, M('
 shaped('refinery', ['IBI', 'ICI', 'SFS'], {'I': I, 'B': 'minecraft:bucket', 'C': 'minecraft:cauldron', 'F': 'minecraft:furnace',
                                           'S': 'minecraft:bricks'}, M('refinery'))
 shaped('jeep', ['WIW', 'XEX', 'WIW'], {'W': M('wheel'), 'I': I, 'X': X, 'E': M('engine')}, M('jeep'))
-shapeless('grenade_40mm', [C, 'minecraft:tnt', I], M('grenade_40mm'), 8)
-shaped('rocket_pg7', [' T ', 'CGC', ' I '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'I': I}, M('rocket_pg7'), 2, group='ammo')
-shapeless('rocket_66mm', ['minecraft:tnt', C, G, I], M('rocket_66mm'), 2, group='ammo')
+shapeless('grenade_40mm', [C, 'minecraft:tnt', I], M('grenade_40mm'), 16)
+shaped('rocket_pg7', [' T ', 'CGC', ' I '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'I': I}, M('rocket_pg7'), 4, group='ammo')
+shapeless('rocket_66mm', ['minecraft:tnt', C, G, I], M('rocket_66mm'), 4, group='ammo')
 P = M('armor_plate')
 shaped('jeep_armor_kit', ['PBP', 'P P'], {'P': P, 'B': 'minecraft:iron_bars'}, M('jeep_armor_kit'), group='vehicle_upgrades')
 shaped('grenade_launcher_mount', ['HRG', ' I '], {'H': HB, 'R': R, 'G': GS, 'I': X}, M('grenade_launcher_mount'), group='vehicle_upgrades')
@@ -637,10 +637,10 @@ shaped('cannon_barrel', ['HXX'], {'H': HB, 'X': X}, M('cannon_barrel'), group='v
 ZA = M('blueprint_armor')
 shaped('tank', ['PCP', 'TET', 'PZP'], {'P': P, 'C': M('cannon_barrel'), 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('tank'))
 shaped('ifv', ['PHP', 'TET', 'PZP'], {'P': P, 'H': HB, 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('ifv'))
-shapeless('tank_shell_ap', [C, G, G, I, I, I], M('tank_shell_ap'), 2)
-shapeless('tank_shell_he', [C, 'minecraft:tnt', 'minecraft:tnt', I], M('tank_shell_he'), 2)
-shapeless('autocannon_25mm', [C, G, 'minecraft:tnt', N], M('autocannon_25mm'), 12)
-shaped('atgm_missile', [' T ', 'CRC', 'IGI'], {'T': 'minecraft:tnt', 'C': C, 'R': 'minecraft:redstone', 'I': I, 'G': G}, M('atgm_missile'))
+shapeless('tank_shell_ap', [C, G, G, I, I, I], M('tank_shell_ap'), 6)
+shapeless('tank_shell_he', [C, 'minecraft:tnt', 'minecraft:tnt', I], M('tank_shell_he'), 6)
+shapeless('autocannon_25mm', [C, G, 'minecraft:tnt', N], M('autocannon_25mm'), 48)
+shaped('atgm_missile', [' T ', 'CRC', 'IGI'], {'T': 'minecraft:tnt', 'C': C, 'R': 'minecraft:redstone', 'I': I, 'G': G}, M('atgm_missile'), 2)
 shapeless('smoke_canister', [I, G, '#minecraft:coals', 'minecraft:paper'], M('smoke_canister'), 2)
 shaped('era_kit', ['PTP', 'TPT'], {'P': P, 'T': 'minecraft:tnt'}, M('era_kit'), group='vehicle_upgrades')
 shaped('rws_mount', ['HRS', ' X '], {'H': HB, 'R': R, 'S': 'minecraft:spyglass', 'X': X}, M('rws_mount'), group='vehicle_upgrades')
@@ -650,7 +650,7 @@ shaped('power_pack', ['PRP', 'IEI'], {'P': 'minecraft:piston', 'R': 'minecraft:r
 shaped('slat_armor', ['BBB', 'BPB'], {'B': 'minecraft:iron_bars', 'P': P}, M('slat_armor'), group='vehicle_upgrades')
 # rocket artillery truck (armour blueprint as well)
 shaped('rocket_truck', ['DDD', 'XEX', 'WZW'], {'D': 'minecraft:dispenser', 'X': X, 'E': M('engine'), 'W': M('wheel'), 'Z': ZA}, M('rocket_truck'))
-shaped('artillery_rocket', ['ITI', 'CGC'], {'I': I, 'T': 'minecraft:tnt', 'C': C, 'G': G}, M('artillery_rocket'), 4)
+shaped('artillery_rocket', ['ITI', 'CGC'], {'I': I, 'T': 'minecraft:tnt', 'C': C, 'G': G}, M('artillery_rocket'), 12)
 shaped('cab_armor_kit', ['PGP', 'P P'], {'P': P, 'G': 'minecraft:iron_bars'}, M('cab_armor_kit'), group='vehicle_upgrades')
 shaped('fire_control', ['SRS', 'ICI'], {'S': 'minecraft:spyglass', 'R': 'minecraft:redstone_block', 'I': I, 'C': 'minecraft:comparator'}, M('fire_control'), group='vehicle_upgrades')
 shaped('loading_crane', ['III', ' PI', ' XI'], {'I': I, 'P': 'minecraft:piston', 'X': X}, M('loading_crane'), group='vehicle_upgrades')
@@ -658,9 +658,9 @@ shaped('loading_crane', ['III', ' PI', ' XI'], {'I': I, 'P': 'minecraft:piston',
 shaped('rotor_blade', ['  I', ' I ', 'I  '], {'I': I}, M('rotor_blade'), group='vehicle_parts')
 shaped('attack_helicopter', ['BBB', 'GEG', 'PZP'], {'B': M('rotor_blade'), 'G': 'minecraft:glass_pane', 'E': M('engine'), 'P': P, 'Z': ZA},
        M('attack_helicopter'))
-shapeless('autocannon_30mm', [C, G, 'minecraft:tnt', N], M('autocannon_30mm'), 10)
-shaped('rocket_70mm', ['T', 'C', 'G'], {'T': 'minecraft:tnt', 'C': C, 'G': G}, M('rocket_70mm'), 3)
-shapeless('decoy_flare', ['minecraft:gunpowder', 'minecraft:glowstone_dust', 'minecraft:paper', N], M('decoy_flare'), 2)
+shapeless('autocannon_30mm', [C, G, 'minecraft:tnt', N], M('autocannon_30mm'), 48)
+shaped('rocket_70mm', ['T', 'C', 'G'], {'T': 'minecraft:tnt', 'C': C, 'G': G}, M('rocket_70mm'), 12)
+shapeless('decoy_flare', ['minecraft:gunpowder', 'minecraft:glowstone_dust', 'minecraft:paper', N], M('decoy_flare'), 8)
 shaped('cockpit_armor', ['PGP', ' P '], {'P': P, 'G': 'minecraft:glass_pane'}, M('cockpit_armor'), group='vehicle_upgrades')
 shaped('missile_rails', ['III', 'D D'], {'I': I, 'D': 'minecraft:dispenser'}, M('missile_rails'), group='vehicle_upgrades')
 shaped('mast_sight', ['SGS', ' R ', ' I '], {'S': 'minecraft:spyglass', 'G': 'minecraft:golden_carrot', 'R': 'minecraft:redstone_block', 'I': I},
@@ -669,10 +669,10 @@ shaped('mast_sight', ['SGS', ' R ', ' I '], {'S': 'minecraft:spyglass', 'G': 'mi
 shaped('hmg_tripod', ['RHH', 'IZI', 'I I'], {'R': R, 'H': HB, 'I': I, 'Z': M('blueprint_lmg')}, M('hmg_tripod'))
 shaped('mortar', ['IHI', ' H ', 'SZS'], {'I': I, 'H': HB, 'S': 'minecraft:heavy_weighted_pressure_plate', 'Z': M('blueprint_launcher')},
        M('mortar'))
-shaped('mortar_shell', [' T ', 'CGC', ' N '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'N': N}, M('mortar_shell'), 4, group='ammo')
-shaped('mortar_smoke', [' K ', 'CGC', ' N '], {'K': M('smoke_canister'), 'C': C, 'G': G, 'N': N}, M('mortar_smoke'), 4, group='ammo')
+shaped('mortar_shell', [' T ', 'CGC', ' N '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'N': N}, M('mortar_shell'), 8, group='ammo')
+shaped('mortar_smoke', [' K ', 'CGC', ' N '], {'K': M('smoke_canister'), 'C': C, 'G': G, 'N': N}, M('mortar_smoke'), 8, group='ammo')
 shaped('mortar_flare', ['SLS', 'CGC', ' N '], {'S': 'minecraft:string', 'L': 'minecraft:glowstone_dust', 'C': C, 'G': G, 'N': N},
-       M('mortar_flare'), 4, group='ammo')
+       M('mortar_flare'), 8, group='ammo')
 shaped('flare_dispenser', ['IFI', 'IRI'], {'I': I, 'F': M('decoy_flare'), 'R': 'minecraft:repeater'}, M('flare_dispenser'), group='vehicle_upgrades')
 shaped('sponson_tanks', ['CIC'], {'C': M('jerry_can'), 'I': X}, M('sponson_tanks'), group='vehicle_upgrades')
 shaped('atgm_launcher', ['IDI', 'CRC'], {'I': I, 'D': 'minecraft:dispenser', 'C': C, 'R': 'minecraft:comparator'}, M('atgm_launcher'), group='vehicle_upgrades')
@@ -1083,7 +1083,7 @@ shaped('fennek', ['PSP', 'WEW', ' Z '], {'P': P, 'S': 'minecraft:spyglass', 'W':
 shaped('stryker_mgs', ['PCP', 'WEW', 'WZW'], {'P': P, 'C': M('cannon_barrel'), 'W': M('wheel'), 'E': M('engine'), 'Z': ZA}, M('stryker_mgs'))
 shaped('gepard', ['HOH', 'TET', 'PZP'], {'H': HB, 'O': 'minecraft:observer', 'T': M('track_segment'), 'E': M('engine'), 'P': P, 'Z': ZA},
        M('gepard'))
-shapeless('autocannon_35mm', [C, G, 'minecraft:tnt', N, 'minecraft:redstone'], M('autocannon_35mm'), 10)
+shapeless('autocannon_35mm', [C, G, 'minecraft:tnt', N, 'minecraft:redstone'], M('autocannon_35mm'), 48)
 VEHICLES2 = {
     'item.modernarms.mrap': ('MRAP', 'MRAP'),
     'entity.modernarms.mrap': ('MRAP', 'MRAP'),
@@ -1115,7 +1115,7 @@ for code in ('de_de', 'en_us'):
 shaped('pzh2000', ['CCP', 'TET', 'PZP'], {'C': M('cannon_barrel'), 'P': P, 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('pzh2000'))
 shaped('m270', ['DDP', 'TET', 'PZP'], {'D': 'minecraft:dispenser', 'P': P, 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('m270'))
 shaped('aav', ['PHP', 'TET', 'BZB'], {'P': P, 'H': HB, 'T': M('track_segment'), 'E': M('engine'), 'B': '#minecraft:boats', 'Z': ZA}, M('aav'))
-shaped('artillery_shell_155', [' T ', 'CTC', 'IGI'], {'T': 'minecraft:tnt', 'C': C, 'I': I, 'G': G}, M('artillery_shell_155'), 2, group='ammo')
+shaped('artillery_shell_155', [' T ', 'CTC', 'IGI'], {'T': 'minecraft:tnt', 'C': C, 'I': I, 'G': G}, M('artillery_shell_155'), 6, group='ammo')
 VEHICLES3 = {
     'item.modernarms.pzh2000': ('Panzerhaubitze 2000', 'PzH 2000 Howitzer'),
     'entity.modernarms.pzh2000': ('Panzerhaubitze 2000', 'PzH 2000 Howitzer'),
@@ -1163,8 +1163,8 @@ shaped('predator', ['WSW', 'IEI', ' C '], {'W': 'minecraft:phantom_membrane', 'S
                                           'C': 'minecraft:comparator'}, M('predator'))
 shaped('drone_terminal', ['GGG', 'RCR', 'IXI'], {'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone', 'C': 'minecraft:comparator',
                                                  'I': I, 'X': X}, M('drone_terminal'))
-shapeless('hellfire_missile', ['minecraft:tnt', 'minecraft:tnt', I, I, C, 'minecraft:redstone', 'minecraft:spyglass'],
-          M('hellfire_missile'), 2)
+shapeless('hellfire_missile', ['minecraft:tnt', 'minecraft:tnt', I, I, C, 'minecraft:redstone', 'minecraft:glass_pane'],
+          M('hellfire_missile'), 4)
 write(f'data/{MOD}/loot_table/blocks/drone_terminal.json', {'type': 'minecraft:block', 'pools': [{
     'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('drone_terminal')}],
     'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -1219,10 +1219,10 @@ shaped('b21', ['XGX', 'JZJ', 'PJP'], {'X': X, 'G': 'minecraft:glass_pane', 'J': 
 # AC-130: four engines, the howitzer barrel and an armour plate for the gun deck
 shaped('ac130', ['JGJ', 'HZP', 'JXJ'], {'J': M('jet_engine'), 'G': 'minecraft:glass_pane', 'H': M('heavy_barrel'), 'Z': ZA,
                                        'P': P, 'X': X}, M('ac130'))
-shapeless('autocannon_40mm', [C, C, 'minecraft:tnt', N, 'minecraft:gunpowder'], M('autocannon_40mm'), 6)
-shapeless('howitzer_shell_105', [C, 'minecraft:tnt', 'minecraft:tnt', I, I], M('howitzer_shell_105'), 2)
-shapeless('aam_missile', ['minecraft:tnt', I, I, C, 'minecraft:redstone', 'minecraft:blaze_powder'], M('aam_missile'), 2)
-shapeless('aircraft_bomb', ['minecraft:tnt', 'minecraft:tnt', 'minecraft:tnt', I, I, N], M('aircraft_bomb'))
+shapeless('autocannon_40mm', [C, C, 'minecraft:tnt', N, 'minecraft:gunpowder'], M('autocannon_40mm'), 16)
+shapeless('howitzer_shell_105', [C, 'minecraft:tnt', 'minecraft:tnt', I, I], M('howitzer_shell_105'), 6)
+shapeless('aam_missile', ['minecraft:tnt', I, I, C, 'minecraft:redstone', 'minecraft:blaze_powder'], M('aam_missile'), 4)
+shapeless('aircraft_bomb', ['minecraft:tnt', 'minecraft:tnt', 'minecraft:tnt', I, I, N], M('aircraft_bomb'), 4)
 JETS = {
     'item.modernarms.a10': ('Erdkampfflugzeug A-10', 'A-10 Attack Jet'),
     'entity.modernarms.a10': ('Erdkampfflugzeug A-10', 'A-10 Attack Jet'),

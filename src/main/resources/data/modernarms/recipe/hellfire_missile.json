@@ -21,11 +21,11 @@
       "item": "minecraft:redstone"
     },
     {
-      "item": "minecraft:spyglass"
+      "item": "minecraft:glass_pane"
     }
   ],
   "result": {
     "id": "modernarms:hellfire_missile",
-    "count": 2
+    "count": 4
   }
 }

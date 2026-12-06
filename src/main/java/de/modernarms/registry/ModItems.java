@@ -51,8 +51,8 @@ public final class ModItems {
             for (AmmoKind k : AmmoKind.values()) {
                 if (!k.availableFor(c)) continue;
                 int stack = switch (c) {
-                    case PG7 -> 4;
-                    case R66 -> 8;
+                    case PG7 -> 8;
+                    case R66 -> 16;
                     case G40 -> 32;
                     default -> 64;
                 };
@@ -164,24 +164,24 @@ public final class ModItems {
     public static final DeferredItem<AmmoItem> ROCKET_66MM = AMMO.get(Caliber.R66);
     public static final DeferredItem<Item> TRACK_SEGMENT = REGISTER.registerSimpleItem("track_segment", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CANNON_BARREL = REGISTER.registerSimpleItem("cannon_barrel", new Item.Properties().stacksTo(4));
-    public static final DeferredItem<Item> TANK_SHELL_AP = REGISTER.registerSimpleItem("tank_shell_ap", new Item.Properties().stacksTo(8));
-    public static final DeferredItem<Item> TANK_SHELL_HE = REGISTER.registerSimpleItem("tank_shell_he", new Item.Properties().stacksTo(8));
+    public static final DeferredItem<Item> TANK_SHELL_AP = REGISTER.registerSimpleItem("tank_shell_ap", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> TANK_SHELL_HE = REGISTER.registerSimpleItem("tank_shell_he", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> AUTOCANNON_25MM = REGISTER.registerSimpleItem("autocannon_25mm", new Item.Properties().stacksTo(64));
-    public static final DeferredItem<Item> ATGM_MISSILE = REGISTER.registerSimpleItem("atgm_missile", new Item.Properties().stacksTo(2));
-    public static final DeferredItem<Item> HELLFIRE_MISSILE = REGISTER.registerSimpleItem("hellfire_missile", new Item.Properties().stacksTo(2));
-    public static final DeferredItem<Item> AAM_MISSILE = REGISTER.registerSimpleItem("aam_missile", new Item.Properties().stacksTo(4));
-    public static final DeferredItem<Item> AIRCRAFT_BOMB = REGISTER.registerSimpleItem("aircraft_bomb", new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> ATGM_MISSILE = REGISTER.registerSimpleItem("atgm_missile", new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> HELLFIRE_MISSILE = REGISTER.registerSimpleItem("hellfire_missile", new Item.Properties().stacksTo(8));
+    public static final DeferredItem<Item> AAM_MISSILE = REGISTER.registerSimpleItem("aam_missile", new Item.Properties().stacksTo(8));
+    public static final DeferredItem<Item> AIRCRAFT_BOMB = REGISTER.registerSimpleItem("aircraft_bomb", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> SMOKE_CANISTER = REGISTER.registerSimpleItem("smoke_canister", new Item.Properties().stacksTo(16));
-    public static final DeferredItem<Item> ARTILLERY_ROCKET = REGISTER.registerSimpleItem("artillery_rocket", new Item.Properties().stacksTo(12));
+    public static final DeferredItem<Item> ARTILLERY_ROCKET = REGISTER.registerSimpleItem("artillery_rocket", new Item.Properties().stacksTo(36));
     public static final DeferredItem<Item> ROTOR_BLADE = REGISTER.registerSimpleItem("rotor_blade", new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> JET_ENGINE = REGISTER.registerSimpleItem("jet_engine", new Item.Properties().stacksTo(2));
     public static final DeferredItem<Item> AUTOCANNON_30MM = REGISTER.registerSimpleItem("autocannon_30mm", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> AUTOCANNON_35MM = REGISTER.registerSimpleItem("autocannon_35mm", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> AUTOCANNON_40MM = REGISTER.registerSimpleItem("autocannon_40mm", new Item.Properties().stacksTo(32));
-    public static final DeferredItem<Item> HOWITZER_SHELL_105 = REGISTER.registerSimpleItem("howitzer_shell_105", new Item.Properties().stacksTo(8));
-    public static final DeferredItem<Item> ARTILLERY_SHELL_155 = REGISTER.registerSimpleItem("artillery_shell_155", new Item.Properties().stacksTo(16));
-    public static final DeferredItem<Item> ROCKET_70MM = REGISTER.registerSimpleItem("rocket_70mm", new Item.Properties().stacksTo(19));
-    public static final DeferredItem<Item> DECOY_FLARE = REGISTER.registerSimpleItem("decoy_flare", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> HOWITZER_SHELL_105 = REGISTER.registerSimpleItem("howitzer_shell_105", new Item.Properties().stacksTo(24));
+    public static final DeferredItem<Item> ARTILLERY_SHELL_155 = REGISTER.registerSimpleItem("artillery_shell_155", new Item.Properties().stacksTo(30));
+    public static final DeferredItem<Item> ROCKET_70MM = REGISTER.registerSimpleItem("rocket_70mm", new Item.Properties().stacksTo(38));
+    public static final DeferredItem<Item> DECOY_FLARE = REGISTER.registerSimpleItem("decoy_flare", new Item.Properties().stacksTo(32));
     public static final DeferredItem<Item> MORTAR_SHELL = REGISTER.registerSimpleItem("mortar_shell", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> MORTAR_SMOKE = REGISTER.registerSimpleItem("mortar_smoke", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> MORTAR_FLARE = REGISTER.registerSimpleItem("mortar_flare", new Item.Properties().stacksTo(16));

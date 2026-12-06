@@ -10,4 +10,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface ChunkMapAccessor {
     @Invoker("updateChunkTracking")
     void modernarms$updateChunkTracking(ServerPlayer player);
+
+    @Invoker("isChunkTracked")
+    boolean modernarms$isChunkTracked(ServerPlayer player, int x, int z);
 }

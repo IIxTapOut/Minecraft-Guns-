@@ -60,9 +60,23 @@ public final class DroneClient {
         mc.options.setCameraType(CameraType.FIRST_PERSON);
     }
 
+    /** Where the operator stands at the terminal: held there while the land round them may not be loaded. */
+    private static net.minecraft.world.phys.Vec3 standing;
+
+    /** The operator stays put (no falling through land the client has dropped while the view is out at the drone). */
+    private static void holdOperator(Minecraft mc) {
+        if (standing == null) standing = mc.player.position();
+        mc.player.setNoGravity(true);
+        mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        mc.player.fallDistance = 0;
+        if (mc.player.position().distanceToSqr(standing) > 1e-4) mc.player.setPos(standing);
+    }
+
     private static void release(Minecraft mc) {
         if (droneId < 0) return;
         droneId = -1;
+        if (mc.player != null && standing != null) mc.player.setNoGravity(false);
+        standing = null;
         if (fireSent) PacketDistributor.sendToServer(new VehicleActionPayload(Action.FIRE, false));
         fireSent = false;
         if (mc.player != null) mc.setCameraEntity(mc.player);
@@ -88,10 +102,11 @@ public final class DroneClient {
             droneId = -1;
             return;
         }
+        holdOperator(mc);
         VehicleEntity d = drone();
         if (d == null) {
             // not here yet (or gone): give up after a few seconds
-            if (++missing > 60) {
+            if (++missing > 200) {
                 PacketDistributor.sendToServer(new DroneInputPayload(0, 0, mc.player.getYRot(), mc.player.getXRot(), false, false, true));
                 release(mc);
             }
@@ -172,6 +187,7 @@ public final class DroneClient {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut e) {
         droneId = -1;
+        standing = null;
         cameraBefore = null;
         fireSent = false;
     }

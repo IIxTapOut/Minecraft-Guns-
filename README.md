@@ -122,26 +122,26 @@ Mit **B** wechselst du zwischen den Munitionsarten, die du dabei hast.
 | Standard (Vollmantel) | Allrounder | siehe Munitionstabelle |
 | AP (panzerbrechend) | +30 % Rüstungsdurchschlag, bis +35 % Schaden gegen gepanzerte Ziele (je nach Rüstungswert, volle Diamant-/Netheritrüstung = +35 %), nutzt Rüstung doppelt so schnell ab, durchschlägt 1 Holz-/weichen Block, −10 % Schaden gegen Ungepanzerte | 8 Patronen + Eisenbarren → 8 |
 | Leuchtspur | Sichtbare Flugbahn, kann Ziele und Brennbares entzünden, −5 % Schaden | 8 Patronen + Glowstonestaub → 8 |
-| 12 Gauge Slug | Ein schweres Geschoss statt Schrot, präzise bis ca. 45 m, +20 % Rüstungsdurchschlag | Papier, Kupfer, Schwarzpulver, Eisenbarren → 6 |
+| 12 Gauge Slug | Ein schweres Geschoss statt Schrot, präzise bis ca. 45 m, +20 % Rüstungsdurchschlag | Papier, Kupfer, Schwarzpulver, Eisenbarren → 12 |
 
 ## Munition (shapeless, Werkbank)
 Hülse = Kupferbarren, Treibladung = Schwarzpulver, Geschoss = Eisennugget.
 
 | Munition | Zutaten | Menge |
 |---|---|---|
-| 9×19 mm | Kupfer, Schwarzpulver, Nugget | 24 |
-| .45 ACP | Kupfer, Schwarzpulver, 2 Nuggets | 20 |
-| .50 AE | 2 Kupfer, Schwarzpulver, 2 Nuggets | 12 |
-| 5,7×28 mm | Kupfer, Schwarzpulver, Nugget, Feuerstein | 30 |
-| 5,56×45 mm | Kupfer, 2 Schwarzpulver, Nugget | 24 |
-| 7,62×39 mm | Kupfer, 2 Schwarzpulver, 2 Nuggets | 20 |
-| 7,62×54R | 2 Kupfer, 2 Schwarzpulver, 2 Nuggets | 16 |
-| 7,62×51 mm | 2 Kupfer, 2 Schwarzpulver, 3 Nuggets | 16 |
-| 12 Gauge | Papier, Kupfer, Schwarzpulver, 3 Nuggets | 12 |
-| .50 BMG | 3 Kupfer, 3 Schwarzpulver, Eisenbarren | 8 |
-| 4,6×30 mm | Kupfer, Schwarzpulver, Nugget, Feuerstein | 30 |
-| 5,45×39 mm | Kupfer, 2 Schwarzpulver, Nugget | 24 |
-| .338 Lapua Magnum | 2 Kupfer, 3 Schwarzpulver, 3 Nuggets | 10 |
+| 9×19 mm | Kupfer, Schwarzpulver, Nugget | 48 |
+| .45 ACP | Kupfer, Schwarzpulver, 2 Nuggets | 40 |
+| .50 AE | 2 Kupfer, Schwarzpulver, 2 Nuggets | 24 |
+| 5,7×28 mm | Kupfer, Schwarzpulver, Nugget, Feuerstein | 60 |
+| 5,56×45 mm | Kupfer, 2 Schwarzpulver, Nugget | 48 |
+| 7,62×39 mm | Kupfer, 2 Schwarzpulver, 2 Nuggets | 40 |
+| 7,62×54R | 2 Kupfer, 2 Schwarzpulver, 2 Nuggets | 32 |
+| 7,62×51 mm | 2 Kupfer, 2 Schwarzpulver, 3 Nuggets | 40 |
+| 12 Gauge | Papier, Kupfer, Schwarzpulver, 3 Nuggets | 24 |
+| .50 BMG | 3 Kupfer, 3 Schwarzpulver, Eisenbarren | 32 |
+| 4,6×30 mm | Kupfer, Schwarzpulver, Nugget, Feuerstein | 60 |
+| 5,45×39 mm | Kupfer, 2 Schwarzpulver, Nugget | 48 |
+| .338 Lapua Magnum | 2 Kupfer, 3 Schwarzpulver, 3 Nuggets | 20 |
 
 ## Wiederladen: Hülsen und Wiederladepresse
 Jeder Schuss wirft seine **leere Hülse** aus (Schrotflinten: die Schrothülse, Repetierer beim Durchladen).
@@ -153,8 +153,8 @@ Die **Wiederladepresse** (Eisenbarren – Hebel – Eisenbarren / Kolben / 3 gla
 neue Patronen desselben Kalibers: Hülsen in die Hand nehmen und auf die Presse rechtsklicken. Pro Hebelzug
 wird eine Charge gepresst (so viele Patronen wie das Werkbank-Rezept liefert); Schwarzpulver und Eisennuggets
 kommen aus dem Inventar – **das Kupfer sparst du**, denn das steckt schon in der Hülse. Eine angebrochene
-Charge braucht anteilig Material (aufgerundet). Beispiel: 24 Hülsen 9×19 mm + 1 Schwarzpulver + 1 Nugget
-→ 24 Patronen.
+Charge braucht anteilig Material (aufgerundet). Beispiel: 48 Hülsen 9×19 mm + 1 Schwarzpulver + 1 Nugget
+→ 48 Patronen.
 
 ## Waffenteile
 | Teil | Rezept |
@@ -224,7 +224,7 @@ Alle Aufsätze werden am Waffenmodell angezeigt.
 ## Granaten
 | Granate | Wirkung | Rezept |
 |---|---|---|
-| Splittergranate | Explosion + 40 Splitter, Deckung schützt; Zünder 4 s | `_ N _` / `I S I` / `I S I` → 2 (Nugget, Eisen, Schwarzpulver) |
+| Splittergranate | Explosion + 40 Splitter, Deckung schützt; Zünder 4 s | `_ N _` / `I S I` / `I S I` → 4 (Nugget, Eisen, Schwarzpulver) |
 | Blendgranate | Blendet Spieler, die hinsehen (weißer Bildschirm + Pfeifen), betäubt Monster; Zünder 2 s | `_ N _` / `I S I` / `I G I` → 2 (G = Glowstonestaub) |
 
 Rechtsklick halten zieht den Stift, der Zünder läuft ab dann („kochen“) – zu lange halten ist keine gute Idee.
@@ -244,8 +244,8 @@ Gegen Fahrzeuge helfen Gewehre kaum (ab Panzerklasse „leicht“ prallen Kugeln
   wird verletzt und weggeschleudert. Steht eine Wand direkt hinter dir, prallt der Strahl zurück und trifft dich selbst.
 * Raketen treffen Fahrzeuge mit voller Panzerabwehr-Wirkung. Ein Kampfpanzer hält mehrere RPG-Treffer aus,
   Geländewagen und Schützenpanzer deutlich weniger. **Gitter- und Reaktivpanzerung** schwächen Raketen ab.
-* Munition: PG-7V = TNT, 2 Kupfer, Schwarzpulver, Eisen (→ 2). 66-mm-Rakete = TNT + Kupfer + Schwarzpulver + Eisen (→ 2).
-  40-mm-Granate = Kupfer + TNT + Eisen (→ 8). Raketen findet man auch in Bunkern, der Büchsenmacher verkauft 66-mm-Raketen.
+* Munition: PG-7V = TNT, 2 Kupfer, Schwarzpulver, Eisen (→ 4). 66-mm-Rakete = TNT + Kupfer + Schwarzpulver + Eisen (→ 4).
+  40-mm-Granate = Kupfer + TNT + Eisen (→ 16). Raketen findet man auch in Bunkern, der Büchsenmacher verkauft 66-mm-Raketen.
 
 ## Schutzausrüstung und Sanität
 | Gegenstand | Rezept | Wirkung |
@@ -485,6 +485,9 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 * **Munition:** Munitionsitem in die Hand nehmen und das Fahrzeug rechtsklicken
   (Panzergranaten AP/HE, 155-mm-Granaten, 25-mm-Gurt, 30-mm-Patronen, 35-mm-Flakpatronen, 70-mm-Raketen, Panzerabwehrlenkrakete, Artillerieraketen,
   .50 BMG, 7,62×51, 40-mm-Granaten).
+  Pro Herstellung gibt es reichlich: Panzergranaten AP/HE je 6, 25-/30-/35-mm-Patronen je 48, 40-mm-Kanonenpatronen 16,
+  70-mm-Raketen 12, Artillerieraketen 12, 155-/105-mm-Granaten je 6, Panzerabwehrlenkraketen 2, Hellfire 4,
+  Luft-Luft-Raketen 4, Fliegerbomben 4, Mörsergranaten 8, Täuschkörper 8 – lieber etwas zu viel als stundenlanges Sammeln.
 * **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
 
 **Panzerung:** Entscheidend ist der Durchschlag des Geschosses gegen die Panzerungsklasse:
@@ -530,7 +533,7 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   hinter Hügel und Mauern, ist aber doppelt so lange unterwegs. Beide Modi verschießen dieselben Granaten,
   eine alle 5 s. Die Granate hat die größte Sprengwirkung aller Fahrzeugwaffen und pfeift im Anflug.
   Bau: `Kanonenrohr Kanonenrohr Panzerplatte` / `Kette Motor Kette` / `Panzerplatte Bauplan Panzerplatte`.
-  Munition: **155-mm-Granate** (TNT / Kupfer TNT Kupfer / Eisen Schwarzpulver Eisen → 2).
+  Munition: **155-mm-Granate** (TNT / Kupfer TNT Kupfer / Eisen Schwarzpulver Eisen → 6).
 * **Raketenwerfer M270:** dieselben Artillerieraketen wie der Lkw-Werfer, aber auf Ketten, mit
   Panzerkabine und zwei Werferkästen zu je 6 Raketen. Bau: `Werfer Werfer Panzerplatte` / `Kette Motor Kette` /
   `Panzerplatte Bauplan Panzerplatte`.
@@ -592,14 +595,14 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   die Höhe, das Ziel in der Kreismitte bleibt im linken Fenster. Allein fliegst du und schießt selbst (großes
   Seitenfenster links im Cockpit); zu zweit sitzt der Richtschütze im Geschützdeck an der offenen Seitenluke.
   Der Autopilot fliegt weiter, auch wenn niemand mehr am Steuer sitzt.
-  Munition: **40-mm-Kanonenpatrone** (2 Kupfer, TNT, Eisennugget, Schwarzpulver → 6), **105-mm-Granate**
-  (Kupfer, 2 TNT, 2 Eisen → 2), die Gatling nutzt die 25-mm-Patronen.
+  Munition: **40-mm-Kanonenpatrone** (2 Kupfer, TNT, Eisennugget, Schwarzpulver → 16), **105-mm-Granate**
+  (Kupfer, 2 TNT, 2 Eisen → 6), die Gatling nutzt die 25-mm-Patronen.
 * **Bomben:** fallen mit der Geschwindigkeit des Jets. Der gelbe Kreis im HUD zeigt laufend, wo eine jetzt
   ausgeklinkte Bombe einschlagen würde; liegt der Punkt unter dem Bildrand, zeigt ein Pfeil nach unten –
   Nase leicht senken (Sturzangriff). Riesige Explosion.
 * **Täuschkörper** (**R**) haben Jets immer an Bord (wie beim Hubschrauber nachladbar).
-* Munition: **Luft-Luft-Rakete** (TNT, 2 Eisen, Kupfer, Redstone, Lohenstaub → 2), **Fliegerbombe** (3 TNT,
-  2 Eisen, Eisennugget), GAU-8 und F-35 nutzen die 30- bzw. 25-mm-Patronen der anderen Fahrzeuge.
+* Munition: **Luft-Luft-Rakete** (TNT, 2 Eisen, Kupfer, Redstone, Lohenstaub → 4), **Fliegerbombe** (3 TNT,
+  2 Eisen, Eisennugget → 4), GAU-8 und F-35 nutzen die 30- bzw. 25-mm-Patronen der anderen Fahrzeuge.
 * Bau: **Strahltriebwerk** `Eisen Eisenblock Eisen` / `Lohenrute Motor Lohenrute` / `Eisen Eisenblock Eisen`.
   A-10: `Panzerplatte Glasscheibe Panzerplatte` / `Triebwerk schweres Rohr Triebwerk` / `Panzerplatte Bauplan Panzerplatte`,
   F-35: `Eisen Glasscheibe Eisen` / `Triebwerk Komparator Triebwerk` / `Eisenblock Bauplan Eisenblock`,
@@ -613,8 +616,11 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   geflogen. Drohne in höchstens 24 Blöcken Umkreis abstellen, dann die Bodenstation rechtsklicken: beide sind
   gekoppelt und die Kamera springt in den Sensorball unter dem Bug. Dein Körper bleibt am Terminal stehen.
 * **Verbindung trennt sich,** wenn du **Schleichen** drückst, dich mehr als ein paar Blöcke von der Station
-  entfernst, getroffen wirst, die Station abgebaut wird oder die Drohne weiter als **160 Blöcke** weg ist.
-  Ab 128 Blöcken kehrt sie von selbst um. Ohne Verbindung **kreist** sie weiter, bis du wieder übernimmst.
+  entfernst, getroffen wirst, die Station abgebaut wird oder die Drohne weiter als **1600 Blöcke** weg ist.
+  Ab 1500 Blöcken kehrt sie von selbst um. Ohne Verbindung **kreist** sie weiter, bis du wieder übernimmst.
+* **Große Reichweite:** Solange du fliegst, folgen die geladene Welt und alles, was du siehst und hörst, der
+  Drohne: Gelände, Gegner und Explosionen werden um sie herum geladen und angezeigt, auch weit jenseits deiner
+  Sichtweite. Dein Körper bleibt sicher am Terminal stehen; nach dem Trennen springt die Sicht zurück.
 * **Fliegen:** **W/S** stellen den Schubhebel (er bleibt stehen, wo du ihn loslässt), über 50 % rollt sie los
   und hebt bei gut 30 km/h ab. **A/D** Kurven, **Leertaste** steigen, **Strg** sinken, nichts = Höhe halten.
   Zu langsam überzieht sie und sackt durch. **H** schaltet den **Autopiloten** (weite Kreise über dem Gebiet),
@@ -622,7 +628,7 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 * **Hellfire:** Linksklick feuert von den Flügelstationen (2 an Bord). Die Rakete fliegt **dorthin, wohin
   die Kamera schaut**, solange du das Ziel im Fadenkreuz hältst (schwerer panzerbrechender Sprengkopf).
 * HUD: Höhe, Tempo, Kurs, Schub, Kraftstoff, Funkentfernung, Zustand der Zelle, Zielentfernung.
-* Munition: **Hellfire-Rakete** (2 TNT, 2 Eisen, Kupfer, Redstone, Fernrohr → 2).
+* Munition: **Hellfire-Rakete** (2 TNT, 2 Eisen, Kupfer, Redstone, Glasscheibe → 4).
 * Bau: Drohne `Phantomhaut Fernrohr Phantomhaut` / `Eisen Motor Eisen` / `– Komparator –`,
   Bodenstation `Glasscheibe ×3` / `Redstone Komparator Redstone` / `Eisen Eisenblock Eisen`.
 
@@ -642,8 +648,8 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   Spielraum). Ist die Raketenwaffe gewählt, dreht die Nase im Flug selbst in Blickrichtung. Der Kreis im HUD
   zeigt, wohin die Raketen fliegen. 38 an Bord.
 * Geschosse und Raketen übernehmen die Fluggeschwindigkeit des Hubschraubers.
-* Munition: **30-mm-Patrone** (Kupfer, Schwarzpulver, TNT, Eisennugget → 10), **70-mm-Rakete**
-  (TNT / Kupfer / Schwarzpulver senkrecht → 3), **Täuschkörper** (Schwarzpulver, Glowstone, Papier, Eisennugget → 2).
+* Munition: **30-mm-Patrone** (Kupfer, Schwarzpulver, TNT, Eisennugget → 48), **70-mm-Rakete**
+  (TNT / Kupfer / Schwarzpulver senkrecht → 12), **Täuschkörper** (Schwarzpulver, Glowstone, Papier, Eisennugget → 8).
 * Bau: `Rotorblatt ×3` / `Glasscheibe Motor Glasscheibe` / `Panzerplatte Bauplan Panzerplatte` (Bauplan
   **Panzerfahrzeuge**). Rotorblatt = 3 Eisenbarren diagonal.
 
@@ -659,7 +665,7 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   größer. Zur Seite oder nach hinten geht es fast bis vor die Füße.
 * Raketen halten die Chunks auf ihrer Flugbahn kurz aktiv und schlagen deshalb auch jenseits der
   Simulationsdistanz ein.
-* Munition: **Artillerierakete** = Eisen, TNT, Eisen / Kupfer, Schwarzpulver, Kupfer → 4 (36 Raketen an Bord).
+* Munition: **Artillerierakete** = Eisen, TNT, Eisen / Kupfer, Schwarzpulver, Kupfer → 12 (36 Raketen an Bord).
 * Bau: `Werfer Werfer Werfer` / `Eisenblock Motor Eisenblock` / `Rad Bauplan Rad` (Werfer = Werfer-Block aus Vanilla,
   Bauplan **Panzerfahrzeuge**).
 
@@ -808,10 +814,10 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   * **Nebel**: eine breite Nebelwand aus fünf Wolken am Einschlagsort, Monster verlieren dahinter ihr Ziel.
   * **Leucht**: zerlegt sich etwa 30 Blöcke über dem Boden, der Leuchtkörper sinkt am Fallschirm langsam herab
     (rund 30 s) und erhellt einen Kreis von gut 40 Blöcken Durchmesser.
-* Munition: **Mörsergranate** = TNT / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 4. Liegt auch in großen
+* Munition: **Mörsergranate** = TNT / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 8. Liegt auch in großen
   Waffenkisten.
-* **Nebelgranate** = Nebelwurfkörper / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 4.
-* **Leuchtgranate** = Faden, Glowstonestaub, Faden / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 4.
+* **Nebelgranate** = Nebelwurfkörper / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 8.
+* **Leuchtgranate** = Faden, Glowstonestaub, Faden / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 8.
 
 **Bau**
 * Schweres MG: `Verschluss Schwerer Lauf Schwerer Lauf` / `Eisen Bauplan Eisen` / `Eisen _ Eisen` (Bauplan **MG**).
@@ -819,13 +825,13 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 139 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 140 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
-  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen, Patrouille, Hubschrauber und Einnahme), `-Pscene=flag` den Flaggenmast, `-Pscene=gear` die Schutzausrüstung,
+  normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen, Patrouille, Hubschrauber und Einnahme), `-Pscene=flag` den Flaggenmast, `-Pscene=dronefar` einen Drohnenflug über 1000 Blöcke, `-Pscene=gear` die Schutzausrüstung,
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,

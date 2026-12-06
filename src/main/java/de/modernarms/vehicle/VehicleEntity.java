@@ -921,6 +921,8 @@ public class VehicleEntity extends Entity {
     public static final double TERMINAL_REACH = 4.5;
     /** The terminal the drone is linked to. */
     public BlockPos terminal;
+    /** Where the operator stood when they took over. */
+    private Vec3 standing;
     /** Drones being flown, by operator (each side keeps its own entities). */
     private static final java.util.Map<Entity, VehicleEntity> OPERATED = new java.util.WeakHashMap<>();
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> DRONE_TICKET =
@@ -950,6 +952,7 @@ public class VehicleEntity extends Entity {
         VehicleEntity old = droneOf(p);
         if (old != null && old != this) old.disconnect("exit");
         terminal = term.immutable();
+        standing = p.position();
         entityData.set(OPERATOR, p.getId());
         OPERATED.put(p, this);
         inputForward = inputSteer = 0;
@@ -990,6 +993,12 @@ public class VehicleEntity extends Entity {
         if (entityData.get(OPERATOR) >= 0 && p == null) disconnect("lost");
         if (p != null) {
             OPERATED.put(p, this);
+            // the operator stands still at the terminal (their client may not even have the ground under them now)
+            if (standing != null && p instanceof ServerPlayer sp && sp.position().distanceToSqr(standing) > 0.25) {
+                sp.teleportTo(standing.x, standing.y, standing.z);
+                sp.setDeltaMovement(Vec3.ZERO);
+            }
+            p.fallDistance = 0;
             String broken = null;
             if (p.level() != level()) broken = "lost";
             else if (terminal == null || !level().getBlockState(terminal).is(de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get())) broken = "terminal";

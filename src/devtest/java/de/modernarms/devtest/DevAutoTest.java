@@ -566,6 +566,7 @@ public final class DevAutoTest {
     private static void droneFarScenes() {
         var PR = de.modernarms.vehicle.VehicleType.PREDATOR;
         BlockPos term = new BlockPos(0, -60, 0);
+        de.modernarms.vehicle.VehicleEntity[] drone = {null};
         step(20, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
             lvl.setDayTime(6000);
@@ -577,18 +578,28 @@ public final class DevAutoTest {
             sp.teleportTo(lvl, 0.5, -60, -1.3, 0f, 10f);
             LOG.info("AUTOTEST dronefar linked={}", de.modernarms.vehicle.DroneTerminalBlock.connect(sp, term));
             var d = find(sp, e -> e.type == PR);
+            drone[0] = d;
             // load the far end, put up a marker there, and send the drone out
-            lvl.getChunk(0, 50);
+            lvl.getChunk(0, 51);
             for (int y = -60; y < -40; y++) lvl.setBlock(new BlockPos(0, y, 830), Blocks.RED_WOOL.defaultBlockState(), 2);
-            d.moveTo(0.5, -30, 790.5, 0f, 0f);
+            d.moveTo(0.5, -30, 10.5, 0f, 0f);
             d.launch(0.5, 0.6f);
         }));
-        step(200, mc -> server(mc, sp -> {
-            var d = find(sp, e -> e.type == PR);
-            LOG.info("AUTOTEST dronefar: drone at {} operator {} view {}", d.position(), d.operator(), sp.getChunkTrackingView());
+        // a fast flight out (four blocks a tick): the land streams in round the drone on the way
+        for (int i = 0; i < 195; i++) step(1, mc -> server(mc, sp -> {
+            var d = drone[0];
+            d.setPos(d.getX(), -30, d.getZ() + 4);
+            d.launch(0.5, 0.6f);
         }));
-        step(40, mc -> shot(mc, "dronefar_view"));
-        step(5, mc -> server(mc, sp -> find(sp, e -> e.type == PR).disconnect("exit")));
+        step(60, mc -> server(mc, sp -> {
+            var d = drone[0];
+            LOG.info("AUTOTEST dronefar: drone at {} alive {} operator {} view {}", d.position(), d.isAlive(), d.operator(), sp.getChunkTrackingView());
+        }));
+        step(1, mc -> LOG.info("AUTOTEST dronefar: client camera {} at {}, chunk 0/49 {} home chunk {}, drone {} active {}", mc.getCameraEntity(),
+                mc.getCameraEntity() == null ? null : mc.getCameraEntity().position(), mc.level.hasChunk(0, 49), mc.level.hasChunk(0, 0),
+                de.modernarms.client.vehicle.DroneClient.drone(), de.modernarms.client.vehicle.DroneClient.active()));
+        step(200, mc -> shot(mc, "dronefar_view"));
+        step(5, mc -> server(mc, sp -> drone[0].disconnect("exit")));
         step(120, mc -> {
             server(mc, sp -> LOG.info("AUTOTEST dronefar: home view {}", sp.getChunkTrackingView()));
             shot(mc, "dronefar_home");
