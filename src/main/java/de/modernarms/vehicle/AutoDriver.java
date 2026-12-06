@@ -75,7 +75,8 @@ public final class AutoDriver {
         float yaw = v.getYRot();
         float want = bearing(goal.at());
         // something in the way: the nearest free heading to the wanted one
-        double probe = v.type.length / 2 + 2.5 + Math.abs(v.speed()) * 12;
+        // looking no farther than the goal: a wall behind it is no obstacle
+        double probe = Math.min(v.type.length / 2 + 2.5 + Math.abs(v.speed()) * 12, Math.max(dist, v.type.length / 2 + 1.5));
         boolean boxedIn = false;
         if (blocked(want, probe)) {
             float best = Float.NaN;
