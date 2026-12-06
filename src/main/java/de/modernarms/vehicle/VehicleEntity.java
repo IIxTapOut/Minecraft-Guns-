@@ -78,6 +78,8 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Boolean> SENSOR = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     /** How many contacts the sensor holds right now (for the HUD). */
     private static final EntityDataAccessor<Integer> CONTACTS = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** Landing craft: ticks the bow ramp stays down. */
+    private static final EntityDataAccessor<Integer> RAMP = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     /** Ticks to reload all twelve tubes (halved with the loading crane). */
     public static final int POD_RELOAD = 240;
     private static final int REVEAL_TICKS = 100;
@@ -222,6 +224,7 @@ public class VehicleEntity extends Entity {
         b.define(THERMAL, false);
         b.define(SENSOR, false);
         b.define(CONTACTS, 0);
+        b.define(RAMP, 0);
     }
 
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
@@ -290,6 +293,7 @@ public class VehicleEntity extends Entity {
         if (hasKit("slat_armor")) f *= 0.95;
         if (has(VehicleUpgrade.TRUCK_ARMOR)) f *= 0.92;
         if (has(VehicleUpgrade.HELI_ARMOR)) f *= 0.93;
+        if (hasKit("boat_armor_kit")) f *= 0.92;
         if (has(VehicleUpgrade.TANK_ENGINE)) f *= 1.2;
         if (towing) f *= 0.7;
         return type.maxSpeed * f;
@@ -422,8 +426,23 @@ public class VehicleEntity extends Entity {
         return type.draft > 0 && getFluidHeight(net.minecraft.tags.FluidTags.WATER) > type.draft * 0.6;
     }
 
-    /** Top speed in the water (blocks per tick, about 12 km/h). */
+    /** Top speed of an amphibious vehicle in the water (blocks per tick, about 12 km/h). */
     public static final double SWIM_SPEED = 0.17;
+    /** A boat aground: it can only be pushed off slowly (blocks per tick, astern / ahead). */
+    public static final double BEACHED_ASTERN = 0.05, BEACHED_AHEAD = 0.03;
+
+    /** Top speed afloat: a boat's full speed, an amphibian's paddling speed. */
+    public double waterSpeed() {
+        return type.boat ? maxSpeed() : SWIM_SPEED;
+    }
+
+    /** Landing craft: the bow ramp is down. */
+    public boolean rampDown() {
+        return entityData.get(RAMP) > 0;
+    }
+
+    /** Client: how far the ramp is lowered (0 up, 1 down), eased. */
+    public float ramp, prevRamp;
 
     // ------------------------------------------------------------------ geometry helpers
 
@@ -558,7 +577,15 @@ public class VehicleEntity extends Entity {
         else speed = approach(speed * 0.992, 0, 0.0025);
         if (inputBrake) speed = approach(speed, 0, type.brake * 1.4);
         boolean swim = swimming();
-        if (swim) speed = Mth.clamp(speed * 0.985, -SWIM_SPEED * 0.5, SWIM_SPEED);
+        if (type.boat) {
+            // water drag stops a boat quickly; aground it can only be rocked off the beach
+            if (swim) speed = Mth.clamp(throttle == 0 ? speed * 0.975 : speed, -max * 0.35, max);
+            else {
+                speed = Mth.clamp(speed * 0.9, -BEACHED_ASTERN, BEACHED_AHEAD);
+                if (throttle > 0 && level().isClientSide && tickCount % 40 == 0 && getControllingPassenger() instanceof Player pl)
+                    pl.displayClientMessage(Component.translatable("message.modernarms.vehicle.beached"), true);
+            }
+        } else if (swim) speed = Mth.clamp(speed * 0.985, -SWIM_SPEED * 0.5, SWIM_SPEED);
         else if (isInWater()) speed = Mth.clamp(speed * 0.93, -0.12, 0.18);
         speed = Mth.clamp(speed, -maxRev, max);
         if (!onGround() && getDeltaMovement().y < -0.2) speed *= 0.995;
@@ -566,6 +593,8 @@ public class VehicleEntity extends Entity {
         // steering: wheels need speed to turn the vehicle, tracks can turn on the spot
         float rate;
         if (type.tracked) rate = type.turnRate * (Math.abs(speed) < 0.03 ? 1f : 0.8f);
+        else if (type.boat) rate = type.turnRate * (float) Mth.clamp(Math.abs(speed) / (max * 0.25), 0.25, 1)
+                * (speed < -0.01 ? -1f : 1f) * (swim ? 1f : 0.2f);
         else rate = (float) (type.turnRate * Mth.clamp(Math.abs(speed) / (max * 0.3), 0, 1) * Math.signum(speed)
                 * (1.0 - 0.35 * Mth.clamp(Math.abs(speed) / max, 0, 1)));
         float dyaw = -inputSteer * rate;
@@ -598,7 +627,8 @@ public class VehicleEntity extends Entity {
             if (moved < Math.abs(speed) * 0.5) {
                 // hit a wall: the side that simulates the vehicle knows best how hard
                 double impact = Math.abs(speed) - moved;
-                if (impact > 0.3) {
+                // a boat running onto the beach slides up on its flat bottom: only a fast boat gets hurt
+                if (impact > (type.boat ? 0.45 : 0.3)) {
                     if (level().isClientSide) net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                             new de.modernarms.network.VehicleActionPayload(de.modernarms.network.VehicleActionPayload.Action.CRASH, true, (float) impact));
                     else crash((float) impact);
@@ -832,6 +862,8 @@ public class VehicleEntity extends Entity {
         prevTrackLeft = trackLeft;
         prevTrackRight = trackRight;
         prevRecoil = recoil;
+        prevRamp = ramp;
+        if (type.bowRamp) ramp = Mth.approach(ramp, rampDown() ? 1f : 0f, 0.06f);
         double fwdSpeed = isControlledByLocalInstance() ? speed
                 : measuredSpeed * Math.signum(forward(getYRot()).dot(new Vec3(getX() - xo, 0, getZ() - zo)) + 1e-9);
         wheelSpin += (float) (fwdSpeed / type.wheelRadius * Mth.RAD_TO_DEG);
@@ -863,8 +895,22 @@ public class VehicleEntity extends Entity {
         // tilt from the ground under the wheels (afloat: rolling gently on the water, bow up when under way)
         float tp, tr;
         if (swimming()) {
-            tp = (float) (fwdSpeed / SWIM_SPEED * 3.5) + Mth.sin(tickCount * 0.11f) * 0.8f;
+            // a boat lifts its bow and planes, leans into the turn; an amphibian just wallows
+            double share = fwdSpeed / waterSpeed();
+            tp = (float) (share * (type.boat ? 6.0 : 3.5)) + Mth.sin(tickCount * 0.11f) * (type.boat ? 0.6f : 0.8f);
             tr = Mth.sin(tickCount * 0.07f + 1f) * 1.2f;
+            if (type.boat) tr += Mth.clamp(Mth.wrapDegrees(getYRot() - yRotO) * 2.5f, -9f, 9f) * (float) Mth.clamp(share * 2, 0, 1);
+            if (type.boat && share > 0.4) {
+                // spray off the bow and a white wake behind the stern
+                for (int i = 0; i < 2; i++) {
+                    double side = random.nextBoolean() ? -1 : 1;
+                    Vec3 sp = worldPoint(new Vec3(side * type.width * 0.4, type.draft, type.length * 0.32));
+                    Vec3 out = rotate(new Vec3(side * 0.18, 0.12, 0), getYRot());
+                    level().addParticle(ParticleTypes.SPLASH, sp.x, sp.y + 0.15, sp.z, out.x, out.y, out.z);
+                }
+                Vec3 st = worldPoint(new Vec3((random.nextDouble() - 0.5) * type.width * 0.6, type.draft, -type.length / 2 - 0.3));
+                level().addParticle(ParticleTypes.CLOUD, st.x, st.y + 0.1, st.z, 0, 0.01, 0);
+            }
             if (Math.abs(fwdSpeed) > 0.03) {
                 Vec3 bow = worldPoint(new Vec3((random.nextDouble() - 0.5) * type.width, type.draft, type.length / 2));
                 level().addParticle(ParticleTypes.SPLASH, bow.x, bow.y + 0.1, bow.z, 0, 0.1, 0);
@@ -984,6 +1030,7 @@ public class VehicleEntity extends Entity {
 
     private void serverTick() {
         if (entityData.get(HURT) > 0) entityData.set(HURT, entityData.get(HURT) - 1);
+        if (entityData.get(RAMP) > 0) entityData.set(RAMP, entityData.get(RAMP) - 1);
         if (smokeCooldown > 0) smokeCooldown--;
         if (revealTicks > 0 && --revealTicks == 0) entityData.set(REVEALED, false);
         if (engineRunning()) {
@@ -1336,6 +1383,9 @@ public class VehicleEntity extends Entity {
     // ------------------------------------------------------------------ dismounting the troops (IFV)
 
     /** Everyone in the back gets out over the rear ramp, in two files behind the vehicle. */
+    /** How long the landing craft's ramp stays down after the troops went out. */
+    public static final int RAMP_TICKS = 100;
+
     private void dismountTroops(Player p) {
         List<Entity> back = new java.util.ArrayList<>();
         List<Entity> all = getPassengers();
@@ -1346,20 +1396,25 @@ public class VehicleEntity extends Entity {
             return;
         }
         int n = 0;
+        // out of the back door, or down the bow ramp of a landing craft
+        double dir = type.bowRamp ? 1 : -1;
+        if (type.bowRamp) entityData.set(RAMP, RAMP_TICKS);
         for (Entity e : back) {
-            Vec3 spot = worldPoint(new Vec3(n % 2 == 0 ? -0.7 : 0.7, 0, -(type.length / 2 + 0.9 + (n / 2) * 1.0)));
+            Vec3 spot = worldPoint(new Vec3(n % 2 == 0 ? -0.7 : 0.7, 0, dir * (type.length / 2 + 0.9 + (n / 2) * 1.0)));
             e.stopRiding();
             Vec3 safe = null;
-            for (int dy = 0; dy <= 2 && safe == null; dy++)
+            for (int dy = -1; dy <= 2 && safe == null; dy++)
                 safe = DismountHelper.findSafeDismountLocation(e.getType(), level(), BlockPos.containing(spot).above(dy), true);
+            if (safe == null && type.draft > 0) safe = new Vec3(spot.x, getY() + type.draft, spot.z); // into the water
             if (safe != null) {
                 e.dismountTo(safe.x, safe.y, safe.z);
-                e.setYRot(getYRot() + 180f);
+                e.setYRot(getYRot() + (type.bowRamp ? 0f : 180f));
             }
             n++;
         }
-        level().playSound(null, towHook().x, getY() + 1, towHook().z, SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 1f, 0.6f);
-        p.displayClientMessage(Component.translatable("message.modernarms.vehicle.dismount", n), true);
+        Vec3 door = worldPoint(new Vec3(0, 1, dir * type.length / 2));
+        level().playSound(null, door.x, door.y, door.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 1f, 0.6f);
+        p.displayClientMessage(Component.translatable(type.bowRamp ? "message.modernarms.vehicle.dismount.ramp" : "message.modernarms.vehicle.dismount", n), true);
     }
 
     public void toggleLight(Player p) {
@@ -2063,6 +2118,8 @@ public class VehicleEntity extends Entity {
                 if (v != null) return v;
             }
         }
+        // afloat: over the side into the water
+        if (type.draft > 0 && isInWater()) return position().add(rotate(tries[0], getYRot())).add(0, type.draft, 0);
         return new Vec3(getX(), getBoundingBox().maxY, getZ());
     }
 

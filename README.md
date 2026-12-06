@@ -322,6 +322,8 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Panzerhaubitze 2000** | 5 (Fahrer, Richtschütze, 3 im Turm), geschützt | 155-mm-Haubitze, Flach- oder Steilfeuer | 300 | mittel | 40 % | 220 l |
 | **Raketenwerfer M270** (Kette) | 3 in der Panzerkabine | 2 Werferkästen mit je 6 Artillerieraketen | 240 | leicht | 60 % | 200 l |
 | **Amphibienpanzer** | 8 (Fahrer, Schütze im Turm, 6 hinten), geschützt | 40-mm-Granatwerfer und .50 BMG im Turm | 230 | leicht | 55 % | 200 l |
+| **Patrouillenboot** | 4 (Steuermann, Schütze am Bug, 2 hinten), offen | Doppellafette: .50 BMG und 40-mm-Granatwerfer | 110 (140 mit Bootspanzerung) | keine (Bausatz: leicht) | 100 % (85 %) | 120 l |
+| **Landungsboot** | 8 (Steuermann, MG-Schütze am Heck, 6 Soldaten), offen | .50 BMG am Heck | 160 (200 mit Bootspanzerung) | leicht | 80 % (68 %) | 150 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
@@ -348,6 +350,7 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 | **Schützenpanzer** (Fahrer oder Schütze) | **Absitzen**: alle hinten im Kampfraum steigen über die Heckklappe aus und stehen in zwei Reihen hinter dem Fahrzeug. |
 | **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
 | **MRAP** / **Amphibienpanzer** | **Absitzen** wie beim Schützenpanzer (über die Hecktür bzw. -rampe). |
+| **Landungsboot** | **Rampe runter**: die Bugrampe klappt auf den Strand, die Soldaten stürmen nach vorn hinaus. Nach 5 s geht sie wieder hoch. |
 | **Panzerhaubitze 2000** / **M270** (Richtschütze) | **Kartenansicht** wie beim Raketenwerfer. |
 | **Stryker MGS** (Richtschütze) | **Wärmebildgerät** wie im Kampfpanzer. |
 | **Spähwagen Fennek** | **Sensormast** aus-/einfahren. Steht der Wagen, leuchten alle feindlichen Monster auf, die die Kamera oben am Mast bis 160 Blöcke weit sieht (nicht durch Wände). Das HUD zählt die Ziele. Beim Fahren pausiert die Aufklärung. |
@@ -365,7 +368,7 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 
 **Panzerung:** Entscheidend ist der Durchschlag des Geschosses gegen die Panzerungsklasse:
 * **keine:** Kugeln wirken normal.
-* **leicht** (Geländewagen mit Panzerungssatz, Kampfhubschrauber, MRAP, Fennek, M270, Amphibienpanzer): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
+* **leicht** (Geländewagen mit Panzerungssatz, Kampfhubschrauber, MRAP, Fennek, M270, Amphibienpanzer, Landungsboot, Patrouillenboot mit Panzerung): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.
 * **mittel** (Schützenpanzer, Stryker, Gepard, Panzerhaubitze, Hubschrauber mit Cockpitpanzerung): hält Gewehre und MGs; .50 BMG kratzt nur, mit AP-Munition kommt sie durch.
 * **schwer** (Kampfpanzer): keine Handwaffe richtet etwas aus, nur Kanonen, Lenkraketen und Sprengstoff.
 
@@ -414,6 +417,19 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   Rumpf liegt zur Hälfte über Wasser, am Bug schäumt die Bugwelle. Ans Ufer klettert er über eine
   Blockstufe wieder hinaus. Andere Fahrzeuge gehen in tiefem Wasser unter, und der Motor säuft ab.
   Bau: `Panzerplatte schweres Rohr Panzerplatte` / `Kette Motor Kette` / `Boot Bauplan Boot`.
+
+**Boote**
+* **Ins Wasser setzen:** Mit dem Boot (oder Amphibienpanzer) in der Hand auf eine Wasserfläche zielen und
+  rechtsklicken: das Boot schwimmt auf der Oberfläche statt auf dem Grund zu landen.
+* **Patrouillenboot:** schnell (gut **40 km/h**), hebt bei voller Fahrt den Bug, legt sich in die Kurven,
+  Gischt am Bug und Kielwasser am Heck. Am Bug eine Doppellafette mit .50 BMG und 40-mm-Granatwerfer (**V**
+  wechselt), zwei Plätze hinten auf der Bank. Ohne Wasser unter dem Rumpf rührt es sich kaum: festgefahrene
+  Boote **rückwärts** freifahren. Bau: `– schweres Rohr –` / `Boot Motor Boot` / `Eisen Eisenblock Eisen`.
+* **Landungsboot:** ein Stahlkasten für **6 Soldaten** (oder Spieler) mit Steuerstand und .50 BMG am Heck.
+  Mit dem Bug voran auf den Strand fahren (es gleitet auf, ohne Schaden zu nehmen), dann **H**: die
+  **Bugrampe** klappt herunter und die Truppe steigt vorne aus. Bau: `Panzerplatte schweres Rohr Panzerplatte` /
+  `Boot Motor Boot` / `Eisenblock Eisenblock Eisenblock`.
+* Beide brauchen keinen Bauplan. Wer vom Boot ins tiefe Wasser absitzt, landet im Wasser.
 
 **Kampfhubschrauber** (eigenes Design, angelehnt an Apache und Tiger)
 * **Fliegen:** Nach dem Einsteigen läuft der Rotor etwa 4,5 s hoch (Anzeige im HUD), erst dann hebt er ab.
@@ -486,6 +502,8 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 | Panzerhaubitze / M270 | Tarnnetz | über Wanne und Turm bzw. Werferkasten |
 | M270 | Ladekran | Werferkästen doppelt so schnell nachgeladen |
 | Amphibienpanzer | Nebelwurfanlage, Suchscheinwerfer | wie bei den anderen |
+| Patrouillenboot / Landungsboot | **Bootspanzerung** (Panzerplatte Eisengitter Panzerplatte / – Panzerplatte –) | Schilde an Waffe und Steuerstand: +30 bzw. +40 Lebenspunkte, leicht gepanzert, −15 % Explosionsschaden, 8 % langsamer |
+| Patrouillenboot / Landungsboot | Suchscheinwerfer, Nebelwurfanlage | auf dem T-Top bzw. dem Steuerstand |
 
 **Bau:** Motor, Räder, Panzerplatten, Kettenglieder und Kanonenrohr sind Zwischenteile.
 Kampf- und Schützenpanzer brauchen den Bauplan **Panzerfahrzeuge** (beim Büchsenmacher auf Meisterstufe,
@@ -605,7 +623,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 103 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 106 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -616,4 +634,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
-  `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See.
+  `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
+  `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand.

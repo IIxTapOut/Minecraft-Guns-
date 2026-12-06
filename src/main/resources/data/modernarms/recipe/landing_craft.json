@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PHP",
+    "BEB",
+    "XXX"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "B": {
+      "tag": "minecraft:boats"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "modernarms:landing_craft",
+    "count": 1
+  }
+}

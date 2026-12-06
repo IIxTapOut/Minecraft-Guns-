@@ -38,6 +38,35 @@ public class VehicleItem extends Item {
         BlockPos pos = ctx.getClickedPos();
         Vec3 at = ctx.getClickLocation();
         if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) at = new Vec3(at.x, Math.max(at.y, pos.getY() + level.getBlockState(pos).getCollisionShape(level, pos).max(net.minecraft.core.Direction.Axis.Y)), at.z);
+        // boats and amphibians aimed at water float on it instead of landing on the bottom
+        Vec3 water = player != null ? waterSpot(level, player) : null;
+        if (water != null && water.distanceToSqr(player.getEyePosition()) < at.distanceToSqr(player.getEyePosition()) + 1) at = water;
+        return place(level, player, ctx.getItemInHand(), at);
+    }
+
+    /** Aimed at open water out of reach of any block: boats are put on the water. */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack st = player.getItemInHand(hand);
+        Vec3 water = waterSpot(level, player);
+        if (water == null) return net.minecraft.world.InteractionResultHolder.pass(st);
+        InteractionResult r = place(level, player, st, water);
+        return new net.minecraft.world.InteractionResultHolder<>(r, st);
+    }
+
+    /** Where a floating vehicle would sit on the water the player looks at (null: not looking at water, or it sinks). */
+    private Vec3 waterSpot(Level level, Player player) {
+        if (type.draft <= 0) return null;
+        net.minecraft.world.phys.BlockHitResult hit = getPlayerPOVHitResult(level, player, net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY);
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return null;
+        BlockPos p = hit.getBlockPos();
+        if (!level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) return null;
+        while (level.getFluidState(p.above()).is(net.minecraft.tags.FluidTags.WATER)) p = p.above();
+        double surface = p.getY() + level.getFluidState(p).getHeight(level, p);
+        return new Vec3(hit.getLocation().x, surface - type.draft, hit.getLocation().z);
+    }
+
+    private InteractionResult place(Level level, Player player, ItemStack st, Vec3 at) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         VehicleEntity v = ModEntities.VEHICLES.get(type).get().create(level);
         if (v == null) return InteractionResult.FAIL;
@@ -48,7 +77,6 @@ public class VehicleItem extends Item {
             if (player != null) player.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_space"), true);
             return InteractionResult.FAIL;
         }
-        ItemStack st = ctx.getItemInHand();
         CustomData data = st.get(DataComponents.CUSTOM_DATA);
         CompoundTag saved = data == null ? null : data.copyTag().getCompound(VehicleEntity.ITEM_TAG);
         if (saved != null && !saved.isEmpty()) v.loadState(saved);

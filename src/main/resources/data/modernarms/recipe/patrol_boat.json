@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " H ",
+    "BEB",
+    "IXI"
+  ],
+  "key": {
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "B": {
+      "tag": "minecraft:boats"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "modernarms:patrol_boat",
+    "count": 1
+  }
+}

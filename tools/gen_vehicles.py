@@ -120,13 +120,13 @@ class Part:
 
 PAL = {
     'olive': (88, 96, 60), 'nato_green': (78, 90, 56), 'nato_brown': (92, 74, 50), 'nato_black': (36, 37, 33),
-    'tan': (170, 150, 108), 'heli': (66, 72, 54),
+    'tan': (170, 150, 108), 'heli': (66, 72, 54), 'navy': (106, 112, 116),
 }
 MAT = {
     'dark': (52, 54, 52), 'steel': (112, 114, 112), 'rubber': (30, 30, 30), 'track': (58, 55, 50), 'glass': (62, 86, 98),
     'light': (236, 228, 190), 'redlight': (170, 30, 24), 'canvas': (150, 132, 96), 'seat': (66, 70, 48),
     'net': (80, 88, 58), 'can': (78, 86, 54), 'black': (22, 22, 22), 'brass': (178, 140, 64), 'wood': (122, 86, 52),
-    'mud': (92, 76, 56), 'amber': (220, 140, 40), 'chrome': (180, 184, 186), 'tip': (196, 168, 52),
+    'mud': (92, 76, 56), 'deck': (70, 74, 76), 'green': (40, 150, 64), 'amber': (220, 140, 40), 'chrome': (180, 184, 186), 'tip': (196, 168, 52),
 }
 
 
@@ -186,7 +186,17 @@ class Painter:
             if kind == 'top':
                 dust = np.clip(fbm(X * 1.3, Y, Z * 1.3, self.seed + 11, 3) - 0.35, 0, 1) * 0.55
                 col = col * (1 - dust[..., None]) + np.array(PAL['tan']) * dust[..., None]
-            if kind == 'side':
+            if kind == 'side' and self.scheme == 'navy':
+                # boats: red anti-fouling paint below the waterline, a band of green slime and streaks above it
+                wl = getattr(self, 'waterline', 0.45)
+                below = Y < wl
+                col[below] = np.array((118, 42, 34)) + (grain[below] * 3)[..., None]
+                slime = np.clip(1 - np.abs(Y - wl - 0.04) / 0.07, 0, 1) * 0.6
+                col = col * (1 - slime[..., None]) + np.array((70, 84, 52)) * slime[..., None]
+                streak = np.clip(fbm(X * 9 + Z * 9, Y * 0.6, Z * 9, self.seed + 23, 2) - 0.55, 0, 1) * 0.5
+                col = col * (1 - streak[..., None]) + np.array((96, 80, 62)) * streak[..., None]
+                col += np.linspace(5, -6, h)[:, None, None]
+            elif kind == 'side':
                 # mud splashed up from the ground, thinning out with height
                 low = np.clip((1.05 - Y) / 0.8, 0, 1)
                 spl = fbm(X * 3 + Z * 3, Y * 4, Z * 2, self.seed + 5, 3)
@@ -1870,10 +1880,173 @@ def aav():
     return root, Painter('aav', 'nato')
 
 
+def patrol_boat():
+    """Fast patrol boat: deep-V hull with a raked bow, T-top console amidships, twin mount (.50 + Mk 19) on the
+    foredeck, two outboards on the transom."""
+    root = Part('root')
+    body = root.child('body')
+    # hull: keel, chines and sides, solid up to the deck (0.75) so no water shows inside
+    body.b(-0.45, 0.45, 0.0, 0.2, -3.1, 2.2, 'paint')
+    body.b(-0.85, 0.85, 0.12, 0.42, -3.15, 2.0, 'paint')
+    body.b(-1.15, 1.15, 0.35, 0.75, -3.2, 1.9, 'paint')
+    body.sym(1.05, 1.17, 0.75, 1.22, -3.2, 1.9, 'paint')          # topsides / gunwale
+    body.b(-1.05, 1.05, 0.72, 0.76, -3.15, 1.9, 'deck')
+    # raked bow: narrowing steps under angled side plates, foredeck high enough for the gun
+    for z0, z1, hw, y0, y1 in ((1.9, 2.35, 1.0, 0.2, 1.25), (2.35, 2.75, 0.75, 0.3, 1.27), (2.75, 3.05, 0.48, 0.42, 1.29),
+                               (3.05, 3.25, 0.22, 0.55, 1.3)):
+        body.b(-hw, hw, y0, y1, z0, z1, 'paint')
+    body.yplate('bow_l', (-1.16, 1.9), (-0.12, 3.3), 0.4, 1.3, 0.08, 'paint')
+    body.yplate('bow_r', (1.16, 1.9), (0.12, 3.3), 0.4, 1.3, -0.08, 'paint')
+    body.b(-1.05, 1.05, 1.2, 1.25, 1.55, 1.9, 'deck')
+    body.b(-1.05, 1.05, 0.75, 1.2, 1.55, 1.6, 'paint')               # front bulkhead of the cockpit
+    body.sym(1.17, 1.24, 0.82, 0.98, -3.15, 1.95, 'rubber')          # fender strake
+    body.beam('fender_bow', -0.2, 0.2, (3.2, 1.3), (3.32, 0.6), 0.08, 'rubber')
+    body.sym(0.4, 0.5, 1.3, 1.36, 2.7, 2.9, 'dark')                  # cleats
+    body.sym(1.0, 1.1, 1.22, 1.6, -3.0, -2.95, 'steel')              # grab rails
+    body.sym(1.0, 1.1, 1.22, 1.6, -1.0, -0.95, 'steel')
+    body.sym(1.0, 1.1, 1.58, 1.62, -3.0, -0.95, 'steel')
+    body.sym(1.1, 1.18, 1.0, 1.06, 1.2, 1.5, 'light')                # nav lights
+    body.b(1.14, 1.2, 1.0, 1.08, 1.2, 1.45, 'green')
+    body.b(-1.2, -1.14, 1.0, 1.08, 1.2, 1.45, 'redlight')
+    # console with windscreen, T-top on four posts, radome and whip antenna
+    body.b(-0.55, 0.55, 0.75, 1.45, 0.45, 0.95, 'paint')
+    body.beam('screen', -0.55, 0.55, (0.45, 1.45), (0.25, 1.78), 0.04, 'glass')
+    body.b(-0.3, 0.3, 1.45, 1.5, 0.6, 0.85, 'dark')                  # instruments
+    body.b(-0.12, 0.12, 1.3, 1.55, 0.38, 0.42, 'black')              # wheel
+    body.b(-0.3, 0.3, 0.75, 1.05, -0.3, 0.15, 'seat')                # helm seat
+    body.b(-0.3, 0.3, 1.05, 1.5, -0.32, -0.25, 'seat')
+    for x in (-0.82, 0.78):
+        for z in (-0.55, 0.9):
+            body.b(x, x + 0.05, 0.76, 2.15, z, z + 0.05, 'steel')
+    body.b(-0.9, 0.9, 2.15, 2.22, -0.65, 1.0, 'paint')
+    body.b(-0.2, 0.2, 2.22, 2.42, -0.35, 0.05, 'light')               # radome
+    body.b(0.55, 0.58, 2.22, 3.3, -0.5, -0.47, 'dark')
+    # rear: bench for two, ammo boxes, transom with two outboards
+    body.b(-0.95, 0.95, 0.75, 0.95, -1.9, -1.25, 'seat')
+    body.b(-0.95, 0.95, 0.95, 1.35, -1.95, -1.88, 'seat')
+    body.sym(0.6, 0.95, 0.76, 1.0, -0.9, -0.55, 'can')
+    body.b(-1.05, 1.05, 0.35, 1.0, -3.25, -3.2, 'paint')
+    for x in (-0.5, 0.5):
+        body.b(x - 0.2, x + 0.2, 0.75, 1.35, -3.62, -3.25, 'black')   # cowling
+        body.b(x - 0.17, x + 0.17, 1.35, 1.42, -3.58, -3.3, 'dark')
+        body.b(x - 0.07, x + 0.07, 0.05, 0.75, -3.5, -3.35, 'dark')   # leg
+        body.b(x - 0.12, x + 0.12, 0.0, 0.12, -3.6, -3.3, 'dark')     # skeg + prop
+    # bow mount: pedestal, cradle, .50 cal left and Mk 19 right on one elevating cradle
+    tur = root.child('turret', (0, 1.25, 2.1))
+    tur.cyl_z('pedestal', 0, 1.25, 2.1, 0.09, 0.2, 'dark', n=4)
+    tur.b(-0.08, 0.08, 1.25, 1.6, 2.02, 2.18, 'dark')
+    tur.b(-0.34, 0.36, 1.58, 1.64, 1.95, 2.25, 'dark')
+    gun = tur.child('gun', (-0.16, 1.72, 2.1))
+    gun.b(-0.27, -0.05, 1.63, 1.82, 1.7, 2.3, 'dark')
+    gun.cyl_z('mg_barrel', -0.16, 1.72, 3.0, 0.035, 1.3, 'dark', n=2)
+    gun.cyl_z('mg_jacket', -0.16, 1.72, 2.5, 0.06, 0.4, 'dark', n=4)
+    gun.b(-0.2, -0.12, 1.66, 1.78, 1.55, 1.7, 'black')                # spade grips
+    gun.b(0.06, 0.3, 1.6, 1.84, 1.7, 2.4, 'dark')
+    gun.cyl_z('gl_barrel', 0.18, 1.72, 2.7, 0.075, 0.7, 'dark', n=4)
+    gun.b(0.12, 0.24, 1.84, 1.9, 1.8, 2.3, 'black')                   # feed tray
+    gun.b(0.3, 0.42, 1.55, 1.75, 1.85, 2.15, 'can')                   # grenade can
+    gun.b(-0.42, -0.27, 1.56, 1.74, 1.9, 2.2, 'can')                  # ammo can
+    # ---- upgrades
+    arm = root.child('upg_armor')
+    arm.b(-0.58, 0.58, 0.76, 1.6, 0.96, 1.0, 'armor')                 # console plate
+    arm.sym(0.58, 0.62, 0.76, 1.6, 0.3, 1.0, 'armor')
+    arm.sym(1.17, 1.21, 1.22, 1.5, 1.0, 1.9, 'armor')                 # bow bulwarks
+    tshield = tur.child('upg_armor_t')
+    tshield.b(-0.6, 0.6, 1.42, 1.65, 2.32, 2.36, 'armor')
+    tshield.b(-0.6, -0.3, 1.65, 2.05, 2.32, 2.36, 'armor')
+    tshield.b(0.4, 0.6, 1.65, 2.05, 2.32, 2.36, 'armor')
+    tshield.sym(0.6, 0.64, 1.42, 1.95, 1.95, 2.36, 'armor')
+    lamp = root.child('upg_light')
+    lamp.b(-0.06, 0.06, 2.22, 2.28, 0.6, 0.72, 'dark')
+    lamp.cyl_z('lamp_body', 0, 2.34, 0.72, 0.1, 0.28, 'dark', n=4)
+    lamp.b(-0.08, 0.08, 2.26, 2.42, 0.86, 0.88, 'light')
+    smoke = root.child('upg_smoke')
+    smoke_dischargers(smoke, 0.75, 2.22, 0.8, 1, 'smk_r')
+    smoke_dischargers(smoke, -0.75, 2.22, 0.8, -1, 'smk_l')
+    pt = Painter('patrol_boat', 'navy')
+    pt.waterline = 0.45
+    return root, pt
+
+
+def landing_craft():
+    """Landing craft: a steel box with a bow ramp, open well deck for the troops, raised stern with the coxswain's
+    armoured helm on the right and a .50 cal tub on the left."""
+    root = Part('root')
+    body = root.child('body')
+    # bottom solid up to the well deck (0.55), slab sides, a short bevel under the bow
+    body.b(-1.45, 1.45, 0.0, 0.55, -3.6, 3.3, 'paint')
+    body.b(-1.45, 1.45, 0.15, 0.55, 3.3, 3.5, 'paint')
+    body.sym(1.35, 1.5, 0.0, 2.0, -3.6, 3.35, 'armor')
+    body.b(-1.35, 1.35, 0.55, 0.58, -2.05, 3.3, 'deck')
+    for z in (-1.4, -0.4, 0.6, 1.6, 2.6):                             # side frames inside the well
+        body.sym(1.25, 1.35, 0.58, 1.95, z, z + 0.1, 'paint')
+    body.sym(1.5, 1.58, 0.5, 0.65, -3.5, 3.3, 'rubber')               # rub rails
+    body.sym(1.5, 1.58, 1.5, 1.62, -3.5, 3.3, 'rubber')
+    body.sym(1.25, 1.35, 1.95, 2.0, -2.0, 3.3, 'steel')               # cap rail
+    body.sym(1.35, 1.5, 2.0, 2.1, 2.8, 3.05, 'dark')                  # ramp winch posts
+    body.sym(1.38, 1.47, 2.1, 2.35, 2.88, 2.97, 'dark')
+    # stern: engine deck, transom, exhaust stacks, the coxswain's helm right and the gun tub left
+    body.b(-1.35, 1.35, 0.55, 1.3, -3.6, -2.05, 'paint')
+    body.b(-1.35, 1.35, 1.3, 1.33, -3.6, -2.05, 'deck')
+    body.b(-1.5, 1.5, 0.3, 2.0, -3.68, -3.6, 'paint')
+    body.sym(1.0, 1.2, 1.33, 2.45, -3.45, -3.25, 'dark')
+    body.sym(1.0, 1.2, 2.45, 2.5, -3.45, -3.25, 'black')
+    # helm: armoured box with vision slits
+    body.b(0.2, 0.24, 1.33, 2.25, -3.2, -2.05, 'armor')
+    body.b(0.2, 1.35, 1.33, 2.25, -2.09, -2.05, 'armor')
+    body.b(0.3, 1.25, 2.0, 2.06, -2.1, -2.08, 'black')
+    body.b(0.45, 0.9, 1.33, 1.85, -2.35, -2.09, 'dark')               # wheel stand
+    body.b(0.6, 0.76, 1.6, 1.9, -2.4, -2.36, 'black')
+    # gun tub
+    body.b(-1.35, -0.2, 1.33, 1.95, -2.09, -2.05, 'armor')
+    body.b(-0.24, -0.2, 1.33, 1.95, -3.2, -2.05, 'armor')
+    # the well: rubber mat strips, bollards, an inner rear bulkhead with a door
+    for x in (-0.9, -0.3, 0.3, 0.9):
+        body.b(x - 0.2, x + 0.2, 0.58, 0.6, -1.9, 3.1, 'rubber')
+    body.b(-0.4, 0.4, 0.55, 1.3, -2.08, -2.04, 'dark')
+    body.sym(1.0, 1.2, 1.33, 1.5, -3.55, -3.45, 'dark')
+    # bow ramp: hinged at its foot, stands up as the front wall, folds down onto the beach
+    ramp = root.child('ramp', (0, 0.55, 3.38))
+    ramp.b(-1.35, 1.35, 0.55, 2.05, 3.32, 3.45, 'armor')
+    for x in (-1.0, -0.35, 0.35, 1.0):
+        ramp.b(x - 0.06, x + 0.06, 0.6, 2.0, 3.24, 3.32, 'paint')     # stiffeners on the inside
+    ramp.b(-1.35, 1.35, 1.9, 2.05, 3.45, 3.52, 'paint')
+    ramp.b(-1.3, 1.3, 0.6, 0.66, 3.45, 3.5, 'dark')
+    # .50 cal on a pintle in the gun tub
+    tur = root.child('turret', (-0.68, 1.95, -2.35))
+    tur.cyl_z('pintle', -0.68, 1.6, -2.35, 0.06, 0.12, 'dark', n=4)
+    tur.b(-0.73, -0.63, 1.33, 2.25, -2.4, -2.3, 'dark')
+    tur.b(-0.82, -0.54, 2.2, 2.27, -2.45, -2.25, 'dark')
+    gun = tur.child('gun', (-0.68, 2.35, -2.35))
+    gun.b(-0.79, -0.57, 2.26, 2.45, -2.75, -2.1, 'dark')
+    gun.cyl_z('mg_barrel', -0.68, 2.35, -1.4, 0.035, 1.3, 'dark', n=2)
+    gun.cyl_z('mg_jacket', -0.68, 2.35, -1.9, 0.06, 0.4, 'dark', n=4)
+    gun.b(-0.72, -0.64, 2.29, 2.41, -2.9, -2.75, 'black')
+    gun.b(-0.94, -0.79, 2.2, 2.38, -2.6, -2.3, 'can')
+    # ---- upgrades
+    arm = root.child('upg_armor')
+    arm.b(0.2, 1.35, 2.25, 2.29, -3.2, -2.05, 'armor')                # helm roof
+    arm.b(0.2, 1.35, 2.25, 2.55, -2.09, -2.05, 'armor')
+    tsh = tur.child('upg_armor_t')
+    tsh.b(-1.08, -0.28, 2.05, 2.6, -2.12, -2.08, 'armor')
+    tsh.b(-1.08, -0.92, 2.6, 2.75, -2.12, -2.08, 'armor')
+    tsh.b(-0.44, -0.28, 2.6, 2.75, -2.12, -2.08, 'armor')
+    lamp = root.child('upg_light')
+    lamp.b(0.62, 0.74, 2.25, 2.45, -2.45, -2.35, 'dark')
+    lamp.cyl_z('lamp_body', 0.68, 2.55, -2.35, 0.1, 0.28, 'dark', n=4)
+    lamp.b(0.6, 0.76, 2.47, 2.63, -2.21, -2.19, 'light')
+    smoke = root.child('upg_smoke')
+    smoke_dischargers(smoke, 1.2, 2.25, -2.3, 1, 'smk_r')
+    smoke_dischargers(smoke, 0.35, 2.25, -2.3, -1, 'smk_l')
+    pt = Painter('landing_craft', 'navy')
+    pt.waterline = 0.5
+    return root, pt
+
+
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck,
             'attack_helicopter': helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
-            'pzh2000': pzh2000, 'm270': m270, 'aav': aav}
+            'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft}
 
 if __name__ == '__main__':
     built = []

@@ -87,7 +87,15 @@ public enum VehicleUpgrade {
     /** Reload crane on the launcher box: the pods are swapped twice as fast. */
     M270_CRANE(VehicleType.M270, 2, "loading_crane", List.of("upg_crane")),
     AAV_SMOKE(VehicleType.AAV, 0, "smoke_launcher", List.of("upg_smoke")),
-    AAV_SEARCHLIGHT(VehicleType.AAV, 1, "searchlight", List.of("upg_light"));
+    AAV_SEARCHLIGHT(VehicleType.AAV, 1, "searchlight", List.of("upg_light")),
+    /** Steel shields around the bow mount and the helm: stops rifle fire, a bit slower. */
+    PATROL_ARMOR(VehicleType.PATROL_BOAT, 0, "boat_armor_kit", List.of("upg_armor", "upg_armor_t"), 30f, 0.6f, 0.85f),
+    PATROL_SEARCHLIGHT(VehicleType.PATROL_BOAT, 1, "searchlight", List.of("upg_light")),
+    PATROL_SMOKE(VehicleType.PATROL_BOAT, 2, "smoke_launcher", List.of("upg_smoke")),
+    LANDING_SEARCHLIGHT(VehicleType.LANDING_CRAFT, 0, "searchlight", List.of("upg_light")),
+    LANDING_SMOKE(VehicleType.LANDING_CRAFT, 1, "smoke_launcher", List.of("upg_smoke")),
+    /** Gun shield and armoured helm: the stern crew is safe from rifle fire. */
+    LANDING_ARMOR(VehicleType.LANDING_CRAFT, 2, "boat_armor_kit", List.of("upg_armor", "upg_armor_t"), 40f, 0.7f, 0.85f);
 
     public final VehicleType type;
     public final int index;

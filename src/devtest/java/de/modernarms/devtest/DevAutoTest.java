@@ -444,6 +444,112 @@ public final class DevAutoTest {
         });
     }
 
+    private static void boatScenes() {
+        var PB = de.modernarms.vehicle.VehicleType.PATROL_BOAT;
+        var LC = de.modernarms.vehicle.VehicleType.LANDING_CRAFT;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                // a lake to the east with a sandy beach on its far shore
+                for (int x = 4; x <= 60; x++)
+                    for (int z = -16; z <= 16; z++)
+                        for (int y = -63; y <= -61; y++)
+                            lvl.setBlock(new BlockPos(x, y, z), Blocks.WATER.defaultBlockState(), 2);
+                for (int x = 61; x <= 70; x++)
+                    for (int z = -16; z <= 16; z++) lvl.setBlock(new BlockPos(x, -61, z), Blocks.SAND.defaultBlockState(), 2);
+                spawnVehicle(lvl, PB, 9.5, -3.5, 150f, de.modernarms.vehicle.VehicleUpgrade.PATROL_ARMOR,
+                        de.modernarms.vehicle.VehicleUpgrade.PATROL_SEARCHLIGHT, de.modernarms.vehicle.VehicleUpgrade.PATROL_SMOKE);
+                spawnVehicle(lvl, LC, 10.5, 5.5, 150f);
+                look(sp, 1.5, -60.0, -10.0, 9.5, -60.0, 0.5);
+            });
+        });
+        step(50, mc -> {
+            LOG.info("AUTOTEST lineup cam: {} yaw={} pitch={} time={} eyeInWater={}", mc.player.position(), mc.player.getYRot(), mc.player.getXRot(),
+                    mc.level.getDayTime(), mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER));
+            shot(mc, "boats_lineup");
+        });
+        step(5, mc -> server(mc, sp -> look(sp, 2.5, -60.0, 13.0, 9.5, -60.0, 1.0)));
+        step(25, mc -> shot(mc, "boats_lineup_back"));
+        // the patrol boat at full speed across the lake
+        step(5, mc -> server(mc, sp -> {
+            for (var v : sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80)))
+                v.discard();
+            var b = spawnVehicle(sp.serverLevel(), PB, 8.5, -6.5, -90f, de.modernarms.vehicle.VehicleUpgrade.PATROL_SEARCHLIGHT);
+            sp.startRiding(b, true);
+        }));
+        step(5, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(-120f);
+            mc.player.setXRot(15f);
+            key(mc.options.keyUp, true);
+        });
+        step(70, mc -> {
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("AUTOTEST patrol: x={} y={} swimming={} speed={}", v.getX(), v.getY(), v.swimming(), v.speed());
+            shot(mc, "boats_patrol_planing");
+        });
+        step(2, mc -> key(mc.options.keyUp, false));
+        // the landing craft runs onto the beach with four soldiers and drops its ramp
+        step(30, mc -> server(mc, sp -> {
+            sp.stopRiding();
+            for (var v : sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80)))
+                v.discard();
+            var lc = spawnVehicle(sp.serverLevel(), LC, 50.5, 0.5, -90f, de.modernarms.vehicle.VehicleUpgrade.LANDING_ARMOR);
+            sp.startRiding(lc, true);
+            for (int i = 0; i < 5; i++) {
+                var m = i == 0 ? net.minecraft.world.entity.EntityType.VILLAGER.create(sp.serverLevel())
+                        : net.minecraft.world.entity.EntityType.VILLAGER.create(sp.serverLevel());
+                m.moveTo(lc.getX(), lc.getY() + 1, lc.getZ());
+                ((net.minecraft.world.entity.Mob) m).setNoAi(true);
+                sp.serverLevel().addFreshEntity(m);
+                m.startRiding(lc, true);
+            }
+        }));
+        step(5, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(-110f);
+            mc.player.setXRot(20f);
+            key(mc.options.keyUp, true);
+        });
+        step(60, mc -> {
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("AUTOTEST beach: x={} y={} swimming={} speed={}", v.getX(), v.getY(), v.swimming(), v.speed());
+            shot(mc, "boats_beaching");
+        });
+        step(2, mc -> {
+            key(mc.options.keyUp, false);
+            server(mc, sp -> {
+                var v = (de.modernarms.vehicle.VehicleEntity) sp.getVehicle();
+                v.ability(sp, false);
+                LOG.info("AUTOTEST ramp: down={} passengers={}", v.rampDown(), v.getPassengers().size());
+            });
+        });
+        step(40, mc -> server(mc, sp -> {
+            var v = find(sp, e -> e.type == LC);
+            sp.stopRiding();
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
+            // the squad walks up the beach out of the picture of the ramp
+            int i = 0;
+            for (var m : sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, v.getBoundingBox().inflate(8), m -> !m.isPassenger()))
+                m.teleportTo(v.getX() + 9 + (i % 2), v.getY() + 1, v.getZ() + 4 + i++ * 1.2);
+            look(sp, v.getX() + 9, v.getY() + 4.5, v.getZ() - 6, v.getX() + 3.2, v.getY() + 0.8, v.getZ());
+        }));
+        step(25, mc -> shot(mc, "boats_ramp_down"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void groundVehicleScenes2() {
         var PZ = de.modernarms.vehicle.VehicleType.PZH2000;
         var MR = de.modernarms.vehicle.VehicleType.M270;
@@ -1628,6 +1734,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("soldiers")) {
             soldierScenes();
+            return;
+        }
+        if (SCENE.equals("boats")) {
+            boatScenes();
             return;
         }
         if (SCENE.equals("groundvehicles2")) {

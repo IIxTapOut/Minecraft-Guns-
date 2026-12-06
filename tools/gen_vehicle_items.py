@@ -714,6 +714,23 @@ ICONS = {
         "................",
         "................",
         "................"], {'#': BK, 'S': SD, 'O': OL, 'L': OLL}),
+    'boat_armor_kit': ([
+        "................",
+        "................",
+        "...##########...",
+        "..#SSSSSSSSSS#..",
+        "..#SLLSSSSSSS#..",
+        "..#SSSS##SSSS#..",
+        "..#SSSS##SSSS#..",
+        "..#SSSSSSSSSS#..",
+        "..############..",
+        "................",
+        ".##############.",
+        "#GGGGGGGGGGGGGG#",
+        ".#GGGGGGGGGGGG#.",
+        "..#RRRRRRRRRR#..",
+        "...##########...",
+        "................"], {'#': BK, 'S': SD, 'L': SL, 'G': (106, 112, 116), 'R': RED}),
     'fire_control': ([
         "................",
         "........#.......",
@@ -895,7 +912,7 @@ def main():
     for name, (rows, pal) in ICONS.items():
         gi.save_tex(name, gi.icon(rows, pal, seed=len(name)))
     for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'attack_helicopter', 'hmg_tripod', 'mortar',
-                'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav'):
+                'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav', 'patrol_boat', 'landing_craft'):
         gi.wjson(f'models/item/{vid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'modernarms:item/{vid}'}})
     gi.save_block_tex('refinery_brick', brick_tex())
     gi.save_block_tex('refinery_front', front_tex(False))

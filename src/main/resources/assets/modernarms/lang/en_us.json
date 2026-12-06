@@ -546,5 +546,13 @@
   "entity.modernarms.aav": "Amphibious Assault Vehicle",
   "item.modernarms.artillery_shell_155": "155 mm Shell",
   "vehicle_weapon.modernarms.howitzer": "155 mm Low Angle",
-  "vehicle_weapon.modernarms.howitzer_high": "155 mm High Angle"
+  "vehicle_weapon.modernarms.howitzer_high": "155 mm High Angle",
+  "item.modernarms.patrol_boat": "Patrol Boat",
+  "entity.modernarms.patrol_boat": "Patrol Boat",
+  "item.modernarms.landing_craft": "Landing Craft",
+  "entity.modernarms.landing_craft": "Landing Craft",
+  "item.modernarms.boat_armor_kit": "Boat Armour Kit",
+  "tooltip.modernarms.upgrade.boat_armor_kit": "Shields on the gun and the helm: more hit points, stops rifle fire, −15 % blast damage, a bit slower",
+  "message.modernarms.vehicle.dismount.ramp": "%s dismounted – bow ramp down",
+  "message.modernarms.vehicle.beached": "Run aground – back off astern"
 }

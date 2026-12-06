@@ -1106,3 +1106,26 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in VEHICLES3.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ------------------------------------------------------------------ small boats
+shaped('patrol_boat', [' H ', 'BEB', 'IXI'], {'H': HB, 'B': '#minecraft:boats', 'E': M('engine'), 'I': I, 'X': X}, M('patrol_boat'))
+shaped('landing_craft', ['PHP', 'BEB', 'XXX'], {'P': P, 'H': HB, 'B': '#minecraft:boats', 'E': M('engine'), 'X': X}, M('landing_craft'))
+shaped('boat_armor_kit', ['PBP', ' P '], {'P': P, 'B': 'minecraft:iron_bars'}, M('boat_armor_kit'), group='vehicle_upgrades')
+BOATS = {
+    'item.modernarms.patrol_boat': ('Patrouillenboot', 'Patrol Boat'),
+    'entity.modernarms.patrol_boat': ('Patrouillenboot', 'Patrol Boat'),
+    'item.modernarms.landing_craft': ('Landungsboot', 'Landing Craft'),
+    'entity.modernarms.landing_craft': ('Landungsboot', 'Landing Craft'),
+    'item.modernarms.boat_armor_kit': ('Bootspanzerung', 'Boat Armour Kit'),
+    'tooltip.modernarms.upgrade.boat_armor_kit': ('Schilde an Waffe und Steuerstand: mehr Lebenspunkte, hält Gewehrfeuer ab, −15 % Explosionsschaden, etwas langsamer',
+                                                  'Shields on the gun and the helm: more hit points, stops rifle fire, −15 % blast damage, a bit slower'),
+    'message.modernarms.vehicle.dismount.ramp': ('%s abgesessen – Bugrampe unten', '%s dismounted – bow ramp down'),
+    'message.modernarms.vehicle.beached': ('Auf Grund gelaufen – rückwärts freifahren', 'Run aground – back off astern'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in BOATS.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

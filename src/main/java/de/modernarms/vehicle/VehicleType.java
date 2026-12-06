@@ -165,6 +165,37 @@ public enum VehicleType {
             .camera(11f).wheels(2.3, 1.3, 0.3).tracked().engine(0.95f).ability(Ability.DISMOUNT).amphibious(1.25)
             .exhaust(new Vec3(1.4, 2.6, 1.0))),
     /**
+     * Fast patrol boat: planes over the water at about 40 km/h, a twin mount on the bow with a heavy MG and a
+     * grenade launcher, two riders in the back. Only floats: on land it barely moves.
+     */
+    PATROL_BOAT(new Builder("patrol_boat").size(2.4f, 2.2f, 6.4f).health(110f).armor(0f, 1.0f)
+            .drive(0.55, 0.012, 0.03, 3.4f, 0.6f).fuel(120f, 0.008f, 0.0006f)
+            .seats(new Vec3(0.0, 1.15, 0.05), new Vec3(0.0, 1.0, 1.45), new Vec3(-0.5, 0.95, -1.5), new Vec3(0.5, 0.95, -1.5))
+            .gunner(1)
+            .weapons(VehicleWeapon.HMG, VehicleWeapon.GL40)
+            .turretRing(new Vec3(0, 1.25, 2.1))
+            .turret(new Vec3(-0.16, 1.72, 2.1), 12f, 5f, 35f, 15f, 1.55)
+            .mount(VehicleWeapon.GL40, new Vec3(0.18, 1.72, 2.1), 0.95)
+            .lamp(new Vec3(0, 2.34, 0.88), false)
+            .camera(8f).wheels(2.0, 1.0, 0.3).engine(1.25f).boat(0.45)
+            .exhaust(new Vec3(0.0, 0.85, -3.25))),
+    /**
+     * Landing craft: a flat-bottomed steel box that carries six soldiers to the beach. Run it aground bow first and
+     * drop the ramp (ability key) - the troops pour out over the front. A heavy MG covers them from the stern.
+     */
+    LANDING_CRAFT(new Builder("landing_craft").size(3.0f, 2.4f, 7.2f).health(160f).armor(0.5f, 0.8f)
+            .drive(0.38, 0.009, 0.03, 2.4f, 0.6f).fuel(150f, 0.009f, 0.0008f)
+            .seats(new Vec3(0.68, 1.55, -2.75), new Vec3(-0.68, 1.55, -2.85),
+                    new Vec3(-0.6, 0.95, 1.7), new Vec3(0.6, 0.95, 1.7), new Vec3(-0.6, 0.95, 0.55), new Vec3(0.6, 0.95, 0.55),
+                    new Vec3(-0.6, 0.95, -0.6), new Vec3(0.6, 0.95, -0.6))
+            .gunner(1)
+            .weapons(VehicleWeapon.HMG)
+            .turretRing(new Vec3(-0.68, 1.95, -2.35))
+            .turret(new Vec3(-0.68, 2.35, -2.35), 12f, 5f, 40f, 12f, 1.6)
+            .lamp(new Vec3(0.68, 2.55, -2.2), false)
+            .camera(10f).wheels(2.4, 1.2, 0.3).engine(0.9f).ability(Ability.DISMOUNT).boat(0.5).bowRamp()
+            .exhaust(new Vec3(1.2, 2.0, -3.3))),
+    /**
      * Browning .50 cal heavy machine gun on a low tripod: set it down, sit behind it and it swings with your view.
      * Carried off again like a vehicle (sneak + use with an empty hand).
      */
@@ -244,6 +275,10 @@ public enum VehicleType {
     public final double podGap;
     /** Swims: floats with the water this far up its hull (blocks), 0 for vehicles that sink. */
     public final double draft;
+    /** A boat: fast on the water, stranded on land (needs draft). */
+    public final boolean boat;
+    /** Troops dismount over a ramp at the bow instead of at the back. */
+    public final boolean bowRamp;
 
     public enum Ability {
         NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR;
@@ -267,6 +302,7 @@ public enum VehicleType {
         cameraDistance = b.camera; axle = b.axle; halfTrack = b.halfTrack; wheelRadius = b.wheelR; enginePitch = b.enginePitch;
         emplacement = b.emplacement;
         ability = b.ability; recoilLength = b.recoil; exhaust = b.exhaust; cabClearance = b.cab; podGap = b.podGap; draft = b.draft;
+        boat = b.boat; bowRamp = b.bowRamp;
     }
 
     public String itemId() {
@@ -294,7 +330,7 @@ public enum VehicleType {
         Ability ability = Ability.NONE;
         float recoil;
         Vec3 exhaust;
-        boolean cab;
+        boolean cab, boat, bowRamp;
         double podGap, draft;
 
         Builder(String id) { this.id = id; }
@@ -327,6 +363,8 @@ public enum VehicleType {
         Builder cabClearance() { cab = true; return this; }
         Builder podGap(double g) { podGap = g; return this; }
         Builder amphibious(double waterline) { draft = waterline; return this; }
+        Builder boat(double waterline) { draft = waterline; boat = true; return this; }
+        Builder bowRamp() { bowRamp = true; return this; }
         /** No engine or wheels: the seats turn with the turret. */
         Builder emplacement() {
             emplacement = true;

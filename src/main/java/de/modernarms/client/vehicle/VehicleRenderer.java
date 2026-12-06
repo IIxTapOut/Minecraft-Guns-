@@ -44,6 +44,9 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
 
     private final VehicleType type;
     private final ModelPart root, turret, gun, recoilPart, rotorMain, rotorTail, bipod, radar;
+    /** Landing craft bow ramp (hinged at its lower edge) and how far it folds down. */
+    private final ModelPart ramp;
+    private static final float RAMP_ANGLE = 104f;
     /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
     private final float bipodCollar;
     private static final float BIPOD_MODEL_ELEVATION = 60f;
@@ -96,6 +99,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         recoilZ = recoilPart != null ? recoilPart.z : 0f;
         recoilLength = type.recoilLength * UNITS;
         radar = byName.get("radar");
+        ramp = byName.get("ramp");
         for (VehicleUpgrade u : VehicleUpgrade.values()) {
             if (u.type != type) continue;
             for (String name : u.parts) {
@@ -178,6 +182,10 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         }
 
         if (radar != null) radar.yRot = v.sensorOn() ? -(v.tickCount + pt) * 0.25f : 0f;
+        if (ramp != null) {
+            float r = Mth.lerp(pt, v.prevRamp, v.ramp);
+            ramp.xRot = -r * r * (3 - 2 * r) * RAMP_ANGLE * Mth.DEG_TO_RAD;
+        }
 
         int overlay = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(hurt > 4));
         root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);

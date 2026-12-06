@@ -57,7 +57,7 @@ public class GroundVehicleGameTests {
     @GameTest(template = RANGE)
     public static void newVehiclesCraftAndCarryTheirKit(GameTestHelper h) {
         var level = h.getLevel();
-        for (VehicleType t : new VehicleType[]{VehicleType.MRAP, VehicleType.FENNEK, VehicleType.STRYKER_MGS, VehicleType.GEPARD}) {
+        for (VehicleType t : new VehicleType[]{VehicleType.MRAP, VehicleType.FENNEK, VehicleType.STRYKER_MGS, VehicleType.GEPARD, VehicleType.PATROL_BOAT, VehicleType.LANDING_CRAFT}) {
             var r = level.getRecipeManager().byKey(ModernArms.id(t.id));
             h.assertTrue(r.isPresent() && r.get().value().getResultItem(level.registryAccess()).is(ModItems.VEHICLES.get(t).get()),
                     t.id + " recipe");
@@ -151,23 +151,34 @@ public class GroundVehicleGameTests {
         h.succeed();
     }
 
-    @GameTest(template = RANGE, timeoutTicks = 60, batch = "howitzer_arc")
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "howitzer_arc")
     public static void howitzerShellFliesTheComputedArc(GameTestHelper h) {
         ServerPlayer p = player(h);
         Vec3 start = h.absoluteVec(new Vec3(4.5, 10, 6.5));
         double elev = 82;
         Vec3 dir = Vec3.directionFromRotation((float) -elev, 0f);
-        ShellEntity shell = new ShellEntity(h.getLevel(), p, ShellEntity.Kind.HE_155, start, dir.scale(de.modernarms.vehicle.Artillery.HOWITZER_SPEED));
-        h.getLevel().addFreshEntity(shell);
-        h.runAfterDelay(20, () -> {
-            int t = shell.tickCount;
-            double[] want = de.modernarms.vehicle.Artillery.HOWITZER.position(elev, t);
-            double horiz = Math.hypot(shell.getX() - start.x, shell.getZ() - start.z), up = shell.getY() - start.y;
-            shell.discard();
-            h.assertTrue(t > 10, "shell ticked: " + t);
-            h.assertTrue(Math.abs(horiz - want[0]) < 0.05 && Math.abs(up - want[1]) < 0.05,
-                    "after " + t + " ticks at " + horiz + " / " + up + ", computed " + want[0] + " / " + want[1]);
-            h.succeed();
+        // the chunks along the flight path have to be ticking before the shell gets there (the test world is fresh)
+        var level = h.getLevel();
+        java.util.List<net.minecraft.world.level.ChunkPos> forced = new java.util.ArrayList<>();
+        for (int dz = -1; dz <= 2; dz++)
+            for (int dx = -1; dx <= 1; dx++) {
+                var cp = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(start.add(dx * 16, 0, dz * 16)));
+                if (!forced.contains(cp) && level.setChunkForced(cp.x, cp.z, true)) forced.add(cp);
+            }
+        h.runAfterDelay(10, () -> {
+            ShellEntity shell = new ShellEntity(level, p, ShellEntity.Kind.HE_155, start, dir.scale(de.modernarms.vehicle.Artillery.HOWITZER_SPEED));
+            level.addFreshEntity(shell);
+            h.runAfterDelay(20, () -> {
+                int t = shell.tickCount;
+                double[] want = de.modernarms.vehicle.Artillery.HOWITZER.position(elev, t);
+                double horiz = Math.hypot(shell.getX() - start.x, shell.getZ() - start.z), up = shell.getY() - start.y;
+                shell.discard();
+                for (var cp : forced) level.setChunkForced(cp.x, cp.z, false);
+                h.assertTrue(t > 10, "shell ticked: " + t);
+                h.assertTrue(Math.abs(horiz - want[0]) < 0.05 && Math.abs(up - want[1]) < 0.05,
+                        "after " + t + " ticks at " + horiz + " / " + up + ", computed " + want[0] + " / " + want[1]);
+                h.succeed();
+            });
         });
     }
 
@@ -207,6 +218,79 @@ public class GroundVehicleGameTests {
             h.assertTrue(Math.abs(line - surface) < 0.35, "floats with its waterline at the surface: " + (line - surface));
             h.assertFalse(jeep.swimming(), "a jeep does not swim");
             h.assertTrue(jeep.getY() < floor + 0.3, "the jeep sank to the bottom: " + (jeep.getY() - floor));
+            h.succeed();
+        });
+    }
+
+    private static void basin(GameTestHelper h) {
+        for (int x = 0; x <= 8; x++)
+            for (int z = 0; z <= 10; z++)
+                for (int y = 2; y <= 5; y++) {
+                    boolean wall = x == 0 || x == 8 || z == 0 || z == 10;
+                    h.setBlock(new BlockPos(x, y, z), wall ? Blocks.GLASS : Blocks.WATER);
+                }
+    }
+
+    /** Both boats ride with their waterline at the surface. */
+    @GameTest(template = RANGE, timeoutTicks = 140, batch = "boats")
+    public static void boatsFloatAtTheirWaterline(GameTestHelper h) {
+        basin(h);
+        VehicleEntity patrol = spawn(h, VehicleType.PATROL_BOAT, new Vec3(2.5, 5, 5.0), 0f);
+        VehicleEntity lc = spawn(h, VehicleType.LANDING_CRAFT, new Vec3(6.0, 5, 5.0), 0f);
+        double surface = h.absoluteVec(new Vec3(0, 2, 0)).y + 4;
+        h.runAfterDelay(120, () -> {
+            for (VehicleEntity v : new VehicleEntity[]{patrol, lc}) {
+                h.assertTrue(v.swimming(), v.type.id + " afloat");
+                double line = v.getY() + v.type.draft;
+                h.assertTrue(Math.abs(line - surface) < 0.3, v.type.id + " waterline at the surface: " + (line - surface));
+                h.assertTrue(v.waterSpeed() == v.maxSpeed(), "a boat goes full speed on the water");
+            }
+            h.succeed();
+        });
+    }
+
+    /** Aimed at water, the boat item puts the boat on the surface instead of on the bottom. */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "boats_place")
+    public static void boatItemPlacesOnTheWater(GameTestHelper h) {
+        basin(h);
+        for (int x = 1; x <= 7; x++)
+            for (int z = 1; z <= 9; z++)
+                for (int y = 6; y <= 9; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+        ServerPlayer p = player(h);
+        Vec3 eye = h.absoluteVec(new Vec3(4.5, 7.5, 3.0));
+        p.moveTo(eye.x, eye.y - p.getEyeHeight(), eye.z, 0f, 0f);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h.absoluteVec(new Vec3(4.5, 5.9, 5.0)));
+        ItemStack st = new ItemStack(ModItems.VEHICLES.get(VehicleType.PATROL_BOAT).get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, st);
+        var res = st.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(res.getResult().consumesAction(), "placed: " + res.getResult() + " looking at "
+                + h.getLevel().getBlockState(BlockPos.containing(p.getEyePosition())));
+        h.runAfterDelay(2, () -> {
+            var boats = h.getLevel().getEntitiesOfClass(VehicleEntity.class, p.getBoundingBox().inflate(12),
+                    v -> v.type == VehicleType.PATROL_BOAT);
+            h.assertTrue(boats.size() == 1, "one boat: " + boats.size());
+            double surface = h.absoluteVec(new Vec3(0, 2, 0)).y + 4;
+            double line = boats.get(0).getY() + VehicleType.PATROL_BOAT.draft;
+            h.assertTrue(Math.abs(line - surface) < 0.3, "on the surface, not the bottom: " + (line - surface));
+            h.succeed();
+        });
+    }
+
+    /** Landing craft: the troops go out over the bow, the ramp drops, coxswain and gunner stay. */
+    @GameTest(template = RANGE, timeoutTicks = 160, batch = "boats_ramp")
+    public static void landingCraftDropsTheRamp(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.LANDING_CRAFT, new Vec3(4.5, 2, 2.5), 0f);
+        ServerPlayer cox = player(h), gunner = player(h), a = player(h), b = player(h);
+        for (ServerPlayer p : new ServerPlayer[]{cox, gunner, a, b}) p.startRiding(v, true);
+        h.assertFalse(v.rampDown(), "ramp up while under way");
+        v.ability(cox, false);
+        h.assertTrue(cox.getVehicle() == v && gunner.getVehicle() == v, "crew stays");
+        h.assertTrue(!a.isPassenger() && !b.isPassenger(), "troops out");
+        h.assertTrue(v.rampDown(), "ramp down");
+        for (ServerPlayer p : new ServerPlayer[]{a, b})
+            h.assertTrue(p.getZ() > v.getZ() + VehicleType.LANDING_CRAFT.length / 2, "in front of the bow: " + (p.getZ() - v.getZ()));
+        h.runAfterDelay(VehicleEntity.RAMP_TICKS + 5, () -> {
+            h.assertFalse(v.rampDown(), "the ramp comes up again");
             h.succeed();
         });
     }
