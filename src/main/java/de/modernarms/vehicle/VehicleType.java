@@ -14,7 +14,9 @@ import java.util.Map;
 public enum VehicleType {
     JEEP(new Builder("jeep").size(2.3f, 1.9f, 4.6f).health(80f).armor(0f, 1.0f)
             .drive(0.62, 0.016, 0.05, 4.2f, 1.1f).fuel(60f, 0.0042f, 0.0004f)
-            .seats(new Vec3(-0.45, 0.92, -0.05), new Vec3(0.45, 0.92, -0.05), new Vec3(-0.72, 1.12, -1.45), new Vec3(0.72, 1.12, -1.45))
+            // driver, the gunner standing at the MG in the back, front passenger, second rear seat
+            .seats(new Vec3(-0.45, 0.92, -0.05), new Vec3(-0.72, 1.12, -1.45), new Vec3(0.45, 0.92, -0.05), new Vec3(0.72, 1.12, -1.45))
+            .gunner(1)
             .weapons(VehicleWeapon.HMG)
             .turret(new Vec3(0, 2.2, -0.94), 14f, 3.5f, 22f, 12f, 1.62)
             .lamp(new Vec3(0.65, 1.98, 1.1), false)
@@ -22,8 +24,9 @@ public enum VehicleType {
     /** Main battle tank: thick armour, 120 mm gun with AP and HE rounds plus a coaxial MG. */
     TANK(new Builder("tank").size(3.3f, 2.3f, 6.6f).health(400f).armor(1.2f, 0.25f)
             .drive(0.40, 0.010, 0.04, 2.4f, 1.1f).fuel(200f, 0.012f, 0.0012f)
-            // commander inside the turret, two riders on the engine deck
-            .seats(new Vec3(0.55, 1.45, -0.75), new Vec3(-1.05, 1.42, -2.65), new Vec3(1.05, 1.42, -2.65)).enclosed(1)
+            // commander and gunner inside the turret, two riders on the engine deck
+            .seats(new Vec3(0.55, 1.45, -0.75), new Vec3(-0.45, 1.45, -0.75), new Vec3(-1.05, 1.42, -2.65), new Vec3(1.05, 1.42, -2.65))
+            .enclosed(2).gunner(1)
             .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
             .turretRing(new Vec3(0, 1.34, -0.3))
             .turret(new Vec3(0, 1.72, 1.55), 3.0f, 1.5f, 18f, 9f, 3.45)
@@ -33,8 +36,8 @@ public enum VehicleType {
     /** Infantry fighting vehicle: carries four soldiers under armour, 25 mm autocannon, optional missiles. */
     IFV(new Builder("ifv").size(3.0f, 2.2f, 6.0f).health(260f).armor(0.9f, 0.4f)
             .drive(0.5, 0.013, 0.045, 3.0f, 1.1f).fuel(150f, 0.009f, 0.001f)
-            .seats(new Vec3(0.4, 0.95, 0.1), new Vec3(-0.5, 0.65, -1.45), new Vec3(0.5, 0.65, -1.45),
-                    new Vec3(-0.5, 0.65, -2.25), new Vec3(0.5, 0.65, -2.25)).enclosed(5)
+            .seats(new Vec3(0.4, 0.95, 0.1), new Vec3(-0.4, 0.95, 0.1), new Vec3(-0.5, 0.65, -1.45), new Vec3(0.5, 0.65, -1.45),
+                    new Vec3(-0.5, 0.65, -2.25), new Vec3(0.5, 0.65, -2.25)).enclosed(6).gunner(1)
             .weapons(VehicleWeapon.AUTOCANNON, VehicleWeapon.COAX)
             .turretRing(new Vec3(0, 1.56, 0))
             .turret(new Vec3(0, 1.86, 0.9), 4.0f, 2.5f, 40f, 8f, 2.55)
@@ -48,7 +51,7 @@ public enum VehicleType {
      */
     ROCKET_TRUCK(new Builder("rocket_truck").size(2.6f, 3.0f, 7.6f).health(180f).armor(0f, 0.9f)
             .drive(0.55, 0.011, 0.04, 2.4f, 1.1f).fuel(180f, 0.009f, 0.0009f)
-            .seats(new Vec3(-0.55, 1.42, 2.95), new Vec3(0.55, 1.42, 2.95)).enclosed(2)
+            .seats(new Vec3(-0.55, 1.42, 2.95), new Vec3(0.55, 1.42, 2.95)).enclosed(2).gunner(1)
             .weapons(VehicleWeapon.ROCKETS)
             .turretRing(new Vec3(0, 1.5, -1.2))
             .turret(new Vec3(0, 2.0, -2.9), 2.0f, 1.2f, 50f, 0f, 3.6)
@@ -60,7 +63,7 @@ public enum VehicleType {
      */
     HELICOPTER(new Builder("attack_helicopter").size(2.4f, 3.0f, 9.4f).health(160f).armor(0.6f, 0.9f)
             .drive(1.5, 0.03, 0.04, 3.2f, 0.6f).fuel(240f, 0.012f, 0.005f)
-            .seats(new Vec3(0, 1.4, 1.25), new Vec3(0, 1.12, 2.42)).enclosed(2)
+            .seats(new Vec3(0, 1.4, 1.25), new Vec3(0, 1.12, 2.42)).enclosed(2).gunner(1)
             .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
             .turretRing(new Vec3(0, 0.7, 2.25))
             .turret(new Vec3(0, 0.6, 2.25), 7f, 5f, 15f, 60f, 1.25).traverseLimit(110f)
@@ -106,6 +109,12 @@ public enum VehicleType {
     public final List<Vec3> seats;
     /** The first n seats are inside the hull: hidden, and the vehicle takes every hit meant for them. */
     public final int enclosedSeats;
+    /**
+     * Seat of the gunner (-1: none). Whoever sits there aims the turret and fires its weapons; the driver then only
+     * drives (an aircraft's pilot keeps the weapons that fire along the nose). An empty gunner's seat leaves
+     * everything to the driver.
+     */
+    public final int gunnerSeat;
     public final List<VehicleWeapon> weapons;
     /** Centre of the turret ring (the turret turns around it). */
     public final Vec3 turretRing;
@@ -133,7 +142,7 @@ public enum VehicleType {
         id = b.id; tracked = b.tracked; aircraft = b.aircraft; traverseLimit = b.traverseLimit; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
-        idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons;
+        idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons; gunnerSeat = b.gunner;
         gunPivot = b.gunPivot; turretRing = b.ring != null ? b.ring : b.gunPivot; traverse = b.traverse;
         elevationSpeed = b.elevSpeed; maxElevation = b.maxElev; maxDepression = b.maxDep; muzzle = b.muzzle;
         mounts = b.mounts; lamp = b.lamp; lampOnTurret = b.lampOnTurret;
@@ -158,7 +167,7 @@ public enum VehicleType {
         float width, height, length, health, armorClass, explosionFactor, turnRate, step, fuelCap, fuelUse, idle;
         double maxSpeed, accel, brake, muzzle, axle, halfTrack, wheelR;
         List<Vec3> seats;
-        int enclosed;
+        int enclosed, gunner = -1;
         List<VehicleWeapon> weapons;
         Vec3 gunPivot, ring, lamp;
         float traverse, elevSpeed, maxElev, maxDep, camera, enginePitch = 1f;
@@ -174,6 +183,7 @@ public enum VehicleType {
         Builder fuel(float cap, float use, float idleUse) { fuelCap = cap; fuelUse = use; idle = idleUse; return this; }
         Builder seats(Vec3... s) { seats = List.of(s); return this; }
         Builder enclosed(int n) { enclosed = n; return this; }
+        Builder gunner(int seat) { gunner = seat; return this; }
         Builder weapons(VehicleWeapon... w) { weapons = List.of(w); return this; }
         Builder turretRing(Vec3 c) { ring = c; return this; }
         Builder turret(Vec3 pivot, float trav, float elev, float maxUp, float maxDown, double muzzleDist) {

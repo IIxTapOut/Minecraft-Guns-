@@ -49,6 +49,14 @@ public final class VehicleClient {
         return null;
     }
 
+    /** The vehicle in which the local player works a station: drives it or mans its guns. */
+    public static VehicleEntity operated() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p != null && p.getVehicle() instanceof VehicleEntity v && (v.getControllingPassenger() == p || v.gunnerSeatOccupant() == p))
+            return v;
+        return null;
+    }
+
     private static VehicleEntity riding() {
         LocalPlayer p = Minecraft.getInstance().player;
         return p != null && p.getVehicle() instanceof VehicleEntity v ? v : null;
@@ -86,13 +94,16 @@ public final class VehicleClient {
             v.inputSteer = p.input.leftImpulse;
             v.inputBrake = p.input.jumping;
             v.inputDown = v.type.aircraft && mc.screen == null && mc.options.keySprint.isDown();
+            while (ModKeys.FLASHLIGHT.consumeClick()) send(Action.LIGHT, true);
+        }
+        VehicleEntity op = operated();
+        if (op != null) {
             boolean fire = mc.screen == null && mc.options.keyAttack.isDown();
             if (fire != fireSent) {
                 send(Action.FIRE, fire);
                 fireSent = fire;
             }
             while (ModKeys.FIRE_MODE.consumeClick()) send(Action.SWITCH_WEAPON, true);
-            while (ModKeys.FLASHLIGHT.consumeClick()) send(Action.LIGHT, true);
             while (ModKeys.RELOAD.consumeClick()) send(Action.SMOKE, true);
         } else if (fireSent) {
             fireSent = false;
@@ -135,7 +146,7 @@ public final class VehicleClient {
     /** Left click fires the mounted weapon, right click zooms: nothing of that may reach the world. */
     @SubscribeEvent
     public static void onInteraction(InputEvent.InteractionKeyMappingTriggered e) {
-        if (driven() != null && (e.isAttack() || e.isUseItem() || e.isPickBlock())) {
+        if (operated() != null && (e.isAttack() || e.isUseItem() || e.isPickBlock())) {
             e.setSwingHand(false);
             e.setCanceled(true);
         }
@@ -143,13 +154,13 @@ public final class VehicleClient {
 
     @SubscribeEvent
     public static void onFov(ComputeFovModifierEvent e) {
-        if (driven() != null && Minecraft.getInstance().options.keyUse.isDown()) e.setNewFovModifier(e.getNewFovModifier() / 2.2f);
+        if (operated() != null && Minecraft.getInstance().options.keyUse.isDown()) e.setNewFovModifier(e.getNewFovModifier() / 2.2f);
     }
 
     @SubscribeEvent
     public static void onCamera(CalculateDetachedCameraDistanceEvent e) {
         VehicleEntity v = riding();
-        if (v != null) e.setDistance(v.type.cameraDistance * (Minecraft.getInstance().options.keyUse.isDown() && driven() != null ? 0.6f : 1f));
+        if (v != null) e.setDistance(v.type.cameraDistance * (Minecraft.getInstance().options.keyUse.isDown() && operated() != null ? 0.6f : 1f));
     }
 
     // ------------------------------------------------------------------ HUD
@@ -159,7 +170,7 @@ public final class VehicleClient {
         if (mc.options.hideGui) return;
         VehicleEntity v = riding();
         if (v == null) return;
-        boolean driver = v == driven();
+        boolean driver = v == operated();
         Font font = mc.font;
         int w = g.guiWidth(), h = g.guiHeight();
         float pt = dt.getGameTimeDeltaPartialTick(true);
@@ -183,7 +194,8 @@ public final class VehicleClient {
             bar(g, font, x, y + 24, Component.translatable("hud.modernarms.vehicle.fuel", Math.round(v.getFuel())), fuel,
                     fuel > 0.15f ? 0xFFD9B44A : 0xFFE04030);
         }
-        VehicleWeapon wpn = v.currentWeapon();
+        VehicleWeapon wpn = v.weaponOf(mc.player);
+        if (wpn == null) wpn = v.currentWeapon();
         int ammo = v.getAmmo(wpn);
         Component wname = Component.translatable("vehicle_weapon.modernarms." + wpn.id);
         String a = ammo + " / " + wpn.capacity;
@@ -254,7 +266,8 @@ public final class VehicleClient {
         g.fill(cx, cy + 2, cx + 1, cy + 6, 0xC0FFFFFF);
         float yawDiff = Mth.wrapDegrees(Mth.rotLerp(pt, v.prevTurretYaw, v.turretYaw) - p.getViewYRot(pt));
         float pitchDiff = Mth.lerp(pt, v.prevGunPitch, v.gunPitch) - p.getViewXRot(pt);
-        VehicleWeapon wpn = v.currentWeapon();
+        VehicleWeapon wpn = v.weaponOf(p);
+        if (wpn == null) return; // driving while the gunner has the guns
         if (wpn.fixedForward()) {
             // rockets go along the nose: the circle shows where, the crosshair has to be brought onto the target with it
             float[] a = v.fixedAimAngles(p.getViewYRot(pt), p.getViewXRot(pt));
@@ -267,7 +280,7 @@ public final class VehicleClient {
         double scale = (h / 2.0) / Math.tan(fov);
         int mx = cx + (int) Math.round(Math.tan(Math.toRadians(Mth.clamp(yawDiff, -80, 80))) * scale);
         int my = cy + (int) Math.round(Math.tan(Math.toRadians(Mth.clamp(pitchDiff, -80, 80))) * scale);
-        boolean artillery = v.currentWeapon().artillery();
+        boolean artillery = wpn.artillery();
         if (artillery) my = cy; // the pod elevates for range, only its bearing has to match the crosshair
         boolean aligned = artillery ? v.onTarget() : Math.abs(mx - cx) < 3 && Math.abs(my - cy) < 3;
         int col = aligned ? 0xE060FF60 : 0xE0FFB030;

@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Driver input that is not movement: trigger, weapon switch, searchlight - and crashes, which only the driver's client sees. */
+/** Crew input that is not movement (driver or gunner): trigger, weapon switch, searchlight, smoke - and crashes, which only the driver's client sees. */
 public record VehicleActionPayload(Action action, boolean state, float value) implements CustomPacketPayload {
     public enum Action { FIRE, SWITCH_WEAPON, LIGHT, CRASH, SMOKE }
 
@@ -30,14 +30,19 @@ public record VehicleActionPayload(Action action, boolean state, float value) im
     }
 
     public static void handle(ServerPlayer sp, VehicleActionPayload p) {
-        if (!(sp.getVehicle() instanceof VehicleEntity v) || v.getControllingPassenger() != sp) return;
+        if (!(sp.getVehicle() instanceof VehicleEntity v)) return;
+        boolean driver = v.getControllingPassenger() == sp;
+        boolean gunner = v.gunnerSeatOccupant() == sp;
+        if (!driver && !gunner) return;
         switch (p.action()) {
-            case FIRE -> v.setFiring(p.state());
+            case FIRE -> v.setFiring(sp, p.state());
             case SWITCH_WEAPON -> v.cycleWeapon(sp);
-            case LIGHT -> v.toggleLight(sp);
+            case LIGHT -> {
+                if (driver) v.toggleLight(sp);
+            }
             case SMOKE -> v.launchSmoke(sp);
             case CRASH -> {
-                if (Float.isFinite(p.value()) && p.value() > 0.3f) v.crash(p.value());
+                if (driver && Float.isFinite(p.value()) && p.value() > 0.3f) v.crash(p.value());
             }
         }
     }

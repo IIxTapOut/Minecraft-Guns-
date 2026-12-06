@@ -124,7 +124,7 @@ public final class GunHud {
         if (mc.options.hideGui) return;
         LocalPlayer p = mc.player;
         if (p == null || p.isSpectator()) return;
-        if (de.modernarms.client.vehicle.VehicleClient.driven() != null) return;
+        if (de.modernarms.client.vehicle.VehicleClient.operated() != null) return;
         ItemStack stack = p.getMainHandItem();
         GunStats st = GunHelper.stats(stack);
         if (st == null) return;

@@ -114,6 +114,9 @@ public class VehicleEntity extends Entity {
     private boolean visualInit;
     // server
     private boolean firing;
+    /** The pilot's trigger and cycle for the nose-fired weapons while a gunner works the turret. */
+    private boolean pilotFiring;
+    private float pilotTimer;
     private VehicleWeapon lastMainGun;
     private boolean turretInit;
     private int revealTicks;
@@ -315,9 +318,57 @@ public class VehicleEntity extends Entity {
         return type.weapons;
     }
 
+    /** The gunner's (or, without one, the driver's) selected weapon. */
     public VehicleWeapon currentWeapon() {
-        List<VehicleWeapon> w = weapons();
+        List<VehicleWeapon> w = gunnerWeapons();
         return w.get(Math.floorMod(entityData.get(WEAPON), w.size()));
+    }
+
+    // ------------------------------------------------------------------ crew stations
+
+    /** Whoever sits in the gunner's seat, if anyone. */
+    public LivingEntity gunnerSeatOccupant() {
+        if (type.gunnerSeat < 0) return null;
+        List<Entity> ps = getPassengers();
+        return type.gunnerSeat < ps.size() && ps.get(type.gunnerSeat) instanceof LivingEntity le ? le : null;
+    }
+
+    /** Aims the turret and fires the turret's weapons: the gunner if one is aboard, otherwise the driver. */
+    public LivingEntity gunner() {
+        LivingEntity g = gunnerSeatOccupant();
+        return g != null ? g : getControllingPassenger();
+    }
+
+    /** Driver and a separate gunner aboard: each works their own weapons. */
+    public boolean crewed() {
+        return gunnerSeatOccupant() != null && getControllingPassenger() != null;
+    }
+
+    /** Weapons the pilot keeps when there is a gunner: those fired along the nose. */
+    private boolean pilotWeapon(VehicleWeapon w) {
+        return type.aircraft && w.fixedForward();
+    }
+
+    public List<VehicleWeapon> gunnerWeapons() {
+        List<VehicleWeapon> all = weapons();
+        if (!crewed()) return all;
+        List<VehicleWeapon> g = all.stream().filter(w -> !pilotWeapon(w)).toList();
+        return g.isEmpty() ? all : g;
+    }
+
+    /** The driver's own weapon while a gunner is aboard (null: the driver just drives). */
+    public VehicleWeapon driverWeapon() {
+        if (!crewed()) return currentWeapon();
+        for (VehicleWeapon w : weapons()) if (pilotWeapon(w)) return w;
+        return null;
+    }
+
+    /** The weapon this crew member works (null for passengers, and for a driver with a gunner aboard). */
+    public VehicleWeapon weaponOf(Entity e) {
+        if (e == null) return null;
+        if (crewed() && e == gunnerSeatOccupant()) return currentWeapon();
+        if (e == getControllingPassenger()) return driverWeapon();
+        return null;
     }
 
     public int hurtTicks() { return entityData.get(HURT); }
@@ -539,7 +590,8 @@ public class VehicleEntity extends Entity {
         if (!power && in.up() && !onGround() && rotor > 0.3f) rotor = Math.max(0.3f, rotor - 0.012f);
         setYRot(getYRot() + Flight.turnRate(type.turnRate, in, power, rotor, onGround(), measuredSpeed / maxSpeed()));
         // rockets fire along the nose: with them selected the aircraft swings its nose after the pilot's view
-        if (currentWeapon().fixedForward() && in.turn() == 0 && Flight.lift(power, rotor) && !onGround()
+        VehicleWeapon pilotsWeapon = driverWeapon();
+        if (pilotsWeapon != null && pilotsWeapon.fixedForward() && in.turn() == 0 && Flight.lift(power, rotor) && !onGround()
                 && getControllingPassenger() instanceof LivingEntity pilot) {
             float diff = Mth.wrapDegrees(pilot.getYRot() - getYRot());
             float max = type.turnRate * 0.7f;
@@ -609,7 +661,7 @@ public class VehicleEntity extends Entity {
         }
         prevTurretYaw = turretYaw;
         prevGunPitch = gunPitch;
-        Entity d = getControllingPassenger();
+        Entity d = gunner();
         if (d == null) {
             // unmanned: the turret settles back to the front so every client ends up showing the same thing
             turretYaw = Mth.approachDegrees(turretYaw + getYRot() - yRotO, getYRot(), type.traverse * 0.25f);
@@ -875,8 +927,10 @@ public class VehicleEntity extends Entity {
         }
         if (type.aircraft) tickAircraft();
         mainTimer = Math.max(0f, mainTimer - 1f);
-        if (!firing || getControllingPassenger() == null) shotTimer = Math.max(0f, shotTimer - 1f);
+        if (!firing || gunner() == null) shotTimer = Math.max(0f, shotTimer - 1f);
         else tickWeapons();
+        if (!pilotFiring || !crewed()) pilotTimer = Math.max(0f, pilotTimer - 1f);
+        else tickPilotWeapon();
         if (type.weapons.contains(VehicleWeapon.ROCKETS)) tickPod();
         entityData.set(RELOAD, currentWeapon().singleShot() || currentWeapon().artillery() ? (int) Math.ceil(shotTimer) : 0);
         smoothSpeed += (measuredSpeed - smoothSpeed) * 0.35;
@@ -1033,10 +1087,37 @@ public class VehicleEntity extends Entity {
         firing = f;
     }
 
+    /** Trigger of one crew member: the pilot's own weapons while a gunner is aboard, the turret's otherwise. */
+    public void setFiring(Entity who, boolean f) {
+        if (crewed() && who == getControllingPassenger()) pilotFiring = f && driverWeapon() != null;
+        else firing = f;
+    }
+
+    /** The pilot's nose-fired weapon while the gunner works the turret. */
+    private void tickPilotWeapon() {
+        VehicleWeapon w = driverWeapon();
+        if (w == null) {
+            pilotFiring = false;
+            return;
+        }
+        pilotTimer -= 1f;
+        if (pilotTimer > 0) return;
+        if (getAmmo(w) <= 0) {
+            level().playSound(null, getX(), getY() + 1, getZ(), ModSounds.DRY_FIRE.get(), SoundSource.PLAYERS, 1f, 0.8f);
+            pilotFiring = false;
+            pilotTimer = 0;
+            return;
+        }
+        fire(w, getControllingPassenger());
+        pilotTimer += w.ticksPerShot();
+        if (w.singleShot()) pilotFiring = false;
+    }
+
     public void cycleWeapon(Player p) {
-        if (weapons().size() < 2) return;
+        if (crewed() && p == getControllingPassenger()) return; // the pilot keeps the rockets, the gunner switches
+        if (gunnerWeapons().size() < 2) return;
         VehicleWeapon before = currentWeapon();
-        entityData.set(WEAPON, Math.floorMod(entityData.get(WEAPON) + 1, weapons().size()));
+        entityData.set(WEAPON, Math.floorMod(entityData.get(WEAPON) + 1, gunnerWeapons().size()));
         VehicleWeapon now = currentWeapon();
         p.displayClientMessage(Component.translatable("message.modernarms.vehicle.weapon",
                 Component.translatable("vehicle_weapon.modernarms." + now.id)), true);
@@ -1125,7 +1206,7 @@ public class VehicleEntity extends Entity {
             shotTimer = 0;
             return;
         }
-        fire(w);
+        fire(w, gunner());
         shotTimer += w.ticksPerShot();
         if (w.singleShot()) firing = false; // one round per pull of the trigger
         if (w == VehicleWeapon.ROCKETS) {
@@ -1142,8 +1223,9 @@ public class VehicleEntity extends Entity {
         }
     }
 
-    private void fire(VehicleWeapon w) {
-        if (!(level() instanceof ServerLevel sl) || !(getControllingPassenger() instanceof LivingEntity driver)) return;
+    private void fire(VehicleWeapon w, LivingEntity shooter) {
+        if (!(level() instanceof ServerLevel sl) || shooter == null) return;
+        LivingEntity driver = shooter;
         boolean infinite = driver instanceof ServerPlayer sp && GunServerHandler.infiniteAmmo(sp);
         if (!infinite) setAmmo(w, getAmmo(w) - 1);
         revealTicks = REVEAL_TICKS;
@@ -1155,7 +1237,7 @@ public class VehicleEntity extends Entity {
             // wing stations, left and right in turn: rockets along the nose, missiles off the rails towards the sight line
             int side = shotsFired++ % 2 == 0 ? -1 : 1;
             boolean rocket = w.fixedForward();
-            muzzle = worldPoint(new Vec3(side * (rocket ? 1.05 : 1.7), rocket ? 1.06 : 1.12, rocket ? 0.75 : 0.62));
+            muzzle = worldPoint(new Vec3(side * (rocket ? 0.99 : 1.7), rocket ? 1.08 : 1.12, rocket ? 0.75 : 0.62));
             aim = rocket ? fixedAim(driver.getYRot(), driver.getXRot()) : driver.getLookAngle();
         }
         Vec3 dir = GunServerHandler.applySpread(aim, spread, random);
@@ -1647,7 +1729,9 @@ public class VehicleEntity extends Entity {
             var nv = le.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
             if (nv != null && nv.getDuration() <= 300) le.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
         }
-        if (getPassengers().isEmpty()) firing = false;
+        // the crew moves up a seat: whoever lands in a station starts with the trigger released
+        firing = false;
+        pilotFiring = false;
     }
 
     // ------------------------------------------------------------------ entity plumbing

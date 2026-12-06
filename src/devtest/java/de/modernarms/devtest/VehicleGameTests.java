@@ -1021,4 +1021,66 @@ public class VehicleGameTests {
             h.succeed();
         });
     }
+
+    // ------------------------------------------------------------------ crew stations
+
+    /** Pilot and gunner: the gunner aims the chin turret and fires the cannon, the pilot keeps the rockets. */
+    @GameTest(template = RANGE, timeoutTicks = 80)
+    public static void gunnerWorksTheTurretPilotTheRockets(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity v = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 4.5), 0f);
+        ServerPlayer pilot = player(h), gunner = player(h);
+        use(v, pilot, new ItemStack(ModItems.AUTOCANNON_30MM.get(), 40));
+        use(v, pilot, new ItemStack(ModItems.ROCKET_70MM.get(), 6));
+        pilot.startRiding(v, true);
+        h.assertTrue(!v.crewed() && v.weaponOf(pilot) == VehicleWeapon.CHAIN_GUN, "alone the pilot has everything");
+        gunner.startRiding(v, true);
+        h.assertTrue(v.crewed() && v.gunner() == gunner, "gunner aboard");
+        h.assertTrue(v.weaponOf(gunner) == VehicleWeapon.CHAIN_GUN && v.weaponOf(pilot) == VehicleWeapon.HYDRA, "stations split");
+        v.cycleWeapon(gunner);
+        h.assertTrue(v.currentWeapon() == VehicleWeapon.CHAIN_GUN, "the gunner has nothing else to switch to");
+        pilot.setYRot(0f);
+        pilot.setXRot(0f);
+        gunner.setYRot(60f);
+        gunner.setXRot(10f);
+        h.runAfterDelay(30, () -> {
+            float rel = net.minecraft.util.Mth.wrapDegrees(v.turretYaw - v.getYRot());
+            h.assertTrue(Math.abs(rel - 60f) < 2f, "turret follows the gunner, not the pilot: " + rel);
+            gunner.setYRot(0f);
+            v.setFiring(gunner, true);
+        });
+        h.runAfterDelay(40, () -> {
+            v.setFiring(gunner, false);
+            h.assertTrue(v.getAmmo(VehicleWeapon.CHAIN_GUN) < 40 && v.getAmmo(VehicleWeapon.HYDRA) == 6,
+                    "gunner's trigger fires the cannon only");
+            v.setFiring(pilot, true);
+        });
+        h.runAfterDelay(46, () -> {
+            v.setFiring(pilot, false);
+            h.assertTrue(v.getAmmo(VehicleWeapon.HYDRA) < 6, "pilot's trigger fires rockets: " + v.getAmmo(VehicleWeapon.HYDRA));
+            gunner.stopRiding();
+            h.assertTrue(!v.crewed() && v.weaponOf(pilot) == VehicleWeapon.CHAIN_GUN,
+                    "pilot alone again");
+            h.succeed();
+        });
+    }
+
+    /** In the tank the commander drives and the gunner has the cannon and the coax. */
+    @GameTest(template = RANGE)
+    public static void tankGunnerHasTheGuns(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.TANK, new Vec3(4.5, 1, 5.5), 0f);
+        ServerPlayer driver = player(h), gunner = player(h), rider = player(h);
+        driver.startRiding(v, true);
+        gunner.startRiding(v, true);
+        rider.startRiding(v, true);
+        h.assertTrue(v.weaponOf(driver) == null && v.weaponOf(gunner) == VehicleWeapon.CANNON_AP && v.weaponOf(rider) == null,
+                "driver drives, gunner shoots, rider rides");
+        v.setFiring(driver, true);
+        v.cycleWeapon(driver);
+        h.assertTrue(v.currentWeapon() == VehicleWeapon.CANNON_AP, "the driver cannot switch the gunner's weapon");
+        v.cycleWeapon(gunner);
+        h.assertTrue(v.currentWeapon() == VehicleWeapon.CANNON_HE, "the gunner can");
+        h.assertTrue(v.enclosed(gunner) && !v.enclosed(rider), "gunner under armour, rider on the deck");
+        h.succeed();
+    }
 }

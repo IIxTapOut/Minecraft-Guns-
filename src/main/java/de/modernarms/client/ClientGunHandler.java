@@ -60,7 +60,7 @@ public final class ClientGunHandler {
         }
 
         boolean usable = st != null && mc.screen == null && !player.isSpectator() && mc.getOverlay() == null
-                && de.modernarms.client.vehicle.VehicleClient.driven() == null;
+                && de.modernarms.client.vehicle.VehicleClient.operated() == null;
         boolean reloading = ClientGunState.reloadLeft > 0;
         boolean trigger = usable && mc.options.keyAttack.isDown();
         boolean aim = usable && mc.options.keyUse.isDown() && !(reloading && st.singleShellReload() == false);
@@ -78,7 +78,7 @@ public final class ClientGunHandler {
             player.setSprinting(false);
         }
 
-        if (de.modernarms.client.vehicle.VehicleClient.driven() == null) { // the driver's keys belong to the vehicle
+        if (de.modernarms.client.vehicle.VehicleClient.operated() == null) { // the driver's keys belong to the vehicle
             while (ModKeys.RELOAD.consumeClick()) if (usable) send(Action.RELOAD, true);
             while (ModKeys.FIRE_MODE.consumeClick()) if (usable) send(Action.FIRE_MODE, true);
             while (ModKeys.STRIP.consumeClick()) if (usable) send(Action.STRIP_ATTACHMENTS, true);
@@ -130,7 +130,7 @@ public final class ClientGunHandler {
     /** Left click shoots and right click aims while a gun is held: suppress vanilla attack/use. */
     @SubscribeEvent
     public static void onInteraction(InputEvent.InteractionKeyMappingTriggered e) {
-        if (heldGun() != null && de.modernarms.client.vehicle.VehicleClient.driven() == null && (e.isAttack() || e.isUseItem())) {
+        if (heldGun() != null && de.modernarms.client.vehicle.VehicleClient.operated() == null && (e.isAttack() || e.isUseItem())) {
             e.setSwingHand(false);
             e.setCanceled(true);
         }
