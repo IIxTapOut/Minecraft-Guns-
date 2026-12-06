@@ -79,7 +79,9 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** 40 mm cannon round from a gunship: flatter and harder-hitting than the grenade launcher's. */
         HE_40_GUN(2.2f, 12, 16f, 0.012f, 0.8f, 0, () -> ModItems.AUTOCANNON_40MM.get()),
         /** 105 mm howitzer shell from a gunship: a blast almost as big as the tank's HE round. */
-        HE_105(3.4f, 26, 45f, 0.012f, 0.7f, 0, () -> ModItems.HOWITZER_SHELL_105.get());
+        HE_105(3.4f, 26, 45f, 0.012f, 0.7f, 0, () -> ModItems.HOWITZER_SHELL_105.get()),
+        /** Tactical missile: a conventional warhead far heavier than any shell, and a wide shower of fragments. */
+        BALLISTIC(6.0f, 40, 150f, 0f, 1.6f, 0, () -> ModItems.TACTICAL_MISSILE.get());
 
         public final float blast;
         public final int fragments;
@@ -115,7 +117,7 @@ public class ShellEntity extends ThrowableItemProjectile {
 
         /** Indirect fire: flies further than the simulation distance, so it keeps the chunks along its path loaded. */
         public boolean indirect() {
-            return this == ARTY || this == HE_155 || mortar();
+            return this == ARTY || this == HE_155 || this == BALLISTIC || mortar();
         }
 
         /** Heard whistling down for the last seconds of the flight. */
@@ -180,6 +182,21 @@ public class ShellEntity extends ThrowableItemProjectile {
         setItem(new ItemStack(kind.item()));
     }
 
+    /** Tactical missile on its way up: where it is going, how long the rest of the flight takes and from where. */
+    private Vec3 strikeAt;
+    private int strikeTicks;
+    private float strikeBearing;
+    /** Boost phase of the tactical missile: ticks before it is out of sight, top climb speed. */
+    public static final int BOOST_TICKS = 36;
+    private static final double BOOST_TOP = 4.5;
+
+    /** Sends a tactical missile off to a point it will come down on after the boost and `ticks` more of flight. */
+    public void launchTo(Vec3 at, int ticks, float bearing) {
+        strikeAt = at;
+        strikeTicks = ticks;
+        strikeBearing = bearing;
+    }
+
     /** Lured away by decoy flares. */
     public boolean decoyed() {
         return decoyed;
@@ -214,6 +231,16 @@ public class ShellEntity extends ThrowableItemProjectile {
             for (int k : new int[]{0, 12}) {
                 var cp = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(position().add(getDeltaMovement().scale(k))));
                 cache.addRegionTicket(FLIGHT, cp, 2, cp);
+            }
+        }
+        if (kind == Kind.BALLISTIC && strikeAt != null && level() instanceof ServerLevel sl) {
+            // boost: straight up out of the container, faster and faster, until it is out of sight in the clouds
+            double up = Math.min(BOOST_TOP, getDeltaMovement().y + (life < 4 ? 0.08 : 0.28));
+            setDeltaMovement(0, up, 0);
+            if (life >= BOOST_TICKS) {
+                LongRangeStrikes.schedule(sl, strikeAt, getOwner(), strikeTicks, strikeBearing);
+                discard();
+                return;
             }
         }
         if (kind() == Kind.ARTY && life < Artillery.BURN) {
@@ -312,6 +339,19 @@ public class ShellEntity extends ThrowableItemProjectile {
                 for (int i = 0; i < 3; i++) {
                     Vec3 p = before.lerp(now, i / 3.0);
                     level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0, 0.004, 0);
+                }
+            }
+            case BALLISTIC -> {
+                // a thick column of smoke under a long flame
+                Vec3 back = now.subtract(before).normalize();
+                for (int i = 0; i < 8; i++) {
+                    Vec3 p = before.lerp(now, i / 8.0);
+                    level().addParticle(ParticleTypes.FLAME, true, p.x, p.y, p.z, -back.x * 0.3 + (random.nextDouble() - 0.5) * 0.1,
+                            -back.y * 0.3, -back.z * 0.3 + (random.nextDouble() - 0.5) * 0.1);
+                    level().addParticle(ParticleTypes.LARGE_SMOKE, true, p.x, p.y, p.z, (random.nextDouble() - 0.5) * 0.06, 0.02,
+                            (random.nextDouble() - 0.5) * 0.06);
+                    if (i % 2 == 0) level().addParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, p.x, p.y, p.z,
+                            (random.nextDouble() - 0.5) * 0.04, 0.01, (random.nextDouble() - 0.5) * 0.04);
                 }
             }
             case SMOKE -> level().addParticle(ParticleTypes.WHITE_SMOKE, now.x, now.y, now.z, 0, 0, 0);
@@ -561,6 +601,7 @@ public class ShellEntity extends ThrowableItemProjectile {
                 de.modernarms.world.TerrainDamage.crater(sl, c, 1.3, 3, this, owner);
             }
             case ROCKET_70MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.0, 5, this, owner);
+            case BALLISTIC -> de.modernarms.world.TerrainDamage.crater(sl, c, 4.6, 10, this, owner);
             case HE_120 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.6, 7, this, owner);
             case MORTAR_81 -> de.modernarms.world.TerrainDamage.crater(sl, c, 2.8, 6.5, this, owner);
             case ARTY -> de.modernarms.world.TerrainDamage.crater(sl, c, 3.6, 8.5, this, owner);

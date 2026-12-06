@@ -1092,6 +1092,24 @@ public class VehicleEntity extends Entity {
             if (type.cabClearance && Math.abs(Mth.wrapDegrees(turretYaw - getYRot())) < CAB_SECTOR)
                 target = Math.min(target, -(float) CAB_CLEARANCE);
             target = Mth.clamp(target, -type.maxElevation, type.maxDepression);
+        } else if (currentWeapon().ballistic()) {
+            if (!level().isClientSide) {
+                missileControl(d);
+                entityData.set(AIM_STATE, aimState.ordinal());
+                entityData.set(AIM_DIST, (float) aimDistance);
+                entityData.set(AIM_SOL, (float) solution);
+                entityData.set(AIM_DY, (float) aimHeight);
+                entityData.set(AIM_YAW, aimBearing);
+            } else {
+                aimState = AimState.values()[Mth.clamp(entityData.get(AIM_STATE), 0, AimState.values().length - 1)];
+                aimDistance = entityData.get(AIM_DIST);
+                solution = entityData.get(AIM_SOL);
+                aimHeight = entityData.get(AIM_DY);
+                aimBearing = entityData.get(AIM_YAW);
+            }
+            // the container does not traverse: it stands up once the truck has stopped with a target set
+            wantYaw = getYRot();
+            target = -(float) solution;
         }
         turretYaw = Mth.approachDegrees(turretYaw, wantYaw, type.traverse);
         if (type.traverseLimit > 0) {
@@ -1163,8 +1181,60 @@ public class VehicleEntity extends Entity {
         aimState = b.tooClose(dist - type.muzzle * Math.cos(r), dy - type.muzzle * Math.sin(r), min) ? AimState.TOO_CLOSE : AimState.OK;
     }
 
+    /**
+     * Tactical missile fire control: the target is the point picked on the map (or, close by, the ground under the
+     * crosshair). Within range and with the truck standing still the container is raised upright ({@link #solution}
+     * 90 degrees); driving off lowers it again.
+     */
+    private void missileControl(Entity d) {
+        if (designated == null && d instanceof ServerPlayer sp && tickCount % 10 == 0) {
+            // a target already marked on the gunner's map is taken over when he gets in
+            BlockPos t = de.modernarms.map.MapIntel.target(sp);
+            if (t != null && Math.hypot(t.getX() + 0.5 - getX(), t.getZ() + 0.5 - getZ()) <= mapRange()) designate(Vec3.atBottomCenterOf(t));
+        }
+        if (designated != null) {
+            aimPoint = designated;
+        } else if (tickCount % 2 == 0 || aimPoint == null) {
+            Vec3 eye = d.getEyePosition();
+            var hit = level().clip(new ClipContext(eye, eye.add(d.getLookAngle().scale(320)), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.ANY, d));
+            aimPoint = hit.getType() == HitResult.Type.MISS ? null : hit.getLocation();
+        }
+        if (aimPoint == null) {
+            aimState = AimState.NONE;
+            aimDistance = 0;
+            solution = 0;
+            return;
+        }
+        Vec3 base = worldPoint(type.turretRing);
+        double dist = Math.hypot(aimPoint.x - base.x, aimPoint.z - base.z);
+        aimDistance = dist;
+        aimHeight = aimPoint.y - base.y;
+        aimBearing = (float) Math.toDegrees(Math.atan2(-(aimPoint.x - base.x), aimPoint.z - base.z));
+        aimState = dist > VehicleWeapon.BALLISTIC_MAX ? AimState.OUT_OF_RANGE
+                : dist < VehicleWeapon.BALLISTIC_MIN ? AimState.TOO_CLOSE : AimState.OK;
+        solution = aimState == AimState.OK && parked() ? 90 : 0;
+    }
+
+    /** Standing still (server): the launcher only goes up, and stays up, while the truck does not move. */
+    public boolean parked() {
+        return smoothSpeed < 0.03;
+    }
+
+    /** Radius of the circle a tactical missile lands in, at a given distance (halved by the fire control kit). */
+    public double missileScatter(double distance) {
+        double r = 6 + distance * 0.012;
+        return hasKit("fire_control") ? r * 0.5 : r;
+    }
+
+    /** How far away a target picked on the map may be for the current weapon. */
+    public double mapRange() {
+        return currentWeapon().ballistic() ? VehicleWeapon.BALLISTIC_MAX : MAP_RANGE;
+    }
+
     /** Pod elevation and traverse match the firing solution. */
     public boolean onTarget() {
+        if (currentWeapon().ballistic()) return aimState == AimState.OK && gunPitch <= -89f;
         if (aimState != AimState.OK) return false;
         return Math.abs(Mth.wrapDegrees(turretYaw - aimBearing)) < 1.5f && Math.abs(gunPitch + solution) < 1.0;
     }
@@ -1976,6 +2046,13 @@ public class VehicleEntity extends Entity {
             shotTimer = 0;
             return;
         }
+        if (w.ballistic() && !onTarget()) {
+            // the container has to be standing upright on a valid target
+            if (gunner() instanceof Player p) p.displayClientMessage(Component.translatable(
+                    aimState == AimState.OK ? "message.modernarms.missile.not_raised" : "message.modernarms.missile.no_target"), true);
+            firing = false;
+            return;
+        }
         fire(w, gunner());
         shotTimer += w.ticksPerShot();
         if (w.singleShot()) firing = false; // one round per pull of the trigger
@@ -1993,6 +2070,30 @@ public class VehicleEntity extends Entity {
         }
     }
 
+    /**
+     * Launches a tactical missile out of the next full cell of the upright container. The point it will come down on
+     * is fixed here: the target plus a random offset within the scatter circle.
+     */
+    private void launchMissile(ServerLevel sl, LivingEntity shooter) {
+        int cell = Mth.clamp(getAmmo(VehicleWeapon.TACTICAL), 0, 3); // (cells empty from the last one down)
+        double cx = cell % 2 == 0 ? -0.52 : 0.52, cy = (cell < 2 ? 2.0 : 2.6) - type.gunPivot.y;
+        // raised, the container's lid faces backwards: a cell's offset from the axis turns into one along -z
+        Vec3 from = turretPoint(new Vec3(cx, type.gunPivot.y + type.muzzle + 0.4, type.gunPivot.z - cy));
+        double r = missileScatter(aimDistance) * Math.sqrt(random.nextDouble()), a = random.nextDouble() * Math.PI * 2;
+        Vec3 at = aimPoint.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+        ShellEntity m = new ShellEntity(sl, shooter, ShellEntity.Kind.BALLISTIC, from, new Vec3(0, 0.5, 0));
+        m.launchTo(at, LongRangeStrikes.cruiseTicks(aimDistance), aimBearing);
+        sl.addFreshEntity(m);
+        sl.playSound(null, from.x, from.y, from.z, ModSounds.ROCKET_SALVO.get(), SoundSource.PLAYERS, 16f, 0.55f);
+        sl.playSound(null, from.x, from.y, from.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 6f, 0.5f);
+        sl.sendParticles(ParticleTypes.FLAME, from.x, from.y - 0.5, from.z, 24, 0.4, 0.4, 0.4, 0.05);
+        // the exhaust is blown out of the foot of the container and rolls along the ground
+        Vec3 foot = turretPoint(new Vec3(0, 0.6, type.gunPivot.z - 0.6));
+        sl.sendParticles(ParticleTypes.CLOUD, foot.x, foot.y, foot.z, 40, 2.2, 0.3, 2.2, 0.08);
+        sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, foot.x, foot.y + 1, foot.z, 30, 1.6, 1.0, 1.6, 0.02);
+        de.modernarms.gun.NoiseHandler.noise(sl, shooter, from, 192);
+    }
+
     /** A gunship's guns only reach out to the left: is the shooter looking that way? */
     public boolean bears(LivingEntity shooter) {
         return !type.sideGuns || shooter.getLookAngle().dot(rotate(new Vec3(-1, 0, 0), getYRot())) > 0.25;
@@ -2006,6 +2107,10 @@ public class VehicleEntity extends Entity {
         if (!infinite) setAmmo(w, getAmmo(w) - 1);
         revealTicks = REVEAL_TICKS;
         entityData.set(REVEALED, true);
+        if (w.ballistic()) {
+            launchMissile(sl, driver);
+            return;
+        }
         Vec3 muzzle = muzzlePos(w);
         float spread = spread(w);
         Vec3 aim = gunDirection();

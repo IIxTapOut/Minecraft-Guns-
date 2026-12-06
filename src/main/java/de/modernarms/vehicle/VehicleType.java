@@ -59,6 +59,18 @@ public enum VehicleType {
             .turret(new Vec3(0, 2.0, -2.9), 2.0f, 1.2f, 50f, 0f, 3.6)
             .camera(11f).wheels(2.05, 1.0, 0.55).engine(0.8f).cabClearance().exhaust(new Vec3(1.06, 3.05, 1.9))),
     /**
+     * Heavy 8x8 launcher truck with a four-cell missile container. Pick a target on the military map, stop: the
+     * container stands up behind the cab, and each missile flies a fixed ballistic path of up to 2000 blocks to the
+     * target, landing within a scatter circle. Conventional warheads; unarmoured and slow off the road.
+     */
+    MISSILE_TRUCK(new Builder("missile_truck").size(2.9f, 3.1f, 10.8f).health(220f).armor(0f, 0.9f)
+            .drive(0.5, 0.009, 0.035, 1.9f, 1.1f).fuel(260f, 0.010f, 0.001f)
+            .seats(new Vec3(-0.6, 1.55, 4.3), new Vec3(0.6, 1.55, 4.3)).enclosed(2).gunner(1)
+            .weapons(VehicleWeapon.TACTICAL)
+            .turretRing(new Vec3(0, 1.5, -4.6))
+            .turret(new Vec3(0, 2.05, -4.9), 0f, 0.9f, 90f, 0f, 7.0).traverseLimit(0.01f)
+            .camera(14f).wheels(3.6, 1.12, 0.62).engine(0.75f).exhaust(new Vec3(1.12, 3.06, 2.37))),
+    /**
      * Two-seat attack helicopter: flies (space climbs, sprint key sinks, W/S tilt it forwards and back, A/D turn), a
      * 30 mm chain gun in a chin turret that follows the pilot's view, and unguided rockets that leave the wing pods
      * roughly along the nose. Lightly armoured against rifle fire; the rotor has to spin up before it lifts.
@@ -448,7 +460,8 @@ public enum VehicleType {
      * gets the right one without being told:
      * <ul>
      * <li>no view of its own for emplacements, drones (their terminal), turretless vehicles, aircraft without a
-     * separate gunner (the pilot keeps the cockpit) and vehicles whose weapons all fire along the nose or drop;</li>
+     * separate gunner (the pilot keeps the cockpit) and vehicles whose weapons all fire along the nose, drop or are
+     * sent off to map coordinates;</li>
      * <li>{@link Sight#NONE} too for a gunner out in the open (pintle MG on a jeep or boat: he looks over the gun);</li>
      * <li>{@link Sight#LAUNCHER} when the turret carries artillery rockets;</li>
      * <li>{@link Sight#CAMERA} for an aircraft's gunner (sensor turret) and for a gunner sitting in the hull well
@@ -458,7 +471,7 @@ public enum VehicleType {
      */
     static Sight deriveSight(Builder b) {
         if (b.emplacement || b.remote || b.gunPivot == null || b.weapons == null) return Sight.NONE;
-        List<VehicleWeapon> aimed = b.weapons.stream().filter(w -> !w.fixedForward() && !w.dropped()).toList();
+        List<VehicleWeapon> aimed = b.weapons.stream().filter(w -> !w.fixedForward() && !w.dropped() && !w.ballistic()).toList();
         if (aimed.isEmpty() || b.seats == null || b.seats.isEmpty()) return Sight.NONE;
         if (b.aircraft) return b.gunner >= 0 ? Sight.CAMERA : Sight.NONE;
         int seat = Math.max(b.gunner, 0);

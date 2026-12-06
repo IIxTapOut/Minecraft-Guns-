@@ -720,5 +720,17 @@
   "map.modernarms.base_taken": "Eingenommener Stützpunkt",
   "map.modernarms.target": "Ziel",
   "hud.modernarms.map.target": "Ziel %s m · %s°",
-  "message.modernarms.map.none": "Keine Militärkarte dabei"
+  "message.modernarms.map.none": "Keine Militärkarte dabei",
+  "item.modernarms.missile_truck": "Schwerer Raketenwerfer (8x8)",
+  "entity.modernarms.missile_truck": "Schwerer Raketenwerfer (8x8)",
+  "item.modernarms.tactical_missile": "Taktische Rakete",
+  "vehicle_weapon.modernarms.tactical_missile": "Taktische Raketen",
+  "hud.modernarms.missile.no_target": "Kein Ziel - auf der Militärkarte (M) ein Ziel setzen",
+  "hud.modernarms.missile.too_close": "Zu nah: %s m (min. %s m)",
+  "hud.modernarms.missile.target": "Ziel %s m · Streukreis ±%s m · Flugzeit %s s",
+  "hud.modernarms.missile.stop": "Anhalten, um den Startbehälter aufzurichten",
+  "hud.modernarms.missile.raising": "Startbehälter richtet sich auf: %s %%",
+  "hud.modernarms.missile.ready": "Startbereit - Feuer frei",
+  "message.modernarms.missile.no_target": "Kein gültiges Ziel für die Rakete",
+  "message.modernarms.missile.not_raised": "Startbehälter ist nicht aufgerichtet - anhalten und warten"
 }

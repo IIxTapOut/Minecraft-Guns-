@@ -83,6 +83,9 @@ public enum VehicleUpgrade {
     PZH_FCS(VehicleType.PZH2000, 0, "fire_control", List.of("upg_fcs")),
     PZH_CAMO(VehicleType.PZH2000, 1, "camo_net", List.of("upg_camo", "upg_camo_t")),
     M270_FCS(VehicleType.M270, 0, "fire_control", List.of("upg_fcs")),
+    /** Navigation set and data link: the missiles land in a circle half as wide. */
+    MISSILE_FCS(VehicleType.MISSILE_TRUCK, 0, "fire_control", List.of("upg_fcs")),
+    MISSILE_CAMO(VehicleType.MISSILE_TRUCK, 1, "camo_net", List.of("upg_camo", "upg_camo_t")),
     M270_CAMO(VehicleType.M270, 1, "camo_net", List.of("upg_camo", "upg_camo_t")),
     /** Reload crane on the launcher box: the pods are swapped twice as fast. */
     M270_CRANE(VehicleType.M270, 2, "loading_crane", List.of("upg_crane")),

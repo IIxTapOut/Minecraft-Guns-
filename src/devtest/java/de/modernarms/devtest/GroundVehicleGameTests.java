@@ -562,4 +562,67 @@ public class GroundVehicleGameTests {
             });
         });
     }
+
+    /**
+     * The 8x8 missile truck: the container only stands up with a target in range and the truck stopped, nothing
+     * launches before it is upright, and a launched missile climbs out of sight and comes down again - unsteered -
+     * inside the scatter circle around the target, far beyond the simulated area of the launcher.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 900, batch = "missile")
+    public static void missileTruckRaisesItsContainerAndHitsTheMapTarget(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.MISSILE_TRUCK, new Vec3(4.5, 1, 6.5), 0f);
+        ServerPlayer p = player(h);
+        h.assertTrue(v.weapons().equals(java.util.List.of(VehicleWeapon.TACTICAL)), "missile truck weapons");
+        h.assertTrue(VehicleType.MISSILE_TRUCK.sight == VehicleType.Sight.NONE, "the crew stays in the cab");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TACTICAL_MISSILE.get(), 4));
+        v.interact(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(v.getAmmo(VehicleWeapon.TACTICAL) == 4, "four cells loaded: " + v.getAmmo(VehicleWeapon.TACTICAL));
+        p.startRiding(v, true);
+        // too close first, then a point far out behind the test grid
+        Vec3 near = h.absoluteVec(new Vec3(4.5, 1, 80));
+        Vec3 far = h.absoluteVec(new Vec3(4.5, 1, -420));
+        v.designate(near);
+        double[] closest = {Double.MAX_VALUE};
+        boolean[] dived = {false};
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(v.aimState == VehicleEntity.AimState.TOO_CLOSE, "80 blocks is too close: " + v.aimState);
+            h.assertTrue(v.gunPitch > -1f, "container stays down: " + v.gunPitch);
+            v.designate(far);
+        });
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(v.aimState == VehicleEntity.AimState.OK, "target in range: " + v.aimState + " " + v.aimDistance);
+            h.assertTrue(v.gunPitch < -5f, "container going up: " + v.gunPitch + " sol " + v.solution + " parked " + v.parked() + " ground " + v.onGround() + " speed " + v.measuredSpeed);
+            v.setFiring(true);
+        });
+        h.runAfterDelay(22, () -> h.assertTrue(v.getAmmo(VehicleWeapon.TACTICAL) == 4, "nothing launches half raised"));
+        h.runAfterDelay(125, () -> {
+            h.assertTrue(v.onTarget(), "container upright: " + v.gunPitch);
+            v.setFiring(true);
+        });
+        h.runAfterDelay(128, () -> {
+            h.assertTrue(v.getAmmo(VehicleWeapon.TACTICAL) == 3, "one missile away: " + v.getAmmo(VehicleWeapon.TACTICAL));
+            var up = h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(30),
+                    s -> s.kind() == ShellEntity.Kind.BALLISTIC);
+            h.assertTrue(up.size() == 1 && up.get(0).getY() > v.getY() + 8, "climbing out of the container: " + up);
+        });
+        h.runAfterDelay(128 + ShellEntity.BOOST_TICKS + 4, () -> {
+            h.assertTrue(de.modernarms.vehicle.LongRangeStrikes.pending() == 1, "out of sight, still on its way");
+            h.assertTrue(h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(300),
+                    s -> s.kind() == ShellEntity.Kind.BALLISTIC).isEmpty(), "gone from above the launcher");
+        });
+        h.onEachTick(() -> {
+            for (ShellEntity s : h.getLevel().getEntitiesOfClass(ShellEntity.class, new net.minecraft.world.phys.AABB(far, far).inflate(80, 400, 80),
+                    s -> s.kind() == ShellEntity.Kind.BALLISTIC)) {
+                dived[0] = true;
+                closest[0] = Math.min(closest[0], Math.hypot(s.getX() - far.x, s.getZ() - far.z));
+            }
+            if (dived[0] && de.modernarms.vehicle.LongRangeStrikes.pending() == 0
+                    && h.getLevel().getEntitiesOfClass(ShellEntity.class, new net.minecraft.world.phys.AABB(far, far).inflate(80, 400, 80),
+                    s -> s.kind() == ShellEntity.Kind.BALLISTIC).isEmpty()) {
+                double r = v.missileScatter(v.aimDistance);
+                h.assertTrue(closest[0] <= r + 1.5, "came down " + closest[0] + " from the target, scatter " + r);
+                h.succeed();
+            }
+        });
+    }
 }

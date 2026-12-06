@@ -720,5 +720,17 @@
   "map.modernarms.base_taken": "Captured base",
   "map.modernarms.target": "Target",
   "hud.modernarms.map.target": "Target %s m · %s°",
-  "message.modernarms.map.none": "No military map on you"
+  "message.modernarms.map.none": "No military map on you",
+  "item.modernarms.missile_truck": "Heavy Missile Launcher (8x8)",
+  "entity.modernarms.missile_truck": "Heavy Missile Launcher (8x8)",
+  "item.modernarms.tactical_missile": "Tactical Missile",
+  "vehicle_weapon.modernarms.tactical_missile": "Tactical Missiles",
+  "hud.modernarms.missile.no_target": "No target - set one on the military map (M)",
+  "hud.modernarms.missile.too_close": "Too close: %s m (min %s m)",
+  "hud.modernarms.missile.target": "Target %s m · scatter ±%s m · flight time %s s",
+  "hud.modernarms.missile.stop": "Stop to raise the launch container",
+  "hud.modernarms.missile.raising": "Raising launch container: %s %%",
+  "hud.modernarms.missile.ready": "Ready to launch - fire",
+  "message.modernarms.missile.no_target": "No valid target for the missile",
+  "message.modernarms.missile.not_raised": "Launch container not raised - stop and wait"
 }

@@ -30,7 +30,7 @@ public record VehicleTargetPayload(boolean active, double x, double y, double z)
             v.designate(null);
             return;
         }
-        if (Math.hypot(p.x() - v.getX(), p.z() - v.getZ()) > VehicleEntity.MAP_RANGE) return;
+        if (Math.hypot(p.x() - v.getX(), p.z() - v.getZ()) > v.mapRange()) return;
         // the ground there as the server knows it (the client may not have that far out loaded)
         int y = sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
                 net.minecraft.util.Mth.floor(p.x()), net.minecraft.util.Mth.floor(p.z()));

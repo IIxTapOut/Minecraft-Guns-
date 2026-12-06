@@ -291,7 +291,8 @@ nicht entfernt.
   Mit der Maus darüberfahren zeigt Name, Koordinaten und Entfernung.
 * **Ziel setzen:** Rechtsklick auf die Karte (nochmal auf das Ziel = löschen). Solange du die Karte dabei hast,
   zeigt eine Leiste oben im Bild Richtung, Entfernung und Peilung zum Ziel. Sitzt du als Richtschütze in einem
-  **Artilleriefahrzeug**, wird das Ziel sofort an die Feuerleitung übergeben (bis 400 Blöcke).
+  **Artilleriefahrzeug**, wird das Ziel sofort an die Feuerleitung übergeben (bis 400 Blöcke, beim schweren
+  Raketenwerfer bis 2000 Blöcke).
 * Bedienung: Ziehen verschiebt, Mausrad zoomt (1/8 bis 8 Pixel pro Block), Leertaste springt zu dir zurück.
 
 ## Söldner und Beute
@@ -415,6 +416,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Flakpanzer Gepard** | 3, geschützt | 35-mm-Zwillingsflak mit Annäherungszünder | 260 | mittel | 40 % | 180 l |
 | **Panzerhaubitze 2000** | 5 (Fahrer, Richtschütze, 3 im Turm), geschützt | 155-mm-Haubitze, Flach- oder Steilfeuer | 300 | mittel | 40 % | 220 l |
 | **Raketenwerfer M270** (Kette) | 3 in der Panzerkabine | 2 Werferkästen mit je 6 Artillerieraketen | 240 | leicht | 60 % | 200 l |
+| **Schwerer Raketenwerfer** (8×8-LKW) | 2, geschützt in der Kabine | Startbehälter mit 4 taktischen Raketen, bis 2000 Blöcke | 220 | keine | 90 % | 260 l |
 | **Amphibienpanzer** | 8 (Fahrer, Schütze im Turm, 6 hinten), geschützt | 40-mm-Granatwerfer und .50 BMG im Turm | 230 | leicht | 55 % | 200 l |
 | **Patrouillenboot** | 4 (Steuermann, Schütze am Bug, 2 hinten), offen | Doppellafette: .50 BMG und 40-mm-Granatwerfer | 110 (140 mit Bootspanzerung) | keine (Bausatz: leicht) | 100 % (85 %) | 120 l |
 | **Landungsboot** | 8 (Steuermann, MG-Schütze am Heck, 6 Soldaten), offen | .50 BMG am Heck | 160 (200 mit Bootspanzerung) | leicht | 80 % (68 %) | 150 l |
@@ -505,7 +507,7 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
   (Panzergranaten AP/HE, 155-mm-Granaten, 25-mm-Gurt, 30-mm-Patronen, 35-mm-Flakpatronen, 70-mm-Raketen, Panzerabwehrlenkrakete, Artillerieraketen,
   .50 BMG, 7,62×51, 40-mm-Granaten).
   Pro Herstellung gibt es reichlich: Panzergranaten AP/HE je 6, 25-/30-/35-mm-Patronen je 48, 40-mm-Kanonenpatronen 16,
-  70-mm-Raketen 12, Artillerieraketen 12, 155-/105-mm-Granaten je 6, Panzerabwehrlenkraketen 2, Hellfire 4,
+  70-mm-Raketen 12, Artillerieraketen 12, 155-/105-mm-Granaten je 6, Panzerabwehrlenkraketen 2, Hellfire 4, taktische Raketen 2,
   Luft-Luft-Raketen 4, Fliegerbomben 4, Mörsergranaten 8, Täuschkörper 8 – lieber etwas zu viel als stundenlanges Sammeln.
 * **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
 
@@ -556,6 +558,21 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 * **Raketenwerfer M270:** dieselben Artillerieraketen wie der Lkw-Werfer, aber auf Ketten, mit
   Panzerkabine und zwei Werferkästen zu je 6 Raketen. Bau: `Werfer Werfer Panzerplatte` / `Kette Motor Kette` /
   `Panzerplatte Bauplan Panzerplatte`.
+* **Schwerer Raketenwerfer (8×8):** ein langer Vierachser mit einem Startbehälter für **4 taktische Raketen**
+  (konventionelle Sprengköpfe). Er feuert auf einen Punkt, den du auf der **Militärkarte** setzt (Rechtsklick,
+  **150 bis 2000 Blöcke**). Ein Ziel, das schon auf deiner Karte steht, übernimmt die Feuerleitung, sobald du
+  einsteigst. Zum Schuss muss der Lkw **stehen**: Dann richtet sich der Behälter hinten in gut 5 Sekunden
+  **senkrecht auf**. Wer losfährt, legt ihn wieder ab, und vorher startet nichts. Die Rakete steigt mit einer
+  dicken Rauchsäule senkrecht in die Wolken und fliegt dann **ungelenkt** eine feste Bahn. Am Ziel stürzt sie
+  steil aus Richtung des Werfers herab und heult in den letzten Sekunden.
+  * Flugzeit: etwa 9 s auf 150 Blöcke, 20 s auf 2000 Blöcke.
+  * **Streukreis:** ±(6 + 1,2 % der Entfernung), also ±30 Blöcke auf 2000. Der Feuerleitrechner halbiert ihn.
+  * Wirkung: die größte Explosion im Arsenal, mit einem tiefen Krater.
+  * Das Gebiet um den Einschlag wird kurz vorher geladen, die Rakete trifft also auch dort, wo gerade niemand ist.
+  * Das HUD zeigt Entfernung, Streukreis, Flugzeit und den Zustand des Behälters (anhalten / richtet sich auf / startbereit).
+  * Alle 6 s ein Start.
+  * Bau: `Werfer Eisenblock Werfer` / `Rad Motor Rad` / `Rad Bauplan Rad`.
+  * Munition: **Taktische Rakete** (Eisen TNT Eisen / TNT Redstone TNT / Kupfer Schwarzpulver Kupfer → 2).
 * **Amphibienpanzer:** fährt einfach ins Wasser und **schwimmt** (gut 12 km/h, langsamer rückwärts). Der
   Rumpf liegt zur Hälfte über Wasser, am Bug schäumt die Bugwelle. Ans Ufer klettert er über eine
   Blockstufe wieder hinaus. Andere Fahrzeuge gehen in tiefem Wasser unter, und der Motor säuft ab.
@@ -721,6 +738,8 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 | Panzerhaubitze / M270 | Feuerleitrechner | halbe Streuung |
 | Panzerhaubitze / M270 | Tarnnetz | über Wanne und Turm bzw. Werferkasten |
 | M270 | Ladekran | Werferkästen doppelt so schnell nachgeladen |
+| Schwerer Raketenwerfer | Feuerleitrechner | Navigationsgerät und Datenfunk auf dem Kabinendach: halber Streukreis |
+| Schwerer Raketenwerfer | Tarnnetz | über Kabine und Startbehälter |
 | Amphibienpanzer | Nebelwurfanlage, Suchscheinwerfer | wie bei den anderen |
 | Patrouillenboot / Landungsboot | **Bootspanzerung** (Panzerplatte Eisengitter Panzerplatte / – Panzerplatte –) | Schilde an Waffe und Steuerstand: +30 bzw. +40 Lebenspunkte, leicht gepanzert, −15 % Explosionsschaden, 8 % langsamer |
 | Patrouillenboot / Landungsboot | Suchscheinwerfer, Nebelwurfanlage | auf dem T-Top bzw. dem Steuerstand |
@@ -740,6 +759,7 @@ Was ein Geschoss mit Blöcken macht, hängt von seiner Art ab (Standard: an, `te
 | RPG-7, M72, Panzerabwehrlenkrakete | Hohlladung: schmales Loch, 1–2 Blöcke tief durch Stein/Ziegel, tiefer durch Erde und Holz |
 | 120 mm Wuchtgeschoss (AP) | schlägt glatt durch bis zu 4 weiche Blöcke (Holz, Erde) und fliegt weiter; Stein stoppt es |
 | 120 mm HE, 70-mm-Rakete, Mörser, Artillerierakete | Krater: groß in Erde, kaum etwas in Fels; der Rand wird zu grober Erde |
+| Taktische Rakete | der tiefste Krater von allen |
 
 Ein fester Block zwischen Explosion und Ziel schirmt ab (Deckung hinter einer Steinmauer schützt den
 Boden dahinter). Nie beschädigt werden Blöcke mit Inhalt (Truhen, Öfen ...), Flüssigkeiten, unzerstörbare
@@ -844,7 +864,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 142 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 143 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -857,6 +877,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=crew` ein Soldat fährt den Jeep und fliegt den Hubschrauber, du als Schütze mit G-Befehlen und Platztausch,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
+  `-Pscene=missile` der schwere Raketenwerfer: Behälter aufrichten, Start und Einschlag 300 Blöcke weiter,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,
   `-Pscene=drone` Bodenstation, Drohnenkamera mit HUD, Zoom, Wärmebild und Hellfire-Angriff,
   `-Pscene=jets` Startbahn, F-35 im Flug mit Nachbrenner und Raketenabschuss, A-10 mit Bombenvisier und GAU-8,

@@ -355,6 +355,10 @@ public final class VehicleClient {
         float pitchDiff = Mth.lerp(pt, v.prevGunPitch, v.gunPitch) - p.getViewXRot(pt);
         VehicleWeapon wpn = v.weaponOf(p);
         if (wpn == null) return; // driving while the gunner has the guns
+        if (wpn.ballistic()) {
+            drawMissileControl(g, mc, v, cx, cy);
+            return;
+        }
         if (v.type.jet() && !wpn.fixedForward()) return; // bombs and missiles: the jet HUD shows where they go
         if (wpn.fixedForward()) {
             // rockets go along the nose: the circle shows where, the crosshair has to be brought onto the target with it
@@ -378,6 +382,37 @@ public final class VehicleClient {
             int px = mx + (int) Math.round(Math.cos(a) * 7), py = my + (int) Math.round(Math.sin(a) * 7);
             g.fill(px, py, px + 1, py + 1, col);
         }
+    }
+
+    /** Tactical missile: target distance, scatter and flight time, and whether the container is up and ready. */
+    static void drawMissileControl(GuiGraphics g, Minecraft mc, VehicleEntity v, int cx, int cy) {
+        Font font = mc.font;
+        Component line = switch (v.aimState) {
+            case NONE -> Component.translatable("hud.modernarms.missile.no_target");
+            case OUT_OF_RANGE -> Component.translatable("hud.modernarms.artillery.out_of_range", Math.round(v.aimDistance),
+                    Math.round(VehicleWeapon.BALLISTIC_MAX));
+            case TOO_CLOSE -> Component.translatable("hud.modernarms.missile.too_close", Math.round(v.aimDistance),
+                    Math.round(VehicleWeapon.BALLISTIC_MIN));
+            case OK -> Component.translatable("hud.modernarms.missile.target", Math.round(v.aimDistance),
+                    Math.round(v.missileScatter(v.aimDistance)),
+                    Math.round(de.modernarms.vehicle.LongRangeStrikes.flightTicks(v.aimDistance) / 20f));
+        };
+        boolean ok = v.aimState == VehicleEntity.AimState.OK;
+        g.drawCenteredString(font, line, cx, cy + 12, ok ? 0xFFFFFFFF : v.aimState == VehicleEntity.AimState.NONE ? 0xFFBBBBBB : 0xFFFF6040);
+        if (!ok) return;
+        Component state;
+        int color;
+        if (v.onTarget()) {
+            state = Component.translatable("hud.modernarms.missile.ready");
+            color = 0xFF60FF60;
+        } else if (v.solution < 1) {
+            state = Component.translatable("hud.modernarms.missile.stop");
+            color = 0xFFFFC040;
+        } else {
+            state = Component.translatable("hud.modernarms.missile.raising", Math.round(Mth.clamp(-v.gunPitch / 90f, 0f, 1f) * 100));
+            color = 0xFFFFC040;
+        }
+        g.drawCenteredString(font, state, cx, cy + 24, color);
     }
 
     /** Rocket launcher: range to the aim point, whether it can be reached, rockets in the pod. */

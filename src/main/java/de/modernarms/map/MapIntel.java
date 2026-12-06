@@ -73,14 +73,15 @@ public class MapIntel extends SavedData {
     public static void setTarget(ServerPlayer p, @Nullable BlockPos at) {
         if (at == null) {
             p.getPersistentData().remove(TARGET_KEY);
+            if (p.getVehicle() instanceof VehicleEntity v && v.gunner() == p && v.currentWeapon().ballistic()) v.designate(null);
             return;
         }
         int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ());
         BlockPos t = new BlockPos(at.getX(), y, at.getZ());
         p.getPersistentData().putLong(TARGET_KEY, t.asLong());
         // an artillery gunner gets the point laid on straight away, as if picked in the fire control view
-        if (p.getVehicle() instanceof VehicleEntity v && v.gunner() == p && v.currentWeapon().artillery()
-                && Math.hypot(t.getX() + 0.5 - v.getX(), t.getZ() + 0.5 - v.getZ()) <= VehicleEntity.MAP_RANGE)
+        if (p.getVehicle() instanceof VehicleEntity v && v.gunner() == p && (v.currentWeapon().artillery() || v.currentWeapon().ballistic())
+                && Math.hypot(t.getX() + 0.5 - v.getX(), t.getZ() + 0.5 - v.getZ()) <= v.mapRange())
             v.designate(Vec3.atBottomCenterOf(t));
     }
 

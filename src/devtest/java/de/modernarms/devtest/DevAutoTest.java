@@ -179,6 +179,77 @@ public final class DevAutoTest {
         });
     }
 
+    /** The 8x8 missile truck: container down, raised, the launch, and the warhead coming down on a compound 300 blocks out. */
+    private static void missileScenes() {
+        var MT = de.modernarms.vehicle.VehicleType.MISSILE_TRUCK;
+        de.modernarms.vehicle.VehicleEntity[] truck = new de.modernarms.vehicle.VehicleEntity[1];
+        step(20, mc -> {
+            mc.options.hideGui = false;
+            mc.options.renderDistance().set(12);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                // a walled compound out on the plain
+                for (int x = -8; x <= 8; x++)
+                    for (int z = 292; z <= 308; z++)
+                        for (int y = -60; y <= -57; y++)
+                            if (x == -8 || x == 8 || z == 292 || z == 308) lvl.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
+                sp.teleportTo(lvl, 0.5, -60, -6.5, 0f, 0f);
+            });
+        });
+        step(40, mc -> server(mc, sp -> {
+            truck[0] = spawnVehicle(sp.serverLevel(), MT, 0.5, 0.5, 0f, de.modernarms.vehicle.VehicleUpgrade.MISSILE_FCS);
+            boardAsGunner(sp, truck[0]);
+            truck[0].designate(new Vec3(0.5, -60, 300.5));
+        }));
+        step(3, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(130f);
+            mc.player.setXRot(12f);
+        });
+        step(4, mc -> shot(mc, "missile_down"));
+        step(55, mc -> shot(mc, "missile_raising"));
+        step(60, mc -> {
+            mc.player.setYRot(120f);
+            mc.player.setXRot(4f);
+        });
+        step(4, mc -> {
+            shot(mc, "missile_raised");
+            server(mc, sp -> LOG.info("AUTOTEST missile: state {} dist {} pitch {} onTarget {}", truck[0].aimState, truck[0].aimDistance,
+                    truck[0].gunPitch, truck[0].onTarget()));
+        });
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(4, mc -> shot(mc, "missile_launch"));
+        step(14, mc -> {
+            mc.player.setXRot(-25f);
+            shot(mc, "missile_climb");
+        });
+        // over to the compound, to watch it come down
+        step(10, mc -> server(mc, sp -> {
+            sp.stopRiding();
+            sp.teleportTo(sp.serverLevel(), 34.5, -52, 278.5, 52f, 10f);
+        }));
+        for (int t = 0; t < 14; t++) {
+            int k = t;
+            step(t == 0 ? 128 : 3, mc -> {
+                server(mc, sp -> {
+                    var list = sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.ShellEntity.class, sp.getBoundingBox().inflate(200));
+                    LOG.info("AUTOTEST missile shells {} pending {}", list, de.modernarms.vehicle.LongRangeStrikes.pending());
+                });
+                shot(mc, "missile_impact" + k);
+            });
+        }
+        step(20, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void m32Scenes() {
         gunScenes("m32", new String[]{"m32", "m320"}, new int[]{16, 40});
         step(10, mc -> {
@@ -3133,6 +3204,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("milmap")) {
             militaryMapScenes();
+            return;
+        }
+        if (SCENE.equals("missile")) {
+            missileScenes();
             return;
         }
         if (SCENE.equals("m32")) {

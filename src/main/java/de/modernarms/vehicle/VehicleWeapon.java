@@ -54,7 +54,16 @@ public enum VehicleWeapon {
     BOFORS_40("bofors", "autocannon_40mm", 64, 100, 0f, 0f, 6.5f, 0.25f, 0f, ShellEntity.Kind.HE_40_GUN),
     /** Gunship's 105 mm howitzer: one big shell every few seconds, the heaviest punch of the three. */
     HOWITZER_105("howitzer_105", "howitzer_shell_105", 20, 10, 0f, 0f, 6.0f, 0.12f, 0f, ShellEntity.Kind.HE_105),
-    MORTAR_FLARE("mortar_flare", "mortar_flare", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_FLARE);
+    MORTAR_FLARE("mortar_flare", "mortar_flare", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_FLARE),
+    /**
+     * Heavy tactical missile from the 8x8 launcher's container: launched upright, it flies a fixed ballistic path to
+     * the map coordinates it was given before launch (no seeker, no guidance) and lands somewhere inside a scatter
+     * circle that grows with the distance. Conventional high-explosive warhead.
+     */
+    TACTICAL("tactical_missile", "tactical_missile", 4, 10, 0f, 0f, 0.6f, 0f, 0f, ShellEntity.Kind.BALLISTIC);
+
+    /** Shortest and longest distance the tactical missile can be sent (blocks). */
+    public static final double BALLISTIC_MIN = 150, BALLISTIC_MAX = 2000;
 
     public final String id;
     /** Ammo item id (modernarms namespace) and how many rounds the vehicle can store. */
@@ -97,6 +106,11 @@ public enum VehicleWeapon {
     /** Indirect fire: the launcher elevates itself to land on the aim point instead of following the view. */
     public boolean artillery() {
         return this == ROCKETS || mortar() || howitzer();
+    }
+
+    /** Fired upright at map coordinates and flown to them out of sight: its own fire control, no artillery view. */
+    public boolean ballistic() {
+        return this == TACTICAL;
     }
 
     /** Artillery rockets from a launcher (not a gun barrel): ripple-fired from a pod on a turntable. */

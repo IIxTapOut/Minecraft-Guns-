@@ -1402,3 +1402,29 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in MAP.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- long-range missile truck
+shaped('missile_truck', ['DXD', 'WEW', 'WZW'], {'D': 'minecraft:dispenser', 'X': X, 'E': M('engine'), 'W': M('wheel'), 'Z': ZA}, M('missile_truck'))
+shaped('tactical_missile', ['ITI', 'TRT', 'CGC'], {'I': I, 'T': 'minecraft:tnt', 'R': 'minecraft:redstone', 'C': C, 'G': G},
+       M('tactical_missile'), 2, group='ammo')
+MISSILE = {
+    'item.modernarms.missile_truck': ('Schwerer Raketenwerfer (8x8)', 'Heavy Missile Launcher (8x8)'),
+    'entity.modernarms.missile_truck': ('Schwerer Raketenwerfer (8x8)', 'Heavy Missile Launcher (8x8)'),
+    'item.modernarms.tactical_missile': ('Taktische Rakete', 'Tactical Missile'),
+    'vehicle_weapon.modernarms.tactical_missile': ('Taktische Raketen', 'Tactical Missiles'),
+    'hud.modernarms.missile.no_target': ('Kein Ziel - auf der Militärkarte (M) ein Ziel setzen', 'No target - set one on the military map (M)'),
+    'hud.modernarms.missile.too_close': ('Zu nah: %s m (min. %s m)', 'Too close: %s m (min %s m)'),
+    'hud.modernarms.missile.target': ('Ziel %s m · Streukreis ±%s m · Flugzeit %s s', 'Target %s m · scatter ±%s m · flight time %s s'),
+    'hud.modernarms.missile.stop': ('Anhalten, um den Startbehälter aufzurichten', 'Stop to raise the launch container'),
+    'hud.modernarms.missile.raising': ('Startbehälter richtet sich auf: %s %%', 'Raising launch container: %s %%'),
+    'hud.modernarms.missile.ready': ('Startbereit - Feuer frei', 'Ready to launch - fire'),
+    'message.modernarms.missile.no_target': ('Kein gültiges Ziel für die Rakete', 'No valid target for the missile'),
+    'message.modernarms.missile.not_raised': ('Startbehälter ist nicht aufgerichtet - anhalten und warten', 'Launch container not raised - stop and wait'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in MISSILE.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

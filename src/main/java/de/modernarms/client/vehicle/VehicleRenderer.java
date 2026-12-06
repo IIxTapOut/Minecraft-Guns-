@@ -140,7 +140,9 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         for (int i = 0; i < VehicleEntity.POD_TUBES; i++) {
             ModelPart r = byName.get("rkt_" + i);
             int tube = i;
-            if (r != null) toggles.add(new Toggle(r, v -> tube >= v.podFired()
+            if (r == null) continue;
+            if (type.weapons.contains(VehicleWeapon.TACTICAL)) toggles.add(new Toggle(r, v -> tube < v.getAmmo(VehicleWeapon.TACTICAL)));
+            else toggles.add(new Toggle(r, v -> tube >= v.podFired()
                     && tube < v.podFired() + v.getAmmo(VehicleWeapon.ROCKETS)));
         }
         // canopy glass: seen from the seat it would only be in the way

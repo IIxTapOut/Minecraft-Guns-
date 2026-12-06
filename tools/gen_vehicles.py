@@ -1359,6 +1359,113 @@ def rocket_truck():
     return root, Painter('rocket_truck', 'olive')
 
 
+def missile_truck():
+    """8x8 heavy launcher truck: a wide cab-over cab, four axles and a long launch container with four missile cells
+    that lies flat on the deck for driving and is raised upright around its rear hinge to fire."""
+    root = Part('root')
+    body = root.child('body')
+    # frame and deck
+    body.sym(0.45, 0.66, 0.78, 1.06, -5.3, 5.0, 'dark')
+    for z in (-5.0, -3.1, -1.2, 0.7, 2.4, 4.0):
+        body.b(-0.66, 0.66, 0.82, 0.98, z, z + 0.14, 'dark')          # cross members
+    body.b(-1.3, 1.3, 1.3, 1.45, -5.35, 1.95, 'paint')                # deck
+    body.sym(1.28, 1.34, 1.08, 1.45, -5.35, 1.95, 'paint')            # deck edge
+    for z in (-3.1, 3.4):
+        body.sym(0.78, 1.38, 1.3, 1.34, z - 1.45, z + 0.05, 'dark')   # mudguards over the axle pairs
+    body.sym(0.78, 1.38, 1.3, 1.34, -3.15 + 0.0, -2.0, 'dark')
+    # cab: wide, flat-fronted, sitting over the front axles
+    door_win = [(4.35, 4.95, 2.25, 2.66), (3.65, 4.2, 2.25, 2.66)]
+    body.shell(-1.38, 1.38, 1.2, 2.75, 3.35, 5.25, 0.06, 'paint',
+               {'front': [(-1.24, -0.06, 2.22, 2.68), (0.06, 1.24, 2.22, 2.68)], 'right': door_win, 'left': door_win},
+               glass_part=root.child('canopy'))
+    body.b(-1.4, 1.4, 2.75, 2.86, 3.33, 5.27, 'paint')                # roof
+    body.b(-1.2, 1.2, 2.86, 2.95, 3.6, 4.9, 'paint')                  # roof hump
+    body.b(-0.9, -0.4, 2.95, 3.0, 4.0, 4.5, 'dark')                   # hatch
+    # inside: dashboard, wheel, seat backs
+    body.b(-1.3, 1.3, 1.9, 2.2, 4.95, 5.19, 'dark')
+    body.b(-0.78, -0.42, 2.02, 2.28, 4.82, 4.86, 'black')
+    body.b(-0.65, -0.55, 1.98, 2.08, 4.86, 4.94, 'black')
+    for x in (-0.6, 0.6):
+        body.b(x - 0.28, x + 0.28, 1.42, 2.3, 3.75, 3.85, 'dark')
+    body.sym(1.38, 1.42, 1.25, 2.72, 4.25, 4.3, 'dark')               # door seams
+    body.sym(1.38, 1.42, 1.8, 1.85, 4.5, 4.8, 'dark')                 # handles
+    body.sym(1.4, 1.5, 2.25, 2.3, 4.95, 5.0, 'dark')                  # mirror arms
+    body.sym(1.48, 1.55, 1.95, 2.5, 4.94, 5.02, 'dark')
+    body.sym(1.0, 1.38, 0.86, 0.92, 4.4, 4.95, 'dark')                # steps
+    # front: grille, lights, bumper
+    body.b(-0.8, 0.8, 1.3, 2.0, 5.25, 5.28, 'dark')
+    for i in range(6):
+        y = 1.36 + i * 0.11
+        body.b(-0.76, 0.76, y, y + 0.05, 5.28, 5.3, 'black')
+    body.sym(0.95, 1.25, 1.32, 1.52, 5.25, 5.3, 'light')
+    body.sym(0.98, 1.2, 1.57, 1.63, 5.25, 5.29, 'amber')
+    body.b(-1.4, 1.4, 0.78, 1.04, 5.1, 5.45, 'dark')
+    body.sym(0.6, 0.74, 0.82, 0.98, 5.45, 5.58, 'dark')               # tow hooks
+    # equipment and engine compartment between cab and deck, exhaust stack, air intakes
+    body.b(-1.3, 1.3, 1.1, 2.55, 2.0, 3.3, 'paint')
+    for z in (2.2, 2.55, 2.9):
+        body.sym(1.3, 1.32, 1.5, 2.3, z, z + 0.25, 'dark')            # louvres
+    body.b(1.05, 1.19, 2.55, 3.0, 2.3, 2.44, 'dark')
+    body.b(1.03, 1.21, 3.0, 3.06, 2.28, 2.46, 'black')
+    body.b(-1.2, -0.85, 2.55, 2.75, 2.2, 2.9, 'dark')                 # intake box
+    # side lockers between the axle pairs
+    body.sym(0.9, 1.32, 0.6, 1.25, -1.6, 1.7, 'paint')
+    for z in (-1.4, -0.3, 0.8):
+        body.sym(1.32, 1.34, 0.7, 1.15, z, z + 0.9, 'dark')
+    # rear: bumper, lights, stabiliser jacks either side of the hinge
+    body.b(-1.3, 1.3, 0.8, 1.02, -5.45, -5.3, 'dark')
+    body.sym(0.9, 1.15, 0.92, 1.04, -5.47, -5.43, 'redlight')
+    body.sym(1.0, 1.24, 0.55, 1.3, -5.2, -4.9, 'dark')
+    body.sym(0.94, 1.3, 0.47, 0.55, -5.28, -4.82, 'steel')
+    body.sym(1.0, 1.24, 0.55, 1.3, 1.5, 1.8, 'dark')
+    body.sym(0.94, 1.3, 0.47, 0.55, 1.42, 1.88, 'steel')
+    # front cradle the container rests on when lowered
+    body.sym(0.7, 0.95, 1.45, 1.95, 1.55, 1.85, 'dark')
+    # wheels: 8x8, the two front axles steer
+    for name, x, z in (('wheel_fl', -1.12, 4.05), ('wheel_fr', 1.12, 4.05), ('wheel_f2l', -1.12, 2.75), ('wheel_f2r', 1.12, 2.75),
+                       ('wheel_ml', -1.12, -2.4), ('wheel_mr', 1.12, -2.4), ('wheel_rl', -1.12, -3.75), ('wheel_rr', 1.12, -3.75)):
+        wh = root.child(name, (x, 0.62, z))
+        wh.cyl_x(name + '_tyre', x, 0.62, z, 0.62, 0.46, 'tire', n=6)
+        sg = 1 if x > 0 else -1
+        wh.cyl_x(name + '_hub', x + sg * 0.03, 0.62, z, 0.32, 0.44, 'paint', n=4)
+        wh.cyl_x(name + '_cap', x + sg * 0.05, 0.62, z, 0.11, 0.44, 'dark', n=2)
+    # hinge block at the back of the deck: the container swings up around it (it does not traverse)
+    tur = root.child('turret', (0, 1.5, -4.6))
+    tur.b(-1.1, 1.1, 1.45, 1.62, -5.3, -4.3, 'dark')
+    tur.sym(0.9, 1.1, 1.62, 2.3, -5.15, -4.65, 'paint')               # hinge brackets
+    tur.sym(1.1, 1.18, 1.95, 2.15, -5.0, -4.8, 'steel')               # hinge pins
+    gun = tur.child('gun', (0, 2.05, -4.9))
+    # launch container: four cells, end caps, stiffening ribs and rails
+    gun.b(-1.12, 1.12, 1.62, 1.7, -5.2, 2.0, 'paint')                 # floor
+    gun.b(-1.12, 1.12, 2.9, 2.98, -5.2, 2.0, 'paint')                 # lid
+    gun.sym(1.04, 1.12, 1.7, 2.9, -5.2, 2.0, 'paint')                 # side walls
+    for z in (-4.6, -3.1, -1.6, -0.1, 1.3):
+        gun.sym(1.12, 1.17, 1.6, 3.0, z, z + 0.14, 'dark')            # ribs
+        gun.b(-1.17, 1.17, 2.98, 3.03, z, z + 0.14, 'dark')
+    gun.sym(1.17, 1.22, 2.2, 2.3, -4.8, 1.8, 'steel')                 # lifting rails
+    gun.b(-1.08, 1.08, 1.66, 2.96, -5.3, -5.2, 'dark')                # rear (exhaust) cover
+    gun.b(-1.1, 1.1, 1.64, 2.98, 2.0, 2.06, 'dark')                   # front cover frame
+    for i in range(4):
+        x, y = (-0.52 if i % 2 == 0 else 0.52), (2.0 if i < 2 else 2.6)
+        gun.b(x - 0.42, x + 0.42, y - 0.24, y + 0.26, 2.06, 2.08, 'black')   # cell openings
+        r = gun.child(f'rkt_{i}')
+        r.b(x - 0.2, x + 0.2, y - 0.2, y + 0.2, 1.9, 2.12, 'steel')          # missile nose in its cell
+        r.b(x - 0.1, x + 0.1, y - 0.1, y + 0.1, 2.12, 2.22, 'steel')
+    gun.beam('ram', -0.16, 0.16, (-4.3, 1.62), (-3.2, 1.62), 0.16, 'steel')   # erector ram under the floor
+    # ---- upgrades
+    fcs = root.child('upg_fcs')
+    fcs.b(0.8, 0.95, 2.95, 3.6, 3.75, 3.9, 'dark')                    # mast on the cab roof
+    fcs.b(0.68, 1.08, 3.6, 3.85, 3.6, 4.05, 'dark')                   # navigation and data link head
+    fcs.b(0.72, 1.04, 3.65, 3.8, 4.05, 4.07, 'glass')
+    fcs.b(-1.0, -0.96, 2.95, 3.9, 3.7, 3.74, 'black')                 # whip antenna
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_cab', -1.4, 1.4, 2.97, 3.4, 5.2, 21, drape=0.32)
+    camo_t = gun.child('upg_camo_t')
+    camo_net(camo_t, 'camo_box', -1.15, 1.15, 3.03, -5.1, 1.9, 22, drape=0.4)
+    split_long(root, 1.3)
+    return root, Painter('missile_truck', 'olive')
+
+
 def helicopter():
     """Two-seat attack helicopter after the AH-64 Apache: a deep, slab-sided fuselage whose flat canopy panes sit flush
     with its sides (gunner low in front, pilot raised behind, the roof line running on into the transmission hump),
@@ -2975,7 +3082,7 @@ def ac130():
     return scale_vehicle(root, AC130_K, tex=2), Painter('ac130', 'ghost')
 
 
-VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck,
+VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck, 'missile_truck': missile_truck,
             'attack_helicopter': helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,

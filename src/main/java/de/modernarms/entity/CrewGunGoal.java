@@ -42,7 +42,7 @@ public class CrewGunGoal extends Goal {
     @Override
     public boolean canUse() {
         VehicleEntity v = station();
-        return v != null && (indirect || !v.currentWeapon().artillery());
+        return v != null && (indirect || !v.currentWeapon().artillery()) && !v.currentWeapon().ballistic();
     }
 
     @Override
