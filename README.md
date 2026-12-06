@@ -357,11 +357,22 @@ Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Mun
 (AP ↔ HE kostet eine Nachladezeit; während das MG feuert, lädt die Kanone weiter), **R** feuert die Nebelwurfanlage ab, **J** schaltet den Suchscheinwerfer.
 Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
 
-**Kamera:** Jedes Fahrzeug lässt sich aus der **Ego-Sicht** (vom Sitz aus, mit Cockpit bzw. Innenraum) oder mit der
-**Verfolgerkamera** steuern. **F5** wechselt zwischen beiden (die Sicht von vorn wird im Fahrzeug übersprungen).
-Die Wahl wird getrennt für Luft- und Bodenfahrzeuge gemerkt, auch über Neustarts hinweg
-(`config/modernarms-camera.properties`); beim Aussteigen kehrt die Kamera zur vorherigen Ansicht zurück.
-Stationäre Waffen behalten die Ansicht, mit der du einsteigst.
+**Kamera:** Jedes Fahrzeug lässt sich in der **Ego-Sicht** oder mit der **Verfolgerkamera** steuern; **F5** wechselt
+zwischen beiden (die Sicht von vorn wird übersprungen). Die Wahl wird getrennt für Luft- und Bodenfahrzeuge gemerkt,
+auch über Neustarts (`config/modernarms-camera.properties`); beim Aussteigen kehrt die vorherige Ansicht zurück.
+Was „Ego-Sicht“ heißt, hängt von deiner Aufgabe im Fahrzeug ab – wie in den großen Militär-Shootern:
+
+| Wer | Ego-Sicht |
+|---|---|
+| Fahrer ohne Turm, Mitfahrer, Piloten | vom Sitz: Fahrerhaus, Cockpit mit Instrumenten (Jets mit HUD), aus der Luke |
+| Wer den Turm bedient: Kampf- und Schützenpanzer, Stryker, Gepard, Panzerhaubitze, Amphibienpanzer | **Richtschützen-Optik**: rundes Sichtfeld am Geschütz, Zielwinkel mit Strichplatte und Entfernungsmarken, 3,4× – Rechtsklick zoomt auf 8,7× |
+| Waffenstation (MRAP, Fennek), Bugturm des Kampfhubschraubers, Sensorkugel der AC-130 (Schützensitz) | **TV-Kamera**: Eckmarken, Fadenkreuz, Azimut/Elevation, Zoom WFOV/NFOV |
+| Raketenwerfer, M270 | **Werferkamera** über der Batterie, entlang der Werferrichtung, mit Feuerleitung (Entfernung, Ziel erfasst) |
+
+Die Optik hängt am Turm: Die Maus gibt die Richtung vor, Turm und Kanone folgen mit ihrer echten
+Richtgeschwindigkeit, eine orange Raute zeigt, wohin sie gerade schwenken. Unten zeigt ein kleines Symbol, wie die
+Wanne zum Turm steht. Beim Zoomen wird die Maus entsprechend feiner. Stationäre Waffen behalten die Ansicht, mit der
+du einsteigst.
 
 **Besatzung:** Jedes bewaffnete Fahrzeug hat einen **Richtschützen-Sitz** (Geländewagen: am MG hinten,
 Panzer/Schützenpanzer: im Turm, Raketenwerfer: Beifahrer, Hubschrauber: vorderer Sitz). Wer dort sitzt,
@@ -742,4 +753,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=jets2` Eurofighter und B-21 (am Boden, im Flug, Bombenteppich), `-Pscene=explosions` Explosionen
   von 40-mm-Granate bis Fliegerbombe, `-Pscene=gunship` AC-130 am Boden, Cockpit, Autopilot-Kreis und Feuer
   auf eine Panzerkolonne, `-Pscene=povs` die Ego-Sicht aus Schützenpanzer, MRAP, LKW, M270, AAV, Jeep, A-10 und
-  AC-130 sowie den F5-Wechsel, `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen.
+  AC-130 sowie den F5-Wechsel, `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen,
+  `-Pscene=sights` Richtschützen-Optiken, TV-Kameras und Werferkameras (inkl. Zoom und Turmschwenk).

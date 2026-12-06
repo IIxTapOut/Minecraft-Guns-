@@ -749,6 +749,87 @@ public final class DevAutoTest {
         }
     }
 
+    /** First person through the turret: gunner's sights, TV cameras, the launcher camera; zoom and a turret slewing. */
+    private static void sightScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                for (int x = -14; x <= 14; x++)
+                    for (int z = -12; z <= 40; z++)
+                        lvl.setBlock(new BlockPos(x, -61, z), (x == 0 && (z / 3) % 2 == 0 ? Blocks.WHITE_CONCRETE : Blocks.GRAY_CONCRETE).defaultBlockState(), 2);
+                // something to aim at
+                for (int i = 0; i < 3; i++) spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.JEEP, -6.5 + i * 6, 30.5, 90f);
+            });
+        });
+        Object[][] cases = {
+                {de.modernarms.vehicle.VehicleType.HELICOPTER, true}, {de.modernarms.vehicle.VehicleType.AC130, true},
+                {de.modernarms.vehicle.VehicleType.TANK, false}, {de.modernarms.vehicle.VehicleType.IFV, false},
+                {de.modernarms.vehicle.VehicleType.GEPARD, false}, {de.modernarms.vehicle.VehicleType.MRAP, false},
+                {de.modernarms.vehicle.VehicleType.ROCKET_TRUCK, false}, {de.modernarms.vehicle.VehicleType.M270, false}};
+        for (Object[] c : cases) {
+            var type = (de.modernarms.vehicle.VehicleType) c[0];
+            boolean gunnerSeat = (Boolean) c[1];
+            String n = type.name().toLowerCase();
+            step(5, mc -> server(mc, sp -> {
+                var old = sp.getVehicle();
+                sp.stopRiding();
+                if (old != null) {
+                    old.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+                    old.discard();
+                }
+                var v = spawnVehicle(sp.serverLevel(), type, 0.5, 4.5, 0f);
+                if (type == de.modernarms.vehicle.VehicleType.AC130) v.setPos(0.5, -40, 4.5);
+                if (gunnerSeat) {
+                    // a pilot up front, the player takes the gun
+                    var pilot = de.modernarms.registry.ModEntities.SOLDIER.get().create(sp.serverLevel());
+                    pilot.moveTo(0.5, -60, 4.5);
+                    pilot.setNoAi(true);
+                    sp.serverLevel().addFreshEntity(pilot);
+                    pilot.startRiding(v, true);
+                }
+                sp.startRiding(v, true);
+                if (gunnerSeat) {
+                    // vanilla puts a boarding player in front of a non-player: swap back, the player is the gunner
+                    try {
+                        var f = net.minecraft.world.entity.Entity.class.getDeclaredField("passengers");
+                        f.setAccessible(true);
+                        var list = new java.util.ArrayList<>(v.getPassengers());
+                        java.util.Collections.reverse(list);
+                        f.set(v, com.google.common.collect.ImmutableList.copyOf(list));
+                        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPassengersPacket(v));
+                    } catch (ReflectiveOperationException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                }
+            }));
+            step(25, mc -> {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                float yaw = mc.player.getVehicle().getYRot() + (type == de.modernarms.vehicle.VehicleType.AC130 ? -90f : 0f);
+                mc.player.setYRot(yaw);
+                mc.player.setXRot(type == de.modernarms.vehicle.VehicleType.AC130 ? 40f : 3f);
+            });
+            step(30, mc -> shot(mc, "sight_" + n));
+            if (type == de.modernarms.vehicle.VehicleType.TANK) {
+                // swing the mouse: the turret lags behind, the marker shows where it is going
+                step(1, mc -> mc.player.setYRot(mc.player.getYRot() + 70f));
+                step(6, mc -> shot(mc, "sight_tank_slew"));
+                step(1, mc -> mc.player.setYRot(mc.player.getYRot() - 70f));
+                step(30, mc -> mc.options.keyUse.setDown(true));
+                step(12, mc -> shot(mc, "sight_tank_zoom"));
+                step(1, mc -> mc.options.keyUse.setDown(false));
+            }
+        }
+        step(2, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        step(15, mc -> shot(mc, "sight_f5_chase"));
+        step(20, mc -> {});
+    }
+
     /** The reloading press on a bench, brass on the ground and the cases in the hotbar. */
     private static void reloadScenes() {
         step(20, mc -> {
@@ -2381,6 +2462,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("explosions")) {
             explosionScenes();
+            return;
+        }
+        if (SCENE.equals("sights")) {
+            sightScenes();
             return;
         }
         if (SCENE.equals("reload")) {

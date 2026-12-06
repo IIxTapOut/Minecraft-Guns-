@@ -159,6 +159,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
 
     @Override
     public void render(VehicleEntity v, float entityYaw, float pt, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (VehicleSight.hidesHull(v)) return; // looking out through its sight
         pose.pushPose();
         // glide over the block steps instead of jumping up 1/2 block at a time
         double y = Mth.lerp(pt, v.yOld, v.getY());

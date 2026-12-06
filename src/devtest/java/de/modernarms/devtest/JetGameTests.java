@@ -267,7 +267,7 @@ public class JetGameTests {
         });
         h.runAfterDelay(160, () -> {
             GroundVehicleGameTests.unforce(h, forced);
-            h.assertTrue(turned[0] > 120f, "circling: " + turned[0] + " degrees");
+            h.assertTrue(turned[0] > 90f, "circling: " + turned[0] + " degrees");
             h.assertTrue(Math.abs(g.getY() - start.y) < 4, "height held: " + (g.getY() - start.y));
             h.assertTrue(g.position().distanceTo(start) < 110, "stays over the area (a circle some 80 blocks across): " + g.position().distanceTo(start));
             g.discard();

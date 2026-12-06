@@ -195,8 +195,10 @@ public final class VehicleClient {
         int w = g.guiWidth(), h = g.guiHeight();
         float pt = dt.getGameTimeDeltaPartialTick(true);
 
-        if (driver && !ArtilleryView.active()) drawAim(g, mc, v, pt, w, h);
-        if (v.type.jet() && (driver || v.weaponOf(mc.player) != null)) JetHud.render(g, mc, v, pt, w, h);
+        if (VehicleSight.active() == v) VehicleSight.renderOverlay(g, mc, v, pt, w, h);
+        else if (driver && !ArtilleryView.active()) drawAim(g, mc, v, pt, w, h);
+        // (the gunner in the sensor picture does not need the pilot's flight instruments)
+        if (v.type.jet() && (driver || v.weaponOf(mc.player) != null) && VehicleSight.active() != v) JetHud.render(g, mc, v, pt, w, h);
 
         int x = 10, y = h - 72;
         boolean extra = v.hasSmoke() || v.hasCamo() || v.type.aircraft;
@@ -326,7 +328,7 @@ public final class VehicleClient {
     }
 
     /** Rocket launcher: range to the aim point, whether it can be reached, rockets in the pod. */
-    private static void drawFireControl(GuiGraphics g, Minecraft mc, VehicleEntity v, int cx, int cy, boolean aligned) {
+    static void drawFireControl(GuiGraphics g, Minecraft mc, VehicleEntity v, int cx, int cy, boolean aligned) {
         Font font = mc.font;
         boolean fcs = v.has(de.modernarms.vehicle.VehicleUpgrade.TRUCK_FCS) || v.currentWeapon().mortar();
         Component line = switch (v.aimState) {
