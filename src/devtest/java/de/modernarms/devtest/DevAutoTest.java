@@ -2716,7 +2716,22 @@ public final class DevAutoTest {
             LOG.info("AUTOTEST base: patrol at {}", jeepAt[0]);
             core[0].sendHelicopter(lvl);
         }));
-        step(400, mc -> server(mc, sp -> {
+        double[] track = {0};
+        Vec3[] lastAt = {null};
+        for (int i = 0; i < 10; i++) {
+            step(40, mc -> server(mc, sp -> {
+                if (core[0] == null) return;
+                for (var v : sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(core[0].getBlockPos()).inflate(80),
+                        v -> v.type == de.modernarms.vehicle.VehicleType.JEEP && v.getFirstPassenger() instanceof de.modernarms.entity.MercenaryEntity m && m.patrolling())) {
+                    if (lastAt[0] != null) track[0] += v.position().distanceTo(lastAt[0]);
+                    lastAt[0] = v.position();
+                    Vec3 c = Vec3.atCenterOf(core[0].getBlockPos());
+                    LOG.info("AUTOTEST base: patrol track {} angle {} r {}", (int) track[0],
+                            (int) Math.toDegrees(Math.atan2(v.getZ() - c.z, v.getX() - c.x)), (int) Math.hypot(v.getX() - c.x, v.getZ() - c.z));
+                }
+            }));
+        }
+        step(10, mc -> server(mc, sp -> {
             if (core[0] == null) return;
             ServerLevel lvl = sp.serverLevel();
             for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(core[0].getBlockPos()).inflate(150),
