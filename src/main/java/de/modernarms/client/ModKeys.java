@@ -27,5 +27,9 @@ public final class ModKeys {
     public static final KeyMapping NVG = new KeyMapping("key.modernarms.nvg", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY);
 
+    /** Vehicle's special ability (artillery map view, ...). */
+    public static final KeyMapping ABILITY = new KeyMapping("key.modernarms.vehicle_ability", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+
     private ModKeys() {}
 }

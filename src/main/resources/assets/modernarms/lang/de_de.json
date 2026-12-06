@@ -465,5 +465,9 @@
   "message.modernarms.mark.target": "Markiert: %s (%s m)",
   "message.modernarms.mark.point": "Punkt markiert (%s m)",
   "message.modernarms.mark.nothing": "Kein Ziel in Reichweite",
-  "hud.modernarms.binoculars.hint": "Linksklick: Ziel markieren"
+  "hud.modernarms.binoculars.hint": "Linksklick: Ziel markieren",
+  "key.modernarms.vehicle_ability": "Fahrzeug-Fähigkeit",
+  "hud.modernarms.map.title": "Kartenansicht – Feuerleitung",
+  "hud.modernarms.map.controls": "Maus/WASD: Ziel verschieben · Mausrad: Höhe · Linksklick: Feuer · %s: zurück",
+  "message.modernarms.vehicle.no_ability": "Dieses Fahrzeug hat keine Sonderfähigkeit"
 }

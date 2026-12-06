@@ -465,5 +465,9 @@
   "message.modernarms.mark.target": "Marked: %s (%s m)",
   "message.modernarms.mark.point": "Point marked (%s m)",
   "message.modernarms.mark.nothing": "Nothing in range",
-  "hud.modernarms.binoculars.hint": "Left-click: mark target"
+  "hud.modernarms.binoculars.hint": "Left-click: mark target",
+  "key.modernarms.vehicle_ability": "Vehicle ability",
+  "hud.modernarms.map.title": "Map view – fire control",
+  "hud.modernarms.map.controls": "Mouse/WASD: move target · Wheel: height · Left-click: fire · %s: back",
+  "message.modernarms.vehicle.no_ability": "This vehicle has no special ability"
 }

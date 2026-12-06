@@ -953,3 +953,19 @@ write(f'data/{MOD}/tags/block/bulletproof.json', {'values': [
     'minecraft:obsidian', 'minecraft:crying_obsidian', 'minecraft:reinforced_deepslate', 'minecraft:netherite_block',
     'minecraft:ancient_debris', 'minecraft:respawn_anchor', 'minecraft:enchanting_table', 'minecraft:end_portal_frame',
     'minecraft:bedrock', 'minecraft:barrier']})
+
+# ---------------------------------------------------------------- vehicle crews and abilities
+CREW = {
+    'key.modernarms.vehicle_ability': ('Fahrzeug-Fähigkeit', 'Vehicle ability'),
+    'hud.modernarms.map.title': ('Kartenansicht – Feuerleitung', 'Map view – fire control'),
+    'hud.modernarms.map.controls': ('Maus/WASD: Ziel verschieben · Mausrad: Höhe · Linksklick: Feuer · %s: zurück',
+                                    'Mouse/WASD: move target · Wheel: height · Left-click: fire · %s: back'),
+    'message.modernarms.vehicle.no_ability': ('Dieses Fahrzeug hat keine Sonderfähigkeit', 'This vehicle has no special ability'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in CREW.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

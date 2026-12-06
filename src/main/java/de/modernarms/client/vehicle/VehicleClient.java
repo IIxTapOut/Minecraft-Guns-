@@ -94,6 +94,12 @@ public final class VehicleClient {
             v.inputSteer = p.input.leftImpulse;
             v.inputBrake = p.input.jumping;
             v.inputDown = v.type.aircraft && mc.screen == null && mc.options.keySprint.isDown();
+            if (ArtilleryView.active()) {
+                // WASD moves the map
+                v.inputForward = v.inputSteer = 0;
+                v.inputBrake = true;
+                v.inputDown = false;
+            }
             while (ModKeys.FLASHLIGHT.consumeClick()) send(Action.LIGHT, true);
         }
         VehicleEntity op = operated();
@@ -105,6 +111,7 @@ public final class VehicleClient {
             }
             while (ModKeys.FIRE_MODE.consumeClick()) send(Action.SWITCH_WEAPON, true);
             while (ModKeys.RELOAD.consumeClick()) send(Action.SMOKE, true);
+            while (ModKeys.ABILITY.consumeClick()) if (!ArtilleryView.toggle(mc)) send(Action.ABILITY, true);
         } else if (fireSent) {
             fireSent = false;
         }
@@ -175,7 +182,7 @@ public final class VehicleClient {
         int w = g.guiWidth(), h = g.guiHeight();
         float pt = dt.getGameTimeDeltaPartialTick(true);
 
-        if (driver) drawAim(g, mc, v, pt, w, h);
+        if (driver && !ArtilleryView.active()) drawAim(g, mc, v, pt, w, h);
 
         int x = 10, y = h - 72;
         boolean extra = v.hasSmoke() || v.hasCamo() || v.type.aircraft;
@@ -211,12 +218,12 @@ public final class VehicleClient {
             float frac = reload <= 0 ? 1f : 1f - (float) reload / v.podReloadTicks();
             g.fill(x, y + 48, x + pw, y + 50, 0xFF202020);
             g.fill(x, y + 48, x + Math.round(pw * Mth.clamp(frac, 0f, 1f)), y + 50, reload <= 8 ? 0xFF60D060 : 0xFFE0A030);
-            if (driver && reload > 8) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.pod_loading"), w / 2, h / 2 + 26, 0xFFE0A030);
+            if (driver && reload > 8 && !ArtilleryView.active()) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.pod_loading"), w / 2, h / 2 + 26, 0xFFE0A030);
         } else if (wpn.singleShot()) {
             float frac = reload <= 0 ? 1f : 1f - reload / wpn.ticksPerShot();
             g.fill(x, y + 48, x + pw, y + 50, 0xFF202020);
             g.fill(x, y + 48, x + Math.round(pw * Mth.clamp(frac, 0f, 1f)), y + 50, reload <= 0 ? 0xFF60D060 : 0xFFE0A030);
-            if (driver && reload > 0) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.loading"), w / 2,
+            if (driver && reload > 0 && !ArtilleryView.active()) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.loading"), w / 2,
                     h / 2 + (wpn.artillery() ? 26 : 14), 0xFFE0A030);
         }
         if (v.hasSmoke() || v.hasFlares()) {

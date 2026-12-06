@@ -285,8 +285,8 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | Fahrzeug | Plätze | Waffen | Lebenspunkte | Panzerung | Explosionsschaden | Tank |
 |---|---|---|---|---|---|---|
 | **Geländewagen** | 4 | .50 BMG (alternativ 40-mm-Granatwerfer) | 80 (120 mit Panzerungssatz) | keine (Bausatz: leicht) | 100 % (70 %) | 60 l |
-| **Schützenpanzer** | 5, alle geschützt im Innenraum | 25-mm-Maschinenkanone, koaxiales MG | 260 (300 mit Gitter) | mittel | 40 % (32 %) | 150 l |
-| **Kampfpanzer** | Fahrer im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | 400 (480 mit ERA) | schwer | 25 % (19 %) | 200 l |
+| **Schützenpanzer** | 6 (Fahrer, Richtschütze, 4 im Kampfraum), alle geschützt | 25-mm-Maschinenkanone, koaxiales MG | 260 (300 mit Gitter) | mittel | 40 % (32 %) | 150 l |
+| **Kampfpanzer** | Kommandant/Fahrer und Richtschütze im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | 400 (480 mit ERA) | schwer | 25 % (19 %) | 200 l |
 | **Raketenwerfer** (6×6-LKW) | 2, geschützt in der Kabine | Werfer mit 12 Rohren für Artillerieraketen | 180 (240 mit Panzerkabine) | keine (Bausatz: leicht) | 90 % (68 %) | 180 l |
 | **Kampfhubschrauber** | 2 im Tandem-Cockpit, geschützt | 30-mm-Bordkanone im Kinnturm, 70-mm-Raketen (optional Lenkraketen) | 160 (220 mit Cockpitpanzerung) | leicht (Bausatz: mittel) | 90 % (72 %) | 240 l |
 
@@ -294,6 +294,17 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
 (AP ↔ HE kostet eine Nachladezeit; während das MG feuert, lädt die Kanone weiter), **R** feuert die Nebelwurfanlage ab, **L** schaltet den Suchscheinwerfer.
 Geduckt + Rechtsklick mit leerer Hand hebt ein leeres Fahrzeug wieder auf.
+
+**Besatzung:** Jedes bewaffnete Fahrzeug hat einen **Richtschützen-Sitz** (Geländewagen: am MG hinten,
+Panzer/Schützenpanzer: im Turm, Raketenwerfer: Beifahrer, Hubschrauber: vorderer Sitz). Wer dort sitzt,
+richtet den Turm mit der Maus, schießt mit Linksklick und wechselt mit **V** die Waffe; der Fahrer fährt nur
+noch. Im Hubschrauber behält der Pilot die Raketen entlang der Flugrichtung, der Schütze hat Bordkanone und
+Lenkraketen. Ist der Schützensitz leer, macht der Fahrer alles allein.
+
+**Fahrzeug-Fähigkeit (H):** Auf Raketenwerfer und Mörser öffnet **H** die **Kartenansicht**: senkrecht von
+oben auf das Zielgebiet, Maus oder WASD verschieben den Zielpunkt, das Mausrad ändert die Höhe. Die
+Feuerleitung richtet den Werfer auf die Bildmitte, Linksklick feuert, die Einschläge sieht man von oben.
+Ein Kästchen zeigt, wo das eigene Fahrzeug steht. Reichweite der Karte: 400 Blöcke.
 
 **Versorgung**
 * **Diesel:** in der **Raffinerie** aus Biomasse (Pflanzen, Setzlinge, Laub, Ernte, verrottetes Fleisch …)

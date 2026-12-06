@@ -56,6 +56,7 @@ public final class ClientSetup {
         e.register(ModKeys.FLASHLIGHT);
         e.register(ModKeys.ARMS_MODE);
         e.register(ModKeys.NVG);
+        e.register(ModKeys.ABILITY);
     }
 
     @SubscribeEvent
@@ -107,6 +108,7 @@ public final class ClientSetup {
     public static void layers(RegisterGuiLayersEvent e) {
         e.registerBelowAll(ModernArms.id("night_vision"), GearClient::renderNightVision);
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("binoculars"), GearClient::renderBinoculars);
+        e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("artillery_map"), de.modernarms.client.vehicle.ArtilleryView::render);
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("scope"), GunHud::renderScope);
         e.registerAbove(VanillaGuiLayers.CROSSHAIR, ModernArms.id("gun_crosshair"), GunHud::renderCrosshair);
         e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("ammo"), GunHud::renderAmmo);

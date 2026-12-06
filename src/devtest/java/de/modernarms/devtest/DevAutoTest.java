@@ -390,6 +390,67 @@ public final class DevAutoTest {
         });
     }
 
+    private static void mapScenes() {
+        var RT = de.modernarms.vehicle.VehicleType.ROCKET_TRUCK;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.renderDistance().set(12);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                for (int x = -8; x <= 8; x++)
+                    for (int z = 94; z <= 106; z++) if ((x + z) % 3 == 0) lvl.setBlockAndUpdate(new BlockPos(x, -60, z), Blocks.STONE_BRICKS.defaultBlockState());
+                for (int x = -4; x <= 4; x++)
+                    for (int z = 98; z <= 102; z++)
+                        for (int y = -60; y <= -58; y++)
+                            if (x == -4 || x == 4 || z == 98 || z == 102) lvl.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.OAK_PLANKS.defaultBlockState());
+                for (int i = 0; i < 6; i++) {
+                    var husk = EntityType.HUSK.create(lvl);
+                    husk.moveTo(-5 + i * 2, -60, 96, 0, 0);
+                    husk.setNoAi(true);
+                    lvl.addFreshEntity(husk);
+                }
+                spawnVehicle(lvl, RT, 0.5, 10.5, 90f, de.modernarms.vehicle.VehicleUpgrade.TRUCK_FCS);
+                sp.teleportTo(lvl, 0.5, -60, 8.0, 0f, 0f);
+            });
+        });
+        step(120, mc -> server(mc, sp -> {
+            sp.startRiding(find(sp, e -> e.type == RT), true);
+            sp.setGameMode(GameType.SURVIVAL);
+        }));
+        step(10, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setYRot(0f);
+            mc.player.setXRot(10f);
+        });
+        // map view: starts where the gunner looks, then the mouse pushes the target out to the compound
+        step(5, mc -> KeyMapping.click(ModKeysAccess.ability()));
+        step(20, mc -> shot(mc, "map_start"));
+        for (int i = 0; i < 4; i++) step(1, mc -> mc.player.setXRot(mc.player.getXRot() - 5f));
+        step(40, mc -> shot(mc, "map_target"));
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(30, mc -> key(mc.options.keyAttack, false));
+        step(40, mc -> shot(mc, "map_impact1"));
+        step(30, mc -> shot(mc, "map_impact2"));
+        step(5, mc -> KeyMapping.click(ModKeysAccess.ability()));
+        step(15, mc -> shot(mc, "map_back"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    /** (the client key class lives in the main source set) */
+    private static final class ModKeysAccess {
+        static com.mojang.blaze3d.platform.InputConstants.Key ability() {
+            return de.modernarms.client.ModKeys.ABILITY.getKey();
+        }
+    }
+
     private static void artilleryScenes() {
         var RT = de.modernarms.vehicle.VehicleType.ROCKET_TRUCK;
         step(20, mc -> {
@@ -1249,6 +1310,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("terrain")) {
             terrainScenes();
+            return;
+        }
+        if (SCENE.equals("mapview")) {
+            mapScenes();
             return;
         }
         if (SCENE.equals("artillery")) {

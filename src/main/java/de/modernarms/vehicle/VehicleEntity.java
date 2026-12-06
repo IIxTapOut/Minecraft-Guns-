@@ -129,6 +129,19 @@ public class VehicleEntity extends Entity {
     private int podIdle;
     /** Artillery fire control: aim point under the driver's crosshair (server only), its distance and the solution. */
     public Vec3 aimPoint;
+    /** Target point the gunner picked on the map view (null: aim where the gunner looks). */
+    private Vec3 designated;
+    /** How far from the vehicle a map target may be. */
+    public static final double MAP_RANGE = 400;
+
+    public void designate(Vec3 target) {
+        designated = target;
+        if (target != null) aimPoint = target;
+    }
+
+    public Vec3 designated() {
+        return designated;
+    }
     /** World bearing from the turntable to the aim point. */
     public float aimBearing;
     public double aimDistance;
@@ -722,7 +735,9 @@ public class VehicleEntity extends Entity {
      * at the muzzle, so the solution is refined once for where the muzzle ends up at that elevation.
      */
     private void fireControl(Entity d) {
-        if (tickCount % 2 == 0 || aimPoint == null) {
+        if (designated != null) {
+            aimPoint = designated;
+        } else if (tickCount % 2 == 0 || aimPoint == null) {
             Vec3 eye = d.getEyePosition();
             var hit = level().clip(new ClipContext(eye, eye.add(d.getLookAngle().scale(320)), ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.ANY, d));
@@ -1049,6 +1064,14 @@ public class VehicleEntity extends Entity {
             level().setBlock(lightPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         }
         lightPos = null;
+    }
+
+    /**
+     * The vehicle's special ability (ability key). The map view of the artillery is handled on the client; what is left
+     * here runs on the server.
+     */
+    public void ability(Player p, boolean asGunner) {
+        p.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_ability"), true);
     }
 
     public void toggleLight(Player p) {
@@ -1731,6 +1754,7 @@ public class VehicleEntity extends Entity {
         }
         // the crew moves up a seat: whoever lands in a station starts with the trigger released
         firing = false;
+        designated = null;
         pilotFiring = false;
     }
 
