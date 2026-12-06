@@ -1129,3 +1129,59 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in BOATS.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ------------------------------------------------------------------ predator drone
+shaped('predator', ['WSW', 'IEI', ' C '], {'W': 'minecraft:phantom_membrane', 'S': 'minecraft:spyglass', 'I': I, 'E': M('engine'),
+                                          'C': 'minecraft:comparator'}, M('predator'))
+shaped('drone_terminal', ['GGG', 'RCR', 'IXI'], {'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone', 'C': 'minecraft:comparator',
+                                                 'I': I, 'X': X}, M('drone_terminal'))
+shapeless('hellfire_missile', ['minecraft:tnt', 'minecraft:tnt', I, I, C, 'minecraft:redstone', 'minecraft:spyglass'],
+          M('hellfire_missile'), 2)
+write(f'data/{MOD}/loot_table/blocks/drone_terminal.json', {'type': 'minecraft:block', 'pools': [{
+    'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('drone_terminal')}],
+    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': [M('barbed_wire'), M('claymore'), M('refinery'),
+                                                                                      M('drone_terminal')]})
+DRONE = {
+    'item.modernarms.predator': ('Drohne MQ-1 Predator', 'MQ-1 Predator Drone'),
+    'entity.modernarms.predator': ('Drohne MQ-1 Predator', 'MQ-1 Predator Drone'),
+    'block.modernarms.drone_terminal': ('Drohnen-Bodenstation', 'Drone Ground Station'),
+    'item.modernarms.hellfire_missile': ('Hellfire-Rakete', 'Hellfire Missile'),
+    'vehicle_weapon.modernarms.hellfire': ('Hellfire (lasergelenkt)', 'Hellfire (laser-guided)'),
+    'message.modernarms.drone.connected': ('Verbindung zur Drohne steht', 'Drone link up'),
+    'message.modernarms.drone.paired': ('Drohne mit dieser Bodenstation gekoppelt', 'Drone paired with this ground station'),
+    'message.modernarms.drone.none': ('Keine Drohne in %s Blöcken Umkreis', 'No drone within %s blocks'),
+    'message.modernarms.drone.busy': ('%s fliegt die Drohne gerade', '%s is flying the drone'),
+    'message.modernarms.drone.exit': ('Steuerung abgegeben – die Drohne kreist weiter', 'Controls released – the drone keeps circling'),
+    'message.modernarms.drone.lost': ('Verbindung zur Drohne verloren', 'Drone link lost'),
+    'message.modernarms.drone.terminal': ('Bodenstation zerstört – Verbindung weg', 'Ground station destroyed – link lost'),
+    'message.modernarms.drone.left': ('Bodenstation verlassen – Verbindung getrennt', 'Left the ground station – link cut'),
+    'message.modernarms.drone.hurt': ('Angegriffen! Verbindung getrennt', 'Under attack! Link cut'),
+    'message.modernarms.drone.range': ('Außer Funkreichweite – die Drohne fliegt zurück', 'Out of radio range – the drone flies back'),
+    'message.modernarms.drone.orbit.on': ('Autopilot: Kreisen', 'Autopilot: orbit'),
+    'message.modernarms.drone.orbit.off': ('Autopilot aus', 'Autopilot off'),
+    'hud.modernarms.drone.alt': ('HÖHE %s m', 'ALT %s m'),
+    'hud.modernarms.drone.speed': ('GESCHW %s km/h', 'SPD %s km/h'),
+    'hud.modernarms.drone.heading': ('KURS %s°', 'HDG %s°'),
+    'hud.modernarms.drone.throttle': ('SCHUB %s %%', 'THR %s %%'),
+    'hud.modernarms.drone.fuel': ('KRAFTSTOFF %s L', 'FUEL %s L'),
+    'hud.modernarms.drone.link': ('FUNK %s m', 'LINK %s m'),
+    'hud.modernarms.drone.hull': ('ZELLE %s %%', 'AIRFRAME %s %%'),
+    'hud.modernarms.drone.orbit': ('KREISEN', 'ORBIT'),
+    'hud.modernarms.drone.thermal': ('WÄRMEBILD', 'THERMAL'),
+    'hud.modernarms.drone.zoom': ('ZOOM 4×', 'ZOOM 4×'),
+    'hud.modernarms.drone.target': ('ZIEL %s m', 'TARGET %s m'),
+    'hud.modernarms.drone.no_target': ('KEIN ZIEL', 'NO TARGET'),
+    'hud.modernarms.drone.stall': ('ÜBERZOGEN – SCHUB GEBEN', 'STALL – THROTTLE UP'),
+    'hud.modernarms.drone.range': ('AUSSER REICHWEITE – KEHRT UM', 'OUT OF RANGE – TURNING BACK'),
+    'hud.modernarms.drone.takeoff': ('W hält Schub: über 50 % rollt sie los und hebt ab', 'Hold W for throttle: above 50 % it rolls and lifts off'),
+    'hud.modernarms.drone.help': ('W/S Schub · A/D Kurve · Leertaste/Strg Höhe · H Kreisen · L Wärmebild · Rechtsklick Zoom · Schleichen Trennen',
+                                  'W/S throttle · A/D turn · Space/Ctrl altitude · H orbit · L thermal · right click zoom · sneak to exit'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in DRONE.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

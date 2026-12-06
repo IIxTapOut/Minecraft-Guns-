@@ -14,6 +14,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -544,6 +545,156 @@ public final class DevAutoTest {
             look(sp, v.getX() + 9, v.getY() + 4.5, v.getZ() - 6, v.getX() + 3.2, v.getY() + 0.8, v.getZ());
         }));
         step(25, mc -> shot(mc, "boats_ramp_down"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    /** Client: turns the drone camera (the player's look) toward a point. */
+    private static void aimDrone(Minecraft mc, Vec3 target) {
+        var d = de.modernarms.client.vehicle.DroneClient.drone();
+        if (d == null) return;
+        Vec3 to = target.subtract(d.getEyePosition());
+        mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+        mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+    }
+
+    private static void droneScenes() {
+        var PR = de.modernarms.vehicle.VehicleType.PREDATOR;
+        BlockPos term = new BlockPos(0, -60, 0);
+        Vec3[] centre = {Vec3.ZERO};
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                lvl.setBlockAndUpdate(term, de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.NORTH));
+                for (int x = -2; x <= 9; x++)
+                    for (int z = -3; z <= 9; z++) lvl.setBlock(new BlockPos(x, -61, z), Blocks.GRAY_CONCRETE.defaultBlockState(), 2);
+                spawnVehicle(lvl, PR, 5.5, 4.5, 200f);
+                look(sp, -4.5, -57.6, -5.0, 3.5, -60.0, 3.0);
+            });
+        });
+        step(50, mc -> shot(mc, "drone_lineup"));
+        step(5, mc -> server(mc, sp -> look(sp, 0.5, -59.3, -2.2, 0.5, -59.6, 0.5)));
+        step(25, mc -> shot(mc, "drone_terminal"));
+        // at the ground station: link up, then put the drone into its orbit thirty blocks up
+        step(5, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.teleportTo(sp.serverLevel(), 0.5, -60, -1.3, 0f, 10f);
+            boolean ok = de.modernarms.vehicle.DroneTerminalBlock.connect(sp, term);
+            var d = find(sp, e -> e.type == PR);
+            d.moveTo(0.5, -32, -10.5, -90f, 0f);
+            d.launch(0.56, 0.7f);
+            d.setOrbit(true);
+            // the autopilot banks left: the circle's centre lies to the left of the nose
+            double r = de.modernarms.vehicle.FixedWing.orbitRadius(0.56, PR.turnRate);
+            double yaw = Math.toRadians(d.getYRot());
+            centre[0] = new Vec3(d.getX() + Math.cos(yaw) * r, -60, d.getZ() + Math.sin(yaw) * r);
+            LOG.info("AUTOTEST drone linked={} centre={} r={}", ok, centre[0], r);
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos c = BlockPos.containing(centre[0]);
+            // a small enemy post: sandbag ring, a jeep and a few soldiers
+            for (int x = -4; x <= 4; x++)
+                for (int z = -4; z <= 4; z++) {
+                    if (Math.abs(x) == 4 || Math.abs(z) == 4)
+                        if ((x + z) % 3 != 0) lvl.setBlock(c.offset(x, 0, z), Blocks.SANDSTONE_WALL.defaultBlockState(), 2);
+                    lvl.setBlock(c.offset(x, -1, z), Blocks.COARSE_DIRT.defaultBlockState(), 2);
+                }
+            var jeep = spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.JEEP, c.getX() + 1.5, c.getZ() + 0.5, 30f);
+            jeep.setCustomName(net.minecraft.network.chat.Component.literal("target"));
+            for (int i = 0; i < 4; i++) {
+                var z = net.minecraft.world.entity.EntityType.PILLAGER.create(lvl);
+                z.moveTo(c.getX() - 2.5 + i * 1.3, -60, c.getZ() - 2.5 + (i % 2) * 2, i * 70f, 0f);
+                z.setNoAi(true);
+                lvl.addFreshEntity(z);
+            }
+        }));
+        step(40, mc -> {
+            mc.options.hideGui = false;
+            aimDrone(mc, centre[0]);
+        });
+        step(2, mc -> aimDrone(mc, centre[0]));
+        step(2, mc -> {
+            var d = de.modernarms.client.vehicle.DroneClient.drone();
+            LOG.info("AUTOTEST drone cam: active={} drone={} camera={}", de.modernarms.client.vehicle.DroneClient.active(),
+                    d == null ? null : d.position(), mc.getCameraEntity());
+            shot(mc, "drone_hud");
+        });
+        // zoomed in
+        step(2, mc -> {
+            key(mc.options.keyUse, true);
+            aimDrone(mc, centre[0]);
+        });
+        step(4, mc -> aimDrone(mc, centre[0]));
+        step(2, mc -> shot(mc, "drone_zoom"));
+        // thermal camera
+        step(2, mc -> {
+            key(mc.options.keyUse, false);
+            server(mc, sp -> find(sp, e -> e.type == PR).toggleLight(sp));
+            aimDrone(mc, centre[0]);
+        });
+        for (int i = 0; i < 14; i++) step(1, mc -> aimDrone(mc, centre[0]));
+        step(1, mc -> shot(mc, "drone_thermal"));
+        step(2, mc -> {
+            server(mc, sp -> find(sp, e -> e.type == PR).toggleLight(sp));
+            aimDrone(mc, centre[0]);
+        });
+        // a Hellfire into the post
+        step(2, mc -> {
+            aimDrone(mc, centre[0]);
+            server(mc, sp -> find(sp, e -> e.type == PR).setFiring(sp, true));
+        });
+        step(1, mc -> server(mc, sp -> find(sp, e -> e.type == PR).setFiring(sp, false)));
+        step(1, mc -> aimDrone(mc, centre[0]));
+        step(1, mc -> {
+            aimDrone(mc, centre[0]);
+            shot(mc, "drone_hellfire");
+        });
+        for (int i = 0; i < 30; i++) {
+            int n = i;
+            step(1, mc -> {
+                aimDrone(mc, centre[0]);
+                if (n == 10 || n == 16) shot(mc, "drone_impact_" + n);
+            });
+        }
+        // the operator lets go: from outside, the drone keeps circling
+        step(10, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> find(sp, e -> e.type == PR).disconnect("exit"));
+        });
+        step(10, mc -> {
+            mc.player.getAbilities().flying = true;
+            server(mc, sp -> {
+                sp.setGameMode(GameType.SPECTATOR);
+            });
+        });
+        for (int i = 0; i < 12; i++) {
+            int n = i;
+            step(1, mc -> {
+                var d = mc.level.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, mc.player.getBoundingBox().inflate(150), e -> e.type == PR)
+                        .stream().findFirst().orElse(null);
+                if (d == null) return;
+                Vec3 f = Vec3.directionFromRotation(0f, d.getYRot());
+                Vec3 cam = d.position().add(f.scale(9)).add(f.z * 7, -1.0, -f.x * 7);
+                mc.player.setPos(cam.x, cam.y, cam.z);
+                Vec3 to = d.position().add(0, 0.6, 0).subtract(cam);
+                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+                mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+                if (n == 11) {
+                    LOG.info("AUTOTEST drone free: {} orbit={} alt={}", d.position(), d.orbiting(), d.getY());
+                    shot(mc, "drone_flying");
+                }
+            });
+        }
         step(10, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();
@@ -1734,6 +1885,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("soldiers")) {
             soldierScenes();
+            return;
+        }
+        if (SCENE.equals("drone")) {
+            droneScenes();
             return;
         }
         if (SCENE.equals("boats")) {

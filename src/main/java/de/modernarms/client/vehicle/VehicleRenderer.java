@@ -46,6 +46,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
     private final ModelPart root, turret, gun, recoilPart, rotorMain, rotorTail, bipod, radar;
     /** Landing craft bow ramp (hinged at its lower edge) and how far it folds down. */
     private final ModelPart ramp;
+    /** Pusher propeller of an aeroplane (spins around the length axis). */
+    private final ModelPart prop;
     private static final float RAMP_ANGLE = 104f;
     /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
     private final float bipodCollar;
@@ -100,6 +102,13 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         recoilLength = type.recoilLength * UNITS;
         radar = byName.get("radar");
         ramp = byName.get("ramp");
+        prop = byName.get("prop");
+        // drone missiles under the wings: as many as are loaded
+        for (int i = 0; i < 2; i++) {
+            ModelPart m = byName.get("msl_" + i);
+            int n = i;
+            if (m != null) toggles.add(new Toggle(m, v -> n < v.getAmmo(VehicleWeapon.HELLFIRE)));
+        }
         for (VehicleUpgrade u : VehicleUpgrade.values()) {
             if (u.type != type) continue;
             for (String name : u.parts) {
@@ -182,6 +191,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         }
 
         if (radar != null) radar.yRot = v.sensorOn() ? -(v.tickCount + pt) * 0.25f : 0f;
+        if (prop != null) prop.zRot = Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * Mth.DEG_TO_RAD * 3f;
         if (ramp != null) {
             float r = Mth.lerp(pt, v.prevRamp, v.ramp);
             ramp.xRot = -r * r * (3 - 2 * r) * RAMP_ANGLE * Mth.DEG_TO_RAD;

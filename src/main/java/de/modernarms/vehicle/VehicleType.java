@@ -196,6 +196,19 @@ public enum VehicleType {
             .camera(10f).wheels(2.4, 1.2, 0.3).engine(0.9f).ability(Ability.DISMOUNT).boat(0.5).bowRamp()
             .exhaust(new Vec3(1.2, 2.0, -3.3))),
     /**
+     * MALE reconnaissance drone, flown from a drone terminal: the operator stays at the screen, the drone circles
+     * high over the area. A gimballed camera with a thermal mode under the nose and two laser-guided Hellfire
+     * missiles under the wings. Slow and fragile, but hard to hear and to see from the ground.
+     */
+    PREDATOR(new Builder("predator").size(2.0f, 1.3f, 5.2f).health(60f).armor(0f, 1.0f)
+            .drive(0.8, 0.006, 0.02, 2.0f, 0.6f).fuel(80f, 0.0022f, 0.0003f)
+            .seats()
+            .weapons(VehicleWeapon.HELLFIRE)
+            .turretRing(new Vec3(0, 0.62, 1.55))
+            .turret(new Vec3(0, 0.42, 1.55), 20f, 15f, 15f, 90f, 0.3)
+            .camera(8f).wheels(1.4, 0.7, 0.14).fixedWing().remote().engine(1.6f).ability(Ability.ORBIT)
+            .exhaust(new Vec3(0, 0.75, -2.6))),
+    /**
      * Browning .50 cal heavy machine gun on a low tripod: set it down, sit behind it and it swings with your view.
      * Carried off again like a vehicle (sneak + use with an empty hand).
      */
@@ -220,6 +233,10 @@ public enum VehicleType {
     public final boolean tracked;
     /** Flies instead of driving (see VehicleEntity#fly). */
     public final boolean aircraft;
+    /** An aeroplane: needs airspeed to stay up, takes off and lands on a runway (see {@link FixedWing}). */
+    public final boolean fixedWing;
+    /** Unmanned: flown from a drone terminal, nobody rides it. */
+    public final boolean remote;
     /** Turrets that cannot go all the way round (the chin gun): degrees either side of the nose, 0 = unlimited. */
     public final float traverseLimit;
     /** Hitbox: square side (main box and the extra front/rear boxes), height and overall length. */
@@ -281,7 +298,7 @@ public enum VehicleType {
     public final boolean bowRamp;
 
     public enum Ability {
-        NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR;
+        NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR, ORBIT;
 
         /** Abilities that are switched on and off and keep running. */
         public boolean sensor() {
@@ -292,7 +309,7 @@ public enum VehicleType {
     public record Mount(Vec3 pivot, double muzzle) {}
 
     VehicleType(Builder b) {
-        id = b.id; tracked = b.tracked; aircraft = b.aircraft; traverseLimit = b.traverseLimit; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
+        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; traverseLimit = b.traverseLimit; width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
         idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons; gunnerSeat = b.gunner;
@@ -317,7 +334,7 @@ public enum VehicleType {
 
     private static final class Builder {
         final String id;
-        boolean tracked, lampOnTurret, aircraft, emplacement;
+        boolean tracked, lampOnTurret, aircraft, emplacement, fixedWing, remote;
         float traverseLimit;
         float width, height, length, health, armorClass, explosionFactor, turnRate, step, fuelCap, fuelUse, idle;
         double maxSpeed, accel, brake, muzzle, axle, halfTrack, wheelR;
@@ -355,6 +372,8 @@ public enum VehicleType {
         Builder wheels(double ax, double track, double r) { axle = ax; halfTrack = track; wheelR = r; return this; }
         Builder tracked() { tracked = true; return this; }
         Builder aircraft() { aircraft = true; return this; }
+        Builder fixedWing() { aircraft = true; fixedWing = true; return this; }
+        Builder remote() { remote = true; return this; }
         Builder traverseLimit(float deg) { traverseLimit = deg; return this; }
         Builder engine(float pitch) { enginePitch = pitch; return this; }
         Builder ability(Ability a) { ability = a; return this; }

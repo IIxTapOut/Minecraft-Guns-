@@ -115,6 +115,8 @@ public final class ModItems {
             de.modernarms.supply.SignalFlareItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.RARE));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARRACKS =
             REGISTER.registerSimpleBlockItem(ModBlocks.BARRACKS);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> DRONE_TERMINAL =
+            REGISTER.registerSimpleBlockItem(ModBlocks.DRONE_TERMINAL);
     public static final DeferredItem<de.modernarms.soldier.RadioItem> RADIO = REGISTER.registerItem("radio",
             de.modernarms.soldier.RadioItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
@@ -156,6 +158,7 @@ public final class ModItems {
     public static final DeferredItem<Item> TANK_SHELL_HE = REGISTER.registerSimpleItem("tank_shell_he", new Item.Properties().stacksTo(8));
     public static final DeferredItem<Item> AUTOCANNON_25MM = REGISTER.registerSimpleItem("autocannon_25mm", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> ATGM_MISSILE = REGISTER.registerSimpleItem("atgm_missile", new Item.Properties().stacksTo(2));
+    public static final DeferredItem<Item> HELLFIRE_MISSILE = REGISTER.registerSimpleItem("hellfire_missile", new Item.Properties().stacksTo(2));
     public static final DeferredItem<Item> SMOKE_CANISTER = REGISTER.registerSimpleItem("smoke_canister", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> ARTILLERY_ROCKET = REGISTER.registerSimpleItem("artillery_rocket", new Item.Properties().stacksTo(12));
     public static final DeferredItem<Item> ROTOR_BLADE = REGISTER.registerSimpleItem("rotor_blade", new Item.Properties().stacksTo(4));

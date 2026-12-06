@@ -120,7 +120,7 @@ class Part:
 
 PAL = {
     'olive': (88, 96, 60), 'nato_green': (78, 90, 56), 'nato_brown': (92, 74, 50), 'nato_black': (36, 37, 33),
-    'tan': (170, 150, 108), 'heli': (66, 72, 54), 'navy': (106, 112, 116),
+    'tan': (170, 150, 108), 'heli': (66, 72, 54), 'navy': (106, 112, 116), 'drone': (158, 162, 166),
 }
 MAT = {
     'dark': (52, 54, 52), 'steel': (112, 114, 112), 'rubber': (30, 30, 30), 'track': (58, 55, 50), 'glass': (62, 86, 98),
@@ -196,7 +196,7 @@ class Painter:
                 streak = np.clip(fbm(X * 9 + Z * 9, Y * 0.6, Z * 9, self.seed + 23, 2) - 0.55, 0, 1) * 0.5
                 col = col * (1 - streak[..., None]) + np.array((96, 80, 62)) * streak[..., None]
                 col += np.linspace(5, -6, h)[:, None, None]
-            elif kind == 'side':
+            elif kind == 'side' and self.scheme != 'drone':
                 # mud splashed up from the ground, thinning out with height
                 low = np.clip((1.05 - Y) / 0.8, 0, 1)
                 spl = fbm(X * 3 + Z * 3, Y * 4, Z * 2, self.seed + 5, 3)
@@ -2043,10 +2043,75 @@ def landing_craft():
     return root, pt
 
 
+def predator():
+    """MALE drone: slim fuselage with the satcom bulge over the nose, long straight wings, inverted V-tail with a
+    ventral fin, pusher propeller, sensor ball under the nose, a Hellfire on each wing."""
+    root = Part('root')
+    body = root.child('body')
+    # fuselage: rear cone, main body, the bulbous nose
+    body.b(-0.27, 0.27, 0.58, 1.12, -1.6, 1.5, 'paint')
+    body.b(-0.22, 0.22, 0.62, 1.06, -2.1, -1.6, 'paint')
+    body.b(-0.15, 0.15, 0.7, 0.98, -2.4, -2.1, 'paint')
+    body.b(-0.25, 0.25, 0.6, 1.22, 1.5, 2.1, 'paint')
+    body.b(-0.22, 0.22, 0.64, 1.2, 2.1, 2.45, 'paint')
+    body.b(-0.16, 0.16, 0.7, 1.1, 2.45, 2.65, 'paint')
+    body.b(-0.08, 0.08, 0.78, 0.98, 2.65, 2.72, 'paint')
+    body.b(-0.2, 0.2, 1.12, 1.18, -0.5, 1.5, 'paint')                 # spine
+    body.b(-0.12, 0.12, 1.12, 1.2, -1.4, -0.9, 'dark')                # intake
+    body.b(-0.03, 0.03, 1.2, 1.5, 0.6, 0.75, 'dark')                  # antennas
+    body.b(-0.03, 0.03, 1.18, 1.35, -1.2, -1.1, 'dark')
+    body.b(-0.04, 0.04, 0.82, 0.88, 2.72, 3.05, 'dark')               # pitot probe
+    body.sym(0.27, 0.29, 0.75, 0.82, 1.7, 1.9, 'glass')               # nose camera windows
+    # wings: long and straight, flaps and ailerons as dark lines, nav lights at the tips
+    for side in (-1, 1):
+        x0, x1 = (0.27, 4.9) if side > 0 else (-4.9, -0.27)
+        body.b(x0, x1, 0.94, 1.0, -0.2, 0.42, 'paint')
+        body.b(x0, x1, 0.93, 0.95, -0.24, -0.2, 'dark')
+    body.b(4.9, 4.95, 0.93, 1.01, -0.15, 0.35, 'green')
+    body.b(-4.95, -4.9, 0.93, 1.01, -0.15, 0.35, 'redlight')
+    # inverted V-tail and the ventral fin
+    for side in (-1, 1):
+        fin = body.child('tail_' + ('r' if side > 0 else 'l'), (side * 0.15, 0.84, -2.15), (0, 0, side * -40))
+        x0 = side * 0.15
+        fin.b(min(x0, x0 + side * 1.25), max(x0, x0 + side * 1.25), 0.82, 0.86, -2.4, -1.95, 'paint')
+    body.b(-0.03, 0.03, 0.3, 0.7, -2.3, -1.9, 'paint')
+    body.b(-0.05, 0.05, 0.3, 0.36, -2.3, -2.0, 'dark')
+    # pusher propeller behind the tail cone
+    prop = root.child('prop', (0, 0.84, -2.5))
+    prop.b(-0.07, 0.07, 0.77, 0.91, -2.58, -2.42, 'dark')
+    prop.b(-0.05, 0.05, 0.1, 1.58, -2.52, -2.48, 'black')
+    prop.b(-0.74, 0.74, 0.79, 0.89, -2.52, -2.48, 'black')
+    # landing gear: steerable nose wheel, two main legs
+    body.b(-0.03, 0.03, 0.2, 0.62, 2.05, 2.11, 'steel')
+    road_wheel(root, 'wheel_f', 0, 0.14, 2.08, 0.14, 0.08)
+    for side in (-1, 1):
+        body.strut('gear_' + ('r' if side > 0 else 'l'), (side * 0.2, 0.6, -0.05), (side * 0.62, 0.16, -0.05), 0.05, 'steel')
+        road_wheel(root, 'wheel_r' + ('r' if side > 0 else 'l'), side * 0.66, 0.14, -0.05, 0.14, 0.08)
+    # sensor ball under the nose (turns and tilts with the operator's view)
+    tur = root.child('turret', (0, 0.62, 1.55))
+    tur.b(-0.06, 0.06, 0.55, 0.62, 1.49, 1.61, 'dark')
+    gun = tur.child('gun', (0, 0.42, 1.55))
+    gun.b(-0.16, 0.16, 0.28, 0.56, 1.42, 1.68, 'paint')
+    gun.b(-0.13, 0.13, 0.31, 0.53, 1.39, 1.71, 'paint')
+    gun.b(-0.1, 0.02, 0.36, 0.48, 1.71, 1.72, 'glass')
+    gun.b(0.04, 0.1, 0.4, 0.46, 1.71, 1.72, 'redlight')
+    # Hellfires on their pylons: msl_0 is the right one (the left one goes first)
+    for i, side in enumerate((1, -1)):
+        x = side * 1.55
+        body.b(x - 0.03, x + 0.03, 0.62, 0.94, 0.0, 0.4, 'dark')
+        m = root.child('msl_%d' % i)
+        m.cyl_z('msl_%d_body' % i, x, 0.52, 0.2, 0.06, 0.95, 'can', n=4)
+        m.b(x - 0.05, x + 0.05, 0.47, 0.57, 0.67, 0.72, 'dark')
+        m.b(x - 0.14, x + 0.14, 0.51, 0.53, -0.22, -0.12, 'dark')
+        m.b(x - 0.01, x + 0.01, 0.38, 0.66, -0.22, -0.12, 'dark')
+    return root, Painter('predator', 'drone')
+
+
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck,
             'attack_helicopter': helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
-            'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft}
+            'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
+            'predator': predator}
 
 if __name__ == '__main__':
     built = []

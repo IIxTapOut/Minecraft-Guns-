@@ -18,6 +18,7 @@ public final class ModTabs {
                 out.accept(ModItems.GUNSMITH_TABLE);
                 out.accept(ModItems.SANDBAGS);
                 out.accept(ModItems.BARRACKS);
+                out.accept(ModItems.DRONE_TERMINAL);
                 out.accept(ModItems.RADIO);
                 out.accept(ModItems.BARBED_WIRE);
                 out.accept(ModItems.CLAYMORE);
@@ -55,6 +56,7 @@ public final class ModTabs {
                 out.accept(ModItems.TANK_SHELL_HE);
                 out.accept(ModItems.AUTOCANNON_25MM);
                 out.accept(ModItems.ATGM_MISSILE);
+                out.accept(ModItems.HELLFIRE_MISSILE);
                 out.accept(ModItems.SMOKE_CANISTER);
                 out.accept(ModItems.ARTILLERY_ROCKET);
                 out.accept(ModItems.ROTOR_BLADE);

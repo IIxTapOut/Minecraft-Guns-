@@ -324,6 +324,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Amphibienpanzer** | 8 (Fahrer, Schütze im Turm, 6 hinten), geschützt | 40-mm-Granatwerfer und .50 BMG im Turm | 230 | leicht | 55 % | 200 l |
 | **Patrouillenboot** | 4 (Steuermann, Schütze am Bug, 2 hinten), offen | Doppellafette: .50 BMG und 40-mm-Granatwerfer | 110 (140 mit Bootspanzerung) | keine (Bausatz: leicht) | 100 % (85 %) | 120 l |
 | **Landungsboot** | 8 (Steuermann, MG-Schütze am Heck, 6 Soldaten), offen | .50 BMG am Heck | 160 (200 mit Bootspanzerung) | leicht | 80 % (68 %) | 150 l |
+| **Drohne MQ-1 Predator** | keiner – ferngesteuert von der Bodenstation | 2 Hellfire-Lenkraketen | 60 | keine | 100 % | 80 l |
 
 **Steuerung im Fahrzeug:** Rechtsklick zum Einsteigen, WASD fahren, Maus richtet den Turm aus,
 Linksklick schießt, Rechtsklick halten zoomt. **V** wechselt die Waffe bzw. Munitionsart
@@ -430,6 +431,24 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   **Bugrampe** klappt herunter und die Truppe steigt vorne aus. Bau: `Panzerplatte schweres Rohr Panzerplatte` /
   `Boot Motor Boot` / `Eisenblock Eisenblock Eisenblock`.
 * Beide brauchen keinen Bauplan. Wer vom Boot ins tiefe Wasser absitzt, landet im Wasser.
+
+**Drohne MQ-1 Predator** (ferngesteuert)
+* **Bodenstation:** Die Drohne wird nicht bestiegen, sondern von einer **Drohnen-Bodenstation** (Block) aus
+  geflogen. Drohne in höchstens 24 Blöcken Umkreis abstellen, dann die Bodenstation rechtsklicken: beide sind
+  gekoppelt und die Kamera springt in den Sensorball unter dem Bug. Dein Körper bleibt am Terminal stehen.
+* **Verbindung trennt sich,** wenn du **Schleichen** drückst, dich mehr als ein paar Blöcke von der Station
+  entfernst, getroffen wirst, die Station abgebaut wird oder die Drohne weiter als **160 Blöcke** weg ist.
+  Ab 128 Blöcken kehrt sie von selbst um. Ohne Verbindung **kreist** sie weiter, bis du wieder übernimmst.
+* **Fliegen:** **W/S** stellen den Schubhebel (er bleibt stehen, wo du ihn loslässt), über 50 % rollt sie los
+  und hebt bei gut 30 km/h ab. **A/D** Kurven, **Leertaste** steigen, **Strg** sinken, nichts = Höhe halten.
+  Zu langsam überzieht sie und sackt durch. **H** schaltet den **Autopiloten** (weite Kreise über dem Gebiet),
+  **L** das **Wärmebild** (Lebewesen im Blickfeld leuchten), **Rechtsklick** halten zoomt 4×.
+* **Hellfire:** Linksklick feuert von den Flügelstationen (2 an Bord). Die Rakete fliegt **dorthin, wohin
+  die Kamera schaut**, solange du das Ziel im Fadenkreuz hältst (schwerer panzerbrechender Sprengkopf).
+* HUD: Höhe, Tempo, Kurs, Schub, Kraftstoff, Funkentfernung, Zustand der Zelle, Zielentfernung.
+* Munition: **Hellfire-Rakete** (2 TNT, 2 Eisen, Kupfer, Redstone, Fernrohr → 2).
+* Bau: Drohne `Phantomhaut Fernrohr Phantomhaut` / `Eisen Motor Eisen` / `– Komparator –`,
+  Bodenstation `Glasscheibe ×3` / `Redstone Komparator Redstone` / `Eisen Eisenblock Eisen`.
 
 **Kampfhubschrauber** (eigenes Design, angelehnt an Apache und Tiger)
 * **Fliegen:** Nach dem Einsteigen läuft der Rotor etwa 4,5 s hoch (Anzeige im HUD), erst dann hebt er ab.
@@ -623,7 +642,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 106 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 110 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -635,4 +654,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
-  `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand.
+  `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,
+  `-Pscene=drone` Bodenstation, Drohnenkamera mit HUD, Zoom, Wärmebild und Hellfire-Angriff.

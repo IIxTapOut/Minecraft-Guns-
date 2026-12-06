@@ -46,6 +46,8 @@ public class ShellEntity extends ThrowableItemProjectile {
         HE_25MM(1.2f, 5, 14f, 0.006f, 0.9f, 0, () -> ModItems.AUTOCANNON_25MM.get()),
         /** Guided anti-tank missile with a shaped charge. */
         ATGM(2.2f, 6, 150f, 0f, 2.6f, 0, () -> ModItems.ATGM_MISSILE.get()),
+        /** Hellfire: laser-guided from a drone, a bigger warhead than the ATGM. */
+        HELLFIRE(3.2f, 16, 160f, 0f, 2.6f, 0, () -> ModItems.HELLFIRE_MISSILE.get()),
         /** RPG-7 rocket: shaped charge that beats tank armour, the motor kicks in after a few metres. */
         RPG(2.2f, 8, 120f, 0.012f, 1.6f, 0, () -> ModItems.ROCKET_PG7.get()),
         /** M72 rocket: lighter shaped charge, still enough for a tank's flank. */
@@ -93,12 +95,12 @@ public class ShellEntity extends ThrowableItemProjectile {
 
         /** Rockets and missiles: what slat armour is made for. */
         public boolean rocket() {
-            return this == ATGM || this == RPG || this == LAW || this == ROCKET_70MM;
+            return this == ATGM || this == HELLFIRE || this == RPG || this == LAW || this == ROCKET_70MM;
         }
 
         /** Shaped charges and penetrators: what reactive armour is made for. */
         public boolean antiTank() {
-            return this == AP_120 || this == HE_120 || this == ATGM || this == RPG || this == LAW;
+            return this == AP_120 || this == HE_120 || this == ATGM || this == HELLFIRE || this == RPG || this == LAW;
         }
 
         /** Indirect fire: flies further than the simulation distance, so it keeps the chunks along its path loaded. */
@@ -193,7 +195,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     @Override
     public void tick() {
         Vec3 before = position();
-        if (!level().isClientSide && kind == Kind.ATGM) guide();
+        if (!level().isClientSide && (kind == Kind.ATGM || kind == Kind.HELLFIRE)) guide();
         if (kind.indirect() && life % 4 == 0 && level() instanceof ServerLevel sl) {
             var cache = sl.getChunkSource();
             for (int k : new int[]{0, 12}) {
@@ -248,7 +250,7 @@ public class ShellEntity extends ThrowableItemProjectile {
             }
         }
         // the RPG's warhead self-destructs after ~900 m, flak rounds burst at the end of their flight time
-        if (life > (kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : kind == Kind.FLAK_35 ? 70 : 400)) {
+        if (life > (kind == Kind.HELLFIRE ? 400 : kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : kind == Kind.FLAK_35 ? 70 : 400)) {
             if (!level().isClientSide && kind.blast > 0) detonate(position());
             discard();
             return;
@@ -332,11 +334,14 @@ public class ShellEntity extends ThrowableItemProjectile {
             setDeltaMovement(dir.scale(speed));
             return;
         }
-        if (getOwner() instanceof LivingEntity gunner && gunner.isAlive() && gunner.distanceTo(this) < 260) {
-            Vec3 eye = gunner.getEyePosition();
+        // the sight: the gunner's own eyes, or the camera of the drone they fly from a terminal
+        VehicleEntity drone = getOwner() instanceof LivingEntity op ? VehicleEntity.droneOf(op) : null;
+        Vec3 sight = drone != null ? drone.cameraPos() : getOwner() != null ? getOwner().getEyePosition() : null;
+        if (getOwner() instanceof LivingEntity gunner && gunner.isAlive() && sight.distanceTo(position()) < 260) {
+            Vec3 eye = sight;
             Vec3 look = gunner.getLookAngle();
             BlockHitResult hit = level().clip(new ClipContext(eye, eye.add(look.scale(260)), ClipContext.Block.COLLIDER,
-                    ClipContext.Fluid.NONE, gunner));
+                    ClipContext.Fluid.NONE, drone != null ? drone : gunner));
             Vec3 aim = hit.getLocation();
             Vec3 want = aim.subtract(position());
             if (want.lengthSqr() > 1) {
@@ -360,6 +365,8 @@ public class ShellEntity extends ThrowableItemProjectile {
                 || !super.canHitEntity(target)) return false;
         if (kind.fuse > 0) return false; // smoke grenades just fly through
         Entity owner = getOwner();
+        if (owner instanceof LivingEntity op && VehicleEntity.droneOf(op) != null
+                && (target instanceof PartEntity<?> part ? part.getParent() : target) == VehicleEntity.droneOf(op)) return false;
         if (owner != null && owner.isPassenger()) {
             Entity t = target instanceof PartEntity<?> part ? part.getParent() : target;
             if (t.getRootVehicle() == owner.getRootVehicle()) return false;

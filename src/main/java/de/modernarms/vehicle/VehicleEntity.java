@@ -78,6 +78,13 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Boolean> SENSOR = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     /** How many contacts the sensor holds right now (for the HUD). */
     private static final EntityDataAccessor<Integer> CONTACTS = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** Drone: entity id of the player flying it from a terminal (-1: nobody). */
+    private static final EntityDataAccessor<Integer> OPERATOR = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** Drone autopilot circles over the area. */
+    private static final EntityDataAccessor<Boolean> ORBIT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    /** A drone is flown on the server: its throttle lever and ground station, for the operator's screen. */
+    private static final EntityDataAccessor<Float> THROTTLE = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<java.util.Optional<BlockPos>> TERMINAL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** Landing craft: ticks the bow ramp stays down. */
     private static final EntityDataAccessor<Integer> RAMP = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     /** Ticks to reload all twelve tubes (halved with the loading crane). */
@@ -225,6 +232,10 @@ public class VehicleEntity extends Entity {
         b.define(SENSOR, false);
         b.define(CONTACTS, 0);
         b.define(RAMP, 0);
+        b.define(OPERATOR, -1);
+        b.define(ORBIT, false);
+        b.define(THROTTLE, 0f);
+        b.define(TERMINAL, java.util.Optional.empty());
     }
 
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
@@ -371,6 +382,7 @@ public class VehicleEntity extends Entity {
 
     /** Aims the turret and fires the turret's weapons: the gunner if one is aboard, otherwise the driver. */
     public LivingEntity gunner() {
+        if (type.remote) return operator();
         LivingEntity g = gunnerSeatOccupant();
         if (g != null) return g;
         LivingEntity c = getControllingPassenger();
@@ -407,6 +419,7 @@ public class VehicleEntity extends Entity {
     public VehicleWeapon weaponOf(Entity e) {
         if (e == null) return null;
         if (crewed() && e == gunnerSeatOccupant()) return currentWeapon();
+        if (type.remote && e == operator()) return currentWeapon();
         if (e == getControllingPassenger()) return driverWeapon();
         return null;
     }
@@ -415,7 +428,11 @@ public class VehicleEntity extends Entity {
 
     public double speed() { return speed; }
 
-    public boolean engineRunning() { return getControllingPassenger() != null && getFuel() > 0 && !engineDrowned(); }
+    public boolean engineRunning() {
+        // a drone flies on by itself once it is up; on the ground it waits for its operator
+        if (type.remote) return getFuel() > 0 && !engineDrowned() && (operator() != null || !onGround());
+        return getControllingPassenger() != null && getFuel() > 0 && !engineDrowned();
+    }
 
     private boolean engineDrowned() {
         return getFluidHeight(net.minecraft.tags.FluidTags.WATER) > type.height * (type.draft > 0 ? 0.95 : 0.55);
@@ -550,12 +567,13 @@ public class VehicleEntity extends Entity {
         if (tower != null) {
             followTower(tower);
         } else if (isControlledByLocalInstance()) {
-            if (getControllingPassenger() == null) {
+            if (type.remote ? operator() == null : getControllingPassenger() == null) {
                 inputForward = inputSteer = 0;
                 inputBrake = !type.aircraft;
                 inputDown = false;
             }
-            if (type.aircraft) fly();
+            if (type.fixedWing) glide();
+            else if (type.aircraft) fly();
             else if (type.emplacement) settle();
             else drive();
         } else {
@@ -656,7 +674,7 @@ public class VehicleEntity extends Entity {
     private void tickRotor() {
         prevRotor = rotor;
         prevRotorAngle = rotorAngle;
-        if (engineRunning()) rotor = Math.min(1f, rotor + 0.01f);
+        if (engineRunning()) rotor = Math.min(1f, rotor + (type.fixedWing ? 0.04f : 0.01f));
         else rotor = Math.max(0f, rotor - (onGround() ? 0.006f : 0.0015f));
         rotorAngle += rotor * 37f;
         if (rotorAngle > 360f) {
@@ -684,6 +702,11 @@ public class VehicleEntity extends Entity {
         Vec3 vel = Flight.step(getDeltaMovement(), getYRot(), in, power, rotor, maxSpeed(), accel(), onGround());
         if (isInWater()) vel = new Vec3(vel.x * 0.9, Math.max(vel.y, -0.05) + 0.01, vel.z * 0.9);
         speed = vel.dot(forward(getYRot()));
+        airMove(vel);
+    }
+
+    /** Moves an aircraft, its nose and tail boxes included; hitting something hard enough damages it. */
+    private void airMove(Vec3 vel) {
         // the boxes over nose and tail must not go through blocks either: they cut the move short like the main box
         Vec3 want = vel;
         for (VehiclePart p : parts) {
@@ -714,6 +737,160 @@ public class VehicleEntity extends Entity {
             if (verticalCollision) setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
         }
     }
+
+    // ------------------------------------------------------------------ fixed wing
+
+    /** Fixed wing: the throttle lever (0..1), moved with W/S and left where it is. */
+    public float throttle;
+
+    /** Airspeed under which the wings stop carrying the aircraft (blocks per tick). */
+    public double stallSpeed() {
+        return maxSpeed() * FixedWing.STALL;
+    }
+
+    /** Aeroplane flight (see {@link FixedWing}): run by whoever simulates the aircraft, like {@link #drive()}. */
+    private void glide() {
+        boolean power = engineRunning();
+        boolean flown = type.remote ? operator() != null : getControllingPassenger() != null;
+        if (flown) throttle = Mth.clamp(throttle + inputForward * FixedWing.THROTTLE_RATE, 0f, 1f);
+        float steer = inputSteer;
+        boolean air = !onGround();
+        // a drone without input circles (orbit mode, or always once its link is gone) and comes back when it strays
+        if (type.remote && air && steer == 0 && (orbiting() || !flown)) steer = FixedWing.ORBIT_STEER;
+        if (type.remote && terminal != null) {
+            double dist = Math.hypot(terminal.getX() + 0.5 - getX(), terminal.getZ() + 0.5 - getZ());
+            if (dist > LINK_RANGE && air) {
+                float home = (float) Math.toDegrees(Math.atan2(-(terminal.getX() + 0.5 - getX()), terminal.getZ() + 0.5 - getZ()));
+                steer = Mth.clamp(-Mth.wrapDegrees(home - getYRot()) / 20f, -1f, 1f);
+            }
+        }
+        FixedWing.State st = FixedWing.step(new FixedWing.State(speed, getDeltaMovement().y),
+                new FixedWing.Input(throttle, steer, inputBrake, inputDown, inputForward < 0 && throttle <= 0),
+                power, air, maxSpeed(), accel(), type.brake);
+        setYRot(getYRot() + FixedWing.turnRate(type.turnRate, steer, st.speed(), stallSpeed(), air));
+        speed = st.speed();
+        Vec3 fwd = forward(getYRot());
+        airMove(new Vec3(fwd.x * speed, st.vy(), fwd.z * speed));
+        if (horizontalCollision) speed *= 0.3;
+    }
+
+    /** Puts an aeroplane in the air at this airspeed and throttle (spawning it in flight). */
+    public void launch(double airspeed, float lever) {
+        speed = airspeed;
+        throttle = lever;
+        rotor = prevRotor = 1f;
+        Vec3 f = forward(getYRot());
+        setDeltaMovement(f.x * airspeed, 0, f.z * airspeed);
+    }
+
+    /** Switches the drone autopilot's circling on or off. */
+    public void setOrbit(boolean on) {
+        entityData.set(ORBIT, on);
+    }
+
+    /** Drone autopilot: circling over the area. */
+    public boolean orbiting() {
+        return entityData.get(ORBIT);
+    }
+
+    private void toggleOrbit(Player p) {
+        boolean on = !orbiting();
+        entityData.set(ORBIT, on);
+        p.displayClientMessage(Component.translatable(on ? "message.modernarms.drone.orbit.on" : "message.modernarms.drone.orbit.off"), true);
+    }
+
+    // ------------------------------------------------------------------ remote control (drone terminal)
+
+    /** Beyond this distance from its terminal the drone turns back by itself; beyond {@link #LINK_LOST} the link breaks. */
+    public static final double LINK_RANGE = 128, LINK_LOST = 160;
+    /** How far the operator may stand from the terminal. */
+    public static final double TERMINAL_REACH = 4.5;
+    /** The terminal the drone is linked to. */
+    public BlockPos terminal;
+    /** Drones being flown, by operator (each side keeps its own entities). */
+    private static final java.util.Map<Entity, VehicleEntity> OPERATED = new java.util.WeakHashMap<>();
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> DRONE_TICKET =
+            net.minecraft.server.level.TicketType.create("modernarms_drone", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
+
+    /** The player flying this drone, or null. */
+    public Player operator() {
+        int id = entityData.get(OPERATOR);
+        return id >= 0 && level().getEntity(id) instanceof Player p && p.isAlive() ? p : null;
+    }
+
+    /** The drone this entity flies from a terminal, or null. */
+    public static VehicleEntity droneOf(Entity e) {
+        if (e == null) return null;
+        VehicleEntity d = OPERATED.get(e);
+        if (d == null || d.isRemoved() || d.operator() != e) return null;
+        return d;
+    }
+
+    /** Where the drone's camera looks from (the operator's view and the laser come from here). */
+    public Vec3 cameraPos() {
+        return getEyePosition();
+    }
+
+    /** Server: the player at the terminal takes over the drone. */
+    public void connect(ServerPlayer p, BlockPos term) {
+        VehicleEntity old = droneOf(p);
+        if (old != null && old != this) old.disconnect("exit");
+        terminal = term.immutable();
+        entityData.set(OPERATOR, p.getId());
+        OPERATED.put(p, this);
+        inputForward = inputSteer = 0;
+        inputBrake = inputDown = false;
+        de.modernarms.network.ModNetwork.sendTo(p, new de.modernarms.network.DroneLinkPayload(getId()));
+        p.displayClientMessage(Component.translatable("message.modernarms.drone.connected"), true);
+        level().playSound(null, term, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.4f, 1.8f);
+    }
+
+    /** Server: the link breaks (reason: a message key suffix); the drone flies on by itself. */
+    public void disconnect(String reason) {
+        Player p = operator();
+        entityData.set(OPERATOR, -1);
+        firing = false;
+        inputForward = inputSteer = 0;
+        inputBrake = inputDown = false;
+        if (p == null) return;
+        OPERATED.remove(p);
+        dropSightVision(p);
+        if (p instanceof ServerPlayer sp) de.modernarms.network.ModNetwork.sendTo(sp, new de.modernarms.network.DroneLinkPayload(-1));
+        p.displayClientMessage(Component.translatable("message.modernarms.drone." + reason), true);
+        if (terminal != null) level().playSound(null, terminal, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.4f, 1.8f);
+    }
+
+    /** Server: what the operator's keys say (sent every tick by their client). */
+    public void remoteInput(float forward, float steer, boolean up, boolean down) {
+        inputForward = Mth.clamp(forward, -1f, 1f);
+        inputSteer = Mth.clamp(steer, -1f, 1f);
+        inputBrake = up;
+        inputDown = down;
+    }
+
+    /** Server: keeps the link honest and the drone's chunk ticking. */
+    private void tickRemote() {
+        entityData.set(THROTTLE, throttle);
+        entityData.set(TERMINAL, java.util.Optional.ofNullable(terminal));
+        Player p = operator();
+        if (entityData.get(OPERATOR) >= 0 && p == null) disconnect("lost");
+        if (p != null) {
+            OPERATED.put(p, this);
+            String broken = null;
+            if (p.level() != level()) broken = "lost";
+            else if (terminal == null || !level().getBlockState(terminal).is(de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get())) broken = "terminal";
+            else if (p.distanceToSqr(Vec3.atCenterOf(terminal)) > TERMINAL_REACH * TERMINAL_REACH) broken = "left";
+            else if (p.hurtTime > 0) broken = "hurt";
+            else if (Math.hypot(terminal.getX() + 0.5 - getX(), terminal.getZ() + 0.5 - getZ()) > LINK_LOST) broken = "range";
+            if (broken != null) disconnect(broken);
+            else if (thermalOn() && p instanceof ServerPlayer sp && tickCount % 10 == 0) thermalSight(sp, 160, cameraPos());
+        }
+        if ((operator() != null || !onGround()) && tickCount % 20 == 0 && level() instanceof ServerLevel sl) {
+            var cp = chunkPosition();
+            sl.getChunkSource().addRegionTicket(DRONE_TICKET, cp, 2, cp);
+        }
+    }
+
 
     /** Fixed forward-firing weapons: the direction they fire in for this view, within a small cone around the nose. */
     public Vec3 fixedAim(float viewYaw, float viewPitch) {
@@ -863,6 +1040,11 @@ public class VehicleEntity extends Entity {
         prevTrackRight = trackRight;
         prevRecoil = recoil;
         prevRamp = ramp;
+        if (type.remote && operator() != null) OPERATED.put(operator(), this);
+        if (type.remote) {
+            throttle = entityData.get(THROTTLE);
+            terminal = entityData.get(TERMINAL).orElse(null);
+        }
         if (type.bowRamp) ramp = Mth.approach(ramp, rampDown() ? 1f : 0f, 0.06f);
         double fwdSpeed = isControlledByLocalInstance() ? speed
                 : measuredSpeed * Math.signum(forward(getYRot()).dot(new Vec3(getX() - xo, 0, getZ() - zo)) + 1e-9);
@@ -881,6 +1063,10 @@ public class VehicleEntity extends Entity {
         }
         float steerTarget = isControlledByLocalInstance() ? -inputSteer * 28f : Mth.clamp((getYRot() - yRotO) * 6f, -28f, 28f);
         steer += (steerTarget - steer) * 0.35f;
+        if (type.fixedWing) {
+            fixedWingVisuals(fwdSpeed);
+            return;
+        }
         if (type.aircraft) {
             aircraftVisuals(fwdSpeed);
             return;
@@ -936,6 +1122,31 @@ public class VehicleEntity extends Entity {
             Vec3 eng = worldPoint(new Vec3(0, type.height * 0.7, type.length * 0.3));
             level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.06, 0);
             if (hp < 0.2f && random.nextFloat() < 0.2f) level().addParticle(ParticleTypes.FLAME, eng.x, eng.y, eng.z, 0, 0.02, 0);
+        }
+    }
+
+    /** Aeroplanes: the nose follows the flight path, the wings bank into turns. */
+    private void fixedWingVisuals(double fwdSpeed) {
+        visualY = prevVisualY = getY();
+        visualInit = true;
+        double vy = getY() - yo;
+        boolean ground = onGround();
+        float pitch = ground ? 0f : (float) Math.toDegrees(Math.atan2(vy, Math.max(Math.abs(fwdSpeed), 0.15)));
+        float turn = Mth.wrapDegrees(getYRot() - yRotO);
+        float roll = ground ? 0f : Mth.clamp(turn * 13f, -40f, 40f);
+        tiltPitch += (Mth.clamp(pitch, -30f, 30f) - tiltPitch) * 0.15f;
+        tiltRoll += (roll - tiltRoll) * 0.12f;
+        Vec3 c = position();
+        HitResult hit = level().clip(new ClipContext(c.add(0, 0.5, 0), c.add(0, -256, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
+        altitude = hit.getType() == HitResult.Type.MISS ? 256 : Math.max(0, c.y - hit.getLocation().y);
+        if (engineRunning() && tickCount % 4 == 0) {
+            Vec3 ex = worldPoint(exhaust());
+            level().addParticle(ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.01, 0);
+        }
+        float hp = getHealth() / maxHealth();
+        if (hp < 0.5f && random.nextFloat() < (0.6f - hp)) {
+            Vec3 eng = worldPoint(new Vec3(0, type.height * 0.6, -type.length * 0.3));
+            level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.04, 0);
         }
     }
 
@@ -1035,10 +1246,12 @@ public class VehicleEntity extends Entity {
         if (revealTicks > 0 && --revealTicks == 0) entityData.set(REVEALED, false);
         if (engineRunning()) {
             float load = (float) Mth.clamp(smoothSpeed / maxSpeed(), 0, 1.3);
-            if (type.aircraft) load = 0.4f + 0.6f * load; // hovering takes power too
+            if (type.fixedWing) load = 0.25f + 0.75f * throttle;
+            else if (type.aircraft) load = 0.4f + 0.6f * load; // hovering takes power too
             setFuel(getFuel() - type.idleFuel - fuelUse() * load);
         }
         if (type.aircraft) tickAircraft();
+        if (type.remote) tickRemote();
         mainTimer = Math.max(0f, mainTimer - 1f);
         if (!firing || gunner() == null) shotTimer = Math.max(0f, shotTimer - 1f);
         else tickWeapons();
@@ -1060,7 +1273,7 @@ public class VehicleEntity extends Entity {
     /** Server side of an aircraft: no fall damage while the pilot flies it, rotor strikes, flares, thermal sight. */
     private void tickAircraft() {
         Entity pilot = getControllingPassenger();
-        if (pilot != null) resetFallDistance(); // the pilot's client judges the landings (see fly())
+        if (pilot != null || type.fixedWing) resetFallDistance(); // landings are judged by airMove()
         if (flareTicks > 0) {
             flareTicks--;
             if (flareTicks > 38 && level() instanceof ServerLevel sl) {
@@ -1074,7 +1287,7 @@ public class VehicleEntity extends Entity {
                 }
             }
         }
-        if (rotor > 0.4f && tickCount % 4 == 0) rotorStrike();
+        if (rotor > 0.4f && tickCount % 4 == 0 && !type.fixedWing) rotorStrike();
         if (pilot instanceof ServerPlayer sp && has(VehicleUpgrade.HELI_SIGHT) && tickCount % 10 == 0) thermalSight(sp, 96);
     }
 
@@ -1103,10 +1316,14 @@ public class VehicleEntity extends Entity {
 
     /** Thermal camera: night vision for whoever looks through it, living things near the line of sight light up. */
     private void thermalSight(ServerPlayer pilot, double range) {
+        thermalSight(pilot, range, pilot.getEyePosition());
+    }
+
+    private void thermalSight(ServerPlayer pilot, double range, Vec3 eye) {
         var nv = pilot.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
         if (nv == null || nv.getDuration() < 220) pilot.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.NIGHT_VISION, 300, 0, true, false, false));
-        Vec3 eye = pilot.getEyePosition(), look = pilot.getLookAngle();
+        Vec3 look = pilot.getLookAngle();
         AABB area = new AABB(eye, eye.add(look.scale(range))).inflate(range * 0.15);
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e.getRootVehicle() != this
                 && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
@@ -1185,6 +1402,7 @@ public class VehicleEntity extends Entity {
                 if (p == gunner() && p instanceof ServerPlayer sp) de.modernarms.gear.GearEvents.markFrom(sp, MARK_RANGE);
             }
             case RECON, RADAR -> toggleSensor(p);
+            case ORBIT -> toggleOrbit(p);
             default -> p.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_ability"), true);
         }
     }
@@ -1418,6 +1636,10 @@ public class VehicleEntity extends Entity {
     }
 
     public void toggleLight(Player p) {
+        if (type.remote) {
+            toggleThermal(p); // the drone's camera has no lamp, the light key switches it to thermal
+            return;
+        }
         if (!hasLight()) return;
         entityData.set(LIGHT, !lightOn());
         level().playSound(null, getX(), getY() + 1.5, getZ(), SoundEvents.LEVER_CLICK, SoundSource.NEUTRAL, 0.5f, lightOn() ? 1.6f : 1.2f);
@@ -1426,6 +1648,7 @@ public class VehicleEntity extends Entity {
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) clearLight();
+        if (!level().isClientSide && type.remote && operator() != null) disconnect("lost");
         super.remove(reason);
     }
 
@@ -1599,7 +1822,12 @@ public class VehicleEntity extends Entity {
         Vec3 muzzle = muzzlePos(w);
         float spread = w.artillery() && hasKit("fire_control") ? w.spread * 0.5f : w.spread;
         Vec3 aim = gunDirection();
-        if (type.aircraft && (w.fixedForward() || w == VehicleWeapon.ATGM)) {
+        if (w == VehicleWeapon.HELLFIRE) {
+            // off the wing pylons in turn, straight at what the camera looks at
+            int side = shotsFired++ % 2 == 0 ? -1 : 1;
+            muzzle = worldPoint(new Vec3(side * 1.55, 0.52, 0.7));
+            aim = driver.getLookAngle();
+        } else if (type.aircraft && (w.fixedForward() || w == VehicleWeapon.ATGM)) {
             // wing stations, left and right in turn: rockets along the nose, missiles off the rails towards the sight line
             int side = shotsFired++ % 2 == 0 ? -1 : 1;
             boolean rocket = w.fixedForward();
@@ -2230,6 +2458,11 @@ public class VehicleEntity extends Entity {
         tag.putFloat("Turret", turretYaw);
         tag.putBoolean("Thermal", thermalOn());
         tag.putBoolean("Sensor", sensorOn());
+        if (type.fixedWing) tag.putFloat("Throttle", throttle);
+        if (type.remote) {
+            tag.putBoolean("Orbit", orbiting());
+            if (terminal != null) tag.putLong("Terminal", terminal.asLong());
+        }
         if (towerId != null) tag.putUUID("TowedBy", towerId);
     }
 
@@ -2239,6 +2472,9 @@ public class VehicleEntity extends Entity {
         turretYaw = prevTurretYaw = tag.getFloat("Turret");
         entityData.set(THERMAL, tag.getBoolean("Thermal"));
         entityData.set(SENSOR, tag.getBoolean("Sensor"));
+        throttle = tag.getFloat("Throttle");
+        entityData.set(ORBIT, tag.getBoolean("Orbit"));
+        terminal = tag.contains("Terminal") ? BlockPos.of(tag.getLong("Terminal")) : null;
         towerId = tag.hasUUID("TowedBy") ? tag.getUUID("TowedBy") : null;
     }
 }

@@ -125,10 +125,10 @@ public final class VehicleClient {
             if (!(e instanceof VehicleEntity v) || ENGINES.containsKey(v.getId())) continue;
             if (v.type.aircraft) {
                 // the rotor is heard from far away, also while it winds down
-                if ((v.engineRunning() || v.rotor > 0.05f) && v.distanceToSqr(mc.player) < 128 * 128) {
+                if ((v.engineRunning() || v.rotor > 0.05f) && v.distanceToSqr(mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player) < 128 * 128) {
                     EngineSound s = new EngineSound(v);
                     ENGINES.put(v.getId(), s);
-                    if (v.engineRunning() && v.rotor < 0.15f) mc.getSoundManager().play(new SimpleSoundInstance(ModSounds.HELI_START.get(),
+                    if (v.engineRunning() && v.rotor < 0.15f && !v.type.fixedWing) mc.getSoundManager().play(new SimpleSoundInstance(ModSounds.HELI_START.get(),
                             SoundSource.NEUTRAL, 1f, 1f, v.getRandom(), v.getX(), v.getY() + 2, v.getZ()));
                     mc.getSoundManager().play(s);
                 }
@@ -341,7 +341,7 @@ public final class VehicleClient {
         private final VehicleEntity v;
 
         EngineSound(VehicleEntity v) {
-            super(v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
+            super(v.type.fixedWing ? ModSounds.ENGINE_JEEP.get() : v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
                     SoundSource.NEUTRAL, v.getRandom());
             this.v = v;
             this.looping = true;
@@ -361,6 +361,13 @@ public final class VehicleClient {
             x = v.getX();
             y = v.getY() + 0.8;
             z = v.getZ();
+            if (v.type.fixedWing) {
+                // a propeller buzzing higher with the throttle
+                float r = v.rotor;
+                pitch += (((0.7f + 0.45f * v.throttle) * v.type.enginePitch * (0.4f + 0.6f * r)) - pitch) * 0.1f;
+                volume += ((0.1f + 0.5f * r) - volume) * 0.2f;
+                return;
+            }
             if (v.type.aircraft) {
                 // turbine whine and blade slap rise with the rotor speed; climbing loads the rotor
                 boolean pull = v.isControlledByLocalInstance() && (v.inputBrake || v.inputForward != 0);

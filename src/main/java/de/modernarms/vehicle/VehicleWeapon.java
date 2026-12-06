@@ -36,6 +36,8 @@ public enum VehicleWeapon {
     HOWITZER_HIGH("howitzer_high", "artillery_shell_155", 30, 12, 0f, 0f, (float) Artillery.HOWITZER_SPEED, 0.5f, 0f, ShellEntity.Kind.HE_155),
     /** Twin 35 mm anti-aircraft cannons: proximity-fuzed rounds that burst next to anything flying. */
     FLAK("flak", "autocannon_35mm", 320, 550, 0f, 0f, 7.0f, 0.45f, 0f, ShellEntity.Kind.FLAK_35),
+    /** Laser-guided missile off a drone's wing: flies to whatever the drone's camera looks at. */
+    HELLFIRE("hellfire", "hellfire_missile", 2, 20, 0f, 0f, 0.9f, 0f, 0f, ShellEntity.Kind.HELLFIRE),
     MORTAR_FLARE("mortar_flare", "mortar_flare", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_FLARE);
 
     public final String id;

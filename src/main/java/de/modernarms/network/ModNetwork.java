@@ -35,6 +35,10 @@ public final class ModNetwork {
         r.playToServer(GearActionPayload.TYPE, GearActionPayload.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) GearActionPayload.handle(sp, p);
         });
+        r.playToServer(DroneInputPayload.TYPE, DroneInputPayload.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) DroneInputPayload.handle(sp, p);
+        });
+        r.playToClient(DroneLinkPayload.TYPE, DroneLinkPayload.CODEC, (p, ctx) -> de.modernarms.client.vehicle.DroneClient.link(p.drone()));
         r.playToClient(RecoilPayload.TYPE, RecoilPayload.CODEC, (p, ctx) -> ClientPacketHandler.recoil(p));
         r.playToClient(HitMarkerPayload.TYPE, HitMarkerPayload.CODEC, (p, ctx) -> ClientPacketHandler.hitMarker(p));
         r.playToClient(ImpactPayload.TYPE, ImpactPayload.CODEC, (p, ctx) -> ClientPacketHandler.impact(p));

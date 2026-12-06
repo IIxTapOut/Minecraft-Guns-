@@ -186,6 +186,11 @@ public final class GearClient {
         LocalPlayer p = mc.player;
         if (p == null || mc.options.hideGui || !firstPerson() || de.modernarms.client.vehicle.ArtilleryView.active()) return;
         if (!(p.getVehicle() instanceof de.modernarms.vehicle.VehicleEntity v) || !v.thermalOn() || v.gunner() != p) return;
+        thermalScreen(g, mc);
+    }
+
+    /** Grey thermal picture with sensor noise and the sight's corner brackets (also the drone camera). */
+    public static void thermalScreen(GuiGraphics g, Minecraft mc) {
         int w = g.guiWidth(), h = g.guiHeight();
         RenderSystem.enableBlend();
         RenderSystem.disableDepthTest();

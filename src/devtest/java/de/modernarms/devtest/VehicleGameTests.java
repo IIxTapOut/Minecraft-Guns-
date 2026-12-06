@@ -640,9 +640,15 @@ public class VehicleGameTests {
         Vec3 start = h.absoluteVec(new Vec3(4.5, 10, 6.5));
         double elev = 80;
         Vec3 dir = Vec3.directionFromRotation((float) -elev, 0f);
-        ShellEntity rocket = new ShellEntity(h.getLevel(), p, ShellEntity.Kind.ARTY, start, dir.scale(de.modernarms.vehicle.Artillery.SPEED));
-        h.getLevel().addFreshEntity(rocket);
-        h.runAfterDelay(20, () -> {
+        var forced = GroundVehicleGameTests.forceChunks(h, start, 2);
+        ShellEntity[] r = new ShellEntity[1];
+        h.runAfterDelay(10, () -> {
+            r[0] = new ShellEntity(h.getLevel(), p, ShellEntity.Kind.ARTY, start, dir.scale(de.modernarms.vehicle.Artillery.SPEED));
+            h.getLevel().addFreshEntity(r[0]);
+        });
+        h.runAfterDelay(30, () -> {
+            ShellEntity rocket = r[0];
+            GroundVehicleGameTests.unforce(h, forced);
             int t = rocket.tickCount;
             double[] want = de.modernarms.vehicle.Artillery.position(elev, t);
             double horiz = Math.hypot(rocket.getX() - start.x, rocket.getZ() - start.z), up = rocket.getY() - start.y;

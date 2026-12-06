@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -292,6 +293,143 @@ public class GroundVehicleGameTests {
         h.runAfterDelay(VehicleEntity.RAMP_TICKS + 5, () -> {
             h.assertFalse(v.rampDown(), "the ramp comes up again");
             h.succeed();
+        });
+    }
+
+    // ------------------------------------------------------------------ drone
+
+    static java.util.List<net.minecraft.world.level.ChunkPos> forceChunks(GameTestHelper h, Vec3 at, int r) {
+        var level = h.getLevel();
+        java.util.List<net.minecraft.world.level.ChunkPos> forced = new java.util.ArrayList<>();
+        var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(at));
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++)
+                if (level.setChunkForced(c.x + dx, c.z + dz, true)) forced.add(new net.minecraft.world.level.ChunkPos(c.x + dx, c.z + dz));
+        return forced;
+    }
+
+    static void unforce(GameTestHelper h, java.util.List<net.minecraft.world.level.ChunkPos> forced) {
+        for (var cp : forced) h.getLevel().setChunkForced(cp.x, cp.z, false);
+    }
+
+    /** The flight model alone: takes off past the stall speed, holds altitude, stalls and drops when too slow. */
+    @GameTest(template = RANGE, timeoutTicks = 20)
+    public static void fixedWingTakesOffAndStalls(GameTestHelper h) {
+        double max = VehicleType.PREDATOR.maxSpeed, acc = VehicleType.PREDATOR.accel;
+        var st = new de.modernarms.vehicle.FixedWing.State(0, 0);
+        var full = new de.modernarms.vehicle.FixedWing.Input(1f, 0f, false, false, false);
+        int t = 0;
+        while (st.vy() <= 0 && t < 400) {
+            st = de.modernarms.vehicle.FixedWing.step(st, full, true, false, max, acc, VehicleType.PREDATOR.brake);
+            t++;
+        }
+        h.assertTrue(st.vy() > 0, "lifts off on the runway");
+        h.assertTrue(st.speed() >= max * de.modernarms.vehicle.FixedWing.STALL, "only with flying speed: " + st.speed());
+        // level flight holds its height
+        var cruise = new de.modernarms.vehicle.FixedWing.State(max * 0.8, 0);
+        for (int i = 0; i < 40; i++) cruise = de.modernarms.vehicle.FixedWing.step(cruise, new de.modernarms.vehicle.FixedWing.Input(0.8f, 0f, false, false, false),
+                true, true, max, acc, 0.02);
+        h.assertTrue(Math.abs(cruise.vy()) < 0.01, "level flight: " + cruise.vy());
+        // engine off and slow: the wings let go
+        var slow = new de.modernarms.vehicle.FixedWing.State(max * 0.2, 0);
+        for (int i = 0; i < 30; i++) slow = de.modernarms.vehicle.FixedWing.step(slow, new de.modernarms.vehicle.FixedWing.Input(0f, 0f, false, false, false),
+                false, true, max, acc, 0.02);
+        h.assertTrue(slow.vy() < -0.3, "stalled, dropping: " + slow.vy());
+        h.succeed();
+    }
+
+    /** Nobody at the terminal: the drone circles where it is and holds its height; flak and radar see it. */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "drone_orbit")
+    public static void droneCirclesOnAutopilot(GameTestHelper h) {
+        Vec3 start = h.absoluteVec(new Vec3(4.5, 24, 5.5));
+        var forced = forceChunks(h, start, 2);
+        h.runAfterDelay(5, () -> {
+            VehicleEntity d = spawn(h, VehicleType.PREDATOR, new Vec3(4.5, 24, 5.5), 0f);
+            d.setFuel(40f);
+            d.launch(0.4, 0.5f);
+            float yaw0 = d.getYRot();
+            h.runAfterDelay(60, () -> {
+                unforce(h, forced);
+                h.assertTrue(!d.isRemoved() && d.engineRunning(), "flies on by itself");
+                h.assertTrue(Math.abs(d.getY() - start.y) < 3, "holds its height: " + (d.getY() - start.y));
+                h.assertTrue(Math.abs(Mth.wrapDegrees(d.getYRot() - yaw0)) > 25, "circling: turned " + Mth.wrapDegrees(d.getYRot() - yaw0));
+                h.assertTrue(Math.hypot(d.getX() - start.x, d.getZ() - start.z) < 30, "stays over the area");
+                h.assertTrue(ShellEntity.airTarget(d), "an air target for flak and radar");
+                h.succeed();
+            });
+        });
+    }
+
+    /** At the ground station: link up, the keys open the throttle, being hurt cuts the link. */
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "drone_link")
+    public static void groundStationFliesTheDrone(GameTestHelper h) {
+        BlockPos term = new BlockPos(2, 2, 2);
+        h.setBlock(term, de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get());
+        VehicleEntity d = spawn(h, VehicleType.PREDATOR, new Vec3(5.5, 2, 4.5), 0f);
+        d.setFuel(40f);
+        ServerPlayer p = player(h);
+        Vec3 at = h.absoluteVec(new Vec3(2.5, 2, 1.2));
+        p.moveTo(at.x, at.y, at.z, 0f, 0f);
+        BlockPos abs = h.absolutePos(term);
+        h.assertTrue(de.modernarms.vehicle.DroneTerminalBlock.connect(p, abs), "linked");
+        h.assertTrue(d.operator() == p && VehicleEntity.droneOf(p) == d && abs.equals(d.terminal), "flown from the station");
+        h.assertTrue(d.weaponOf(p) == VehicleWeapon.HELLFIRE, "the operator has the missiles");
+        int[] t = {0};
+        h.onEachTick(() -> {
+            if (t[0]++ < 40 && d.operator() != null) d.remoteInput(1f, 0f, false, false);
+        });
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(d.throttle > 0.5f, "throttle open: " + d.throttle);
+            h.assertTrue(d.speed() > 0.1, "rolling: " + d.speed());
+            // (a mock player never ticks, so it stays spawn-protected: use damage that ignores that)
+            p.hurt(h.getLevel().damageSources().fellOutOfWorld(), 1f);
+            h.runAfterDelay(2, () -> {
+                h.assertTrue(d.operator() == null && VehicleEntity.droneOf(p) == null, "hurt: link cut");
+                h.succeed();
+            });
+        });
+    }
+
+    /** The Hellfire flies to what the drone camera looks at, not to what the operator's own eyes see. */
+    @GameTest(template = RANGE, timeoutTicks = 160, batch = "drone_hellfire", skyAccess = true)
+    public static void hellfireFollowsTheDroneCamera(GameTestHelper h) {
+        Vec3 start = h.absoluteVec(new Vec3(4.5, 20, -6.5));
+        var forced = forceChunks(h, start, 2);
+        BlockPos term = new BlockPos(1, 2, 1);
+        h.setBlock(term, de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get());
+        Mob pig = EntityType.PIG.create(h.getLevel());
+        Vec3 pp = h.absoluteVec(new Vec3(6.5, 2, 8.5));
+        pig.moveTo(pp.x, pp.y, pp.z);
+        pig.setNoAi(true);
+        h.getLevel().addFreshEntity(pig);
+        ServerPlayer p = player(h);
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 2, 0.3));
+        p.moveTo(at.x, at.y, at.z, 180f, 0f); // facing away from the target
+        VehicleEntity[] dr = {null};
+        int[] t = {0};
+        h.onEachTick(() -> {
+            VehicleEntity d = dr[0];
+            if (d == null || d.operator() == null || !pig.isAlive()) return;
+            // the operator keeps the camera on the pig
+            Vec3 to = pig.position().add(0, 0.4, 0).subtract(d.cameraPos());
+            p.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+            p.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+            if (t[0]++ == 10) d.setFiring(p, true);
+            if (t[0] == 14) d.setFiring(p, false);
+        });
+        h.runAfterDelay(5, () -> {
+            VehicleEntity d = spawn(h, VehicleType.PREDATOR, new Vec3(4.5, 20, -6.5), 0f);
+            d.setFuel(40f);
+            d.setAmmo(VehicleWeapon.HELLFIRE, 2);
+            d.launch(0.45, 0.6f);
+            h.assertTrue(de.modernarms.vehicle.DroneTerminalBlock.connect(p, h.absolutePos(term)), "linked");
+            dr[0] = d;
+            h.runAfterDelay(100, () -> {
+                unforce(h, forced);
+                h.assertTrue(d.getAmmo(VehicleWeapon.HELLFIRE) < 2, "fired");
+                h.assertTrue(!pig.isAlive(), "the target under the crosshair is gone");
+                h.succeed();
+            });
         });
     }
 }

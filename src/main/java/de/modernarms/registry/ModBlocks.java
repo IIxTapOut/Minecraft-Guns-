@@ -55,5 +55,10 @@ public final class ModBlocks {
             de.modernarms.soldier.BarracksBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
                     .instrument(NoteBlockInstrument.BASS).strength(2.5f).sound(SoundType.WOOD));
 
+    /** Ground control station: flies a drone from a distance. */
+    public static final DeferredBlock<de.modernarms.vehicle.DroneTerminalBlock> DRONE_TERMINAL = REGISTER.registerBlock("drone_terminal",
+            de.modernarms.vehicle.DroneTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(3f).sound(SoundType.METAL).noOcclusion().lightLevel(st -> 5));
+
     private ModBlocks() {}
 }

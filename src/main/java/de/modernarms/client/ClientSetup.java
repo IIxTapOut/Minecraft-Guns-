@@ -117,6 +117,7 @@ public final class ClientSetup {
         e.registerAbove(VanillaGuiLayers.CROSSHAIR, ModernArms.id("gun_crosshair"), GunHud::renderCrosshair);
         e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("ammo"), GunHud::renderAmmo);
         e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("vehicle"), de.modernarms.client.vehicle.VehicleClient::renderHud);
+        e.registerAboveAll(ModernArms.id("drone"), de.modernarms.client.vehicle.DroneClient::render);
         e.registerAboveAll(ModernArms.id("flash"), FlashOverlay::render);
     }
 }

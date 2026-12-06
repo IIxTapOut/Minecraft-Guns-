@@ -30,9 +30,12 @@ public record VehicleActionPayload(Action action, boolean state, float value) im
     }
 
     public static void handle(ServerPlayer sp, VehicleActionPayload p) {
-        if (!(sp.getVehicle() instanceof VehicleEntity v)) return;
-        boolean driver = v.getControllingPassenger() == sp;
-        boolean gunner = v.gunnerSeatOccupant() == sp;
+        // aboard, or at the terminal of a drone
+        VehicleEntity v = sp.getVehicle() instanceof VehicleEntity ve ? ve : VehicleEntity.droneOf(sp);
+        if (v == null) return;
+        boolean remote = !(sp.getVehicle() instanceof VehicleEntity);
+        boolean driver = remote || v.getControllingPassenger() == sp;
+        boolean gunner = !remote && v.gunnerSeatOccupant() == sp;
         if (!driver && !gunner) return;
         switch (p.action()) {
             case FIRE -> v.setFiring(sp, p.state());
