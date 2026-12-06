@@ -56,6 +56,14 @@ public final class ModEntities {
                     .noSave()
                     .build("smoke_screen"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.vehicle.IllumFlareEntity>> ILLUM_FLARE = REGISTER.register("illumination_flare",
+            () -> EntityType.Builder.<de.modernarms.vehicle.IllumFlareEntity>of(de.modernarms.vehicle.IllumFlareEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f)
+                    .clientTrackingRange(12)
+                    .updateInterval(4)
+                    .noSave()
+                    .build("illumination_flare"));
+
     public static final java.util.Map<de.modernarms.vehicle.VehicleType, DeferredHolder<EntityType<?>, EntityType<de.modernarms.vehicle.VehicleEntity>>> VEHICLES =
             new java.util.EnumMap<>(de.modernarms.vehicle.VehicleType.class);
 

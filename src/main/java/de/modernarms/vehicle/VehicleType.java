@@ -84,7 +84,7 @@ public enum VehicleType {
      */
     MORTAR(new Builder("mortar").size(1.0f, 1.2f, 1.0f).health(40f).armor(0f, 1.0f)
             .seats(new Vec3(-0.75, 0.12, -0.55))
-            .weapons(VehicleWeapon.MORTAR)
+            .weapons(VehicleWeapon.MORTAR, VehicleWeapon.MORTAR_SMOKE, VehicleWeapon.MORTAR_FLARE)
             .turretRing(new Vec3(0, 0.1, -0.25))
             .turret(new Vec3(0, 0.16, -0.25), 6f, 2.5f, 85f, -45f, 1.25)
             .camera(4.5f).emplacement());

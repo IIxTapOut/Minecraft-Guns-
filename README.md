@@ -306,6 +306,16 @@ oben auf das Zielgebiet, Maus oder WASD verschieben den Zielpunkt, das Mausrad �
 Feuerleitung richtet den Werfer auf die Bildmitte, Linksklick feuert, die Einschläge sieht man von oben.
 Ein Kästchen zeigt, wo das eigene Fahrzeug steht. Reichweite der Karte: 400 Blöcke.
 
+Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
+
+| Fahrzeug | Fähigkeit |
+|---|---|
+| **Geländewagen** (Fahrer) | **Schleppen**: ein leeres MG-Dreibein oder einen Mörser, der hinter dem Wagen steht, ankuppeln und mitziehen (läuft wie ein Anhänger hinterher, der Wagen fährt dann 30 % langsamer). Nochmal **H** kuppelt ab. Solange es hängt, kann niemand daran Platz nehmen. |
+| **Kampfpanzer** (Richtschütze) | **Wärmebildgerät** an/aus: graues Bild mit Nachtsicht, Lebewesen im Visier (bis 128 Blöcke) leuchten weiß auf. |
+| **Schützenpanzer** (Fahrer oder Schütze) | **Absitzen**: alle hinten im Kampfraum steigen über die Heckklappe aus und stehen in zwei Reihen hinter dem Fahrzeug. |
+| **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
+| **Schweres MG** (passiv) | **Niederhalten**: was die .50 knapp verfehlt (bis 2,5 Blöcke neben der Flugbahn), wird kurz verlangsamt und geschwächt; Söldner schießen dann deutlich ungenauer. |
+
 **Versorgung**
 * **Diesel:** in der **Raffinerie** aus Biomasse (Pflanzen, Setzlinge, Laub, Ernte, verrottetes Fleisch …)
   gebrannt; sie braucht Brennstoff oder Lagerfeuer, Feuer, Lava bzw. Magmablock darunter und lässt sich per Trichter befüllen.
@@ -490,7 +500,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
 | Waffe | Leben | Munition | Eigenschaften |
 |---|---|---|---|
 | **Schweres MG (Dreibein)** | 50 | .50 BMG (400 Schuss geladen) | Browning .50 auf niedrigem Dreibein, schwenkt 12°/Tick, +30° / −15° Höhenrichtung, Leuchtspur jede 4. Patrone |
-| **81-mm-Mörser** | 40 | Mörsergranaten (16) | Steilfeuer zwischen 45° und 85°, Reichweite etwa **15–110 Blöcke**, eine Granate alle 3 s |
+| **81-mm-Mörser** | 40 | Spreng-, Nebel- und Leuchtgranaten (je 16) | Steilfeuer zwischen 45° und 85°, Reichweite etwa **15–110 Blöcke**, eine Granate alle 3 s |
 
 **Mörser**
 * Schau auf den Punkt, wo die Granate einschlagen soll: das Rohr dreht sich dorthin und **stellt die Erhöhung
@@ -500,8 +510,14 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   **pfeift im Anflug** am Einschlagsort (gut zu hören für alle, die dort stehen). Splitterwirkung wie eine
   große Handgranate.
 * Das Zweibein bleibt aufrecht stehen und verlängert die Beine mit der Rohrerhöhung.
+* **V** wechselt die Granate (gleiche Flugbahn, gleiche Feuerleitung):
+  * **Nebel**: eine breite Nebelwand aus fünf Wolken am Einschlagsort, Monster verlieren dahinter ihr Ziel.
+  * **Leucht**: zerlegt sich etwa 30 Blöcke über dem Boden, der Leuchtkörper sinkt am Fallschirm langsam herab
+    (rund 30 s) und erhellt einen Kreis von gut 40 Blöcken Durchmesser.
 * Munition: **Mörsergranate** = TNT / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 4. Liegt auch in großen
   Waffenkisten.
+* **Nebelgranate** = Nebelwurfkörper / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 4.
+* **Leuchtgranate** = Faden, Glowstonestaub, Faden / Kupfer, Schwarzpulver, Kupfer / Eisennugget → 4.
 
 **Bau**
 * Schweres MG: `Verschluss Schwerer Lauf Schwerer Lauf` / `Eisen Bauplan Eisen` / `Eisen _ Eisen` (Bauplan **MG**).
@@ -509,11 +525,12 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 70 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 89 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
   normale Welt und fotografiert die generierten Militärstrukturen, `-Pscene=gear` die Schutzausrüstung,
-  `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag).
+  `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Kartenansicht,
+  `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht.

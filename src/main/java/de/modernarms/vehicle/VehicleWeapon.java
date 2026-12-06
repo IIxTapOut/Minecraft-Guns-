@@ -26,7 +26,11 @@ public enum VehicleWeapon {
     /** 70 mm unguided rockets from the wing pods, fired along the nose, alternating left and right. */
     HYDRA("heli_rockets", "rocket_70mm", 38, 300, 0f, 0f, 3.0f, 0.9f, 0f, ShellEntity.Kind.ROCKET_70MM),
     /** 81 mm mortar: lobs a bomb high onto the point the gunner looks at, one round every few seconds. */
-    MORTAR("mortar", "mortar_shell", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_81);
+    MORTAR("mortar", "mortar_shell", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_81),
+    /** 81 mm smoke bomb: a wide smoke screen where it lands. */
+    MORTAR_SMOKE("mortar_smoke", "mortar_smoke", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_SMOKE),
+    /** 81 mm illumination bomb: pops high above the target, a flare drifts down under its parachute and lights the area. */
+    MORTAR_FLARE("mortar_flare", "mortar_flare", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_FLARE);
 
     public final String id;
     /** Ammo item id (modernarms namespace) and how many rounds the vehicle can store. */
@@ -68,7 +72,12 @@ public enum VehicleWeapon {
 
     /** Indirect fire: the launcher elevates itself to land on the aim point instead of following the view. */
     public boolean artillery() {
-        return this == ROCKETS || this == MORTAR;
+        return this == ROCKETS || mortar();
+    }
+
+    /** The three 81 mm rounds: same tube, same ballistics. */
+    public boolean mortar() {
+        return this == MORTAR || this == MORTAR_SMOKE || this == MORTAR_FLARE;
     }
 
     /** Fixed to the airframe: fires along the nose (within a small cone), not where the turret points. */

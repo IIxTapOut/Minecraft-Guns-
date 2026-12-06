@@ -67,6 +67,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.SUPPLY_DROP.get(), SupplyDropRenderer::new);
         e.registerEntityRenderer(ModEntities.SHELL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         e.registerEntityRenderer(ModEntities.SMOKE_SCREEN.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        e.registerEntityRenderer(ModEntities.ILLUM_FLARE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         ModEntities.VEHICLES.forEach((type, holder) -> e.registerEntityRenderer(holder.get(),
                 ctx -> new de.modernarms.client.vehicle.VehicleRenderer(ctx, type)));
     }
@@ -107,6 +108,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void layers(RegisterGuiLayersEvent e) {
         e.registerBelowAll(ModernArms.id("night_vision"), GearClient::renderNightVision);
+        e.registerBelowAll(ModernArms.id("thermal_sight"), GearClient::renderThermal);
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("binoculars"), GearClient::renderBinoculars);
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("artillery_map"), de.modernarms.client.vehicle.ArtilleryView::render);
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("scope"), GunHud::renderScope);

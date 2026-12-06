@@ -176,4 +176,39 @@ public final class GearClient {
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
     }
+
+    /**
+     * The tank gunner's thermal sight: a dull grey picture with the blacks lifted, warm bodies glow white (they get the
+     * glowing outline from the server, see VehicleEntity#thermalSight).
+     */
+    public static void renderThermal(GuiGraphics g, DeltaTracker dt) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || mc.options.hideGui || !firstPerson() || de.modernarms.client.vehicle.ArtilleryView.active()) return;
+        if (!(p.getVehicle() instanceof de.modernarms.vehicle.VehicleEntity v) || !v.thermalOn() || v.gunner() != p) return;
+        int w = g.guiWidth(), h = g.guiHeight();
+        RenderSystem.enableBlend();
+        RenderSystem.disableDepthTest();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.ZERO);
+        RenderSystem.setShaderColor(0.50f, 0.54f, 0.52f, 1f);
+        g.blit(WHITE, 0, 0, w, h, 0f, 0f, 16, 16, 16, 16);
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+        RenderSystem.setShaderColor(0.13f, 0.14f, 0.14f, 1f);
+        g.blit(WHITE, 0, 0, w, h, 0f, 0f, 16, 16, 16, 16);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        RenderSystem.defaultBlendFunc();
+        for (int i = 0; i < 160; i++) {
+            int x = NOISE.nextInt(w), y = NOISE.nextInt(h);
+            g.fill(x, y, x + 1, y + 1, 0x30FFFFFF);
+        }
+        // corner brackets of the sight's field of view
+        int bx = w / 2 - h * 2 / 5, by = h / 10, bw = h * 4 / 5, bh = h * 4 / 5, l = 14, col = 0xC0E0E0E0;
+        for (int[] c : new int[][]{{bx, by, 1, 1}, {bx + bw, by, -1, 1}, {bx, by + bh, 1, -1}, {bx + bw, by + bh, -1, -1}}) {
+            g.fill(Math.min(c[0], c[0] + c[2] * l), c[1], Math.max(c[0], c[0] + c[2] * l), c[1] + 1, col);
+            g.fill(c[0], Math.min(c[1], c[1] + c[3] * l), c[0] + 1, Math.max(c[1], c[1] + c[3] * l), col);
+        }
+        g.drawCenteredString(mc.font, net.minecraft.network.chat.Component.translatable("hud.modernarms.vehicle.thermal"), w / 2, by + 4, 0xFFE8E8E8);
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableBlend();
+    }
 }

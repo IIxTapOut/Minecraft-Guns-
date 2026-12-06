@@ -240,6 +240,10 @@ public final class VehicleClient {
                 g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.heli_controls"), w / 2, h / 2 + 38, 0xFFBBBBBB);
             }
         }
+        if (v.isTowing()) {
+            VehicleEntity t = v.towed();
+            if (t != null) g.drawString(font, Component.translatable("hud.modernarms.vehicle.towing", t.getName()), x, y - 16, 0xFFD9B44A, true);
+        }
         if (v.hidden()) {
             Component hid = Component.translatable("hud.modernarms.vehicle.hidden");
             g.drawString(font, hid, x + pw - font.width(hid), y + 54, 0xFF8FBF6A, true);
@@ -302,7 +306,7 @@ public final class VehicleClient {
     /** Rocket launcher: range to the aim point, whether it can be reached, rockets in the pod. */
     private static void drawFireControl(GuiGraphics g, Minecraft mc, VehicleEntity v, int cx, int cy, boolean aligned) {
         Font font = mc.font;
-        boolean fcs = v.has(de.modernarms.vehicle.VehicleUpgrade.TRUCK_FCS) || v.currentWeapon() == VehicleWeapon.MORTAR;
+        boolean fcs = v.has(de.modernarms.vehicle.VehicleUpgrade.TRUCK_FCS) || v.currentWeapon().mortar();
         Component line = switch (v.aimState) {
             case NONE -> Component.translatable("hud.modernarms.artillery.no_target");
             case OUT_OF_RANGE -> Component.translatable("hud.modernarms.artillery.out_of_range", Math.round(v.aimDistance),

@@ -444,6 +444,99 @@ public final class DevAutoTest {
         });
     }
 
+    private static void abilityScenes() {
+        var J = de.modernarms.vehicle.VehicleType.JEEP;
+        var M = de.modernarms.vehicle.VehicleType.MORTAR;
+        var T = de.modernarms.vehicle.VehicleType.TANK;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                var jeep = spawnVehicle(lvl, J, 0.5, 6.5, 0f);
+                jeep.setFuel(40f);
+                spawnVehicle(lvl, M, 0.5, 3.2, 0f);
+                spawnVehicle(lvl, T, 30.5, 0.5, 0f).setFuel(50f);
+                for (int i = 0; i < 5; i++) {
+                    var husk = EntityType.HUSK.create(lvl);
+                    husk.moveTo(26.5 + i * 2, -60, 30 + (i % 2) * 3, 180, 0);
+                    husk.setNoAi(true);
+                    lvl.addFreshEntity(husk);
+                }
+                for (int x = 22; x <= 40; x += 3) lvl.setBlockAndUpdate(new BlockPos(x, -60, 26), Blocks.OAK_LEAVES.defaultBlockState());
+                look(sp, 6.5, -58.5, 1.0, 0.5, -59.5, 4.5);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            var jeep = find(sp, e -> e.type == J);
+            sp.startRiding(jeep, true);
+            jeep.ability(sp, false);
+        }));
+        step(10, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(-110f);
+            mc.player.setXRot(25f);
+        });
+        step(10, mc -> shot(mc, "tow_hitched"));
+        step(2, mc -> {
+            key(mc.options.keyUp, true);
+            key(mc.options.keyLeft, true);
+        });
+        step(30, mc -> key(mc.options.keyLeft, false));
+        step(25, mc -> {
+            key(mc.options.keyUp, false);
+            mc.player.setYRot(mc.player.getVehicle().getYRot() - 110f);
+        });
+        step(25, mc -> shot(mc, "tow_driving"));
+        step(2, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                var jeep = find(sp, e -> e.type == J);
+                sp.stopRiding();
+                var side = jeep.worldPoint(new net.minecraft.world.phys.Vec3(-7, 2.2, -1.6));
+                var mid = jeep.worldPoint(new net.minecraft.world.phys.Vec3(0, 0.5, -1.6));
+                look(sp, side.x, side.y, side.z, mid.x, mid.y, mid.z);
+            });
+        });
+        step(25, mc -> shot(mc, "tow_side"));
+        // night: the tank gunner's thermal sight, then an illumination flare over the husks
+        step(5, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(mc, sp -> {
+                sp.stopRiding();
+                sp.serverLevel().setDayTime(18000);
+                var tank = find(sp, e -> e.type == T);
+                sp.startRiding(tank, true);
+            });
+        });
+        step(40, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(2f);
+            mc.options.hideGui = false;
+        });
+        step(30, mc -> shot(mc, "night_plain"));
+        step(2, mc -> KeyMapping.click(ModKeysAccess.ability()));
+        step(30, mc -> shot(mc, "thermal"));
+        step(2, mc -> KeyMapping.click(ModKeysAccess.ability()));
+        step(5, mc -> server(mc, sp -> {
+            sp.stopRiding();
+            look(sp, 31.5, -58.0, 8.0, 31.5, -59.5, 30.0);
+            var lvl = sp.serverLevel();
+            lvl.addFreshEntity(new de.modernarms.vehicle.IllumFlareEntity(lvl, new net.minecraft.world.phys.Vec3(31.5, -32, 32), net.minecraft.world.phys.Vec3.ZERO));
+        }));
+        step(40, mc -> shot(mc, "flare_high"));
+        step(260, mc -> shot(mc, "flare_low"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** (the client key class lives in the main source set) */
     private static final class ModKeysAccess {
         static com.mojang.blaze3d.platform.InputConstants.Key ability() {
@@ -1314,6 +1407,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("mapview")) {
             mapScenes();
+            return;
+        }
+        if (SCENE.equals("abilities")) {
+            abilityScenes();
             return;
         }
         if (SCENE.equals("artillery")) {

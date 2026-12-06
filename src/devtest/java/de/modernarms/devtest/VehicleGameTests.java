@@ -467,7 +467,8 @@ public class VehicleGameTests {
         });
     }
 
-    @GameTest(template = RANGE, timeoutTicks = 80)
+    /** (Own batch: a helicopter dropping flares in a neighbouring test would lure the missile away.) */
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "guidance")
     public static void guidedMissileFollowsTheAim(GameTestHelper h) {
         ServerPlayer gunner = player(h);
         Vec3 eye = h.absoluteVec(new Vec3(4.5, 2, 1.5));
@@ -1082,5 +1083,159 @@ public class VehicleGameTests {
         h.assertTrue(v.currentWeapon() == VehicleWeapon.CANNON_HE, "the gunner can");
         h.assertTrue(v.enclosed(gunner) && !v.enclosed(rider), "gunner under armour, rider on the deck");
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ abilities
+
+    /** The jeep hitches up an empty mortar behind it, pulls it along, nobody can sit on it meanwhile, and lets go. */
+    @GameTest(template = RANGE, timeoutTicks = 60)
+    public static void jeepTowsTheMortar(GameTestHelper h) {
+        VehicleEntity jeep = jeep(h, new Vec3(4.5, 2, 7.5), 0f);
+        VehicleEntity mortar = spawn(h, VehicleType.MORTAR, new Vec3(4.5, 2, 4.0), 0f);
+        ServerPlayer driver = player(h), other = player(h);
+        driver.startRiding(jeep, true);
+        jeep.ability(driver, false);
+        h.assertTrue(mortar.tower() == jeep && jeep.towed() == mortar, "hitched up");
+        h.runAfterDelay(3, () -> {
+            double bar = mortar.position().subtract(jeep.towHook()).horizontalDistance();
+            h.assertTrue(Math.abs(bar - (VehicleType.MORTAR.length / 2 + VehicleEntity.TOW_BAR)) < 0.15, "on the tow bar: " + bar);
+            use(mortar, other, ItemStack.EMPTY);
+            h.assertTrue(!other.isPassenger(), "nobody gets on a towed mortar");
+            Vec3 p = jeep.position();
+            jeep.setPos(p.x + 1.0, p.y, p.z + 1.5); // the driver's client moves the jeep
+        });
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(jeep.isTowing() && jeep.maxSpeed() < VehicleType.JEEP.maxSpeed * 0.75, "towing slows the jeep");
+            double bar = mortar.position().subtract(jeep.towHook()).horizontalDistance();
+            h.assertTrue(Math.abs(bar - (VehicleType.MORTAR.length / 2 + VehicleEntity.TOW_BAR)) < 0.15, "followed: " + bar);
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(mortar.getYRot() - 33.7f)) < 6f
+                    || Math.abs(mortar.getYRot()) < 40f, "turned towards the hook: " + mortar.getYRot());
+            jeep.ability(driver, false);
+            h.assertTrue(mortar.tower() == null, "unhitched");
+            use(mortar, other, ItemStack.EMPTY);
+            h.assertTrue(other.getVehicle() == mortar, "free to man again");
+            h.succeed();
+        });
+    }
+
+    /** The tank gunner's thermal sight: night vision, a mob in the sight line lights up; it goes with the seat. */
+    @GameTest(template = RANGE, timeoutTicks = 60)
+    public static void tankThermalSightLightsUpMobs(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 3.5), 0f);
+        Mob pig = EntityType.PIG.create(h.getLevel());
+        Vec3 pp = h.absoluteVec(new Vec3(4.5, 2, 10.5));
+        pig.moveTo(pp.x, pp.y, pp.z);
+        pig.setNoAi(true);
+        h.getLevel().addFreshEntity(pig);
+        ServerPlayer driver = player(h), gunner = player(h);
+        driver.startRiding(v, true);
+        gunner.startRiding(v, true);
+        v.ability(driver, false);
+        h.assertTrue(!v.thermalOn(), "the commander has no thermal sight");
+        v.ability(gunner, true);
+        h.assertTrue(v.thermalOn(), "gunner switches it on");
+        h.runAfterDelay(2, () -> gunner.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, pig.position().add(0, 0.45, 0)));
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "the pig glows in the sight");
+            h.assertTrue(gunner.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "night vision through the sight");
+            h.assertTrue(!driver.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "only for the gunner");
+            gunner.stopRiding();
+            h.assertTrue(!gunner.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "gone with the seat");
+            h.succeed();
+        });
+    }
+
+    /** IFV: the squad in the back gets out over the ramp, driver and gunner stay. */
+    @GameTest(template = RANGE)
+    public static void ifvDismountsTheSquad(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.IFV, new Vec3(4.5, 2, 8.0), 0f);
+        ServerPlayer driver = player(h), gunner = player(h), a = player(h), b = player(h);
+        for (ServerPlayer p : new ServerPlayer[]{driver, gunner, a, b}) p.startRiding(v, true);
+        h.assertTrue(v.getPassengers().size() == 4, "all aboard");
+        v.ability(driver, false);
+        h.assertTrue(driver.getVehicle() == v && gunner.getVehicle() == v, "crew stays");
+        h.assertTrue(!a.isPassenger() && !b.isPassenger(), "squad out");
+        for (ServerPlayer p : new ServerPlayer[]{a, b})
+            h.assertTrue(p.getZ() < v.getZ() - VehicleType.IFV.length / 2, "behind the vehicle: " + (p.getZ() - v.getZ()));
+        h.succeed();
+    }
+
+    /** Helicopter gunner: the ability key marks what the sight is on. */
+    @GameTest(template = RANGE, timeoutTicks = 40)
+    public static void heliGunnerMarksTargets(GameTestHelper h) {
+        VehicleEntity v = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 3.5), 0f);
+        Mob pig = EntityType.PIG.create(h.getLevel());
+        Vec3 pp = h.absoluteVec(new Vec3(4.5, 2, 9.5));
+        pig.moveTo(pp.x, pp.y, pp.z);
+        pig.setNoAi(true);
+        h.getLevel().addFreshEntity(pig);
+        ServerPlayer pilot = player(h), gunner = player(h);
+        pilot.startRiding(v, true);
+        gunner.startRiding(v, true);
+        h.runAfterDelay(2, () -> {
+            gunner.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, pig.position().add(0, 0.45, 0));
+            v.ability(gunner, true);
+            h.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "pig marked");
+            h.assertTrue(gunner.getPersistentData().contains(de.modernarms.gear.GearEvents.MARK_TAG), "point remembered");
+            h.succeed();
+        });
+    }
+
+    /** The .50 cal pins down what it narrowly misses. */
+    @GameTest(template = RANGE, timeoutTicks = 60)
+    public static void hmgSuppressesWhatItMisses(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity v = spawn(h, VehicleType.HMG_TRIPOD, new Vec3(3.5, 2, 1.5), 0f);
+        Mob pig = EntityType.PIG.create(h.getLevel());
+        Vec3 pp = h.absoluteVec(new Vec3(5.2, 2, 9.5));
+        pig.moveTo(pp.x, pp.y, pp.z);
+        pig.setNoAi(true);
+        h.getLevel().addFreshEntity(pig);
+        ServerPlayer gunner = player(h);
+        use(v, gunner, new ItemStack(ModItems.AMMO.get(de.modernarms.gun.Caliber.C50BMG).get(), 20));
+        use(v, gunner, ItemStack.EMPTY);
+        gunner.setYRot(0f);
+        gunner.setXRot(0f);
+        h.runAfterDelay(5, () -> v.setFiring(gunner, true));
+        h.runAfterDelay(15, () -> v.setFiring(gunner, false));
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(pig.getHealth() == pig.getMaxHealth(), "missed the pig: " + pig.getHealth());
+            h.assertTrue(BulletEntity.suppressed(pig), "but it keeps its head down: ammo " + v.getAmmo(VehicleWeapon.HMG) + " pig=" + pig.position().subtract(v.muzzlePos()) + " fx=" + pig.getActiveEffects());
+            h.assertTrue(!BulletEntity.suppressed(gunner), "not the gunner");
+            h.succeed();
+        });
+    }
+
+    /** Smoke and illumination bombs: loaded and switched like the HE bomb; a screen of smoke, a flare that lights the ground. */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "illumination")
+    public static void mortarSmokeAndIlluminationRounds(GameTestHelper h) {
+        VehicleEntity m = spawn(h, VehicleType.MORTAR, new Vec3(1.5, 1, 1.5), 0f);
+        ServerPlayer p = player(h);
+        use(m, p, new ItemStack(ModItems.MORTAR_SMOKE.get(), 3));
+        use(m, p, new ItemStack(ModItems.MORTAR_FLARE.get(), 2));
+        h.assertTrue(m.getAmmo(VehicleWeapon.MORTAR_SMOKE) == 3 && m.getAmmo(VehicleWeapon.MORTAR_FLARE) == 2, "both loaded");
+        use(m, p, ItemStack.EMPTY);
+        m.cycleWeapon(p);
+        h.assertTrue(m.currentWeapon() == VehicleWeapon.MORTAR_SMOKE && m.currentWeapon().artillery(), "smoke next, same fire control");
+        var level = h.getLevel();
+        Vec3 c = h.absoluteVec(new Vec3(4.5, 4, 8.5));
+        level.addFreshEntity(new ShellEntity(level, p, ShellEntity.Kind.MORTAR_SMOKE, c, new Vec3(0, -1.5, 0)));
+        Vec3 f = h.absoluteVec(new Vec3(4.5, 5.5, 4.5));
+        level.addFreshEntity(new ShellEntity(level, p, ShellEntity.Kind.MORTAR_FLARE, f, new Vec3(0.2, -1.0, 0)));
+        h.runAfterDelay(20, () -> {
+            var box = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(16);
+            int clouds = level.getEntitiesOfClass(de.modernarms.vehicle.SmokeScreenEntity.class, box).size();
+            h.assertTrue(clouds >= 5, "a broad smoke screen: " + clouds);
+            var flares = level.getEntitiesOfClass(de.modernarms.vehicle.IllumFlareEntity.class, box);
+            h.assertTrue(flares.size() == 1, "the flare is out: " + flares.size());
+            var fl = flares.get(0);
+            h.assertTrue(fl.getDeltaMovement().y > -0.1, "under its parachute");
+            h.assertTrue(!fl.lights().isEmpty(), "lights the ground");
+            for (BlockPos lp : fl.lights()) h.assertTrue(level.getBlockState(lp).is(Blocks.LIGHT), "light at " + lp);
+            java.util.List<BlockPos> lit = new java.util.ArrayList<>(fl.lights());
+            fl.discard();
+            for (BlockPos lp : lit) h.assertTrue(!level.getBlockState(lp).is(Blocks.LIGHT), "cleaned up " + lp);
+            h.succeed();
+        });
     }
 }

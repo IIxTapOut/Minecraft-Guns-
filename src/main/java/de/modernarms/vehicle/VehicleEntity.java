@@ -70,6 +70,10 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Float> AIM_SOL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> AIM_DY = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> AIM_YAW = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
+    /** Entity id of the vehicle towing this one (-1: none). */
+    private static final EntityDataAccessor<Integer> TOWED_BY = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** The tank gunner's thermal sight is switched on. */
+    private static final EntityDataAccessor<Boolean> THERMAL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     /** Ticks to reload all twelve tubes (halved with the loading crane). */
     public static final int POD_RELOAD = 240;
     private static final int REVEAL_TICKS = 100;
@@ -210,6 +214,8 @@ public class VehicleEntity extends Entity {
         b.define(AIM_SOL, 0f);
         b.define(AIM_DY, 0f);
         b.define(AIM_YAW, 0f);
+        b.define(TOWED_BY, -1);
+        b.define(THERMAL, false);
     }
 
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
@@ -279,6 +285,7 @@ public class VehicleEntity extends Entity {
         if (has(VehicleUpgrade.TRUCK_ARMOR)) f *= 0.92;
         if (has(VehicleUpgrade.HELI_ARMOR)) f *= 0.93;
         if (has(VehicleUpgrade.TANK_ENGINE)) f *= 1.2;
+        if (towing) f *= 0.7;
         return type.maxSpeed * f;
     }
 
@@ -496,7 +503,10 @@ public class VehicleEntity extends Entity {
         if (type.aircraft) tickRotor();
         super.tick();
         tickLerp();
-        if (isControlledByLocalInstance()) {
+        VehicleEntity tower = tower();
+        if (tower != null) {
+            followTower(tower);
+        } else if (isControlledByLocalInstance()) {
             if (getControllingPassenger() == null) {
                 inputForward = inputSteer = 0;
                 inputBrake = !type.aircraft;
@@ -508,6 +518,7 @@ public class VehicleEntity extends Entity {
         } else {
             setDeltaMovement(Vec3.ZERO);
         }
+        if (tickCount % 10 == 0 && type == VehicleType.JEEP) towing = towed() != null;
         updateParts();
         updateTurret();
         if (level().isClientSide) clientTick();
@@ -951,6 +962,8 @@ public class VehicleEntity extends Entity {
         smoothSpeed += (measuredSpeed - smoothSpeed) * 0.35;
         if (smoothSpeed > 0.18 && tickCount % 2 == 0 && !type.aircraft) ram();
         if (isInLava()) hurt(damageSources().lava(), 4f);
+        if (type.emplacement) checkTow();
+        if (thermalOn() && gunner() instanceof ServerPlayer sp && tickCount % 10 == 5) thermalSight(sp, 128);
         if (has(VehicleUpgrade.JEEP_BULLBAR) && smoothSpeed > 0.1) clearFoliage();
         tickLight();
     }
@@ -973,7 +986,7 @@ public class VehicleEntity extends Entity {
             }
         }
         if (rotor > 0.4f && tickCount % 4 == 0) rotorStrike();
-        if (pilot instanceof ServerPlayer sp && has(VehicleUpgrade.HELI_SIGHT) && tickCount % 10 == 0) thermalSight(sp);
+        if (pilot instanceof ServerPlayer sp && has(VehicleUpgrade.HELI_SIGHT) && tickCount % 10 == 0) thermalSight(sp, 96);
     }
 
     /** Main rotor blades sweeping through blocks: leaves are chopped away, anything solid damages the rotor. */
@@ -999,18 +1012,18 @@ public class VehicleEntity extends Entity {
         }
     }
 
-    /** Thermal camera on the mast: night vision for the pilot, living things near the line of sight light up. */
-    private void thermalSight(ServerPlayer pilot) {
+    /** Thermal camera: night vision for whoever looks through it, living things near the line of sight light up. */
+    private void thermalSight(ServerPlayer pilot, double range) {
         var nv = pilot.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
         if (nv == null || nv.getDuration() < 220) pilot.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.NIGHT_VISION, 300, 0, true, false, false));
         Vec3 eye = pilot.getEyePosition(), look = pilot.getLookAngle();
-        AABB area = new AABB(eye, eye.add(look.scale(96))).inflate(14);
+        AABB area = new AABB(eye, eye.add(look.scale(range))).inflate(range * 0.15);
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e.getRootVehicle() != this
                 && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
             Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(eye);
             double d = to.length();
-            if (d < 2 || d > 96 || to.normalize().dot(look) < 0.97) continue;
+            if (d < 2 || d > range || to.normalize().dot(look) < 0.97) continue;
             e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 30, 0, true, false, false));
         }
     }
@@ -1071,7 +1084,169 @@ public class VehicleEntity extends Entity {
      * here runs on the server.
      */
     public void ability(Player p, boolean asGunner) {
-        p.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_ability"), true);
+        switch (type) {
+            case JEEP -> {
+                if (p == getControllingPassenger()) toggleTow(p);
+            }
+            case TANK -> {
+                if (p == gunner()) toggleThermal(p);
+            }
+            case IFV -> dismountTroops(p);
+            case HELICOPTER -> {
+                if (p == gunner() && p instanceof ServerPlayer sp) de.modernarms.gear.GearEvents.markFrom(sp, MARK_RANGE);
+            }
+            default -> p.displayClientMessage(Component.translatable("message.modernarms.vehicle.no_ability"), true);
+        }
+    }
+
+    /** How far the helicopter gunner's sight marks targets. */
+    public static final double MARK_RANGE = 320;
+
+    // ------------------------------------------------------------------ towing (jeep pulls an emplacement)
+
+    /** Set while something is hitched behind (refreshed every half second; slows the vehicle down). */
+    private boolean towing;
+    /** Server: who tows this emplacement, kept over a save until the tower is found again. */
+    private java.util.UUID towerId;
+    private int towerSearch;
+    /** Length of the tow bar from the hook to the middle of the towed emplacement, beyond its half length. */
+    public static final double TOW_BAR = 0.35;
+
+    public VehicleEntity tower() {
+        int id = entityData.get(TOWED_BY);
+        return id >= 0 && level().getEntity(id) instanceof VehicleEntity v && !v.isRemoved() ? v : null;
+    }
+
+    /** Whatever this vehicle is towing, or null. */
+    public VehicleEntity towed() {
+        for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, getBoundingBox().inflate(12), v -> v.tower() == this))
+            return v;
+        return null;
+    }
+
+    /** The tow hook at the back. */
+    public Vec3 towHook() {
+        return worldPoint(new Vec3(0, 0, -(type.length / 2 + 0.15)));
+    }
+
+    public void hitchTo(@Nullable VehicleEntity t) {
+        entityData.set(TOWED_BY, t == null ? -1 : t.getId());
+        towerId = t == null ? null : t.getUUID();
+        if (t == null) setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void toggleTow(Player p) {
+        VehicleEntity cur = towed();
+        if (cur != null) {
+            cur.hitchTo(null);
+            towing = false;
+            p.displayClientMessage(Component.translatable("message.modernarms.vehicle.tow.off", cur.getName()), true);
+            playSound(SoundEvents.CHAIN_BREAK, 1f, 1.1f);
+            return;
+        }
+        Vec3 hook = towHook();
+        VehicleEntity best = null;
+        double bestD = 4.5 * 4.5;
+        for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, new AABB(hook, hook).inflate(5),
+                v -> v.type.emplacement && !v.isVehicle() && v.tower() == null)) {
+            double d = v.position().distanceToSqr(hook);
+            if (d < bestD) {
+                bestD = d;
+                best = v;
+            }
+        }
+        if (best == null) {
+            p.displayClientMessage(Component.translatable("message.modernarms.vehicle.tow.none"), true);
+            return;
+        }
+        best.hitchTo(this);
+        towing = true;
+        p.displayClientMessage(Component.translatable("message.modernarms.vehicle.tow.on", best.getName()), true);
+        playSound(SoundEvents.CHAIN_PLACE, 1f, 0.9f);
+    }
+
+    /** Trails behind the tower's hook like a trailer: turns towards the hook, the bar keeps the distance. */
+    private void followTower(VehicleEntity t) {
+        lerpSteps = 0;
+        Vec3 hook = t.towHook();
+        Vec3 d = new Vec3(hook.x - getX(), 0, hook.z - getZ());
+        if (d.lengthSqr() < 1e-4) d = forward(t.getYRot());
+        d = d.normalize();
+        double bar = type.length / 2 + TOW_BAR;
+        double x = hook.x - d.x * bar, z = hook.z - d.z * bar;
+        double y = t.getY();
+        HitResult ground = level().clip(new ClipContext(new Vec3(x, t.getY() + 1.6, z), new Vec3(x, t.getY() - 3, z),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (ground.getType() != HitResult.Type.MISS) y = ground.getLocation().y;
+        setDeltaMovement(Vec3.ZERO);
+        setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+        setPos(x, y, z);
+        resetFallDistance();
+    }
+
+    /** Server: find the tower again after loading, and let go when it is gone, far away or someone gets on. */
+    private void checkTow() {
+        if (towerId != null && entityData.get(TOWED_BY) < 0) {
+            if (level() instanceof ServerLevel sl && sl.getEntity(towerId) instanceof VehicleEntity t) entityData.set(TOWED_BY, t.getId());
+            else if (++towerSearch > 200) towerId = null;
+            return;
+        }
+        if (entityData.get(TOWED_BY) < 0) return;
+        VehicleEntity t = tower();
+        if (t == null || isVehicle() || t.position().distanceToSqr(position()) > 10 * 10) hitchTo(null);
+    }
+
+    public boolean isTowing() {
+        return towing;
+    }
+
+    // ------------------------------------------------------------------ thermal sight (tank gunner)
+
+    public boolean thermalOn() {
+        return entityData.get(THERMAL);
+    }
+
+    private void toggleThermal(Player p) {
+        boolean on = !thermalOn();
+        entityData.set(THERMAL, on);
+        p.displayClientMessage(Component.translatable(on ? "message.modernarms.vehicle.thermal.on" : "message.modernarms.vehicle.thermal.off"), true);
+        level().playSound(null, getX(), getY() + 1.5, getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4f, on ? 1.5f : 1.1f);
+        if (!on) dropSightVision(p);
+    }
+
+    private static void dropSightVision(Entity e) {
+        if (!(e instanceof LivingEntity le)) return;
+        var nv = le.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        if (nv != null && nv.isAmbient() && nv.getDuration() <= 300) le.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+    }
+
+    // ------------------------------------------------------------------ dismounting the troops (IFV)
+
+    /** Everyone in the back gets out over the rear ramp, in two files behind the vehicle. */
+    private void dismountTroops(Player p) {
+        List<Entity> back = new java.util.ArrayList<>();
+        List<Entity> all = getPassengers();
+        int crew = type.gunnerSeat >= 0 ? type.gunnerSeat + 1 : 1;
+        for (int i = crew; i < all.size(); i++) back.add(all.get(i));
+        if (back.isEmpty()) {
+            p.displayClientMessage(Component.translatable("message.modernarms.vehicle.dismount.none"), true);
+            return;
+        }
+        int n = 0;
+        for (Entity e : back) {
+            Vec3 spot = worldPoint(new Vec3(n % 2 == 0 ? -0.7 : 0.7, 0, -(type.length / 2 + 0.9 + (n / 2) * 1.0)));
+            e.stopRiding();
+            Vec3 safe = null;
+            for (int dy = 0; dy <= 2 && safe == null; dy++)
+                safe = DismountHelper.findSafeDismountLocation(e.getType(), level(), BlockPos.containing(spot).above(dy), true);
+            if (safe != null) {
+                e.dismountTo(safe.x, safe.y, safe.z);
+                e.setYRot(getYRot() + 180f);
+            }
+            n++;
+        }
+        level().playSound(null, towHook().x, getY() + 1, towHook().z, SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 1f, 0.6f);
+        p.displayClientMessage(Component.translatable("message.modernarms.vehicle.dismount", n), true);
     }
 
     public void toggleLight(Player p) {
@@ -1304,7 +1479,7 @@ public class VehicleEntity extends Entity {
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 128);
                     kick = 0f; // the view stays on the target area while the pod ripples
                 }
-                case MORTAR -> {
+                case MORTAR, MORTAR_SMOKE, MORTAR_FLARE -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.MORTAR_FIRE.get(), SoundSource.PLAYERS, 6f, pitch);
                     sl.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.15, 0.15, 0.15, 0.03);
                     sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.1, getZ(), 8, 0.4, 0.02, 0.4, 0.04);
@@ -1346,6 +1521,7 @@ public class VehicleEntity extends Entity {
         boolean coax = w == VehicleWeapon.COAX;
         BulletEntity b = new BulletEntity(sl, driver, w.damage, w.armorPen, 1.5f, w.range, 0.25f);
         b.setDiameter(coax ? 7.62f : 12.7f);
+        if (w == VehicleWeapon.HMG) b.setSuppressive();
         if (shotsFired++ % (coax ? 5 : 4) == 0) b.setKind(AmmoKind.TRACER);
         b.launch(muzzle, dir, w.velocity);
         sl.addFreshEntity(b);
@@ -1693,7 +1869,7 @@ public class VehicleEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return getPassengers().size() < type.seats.size();
+        return getPassengers().size() < type.seats.size() && tower() == null;
     }
 
     @Nullable
@@ -1748,10 +1924,7 @@ public class VehicleEntity extends Entity {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         // the thermal sight's night vision goes with the seat
-        if (has(VehicleUpgrade.HELI_SIGHT) && passenger instanceof LivingEntity le && !level().isClientSide) {
-            var nv = le.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
-            if (nv != null && nv.getDuration() <= 300) le.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
-        }
+        if ((has(VehicleUpgrade.HELI_SIGHT) || thermalOn()) && !level().isClientSide) dropSightVision(passenger);
         // the crew moves up a seat: whoever lands in a station starts with the trigger released
         firing = false;
         designated = null;
@@ -1768,6 +1941,7 @@ public class VehicleEntity extends Entity {
     @Override
     public boolean canCollideWith(Entity other) {
         if (other instanceof VehiclePart p && p.getParent() == this) return false;
+        if (other instanceof VehicleEntity v && (v.tower() == this || tower() == v)) return false;
         return super.canCollideWith(other);
     }
 
@@ -1851,11 +2025,15 @@ public class VehicleEntity extends Entity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         saveState(tag);
         tag.putFloat("Turret", turretYaw);
+        tag.putBoolean("Thermal", thermalOn());
+        if (towerId != null) tag.putUUID("TowedBy", towerId);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         loadState(tag);
         turretYaw = prevTurretYaw = tag.getFloat("Turret");
+        entityData.set(THERMAL, tag.getBoolean("Thermal"));
+        towerId = tag.hasUUID("TowedBy") ? tag.getUUID("TowedBy") : null;
     }
 }

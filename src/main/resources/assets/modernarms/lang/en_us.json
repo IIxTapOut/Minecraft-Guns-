@@ -469,5 +469,19 @@
   "key.modernarms.vehicle_ability": "Vehicle ability",
   "hud.modernarms.map.title": "Map view – fire control",
   "hud.modernarms.map.controls": "Mouse/WASD: move target · Wheel: height · Left-click: fire · %s: back",
-  "message.modernarms.vehicle.no_ability": "This vehicle has no special ability"
+  "message.modernarms.vehicle.no_ability": "This vehicle has no special ability",
+  "item.modernarms.mortar_smoke": "Mortar Smoke Bomb",
+  "item.modernarms.mortar_flare": "Mortar Illumination Bomb",
+  "vehicle_weapon.modernarms.mortar_smoke": "81 mm Smoke",
+  "vehicle_weapon.modernarms.mortar_flare": "81 mm Illumination",
+  "entity.modernarms.illumination_flare": "Illumination Flare",
+  "message.modernarms.vehicle.tow.on": "%s hitched up",
+  "message.modernarms.vehicle.tow.off": "%s unhitched",
+  "message.modernarms.vehicle.tow.none": "Nothing to hitch behind the vehicle (an empty HMG or mortar)",
+  "message.modernarms.vehicle.thermal.on": "Thermal sight on",
+  "message.modernarms.vehicle.thermal.off": "Thermal sight off",
+  "message.modernarms.vehicle.dismount": "%s dismounted – ramp down",
+  "message.modernarms.vehicle.dismount.none": "Nobody in the back",
+  "hud.modernarms.vehicle.thermal": "THERMAL",
+  "hud.modernarms.vehicle.towing": "Towing: %s"
 }

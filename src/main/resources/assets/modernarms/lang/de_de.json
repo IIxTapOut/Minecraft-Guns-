@@ -469,5 +469,19 @@
   "key.modernarms.vehicle_ability": "Fahrzeug-Fähigkeit",
   "hud.modernarms.map.title": "Kartenansicht – Feuerleitung",
   "hud.modernarms.map.controls": "Maus/WASD: Ziel verschieben · Mausrad: Höhe · Linksklick: Feuer · %s: zurück",
-  "message.modernarms.vehicle.no_ability": "Dieses Fahrzeug hat keine Sonderfähigkeit"
+  "message.modernarms.vehicle.no_ability": "Dieses Fahrzeug hat keine Sonderfähigkeit",
+  "item.modernarms.mortar_smoke": "Mörser-Nebelgranate",
+  "item.modernarms.mortar_flare": "Mörser-Leuchtgranate",
+  "vehicle_weapon.modernarms.mortar_smoke": "81 mm Nebel",
+  "vehicle_weapon.modernarms.mortar_flare": "81 mm Leucht",
+  "entity.modernarms.illumination_flare": "Leuchtkörper",
+  "message.modernarms.vehicle.tow.on": "%s angehängt",
+  "message.modernarms.vehicle.tow.off": "%s abgehängt",
+  "message.modernarms.vehicle.tow.none": "Hinter dem Wagen steht nichts zum Anhängen (leeres MG oder Mörser)",
+  "message.modernarms.vehicle.thermal.on": "Wärmebildgerät an",
+  "message.modernarms.vehicle.thermal.off": "Wärmebildgerät aus",
+  "message.modernarms.vehicle.dismount": "%s abgesessen – Heckklappe offen",
+  "message.modernarms.vehicle.dismount.none": "Hinten sitzt niemand",
+  "hud.modernarms.vehicle.thermal": "WÄRMEBILD",
+  "hud.modernarms.vehicle.towing": "Im Schlepp: %s"
 }

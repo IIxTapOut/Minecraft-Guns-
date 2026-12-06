@@ -654,6 +654,9 @@ shaped('hmg_tripod', ['RHH', 'IZI', 'I I'], {'R': R, 'H': HB, 'I': I, 'Z': M('bl
 shaped('mortar', ['IHI', ' H ', 'SZS'], {'I': I, 'H': HB, 'S': 'minecraft:heavy_weighted_pressure_plate', 'Z': M('blueprint_launcher')},
        M('mortar'))
 shaped('mortar_shell', [' T ', 'CGC', ' N '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'N': N}, M('mortar_shell'), 4, group='ammo')
+shaped('mortar_smoke', [' K ', 'CGC', ' N '], {'K': M('smoke_canister'), 'C': C, 'G': G, 'N': N}, M('mortar_smoke'), 4, group='ammo')
+shaped('mortar_flare', ['SLS', 'CGC', ' N '], {'S': 'minecraft:string', 'L': 'minecraft:glowstone_dust', 'C': C, 'G': G, 'N': N},
+       M('mortar_flare'), 4, group='ammo')
 shaped('flare_dispenser', ['IFI', 'IRI'], {'I': I, 'F': M('decoy_flare'), 'R': 'minecraft:repeater'}, M('flare_dispenser'), group='vehicle_upgrades')
 shaped('sponson_tanks', ['CIC'], {'C': M('jerry_can'), 'I': X}, M('sponson_tanks'), group='vehicle_upgrades')
 shaped('atgm_launcher', ['IDI', 'CRC'], {'I': I, 'D': 'minecraft:dispenser', 'C': C, 'R': 'minecraft:comparator'}, M('atgm_launcher'), group='vehicle_upgrades')
@@ -961,6 +964,21 @@ CREW = {
     'hud.modernarms.map.controls': ('Maus/WASD: Ziel verschieben · Mausrad: Höhe · Linksklick: Feuer · %s: zurück',
                                     'Mouse/WASD: move target · Wheel: height · Left-click: fire · %s: back'),
     'message.modernarms.vehicle.no_ability': ('Dieses Fahrzeug hat keine Sonderfähigkeit', 'This vehicle has no special ability'),
+    'item.modernarms.mortar_smoke': ('Mörser-Nebelgranate', 'Mortar Smoke Bomb'),
+    'item.modernarms.mortar_flare': ('Mörser-Leuchtgranate', 'Mortar Illumination Bomb'),
+    'vehicle_weapon.modernarms.mortar_smoke': ('81 mm Nebel', '81 mm Smoke'),
+    'vehicle_weapon.modernarms.mortar_flare': ('81 mm Leucht', '81 mm Illumination'),
+    'entity.modernarms.illumination_flare': ('Leuchtkörper', 'Illumination Flare'),
+    'message.modernarms.vehicle.tow.on': ('%s angehängt', '%s hitched up'),
+    'message.modernarms.vehicle.tow.off': ('%s abgehängt', '%s unhitched'),
+    'message.modernarms.vehicle.tow.none': ('Hinter dem Wagen steht nichts zum Anhängen (leeres MG oder Mörser)',
+                                            'Nothing to hitch behind the vehicle (an empty HMG or mortar)'),
+    'message.modernarms.vehicle.thermal.on': ('Wärmebildgerät an', 'Thermal sight on'),
+    'message.modernarms.vehicle.thermal.off': ('Wärmebildgerät aus', 'Thermal sight off'),
+    'message.modernarms.vehicle.dismount': ('%s abgesessen – Heckklappe offen', '%s dismounted – ramp down'),
+    'message.modernarms.vehicle.dismount.none': ('Hinten sitzt niemand', 'Nobody in the back'),
+    'hud.modernarms.vehicle.thermal': ('WÄRMEBILD', 'THERMAL'),
+    'hud.modernarms.vehicle.towing': ('Im Schlepp: %s', 'Towing: %s'),
 }
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')

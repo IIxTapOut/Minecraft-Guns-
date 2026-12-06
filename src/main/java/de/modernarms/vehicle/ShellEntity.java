@@ -10,6 +10,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -57,7 +58,11 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** 70 mm unguided rocket: the motor keeps pushing for a moment, a decent blast for soft targets and IFVs. */
         ROCKET_70MM(2.2f, 8, 55f, 0.012f, 0.95f, 0, () -> ModItems.ROCKET_70MM.get()),
         /** 81 mm mortar bomb: falls almost straight down, a wide shower of fragments. */
-        MORTAR_81(2.6f, 22, 30f, (float) Artillery.MORTAR_GRAVITY, 0.5f, 0, () -> ModItems.MORTAR_SHELL.get());
+        MORTAR_81(2.6f, 22, 30f, (float) Artillery.MORTAR_GRAVITY, 0.5f, 0, () -> ModItems.MORTAR_SHELL.get()),
+        /** 81 mm smoke: no blast, a broad smoke screen where it lands. */
+        MORTAR_SMOKE(0f, 0, 8f, (float) Artillery.MORTAR_GRAVITY, 0f, 0, () -> ModItems.MORTAR_SMOKE.get()),
+        /** 81 mm illumination: pops some 30 blocks above the ground, the flare comes down slowly on its parachute. */
+        MORTAR_FLARE(0f, 0, 8f, (float) Artillery.MORTAR_GRAVITY, 0f, 0, () -> ModItems.MORTAR_FLARE.get());
 
         public final float blast;
         public final int fragments;
@@ -89,6 +94,11 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** Shaped charges and penetrators: what reactive armour is made for. */
         public boolean antiTank() {
             return this == AP_120 || this == HE_120 || this == ATGM || this == RPG || this == LAW;
+        }
+
+        /** Fired from the 81 mm tube (keeps the chunks loaded, whistles on the way down). */
+        public boolean mortar() {
+            return this == MORTAR_81 || this == MORTAR_SMOKE || this == MORTAR_FLARE;
         }
     }
 
@@ -169,7 +179,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     public void tick() {
         Vec3 before = position();
         if (!level().isClientSide && kind == Kind.ATGM) guide();
-        if ((kind == Kind.ARTY || kind == Kind.MORTAR_81) && life % 4 == 0 && level() instanceof ServerLevel sl) {
+        if ((kind == Kind.ARTY || kind.mortar()) && life % 4 == 0 && level() instanceof ServerLevel sl) {
             var cache = sl.getChunkSource();
             for (int k : new int[]{0, 12}) {
                 var cp = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(position().add(getDeltaMovement().scale(k))));
@@ -197,7 +207,11 @@ public class ShellEntity extends ThrowableItemProjectile {
         super.tick();
         if (isRemoved()) return;
         life++;
-        if (!level().isClientSide && kind == Kind.MORTAR_81 && !whistled && getDeltaMovement().y < 0 && life % 2 == 0) {
+        if (!level().isClientSide && kind == Kind.MORTAR_FLARE && getDeltaMovement().y < 0 && impactWithin(12) != null) {
+            popFlare();
+            return;
+        }
+        if (!level().isClientSide && kind.mortar() && kind != Kind.MORTAR_FLARE && !whistled && getDeltaMovement().y < 0 && life % 2 == 0) {
             // coming down: the whistle is heard where the bomb is going to land, for its last two and a half seconds
             Vec3 at = impactWithin(WHISTLE_TICKS);
             if (at != null) {
@@ -312,6 +326,14 @@ public class ShellEntity extends ThrowableItemProjectile {
             if (result.getType() == HitResult.Type.BLOCK) burstSmoke();
             return;
         }
+        if (kind == Kind.MORTAR_SMOKE) {
+            smokeScreen(sl, result.getLocation().add(getDeltaMovement().normalize().scale(-0.4)));
+            return;
+        }
+        if (kind == Kind.MORTAR_FLARE) {
+            popFlare();
+            return;
+        }
         Vec3 c = result.getLocation();
         // pull back a little so the blast happens in front of the wall, not inside it
         c = c.add(getDeltaMovement().normalize().scale(-0.25));
@@ -404,6 +426,29 @@ public class ShellEntity extends ThrowableItemProjectile {
         int smoke = (int) (6 + kind.blast * 6);
         sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 0.3, c.z, smoke, kind.blast * 0.25, 0.3, kind.blast * 0.25, 0.02);
         NoiseHandler.noise(sl, shooter, c, kind.blast >= 3 ? 80 : 56);
+    }
+
+    /** Smoke bomb: a ring of clouds around the point of impact, wider than a vehicle's screen. */
+    private void smokeScreen(ServerLevel sl, Vec3 c) {
+        sl.addFreshEntity(new SmokeScreenEntity(sl, c.add(0, 0.5, 0)));
+        for (int i = 0; i < 4; i++) {
+            double a = i * Math.PI / 2 + random.nextDouble() * 0.6;
+            sl.addFreshEntity(new SmokeScreenEntity(sl, c.add(Math.cos(a) * 4.5, 0.5, Math.sin(a) * 4.5)));
+        }
+        sl.sendParticles(ParticleTypes.POOF, c.x, c.y + 0.3, c.z, 20, 0.6, 0.2, 0.6, 0.08);
+        sl.playSound(null, c.x, c.y, c.z, ModSounds.SMOKE_LAUNCH.get(), SoundSource.NEUTRAL, 2f, 0.7f);
+        discard();
+    }
+
+    /** Illumination bomb: the expelling charge pops, the flare under its parachute takes over. */
+    private void popFlare() {
+        if (level() instanceof ServerLevel sl) {
+            Vec3 at = position();
+            sl.addFreshEntity(new IllumFlareEntity(sl, at, getDeltaMovement().multiply(0.15, 0, 0.15)));
+            sl.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 12, 0.3, 0.3, 0.3, 0.05);
+            sl.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 4f, 0.7f);
+        }
+        discard();
     }
 
     private void burstSmoke() {

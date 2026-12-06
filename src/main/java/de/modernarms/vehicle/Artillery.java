@@ -145,7 +145,7 @@ public final class Artillery {
 
     /** The ballistics a weapon fires with. */
     public static Profile of(VehicleWeapon w) {
-        return w == VehicleWeapon.MORTAR ? MORTAR : ROCKET;
+        return w.mortar() ? MORTAR : ROCKET;
     }
 
     /**

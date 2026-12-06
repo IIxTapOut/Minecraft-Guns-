@@ -242,7 +242,8 @@ public class MercenaryEntity extends Monster {
         Vec3 eye = getEyePosition();
         Vec3 aim = target.getEyePosition().add(0, -0.35, 0);
         Vec3 look = aim.subtract(eye).normalize();
-        float spread = (Math.max(st.adsSpread(), 0.4f) * 1.5f + 2.2f) * role().spread + (moving ? 1.0f : 0f);
+        float spread = (Math.max(st.adsSpread(), 0.4f) * 1.5f + 2.2f) * role().spread + (moving ? 1.0f : 0f)
+                + (BulletEntity.suppressed(this) ? 2.5f : 0f);
         if (st.gunClass() == GunClass.SHOTGUN) spread = Math.max(spread, st.adsSpread());
         float damage = GunHelper.damage(st, d) * Config.MERCENARY_DAMAGE.get().floatValue();
         for (int i = 0; i < Math.max(1, st.pellets()); i++) {

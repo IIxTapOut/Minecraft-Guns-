@@ -77,13 +77,18 @@ public final class GearEvents {
      */
     public static void mark(ServerPlayer sp) {
         if (!BinocularsItem.using(sp)) return;
+        markFrom(sp, BinocularsItem.RANGE);
+    }
+
+    /** Marks what the player looks at (binoculars, a helicopter gunner's sight). */
+    public static void markFrom(ServerPlayer sp, double range) {
         Vec3 eye = sp.getEyePosition();
-        Vec3 end = eye.add(sp.getLookAngle().scale(BinocularsItem.RANGE));
+        Vec3 end = eye.add(sp.getLookAngle().scale(range));
         var block = sp.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, sp));
         if (block.getType() != HitResult.Type.MISS) end = block.getLocation();
         LivingEntity target = null;
         double best = Double.MAX_VALUE;
-        for (Entity en : sp.level().getEntities(sp, new AABB(eye, end).inflate(1.0), en -> en instanceof LivingEntity && en.isAlive())) {
+        for (Entity en : sp.level().getEntities(sp, new AABB(eye, end).inflate(1.0), en -> en instanceof LivingEntity && en.isAlive() && en.getRootVehicle() != sp.getRootVehicle())) {
             Optional<Vec3> hit = en.getBoundingBox().inflate(0.4).clip(eye, end);
             if (hit.isEmpty()) continue;
             double d = eye.distanceToSqr(hit.get());
