@@ -562,6 +562,43 @@ public final class DevAutoTest {
         mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
     }
 
+    /** The drone 800 blocks out: the operator sees the land and a marker tower there; back home after the link. */
+    private static void droneFarScenes() {
+        var PR = de.modernarms.vehicle.VehicleType.PREDATOR;
+        BlockPos term = new BlockPos(0, -60, 0);
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            lvl.setBlockAndUpdate(term, de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get().defaultBlockState());
+            spawnVehicle(lvl, PR, 5.5, 4.5, 0f);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.teleportTo(lvl, 0.5, -60, -1.3, 0f, 10f);
+            LOG.info("AUTOTEST dronefar linked={}", de.modernarms.vehicle.DroneTerminalBlock.connect(sp, term));
+            var d = find(sp, e -> e.type == PR);
+            // load the far end, put up a marker there, and send the drone out
+            lvl.getChunk(0, 50);
+            for (int y = -60; y < -40; y++) lvl.setBlock(new BlockPos(0, y, 830), Blocks.RED_WOOL.defaultBlockState(), 2);
+            d.moveTo(0.5, -30, 790.5, 0f, 0f);
+            d.launch(0.5, 0.6f);
+        }));
+        step(200, mc -> server(mc, sp -> {
+            var d = find(sp, e -> e.type == PR);
+            LOG.info("AUTOTEST dronefar: drone at {} operator {} view {}", d.position(), d.operator(), sp.getChunkTrackingView());
+        }));
+        step(40, mc -> shot(mc, "dronefar_view"));
+        step(5, mc -> server(mc, sp -> find(sp, e -> e.type == PR).disconnect("exit")));
+        step(120, mc -> {
+            server(mc, sp -> LOG.info("AUTOTEST dronefar: home view {}", sp.getChunkTrackingView()));
+            shot(mc, "dronefar_home");
+        });
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void droneScenes() {
         var PR = de.modernarms.vehicle.VehicleType.PREDATOR;
         BlockPos term = new BlockPos(0, -60, 0);
@@ -3006,6 +3043,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("drone")) {
             droneScenes();
+            return;
+        }
+        if (SCENE.equals("dronefar")) {
+            droneFarScenes();
             return;
         }
         if (SCENE.equals("boats")) {

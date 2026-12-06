@@ -916,7 +916,7 @@ public class VehicleEntity extends Entity {
     // ------------------------------------------------------------------ remote control (drone terminal)
 
     /** Beyond this distance from its terminal the drone turns back by itself; beyond {@link #LINK_LOST} the link breaks. */
-    public static final double LINK_RANGE = 128, LINK_LOST = 160;
+    public static final double LINK_RANGE = 1500, LINK_LOST = 1600;
     /** How far the operator may stand from the terminal. */
     public static final double TERMINAL_REACH = 4.5;
     /** The terminal the drone is linked to. */
@@ -968,6 +968,7 @@ public class VehicleEntity extends Entity {
         inputBrake = inputDown = false;
         if (p == null) return;
         OPERATED.remove(p);
+        viewHome(p);
         dropSightVision(p);
         if (p instanceof ServerPlayer sp) de.modernarms.network.ModNetwork.sendTo(sp, new de.modernarms.network.DroneLinkPayload(-1));
         p.displayClientMessage(Component.translatable("message.modernarms.drone." + reason), true);
@@ -1000,7 +1001,22 @@ public class VehicleEntity extends Entity {
         }
         if ((operator() != null || !onGround()) && tickCount % 20 == 0 && level() instanceof ServerLevel sl) {
             var cp = chunkPosition();
-            sl.getChunkSource().addRegionTicket(DRONE_TICKET, cp, 2, cp);
+            // flown: the operator sees the land round the drone, so it is loaded as far as their view reaches
+            int radius = operator() != null ? Mth.clamp(sl.getServer().getPlayerList().getViewDistance(), 2, 12) : 2;
+            sl.getChunkSource().addRegionTicket(DRONE_TICKET, cp, radius, cp);
+        }
+        if (operator() instanceof ServerPlayer sp && level() instanceof ServerLevel sl) {
+            // the chunks and entities the operator is sent follow the drone (see DroneView)
+            ((de.modernarms.mixin.ChunkMapAccessor) sl.getChunkSource().chunkMap).modernarms$updateChunkTracking(sp);
+            if (tickCount % 10 == 0) sl.getChunkSource().move(sp);
+        }
+    }
+
+    /** After the link ends: the operator's view goes back to where they stand. */
+    private static void viewHome(Player p) {
+        if (p instanceof ServerPlayer sp && sp.level() instanceof ServerLevel sl) {
+            ((de.modernarms.mixin.ChunkMapAccessor) sl.getChunkSource().chunkMap).modernarms$updateChunkTracking(sp);
+            sl.getChunkSource().move(sp);
         }
     }
 

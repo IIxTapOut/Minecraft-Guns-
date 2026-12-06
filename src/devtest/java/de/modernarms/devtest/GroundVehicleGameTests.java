@@ -485,6 +485,41 @@ public class GroundVehicleGameTests {
         });
     }
 
+    /**
+     * Far out (beyond any view distance), the operator is sent the land round the drone: their chunk view follows it,
+     * and comes back home when the link ends.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "drone_far", skyAccess = true)
+    public static void farDroneCarriesTheOperatorsView(GameTestHelper h) {
+        BlockPos term = new BlockPos(1, 2, 1);
+        h.setBlock(term, de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get());
+        ServerPlayer p = player(h);
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 2, 0.3));
+        p.moveTo(at.x, at.y, at.z, 0f, 0f);
+        Vec3 far = h.absoluteVec(new Vec3(4.5, 40, 900.5));
+        var forced = forceChunks(h, far, 2);
+        VehicleEntity d = spawn(h, VehicleType.PREDATOR, new Vec3(4.5, 2, 4.5), 0f);
+        h.assertTrue(de.modernarms.vehicle.DroneTerminalBlock.connect(p, h.absolutePos(term)), "linked");
+        h.runAfterDelay(5, () -> {
+            d.moveTo(far.x, far.y, far.z, 0f, 0f);
+            d.setFuel(40f);
+            d.launch(0.5, 0.6f);
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(d.operator() == p, "still linked at " + (int) Math.hypot(d.getX() - at.x, d.getZ() - at.z) + " blocks");
+            var view = p.getChunkTrackingView();
+            h.assertTrue(view instanceof net.minecraft.server.level.ChunkTrackingView.Positioned pv && pv.center().equals(d.chunkPosition()),
+                    "the view is centred on the drone: " + view + " drone " + d.chunkPosition());
+            d.disconnect("exit");
+            var home = p.getChunkTrackingView();
+            h.assertTrue(home instanceof net.minecraft.server.level.ChunkTrackingView.Positioned ph && ph.center().equals(p.chunkPosition()),
+                    "and back home after: " + home);
+            unforce(h, forced);
+            d.discard();
+            h.succeed();
+        });
+    }
+
     /** The Hellfire flies to what the drone camera looks at, not to what the operator's own eyes see. */
     @GameTest(template = RANGE, timeoutTicks = 160, batch = "drone_hellfire", skyAccess = true)
     public static void hellfireFollowsTheDroneCamera(GameTestHelper h) {
