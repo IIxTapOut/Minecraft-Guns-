@@ -69,6 +69,7 @@ public final class ClientSetup {
         e.register(ModKeys.NVG);
         e.register(ModKeys.ABILITY);
         e.register(ModKeys.FREE_LOOK);
+        e.register(ModKeys.MAP);
     }
 
     @SubscribeEvent
@@ -130,6 +131,7 @@ public final class ClientSetup {
         e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("ammo"), GunHud::renderAmmo);
         e.registerAbove(VanillaGuiLayers.HOTBAR, ModernArms.id("vehicle"), de.modernarms.client.vehicle.VehicleClient::renderHud);
         e.registerAboveAll(ModernArms.id("drone"), de.modernarms.client.vehicle.DroneClient::render);
+        e.registerAbove(VanillaGuiLayers.CROSSHAIR, ModernArms.id("map_target"), de.modernarms.client.map.MapClient::renderHud);
         e.registerAboveAll(ModernArms.id("flash"), FlashOverlay::render);
     }
 }

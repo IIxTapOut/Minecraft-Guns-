@@ -1364,3 +1364,41 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in RELOAD.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- military map
+shapeless('military_map', ['minecraft:map', 'minecraft:compass', 'minecraft:leather', 'minecraft:black_dye'], M('military_map'))
+MAP = {
+    'item.modernarms.military_map': ('Militärkarte', 'Military Map'),
+    'tooltip.modernarms.military_map': ('Rechtsklick oder M: Lagekarte. Zeigt Gelände, wo du (oder deine Drohne) warst, eigene Truppen, '
+                                        'markierte Feinde, Flaggen und Stützpunkte. Rechtsklick auf der Karte setzt ein Ziel',
+                                        'Right-click or M: situation map. Shows the land wherever you (or your drone) have been, your troops, '
+                                        'marked enemies, flags and bases. Right-click on the map sets a target'),
+    'key.modernarms.map': ('Militärkarte öffnen', 'Open military map'),
+    'screen.modernarms.military_map': ('Militärkarte', 'Military Map'),
+    'screen.modernarms.military_map.cursor': ('X %s  Z %s   ·   %s m   ·   Peilung %s°', 'X %s  Z %s   ·   %s m   ·   bearing %s°'),
+    'screen.modernarms.military_map.you': ('Deine Position: X %s  Z %s', 'Your position: X %s  Z %s'),
+    'screen.modernarms.military_map.help': ('Ziehen: verschieben · Mausrad: Zoom · Rechtsklick: Ziel setzen/löschen · Leertaste: zu dir',
+                                            'Drag: pan · Wheel: zoom · Right-click: set/clear target · Space: back to you'),
+    'screen.modernarms.military_map.at': ('X %s  Z %s · %s m', 'X %s  Z %s · %s m'),
+    'map.modernarms.soldier': ('Eigener Soldat', 'Your soldier'),
+    'map.modernarms.vehicle': ('Eigenes Fahrzeug', 'Your vehicle'),
+    'map.modernarms.teammate': ('Teamkamerad', 'Team mate'),
+    'map.modernarms.drone': ('Deine Drohne', 'Your drone'),
+    'map.modernarms.enemy': ('Markierter Feind', 'Marked enemy'),
+    'map.modernarms.enemy_vehicle': ('Feindfahrzeug', 'Enemy vehicle'),
+    'map.modernarms.flag_neutral': ('Flaggenpunkt (neutral)', 'Flag point (neutral)'),
+    'map.modernarms.flag_players': ('Flaggenpunkt (eigener)', 'Flag point (yours)'),
+    'map.modernarms.flag_mercenaries': ('Flaggenpunkt (Söldner)', 'Flag point (mercenaries)'),
+    'map.modernarms.base': ('Söldnerstützpunkt', 'Mercenary base'),
+    'map.modernarms.base_taken': ('Eingenommener Stützpunkt', 'Captured base'),
+    'map.modernarms.target': ('Ziel', 'Target'),
+    'hud.modernarms.map.target': ('Ziel %s m · %s°', 'Target %s m · %s°'),
+    'message.modernarms.map.none': ('Keine Militärkarte dabei', 'No military map on you'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in MAP.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

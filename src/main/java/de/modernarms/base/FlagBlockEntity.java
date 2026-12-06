@@ -93,6 +93,7 @@ public class FlagBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel sl)) return;
         if (sl.getGameTime() % 10 != Math.floorMod(pos.asLong(), 10)) return;
         be.tick(sl);
+        if (sl.getGameTime() % 100 < 10) de.modernarms.map.MapIntel.note(sl, pos, de.modernarms.map.MapIntel.flagKind(be.owner()));
     }
 
     private boolean inside(LivingEntity e) {
@@ -241,6 +242,7 @@ public class FlagBlockEntity extends BlockEntity {
 
     void removed() {
         if (bar != null) bar.removeAllPlayers();
+        if (level instanceof ServerLevel sl) de.modernarms.map.MapIntel.forget(sl, worldPosition);
     }
 
     @Override
