@@ -104,6 +104,14 @@ public class VehicleEntity extends Entity {
     // driver input (written by the client of the driver); aircraft: brake = climb, down = sink
     public float inputForward, inputSteer;
     public boolean inputBrake, inputDown;
+    /** An aeroplane's stick as the driving AI holds it (-1..1), NaN while a player flies it with the keys. */
+    float aiStick = Float.NaN;
+    /** Works the controls when a soldier (or another computer-controlled crew member) drives. */
+    @Nullable
+    private AutoDriver autoDriver;
+    /** Who sat at the controls last tick (server): a new driver is told it has taken the wheel. */
+    @Nullable
+    private Entity lastDriver;
     /** Aircraft: rotor speed 0..1 and blade angle in degrees (worked out on every side from the engine state). */
     public float rotor, prevRotor, rotorAngle, prevRotorAngle;
     /** Aircraft: height above the ground under it (client), for the HUD. */
@@ -313,7 +321,7 @@ public class VehicleEntity extends Entity {
         return type.maxSpeed * f;
     }
 
-    private double accel() { return type.accel * (has(VehicleUpgrade.TANK_ENGINE) ? 1.4 : 1.0); }
+    double accel() { return type.accel * (has(VehicleUpgrade.TANK_ENGINE) ? 1.4 : 1.0); }
 
     private float fuelUse() { return type.fuelPerTick * (has(VehicleUpgrade.TANK_ENGINE) ? 1.35f : 1f) * (afterburning() ? 3f : 1f); }
 
@@ -589,6 +597,8 @@ public class VehicleEntity extends Entity {
         if (tower != null) {
             followTower(tower);
         } else if (isControlledByLocalInstance()) {
+            if (!simulating) takeOverMotion();
+            if (!level().isClientSide) driveByAi();
             if (type.remote ? operator() == null : getControllingPassenger() == null) {
                 inputForward = inputSteer = 0;
                 inputBrake = !type.aircraft;
@@ -599,6 +609,7 @@ public class VehicleEntity extends Entity {
             else if (type.emplacement) settle();
             else drive();
         } else {
+            simulating = false;
             setDeltaMovement(Vec3.ZERO);
         }
         if (tickCount % 10 == 0 && type.ability == VehicleType.Ability.TOW) towing = towed() != null;
@@ -606,6 +617,39 @@ public class VehicleEntity extends Entity {
         updateTurret();
         if (level().isClientSide) clientTick();
         else serverTick();
+    }
+
+    /** This side moves the vehicle (it did last tick). */
+    private boolean simulating;
+
+    /**
+     * This side has just started to move the vehicle (seats swapped in flight, the driver got out): it carries on with
+     * the speed the vehicle had, instead of the zero it kept while the other side moved it.
+     */
+    private void takeOverMotion() {
+        simulating = true;
+        if (motion.lengthSqr() < 1e-6) return;
+        setDeltaMovement(motion);
+        Vec3 f = forward(getYRot());
+        speed = motion.x * f.x + motion.z * f.z;
+    }
+
+    /** Server: a soldier at the wheel works the controls (and is told when it has just taken over). */
+    private void driveByAi() {
+        LivingEntity driver = getControllingPassenger();
+        if (driver != lastDriver) {
+            lastDriver = driver;
+            if (driver instanceof VehicleCrew c && !(driver instanceof Player)) c.tookTheWheel(this);
+            inputForward = inputSteer = 0;
+            inputBrake = inputDown = false;
+        }
+        VehicleCrew crew = aiDriver();
+        if (crew == null) {
+            aiStick = Float.NaN;
+            return;
+        }
+        if (autoDriver == null) autoDriver = new AutoDriver(this);
+        autoDriver.tick(crew, driver);
     }
 
     private void drive() {
@@ -716,7 +760,7 @@ public class VehicleEntity extends Entity {
         // rockets fire along the nose: with them selected the aircraft swings its nose after the pilot's view
         VehicleWeapon pilotsWeapon = driverWeapon();
         if (pilotsWeapon != null && pilotsWeapon.fixedForward() && in.turn() == 0 && Flight.lift(power, rotor) && !onGround()
-                && getControllingPassenger() instanceof LivingEntity pilot) {
+                && getControllingPassenger() instanceof Player pilot) {
             float diff = Mth.wrapDegrees(pilot.getYRot() - getYRot());
             float max = type.turnRate * 0.7f;
             setYRot(getYRot() + Mth.clamp(diff * 0.2f, -max, max));
@@ -779,7 +823,7 @@ public class VehicleEntity extends Entity {
         if (flown) throttle = Mth.clamp(throttle + inputForward * FixedWing.THROTTLE_RATE, 0f, 1f);
         else if (type.jet() && !autopilot()) throttle = Math.max(0f, throttle - 0.02f); // nobody at the controls: the engines wind down
         float steer = inputSteer;
-        float stick = inputBrake ? 1f : inputDown ? -1f : 0f;
+        float stick = !Float.isNaN(aiStick) && aiDriver() != null ? aiStick : inputBrake ? 1f : inputDown ? -1f : 0f;
         boolean air = !onGround();
         // the gunship's autopilot: a steady left-hand circle at the height it had, the pilot free to look and shoot
         boolean autoOrbit = autopilot() && air;
@@ -789,7 +833,7 @@ public class VehicleEntity extends Entity {
             if (stick == 0) stick = Mth.clamp((float) -getDeltaMovement().y * 12f, -1f, 1f);
         }
         // a jet follows the pilot's view unless the keys fly it (A/D bank, space / sprint climb and dive)
-        if (type.jet() && flown && !freeLook && !autoOrbit && getControllingPassenger() instanceof LivingEntity pilot) {
+        if (type.jet() && flown && !freeLook && !autoOrbit && getControllingPassenger() instanceof Player pilot) {
             float[] aim = FixedWing.aim(getYRot(), pilot.getYRot(), pilot.getXRot());
             if (steer == 0) steer = aim[0];
             if (stick == 0 && air) stick = aim[1];
@@ -1749,6 +1793,8 @@ public class VehicleEntity extends Entity {
             if (to.dot(fwd) * Math.signum(speedSign()) < type.length * 0.25) continue; // only what is in front (or behind when reversing)
             float dmg = (float) (smoothSpeed * (type.tracked ? 60 : 32) * (has(VehicleUpgrade.JEEP_BULLBAR) ? 1.8 : 1.0));
             Entity driver = getControllingPassenger();
+            // a soldier at the wheel does not run down its own side
+            if (aiDriver() != null && (aiDriver().friendly(e) || de.modernarms.entity.SoldierEntity.allied(driver, e))) continue;
             if (e.hurt(damageSources().source(ModDamageTypes.RUN_OVER, this, driver), dmg)) {
                 Vec3 push = fwd.scale(Math.signum(speedSign()) * smoothSpeed * 2.5).add(0, 0.3, 0);
                 e.push(push.x, push.y, push.z);
@@ -2279,6 +2325,11 @@ public class VehicleEntity extends Entity {
             }
             return InteractionResult.sidedSuccess(client);
         }
+        if (player.isSecondaryUseActive() && !player.isPassenger() && aiDriver() != null && aiDriver().commandedBy(player)) {
+            // own soldier at the wheel: get in beside them and leave the driving to them
+            if (!client) boardAsCrew(player);
+            return InteractionResult.sidedSuccess(client);
+        }
         if (player.isSecondaryUseActive()) {
             if (st.isEmpty() && !client) pickUp(player);
             return InteractionResult.sidedSuccess(client);
@@ -2461,7 +2512,115 @@ public class VehicleEntity extends Entity {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return getFirstPassenger() instanceof Player p ? p : null;
+        Entity first = getFirstPassenger();
+        if (first instanceof Player p) return p;
+        // a soldier in the first seat drives (not an emplacement's crew, nor anyone in a drone)
+        if (first instanceof VehicleCrew && first instanceof LivingEntity le && !type.emplacement && !type.remote) return le;
+        return null;
+    }
+
+    /** The computer-controlled driver, if the vehicle has one. */
+    @Nullable
+    public VehicleCrew aiDriver() {
+        return getControllingPassenger() instanceof VehicleCrew c && !(c instanceof Player) ? c : null;
+    }
+
+    // ------------------------------------------------------------------ soldiers at the wheel
+
+    private static java.lang.reflect.Field passengersField;
+
+    /** Puts the passengers in this order (seat 0 drives); vanilla would always seat a player at the wheel. */
+    private void seatInOrder(List<Entity> order) {
+        try {
+            if (passengersField == null) {
+                passengersField = Entity.class.getDeclaredField("passengers");
+                passengersField.setAccessible(true);
+            }
+            passengersField.set(this, com.google.common.collect.ImmutableList.copyOf(order));
+        } catch (ReflectiveOperationException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Cannot reorder vehicle seats", e);
+            return;
+        }
+        // whoever moved seats starts with the trigger released
+        firing = false;
+        pilotFiring = false;
+        designated = null;
+    }
+
+    /** The seat a commander takes beside a soldier driver: the gun station, or else the seat next to the driver. */
+    private int companionSeat() {
+        return type.gunnerSeat > 0 ? type.gunnerSeat : 1;
+    }
+
+    /** Server: the player gets in beside their soldier at the wheel (sneak + use), in the gunner's seat. */
+    private void boardAsCrew(Player player) {
+        if (getPassengers().size() >= type.seats.size()) {
+            player.displayClientMessage(Component.translatable("message.modernarms.vehicle.full"), true);
+            return;
+        }
+        if (!player.startRiding(this, true)) return; // (forced: the player is sneaking)
+        List<Entity> order = new java.util.ArrayList<>(getPassengers());
+        order.remove(player);
+        order.add(Math.min(companionSeat(), order.size()), player);
+        seatInOrder(order);
+        player.displayClientMessage(Component.translatable("message.modernarms.crew.aboard"), true);
+    }
+
+    /** Server: the commander aboard gives the soldier at the wheel an order, or swaps seats with a soldier. */
+    public void crewOrder(ServerPlayer sp, de.modernarms.network.CrewOrderPayload.Action action, Vec3 at) {
+        if (type.emplacement || type.remote || !hasPassenger(sp)) return;
+        if (action == de.modernarms.network.CrewOrderPayload.Action.SWAP) {
+            swapWheel(sp);
+            return;
+        }
+        VehicleCrew crew = aiDriver();
+        if (crew == null || !crew.commandedBy(sp)) {
+            sp.displayClientMessage(Component.translatable(getControllingPassenger() == sp ? "message.modernarms.crew.you_drive"
+                    : "message.modernarms.crew.no_driver"), true);
+            return;
+        }
+        if (action == de.modernarms.network.CrewOrderPayload.Action.DRIVE && at.distanceTo(position()) < 640) {
+            crew.orderDrive(this, at);
+            if (level() instanceof ServerLevel sl) {
+                for (int i = 0; i < 12; i++) {
+                    double a = i * Math.PI / 6;
+                    sl.sendParticles(sp, ParticleTypes.HAPPY_VILLAGER, true, at.x + Math.cos(a) * 1.5, at.y + 0.3, at.z + Math.sin(a) * 1.5, 1, 0, 0.2, 0, 0);
+                }
+            }
+            sp.displayClientMessage(Component.translatable(type.aircraft ? "message.modernarms.crew.fly_to" : "message.modernarms.crew.drive_to",
+                    (int) Math.round(Math.hypot(at.x - getX(), at.z - getZ()))), true);
+        } else {
+            crew.orderDrive(this, null);
+            sp.displayClientMessage(Component.translatable(type.fixedWing && !onGround() ? "message.modernarms.crew.circle"
+                    : type.aircraft && !onGround() ? "message.modernarms.crew.land" : "message.modernarms.crew.halt"), true);
+        }
+        playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.6f);
+    }
+
+    /** Server: the commander takes the wheel from their soldier, or hands it to one of their soldiers aboard. */
+    private void swapWheel(ServerPlayer sp) {
+        List<Entity> order = new java.util.ArrayList<>(getPassengers());
+        int me = order.indexOf(sp);
+        int other = -1;
+        if (me == 0) {
+            // hand over: the gunner if a soldier sits there, else the first soldier aboard
+            LivingEntity g = gunnerSeatOccupant();
+            if (g instanceof VehicleCrew c && c.commandedBy(sp)) other = order.indexOf(g);
+            else for (int i = 1; i < order.size() && other < 0; i++)
+                if (order.get(i) instanceof VehicleCrew c && !(order.get(i) instanceof Player) && c.commandedBy(sp)) other = i;
+        } else if (aiDriver() != null && aiDriver().commandedBy(sp)) other = 0;
+        if (other < 0) {
+            sp.displayClientMessage(Component.translatable(me == 0 ? "message.modernarms.crew.nobody_to_drive"
+                    : "message.modernarms.crew.no_driver"), true);
+            return;
+        }
+        Entity o = order.get(other);
+        order.set(other, sp);
+        order.set(me, o);
+        seatInOrder(order);
+        sp.displayClientMessage(Component.translatable(me == 0 ? "message.modernarms.crew.handed_over" : "message.modernarms.crew.took_over",
+                o.getDisplayName()), true);
+        playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.6f, 1f);
     }
 
     @Override

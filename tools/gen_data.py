@@ -1253,6 +1253,25 @@ JETS = {
     'hud.modernarms.vehicle.fuel_air': ('Treibstoff %s L', 'Fuel %s L'),
 }
 DRONE.update(JETS)
+CREW = {
+    'key.modernarms.crew_order': ('Fahrer: Ziel vorgeben (halten: Platz tauschen)', 'Driver: send to target (hold: swap seats)'),
+    'hud.modernarms.crew.driver': ('Fahrer: %s · %s: Ziel anweisen · halten: tauschen', 'Driver: %s · %s: send to target · hold: swap'),
+    'hud.modernarms.crew.hand_over': ('%s halten: Steuer an Soldaten abgeben', 'Hold %s: hand the wheel to a soldier'),
+    'message.modernarms.vehicle.full': ('Kein Platz mehr frei', 'No seat left'),
+    'message.modernarms.crew.aboard': ('Als Schütze zugestiegen – dein Soldat fährt (G: Ziel anweisen)',
+                                       'Aboard as gunner – your soldier drives (G: send to target)'),
+    'message.modernarms.crew.drive_to': ('Fahrer: Verstanden, fahre hin (%s m)', 'Driver: Roger, moving out (%s m)'),
+    'message.modernarms.crew.fly_to': ('Pilot: Verstanden, fliege hin (%s m)', 'Pilot: Roger, on our way (%s m)'),
+    'message.modernarms.crew.halt': ('Fahrer: Halte an', 'Driver: Stopping'),
+    'message.modernarms.crew.land': ('Pilot: Gehe runter, lande hier', 'Pilot: Setting down here'),
+    'message.modernarms.crew.circle': ('Pilot: Kreise über diesem Punkt', 'Pilot: Circling this spot'),
+    'message.modernarms.crew.no_driver': ('Kein eigener Soldat am Steuer', 'None of your soldiers is at the wheel'),
+    'message.modernarms.crew.you_drive': ('Du fährst selbst – G halten, um das Steuer abzugeben', 'You are driving – hold G to hand over the wheel'),
+    'message.modernarms.crew.nobody_to_drive': ('Kein eigener Soldat an Bord, der übernehmen kann', 'None of your soldiers aboard to take over'),
+    'message.modernarms.crew.handed_over': ('%s übernimmt das Steuer', '%s takes the wheel'),
+    'message.modernarms.crew.took_over': ('Du übernimmst das Steuer von %s', 'You take the wheel from %s'),
+}
+DRONE.update(CREW)
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
     with open(path, encoding='utf-8') as f:

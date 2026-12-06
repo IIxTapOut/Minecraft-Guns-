@@ -62,6 +62,7 @@ public final class ClientSetup {
         e.register(ModKeys.RELOAD);
         e.register(ModKeys.FIRE_MODE);
         e.register(ModKeys.STRIP);
+        e.register(ModKeys.CREW_ORDER);
         e.register(ModKeys.AMMO_TYPE);
         e.register(ModKeys.FLASHLIGHT);
         e.register(ModKeys.ARMS_MODE);

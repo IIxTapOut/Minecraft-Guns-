@@ -25,7 +25,7 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | **V** | Feuermodus wechseln (Einzel / 3er-Feuerstoß / Dauerfeuer) |
 | **B** | Munitionsart wechseln (Standard / AP / Leuchtspur / Slug) |
 | **J** | Waffenlicht an/aus (im Fahrzeug: Scheinwerfer bzw. Wärmebild) |
-| **G** | Alle Aufsätze abnehmen |
+| **G** | Alle Aufsätze abnehmen (im Fahrzeug: Befehl an den Soldaten am Steuer, halten = Platz tauschen) |
 | **K** | Arm-Ansicht wechseln: Arme immer sichtbar / beim Zielen nur die Waffe |
 | Mausrad (beim Zielen) | Vergrößerung des variablen Zielfernrohrs 2–8× |
 | Rechtsklick halten (Granate) | Granate „kochen“, Loslassen wirft; geduckt = rollen |
@@ -306,8 +306,21 @@ Eigene Truppen statt Söldner: In der **Kaserne** wirbst du Soldaten für Smarag
   Deckung und werfen Granaten. Beim Halten bleiben sie in der Nähe ihres Postens. Sie treffen weder dich noch
   einander (Querschläger und Splitter ausgenommen) und heilen sich außerhalb des Gefechts langsam.
 * **Fahrzeuge:** aufgesessene Soldaten bedienen Waffenstationen (Geschütz, MG, Bordkanone) und schießen aus
-  offenen Sitzen. Steigst du in ein Fahrzeug, in dem nur Soldaten sitzen, übernimmst du das Steuer und sie
-  verteilen sich auf die übrigen Plätze. Fahren können Soldaten nicht.
+  offenen Sitzen. Steigst du in ein Fahrzeug, in dem nur Soldaten sitzen, übernimmst du mit Rechtsklick das
+  Steuer und sie verteilen sich auf die übrigen Plätze.
+* **Soldaten am Steuer:** wer auf dem ersten Platz sitzt, fährt bzw. fliegt – Jeep, Panzer, Boot, Hubschrauber
+  und Flugzeuge. Mit **Schleichen + Rechtsklick** steigst du als Schütze dazu und überlässt ihm das Fahren.
+  * **G antippen** schickt das Fahrzeug dorthin, wo du hinschaust (Markierung am Zielpunkt). Blickst du in den
+    Himmel, hält es an: Hubschrauber landen, Flugzeuge kreisen über der Stelle.
+  * **G halten** tauscht den Platz mit dem Soldaten am Steuer – oder gibt das Steuer an einen deiner Soldaten ab.
+  * Auch die Funkbefehle gelten: *Stellung halten* stoppt, *Vorrücken* fährt zum Blickpunkt, *Mir folgen* fährt
+    hinter dir her (sitzt du selbst mit drin, wartet der Fahrer auf deine Befehle). Luftfahrzeuge am Boden
+    starten nur auf ausdrücklichen Befehl; aus fliegenden Luftfahrzeugen springt niemand ab.
+  * Bodenfahrzeuge fahren um Mauern, Abgründe und Wasser herum (Amphibienfahrzeuge schwimmen, Boote bleiben im
+    Wasser), setzen zurück, wenn sie feststecken, und warten, statt eigene Leute zu überfahren.
+  * Hubschrauber halten rund 20 Blöcke Abstand zum Gelände und zu Hügeln voraus, Flugzeuge starten geradeaus und
+    kreisen dann links herum hoch über dem Ziel (die AC-130 mit der Bordkanone zur Kreismitte). Landen musst du
+    Flugzeuge selbst – Platz tauschen und los.
 * Fällt ein Soldat, bekommst du eine Nachricht. Höchstens 8 Soldaten pro Spieler (`soldierLimit`).
 
 ## Militärstrukturen
@@ -765,7 +778,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 125 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 129 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -775,6 +788,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
+  `-Pscene=crew` ein Soldat fährt den Jeep und fliegt den Hubschrauber, du als Schütze mit G-Befehlen und Platztausch,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,

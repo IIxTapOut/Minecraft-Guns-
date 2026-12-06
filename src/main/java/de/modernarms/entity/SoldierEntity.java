@@ -65,9 +65,11 @@ import java.util.UUID;
  * behind cover to reload, and takes orders over the radio: follow, hold, advance, attack a target, mount up in a
  * vehicle - where it works the gun station if it gets that seat - and dismount.
  */
-public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEntity {
+public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEntity, de.modernarms.vehicle.VehicleCrew {
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ORDER = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
+    /** The commander, known to the clients too (their HUD shows whose soldier drives). */
+    private static final EntityDataAccessor<java.util.Optional<UUID>> OWNER = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
     public enum Order { FOLLOW, HOLD }
 
@@ -79,6 +81,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     /** Vehicle the soldier was told to get into. */
     @Nullable
     private VehicleEntity boardTarget;
+    /** A helicopter it flies sets down at its post instead of hovering over it. */
+    private boolean landAtPost;
     private int ammo, grenades = 1;
     /** Medic: ticks until the next bandage is ready. */
     private int medicCooldown;
@@ -102,6 +106,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         super.defineSynchedData(b);
         b.define(ROLE, 0);
         b.define(ORDER, 0);
+        b.define(OWNER, java.util.Optional.empty());
     }
 
     // ------------------------------------------------------------------ recruiting
@@ -125,6 +130,12 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         for (Entity e : owner.serverLevel().getEntities(ModEntities.SOLDIER.get(), s -> owner.getUUID().equals(s.ownerId) && s.isAlive()))
             out.add((SoldierEntity) e);
         return out;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (OWNER.equals(key) && level().isClientSide) ownerId = entityData.get(OWNER).orElse(null);
     }
 
     public SoldierRole role() {
@@ -163,6 +174,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     public void setOwner(Player p) {
         ownerId = p.getUUID();
+        entityData.set(OWNER, java.util.Optional.of(ownerId));
     }
 
     /** The side an entity fights for: a player, or the player who commands this soldier. */
@@ -204,6 +216,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     public void orderFollow() {
         entityData.set(ORDER, Order.FOLLOW.ordinal());
         post = null;
+        landAtPost = false;
         boardTarget = null;
     }
 
@@ -211,6 +224,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     public void orderHold(Vec3 at) {
         entityData.set(ORDER, Order.HOLD.ordinal());
         post = at;
+        landAtPost = false;
         boardTarget = null;
         if (!isPassenger() && position().distanceToSqr(at) > 1.5) getNavigation().moveTo(at.x, at.y, at.z, 1.15);
     }
@@ -227,6 +241,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     public void orderDismount() {
         boardTarget = null;
+        // nobody jumps out of an aircraft in flight
+        if (getVehicle() instanceof VehicleEntity v && v.type.aircraft && !v.onGround()) return;
         if (getVehicle() instanceof VehicleEntity) {
             stopRiding();
             if (order() == Order.HOLD) post = position();
@@ -236,6 +252,50 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     @Nullable
     public VehicleEntity boardTarget() {
         return boardTarget;
+    }
+
+    // ------------------------------------------------------------------ at the wheel
+
+    @Nullable
+    @Override
+    public DriveGoal driveGoal(VehicleEntity v) {
+        if (order() == Order.HOLD) {
+            return post == null ? null : new DriveGoal(post, Math.max(4, v.type.length * 0.6), landAtPost);
+        }
+        // following: after the commander, unless they ride along (then it waits for orders)
+        LivingEntity o = owner();
+        if (o == null || o.isSpectator() || o.getVehicle() == v || o.level() != level()) return null;
+        // an aircraft on the ground waits there for orders instead of taking off after a commander on foot
+        if (v.type.aircraft && v.onGround()) return null;
+        return new DriveGoal(o.position(), 10 + v.type.length / 2, false);
+    }
+
+    @Override
+    public boolean friendly(Entity e) {
+        return allied(this, e);
+    }
+
+    @Override
+    public boolean commandedBy(Player p) {
+        return p.getUUID().equals(ownerId);
+    }
+
+    @Override
+    public void orderDrive(VehicleEntity v, @Nullable Vec3 to) {
+        if (to != null) orderHold(to);
+        else {
+            orderHold(v.position());
+            landAtPost = v.type.aircraft && !v.type.fixedWing;
+        }
+    }
+
+    @Override
+    public void tookTheWheel(VehicleEntity v) {
+        // holding: the vehicle stays where it is, it does not set off for wherever the soldier stood before
+        if (order() == Order.HOLD) {
+            post = v.position();
+            landAtPost = false;
+        }
     }
 
     // ------------------------------------------------------------------ AI
@@ -428,6 +488,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             tag.putDouble("PostY", post.y);
             tag.putDouble("PostZ", post.z);
         }
+        if (landAtPost) tag.putBoolean("LandAtPost", true);
         tag.putInt("Ammo", ammo);
         tag.putInt("Grenades", grenades);
     }
@@ -436,9 +497,11 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        entityData.set(OWNER, java.util.Optional.ofNullable(ownerId));
         for (SoldierRole r : SoldierRole.values()) if (r.id().equals(tag.getString("Role"))) entityData.set(ROLE, r.ordinal());
         entityData.set(ORDER, "HOLD".equals(tag.getString("Order")) ? 1 : 0);
         post = tag.contains("PostX") ? new Vec3(tag.getDouble("PostX"), tag.getDouble("PostY"), tag.getDouble("PostZ")) : null;
+        landAtPost = tag.getBoolean("LandAtPost");
         ammo = tag.getInt("Ammo");
         grenades = tag.getInt("Grenades");
     }

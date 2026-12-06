@@ -28,6 +28,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import de.modernarms.network.CrewOrderPayload;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -127,7 +129,47 @@ public final class VehicleClient {
         } else if (fireSent) {
             fireSent = false;
         }
+        tickCrewKey(mc, p, ride);
         tickEngines(mc);
+    }
+
+    /** How long the crew order key has been held (ticks), and whether that hold already swapped the seats. */
+    private static int crewKeyHeld;
+    private static boolean crewKeySwapped;
+    /** Holding the key this long swaps seats with the soldier at the wheel. */
+    public static final int SWAP_HOLD = 12;
+
+    /** G aboard: a tap sends the soldier at the wheel where the player looks (at the sky: stop), holding it swaps seats. */
+    private static void tickCrewKey(Minecraft mc, LocalPlayer p, VehicleEntity ride) {
+        while (ModKeys.CREW_ORDER.consumeClick()) {} // read as held, below
+        boolean down = ride != null && !ride.type.emplacement && !ride.type.remote && mc.screen == null
+                && !ArtilleryView.active() && ModKeys.CREW_ORDER.isDown();
+        if (down) {
+            if (++crewKeyHeld == SWAP_HOLD) {
+                crewKeySwapped = true;
+                PacketDistributor.sendToServer(new CrewOrderPayload(CrewOrderPayload.Action.SWAP, 0, 0, 0));
+            }
+            return;
+        }
+        if (crewKeyHeld > 0 && !crewKeySwapped && ride != null) {
+            Vec3 at = lookPoint(mc, p, ride);
+            PacketDistributor.sendToServer(at == null ? new CrewOrderPayload(CrewOrderPayload.Action.HALT, 0, 0, 0)
+                    : new CrewOrderPayload(CrewOrderPayload.Action.DRIVE, at.x, at.y, at.z));
+        }
+        crewKeyHeld = 0;
+        crewKeySwapped = false;
+    }
+
+    /** The ground the player looks at from the camera (null: the sky, or right next to the vehicle). */
+    private static Vec3 lookPoint(Minecraft mc, LocalPlayer p, VehicleEntity v) {
+        Vec3 from = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 to = from.add(p.getViewVector(1f).scale(600));
+        var hit = p.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.ANY, p));
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return null;
+        Vec3 at = hit.getLocation();
+        if (Math.hypot(at.x - v.getX(), at.z - v.getZ()) < v.type.length / 2 + 2) return null;
+        return at;
     }
 
     private static void tickEngines(Minecraft mc) {
@@ -267,6 +309,16 @@ public final class VehicleClient {
             Component c = !v.sensorWorking() ? Component.translatable("hud.modernarms.vehicle.recon.moving")
                     : Component.translatable(radar ? "hud.modernarms.vehicle.radar" : "hud.modernarms.vehicle.recon", v.contacts());
             g.drawString(font, c, x, y - 16, v.sensorWorking() ? (v.contacts() > 0 ? 0xFFFF7050 : 0xFF8FDF8F) : 0xFFE0A030, true);
+        }
+        // a soldier drives: who, and how to order them about
+        if (!v.type.emplacement && !v.type.remote) {
+            de.modernarms.vehicle.VehicleCrew ai = v.aiDriver();
+            String key = ModKeys.CREW_ORDER.getTranslatedKeyMessage().getString();
+            if (ai instanceof Entity d && ai.commandedBy(mc.player))
+                g.drawString(font, Component.translatable("hud.modernarms.crew.driver", d.getDisplayName(), key), x, y - 28, 0xFF9FD7FF, true);
+            else if (v.getControllingPassenger() == mc.player && v.getPassengers().stream().anyMatch(e ->
+                    e instanceof de.modernarms.vehicle.VehicleCrew c && !(e instanceof net.minecraft.world.entity.player.Player) && c.commandedBy(mc.player)))
+                g.drawString(font, Component.translatable("hud.modernarms.crew.hand_over", key), x, y - 28, 0xFF8FA7BF, true);
         }
         if (v.hidden()) {
             Component hid = Component.translatable("hud.modernarms.vehicle.hidden");

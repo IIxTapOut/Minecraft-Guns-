@@ -35,6 +35,9 @@ public final class ModNetwork {
         r.playToServer(GearActionPayload.TYPE, GearActionPayload.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) GearActionPayload.handle(sp, p);
         });
+        r.playToServer(CrewOrderPayload.TYPE, CrewOrderPayload.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) CrewOrderPayload.handle(sp, p);
+        });
         r.playToServer(DroneInputPayload.TYPE, DroneInputPayload.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) DroneInputPayload.handle(sp, p);
         });

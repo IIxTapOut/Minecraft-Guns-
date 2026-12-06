@@ -2,6 +2,7 @@ package de.modernarms.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
@@ -11,7 +12,11 @@ public final class ModKeys {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
     public static final KeyMapping FIRE_MODE = new KeyMapping("key.modernarms.fire_mode", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
-    public static final KeyMapping STRIP = new KeyMapping("key.modernarms.strip_attachments", KeyConflictContext.IN_GAME,
+    public static final KeyMapping STRIP = new KeyMapping("key.modernarms.strip_attachments", Context.ON_FOOT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+
+    /** Aboard a vehicle with a soldier at the wheel: tap sends it where the player looks, hold swaps seats. */
+    public static final KeyMapping CREW_ORDER = new KeyMapping("key.modernarms.crew_order", Context.IN_VEHICLE,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
 
     public static final KeyMapping AMMO_TYPE = new KeyMapping("key.modernarms.ammo_type", KeyConflictContext.IN_GAME,
@@ -34,6 +39,32 @@ public final class ModKeys {
     /** Held while flying a jet: look around without the jet turning after the view. */
     public static final KeyMapping FREE_LOOK = new KeyMapping("key.modernarms.free_look", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
+
+    /** Keys that share a key between walking about and riding in a vehicle. */
+    public enum Context implements IKeyConflictContext {
+        ON_FOOT {
+            @Override
+            public boolean isActive() {
+                return KeyConflictContext.IN_GAME.isActive() && !riding();
+            }
+        },
+        IN_VEHICLE {
+            @Override
+            public boolean isActive() {
+                return KeyConflictContext.IN_GAME.isActive() && riding();
+            }
+        };
+
+        private static boolean riding() {
+            var p = net.minecraft.client.Minecraft.getInstance().player;
+            return p != null && p.getVehicle() instanceof de.modernarms.vehicle.VehicleEntity;
+        }
+
+        @Override
+        public boolean conflicts(IKeyConflictContext other) {
+            return other == this || other == KeyConflictContext.IN_GAME || other == KeyConflictContext.UNIVERSAL;
+        }
+    }
 
     private ModKeys() {}
 }

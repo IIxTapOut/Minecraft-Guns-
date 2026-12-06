@@ -1771,6 +1771,87 @@ public final class DevAutoTest {
         });
     }
 
+    /** Soldiers at the wheel: the commander rides as gunner, sends the jeep off with G, swaps seats, then a helicopter. */
+    private static void crewScenes() {
+        var J = de.modernarms.vehicle.VehicleType.JEEP;
+        var H = de.modernarms.vehicle.VehicleType.HELICOPTER;
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().invulnerable = true;
+            var jeep = spawnVehicle(lvl, J, 0.5, 0.5, 0f);
+            var s = de.modernarms.entity.SoldierEntity.recruit(sp, de.modernarms.entity.SoldierRole.RIFLEMAN, new net.minecraft.world.phys.Vec3(2.5, -60, 0.5));
+            s.orderHold(s.position());
+            s.startRiding(jeep, true);
+            sp.teleportTo(-2.5, -60, 0.5);
+            sp.setShiftKeyDown(true);
+            jeep.interact(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            sp.setShiftKeyDown(false);
+            LOG.info("AUTOTEST crew: aboard={} driver={}", jeep.getPassengers(), jeep.getControllingPassenger());
+        }));
+        step(30, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(12f);
+        });
+        step(20, mc -> shot(mc, "crew_aboard"));
+        // tap G looking down the road: the soldier drives there
+        step(2, mc -> key(de.modernarms.client.ModKeys.CREW_ORDER, true));
+        step(3, mc -> key(de.modernarms.client.ModKeys.CREW_ORDER, false));
+        step(10, mc -> shot(mc, "crew_order"));
+        step(60, mc -> shot(mc, "crew_driving"));
+        step(80, mc -> server(mc, sp -> LOG.info("AUTOTEST crew: jeep at {} speed {}", sp.getVehicle().position(),
+                ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).measuredSpeed)));
+        // hold G: swap seats with the soldier
+        step(2, mc -> key(de.modernarms.client.ModKeys.CREW_ORDER, true));
+        step(20, mc -> key(de.modernarms.client.ModKeys.CREW_ORDER, false));
+        step(10, mc -> {
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("AUTOTEST crew: after swap driver={}", v.getControllingPassenger());
+            shot(mc, "crew_swapped");
+        });
+        // a helicopter: the soldier flies, the commander in the front seat sends it off
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var jeep = (de.modernarms.vehicle.VehicleEntity) sp.getVehicle();
+            sp.stopRiding();
+            var heli = spawnVehicle(lvl, H, 30.5, 40.5, 0f);
+            var s = de.modernarms.entity.SoldierEntity.squad(sp).get(0);
+            s.stopRiding();
+            s.orderHold(heli.position());
+            s.startRiding(heli, true);
+            sp.teleportTo(27.5, -60, 40.5);
+            sp.setShiftKeyDown(true);
+            heli.interact(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            sp.setShiftKeyDown(false);
+            jeep.discard();
+            LOG.info("AUTOTEST crew: heli aboard={}", heli.getPassengers());
+        }));
+        step(20, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(8f);
+        });
+        step(5, mc -> key(de.modernarms.client.ModKeys.CREW_ORDER, true));
+        step(3, mc -> key(de.modernarms.client.ModKeys.CREW_ORDER, false));
+        step(160, mc -> shot(mc, "crew_heli_up"));
+        step(140, mc -> {
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            LOG.info("AUTOTEST crew: heli at {}", v.position());
+            mc.player.setXRot(25f);
+            shot(mc, "crew_heli_there");
+        });
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void soldierScenes() {
         var J = de.modernarms.vehicle.VehicleType.JEEP;
         step(20, mc -> {
@@ -2711,6 +2792,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("mapview")) {
             mapScenes();
+            return;
+        }
+        if (SCENE.equals("crew")) {
+            crewScenes();
             return;
         }
         if (SCENE.equals("soldiers")) {
