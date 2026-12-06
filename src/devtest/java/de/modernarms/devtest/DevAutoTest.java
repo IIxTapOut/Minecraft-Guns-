@@ -749,6 +749,47 @@ public final class DevAutoTest {
         }
     }
 
+    /** The driver's own first-person view in vehicles where someone else works the turret. */
+    private static void driverScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                for (int i = 0; i < 3; i++) spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.JEEP, -6.5 + i * 6, 30.5, 90f);
+            });
+        });
+        var types = new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.TANK, de.modernarms.vehicle.VehicleType.IFV,
+                de.modernarms.vehicle.VehicleType.STRYKER_MGS, de.modernarms.vehicle.VehicleType.GEPARD, de.modernarms.vehicle.VehicleType.PZH2000,
+                de.modernarms.vehicle.VehicleType.AAV, de.modernarms.vehicle.VehicleType.MRAP, de.modernarms.vehicle.VehicleType.M270};
+        for (var type : types) {
+            step(5, mc -> server(mc, sp -> {
+                leaveVehicle(sp);
+                var v = spawnVehicle(sp.serverLevel(), type, 0.5, 4.5, 0f);
+                sp.startRiding(v, true);
+                var gunner = de.modernarms.registry.ModEntities.SOLDIER.get().create(sp.serverLevel());
+                gunner.moveTo(0.5, -60, 4.5);
+                gunner.setNoAi(true);
+                sp.serverLevel().addFreshEntity(gunner);
+                gunner.startRiding(v, true);
+            }));
+            step(25, mc -> {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.player.setYRot(mc.player.getVehicle().getYRot());
+                mc.player.setXRot(5f);
+            });
+            step(25, mc -> shot(mc, "driver_" + type.name().toLowerCase()));
+        }
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** Puts the player in the gunner's seat behind an AI driver (vanilla seats a boarding player in front otherwise). */
     private static void boardAsGunner(ServerPlayer sp, de.modernarms.vehicle.VehicleEntity v) {
         var driver = de.modernarms.registry.ModEntities.SOLDIER.get().create(sp.serverLevel());
@@ -2573,6 +2614,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("explosions")) {
             explosionScenes();
+            return;
+        }
+        if (SCENE.equals("drivers")) {
+            driverScenes();
             return;
         }
         if (SCENE.equals("artyview")) {
