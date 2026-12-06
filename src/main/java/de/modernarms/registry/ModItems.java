@@ -113,6 +113,10 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SUPPLY_CRATE = REGISTER.registerSimpleBlockItem(ModBlocks.SUPPLY_CRATE);
     public static final DeferredItem<de.modernarms.supply.SignalFlareItem> SIGNAL_FLARE = REGISTER.registerItem("signal_flare",
             de.modernarms.supply.SignalFlareItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.RARE));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> BARRACKS =
+            REGISTER.registerSimpleBlockItem(ModBlocks.BARRACKS);
+    public static final DeferredItem<de.modernarms.soldier.RadioItem> RADIO = REGISTER.registerItem("radio",
+            de.modernarms.soldier.RadioItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
             REGISTER.registerSimpleBlockItem(ModBlocks.SANDBAGS);
 

@@ -17,7 +17,18 @@ f1, f2, f3 = field(3), field(4), field(2)
 TAN, BROWN, GREEN, DARK = (140, 126, 94), (104, 86, 60), (96, 104, 66), (60, 56, 42)
 
 
+SIDE = 'merc'
+# recruited soldiers: a green spotted camouflage (dots of dark green, brown and black on a pale olive ground)
+S_BASE, S_GREEN, S_BROWN, S_BLACK = (112, 120, 82), (66, 84, 48), (96, 74, 50), (38, 40, 32)
+dots = rng.random((64, 64))
+
+
 def camo(x, y):
+    if SIDE == 'soldier':
+        if dots[y, x] > 0.93: return S_BLACK
+        if f1[y, x] > 0.64: return S_GREEN
+        if f2[y, x] > 0.68: return S_BROWN
+        return S_BASE
     if f3[y, x] > 0.86: return DARK
     if f1[y, x] > 0.62: return BROWN
     if f2[y, x] > 0.6: return GREEN
@@ -50,6 +61,19 @@ HELMET, HELMET_D = (92, 94, 64), (72, 74, 50)
 
 
 def head(face, x, y, w, h, ax, ay):
+    if SIDE == 'soldier':
+        # bare face under the helmet, short dark hair
+        if face == 'front' and y >= 2:
+            if y == 3 and x in (1, 2, 5, 6):
+                return EYE_P if x in (2, 5) else EYE_W
+            if y == 6 and 2 <= x <= 5:
+                return (150, 108, 84)
+            return SKIN
+        if face in ('left', 'right') and y >= 3:
+            return SKIN if y >= 5 or (face == 'left' and x >= 5) or (face == 'right' and x <= 2) else (54, 42, 32)
+        if face == 'bottom':
+            return SKIN
+        return (54, 42, 32)
     if face == 'front' and y in (3, 4):
         if y == 3 and x in (1, 2, 5, 6):
             return EYE_P if x in (2, 5) else EYE_W
@@ -113,6 +137,12 @@ def role_paint(part, base):
     """Wraps a base painter with the visual identity of each mercenary role."""
     def paint(face, x, y, w, h, ax, ay):
         c = base(face, x, y, w, h, ax, ay)
+        if SIDE == 'soldier' and part == 'arm' and face == 'right' and 1 <= y <= 2 and 1 <= x <= 2 and ROLE != 'sniper':
+            return (30, 30, 30) if y == 1 else (200, 40, 34) if x == 1 else (226, 190, 60)  # unit patch
+        if SIDE == 'soldier' and part == 'body' and ROLE in ('rifleman', 'heavy') and c == VEST:
+            return (84, 92, 62)  # an olive plate carrier
+        if SIDE == 'soldier' and part == 'body' and c == POUCH:
+            return (70, 76, 50)
         if ROLE == 'sniper':
             # ghillie suit over everything but the face and the boots
             if part == 'hat' and face != 'bottom':
@@ -165,4 +195,7 @@ def build(role, out):
 build('rifleman', OUT)
 for r in ('sniper', 'heavy', 'medic', 'officer'):
     build(r, OUT.replace('mercenary.png', f'mercenary_{r}.png'))
+SIDE = 'soldier'
+for r, name in (('rifleman', 'rifleman'), ('heavy', 'machine_gunner'), ('sniper', 'marksman'), ('medic', 'medic')):
+    build(r, OUT.replace('mercenary.png', f'soldier_{name}.png'))
 print('mercenary textures generated')

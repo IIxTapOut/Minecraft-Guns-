@@ -64,6 +64,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
         e.registerEntityRenderer(ModEntities.GRENADE.get(), GrenadeRenderer::new);
         e.registerEntityRenderer(ModEntities.MERCENARY.get(), MercenaryRenderer::new);
+        e.registerEntityRenderer(ModEntities.SOLDIER.get(), SoldierRenderer::new);
         e.registerEntityRenderer(ModEntities.SUPPLY_DROP.get(), SupplyDropRenderer::new);
         e.registerEntityRenderer(ModEntities.SHELL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         e.registerEntityRenderer(ModEntities.SMOKE_SCREEN.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -90,6 +91,7 @@ public final class ClientSetup {
         var merc = e.getRenderer(ModEntities.MERCENARY.get());
         if (merc instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer lr
                 && lr.getModel() instanceof net.minecraft.client.model.HumanoidModel) lr.addLayer(new GearLayer(lr, e.getEntityModels()));
+        if (e.getRenderer(ModEntities.SOLDIER.get()) instanceof SoldierRenderer sr) sr.addLayer(new GearLayer(sr, e.getEntityModels()));
     }
 
     @SubscribeEvent

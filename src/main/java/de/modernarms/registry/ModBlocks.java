@@ -50,5 +50,10 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("refinery", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.vehicle.RefineryBlockEntity::new, REFINERY.get()).build(null));
 
+    /** Recruit soldiers for emeralds. */
+    public static final DeferredBlock<de.modernarms.soldier.BarracksBlock> BARRACKS = REGISTER.registerBlock("barracks",
+            de.modernarms.soldier.BarracksBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+                    .instrument(NoteBlockInstrument.BASS).strength(2.5f).sound(SoundType.WOOD));
+
     private ModBlocks() {}
 }

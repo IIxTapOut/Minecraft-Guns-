@@ -434,6 +434,7 @@ public class BulletEntity extends Projectile {
     protected boolean canHitEntity(Entity target) {
         if (target == getOwner() && life < 5 && !fragment) return false;
         if (getOwner() instanceof MercenaryEntity && target instanceof MercenaryEntity && !fragment) return false; // no friendly fire
+        if (!fragment && SoldierEntity.allied(getOwner(), target)) return false; // soldiers and their commander
         // never the shooter's own vehicle (or its extra hitboxes) or the people riding along
         Entity owner = getOwner();
         if (owner != null && owner.isPassenger() && !fragment) {

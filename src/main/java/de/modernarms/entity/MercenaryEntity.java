@@ -54,7 +54,7 @@ import java.util.List;
  * flush a player out of cover with a frag grenade. Mobs aim worse than players and deal reduced damage
  * (configurable), so a single mercenary is dangerous but beatable.
  */
-public class MercenaryEntity extends Monster {
+public class MercenaryEntity extends Monster implements ArmedMob {
     private static final List<String> PISTOLS = List.of("glock_17", "m1911", "desert_eagle", "sw_686");
     private static final List<String> SMGS = List.of("mp5", "uzi", "p90", "mp7");
     private static final List<String> RIFLES = List.of("ak47", "m4a1", "aug", "ak74", "g36", "scar_h");
@@ -218,14 +218,17 @@ public class MercenaryEntity extends Monster {
         return gun;
     }
 
+    @Override
     public GunStats gun() {
         return GunHelper.stats(getMainHandItem());
     }
 
+    @Override
     public int grenades() {
         return grenades;
     }
 
+    @Override
     public void setGrenades(int n) {
         grenades = n;
     }
@@ -233,59 +236,59 @@ public class MercenaryEntity extends Monster {
     // ------------------------------------------------------------------ combat
 
     /** Fires one shot (all pellets) at the target. */
-    void shoot(LivingEntity target, boolean moving) {
+    @Override
+    public void shoot(LivingEntity target, boolean moving) {
         GunStats st = gun();
-        if (st == null || !(level() instanceof ServerLevel sl)) return;
-        ItemStack stack = getMainHandItem();
-        GunData d = GunHelper.data(stack);
-        RandomSource rnd = getRandom();
-        Vec3 eye = getEyePosition();
-        Vec3 aim = target.getEyePosition().add(0, -0.35, 0);
-        Vec3 look = aim.subtract(eye).normalize();
+        if (st == null) return;
         float spread = (Math.max(st.adsSpread(), 0.4f) * 1.5f + 2.2f) * role().spread + (moving ? 1.0f : 0f)
                 + (BulletEntity.suppressed(this) ? 2.5f : 0f);
-        if (st.gunClass() == GunClass.SHOTGUN) spread = Math.max(spread, st.adsSpread());
-        float damage = GunHelper.damage(st, d) * Config.MERCENARY_DAMAGE.get().floatValue();
-        for (int i = 0; i < Math.max(1, st.pellets()); i++) {
-            Vec3 dir = GunServerHandler.applySpread(look, st.pellets() > 1 ? st.adsSpread() + 1.5f : spread, rnd);
-            if (st.pellets() > 1 && i == 0) dir = GunServerHandler.applySpread(look, spread * 0.5f, rnd);
-            BulletEntity b = new BulletEntity(sl, this, damage, st.armorPenetration(), st.headshotMultiplier(), st.effectiveRange(), st.knockback());
-            b.setDiameter(st.caliber().diameterMm());
-            b.launch(eye.add(look.scale(0.6)), dir, st.muzzleVelocity());
-            sl.addFreshEntity(b);
-        }
-        boolean suppressed = d.has(AttachmentType.SUPPRESSOR);
-        SoundEvent sound = suppressed ? (st.gunClass() == GunClass.PISTOL || st.gunClass() == GunClass.SMG
-                ? ModSounds.SUPPRESSED_PISTOL.get() : ModSounds.SUPPRESSED_RIFLE.get()) : ModSounds.shot(st);
-        GunServerHandler.playShotSound(sl, this, st, sound, suppressed ? 1f : st.soundVolume(), suppressed, 0.96f + rnd.nextFloat() * 0.08f);
-        Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
-        Vec3 muzzle = eye.add(look.scale(1.1)).add(right.scale(0.3)).add(0, -0.25, 0);
-        if (!suppressed) sl.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.005);
-        sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.03, 0.03, 0.03, 0.01);
-        ammo--;
+        if (ArmedMob.fire(this, target, spread, Config.MERCENARY_DAMAGE.get().floatValue(), false)) ammo--;
     }
 
-    void sound(SoundEvent s, float pitch) {
-        level().playSound(null, getX(), getY(), getZ(), s, SoundSource.HOSTILE, 0.8f, pitch);
+    // ------------------------------------------------------------------ ArmedMob
+
+    @Override
+    public net.minecraft.world.entity.PathfinderMob self() {
+        return this;
     }
 
-    /** Lob a frag grenade so it lands near the given point. */
-    void throwGrenade(Vec3 at) {
-        if (grenades <= 0 || !(level() instanceof ServerLevel sl)) return;
-        grenades--;
-        GrenadeEntity g = new GrenadeEntity(sl, this, GrenadeEntity.Kind.FRAG, 45 + getRandom().nextInt(20));
-        Vec3 from = getEyePosition().add(0, -0.1, 0);
-        g.setPos(from.x, from.y, from.z);
-        Vec3 d = at.subtract(from);
-        double horiz = d.horizontalDistance();
-        int t = Mth.clamp((int) (horiz * 1.6), 12, 34);
-        double drag = (1 - Math.pow(0.985, t)) / 0.015;
-        double vy = (d.y + 0.025 * t * (t + 1)) / t;
-        g.setDeltaMovement(d.x / drag, vy, d.z / drag);
-        sl.addFreshEntity(g);
-        sound(ModSounds.GRENADE_PIN.get(), 1f);
-        level().playSound(null, getX(), getY(), getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.HOSTILE, 0.6f, 0.6f);
-        swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+    @Override
+    public int ammo() {
+        return ammo;
+    }
+
+    @Override
+    public void setAmmo(int n) {
+        ammo = n;
+    }
+
+    @Override
+    public float[] band(GunStats st) {
+        return switch (st.gunClass()) {
+            case PISTOL -> new float[]{6, 14};
+            case SMG -> new float[]{5, 13};
+            case SHOTGUN -> new float[]{3, 7};
+            default -> switch (role()) {
+                case SNIPER -> new float[]{22, 50};
+                case HEAVY -> new float[]{9, 22};
+                default -> new float[]{10, 24};
+            };
+        };
+    }
+
+    @Override
+    public boolean sniper() {
+        return role() == MercenaryRole.SNIPER;
+    }
+
+    @Override
+    public int burst(RandomSource rnd) {
+        return role() == MercenaryRole.HEAVY ? 7 + rnd.nextInt(8) : 3 + rnd.nextInt(4);
+    }
+
+    @Override
+    public void engaged(LivingEntity target) {
+        if (role() == MercenaryRole.OFFICER) alertSquad(target);
     }
 
     @Override
@@ -352,169 +355,6 @@ public class MercenaryEntity extends Monster {
     }
 
     // ------------------------------------------------------------------ AI
-
-    /**
-     * Ranged combat with a gun: distance keeping, strafing, line-of-sight checks, a short reaction time,
-     * bursts, reloads and the occasional grenade.
-     */
-    static class GunAttackGoal extends Goal {
-        private final MercenaryEntity mob;
-        private LivingEntity target;
-        private int seeTime, unseenTime, cooldown, burstLeft, reload, reloadTotal, grenadeCooldown, strafeTime;
-        private boolean strafeLeft, strafeBack;
-
-        GunAttackGoal(MercenaryEntity mob) {
-            this.mob = mob;
-            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            LivingEntity t = mob.getTarget();
-            return t != null && t.isAlive() && mob.gun() != null;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return canUse();
-        }
-
-        @Override
-        public void start() {
-            target = mob.getTarget();
-            if (mob.role() == MercenaryRole.OFFICER && target != null) mob.alertSquad(target);
-            mob.setAggressive(true);
-            cooldown = 12 + mob.getRandom().nextInt(10); // reaction time
-            grenadeCooldown = 60;
-        }
-
-        @Override
-        public void stop() {
-            mob.setAggressive(false);
-            mob.getMoveControl().strafe(0, 0);
-            mob.getNavigation().stop();
-            seeTime = unseenTime = 0;
-            target = null;
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        private float[] band(GunStats st) {
-            return switch (st.gunClass()) {
-                case PISTOL -> new float[]{6, 14};
-                case SMG -> new float[]{5, 13};
-                case SHOTGUN -> new float[]{3, 7};
-                default -> switch (mob.role()) {
-                    case SNIPER -> new float[]{22, 50};
-                    case HEAVY -> new float[]{9, 22};
-                    default -> new float[]{10, 24};
-                };
-            };
-        }
-
-        @Override
-        public void tick() {
-            target = mob.getTarget();
-            GunStats st = mob.gun();
-            if (target == null || st == null) return;
-            double dist = mob.distanceTo(target);
-            boolean sees = mob.getSensing().hasLineOfSight(target);
-            if (sees) {
-                seeTime++;
-                unseenTime = 0;
-            } else {
-                seeTime = 0;
-                unseenTime++;
-            }
-            float[] band = band(st);
-            mob.getLookControl().setLookAt(target, 30f, 30f);
-
-            // movement: close in, back off, or strafe inside the preferred band
-            if (!sees || dist > band[1]) {
-                mob.getMoveControl().strafe(0, 0);
-                mob.getNavigation().moveTo(target, 1.0);
-            } else if (dist < band[0]) {
-                mob.getNavigation().stop();
-                Vec3 away = DefaultRandomPos.getPosAway(mob, 8, 4, target.position());
-                if (away != null) mob.getNavigation().moveTo(away.x, away.y, away.z, 1.1);
-            } else {
-                mob.getNavigation().stop();
-                if (--strafeTime <= 0) {
-                    strafeTime = 20 + mob.getRandom().nextInt(30);
-                    strafeLeft = mob.getRandom().nextBoolean();
-                    strafeBack = mob.getRandom().nextFloat() < 0.3f;
-                }
-                mob.getMoveControl().strafe(strafeBack ? -0.3f : 0.1f, strafeLeft ? 0.45f : -0.45f);
-            }
-
-            // grenade: flush out a target hiding behind cover, or now and then at a group
-            if (grenadeCooldown > 0) grenadeCooldown--;
-            if (mob.grenades() > 0 && grenadeCooldown <= 0 && dist > 6 && dist < 18
-                    && (unseenTime > 30 || (sees && mob.getRandom().nextInt(300) == 0))) {
-                mob.throwGrenade(target.position());
-                grenadeCooldown = 200 + mob.getRandom().nextInt(200);
-                cooldown = Math.max(cooldown, 15);
-            }
-
-            // reloading
-            if (reload > 0) {
-                reload--;
-                if (st.singleShellReload()) {
-                    if (reload % 12 == 0 && mob.ammo < st.magazine()) {
-                        mob.ammo++;
-                        mob.sound(ModSounds.SHELL_INSERT.get(), 1f);
-                    }
-                    if (mob.ammo >= st.magazine()) reload = 0;
-                    if (reload == 0 && st.pumpAction()) mob.sound(ModSounds.PUMP.get(), 1f);
-                } else {
-                    if (reload == reloadTotal / 2) mob.sound(st.breakAction() ? ModSounds.SHELL_INSERT.get() : ModSounds.MAG_IN.get(), 1f);
-                    if (reload == 0) {
-                        mob.ammo = GunHelper.capacity(st, GunHelper.data(mob.getMainHandItem()));
-                        mob.sound(st.breakAction() ? ModSounds.BREAK_CLOSE.get()
-                                : st.boltAction() ? ModSounds.BOLT.get() : ModSounds.CHARGE.get(), 1f);
-                    }
-                }
-                return;
-            }
-            if (mob.ammo <= 0) {
-                reloadTotal = reload = st.singleShellReload() ? 12 * st.magazine() : st.reloadTicks() + 10;
-                if (!st.singleShellReload()) mob.sound(st.breakAction() ? ModSounds.BREAK_OPEN.get() : ModSounds.MAG_OUT.get(), 1f);
-                burstLeft = 0;
-                return;
-            }
-
-            // firing
-            if (cooldown > 0) {
-                cooldown--;
-                return;
-            }
-            boolean sniper = mob.role() == MercenaryRole.SNIPER;
-            if (sniper && sees && seeTime < 30 && seeTime % 6 == 0 && mob.level() instanceof ServerLevel sl) {
-                // scope glint: the tell that someone is lining up a shot
-                Vec3 g = mob.getEyePosition().add(target.getEyePosition().subtract(mob.getEyePosition()).normalize().scale(0.5));
-                sl.sendParticles(ParticleTypes.END_ROD, g.x, g.y, g.z, 1, 0, 0, 0, 0);
-            }
-            double maxRange = sniper ? 72 : Math.min(40, st.effectiveRange() * 1.4);
-            if (!sees || seeTime < (sniper ? 30 : 5) || dist > maxRange) return;
-            boolean moving = mob.getDeltaMovement().horizontalDistanceSqr() > 0.002;
-            mob.shoot(target, moving);
-            int interval = Math.max(2, Math.round(1200f / st.rpm()));
-            boolean auto = st.fireModes().contains(FireMode.AUTO);
-            if (auto) {
-                if (burstLeft <= 0) burstLeft = mob.role() == MercenaryRole.HEAVY ? 7 + mob.getRandom().nextInt(8) : 3 + mob.getRandom().nextInt(4);
-                burstLeft--;
-                cooldown = burstLeft > 0 ? interval : 14 + mob.getRandom().nextInt(16);
-            } else if (st.boltAction() || st.pumpAction()) {
-                cooldown = Math.max(interval, 22) + mob.getRandom().nextInt(8);
-                mob.sound(st.pumpAction() ? ModSounds.PUMP.get() : ModSounds.BOLT.get(), 1f);
-            } else {
-                cooldown = Math.max(interval, 7) + mob.getRandom().nextInt(7);
-            }
-        }
-    }
 
     /** MEDIC: runs to a badly hurt squad mate (or itself) and bandages it, even mid-fight. */
     static class MedicGoal extends Goal {

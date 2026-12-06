@@ -584,7 +584,7 @@ for code in ('de_de', 'en_us'):
 # ------------------------------------------------------------------ supply drops
 write(f'data/{MOD}/loot_table/blocks/supply_crate.json', {'type': 'minecraft:block', 'pools': [{
     'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('supply_crate')}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
-write('data/minecraft/tags/block/mineable/axe.json', {'replace': False, 'values': [M('gunsmith_table'), M('supply_crate')]})
+write('data/minecraft/tags/block/mineable/axe.json', {'replace': False, 'values': [M('gunsmith_table'), M('supply_crate'), M('barracks')]})
 drop_gear = [item_entry(M('medkit'), 4, 1, 2), item_entry(M('bandage'), 5, 2, 5), item_entry(M('ballistic_helmet'), 2),
              item_entry(M('plate_carrier'), 2), item_entry(M('claymore'), 3, 1, 2), item_entry(M('frag_grenade'), 4, 2, 4),
              item_entry(M('flashbang'), 2, 1, 3), item_entry(M('barbed_wire'), 2, 4, 8), item_entry(M('signal_flare'), 1),
@@ -987,3 +987,64 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in CREW.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- soldiers
+SOLDIERS = {
+    'block.modernarms.barracks': ('Kaserne', 'Barracks'),
+    'item.modernarms.radio': ('Funkgerät', 'Field Radio'),
+    'entity.modernarms.soldier': ('Soldat', 'Soldier'),
+    'soldier_role.modernarms.rifleman': ('Schütze', 'Rifleman'),
+    'soldier_role.modernarms.machine_gunner': ('MG-Schütze', 'Machine Gunner'),
+    'soldier_role.modernarms.marksman': ('Scharfschütze', 'Marksman'),
+    'soldier_role.modernarms.medic': ('Sanitäter', 'Medic'),
+    'soldier_role.modernarms.rifleman.desc': ('Sturmgewehr mit Optik, Helm und Schutzweste. Der Allrounder.',
+                                              'Assault rifle with an optic, helmet and plate carrier. The all-rounder.'),
+    'soldier_role.modernarms.machine_gunner.desc': ('M249 mit Zweibein: lange Feuerstöße, die Gegner niederhalten. Am besten gepanzert.',
+                                                    'M249 on a bipod: long bursts that pin enemies down. The best armour.'),
+    'soldier_role.modernarms.marksman.desc': ('Repetierer mit Zielfernrohr, Tarnanzug. Trifft auf große Entfernung.',
+                                              'Bolt-action rifle with a scope, ghillie suit. Hits from far away.'),
+    'soldier_role.modernarms.medic.desc': ('Maschinenpistole. Verbindet verwundete Soldaten und dich, stoppt Blutungen.',
+                                           'Submachine gun. Patches up wounded soldiers and you, stops bleeding.'),
+    'screen.modernarms.barracks': ('Kaserne – Soldaten anwerben', 'Barracks – recruit soldiers'),
+    'screen.modernarms.barracks.hire': ('Anwerben: %s ◆', 'Hire: %s ◆'),
+    'screen.modernarms.barracks.emeralds': ('Smaragde: %s', 'Emeralds: %s'),
+    'screen.modernarms.barracks.help': ('Befehle gibst du mit dem Funkgerät. Rechtsklick auf einen Soldaten: folgen/halten.',
+                                        'Give orders with the field radio. Right-click a soldier: follow/hold.'),
+    'message.modernarms.soldier.recruited': ('%s angeworben – meldet sich an der Tür', '%s recruited – reporting at the door'),
+    'message.modernarms.soldier.limit': ('Du befehligst schon %s Soldaten', 'You already command %s soldiers'),
+    'message.modernarms.soldier.too_poor': ('Dafür brauchst du %s Smaragde', 'You need %s emeralds for that'),
+    'message.modernarms.soldier.hold': ('%s hält die Stellung', '%s holds this position'),
+    'message.modernarms.soldier.follow': ('%s folgt dir', '%s follows you'),
+    'message.modernarms.soldier.swap': ('%s nimmt %s', '%s takes the %s'),
+    'message.modernarms.soldier.fallen': ('%s (%s) ist gefallen', '%s (%s) was killed in action'),
+    'message.modernarms.soldier.no_seat': ('%s: kein Platz mehr im Fahrzeug', '%s: no seat left in the vehicle'),
+    'radio.modernarms.order.follow': ('Mir folgen', 'Follow me'),
+    'radio.modernarms.order.hold': ('Stellung halten', 'Hold position'),
+    'radio.modernarms.order.advance': ('Vorrücken (Blickpunkt)', 'Advance (where I look)'),
+    'radio.modernarms.order.attack': ('Ziel angreifen', 'Attack target'),
+    'radio.modernarms.order.mount': ('Aufsitzen', 'Mount up'),
+    'radio.modernarms.order.dismount': ('Absitzen', 'Dismount'),
+    'message.modernarms.radio.mode': ('Funk: %s', 'Radio: %s'),
+    'message.modernarms.radio.sent': ('Befehl „%s“ an %s Soldaten', 'Order "%s" to %s soldiers'),
+    'message.modernarms.radio.nobody': ('Kein Soldat in Funkreichweite', 'No soldier within radio range'),
+    'message.modernarms.radio.no_point': ('Kein Punkt im Blick', 'Not looking at anything'),
+    'message.modernarms.radio.no_target': ('Kein Ziel im Visier', 'No target in sight'),
+    'message.modernarms.radio.no_vehicle': ('Kein Fahrzeug im Blick', 'Not looking at a vehicle'),
+    'tooltip.modernarms.radio.order': ('Befehl: %s', 'Order: %s'),
+    'tooltip.modernarms.radio.help': ('Schleichen + Rechtsklick: Befehl wählen · Rechtsklick: senden',
+                                      'Sneak + right-click: pick order · Right-click: send'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in SOLDIERS.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+shaped('barracks', ['WWW', 'IBI', 'PDP'], {'W': 'minecraft:green_wool', 'I': I, 'B': 'minecraft:bell', 'P': '#minecraft:planks',
+                                           'D': '#minecraft:wooden_doors'}, M('barracks'))
+shaped('radio', ['  L', 'IRI', 'ICI'], {'L': 'minecraft:lightning_rod', 'I': I, 'R': 'minecraft:redstone', 'C': C}, M('radio'))
+write(f'data/{MOD}/loot_table/blocks/barracks.json', {'type': 'minecraft:block', 'pools': [{
+    'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('barracks')}],
+    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+

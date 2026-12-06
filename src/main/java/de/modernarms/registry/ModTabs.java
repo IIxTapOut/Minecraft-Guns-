@@ -17,6 +17,8 @@ public final class ModTabs {
             .displayItems((params, out) -> {
                 out.accept(ModItems.GUNSMITH_TABLE);
                 out.accept(ModItems.SANDBAGS);
+                out.accept(ModItems.BARRACKS);
+                out.accept(ModItems.RADIO);
                 out.accept(ModItems.BARBED_WIRE);
                 out.accept(ModItems.CLAYMORE);
                 out.accept(ModItems.SUPPLY_CRATE);

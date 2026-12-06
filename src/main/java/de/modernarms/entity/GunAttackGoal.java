@@ -1,0 +1,218 @@
+package de.modernarms.entity;
+
+import de.modernarms.gun.FireMode;
+import de.modernarms.gun.GunHelper;
+import de.modernarms.gun.GunStats;
+import de.modernarms.registry.ModSounds;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+
+/**
+ * Ranged combat with a gun: distance keeping, strafing, line-of-sight checks, a short reaction time, bursts, reloads
+ * and the occasional grenade. Mobs with a post stay near it; mobs that take cover duck out of sight to reload.
+ */
+public class GunAttackGoal extends Goal {
+    /** How far a mob with a post may move away from it. */
+    public static final double POST_RADIUS = 5.0;
+    private final ArmedMob armed;
+    private final PathfinderMob mob;
+    private LivingEntity target;
+    private int seeTime, unseenTime, cooldown, burstLeft, reload, reloadTotal, grenadeCooldown, strafeTime;
+    private boolean strafeLeft, strafeBack;
+
+    public GunAttackGoal(ArmedMob armed) {
+        this.armed = armed;
+        this.mob = armed.self();
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        LivingEntity t = mob.getTarget();
+        return t != null && t.isAlive() && armed.gun() != null && usable();
+    }
+
+    /** A rider fights from an open seat only (not from inside a hull, not from a gun station). */
+    private boolean usable() {
+        if (!(mob.getVehicle() instanceof de.modernarms.vehicle.VehicleEntity v)) return !mob.isPassenger();
+        return !v.enclosed(mob) && v.gunner() != mob;
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        return canUse();
+    }
+
+    @Override
+    public void start() {
+        target = mob.getTarget();
+        if (target != null) armed.engaged(target);
+        mob.setAggressive(true);
+        cooldown = 12 + mob.getRandom().nextInt(10); // reaction time
+        grenadeCooldown = 60;
+    }
+
+    @Override
+    public void stop() {
+        mob.setAggressive(false);
+        mob.getMoveControl().strafe(0, 0);
+        mob.getNavigation().stop();
+        seeTime = unseenTime = 0;
+        target = null;
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    /** The reload in progress (ticks left), for tests and the cover logic. */
+    public int reloading() {
+        return reload;
+    }
+
+    @Override
+    public void tick() {
+        target = mob.getTarget();
+        GunStats st = armed.gun();
+        if (target == null || st == null) return;
+        double dist = mob.distanceTo(target);
+        boolean sees = mob.getSensing().hasLineOfSight(target);
+        if (sees) {
+            seeTime++;
+            unseenTime = 0;
+        } else {
+            seeTime = 0;
+            unseenTime++;
+        }
+        float[] band = armed.band(st);
+        mob.getLookControl().setLookAt(target, 30f, 30f);
+        if (!mob.isPassenger() && reload <= 0) move(dist, sees, band);
+
+        // grenade: flush out a target hiding behind cover, or now and then at a group
+        if (grenadeCooldown > 0) grenadeCooldown--;
+        if (armed.grenades() > 0 && grenadeCooldown <= 0 && dist > 6 && dist < 18
+                && (unseenTime > 30 || (sees && mob.getRandom().nextInt(300) == 0)) && armed.mayGrenade(target.position())) {
+            armed.setGrenades(armed.grenades() - 1);
+            ArmedMob.lob(mob, target.position(), armed.soundSource());
+            grenadeCooldown = 200 + mob.getRandom().nextInt(200);
+            cooldown = Math.max(cooldown, 15);
+        }
+
+        // reloading
+        if (reload > 0) {
+            reload--;
+            if (st.singleShellReload()) {
+                if (reload % 12 == 0 && armed.ammo() < st.magazine()) {
+                    armed.setAmmo(armed.ammo() + 1);
+                    armed.sound(ModSounds.SHELL_INSERT.get(), 1f);
+                }
+                if (armed.ammo() >= st.magazine()) reload = 0;
+                if (reload == 0 && st.pumpAction()) armed.sound(ModSounds.PUMP.get(), 1f);
+            } else {
+                if (reload == reloadTotal / 2) armed.sound(st.breakAction() ? ModSounds.SHELL_INSERT.get() : ModSounds.MAG_IN.get(), 1f);
+                if (reload == 0) {
+                    armed.setAmmo(GunHelper.capacity(st, GunHelper.data(mob.getMainHandItem())));
+                    armed.sound(st.breakAction() ? ModSounds.BREAK_CLOSE.get()
+                            : st.boltAction() ? ModSounds.BOLT.get() : ModSounds.CHARGE.get(), 1f);
+                }
+            }
+            return;
+        }
+        if (armed.ammo() <= 0) {
+            reloadTotal = reload = st.singleShellReload() ? 12 * st.magazine() : st.reloadTicks() + 10;
+            if (!st.singleShellReload()) armed.sound(st.breakAction() ? ModSounds.BREAK_OPEN.get() : ModSounds.MAG_OUT.get(), 1f);
+            burstLeft = 0;
+            if (armed.takesCover() && sees && !mob.isPassenger()) seekCover();
+            return;
+        }
+
+        // firing
+        if (cooldown > 0) {
+            cooldown--;
+            return;
+        }
+        boolean sniper = armed.sniper();
+        if (sniper && sees && seeTime < 30 && seeTime % 6 == 0 && mob.level() instanceof ServerLevel sl) {
+            // scope glint: the tell that someone is lining up a shot
+            Vec3 g = mob.getEyePosition().add(target.getEyePosition().subtract(mob.getEyePosition()).normalize().scale(0.5));
+            sl.sendParticles(ParticleTypes.END_ROD, g.x, g.y, g.z, 1, 0, 0, 0, 0);
+        }
+        double maxRange = sniper ? 72 : Math.min(40, st.effectiveRange() * 1.4);
+        if (!sees || seeTime < (sniper ? 30 : 5) || dist > maxRange) return;
+        boolean moving = mob.getDeltaMovement().horizontalDistanceSqr() > 0.002;
+        armed.shoot(target, moving);
+        int interval = Math.max(2, Math.round(1200f / st.rpm()));
+        boolean auto = st.fireModes().contains(FireMode.AUTO);
+        if (auto) {
+            if (burstLeft <= 0) burstLeft = armed.burst(mob.getRandom());
+            burstLeft--;
+            cooldown = burstLeft > 0 ? interval : 14 + mob.getRandom().nextInt(16);
+        } else if (st.boltAction() || st.pumpAction()) {
+            cooldown = Math.max(interval, 22) + mob.getRandom().nextInt(8);
+            armed.sound(st.pumpAction() ? ModSounds.PUMP.get() : ModSounds.BOLT.get(), 1f);
+        } else {
+            cooldown = Math.max(interval, 7) + mob.getRandom().nextInt(7);
+        }
+    }
+
+    /** Close in, back off, or strafe inside the preferred band - within reach of the post, if there is one. */
+    private void move(double dist, boolean sees, float[] band) {
+        Vec3 post = armed.post();
+        if (post != null) {
+            if (mob.position().distanceToSqr(post) > POST_RADIUS * POST_RADIUS) {
+                mob.getMoveControl().strafe(0, 0);
+                mob.getNavigation().moveTo(post.x, post.y, post.z, 1.1);
+                return;
+            }
+            if (!sees || dist > band[1]) {
+                mob.getNavigation().stop();
+                mob.getMoveControl().strafe(0, 0);
+                return;
+            }
+        }
+        if (!sees || dist > band[1]) {
+            mob.getMoveControl().strafe(0, 0);
+            mob.getNavigation().moveTo(target, 1.0);
+        } else if (dist < band[0]) {
+            mob.getNavigation().stop();
+            Vec3 away = DefaultRandomPos.getPosAway(mob, 8, 4, target.position());
+            if (away != null && (post == null || away.distanceToSqr(post) < POST_RADIUS * POST_RADIUS))
+                mob.getNavigation().moveTo(away.x, away.y, away.z, 1.1);
+        } else {
+            mob.getNavigation().stop();
+            if (--strafeTime <= 0) {
+                strafeTime = 20 + mob.getRandom().nextInt(30);
+                strafeLeft = mob.getRandom().nextBoolean();
+                strafeBack = mob.getRandom().nextFloat() < 0.3f;
+            }
+            mob.getMoveControl().strafe(strafeBack ? -0.3f : 0.1f, strafeLeft ? 0.45f : -0.45f);
+        }
+    }
+
+    /** A spot nearby the target cannot see (a wall, a tree, a rise in the ground), to reload behind. */
+    private void seekCover() {
+        Vec3 eye = target.getEyePosition();
+        Vec3 post = armed.post();
+        for (int i = 0; i < 14; i++) {
+            Vec3 p = DefaultRandomPos.getPosAway(mob, 7, 3, target.position());
+            if (p == null) continue;
+            if (post != null && p.distanceToSqr(post) > POST_RADIUS * POST_RADIUS) continue;
+            Vec3 head = p.add(0, mob.getEyeHeight(), 0);
+            var hit = mob.level().clip(new ClipContext(eye, head, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target));
+            if (hit.getType() == HitResult.Type.MISS) continue;
+            mob.getMoveControl().strafe(0, 0);
+            mob.getNavigation().moveTo(p.x, p.y, p.z, 1.25);
+            return;
+        }
+    }
+}

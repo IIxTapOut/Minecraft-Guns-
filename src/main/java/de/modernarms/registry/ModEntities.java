@@ -25,6 +25,13 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("mercenary"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.entity.SoldierEntity>> SOLDIER = REGISTER.register("soldier",
+            () -> EntityType.Builder.<de.modernarms.entity.SoldierEntity>of(de.modernarms.entity.SoldierEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f)
+                    .eyeHeight(1.62f)
+                    .clientTrackingRange(10)
+                    .build("soldier"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<BulletEntity>> BULLET = REGISTER.register("bullet",
             () -> EntityType.Builder.<BulletEntity>of(BulletEntity::new, MobCategory.MISC)
                     .sized(0.1f, 0.1f)

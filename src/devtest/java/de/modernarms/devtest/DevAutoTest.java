@@ -537,6 +537,84 @@ public final class DevAutoTest {
         });
     }
 
+    private static void soldierScenes() {
+        var J = de.modernarms.vehicle.VehicleType.JEEP;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                lvl.setBlockAndUpdate(new BlockPos(0, -60, 4), de.modernarms.registry.ModBlocks.BARRACKS.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH));
+                lvl.setBlockAndUpdate(new BlockPos(1, -60, 4), de.modernarms.registry.ModBlocks.BARRACKS.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.EAST));
+                look(sp, 2.5, -59.0, 8.5, 0.5, -59.5, 4.5);
+            });
+        });
+        step(40, mc -> shot(mc, "barracks_block"));
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            de.modernarms.client.SoldierClient.openBarracks(new BlockPos(0, -60, 4));
+        });
+        step(10, mc -> shot(mc, "barracks_screen"));
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                var roles = de.modernarms.entity.SoldierRole.values();
+                for (int i = 0; i < roles.length; i++) {
+                    var s = de.modernarms.entity.SoldierEntity.recruit(sp, roles[i], new net.minecraft.world.phys.Vec3(-2.5 + i * 1.6, -60, 7.0));
+                    s.orderHold(s.position());
+                    s.setYRot(180f);
+                    s.setYHeadRot(180f);
+                    s.setYBodyRot(180f);
+                }
+                look(sp, 0.0, -58.4, 3.2, 0.0, -59.0, 7.0);
+            });
+        });
+        step(30, mc -> shot(mc, "soldiers_lineup"));
+        // contact: husks coming in from the north-east, the squad holds and fires
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int i = 0; i < 5; i++) {
+                var husk = EntityType.HUSK.create(lvl);
+                husk.moveTo(-6 + i * 3, -60, 30 + (i % 2) * 2, 180, 0);
+                lvl.addFreshEntity(husk);
+            }
+            look(sp, 1.0, -57.6, 1.5, 0.0, -59.0, 20.0);
+        }));
+        step(45, mc -> shot(mc, "soldiers_fight1"));
+        step(30, mc -> shot(mc, "soldiers_fight2"));
+        // mount up: the rifleman gets on the jeep's MG
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var jeep = spawnVehicle(lvl, J, 10.5, 8.5, 0f);
+            jeep.setAmmo(de.modernarms.vehicle.VehicleWeapon.HMG, 200);
+            sp.startRiding(jeep, true);
+            for (var s : de.modernarms.entity.SoldierEntity.squad(sp))
+                if (s.role() == de.modernarms.entity.SoldierRole.RIFLEMAN) s.orderBoard(jeep);
+            for (int i = 0; i < 3; i++) {
+                var husk = EntityType.HUSK.create(lvl);
+                husk.moveTo(8 + i * 3, -60, 34, 180, 0);
+                lvl.addFreshEntity(husk);
+            }
+        }));
+        step(80, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(160f);
+            mc.player.setXRot(15f);
+        });
+        step(20, mc -> shot(mc, "soldier_jeep_gun"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** (the client key class lives in the main source set) */
     private static final class ModKeysAccess {
         static com.mojang.blaze3d.platform.InputConstants.Key ability() {
@@ -1407,6 +1485,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("mapview")) {
             mapScenes();
+            return;
+        }
+        if (SCENE.equals("soldiers")) {
+            soldierScenes();
             return;
         }
         if (SCENE.equals("abilities")) {

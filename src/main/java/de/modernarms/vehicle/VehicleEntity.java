@@ -356,7 +356,11 @@ public class VehicleEntity extends Entity {
     /** Aims the turret and fires the turret's weapons: the gunner if one is aboard, otherwise the driver. */
     public LivingEntity gunner() {
         LivingEntity g = gunnerSeatOccupant();
-        return g != null ? g : getControllingPassenger();
+        if (g != null) return g;
+        LivingEntity c = getControllingPassenger();
+        if (c != null) return c;
+        // a soldier manning an emplacement works it from the only seat
+        return type.emplacement && getFirstPassenger() instanceof LivingEntity le ? le : null;
     }
 
     /** Driver and a separate gunner aboard: each works their own weapons. */
@@ -1706,6 +1710,17 @@ public class VehicleEntity extends Entity {
         }
         if (player.isSecondaryUseActive()) {
             if (st.isEmpty() && !client) pickUp(player);
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (!player.isPassenger() && !type.emplacement && !getPassengers().isEmpty() && !(getFirstPassenger() instanceof Player)
+                && tower() == null) {
+            // soldiers aboard and nobody at the wheel: they make room, the player takes the driver's seat
+            if (!client) {
+                List<Entity> crew = new java.util.ArrayList<>(getPassengers());
+                crew.forEach(Entity::stopRiding);
+                player.startRiding(this);
+                for (Entity e : crew) if (getPassengers().size() < type.seats.size()) e.startRiding(this, true);
+            }
             return InteractionResult.sidedSuccess(client);
         }
         if (canAddPassenger(player) && !player.isPassenger()) {

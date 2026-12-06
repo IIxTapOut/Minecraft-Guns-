@@ -53,6 +53,13 @@ public final class Config {
             .comment("Average in-game days between airdrops for a player")
             .defineInRange("supplyDropDays", 2, 1, 30);
 
+    public static final ModConfigSpec.IntValue SOLDIER_LIMIT = BUILDER
+            .comment("How many recruited soldiers a player can command at once")
+            .defineInRange("soldierLimit", 8, 0, 64);
+    public static final ModConfigSpec.DoubleValue SOLDIER_DAMAGE = BUILDER
+            .comment("Damage multiplier for guns fired by recruited soldiers")
+            .defineInRange("soldierDamageMultiplier", 0.8, 0.0, 5.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

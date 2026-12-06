@@ -263,6 +263,32 @@ nicht entfernt.
 * **Lärm:** Schüsse und Explosionen locken feindliche Monster im Umkreis an (Pistole 32, Gewehr 48,
   Scharfschützengewehr 64, .50 BMG 80 Blöcke). Mit Schalldämpfer hört man dich nur noch auf wenige Blöcke.
 
+## Soldaten
+Eigene Truppen statt Söldner: In der **Kaserne** wirbst du Soldaten für Smaragde an.
+
+| Rolle | Kosten | Ausrüstung | Stärke |
+|---|---|---|---|
+| Schütze | 8 ◆ | M4A1/G36/AUG/SCAR-H mit ACOG oder Rotpunkt, Helm, Weste | Allrounder |
+| MG-Schütze | 14 ◆ | M249 mit Zweibein, schwer gepanzert | lange Feuerstöße, hält Gegner nieder (verlangsamt, schwächt, streut ihre Schüsse) |
+| Scharfschütze | 14 ◆ | M24 mit variablem Zielfernrohr, Tarnanzug | trifft auf große Entfernung |
+| Sanitäter | 10 ◆ | MP5/MP7 mit Rotpunkt | heilt verwundete Soldaten und dich, stoppt Blutungen |
+
+* **Kaserne** (Rezept: `grüne Wolle ×3 / Eisen, Glocke, Eisen / Bretter, Holztür, Bretter`): Rechtsklick öffnet
+  das Anwerbe-Menü, der Soldat meldet sich vor der Tür. Im Kreativmodus kostenlos.
+* **Funkgerät** (Rezept: `Blitzableiter / Eisen, Redstone, Eisen / Eisen, Kupfer, Eisen`): Schleichen + Rechtsklick
+  wählt den Befehl, Rechtsklick sendet ihn an alle Soldaten im Umkreis von 128 Blöcken:
+  *Mir folgen*, *Stellung halten*, *Vorrücken* (zum Blickpunkt), *Ziel angreifen* (anvisiertes Wesen),
+  *Aufsitzen* (anvisiertes Fahrzeug), *Absitzen*.
+* **Rechtsklick auf einen eigenen Soldaten:** mit leerer Hand folgen/halten umschalten, mit einer Waffe in der
+  Hand tauscht er seine Waffe gegen deine.
+* Soldaten greifen Monster und alles an, was dich oder sie angreift, laden nach, gehen beim Nachladen in
+  Deckung und werfen Granaten. Beim Halten bleiben sie in der Nähe ihres Postens. Sie treffen weder dich noch
+  einander (Querschläger und Splitter ausgenommen) und heilen sich außerhalb des Gefechts langsam.
+* **Fahrzeuge:** aufgesessene Soldaten bedienen Waffenstationen (Geschütz, MG, Bordkanone) und schießen aus
+  offenen Sitzen. Steigst du in ein Fahrzeug, in dem nur Soldaten sitzen, übernimmst du das Steuer und sie
+  verteilen sich auf die übrigen Plätze. Fahren können Soldaten nicht.
+* Fällt ein Soldat, bekommst du eine Nachricht. Höchstens 8 Soldaten pro Spieler (`soldierLimit`).
+
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
 halten Abstand zu Dörfern.
@@ -441,6 +467,7 @@ aus, bleibt es bei leichtem Schaden. Zerstörte Blöcke droppen nur selten etwas
 * `mercenarySpawns`: Söldner spawnen natürlich (Standard an)
 * `gunshotNoise`: Schüsse locken Monster an (Standard an), `noiseRangeMultiplier`: Reichweite dafür
 * `bleeding`: Treffer können Spieler bluten lassen (Standard an)
+* `soldierLimit`: Soldaten pro Spieler (Standard 8), `soldierDamageMultiplier`: Schadensfaktor ihrer Waffen (Standard 0.8)
 
 Die Militärstrukturen lassen sich per Datapack abschalten (eigene `worldgen/structure_set/*.json` mit
 leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).
@@ -525,12 +552,13 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 89 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
-  Granaten, Söldner, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
+* `./gradlew runGameTestServer` – 96 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+  Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
   Third-Person, Aufsätze, Nachladeanimation, Werkbank, Granaten, Söldner, Inventar) und führt einen
   Schusstest durch. `-Parms=true` testet nur Arme/Nachladen, `-Pscene=structures` erzeugt eine
   normale Welt und fotografiert die generierten Militärstrukturen, `-Pscene=gear` die Schutzausrüstung,
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Kartenansicht,
-  `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht.
+  `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
+  `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG.
