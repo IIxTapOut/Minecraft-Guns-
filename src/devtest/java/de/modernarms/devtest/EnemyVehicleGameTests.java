@@ -52,6 +52,23 @@ public class EnemyVehicleGameTests {
         return g;
     }
 
+    /** Flat grass {@code halfWidth} to either side of {@code start} and {@code length} on in +z, clear above. */
+    static void levelStrip(GameTestHelper h, Vec3 start, int halfWidth, int length) {
+        var level = h.getLevel();
+        // the vehicle stands on the world's own ground, one block under the structure's floor level
+        int top = net.minecraft.core.BlockPos.containing(start).getY() - 3;
+        var p = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int dx = -halfWidth; dx <= halfWidth; dx++)
+            for (int dz = -1; dz <= length; dz++)
+                for (int y = top - 2; y <= top + 8; y++) {
+                    p.set(Math.floor(start.x) + dx, y, Math.floor(start.z) + dz);
+                    var want = y < top ? net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState()
+                            : y == top ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState()
+                            : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                    if (level.getBlockState(p) != want) level.setBlock(p, want, 2);
+                }
+    }
+
     private static double flat(Vec3 a, Vec3 b) {
         return Math.hypot(a.x - b.x, a.z - b.z);
     }
@@ -96,11 +113,14 @@ public class EnemyVehicleGameTests {
         // outside the test structure (its barrier shell): open ground
         Vec3 start = h.absoluteVec(new Vec3(4.5, 2, 18.5));
         var forced = GroundVehicleGameTests.forceChunks(h, start.add(0, 0, 36), 5);
+        // earlier tests' shells can leave craters out here: level the strip it drives on
+        levelStrip(h, start, 8, 76);
         VehicleEntity jeep = hostile(h, VehicleType.JEEP, start, 0f);
         MercenaryEntity m = crewman(h, jeep);
         IronGolem[] g = {null};
         double[] closest = {Double.MAX_VALUE};
         int[] shots = {0};
+        StringBuilder trace = new StringBuilder();
         h.runAfterDelay(20, () -> {
             h.assertTrue(flat(jeep.position(), start) < 0.5, "waits at its place: " + jeep.position().subtract(start) + " " + m.getTarget());
             g[0] = dummy(h, start.add(0, 0, 70));
@@ -109,6 +129,13 @@ public class EnemyVehicleGameTests {
         for (int t = 30; t < 400; t += 5) {
             h.runAfterDelay(t, () -> {
                 closest[0] = Math.min(closest[0], flat(jeep.position(), g[0].position()));
+                if (h.getTick() % 20 == 0) {
+                    var ahead = net.minecraft.core.BlockPos.containing(jeep.position().add(jeep.getLookAngle().multiply(3, 0, 3)));
+                    trace.append(String.format(" [%d: %.1f,%.1f,%.1f yaw %.0f v %.2f goal %s block %s]", h.getTick(),
+                            jeep.getX() - start.x, jeep.getY() - start.y, jeep.getZ() - start.z, jeep.getYRot(), jeep.measuredSpeed,
+                            m.goalSelector.getAvailableGoals().stream().filter(x -> x.isRunning()).map(x -> x.getGoal().getClass().getSimpleName()).toList(),
+                            h.getLevel().getBlockState(ahead).getBlock().getName().getString()));
+                }
                 // mock players other tests leave behind in the world can catch its eye; when that target goal lets go
                 // it clears the target too - keep it on the golem
                 if (m.getTarget() != g[0]) m.setTarget(g[0]);
@@ -118,7 +145,7 @@ public class EnemyVehicleGameTests {
             double d = flat(jeep.position(), g[0].position());
             h.assertTrue(closest[0] < 40, "drove out at it: " + closest[0] + " target " + m.getTarget() + " riding " + m.isPassenger()
                     + " driver " + jeep.getControllingPassenger() + " fuel " + jeep.getFuel() + " golem " + g[0].isAlive() + " " + g[0].position().subtract(start)
-                    + " ground " + h.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(start.add(0, -1, 20))));
+                    + " ground " + h.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(start.add(0, -1, 20))) + trace);
             h.assertTrue(d > 10, "stood off: " + d);
             h.assertTrue(jeep.measuredSpeed < 0.05, "stands and fights: " + jeep.measuredSpeed);
             shots[0] = jeep.getAmmo(VehicleWeapon.HMG);
