@@ -744,7 +744,7 @@ public final class DevAutoTest {
                 var ups = upgraded.contains(t) ? java.util.Arrays.stream(de.modernarms.vehicle.VehicleUpgrade.values())
                         .filter(u -> u.type == t).toArray(de.modernarms.vehicle.VehicleUpgrade[]::new) : new de.modernarms.vehicle.VehicleUpgrade[0];
                 spawned[0] = spawnVehicle(lvl, t, 0.5, 0.5, 0f, ups);
-                if (t.aircraft) {
+                if (t.aircraft && !t.seats.isEmpty()) {
                     // a pilot in the seat: does his head fit under the canopy?
                     var pilot = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
                     pilot.moveTo(0.5, -60, 0.5);
@@ -773,7 +773,7 @@ public final class DevAutoTest {
                 sp.setGameMode(GameType.CREATIVE);
                 sp.teleportTo(0.5, -59, 0.5);
                 for (var e : java.util.List.copyOf(spawned[0].getPassengers())) e.discard();
-                sp.startRiding(spawned[0], true);
+                if (!t.seats.isEmpty()) sp.startRiding(spawned[0], true);   // (a drone has no seat)
                 sp.setYRot(0f);
                 sp.setYHeadRot(0f);
                 sp.setXRot(8f);

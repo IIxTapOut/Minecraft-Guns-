@@ -3382,6 +3382,8 @@ public class VehicleEntity extends Entity {
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dims, float scale) {
+        // forced aboard something with no seat (a drone, by command): sit on the hull's top
+        if (type.seats.isEmpty()) return super.getPassengerAttachmentPoint(passenger, dims, scale);
         int i = Math.max(0, getPassengers().indexOf(passenger));
         Vec3 seat = type.seats.get(Math.min(i, type.seats.size() - 1));
         double smooth = level().isClientSide && visualInit ? visualY - getY() : 0;

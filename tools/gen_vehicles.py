@@ -275,6 +275,49 @@ class Part:
             yield from c.walk()
 
 
+def bubble(part, rail, zb, zf, height, width, slices=16, layers=5, mat='bglass'):
+    """Rounded canopy built from thin slices: along z from zb (back) to zf (front) each slice is an ellipse in
+    cross-section, stepped into layers. height(t) and width(t) give its height above the rail and half width,
+    t running 0 at the back to 1 at the front."""
+    dz = (zf - zb) / slices
+    for i in range(slices):
+        t = (i + 0.5) / slices
+        h, w = height(t), width(t)
+        if h <= 0.005 or w <= 0.005:
+            continue
+        z0, z1 = zb + i * dz, zb + (i + 1) * dz
+        n = max(2, min(layers, int(round(h / 0.06))))
+        for k in range(n):
+            y0, y1 = rail + h * k / n, rail + h * (k + 1) / n
+            hw = w * math.sqrt(max(0.0, 1 - ((k + 0.5) / n) ** 2))
+            if hw > 0.004:
+                part.b(-hw, hw, y0, y1, z0, z1, mat)
+
+
+def bubble_frame(part, rail, z, dz, h, w, t=0.025, layers=5, mat='dark'):
+    """A canopy bow: the outline of the bubble's cross-section at z (a ring of thin boxes), slightly proud of it."""
+    n = max(2, min(layers, int(round(h / 0.06))))
+    h, w = h + 0.01, w + 0.01
+    for k in range(n):
+        y0, y1 = rail + h * k / n, rail + h * (k + 1) / n
+        hw = w * math.sqrt(max(0.0, 1 - ((k + 0.5) / n) ** 2))
+        hw_up = w * math.sqrt(max(0.0, 1 - ((k + 1.5) / n) ** 2)) if k + 1 < n else 0.0
+        part.sym(max(hw_up, hw - t), hw, y0, y1, z - dz / 2, z + dz / 2, mat)
+    hw = w * math.sqrt(max(0.0, 1 - ((n - 0.5) / n) ** 2))
+    part.b(-hw, hw, rail + h - t, rail + h, z - dz / 2, z + dz / 2, mat)
+
+
+def teardrop(peak, back, front=0.0):
+    """Side line of a bubble: 1 at t = peak, falling as a quarter ellipse to back at t = 0 and to front at t = 1."""
+    def f(t):
+        if t <= peak:
+            u = (peak - t) / peak
+            return back + (1 - back) * math.sqrt(max(0.0, 1 - u * u))
+        u = (t - peak) / (1 - peak)
+        return front + (1 - front) * math.sqrt(max(0.0, 1 - u * u))
+    return f
+
+
 def disc(part, cx, y0, y1, cz, r, mat):
     """Round slab about a vertical axis (radar domes, hatches): three boxes make a 16-sided outline."""
     k = 0.41
@@ -324,7 +367,7 @@ PAL = {
 # aircraft paint: no mud, no dust
 AIR = ('drone', 'ghost', 'stealth')
 MAT = {
-    'dark': (52, 54, 52), 'steel': (112, 114, 112), 'rubber': (30, 30, 30), 'track': (58, 55, 50), 'glass': (62, 86, 98),
+    'dark': (52, 54, 52), 'steel': (112, 114, 112), 'rubber': (30, 30, 30), 'track': (58, 55, 50), 'glass': (62, 86, 98), 'bglass': (62, 86, 98),
     'light': (236, 228, 190), 'redlight': (170, 30, 24), 'canvas': (150, 132, 96), 'seat': (66, 70, 48),
     'net': (80, 88, 58), 'can': (78, 86, 54), 'black': (22, 22, 22), 'brass': (178, 140, 64), 'wood': (122, 86, 52),
     'mud': (92, 76, 56), 'deck': (70, 74, 76), 'nato_bomb': (84, 92, 60), 'flame': (255, 170, 70), 'green': (40, 150, 64), 'amber': (220, 140, 40), 'chrome': (180, 184, 186), 'tip': (196, 168, 52),
@@ -457,6 +500,16 @@ class Painter:
             col[(yy % 4) == 2] += 18            # grousers catch the light
             rust = np.clip(fbm(X * 5, Y * 5, Z * 5, self.seed + 13, 2) - 0.5, 0, 1) * 1.4
             col = col * (1 - rust[..., None]) + np.array((110, 70, 42)) * rust[..., None]
+        elif mat == 'bglass':
+            # glass of a rounded canopy built from many small boxes: shaded in design space, not per face, so the
+            # slices blend into one smooth bubble (a soft sky reflection on top, a bright streak across it)
+            col = np.empty((h, w, 3)); col[:] = MAT['glass']
+            col += (np.clip((Y - 1.4) / 0.6, 0, 1) * 26)[..., None]
+            streak = np.abs(((Z - X * 0.6) % 0.9) - 0.45) < 0.06
+            col[streak] += 38
+            if kind == 'top':
+                col += 10
+            col += (grain * 1.5)[..., None]
         elif mat == 'glass':
             col = np.empty((h, w, 3)); col[:] = MAT['glass']
             xx = np.arange(w)[None, :] + np.zeros((h, 1)); yy = np.arange(h)[:, None] + np.zeros((1, w))
@@ -1253,7 +1306,9 @@ def rocket_truck():
     root = Part('root')
     body = root.child('body')
     # frame and rear deck
-    body.sym(0.42, 0.6, 0.75, 1.0, -3.7, 3.5, 'dark')
+    body.sym(0.42, 0.6, 0.75, 1.15, -3.7, 3.62, 'dark')
+    body.b(-0.82, 0.82, 0.48, 0.62, 2.52, 2.68, 'dark')               # front axle
+    body.sym(0.42, 0.6, 0.62, 0.75, 2.2, 3.0, 'dark')                 # its leaf springs under the frame
     for z in (-3.3, -1.95, -0.6, 0.8, 2.1, 3.3):
         body.b(-0.6, 0.6, 0.8, 0.95, z, z + 0.12, 'dark')            # cross members
     body.b(-1.2, 1.2, 1.15, 1.3, -3.75, 1.85, 'paint')               # deck
@@ -1273,6 +1328,7 @@ def rocket_truck():
     body.b(-0.6, -0.5, 1.95, 2.05, 3.34, 3.42, 'black')
     for x in (-0.55, 0.55):
         body.b(x - 0.26, x + 0.26, 1.35, 2.25, 2.4, 2.5, 'dark')
+        body.b(x - 0.26, x + 0.26, 1.2, 1.35, 2.4, 2.9, 'seat')
     body.sym(1.2, 1.24, 1.2, 2.62, 2.85, 2.9, 'dark')                # door seams
     body.sym(1.2, 1.24, 1.75, 1.8, 3.1, 3.4, 'dark')                 # door handles
     body.sym(1.22, 1.3, 2.2, 2.25, 3.42, 3.46, 'dark')               # mirror arms
@@ -1377,7 +1433,9 @@ def supply_truck():
     root = Part('root')
     body = root.child('body')
     # frame
-    body.sym(0.42, 0.6, 0.75, 1.0, -3.7, 3.5, 'dark')
+    body.sym(0.42, 0.6, 0.75, 1.15, -3.7, 3.62, 'dark')
+    body.b(-0.82, 0.82, 0.48, 0.62, 2.52, 2.68, 'dark')               # front axle
+    body.sym(0.42, 0.6, 0.62, 0.75, 2.2, 3.0, 'dark')                 # its leaf springs under the frame
     for z in (-3.3, -1.95, -0.6, 0.8, 2.1, 3.3):
         body.b(-0.6, 0.6, 0.8, 0.95, z, z + 0.12, 'dark')
     body.sym(0.75, 1.24, 1.12, 1.15, -3.25, -0.65, 'dark')           # rear mudguards
@@ -1399,6 +1457,8 @@ def supply_truck():
     body.b(-0.6, -0.5, 1.95, 2.05, 3.34, 3.42, 'black')
     body.b(-0.81, -0.29, 1.35, 2.25, 2.4, 2.5, 'dark')
     body.b(0.24, 0.76, 1.35, 1.8, 2.4, 2.5, 'dark')                  # (the gunner stands on the co-driver's seat)
+    body.b(-0.81, -0.29, 1.2, 1.35, 2.4, 2.9, 'seat')
+    body.b(0.24, 0.76, 1.2, 1.35, 2.4, 2.9, 'seat')
     body.sym(1.2, 1.24, 1.2, 2.62, 2.85, 2.9, 'dark')                # door seams
     body.sym(1.2, 1.24, 1.75, 1.8, 3.1, 3.4, 'dark')                 # handles
     body.sym(1.22, 1.3, 2.2, 2.25, 3.42, 3.46, 'dark')               # mirrors
@@ -1419,6 +1479,8 @@ def supply_truck():
     # fuel tank and tool box between the axles
     body.cyl_z('fueltank', -1.0, 0.85, 0.55, 0.28, 2.2, 'dark', n=4)
     body.b(0.86, 1.22, 0.55, 1.12, -0.6, 1.75, 'paint')
+    for z in (-0.4, 1.45):
+        body.b(0.6, 0.86, 0.95, 1.05, z, z + 0.1, 'dark')            # brackets to the frame
     body.b(1.22, 1.24, 0.65, 1.05, -0.5, 1.65, 'dark')
     # cargo bed: floor, drop sides with stakes, headboard, tailgate
     body.b(-1.2, 1.2, 1.15, 1.3, -3.75, 1.85, 'paint')
@@ -1465,7 +1527,7 @@ def supply_truck():
         wh.cyl_x(name + '_cap', x + sg * 0.05, 0.55, z, 0.1, 0.4, 'dark', n=2)
     # ring mount over the hatch; the MG cradle pitches
     tur = root.child('turret', (0.5, 2.8, 2.7))
-    tur.b(0.12, 0.88, 2.8, 2.88, 2.32, 3.08, 'dark')                 # ring
+    tur.b(0.12, 0.88, 2.76, 2.88, 2.32, 3.08, 'dark')                # ring, on the roof
     tur.b(0.22, 0.78, 2.88, 2.9, 2.42, 2.98, 'black')
     tur.b(0.46, 0.54, 2.88, 3.15, 2.62, 2.78, 'dark')                # pintle
     gun = tur.child('gun', (0.5, 3.15, 2.7))
@@ -1488,7 +1550,8 @@ def missile_truck():
     root = Part('root')
     body = root.child('body')
     # frame and deck
-    body.sym(0.45, 0.66, 0.78, 1.06, -5.3, 5.0, 'dark')
+    body.sym(0.45, 0.66, 0.78, 1.3, -5.3, 2.0, 'dark')
+    body.sym(0.45, 0.66, 0.78, 1.2, 2.0, 5.1, 'dark')
     for z in (-5.0, -3.1, -1.2, 0.7, 2.4, 4.0):
         body.b(-0.66, 0.66, 0.82, 0.98, z, z + 0.14, 'dark')          # cross members
     body.b(-1.3, 1.3, 1.3, 1.45, -5.35, 1.95, 'paint')                # deck
@@ -1510,6 +1573,7 @@ def missile_truck():
     body.b(-0.65, -0.55, 1.98, 2.08, 4.86, 4.94, 'black')
     for x in (-0.6, 0.6):
         body.b(x - 0.28, x + 0.28, 1.42, 2.3, 3.75, 3.85, 'dark')
+        body.b(x - 0.28, x + 0.28, 1.26, 1.42, 3.75, 4.25, 'seat')
     body.sym(1.38, 1.42, 1.25, 2.72, 4.25, 4.3, 'dark')               # door seams
     body.sym(1.38, 1.42, 1.8, 1.85, 4.5, 4.8, 'dark')                 # handles
     body.sym(1.4, 1.5, 2.25, 2.3, 4.95, 5.0, 'dark')                  # mirror arms
@@ -1725,7 +1789,7 @@ def helicopter():
     body.sym(0.36, 1.85, 1.44, 1.52, -0.42, 0.22, 'paint')
     body.sym(0.36, 1.85, 1.46, 1.5, 0.22, 0.3, 'paint')              # rounded leading edge
     body.sym(1.8, 1.9, 1.38, 1.58, -0.46, 0.3, 'dark')
-    body.sym(0.95, 1.03, 1.3, 1.44, -0.3, 0.12, 'dark')               # inner pylons
+    body.sym(0.95, 1.03, 1.26, 1.44, -0.3, 0.12, 'dark')              # inner pylons
     body.sym(1.5, 1.58, 1.3, 1.44, -0.3, 0.12, 'dark')                # outer pylons
     # rocket pods on the inner pylons (19 tubes behind a perforated face)
     for sg in (-1, 1):
@@ -1746,7 +1810,7 @@ def helicopter():
     body.b(-0.06, 0.06, 2.4, 2.75, -5.12, -4.5, 'paint')
     body.b(-0.06, 0.06, 2.75, 3.05, -5.26, -4.72, 'paint')
     body.b(-0.07, 0.07, 3.05, 3.1, -5.28, -4.82, 'dark')
-    body.b(0.06, 0.18, 2.64, 2.86, -5.12, -4.92, 'dark')              # tail rotor gearbox
+    body.b(0.06, 0.21, 2.64, 2.86, -5.12, -4.92, 'dark')              # tail rotor gearbox
     body.b(-0.95, 0.95, 0.98, 1.04, -5.02, -4.5, 'paint')             # stabilator
     body.b(-0.95, 0.95, 1.0, 1.03, -4.5, -4.44, 'dark')
     body.sym(0.26, 0.28, 1.2, 1.9, -3.2, -2.7, 'dark')                # access panels
@@ -1862,7 +1926,7 @@ def little_bird():
     for x in (-0.35, 0.35):
         body.b(x - 0.02, x + 0.02, 0.62, 1.0, 1.25, 1.29, 'black')    # cyclic
         body.b(x - 0.24, x + 0.24, 0.62, 0.76, 0.7, 1.15, 'cockpit')  # seat pan
-        body.b(x - 0.24, x + 0.24, 0.76, 1.45, 0.58, 0.68, 'cockpit') # seat back
+        body.b(x - 0.24, x + 0.24, 0.76, 1.45, 0.58, 0.7, 'cockpit')  # seat back
     # ---- engine bay and transmission fairing, tapering into the boom
     body.b(-0.56, 0.56, 0.72, 1.92, -1.15, -0.48, 'paint')
     # the egg closes in steps towards the boom, its belly sweeping up
@@ -2016,7 +2080,7 @@ def transport_helicopter():
     for z in (0.8, 0.25, -0.3, -0.85):
         for x in (-0.36, 0.36):
             body.b(x - 0.15, x + 0.15, 0.6, 0.65, z - 0.12, z + 0.16, 'canvas')     # canvas seat
-            body.b(x - 0.15, x + 0.15, 0.65, 1.2, z - 0.18, z - 0.14, 'canvas')     # back
+            body.b(x - 0.15, x + 0.15, 0.6, 1.2, z - 0.18, z - 0.12, 'canvas')      # back
             body.b(x - 0.13, x - 0.11, FL, 0.6, z - 0.1, z - 0.08, 'steel')         # legs
             body.b(x + 0.11, x + 0.13, FL, 0.6, z - 0.1, z - 0.08, 'steel')
             body.b(x - 0.15, x + 0.15, 1.2, 1.24, z - 0.18, z - 0.12, 'steel')       # tube along the top
@@ -2045,7 +2109,7 @@ def transport_helicopter():
     body.b(-0.08, 0.08, 2.75, 2.9, -6.25, -5.9, 'paint')
     body.b(0.1, 0.2, 2.2, 2.42, -6.05, -5.8, 'dark')                  # tail rotor gearbox (right side)
     body.b(-0.95, 0.95, 1.32, 1.38, -6.1, -5.6, 'paint')              # stabilator
-    body.b(-0.04, 0.04, 0.3, 1.3, -5.1, -5.0, 'steel')                # tail wheel leg
+    body.b(-0.04, 0.04, 0.26, 1.3, -5.1, -5.0, 'steel')               # tail wheel leg
     body.cyl_x('gear_t', 0, 0.14, -5.05, 0.14, 0.1, 'tire', n=3)
     # ---- main wheels under the cockpit on their struts
     for sg, nm in ((-1, 'gear_l'), (1, 'gear_r')):
@@ -2236,6 +2300,8 @@ def mrap():
     body.sym(1.0, 1.25, 1.12, 1.24, 1.08, 2.42, 'armor')
     body.sym(1.0, 1.25, 1.12, 1.24, -2.42, -1.08, 'armor')
     body.sym(1.15, 1.32, 1.0, 1.06, 0.2, 1.3, 'dark')
+    for z in (0.25, 1.19):
+        body.sym(1.15, 1.21, 1.06, 1.35, z, z + 0.06, 'dark')          # step brackets
     body.sym(1.15, 1.18, 1.2, 1.8, 0.3, 1.38, 'armor')
     body.sym(1.18, 1.22, 1.6, 1.66, 0.4, 0.6, 'dark')                 # door handles
     body.sym(1.15, 1.38, 1.18, 1.62, -0.95, 0.1, 'can')               # side lockers
@@ -2272,6 +2338,8 @@ def mrap():
     gun.b(-0.48, -0.2, 2.88, 3.12, -0.4, 0.06, 'paint')
     gun.b(-0.45, -0.23, 2.92, 3.08, 0.06, 0.08, 'glass')
     gun.b(-0.12, 0.12, 2.84, 2.96, -0.95, -0.68, 'can')
+    gun.b(-0.5, 0.5, 2.9, 2.98, -0.45, -0.25, 'dark')                 # cradle joining the guns and the sight
+    tur.b(-0.08, 0.08, 2.74, 2.9, -0.4, -0.15, 'dark')                # trunnion post
     # ---- upgrades
     smoke = root.child('upg_smoke')
     smoke_dischargers(smoke, -0.92, 2.52, 1.15, -1, 'smk_l')
@@ -2334,6 +2402,7 @@ def fennek():
     tur = root.child('turret', (0, 1.6, 0.1))
     tur.b(-0.3, 0.3, 1.6, 1.72, -0.2, 0.4, 'dark')
     tur.sym(0.46, 0.52, 1.72, 2.08, -0.05, 0.25, 'paint')
+    tur.b(-0.52, 0.52, 1.72, 1.78, -0.05, 0.25, 'paint')
     gun = tur.child('gun', (0, 1.95, 0.1))
     gun.b(-0.14, 0.14, 1.82, 2.08, -0.45, 0.3, 'dark')
     gun.cyl_z('gl_barrel', 0, 1.95, 0.75, 0.075, 0.9, 'dark', n=4)
@@ -2610,8 +2679,9 @@ def m270():
     body.b(-1.1, -0.5, 2.62, 2.68, 1.3, 1.9, 'armor')
     body.b(0.5, 1.1, 2.62, 2.68, 1.3, 1.9, 'armor')
     body.sym(1.1, 1.4, 1.5, 1.66, 3.05, 3.12, 'light')
-    body.b(-1.0, 1.0, 0.4, 0.6, 3.1, 3.3, 'dark')
-    body.b(1.15, 1.27, 1.6, 2.2, 1.55, 1.67, 'dark')                   # exhaust
+    body.beam('lower_glacis', -1.0, 1.0, (2.76, 0.3), (3.22, 1.0), 0.1, 'armor')
+    body.b(-1.0, 1.0, 0.4, 0.6, 3.0, 3.3, 'dark')
+    body.b(1.5, 1.62, 1.6, 2.4, 1.55, 1.67, 'dark')                    # exhaust
     body.b(-1.35, -1.31, 2.62, 3.6, 1.0, 1.04, 'dark')                 # antenna
     body.sym(1.25, 1.5, 1.1, 1.25, -3.42, -3.4, 'redlight')
     body.b(-1.4, 1.4, 1.45, 1.5, -3.35, 0.85, 'dark')                  # deck
@@ -2678,7 +2748,7 @@ def aav():
     body.shell(-1.25, -0.55, 2.5, 2.82, 1.7, 2.3, 0.06, 'armor', open_faces=('top', 'floor'))
     for k in range(4):
         body.b(-1.2 + k * 0.17, -1.08 + k * 0.17, 2.6, 2.74, 2.3, 2.32, 'glass')
-    body.b(-1.2, -0.6, 2.82, 3.36, 1.64, 1.7, 'dark')                 # hatch lid, open
+    body.b(-1.2, -0.6, 2.76, 3.36, 1.64, 1.7, 'dark')                 # hatch lid, open
     body.b(-1.2, -0.6, 2.56, 2.78, 0.9, 1.5, 'armor')
     body.b(-1.15, -0.65, 2.78, 2.82, 0.95, 1.45, 'dark')
     # deck: troop hatches, grilles, rub rails, side bolts, rear ramp, water jets
@@ -2718,7 +2788,7 @@ def aav():
     smoke_dischargers(smoke, 0.35, 3.2, 2.05, -1, 'smk_l')
     smoke_dischargers(smoke, 1.15, 3.2, 2.05, 1, 'smk_r')
     lamp = root.child('upg_light')
-    lamp.b(-1.15, -1.05, 2.56, 2.5 + 0.0, 2.4, 2.5, 'dark')
+    lamp.b(-1.15, -1.05, 2.42, 2.52, 2.4, 2.5, 'dark')
     lamp.b(-1.15, -1.05, 2.5, 2.52, 2.4, 2.5, 'dark')
     lamp.cyl_z('lamp_body', -1.1, 2.6, 2.5, 0.1, 0.22, 'dark', n=4)
     lamp.b(-1.18, -1.02, 2.52, 2.68, 2.61, 2.63, 'light')
@@ -2927,10 +2997,10 @@ def predator():
     body.b(-0.08, 0.08, 0.78, 0.98, 2.65, 2.72, 'paint')
     body.b(-0.2, 0.2, 1.12, 1.18, -0.5, 1.5, 'paint')                 # spine
     body.b(-0.12, 0.12, 1.12, 1.2, -1.4, -0.9, 'dark')                # intake
-    body.b(-0.03, 0.03, 1.2, 1.5, 0.6, 0.75, 'dark')                  # antennas
+    body.b(-0.03, 0.03, 1.18, 1.5, 0.6, 0.75, 'dark')                 # antennas
     body.b(-0.03, 0.03, 1.18, 1.35, -1.2, -1.1, 'dark')
     body.b(-0.04, 0.04, 0.82, 0.88, 2.72, 3.05, 'dark')               # pitot probe
-    body.sym(0.27, 0.29, 0.75, 0.82, 1.7, 1.9, 'glass')               # nose camera windows
+    body.sym(0.25, 0.27, 0.75, 0.82, 1.7, 1.9, 'glass')               # nose camera windows
     # wings: long and straight, flaps and ailerons as dark lines, nav lights at the tips
     for side in (-1, 1):
         x0, x1 = (0.27, 4.9) if side > 0 else (-4.9, -0.27)
@@ -2947,7 +3017,7 @@ def predator():
     body.b(-0.05, 0.05, 0.3, 0.36, -2.3, -2.0, 'dark')
     # pusher propeller behind the tail cone
     prop = root.child('prop', (0, 0.84, -2.5))
-    prop.b(-0.07, 0.07, 0.77, 0.91, -2.58, -2.42, 'dark')
+    prop.b(-0.07, 0.07, 0.77, 0.91, -2.58, -2.4, 'dark')
     prop.b(-0.05, 0.05, 0.1, 1.58, -2.52, -2.48, 'black')
     prop.b(-0.74, 0.74, 0.79, 0.89, -2.52, -2.48, 'black')
     # landing gear: steerable nose wheel, two main legs
@@ -2967,7 +3037,7 @@ def predator():
     # Hellfires on their pylons: msl_0 is the right one (the left one goes first)
     for i, side in enumerate((1, -1)):
         x = side * 1.55
-        body.b(x - 0.03, x + 0.03, 0.62, 0.94, 0.0, 0.4, 'dark')
+        body.b(x - 0.03, x + 0.03, 0.56, 0.94, 0.0, 0.4, 'dark')
         m = root.child('msl_%d' % i)
         m.cyl_z('msl_%d_body' % i, x, 0.52, 0.2, 0.06, 0.95, 'can', n=4)
         m.b(x - 0.05, x + 0.05, 0.47, 0.57, 0.67, 0.72, 'dark')
@@ -3250,8 +3320,9 @@ def a10():
     body.cyl_z('gau8_bore', 0, 0.86, 4.56, 0.06, 0.04, 'black', n=3)
     # bubble canopy (its own part: hidden from the inside), sloped windscreen and the frame
     can = root.child('canopy')
-    can.oct(-0.3, 0.3, 1.55, 1.98, 1.75, 2.85, 0.1, 'glass')
-    can.oct(-0.22, 0.22, 1.96, 2.12, 1.85, 2.75, 0.06, 'glass')
+    hs, ws = teardrop(0.55, 0.45, 0.82), teardrop(0.5, 0.8, 0.85)
+    bubble(can, 1.55, 1.7, 2.86, lambda t: 0.56 * hs(t), lambda t: 0.31 * ws(t), slices=14)
+    bubble_frame(body, 1.55, 2.86, 0.04, 0.56 * hs(1.0), 0.31 * ws(1.0))
     can.beam('windscreen', -0.25, 0.25, (2.8, 1.93), (3.08, 1.55), 0.16, 'glass')
     can.b(-0.25, 0.25, 1.55, 1.8, 2.85, 2.96, 'glass')
     body.b(-0.31, 0.31, 1.5, 1.6, 1.68, 1.75, 'dark')
@@ -3274,7 +3345,7 @@ def a10():
         body.oct(px - 0.2, px + 0.2, 0.52, 0.84, -0.1, 1.4, 0.07, 'paint')
         body.oct(px - 0.14, px + 0.14, 0.58, 0.82, 1.4, 1.6, 0.05, 'paint')
         # engine pylon and nacelle: intake lip, fan face, the round body and the exhaust
-        body.b(*sx(0.36, 0.72), 1.5, 1.72, -2.4, -1.3, 'paint')
+        body.b(*sx(0.2, 0.72), 1.4, 1.72, -2.4, -1.3, 'paint')
         x = side * 0.98
         body.cyl_z('nacelle_' + sd, x, 1.85, -1.85, 0.42, 1.8, 'paint', n=6)
         body.cyl_z('lip_' + sd, x, 1.85, -0.92, 0.44, 0.1, 'paint', n=6)
@@ -3309,7 +3380,7 @@ def a10():
         body.cyl_z('pod_nose_' + sd, x, 0.55, 1.14, 0.16, 0.08, 'can', n=6)
         body.cyl_z('pod_face_' + sd, x, 0.55, 1.19, 0.12, 0.02, 'black', n=4)
     for i, x in enumerate((1.9, -1.9, 3.4, -3.4)):
-        body.b(x - 0.04, x + 0.04, 0.7, 0.87, 0.0, 0.7, 'dark')
+        body.b(x - 0.04, x + 0.04, 0.66, 0.87, 0.0, 0.7, 'dark')
         bm = root.child('bomb_%d' % i)
         bm.cyl_z('bomb_%d_body' % i, x, 0.52, 0.3, 0.15, 1.05, 'nato_bomb', n=6)
         bm.cyl_z('bomb_%d_nose' % i, x, 0.52, 0.89, 0.1, 0.12, 'nato_bomb', n=4)
@@ -3374,10 +3445,10 @@ def f35():
     body.b(-0.65, -0.57, 1.42, 1.48, 2.6, 2.64, 'black')
     # canopy, one piece, and its frame
     can = root.child('canopy')
-    # (low and long: it rises only about half the fuselage's depth above the canopy rail)
-    can.oct(-0.29, 0.29, 1.42, 1.78, 1.22, 2.72, 0.1, 'glass')
-    can.oct(-0.18, 0.18, 1.76, 1.84, 1.4, 2.4, 0.05, 'glass')
-    can.beam('windscreen', -0.26, 0.26, (2.7, 1.77), (3.12, 1.44), 0.12, 'glass')
+    # (low and long, no bow frame: it rises about half the fuselage's depth above the rail, its highest point over
+    # the pilot's head, sloping long to the nose and running out behind into the dorsal hump)
+    hs, ws = teardrop(0.42, 0.42), teardrop(0.38, 0.8, 0.2)
+    bubble(can, 1.42, 1.2, 3.16, lambda t: 0.42 * hs(t), lambda t: 0.3 * ws(t), slices=18)
     # engine: nozzle and the afterburner flame inside it
     body.cyl_z('nozzle', 0, 1.08, -3.45, 0.38, 0.5, 'dark', n=8)
     body.cyl_z('nozzle_in', 0, 1.08, -3.71, 0.3, 0.02, 'black', n=6)
@@ -3385,9 +3456,9 @@ def f35():
     ab.cyl_z('burner_core', 0, 1.08, -4.0, 0.26, 0.6, 'flame', n=4)
     ab.cyl_z('burner_tip', 0, 1.08, -4.55, 0.16, 0.5, 'flame', n=4)
     # landing gear
-    jet_gear(root, body, 'f', 0, 2.7, 0.17, 0.8)
-    jet_gear(root, body, 'rr', 0.95, -0.9, 0.22, 0.8)
-    jet_gear(root, body, 'rl', -0.95, -0.9, 0.22, 0.8)
+    jet_gear(root, body, 'f', 0, 2.7, 0.17, 0.86)
+    jet_gear(root, body, 'rr', 0.95, -0.9, 0.22, 1.02)
+    jet_gear(root, body, 'rl', -0.95, -0.9, 0.22, 1.02)
     return scale_vehicle(root, F35_K), Painter('f35', 'stealth')
 
 
@@ -3417,9 +3488,12 @@ def eurofighter():
     body.b(-0.02, 0.02, 0.56, 0.86, 1.6, 1.74, 'dark')               # splitter
     # bubble canopy (hidden from the inside) and its frame
     can = root.child('canopy')
-    can.oct(-0.3, 0.3, 1.5, 1.92, 1.55, 2.75, 0.1, 'glass')
-    can.oct(-0.2, 0.2, 1.88, 2.0, 1.7, 2.5, 0.05, 'glass')
-    can.beam('windscreen', -0.27, 0.27, (2.72, 1.9), (3.1, 1.5), 0.14, 'glass')
+    # (a tall bubble, highest over the pilot's head, the windscreen in front of the arch sloping down to the nose)
+    hs, ws = teardrop(0.45, 0.3), teardrop(0.42, 0.75, 0.3)
+    H, W, ZB, ZF = 0.48, 0.31, 1.52, 3.12
+    bubble(can, 1.5, ZB, ZF, lambda t: H * hs(t), lambda t: W * ws(t), slices=18)
+    ta = 0.72                                                          # the windscreen arch
+    bubble_frame(body, 1.5, ZB + (ZF - ZB) * ta, 0.04, H * hs(ta), W * ws(ta))
     body.b(-0.31, 0.31, 1.5, 1.66, 1.52, 1.6, 'dark')
     # canards beside the cockpit, slightly below the canopy rail
     for sg in (-1, 1):
@@ -3450,7 +3524,7 @@ def eurofighter():
         body.cyl_z('nozzle_in_' + nm, x, 1.12, -3.92, 0.18, 0.02, 'black', n=4)
         ab.cyl_z('burner_' + nm, x, 1.12, -4.15, 0.16, 0.5, 'flame', n=4)
         ab.cyl_z('burner_tip_' + nm, x, 1.12, -4.6, 0.1, 0.45, 'flame', n=4)
-    body.b(0.5, 0.56, 1.1, 1.22, 1.2, 1.5, 'black')                  # cannon port, right wing root
+    body.b(0.46, 0.5, 1.1, 1.22, 1.2, 1.5, 'black')                  # cannon port, right wing root
     body.b(2.92, 2.95, 1.0, 1.1, -2.6, -2.2, 'green')
     body.b(-2.95, -2.92, 1.0, 1.1, -2.6, -2.2, 'redlight')
     # stores: missiles outboard (always shown), bombs inboard (bomb_0..3 as many as are loaded)
@@ -3462,15 +3536,15 @@ def eurofighter():
         body.b(x - 0.01, x + 0.01, 0.64, 0.96, -1.6, -1.4, 'dark')
     for i, (x, z) in enumerate(((1.3, -1.0), (-1.3, -1.0), (0.42, -0.4), (-0.42, -0.4))):
         bm = root.child('bomb_%d' % i)
-        y = 0.72 if abs(x) > 1 else 0.36
+        y = 0.72 if abs(x) > 1 else 0.375
         bm.cyl_z('bomb_%d_body' % i, x, y, z, 0.12, 0.9, 'nato_bomb', n=4)
         bm.b(x - 0.16, x + 0.16, y - 0.01, y + 0.01, z - 0.45, z - 0.3, 'dark')
         bm.b(x - 0.01, x + 0.01, y - 0.16, y + 0.16, z - 0.45, z - 0.3, 'dark')
         bm.b(x - 0.125, x + 0.125, y - 0.125, y + 0.125, z + 0.42, z + 0.46, 'tip')
     # landing gear: nose leg under the intake, mains folding into the fuselage sides
-    jet_gear(root, body, 'f', 0, 2.0, 0.16, 0.6)
-    jet_gear(root, body, 'rr', 0.95, -1.1, 0.22, 0.95)
-    jet_gear(root, body, 'rl', -0.95, -1.1, 0.22, 0.95)
+    jet_gear(root, body, 'f', 0, 1.45, 0.16, 0.52)
+    jet_gear(root, body, 'rr', 0.95, -1.1, 0.22, 1.02)
+    jet_gear(root, body, 'rl', -0.95, -1.1, 0.22, 1.02)
     return scale_vehicle(root, EF_K), Painter('eurofighter', 'ghost')
 
 
