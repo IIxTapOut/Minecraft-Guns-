@@ -2791,6 +2791,16 @@ public class VehicleEntity extends Entity {
         applyDamage(damageSources().explosion(shell, owner), kind.directDamage * f);
     }
 
+    /**
+     * A charge going off on the hull or a mine under the belly: armour does not stop it, a mine-protected hull (the
+     * MRAP's V-shaped belly) takes half from a mine.
+     */
+    public void chargeHit(@Nullable Entity charge, @Nullable Entity owner, float damage, boolean mine) {
+        if (level().isClientSide || isRemoved() || wrecked) return;
+        float f = mine && type == VehicleType.MRAP ? 0.5f : 1f;
+        applyDamage(damageSources().explosion(charge, owner), damage * f);
+    }
+
     public float damageFactor(DamageSource source) {
         if (source instanceof de.modernarms.entity.BulletDamageSource b) return bulletFactor(b.armorPenetration());
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return explosionFactor();
@@ -2864,6 +2874,11 @@ public class VehicleEntity extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack st = player.getItemInHand(hand);
         boolean client = level().isClientSide;
+        if (st.getItem() instanceof de.modernarms.explosive.C4Item) {
+            // a charge goes on anyone's hull, crewed or not
+            if (!client) de.modernarms.explosive.C4Item.stickTo(this, player, st);
+            return InteractionResult.sidedSuccess(client);
+        }
         if (enemyCrewAboard()) {
             // the crew has to be dealt with first
             if (!client) player.displayClientMessage(Component.translatable("message.modernarms.vehicle.enemy_crew"), true);

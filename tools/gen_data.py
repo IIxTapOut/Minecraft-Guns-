@@ -1178,7 +1178,7 @@ write(f'data/{MOD}/loot_table/blocks/drone_terminal.json', {'type': 'minecraft:b
     'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 write('data/minecraft/tags/block/mineable/pickaxe.json', {'replace': False, 'values': [M('barbed_wire'), M('claymore'), M('refinery'),
                                                                                       M('drone_terminal'), M('reloading_press'),
-                                                                                      M('flag'), M('flag_pole')]})
+                                                                                      M('flag'), M('flag_pole'), M('at_mine')]})
 DRONE = {
     'item.modernarms.predator': ('Drohne MQ-1 Predator', 'MQ-1 Predator Drone'),
     'entity.modernarms.predator': ('Drohne MQ-1 Predator', 'MQ-1 Predator Drone'),
@@ -1643,6 +1643,9 @@ MANUAL = {
         '• Ghillie-Anzug: Mobs bemerken dich viel später\n• Magazintaschen: schneller nachladen\n'
         '• Rucksack: 27 Plätze\n• Militärkarte (M): Gelände, Lage, Ziele\n'
         '• Sandsäcke, Stacheldraht und Claymores für die Verteidigung\n'
+        '• Panzermine: nur Fahrzeuge lösen sie aus, Fußgänger nicht – dein eigenes Fahrzeug fährt sicher darüber\n'
+        '• C4: Rechtsklick klebt die Ladung an einen Block oder ein Fahrzeug, der Funkzünder sprengt alle deine Ladungen in 256 Blöcken. '
+        'Linksklick nimmt sie wieder ab\n'
         '• Munitionskiste: Rechtsklick füllt Munition für jede Waffe auf, Soldaten daneben holen sich Granaten und Raketen. '
         'Schwarzpulver füllt nach',
         '• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n'
@@ -1650,6 +1653,9 @@ MANUAL = {
         '• Ghillie suit: mobs notice you much later\n• Magazine pouches: faster reloads\n'
         '• Backpack: 27 slots\n• Military map (M): terrain, situation, targets\n'
         '• Sandbags, barbed wire and claymores for defence\n'
+        '• Anti-tank mine: only vehicles set it off, not people on foot – your own vehicle drives over it safely\n'
+        '• C4: right-click sticks the charge to a block or a vehicle, the radio detonator fires all your charges within 256 blocks. '
+        'Left click takes one off again\n'
         '• Ammunition crate: right-click tops up rounds for every gun, soldiers next to it take grenades and rockets. '
         'Gunpowder refills it'),
     'manual.modernarms.ch.medical': ('Sanität', 'Medical'),
@@ -1851,5 +1857,35 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in SUPPLY.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- explosives: C4, detonator, anti-tank mine
+shaped('c4', ['STS', 'GRG'], {'S': 'minecraft:slime_ball', 'T': 'minecraft:tnt', 'G': 'minecraft:gunpowder', 'R': 'minecraft:redstone'},
+       M('c4'), 2)
+shaped('detonator', [' L ', 'IRI', 'IBI'], {'L': 'minecraft:lightning_rod', 'I': I, 'R': 'minecraft:redstone', 'B': 'minecraft:stone_button'},
+       M('detonator'))
+shaped('at_mine', ['IPI', 'TTT', 'III'], {'I': I, 'P': 'minecraft:heavy_weighted_pressure_plate', 'T': 'minecraft:tnt'}, M('at_mine'))
+write(f'data/{MOD}/loot_table/blocks/at_mine.json', {'type': 'minecraft:block', 'pools': [{
+    'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('at_mine')}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+EXPLOSIVES = {
+    'item.modernarms.c4': ('C4-Sprengladung', 'C4 Charge'),
+    'entity.modernarms.c4': ('C4-Ladung', 'C4 Charge'),
+    'item.modernarms.detonator': ('Funkzünder', 'Radio Detonator'),
+    'block.modernarms.at_mine': ('Panzermine', 'Anti-Tank Mine'),
+    'tooltip.modernarms.c4': ('Rechtsklick: an Block oder Fahrzeug kleben · Funkzünder löst aus · Linksklick nimmt sie ab',
+                              'Right-click: stick to a block or vehicle · the radio detonator sets it off · left click takes it off'),
+    'tooltip.modernarms.detonator': ('Rechtsklick: zündet alle deine C4-Ladungen in %s Blöcken',
+                                     'Right-click: fires all your C4 charges within %s blocks'),
+    'message.modernarms.c4.placed': ('Ladung angebracht – der Funkzünder löst sie aus', 'Charge placed – the radio detonator sets it off'),
+    'message.modernarms.c4.aim': ('Ziel auf die Wanne des Fahrzeugs', 'Aim at the vehicle\'s hull'),
+    'message.modernarms.detonator.none': ('Keine eigene Ladung in Reichweite', 'None of your charges in range'),
+    'message.modernarms.detonator.fired': ('%s Ladung(en) gezündet', '%s charge(s) fired'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in EXPLOSIVES.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

@@ -28,11 +28,19 @@ public final class ModBlocks {
             de.modernarms.block.ClaymoreBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.6f, 0.5f)
                     .sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
 
+    public static final DeferredBlock<de.modernarms.explosive.AtMineBlock> AT_MINE = REGISTER.registerBlock("at_mine",
+            de.modernarms.explosive.AtMineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.8f, 0.5f)
+                    .sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
+
     public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES =
             net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, ModernArms.MODID);
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.block.ClaymoreBlockEntity>> CLAYMORE_BE =
             BLOCK_ENTITIES.register("claymore", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.block.ClaymoreBlockEntity::new, CLAYMORE.get()).build(null));
+
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.explosive.AtMineBlockEntity>> AT_MINE_BE =
+            BLOCK_ENTITIES.register("at_mine", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.explosive.AtMineBlockEntity::new, AT_MINE.get()).build(null));
 
     public static final DeferredBlock<de.modernarms.supply.SupplyCrateBlock> SUPPLY_CRATE = REGISTER.registerBlock("supply_crate",
             de.modernarms.supply.SupplyCrateBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)

@@ -700,6 +700,80 @@ public final class DevAutoTest {
         step(5, mc -> mc.stop());
     }
 
+    /** An anti-tank mine, C4 on a wall and on a tank's hull; then the detonator and a tank rolling onto the mine. */
+    private static void explosivesScenes() {
+        de.modernarms.vehicle.VehicleEntity[] tank = {null};
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().invulnerable = true;
+                lvl.setBlock(new BlockPos(0, -60, 3), de.modernarms.registry.ModBlocks.AT_MINE.get().defaultBlockState(), 3);
+                lvl.setBlock(new BlockPos(2, -60, 3), de.modernarms.registry.ModBlocks.AT_MINE.get().defaultBlockState(), 3);
+                for (int y = -60; y <= -58; y++)
+                    for (int x = -4; x <= -2; x++) lvl.setBlock(new BlockPos(x, y, 5), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                var wallPos = new BlockPos(-3, -59, 5);
+                lvl.addFreshEntity(de.modernarms.explosive.C4Entity.onBlock(lvl, sp, new Vec3(-2.5, -58.5, 5.0), new Vec3(0, 0, -1), wallPos));
+                tank[0] = spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.TANK, 6.5, 10.5, 200f);
+                sp.getInventory().setItem(0, new ItemStack(de.modernarms.registry.ModItems.C4.get(), 4));
+                sp.getInventory().setItem(1, new ItemStack(de.modernarms.registry.ModItems.DETONATOR.get()));
+                sp.getInventory().setItem(2, new ItemStack(de.modernarms.registry.ModItems.AT_MINE.get(), 4));
+                sp.getInventory().selected = 0;
+                look(sp, 4.0, -58.4, 4.5, 6.5, -60.6, 9.0);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(de.modernarms.registry.ModItems.C4.get(), 4));
+                tank[0].interact(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+                for (var c : lvl.getEntitiesOfClass(de.modernarms.explosive.C4Entity.class, tank[0].getBoundingBox().inflate(4)))
+                    LOG.info("AUTOTEST c4 offset={} normal={} rel={} tankYaw={}", c.offset(), c.normal(0), c.position().subtract(tank[0].position()), tank[0].getYRot());
+                look(sp, 1.0, -57.6, -1.5, 0.0, -60.0, 4.5);
+            });
+        });
+        step(40, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        step(10, mc -> shot(mc, "explosives_mines"));
+        step(2, mc -> server(mc, sp -> look(sp, 2.5, -58.0, 3.0, 6.5, -58.6, 9.5)));
+        step(20, mc -> shot(mc, "explosives_tank_c4"));
+        step(2, mc -> server(mc, sp -> {
+            for (var c : sp.serverLevel().getEntitiesOfClass(de.modernarms.explosive.C4Entity.class, tank[0].getBoundingBox().inflate(4))) {
+                Vec3 eye = c.position().add(c.normal(tank[0].getYRot()).scale(2.2)).add(0, 0.6, 0);
+                look(sp, eye.x, eye.y - 1.62, eye.z, c.getX(), c.getY() - 1.62, c.getZ());
+            }
+        }));
+        step(20, mc -> shot(mc, "explosives_tank_c4_close"));
+        step(2, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> look(sp, -2.5, -58.4, 1.0, -3.0, -58.6, 5.0));
+        });
+        step(20, mc -> shot(mc, "explosives_wall_c4"));
+        step(2, mc -> server(mc, sp -> {
+            look(sp, 10.0, -55.0, -6.0, 0.0, -59.0, 6.0);
+            select(mc, 1);
+        }));
+        step(10, mc -> server(mc, sp -> new ItemStack(de.modernarms.registry.ModItems.DETONATOR.get())
+                .use(sp.serverLevel(), sp, net.minecraft.world.InteractionHand.MAIN_HAND)));
+        step(4, mc -> shot(mc, "explosives_boom"));
+        step(40, mc -> shot(mc, "explosives_after"));
+        step(2, mc -> server(mc, sp -> {
+            // the damaged tank rolls onto a mine
+            tank[0].setPos(0.5, -60, 3.5);
+        }));
+        step(6, mc -> shot(mc, "explosives_mine_boom"));
+        step(40, mc -> {
+            LOG.info("AUTOTEST explosives tank health={} removed={}", tank[0].getHealth(), tank[0].isRemoved());
+            shot(mc, "explosives_mine_after");
+        });
+        step(5, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** The supply truck from the front and the back, then from the driver's seat with the load open, a tank alongside. */
     private static void supplyTruckScenes() {
         var SU = de.modernarms.vehicle.VehicleType.SUPPLY_TRUCK;
@@ -4064,6 +4138,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("smoke")) {
             smokeScenes();
+            return;
+        }
+        if (SCENE.equals("explosives")) {
+            explosivesScenes();
             return;
         }
         if (SCENE.equals("supplytruck")) {

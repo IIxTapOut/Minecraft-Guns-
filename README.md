@@ -422,6 +422,27 @@ halten Abstand zu Dörfern.
   vergrabene Schätze, Portalruinen (klein) sowie Plünderer-Außenposten, Waldanwesen, Festungen,
   antike Städte, Bastionen und Endstädte (groß) enthalten Munition, Waffenteile, Aufsätze und Granaten.
 
+## Sprengmittel
+* **Claymore-Mine** (Stolperdrahthaken, Eisen, Splittergranate): zeigt in Blickrichtung, scharf nach 3 Sekunden.
+  Feinde, Söldner und fremde Spieler in einem 60°-Kegel bis 5 Blöcke lösen sie aus, sie wirft ihre Splitter nach
+  vorn. Dich selbst und Spieler im Kreativmodus ignoriert sie.
+* **Panzermine** (Eisen, schwere Druckplatte, 3 TNT): eine flache Scheibe auf dem Boden, scharf nach 3 Sekunden.
+  **Nur Fahrzeuge** lösen sie aus, Fußgänger laufen gefahrlos darüber (Flugzeuge in der Luft, Boote, Drohnen und
+  Geschützstellungen auch nicht). Ein Fahrzeug, das **du selbst** fährst, rollt sicher darüber.
+  * Die Explosion trifft den Unterboden: **220 Schaden, an der Panzerung vorbei** – ein Kampfpanzer überlebt eine
+    Mine knapp, alles Leichtere nicht. Der MRAP mit seinem V-Boden nimmt nur die Hälfte.
+  * Dazu ein Krater; andere Explosionen in der Nähe zünden die Mine mit. Mit der Spitzhacke wieder aufheben.
+* **C4-Sprengladung** (Schleimball, TNT, Schwarzpulver, Redstone → 2): **Rechtsklick** klebt die Ladung an eine
+  Blockseite oder an ein Fahrzeug (dort, wo du auf die Wanne zielst, auch bei Feindfahrzeugen mit Besatzung).
+  Am Fahrzeug fährt sie mit. Ein **Linksklick** nimmt sie wieder ab.
+  * **Funkzünder** (Blitzableiter als Antenne, Eisen, Redstone, Knopf): Rechtsklick zündet **alle deine Ladungen
+    in 256 Blöcken**, Ladungen anderer Spieler bleiben liegen.
+  * Wirkung: 150 Schaden am Fahrzeug, an dem sie klebt, **an der Panzerung vorbei** (drei Ladungen für einen
+    Kampfpanzer), eine kräftige Explosion und ein Krater, der Stein und Ziegel durchschlägt (Mauern sprengen; der
+    Geländeschaden-Modus gilt wie für alle Explosionen).
+  * Eine andere Explosion daneben zündet die Ladung mit. Verschwindet der Block oder das Fahrzeug darunter,
+    fällt sie als Gegenstand herunter.
+
 ## Nachschub
 * **Munitionskiste** (Bretter, Eisen, Schwarzpulver und eine Splittergranate): eine olivgrüne Kiste mit 24 Punkten
   Vorrat. **Rechtsklick** gibt dir für jede Waffe, die du dabeihast, zwei Magazine der geladenen Munitionsart und
@@ -1047,7 +1068,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
+  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=explosives` Panzerminen, C4 an Mauer und Panzer, Funkzünder und eine Mine unter dem Panzer, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,

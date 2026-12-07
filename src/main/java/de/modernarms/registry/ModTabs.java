@@ -26,6 +26,9 @@ public final class ModTabs {
                 out.accept(ModItems.RADIO);
                 out.accept(ModItems.BARBED_WIRE);
                 out.accept(ModItems.CLAYMORE);
+                out.accept(ModItems.AT_MINE);
+                out.accept(ModItems.C4);
+                out.accept(ModItems.DETONATOR);
                 out.accept(ModItems.SUPPLY_CRATE);
                 out.accept(ModItems.AMMO_CRATE);
                 out.accept(ModItems.SIGNAL_FLARE);

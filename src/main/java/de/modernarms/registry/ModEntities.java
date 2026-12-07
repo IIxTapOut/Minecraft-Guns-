@@ -57,6 +57,14 @@ public final class ModEntities {
                     .updateInterval(1)
                     .build("shell"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.explosive.C4Entity>> C4 = REGISTER.register("c4",
+            () -> EntityType.Builder.<de.modernarms.explosive.C4Entity>of(de.modernarms.explosive.C4Entity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.25f)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("c4"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.vehicle.SmokeScreenEntity>> SMOKE_SCREEN = REGISTER.register("smoke_screen",
             () -> EntityType.Builder.<de.modernarms.vehicle.SmokeScreenEntity>of(de.modernarms.vehicle.SmokeScreenEntity::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f)

@@ -118,6 +118,11 @@ public final class ModItems {
             p -> new de.modernarms.gear.MedicalItem(p, 12f, 80, true), new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARBED_WIRE = REGISTER.registerSimpleBlockItem(ModBlocks.BARBED_WIRE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> CLAYMORE = REGISTER.registerSimpleBlockItem(ModBlocks.CLAYMORE);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> AT_MINE = REGISTER.registerSimpleBlockItem(ModBlocks.AT_MINE);
+    public static final DeferredItem<de.modernarms.explosive.C4Item> C4 = REGISTER.registerItem("c4",
+            de.modernarms.explosive.C4Item::new, new Item.Properties().stacksTo(8));
+    public static final DeferredItem<de.modernarms.explosive.DetonatorItem> DETONATOR = REGISTER.registerItem("detonator",
+            de.modernarms.explosive.DetonatorItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SUPPLY_CRATE = REGISTER.registerSimpleBlockItem(ModBlocks.SUPPLY_CRATE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> AMMO_CRATE = REGISTER.registerItem("ammo_crate",
             p -> new de.modernarms.logistics.AmmoCrateItem(ModBlocks.AMMO_CRATE.get(), p));
