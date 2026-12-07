@@ -59,6 +59,13 @@ public final class Config {
     public static final ModConfigSpec.IntValue BASE_ATTACK_DAYS = BUILDER
             .comment("Average in-game days between two attacks on the base")
             .defineInRange("baseAttackDays", 3, 1, 30);
+    public static final ModConfigSpec.EnumValue<de.modernarms.fob.FobAttacks.Intensity> BASE_ATTACK_STRENGTH = BUILDER
+            .comment("How strong the attacks on the base are: LIGHT = fewer men, vehicles only for a big base,",
+                    "NORMAL, HEAVY = more men and vehicles sooner, EXTREME = a lot of both (they still grow with the base)")
+            .defineEnum("baseAttackStrength", de.modernarms.fob.FobAttacks.Intensity.NORMAL);
+    public static final ModConfigSpec.BooleanValue BASE_NO_MONSTERS = BUILDER
+            .comment("No monsters spawn on their own inside your base (zombies, skeletons, creepers and the like)")
+            .define("noMonstersInBase", true);
 
     public static final ModConfigSpec.BooleanValue SUPPLY_DROPS = BUILDER
             .comment("A supply crate is airdropped near each player every few in-game days")

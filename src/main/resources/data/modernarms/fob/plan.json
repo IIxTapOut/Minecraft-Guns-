@@ -168,6 +168,9 @@
   "retrofit_1": [
    "retrofit_1"
   ],
+  "retrofit_2": [
+   "retrofit_2"
+  ],
   "power_1": [
    "power_1"
   ]
@@ -406,8 +409,8 @@
     "found"
    ],
    "cost": {
-    "minecraft:cobblestone": 160,
-    "minecraft:dirt": 128,
+    "minecraft:cobblestone": 192,
+    "minecraft:sand": 64,
     "minecraft:iron_ingot": 24,
     "minecraft:gunpowder": 16
    }
@@ -437,6 +440,18 @@
     "minecraft:iron_ingot": 8,
     "minecraft:red_dye": 2,
     "minecraft:stone_bricks": 32
+   }
+  },
+  {
+   "id": "retrofit_2",
+   "name": "retrofit_2",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 16,
+    "minecraft:redstone": 4,
+    "minecraft:piston": 2
    }
   }
  ],
@@ -895,7 +910,8 @@
   ]
  },
  "with_found": [
-  "retrofit_1"
+  "retrofit_1",
+  "retrofit_2"
  ],
  "services": [
   {
@@ -1207,7 +1223,7 @@
    11
   ],
   "gate": [
-   95,
+   101,
    0,
    4
   ],

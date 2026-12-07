@@ -787,15 +787,23 @@ public final class FobManager {
             for (var g : FobGuards.guards(level)) if (g.commandedBy(p)) mine++;
             t.putInt("guards", mine);
             t.putInt("posts", FobGuards.usable(level).size());
+            t.putBoolean("attacks", de.modernarms.Config.BASE_ATTACKS.get());
+            t.putInt("intensity", de.modernarms.Config.BASE_ATTACK_STRENGTH.get().ordinal());
+            t.putBoolean("mayset", maySet(p));
+            long left = d.nextAttack - level.getGameTime();
+            t.putFloat("nextDays", d.nextAttack == 0 ? -1 : Math.max(0, left / 24000f));
         }
         ListTag list = new ListTag();
         for (FobPlan.Building b : plan.buildings) {
             CompoundTag e = new CompoundTag();
             e.putString("id", b.id());
             e.putString("name", b.name());
-            e.putInt("state", state(d, b));
+            int st = state(d, b);
+            e.putInt("state", st);
+            boolean renew = st == 0 && renewable(plan, d, b);
+            e.putBoolean("renew", renew);
             ListTag cost = new ListTag();
-            for (var c : b.cost().entrySet()) {
+            for (var c : (renew ? renewCost(b) : b.cost()).entrySet()) {
                 CompoundTag ct = new CompoundTag();
                 ct.putString("item", c.getKey());
                 ct.putInt("n", c.getValue());
@@ -808,11 +816,73 @@ public final class FobManager {
         de.modernarms.network.ModNetwork.sendTo(p, new FobPayloads.Menu(table, t));
     }
 
+    /** Who may change the attack settings at the table: the owner of a single-player world, or an operator. */
+    static boolean maySet(ServerPlayer p) {
+        return p.hasPermissions(2) || p.getServer().isSingleplayerOwner(p.getGameProfile());
+    }
+
     /** 0 built, 1 can be built, 2 needs something else first, 3 only planned so far. */
     private static int state(Data d, FobPlan.Building b) {
         if (d.stages.contains(b.id())) return 0;
         if (b.planned()) return 3;
         return d.founded && d.stages.containsAll(b.requires()) ? 1 : 2;
+    }
+
+    /**
+     * Whether a building that stands can be put up anew (repaired, or brought to the latest plan after an update):
+     * not the retrofit, and not a level that a higher level of the same building has been built over.
+     */
+    static boolean renewable(FobPlan plan, Data d, FobPlan.Building b) {
+        return renewable(plan, d.stages, b);
+    }
+
+    public static boolean renewable(FobPlan plan, java.util.Set<String> built, FobPlan.Building b) {
+        if (!built.contains(b.id()) || b.name().startsWith("retrofit")) return false;
+        String kind = kind(b.id());
+        for (FobPlan.Building o : plan.buildings)
+            if (built.contains(o.id()) && o.requires().contains(b.id()) && kind(o.id()).equals(kind)) return false;
+        return true;
+    }
+
+    /** motor_pool_2 -> motor_pool */
+    private static String kind(String id) {
+        int i = id.lastIndexOf('_');
+        return i < 0 ? id : id.substring(0, i);
+    }
+
+    /** Putting a building up anew costs half of what it cost to build. */
+    static java.util.Map<String, Integer> renewCost(FobPlan.Building b) {
+        java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>();
+        for (var c : b.cost().entrySet()) m.put(c.getKey(), Math.max(1, (c.getValue() + 1) / 2));
+        return m;
+    }
+
+    /** Puts a standing building up anew on its levelled ground (no levelling, half the cost). */
+    private static void renewRequested(ServerPlayer p, ServerLevel level, Data d, String id) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        FobPlan.Building b = plan.building(id);
+        if (b == null || !renewable(plan, d, b)) return;
+        if (d.job != null) {
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.busy", d.job.origin.getX(), d.job.origin.getZ()), true);
+            return;
+        }
+        if (!pay(p, renewCost(b))) return;
+        startBuilding(level, p, b.id());
+        level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);
+    }
+
+    /** Takes the cost from the inventory (nothing in creative); false and a message if it is not all there. */
+    private static boolean pay(ServerPlayer p, java.util.Map<String, Integer> cost) {
+        if (p.getAbilities().instabuild) return true;
+        for (var c : cost.entrySet()) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey()));
+            if (count(p, item) < c.getValue()) {
+                p.displayClientMessage(Component.translatable("message.modernarms.fob.too_poor").withStyle(ChatFormatting.RED), true);
+                return false;
+            }
+        }
+        for (var c : cost.entrySet()) take(p, BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey())), c.getValue());
+        return true;
     }
 
     /** A build order from the menu: checks the table, pays from the inventory (free in creative) and builds. */
@@ -823,6 +893,25 @@ public final class FobManager {
         Data d = data(level);
         if (id.startsWith("#")) {
             if (!d.founded) return;
+            if (id.startsWith("#renew:")) {
+                renewRequested(p, level, d, id.substring(7));
+                openMenu(p, table);
+                return;
+            }
+            if ("#attacks".equals(id) || "#intensity".equals(id)) {
+                if (maySet(p)) {
+                    if ("#attacks".equals(id)) de.modernarms.Config.BASE_ATTACKS.set(!de.modernarms.Config.BASE_ATTACKS.get());
+                    else de.modernarms.Config.BASE_ATTACK_STRENGTH.set(de.modernarms.Config.BASE_ATTACK_STRENGTH.get().next());
+                    de.modernarms.Config.SPEC.save();
+                    p.displayClientMessage(Component.translatable("message.modernarms.fob.attacks."
+                            + (de.modernarms.Config.BASE_ATTACKS.get() ? "on" : "off"),
+                            Component.translatable("fob.modernarms.intensity." + de.modernarms.Config.BASE_ATTACK_STRENGTH.get().name().toLowerCase(java.util.Locale.ROOT)))
+                            .withStyle(ChatFormatting.GOLD), true);
+                }
+                openMenu(p, table);
+                return;
+            }
+            if (!"#guards".equals(id) && !"#recall".equals(id)) return;
             int n = "#guards".equals(id) ? FobGuards.assign(p) : FobGuards.recall(p);
             p.displayClientMessage(Component.translatable("message.modernarms.fob.guard." + id.substring(1), n), true);
             openMenu(p, table);
@@ -836,17 +925,7 @@ public final class FobManager {
             return;
         }
         if (state(d, b) != 1) return;
-        boolean free = p.getAbilities().instabuild;
-        if (!free) {
-            for (var c : b.cost().entrySet()) {
-                Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey()));
-                if (count(p, item) < c.getValue()) {
-                    p.displayClientMessage(Component.translatable("message.modernarms.fob.too_poor").withStyle(ChatFormatting.RED), true);
-                    return;
-                }
-            }
-            for (var c : b.cost().entrySet()) take(p, BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey())), c.getValue());
-        }
+        if (!pay(p, b.cost())) return;
         if (!b.level().isEmpty()) startLevelling(level, p, b.id(), b.level());
         else startBuilding(level, p, b.id());
         level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);

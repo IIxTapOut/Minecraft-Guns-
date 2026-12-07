@@ -38,6 +38,27 @@ public class FobGameTests {
                 h.assertTrue(item != net.minecraft.world.item.Items.AIR && c.getValue() > 0, b.id() + " cost " + c.getKey());
             }
         }
+        // putting a building up anew: the top level of a building, not one built over, not the retrofits
+        var built = java.util.Set.of("found", "motor_pool_1", "motor_pool_2", "vehicle_park_1", "ammo_1", "retrofit_1");
+        h.assertTrue(de.modernarms.fob.FobManager.renewable(plan, built, plan.building("motor_pool_2")), "motor pool 2 renewable");
+        h.assertTrue(!de.modernarms.fob.FobManager.renewable(plan, built, plan.building("motor_pool_1")), "not under level 2");
+        h.assertTrue(de.modernarms.fob.FobManager.renewable(plan, built, plan.building("ammo_1")), "ammunition store renewable");
+        h.assertTrue(!de.modernarms.fob.FobManager.renewable(plan, built, plan.building("retrofit_1")), "no retrofit again");
+        h.assertTrue(!de.modernarms.fob.FobManager.renewable(plan, built, plan.building("barracks_1")), "not built, not renewable");
+        // the ammunition store stands on concrete behind HESCO: no earth, no grass
+        FobPiece ammo = FobPiece.get(server, "ammo_1");
+        for (var st : ammo.palette)
+            h.assertTrue(!st.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) && !st.is(net.minecraft.world.level.block.Blocks.DIRT),
+                    "ammunition store without earth: " + st);
+        // the gates of the camp are sliding gates now, the drop arm swings
+        FobPiece per = FobPiece.get(server, "core_perimeter");
+        boolean drives = false;
+        for (var st : per.palette) {
+            h.assertTrue(!st.is(de.modernarms.registry.ModBlocks.CHAIN_LINK_GATE.get()), "no chain-link leaves at the camp gates");
+            if (st.is(de.modernarms.registry.ModBlocks.SLIDING_GATE.get())) drives = true;
+        }
+        h.assertTrue(drives, "sliding gate drives in the perimeter");
+        h.assertTrue(plan.withFound.contains("retrofit_2"), "new bases come with the gate retrofit");
         h.succeed();
     }
 
@@ -104,9 +125,9 @@ public class FobGameTests {
         h.succeed();
     }
 
-    /** A gate of chain-link leaves opens and closes all together, along x and along z; the drop arm goes up and down. */
+    /** A gate of chain-link leaves opens and closes all together, along x and along z. */
     @GameTest(template = "range", timeoutTicks = 20)
-    public static void gatesAndBarrier(GameTestHelper h) {
+    public static void chainLinkGateOpensWhole(GameTestHelper h) {
         var gate = de.modernarms.registry.ModBlocks.CHAIN_LINK_GATE.get();
         var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         for (var facing : new net.minecraft.core.Direction[]{net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST}) {
@@ -127,27 +148,113 @@ public class FobGameTests {
             h.getLevel().getBlockState(abs).useWithoutItem(h.getLevel(), player, hit);
             h.assertTrue(!h.getBlockState(base).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN), "gate closed again");
         }
-        // the drop arm: raised (three rods up here), lowered across, raised again
+        h.succeed();
+    }
+
+    /**
+     * The sliding gate: shut, it glides out of its housing to the post opposite, two high; something in the way stops
+     * it until it is gone; opened, it glides back in and the way is free. A click on the gate works it.
+     */
+    @GameTest(template = "range", timeoutTicks = 400)
+    public static void slidingGateGlides(GameTestHelper h) {
+        var drive = new net.minecraft.core.BlockPos(1, 2, 1);
+        var east = net.minecraft.core.Direction.EAST;
+        h.setBlock(drive, de.modernarms.registry.ModBlocks.SLIDING_GATE.get().defaultBlockState()
+                .setValue(de.modernarms.fob.SlidingGateBlock.FACING, east));
+        h.setBlock(drive.above(), de.modernarms.registry.ModBlocks.GATE_HOUSING.get().defaultBlockState()
+                .setValue(de.modernarms.fob.GateHousingBlock.FACING, east));
+        for (int x = 2; x <= 6; x++) for (int y = 2; y <= 4; y++) h.setBlock(new net.minecraft.core.BlockPos(x, y, 1),
+                net.minecraft.world.level.block.Blocks.AIR);
+        h.setBlock(new net.minecraft.core.BlockPos(7, 2, 1), net.minecraft.world.level.block.Blocks.STONE);
+        h.setBlock(new net.minecraft.core.BlockPos(7, 3, 1), net.minecraft.world.level.block.Blocks.STONE);
+        var lvl = h.getLevel();
+        var ad = h.absolutePos(drive);
+        var leaf = de.modernarms.registry.ModBlocks.GATE_LEAF.get();
+        net.minecraft.world.entity.Entity[] stand = new net.minecraft.world.entity.Entity[1];
+        h.startSequence()
+                .thenExecuteAfter(2, () -> {
+                    h.assertTrue(de.modernarms.fob.SlidingGateBlock.isOpen(lvl, ad), "starts open");
+                    h.assertBlockNotPresent(leaf, new net.minecraft.core.BlockPos(2, 2, 1));
+                    de.modernarms.fob.SlidingGateBlock.setOpen(lvl, ad, false);
+                })
+                .thenExecuteAfter(10, () -> h.assertTrue(!de.modernarms.fob.SlidingGateBlock.isShut(lvl, ad), "still moving"))
+                .thenWaitUntil(() -> h.assertTrue(de.modernarms.fob.SlidingGateBlock.isShut(lvl, ad), "shut"))
+                .thenExecute(() -> {
+                    var be = (de.modernarms.fob.SlidingGateBlockEntity) lvl.getBlockEntity(ad);
+                    h.assertTrue(be.length() == 5 && be.height() == 2, "five long, two high: " + be.length() + "/" + be.height());
+                    for (int x = 2; x <= 6; x++) for (int y = 2; y <= 3; y++) h.assertBlockPresent(leaf, new net.minecraft.core.BlockPos(x, y, 1));
+                    h.assertBlockNotPresent(leaf, new net.minecraft.core.BlockPos(4, 4, 1));
+                    // a click on the gate opens it
+                    var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+                    var at = h.absolutePos(new net.minecraft.core.BlockPos(4, 2, 1));
+                    lvl.getBlockState(at).useWithoutItem(lvl, p, new net.minecraft.world.phys.BlockHitResult(
+                            net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false));
+                    h.assertTrue(de.modernarms.fob.SlidingGateBlock.isOpen(lvl, ad), "opened by a click on the gate");
+                })
+                .thenWaitUntil(() -> h.assertBlockNotPresent(leaf, new net.minecraft.core.BlockPos(2, 2, 1)))
+                .thenExecute(() -> {
+                    for (int x = 2; x <= 6; x++) h.assertBlockNotPresent(leaf, new net.minecraft.core.BlockPos(x, 2, 1));
+                    // someone stands in the way: the gate stops short of them
+                    stand[0] = h.spawn(net.minecraft.world.entity.EntityType.ARMOR_STAND, new net.minecraft.world.phys.Vec3(4.5, 2, 1.5));
+                    de.modernarms.fob.SlidingGateBlock.setOpen(lvl, ad, false);
+                })
+                .thenExecuteAfter(80, () -> {
+                    // out of the housing at x 1: x 2 and 3 are shut, it waits at the stand at x 4
+                    h.assertBlockPresent(leaf, new net.minecraft.core.BlockPos(2, 2, 1));
+                    h.assertBlockPresent(leaf, new net.minecraft.core.BlockPos(3, 2, 1));
+                    h.assertBlockNotPresent(leaf, new net.minecraft.core.BlockPos(4, 2, 1));
+                    h.assertBlockNotPresent(leaf, new net.minecraft.core.BlockPos(5, 2, 1));
+                    h.assertTrue(((de.modernarms.fob.SlidingGateBlockEntity) lvl.getBlockEntity(ad)).blocked(), "stopped short");
+                    stand[0].discard();
+                })
+                .thenWaitUntil(() -> h.assertTrue(de.modernarms.fob.SlidingGateBlock.isShut(lvl, ad), "shut once the way is clear"))
+                .thenExecute(() -> {
+                    // the drive broken: the gate is gone with it
+                    lvl.setBlock(ad, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                    h.assertBlockNotPresent(leaf, new net.minecraft.core.BlockPos(3, 2, 1));
+                })
+                .thenSucceed();
+    }
+
+    /** The drop arm swings down across the road to the rest post, laying its barrier, and up again, clearing it. */
+    @GameTest(template = "range", timeoutTicks = 200)
+    public static void barrierSwings(GameTestHelper h) {
         var post = new net.minecraft.core.BlockPos(6, 2, 10);
+        for (int x = 1; x <= 5; x++) h.setBlock(new net.minecraft.core.BlockPos(x, 2, 10), net.minecraft.world.level.block.Blocks.AIR);
         h.setBlock(post, de.modernarms.registry.ModBlocks.BOOM_BARRIER.get().defaultBlockState()
                 .setValue(de.modernarms.fob.BoomBarrierBlock.FACING, net.minecraft.core.Direction.WEST)
                 .setValue(de.modernarms.fob.BoomBarrierBlock.OPEN, true));
+        // an old arm of end rods (raised) comes away
         for (int y = 1; y <= 3; y++)
             h.setBlock(post.above(y), net.minecraft.world.level.block.Blocks.END_ROD.defaultBlockState()
                     .setValue(net.minecraft.world.level.block.EndRodBlock.FACING, net.minecraft.core.Direction.UP));
+        // rest post four blocks off
+        h.setBlock(new net.minecraft.core.BlockPos(2, 1, 10), net.minecraft.world.level.block.Blocks.STONE_BRICK_WALL);
+        var lvl = h.getLevel();
         var ap = h.absolutePos(post);
-        de.modernarms.fob.BoomBarrierBlock.toggle(h.getLevel(), ap, h.getLevel().getBlockState(ap));
-        for (int i = 1; i <= 3; i++) {
-            h.assertBlockPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.west(i));
-            h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.above(i));
-        }
-        h.assertTrue(!h.getBlockState(post).getValue(de.modernarms.fob.BoomBarrierBlock.OPEN), "arm down");
-        de.modernarms.fob.BoomBarrierBlock.toggle(h.getLevel(), ap, h.getLevel().getBlockState(ap));
-        for (int i = 1; i <= 3; i++) {
-            h.assertBlockPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.above(i));
-            h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.west(i));
-        }
-        h.succeed();
+        var arm = de.modernarms.registry.ModBlocks.BOOM_ARM.get();
+        h.startSequence()
+                .thenExecuteAfter(2, () -> {
+                    h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.above());
+                    de.modernarms.fob.BoomBarrierBlock.toggle(lvl, ap, lvl.getBlockState(ap));
+                    h.assertTrue(!h.getBlockState(post).getValue(de.modernarms.fob.BoomBarrierBlock.OPEN), "going down");
+                })
+                .thenExecuteAfter(5, () -> {
+                    var be = (de.modernarms.fob.BoomBarrierBlockEntity) lvl.getBlockEntity(ap);
+                    h.assertTrue(be.angle(1) > 0 && be.angle(1) < 90, "swinging: " + be.angle(1));
+                    h.assertBlockNotPresent(arm, post.west());
+                })
+                .thenWaitUntil(() -> h.assertTrue(de.modernarms.fob.BoomBarrierBlock.down(lvl, ap), "down"))
+                .thenExecute(() -> {
+                    var be = (de.modernarms.fob.BoomBarrierBlockEntity) lvl.getBlockEntity(ap);
+                    h.assertTrue(be.armLength() == 3, "arm to the rest post: " + be.armLength());
+                    for (int i = 1; i <= 3; i++) h.assertBlockPresent(arm, post.west(i));
+                    h.assertBlockNotPresent(arm, post.west(4));
+                    de.modernarms.fob.BoomBarrierBlock.toggle(lvl, ap, lvl.getBlockState(ap));
+                    for (int i = 1; i <= 3; i++) h.assertBlockNotPresent(arm, post.west(i));
+                })
+                .thenWaitUntil(() -> h.assertTrue(((de.modernarms.fob.BoomBarrierBlockEntity) lvl.getBlockEntity(ap)).angle(1) == 90, "up"))
+                .thenSucceed();
     }
 
     /** The places of the base serve what stands in them: repair, fuel and arms come back step by step. */
@@ -205,16 +312,14 @@ public class FobGameTests {
             h.setBlock(post.above(y), net.minecraft.world.level.block.Blocks.END_ROD.defaultBlockState()
                     .setValue(net.minecraft.world.level.block.EndRodBlock.FACING, net.minecraft.core.Direction.UP));
         var leaf = new net.minecraft.core.BlockPos(1, 2, 1);
-        for (int i = 0; i < 4; i++)
-            h.setBlock(leaf.east(i), de.modernarms.registry.ModBlocks.CHAIN_LINK_GATE.get().defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, net.minecraft.core.Direction.SOUTH)
-                    .setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, true));
+        h.setBlock(leaf, de.modernarms.registry.ModBlocks.SLIDING_GATE.get().defaultBlockState()
+                .setValue(de.modernarms.fob.SlidingGateBlock.FACING, net.minecraft.core.Direction.EAST));
         var arm = h.absolutePos(post);
         var gate = h.absolutePos(leaf);
         // nobody about: the arm comes down
         de.modernarms.fob.FobGuards.workTheGate(lvl, guard, arm, gate, 8);
         h.assertTrue(!h.getBlockState(post).getValue(de.modernarms.fob.BoomBarrierBlock.OPEN), "arm down with nobody about");
-        h.assertTrue(h.getBlockState(leaf).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN), "gate open while quiet");
+        h.assertTrue(de.modernarms.fob.SlidingGateBlock.isOpen(lvl, gate), "gate open while quiet");
         // a comrade walks up: the arm goes up
         var mate = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
         var mp = h.absoluteVec(new net.minecraft.world.phys.Vec3(7.5, 2, 11.5));
@@ -230,8 +335,7 @@ public class FobGameTests {
         z.setNoAi(true);
         lvl.addFreshEntity(z);
         de.modernarms.fob.FobGuards.workTheGate(lvl, guard, arm, gate, 8);
-        for (int i = 0; i < 4; i++)
-            h.assertTrue(!h.getBlockState(leaf.east(i)).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN), "gate shut for the enemy");
+        h.assertTrue(!de.modernarms.fob.SlidingGateBlock.isOpen(lvl, gate), "gate shutting for the enemy");
         // stood down: follows again, free to fight anywhere
         guard.orderFollow();
         h.assertTrue(guard.guardPost() == null && guard.postRadius() > 2, "stood down");
@@ -245,8 +349,16 @@ public class FobGameTests {
     /** Attacks on the base grow with it; an attack brings its squad and crewed enemy vehicles, tracked as a raid. */
     @GameTest(template = "range", timeoutTicks = 20)
     public static void baseAttackSquad(GameTestHelper h) {
-        var small = de.modernarms.fob.FobAttacks.strength(1, net.minecraft.world.Difficulty.NORMAL);
-        var big = de.modernarms.fob.FobAttacks.strength(14, net.minecraft.world.Difficulty.HARD);
+        var N = de.modernarms.fob.FobAttacks.Intensity.NORMAL;
+        var small = de.modernarms.fob.FobAttacks.strength(1, net.minecraft.world.Difficulty.NORMAL, N);
+        var big = de.modernarms.fob.FobAttacks.strength(14, net.minecraft.world.Difficulty.HARD, N);
+        // the strength set at the table: lighter and heavier attacks on the same base
+        var light = de.modernarms.fob.FobAttacks.strength(8, net.minecraft.world.Difficulty.NORMAL, de.modernarms.fob.FobAttacks.Intensity.LIGHT);
+        var heavy = de.modernarms.fob.FobAttacks.strength(8, net.minecraft.world.Difficulty.NORMAL, de.modernarms.fob.FobAttacks.Intensity.HEAVY);
+        var extreme = de.modernarms.fob.FobAttacks.strength(14, net.minecraft.world.Difficulty.HARD, de.modernarms.fob.FobAttacks.Intensity.EXTREME);
+        h.assertTrue(light.infantry() < heavy.infantry() && light.vehicles().size() < heavy.vehicles().size(),
+                "light " + light + " < heavy " + heavy);
+        h.assertTrue(extreme.vehicles().size() >= 4 && extreme.infantry() <= 24 && extreme.infantry() > big.infantry(), "extreme " + extreme);
         h.assertTrue(small.vehicles().isEmpty() && small.infantry() >= 3, "a young base: a few men on foot");
         h.assertTrue(big.vehicles().size() == 3 && big.infantry() <= 12 && big.infantry() > small.infantry(), "a big base: more, with vehicles");
         var lvl = h.getLevel();

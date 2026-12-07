@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/gate_housing"
+    },
+    "facing=east": {
+      "model": "modernarms:block/gate_housing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/gate_housing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/gate_housing",
+      "y": 270
+    }
+  }
+}

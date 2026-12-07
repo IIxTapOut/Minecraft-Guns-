@@ -76,10 +76,26 @@ public final class ModBlocks {
     public static final DeferredBlock<de.modernarms.fob.ChainLinkGateBlock> CHAIN_LINK_GATE = REGISTER.registerBlock("chain_link_gate",
             de.modernarms.fob.ChainLinkGateBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f)
                     .sound(SoundType.CHAIN).noOcclusion().requiresCorrectToolForDrops());
-    /** Hinge post of the drop-arm barrier at the gate: right-click raises or lowers the arm of end rods. */
+    /** Hinge post of the drop-arm barrier at the gate: right-click swings the striped arm up or down. */
     public static final DeferredBlock<de.modernarms.fob.BoomBarrierBlock> BOOM_BARRIER = REGISTER.registerBlock("boom_barrier",
             de.modernarms.fob.BoomBarrierBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0f, 6.0f)
                     .sound(SoundType.METAL).requiresCorrectToolForDrops());
+    /** Drive of a sliding gate: the gate glides out of it across the opening and back into it. */
+    public static final DeferredBlock<de.modernarms.fob.SlidingGateBlock> SLIDING_GATE = REGISTER.registerBlock("sliding_gate",
+            de.modernarms.fob.SlidingGateBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(4.0f, 9.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops());
+    /** Housing stacked on the drive: a block more of gate height each. */
+    public static final DeferredBlock<de.modernarms.fob.GateHousingBlock> GATE_HOUSING = REGISTER.registerBlock("gate_housing",
+            de.modernarms.fob.GateHousingBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(4.0f, 9.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops());
+    /** Where a sliding gate stands shut (put up by the drive, drawn by it). */
+    public static final DeferredBlock<de.modernarms.fob.GateLeafBlock> GATE_LEAF = REGISTER.registerBlock("gate_leaf",
+            de.modernarms.fob.GateLeafBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0f, 9.0f)
+                    .sound(SoundType.CHAIN).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+    /** Where the lowered arm of a drop-arm barrier lies (put down by the post, drawn by it). */
+    public static final DeferredBlock<de.modernarms.fob.BoomArmBlock> BOOM_ARM = REGISTER.registerBlock("boom_arm",
+            de.modernarms.fob.BoomArmBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
     /** Floodlight head for the masts of the base: lit at night while the generator runs. */
     public static final DeferredBlock<de.modernarms.fob.FloodlightBlock> FLOODLIGHT = REGISTER.registerBlock("floodlight",
             de.modernarms.fob.FloodlightBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 4.0f)
@@ -173,6 +189,13 @@ public final class ModBlocks {
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.logistics.AmmoCrateBlockEntity>> AMMO_CRATE_BE =
             BLOCK_ENTITIES.register("ammo_crate", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.logistics.AmmoCrateBlockEntity::new, AMMO_CRATE.get()).build(null));
+
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.fob.SlidingGateBlockEntity>> SLIDING_GATE_BE =
+            BLOCK_ENTITIES.register("sliding_gate", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.fob.SlidingGateBlockEntity::new, SLIDING_GATE.get()).build(null));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.fob.BoomBarrierBlockEntity>> BOOM_BARRIER_BE =
+            BLOCK_ENTITIES.register("boom_barrier", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.fob.BoomBarrierBlockEntity::new, BOOM_BARRIER.get()).build(null));
 
     private ModBlocks() {}
 }

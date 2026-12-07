@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OFO",
+    "O O",
+    "OIO"
+  ],
+  "key": {
+    "O": {
+      "item": "modernarms:olive_metal"
+    },
+    "F": {
+      "item": "modernarms:chain_link_fence"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "modernarms:gate_housing",
+    "count": 1
+  }
+}

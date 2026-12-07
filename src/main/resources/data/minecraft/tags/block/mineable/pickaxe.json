@@ -27,6 +27,10 @@
     "modernarms:paving_stones",
     "modernarms:boom_barrier",
     "modernarms:floodlight",
-    "modernarms:generator"
+    "modernarms:generator",
+    "modernarms:sliding_gate",
+    "modernarms:gate_housing",
+    "modernarms:gate_leaf",
+    "modernarms:boom_arm"
   ]
 }

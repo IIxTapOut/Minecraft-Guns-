@@ -1587,6 +1587,10 @@ for key, de, en, tip in [
      'Söldner greifen ab und zu deinen Stützpunkt an – nur, während du dort bist.'),
     ('baseAttackDays', 'Tage zwischen Angriffen', 'Days between attacks',
      'Durchschnittliche Spieltage zwischen zwei Angriffen auf die Basis (der erste frühestens einen Tag nach der Gründung).'),
+    ('baseAttackStrength', 'Stärke der Angriffe', 'Strength of the attacks',
+     'LIGHT = wenige Söldner, Fahrzeuge erst bei großer Basis; NORMAL; HEAVY = mehr Söldner, früher Fahrzeuge; EXTREME = viel von beidem. Sie wachsen weiter mit der Basis.'),
+    ('noMonstersInBase', 'Keine Monster in der Basis', 'No monsters in the base',
+     'Auf dem Gelände des Stützpunkts (mit einem Streifen rundherum) erscheinen keine Monster von selbst.'),
     ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
     ('supplyDropDays', 'Tage zwischen Abwürfen', 'Days between drops', 'Durchschnittliche Spieltage zwischen zwei Abwürfen.'),
     ('soldierLimit', 'Soldaten pro Spieler', 'Soldiers per player', 'Wie viele angeworbene Soldaten du gleichzeitig befehligen kannst.'),
@@ -1600,6 +1604,8 @@ for key, de, en, tip in [
     CONFIG_LANG[f'{C}.{key}'] = (de, en)
     CONFIG_LANG[f'{C}.{key}.tooltip'] = (tip, None)
 for key, de, en in [
+    ('baseAttackStrength.light', 'Leicht', 'Light'), ('baseAttackStrength.normal', 'Normal', 'Normal'),
+    ('baseAttackStrength.heavy', 'Stark', 'Heavy'), ('baseAttackStrength.extreme', 'Extrem', 'Extreme'),
     ('terrainDamage.off', 'Aus', 'Off'), ('terrainDamage.light', 'Leicht', 'Light'), ('terrainDamage.full', 'Voll', 'Full'),
     ('armsMode.always', 'Immer', 'Always'), ('armsMode.hide_when_aiming', 'Beim Zielen ausblenden', 'Hide when aiming'),
 ]:
@@ -2054,13 +2060,16 @@ shaped('boom_barrier', ['RER', ' I '], {'R': 'minecraft:red_dye', 'E': 'minecraf
 shaped('floodlight', ['IGI', ' I '], {'I': I, 'G': 'minecraft:glowstone'}, M('floodlight'))
 shaped('generator', ['OFO', 'OPO', 'III'], {'O': M('olive_metal'), 'F': 'minecraft:furnace', 'P': 'minecraft:piston', 'I': I},
        M('generator'))
+shaped('sliding_gate', ['OPO', 'FRF', 'OIO'], {'O': M('olive_metal'), 'P': 'minecraft:piston', 'F': M('chain_link_fence'),
+                                               'R': 'minecraft:redstone', 'I': I}, M('sliding_gate'))
+shaped('gate_housing', ['OFO', 'O O', 'OIO'], {'O': M('olive_metal'), 'F': M('chain_link_fence'), 'I': I}, M('gate_housing'))
 shaped('chain_link_gate', ['IFI', 'IFI'], {'I': I, 'F': M('chain_link_fence')}, M('chain_link_gate'), 2)
 shaped('vehicle_terminal', ['IGI', 'IRI', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
                                                    'O': M('olive_metal')}, M('vehicle_terminal'))
 FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corrugated_metal', 'corrugated_metal_stairs',
               'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command',
               't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier',
-              'floodlight', 'generator']
+              'floodlight', 'generator', 'sliding_gate', 'gate_housing']
 for b in FOB_SIMPLE:
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -2083,7 +2092,8 @@ def merge_tag(path, values):
 merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
     'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
     'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base',
-    'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier', 'floodlight', 'generator')])
+    'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier', 'floodlight', 'generator',
+    'sliding_gate', 'gate_housing', 'gate_leaf', 'boom_arm')])
 merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
 merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command')])
 merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
@@ -2145,6 +2155,9 @@ FOB = {
                                     'Base at Y=%s · paid from your inventory'),
     'screen.modernarms.fob.build': ('Bauen', 'Build'),
     'screen.modernarms.fob.built': ('Steht', 'Built'),
+    'screen.modernarms.fob.renew': ('Erneuern', 'Renew'),
+    'screen.modernarms.fob.renew.tip': ('Baut das Gebäude neu auf: repariert Schäden und bringt es auf den neuesten Plan. Kostet die Hälfte, Kisteninhalt bleibt erhalten.',
+                                        'Puts the building up anew: repairs damage and brings it to the latest plan. Costs half; what is in the chests is kept.'),
     'screen.modernarms.fob.locked': ('Gesperrt', 'Locked'),
     'screen.modernarms.fob.planned': ('In Planung', 'Planned'),
     'screen.modernarms.fob.cost': ('%s: %s von %s', '%s: %s of %s'),
@@ -2231,6 +2244,32 @@ FOB = {
     'fob.modernarms.building.retrofit': ('Basis nachrüsten', 'Retrofit the Base'),
     'fob.modernarms.building.retrofit.desc': ('Für ältere Basen: Betonwege, Torflügel am Haupttor, funktionierende Schranke',
                                               'For older bases: concrete roads, main gate leaves, a working drop arm'),
+    'fob.modernarms.building.retrofit_2': ('Basis nachrüsten: Tore', 'Retrofit the Base: Gates'),
+    'fob.modernarms.building.retrofit_2.desc': ('Für ältere Basen: Schiebetore vorn und hinten, Schranke, die hoch- und runterschwenkt',
+                                                'For older bases: sliding gates front and back, a drop arm that swings up and down'),
+    'block.modernarms.sliding_gate': ('Schiebetor-Antrieb', 'Sliding Gate Drive'),
+    'block.modernarms.gate_housing': ('Schiebetor-Gehäuse', 'Sliding Gate Housing'),
+    'block.modernarms.gate_leaf': ('Schiebetor', 'Sliding Gate'),
+    'block.modernarms.boom_arm': ('Schlagbaum', 'Barrier Arm'),
+    'screen.modernarms.fob.attacks.on': ('Angriffe: An', 'Attacks: On'),
+    'screen.modernarms.fob.attacks.off': ('Angriffe: Aus', 'Attacks: Off'),
+    'screen.modernarms.fob.attacks.tip': ('Ob Söldner ab und zu deine Basis angreifen (nur, während du dort bist). Gilt für die ganze Welt, wie in den Einstellungen.',
+                                          'Whether mercenaries now and then attack your base (only while you are there). For the whole world, as in the settings.'),
+    'screen.modernarms.fob.intensity': ('Stärke: %s', 'Strength: %s'),
+    'screen.modernarms.fob.intensity.tip': ('Wie stark die Angriffe sind: mehr Söldner und früher Fahrzeuge. Sie wachsen weiter mit der Basis.',
+                                            'How strong the attacks are: more mercenaries and vehicles sooner. They still grow with the base.'),
+    'screen.modernarms.fob.attacks.none': ('Keine Angriffe auf die Basis', 'No attacks on the base'),
+    'screen.modernarms.fob.attacks.soon': ('Nächster Angriff: frühestens morgen', 'Next attack: tomorrow at the earliest'),
+    'screen.modernarms.fob.attacks.next': ('Nächster Angriff: in etwa %s Tagen (nur, wenn du hier bist)', 'Next attack: in about %s days (only while you are here)'),
+    'message.modernarms.fob.attacks.on': ('Angriffe auf die Basis: an, Stärke %s', 'Attacks on the base: on, strength %s'),
+    'message.modernarms.fob.attacks.off': ('Angriffe auf die Basis: aus (Stärke %s)', 'Attacks on the base: off (strength %s)'),
+    'fob.modernarms.intensity.light': ('Leicht', 'Light'),
+    'fob.modernarms.intensity.normal': ('Normal', 'Normal'),
+    'fob.modernarms.intensity.heavy': ('Stark', 'Heavy'),
+    'fob.modernarms.intensity.extreme': ('Extrem', 'Extreme'),
+    'message.modernarms.gate.opening': ('Tor öffnet …', 'Gate opening …'),
+    'message.modernarms.gate.closing': ('Tor schließt …', 'Gate closing …'),
+    'message.modernarms.barrier.length': ('Schlagbaum: %s Blöcke lang', 'Barrier arm: %s blocks long'),
     'fob.modernarms.building.vehicle_park': ('Fahrzeugpark', 'Vehicle Park'),
     'fob.modernarms.building.vehicle_park.desc': ('Wird planiert: Anbau neben der Fahrzeughalle, 12 überdachte Stellplätze',
                                                   'Levelled first: annex beside the motor pool, 12 roofed stalls'),

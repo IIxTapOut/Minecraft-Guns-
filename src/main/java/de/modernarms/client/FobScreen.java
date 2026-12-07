@@ -25,6 +25,7 @@ import java.util.List;
  */
 public class FobScreen extends Screen {
     private static final int ROW = 40, PER_PAGE = 5, W = 380;
+    private static final String[] INTENSITY = {"light", "normal", "heavy", "extreme"};
     private final BlockPos table;
     private final CompoundTag data;
     private final List<CompoundTag> rows = new ArrayList<>();
@@ -51,7 +52,8 @@ public class FobScreen extends Screen {
     }
 
     private int top() {
-        return Math.max(40, height / 2 - (PER_PAGE * ROW) / 2);
+        // the rows, the page line, the help line, the guard row and the attack row below them
+        return Math.max(36, (height - (PER_PAGE * ROW + 30 + 14 + 24 + 20)) / 2 + 12);
     }
 
     private int left() {
@@ -66,15 +68,19 @@ public class FobScreen extends Screen {
             if (i >= rows.size()) break;
             CompoundTag r = rows.get(i);
             int state = r.getInt("state");
+            boolean renew = state == 0 && r.getBoolean("renew");
             Component label = switch (state) {
-                case 0 -> Component.translatable("screen.modernarms.fob.built");
+                case 0 -> Component.translatable(renew ? "screen.modernarms.fob.renew" : "screen.modernarms.fob.built");
                 case 1 -> Component.translatable("screen.modernarms.fob.build");
                 case 2 -> Component.translatable("screen.modernarms.fob.locked");
                 default -> Component.translatable("screen.modernarms.fob.planned");
             };
-            Button b = Button.builder(label, btn -> PacketDistributor.sendToServer(new FobPayloads.Build(table, r.getString("id"))))
-                    .bounds(left + W - 84, top + k * ROW + 9, 80, 20).build();
-            b.active = state == 1 && affordable(r) && !data.getBoolean("busy");
+            String id = (renew ? "#renew:" : "") + r.getString("id");
+            Button b = Button.builder(label, btn -> PacketDistributor.sendToServer(new FobPayloads.Build(table, id)))
+                    .bounds(left + W - 84, top + k * ROW + 9, 80, 20)
+                    .tooltip(renew ? net.minecraft.client.gui.components.Tooltip.create(
+                            Component.translatable("screen.modernarms.fob.renew.tip")) : null).build();
+            b.active = (state == 1 || renew) && affordable(r) && !data.getBoolean("busy");
             addRenderableWidget(b);
         }
         if (data.getBoolean("founded")) {
@@ -89,6 +95,22 @@ public class FobScreen extends Screen {
             off.active = data.getInt("guards") > 0;
             addRenderableWidget(send);
             addRenderableWidget(off);
+            // attacks on the base: on / off and how strong
+            int ay = y + 24;
+            boolean on = data.getBoolean("attacks");
+            Button att = Button.builder(Component.translatable(on ? "screen.modernarms.fob.attacks.on" : "screen.modernarms.fob.attacks.off"),
+                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#attacks")))
+                    .bounds(left + W - 84 - 124, ay, 120, 20)
+                    .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.modernarms.fob.attacks.tip"))).build();
+            String in = INTENSITY[Math.max(0, Math.min(INTENSITY.length - 1, data.getInt("intensity")))];
+            Button str = Button.builder(Component.translatable("screen.modernarms.fob.intensity",
+                            Component.translatable("fob.modernarms.intensity." + in)),
+                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#intensity")))
+                    .bounds(left + W - 84, ay, 80, 20)
+                    .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.modernarms.fob.intensity.tip"))).build();
+            att.active = str.active = data.getBoolean("mayset");
+            addRenderableWidget(att);
+            addRenderableWidget(str);
         }
         if (pages() > 1) {
             int y = top + PER_PAGE * ROW + 4;
@@ -162,7 +184,7 @@ public class FobScreen extends Screen {
             g.drawString(font, desc, left, y + 11, 0xFFAAAAAA);
             ListTag cost = r.getList("cost", Tag.TAG_COMPOUND);
             int x = left;
-            for (int c = 0; c < cost.size() && state != 0; c++) {
+            for (int c = 0; c < cost.size() && (state != 0 || r.getBoolean("renew")); c++) {
                 CompoundTag ct = cost.getCompound(c);
                 Item it = item(ct.getString("item"));
                 int need = ct.getInt("n"), got = have(it);
@@ -178,9 +200,15 @@ public class FobScreen extends Screen {
             g.drawCenteredString(font, (page + 1) + " / " + pages(), width / 2, top + PER_PAGE * ROW + 10, 0xFFCCCCCC);
         g.drawCenteredString(font, Component.translatable("screen.modernarms.fob.help"), width / 2,
                 top + PER_PAGE * ROW + (pages() > 1 ? 30 : 6), 0xFF999999);
-        if (data.getBoolean("founded"))
+        if (data.getBoolean("founded")) {
             g.drawString(font, Component.translatable("screen.modernarms.fob.guards", data.getInt("guards"), data.getInt("posts")),
                     left, guardsY() + 6, 0xFFE8C547);
+            float days = data.getFloat("nextDays");
+            Component next = !data.getBoolean("attacks") ? Component.translatable("screen.modernarms.fob.attacks.none")
+                    : days < 0 ? Component.translatable("screen.modernarms.fob.attacks.soon")
+                    : Component.translatable("screen.modernarms.fob.attacks.next", String.format(java.util.Locale.ROOT, "%.1f", days));
+            g.drawString(font, next, left, guardsY() + 30, 0xFFE07B5F);
+        }
     }
 
     @Override

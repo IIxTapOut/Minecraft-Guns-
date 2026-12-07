@@ -356,23 +356,13 @@ def core_perimeter():
     for z in range(za, zb + 1):
         fence_at(xa, z)
         fence_at(xb, z)
-    # gate posts: concrete, a lamp on top
-    for x in (GATE_X - 6, GATE_X + 6):
-        for y in range(0, 3):
-            p.set(x, y, za, 'smooth_stone')
-        p.set(x, 3, za, 'lantern')
-    # the main gate: a chain-link double gate like the back one, standing open (one click closes it)
-    for x in gate:
-        for y in (0, 1):
-            p.set(x, y, za, M('chain_link_gate'), {'facing': 'south', 'open': 'true', 'in_wall': 'false', 'powered': 'false'})
-    # back gate (to the airfield later): the same posts, a chain-link gate two leaves high that opens all at once
-    for x in (GATE_X - 6, GATE_X + 6):
-        for y in range(0, 3):
-            p.set(x, y, zb, 'smooth_stone')
-        p.set(x, 3, zb, 'lantern')
-    for x in gate:
-        for y in (0, 1):
-            p.set(x, y, zb, M('chain_link_gate'), {'facing': 'south', 'open': 'false', 'in_wall': 'false', 'powered': 'false'})
+    # the main gate (standing open) and the back gate to the airfield (shut): sliding gates two high that run out of
+    # the housing in the east post across the road to the west post, and back into it
+    for z, open_ in ((za, 'true'), (zb, 'false')):
+        sliding_gate(p, GATE_X + 6, z, 'west', open_, posts=(GATE_X - 6,))
+        for x in gate:
+            for y in (0, 1):
+                p.set(x, y, z, 'air')
     sign_wall(p, GATE_X - 6, 1, zb - 1, 'north', ['HINTERES TOR', '', 'zum Flugfeld'])
     # HESCO wall along the front, two cells high, just inside the fence
     for x in range(xa + 1, xb):
@@ -389,6 +379,20 @@ def core_perimeter():
     for x in (60, 130):
         fighting_position(p, x - 2, zb - 3, x + 2, zb - 1, 'south')
     return p
+
+
+def sliding_gate(p, x, z, facing, open_, posts=(), along='x'):
+    """The posts of a sliding gate: the drive with a housing on it (gate two high) and concrete above with a lamp at
+    (x, z), the gate running out of it towards facing; plain concrete posts with a lamp at the other ends."""
+    p.set(x, 0, z, M('sliding_gate'), {'facing': facing, 'open': open_, 'powered': 'false'})
+    p.set(x, 1, z, M('gate_housing'), {'facing': facing})
+    p.set(x, 2, z, 'smooth_stone')
+    p.set(x, 3, z, 'lantern')
+    for o in posts:
+        px, pz = (o, z) if along == 'x' else (x, o)
+        for y in range(0, 3):
+            p.set(px, y, pz, 'smooth_stone')
+        p.set(px, 3, pz, 'lantern')
 
 
 def core_towers():
@@ -432,9 +436,8 @@ def core_ecp():
     # (raised: right-click the striped post to lower it across the road; lowered it stops vehicles)
     p.set(GATE_X + 4, 0, zb, 'polished_andesite')
     p.set(GATE_X + 4, 1, zb, M('boom_barrier'), {'facing': 'west', 'open': 'true'})
-    for y in range(2, 9):
-        p.set(GATE_X + 4, y, zb, 'end_rod', {'facing': 'up'})
     p.set(GATE_X - 4, 0, zb, 'stone_brick_wall')
+    p.set(GATE_X - 4, 1, zb, 'air')
     # signs at the gate
     for x, txt in ((GATE_X - 5, ['HALT', 'STOP']), (GATE_X + 5, ['Ausweis', 'zeigen'])):
         p.set(x, 0, za - 1, 'spruce_sign', {'rotation': '8'}, sign_nbt(txt, 'red'))
@@ -1250,6 +1253,48 @@ def generator_front(on):
     return img
 
 
+def gate_slot(drive):
+    """Front of a sliding gate housing: olive steel with the dark slot the gate slides into, hazard stripes at the
+    edge of the slot; the drive also has a warning lamp and a key switch."""
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    r = tex(161 if drive else 162)
+    for y in range(16):
+        for x in range(16):
+            j = r.randint(-5, 5)
+            px[x, y] = (84 + j, 92 + j, 58 + j, 255)
+    for y in range(16):
+        for x in (6, 9):
+            px[x, y] = (230, 190, 40, 255) if (y // 2) % 2 == 0 else (30, 30, 30, 255)
+        for x in (7, 8):
+            px[x, y] = (18, 18, 18, 255)
+    if drive:
+        for x in (1, 2, 3):
+            for y in (2, 3, 4):
+                px[x, y] = (40, 40, 40, 255)
+        px[2, 3] = (255, 150, 30, 255)
+        for x in (12, 13):
+            for y in (9, 10, 11):
+                px[x, y] = (70, 70, 72, 255)
+        px[12, 10] = (180, 180, 180, 255)
+    for x in range(16):
+        px[x, 15] = (40, 40, 40, 255)
+    return img
+
+
+def boom_arm_tex():
+    """The arm of a drop-arm barrier: red and white bands along it, half a block each."""
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    r = tex(171)
+    for y in range(16):
+        for x in range(16):
+            c = (200, 30, 28) if x < 8 else (240, 238, 232)
+            j = r.randint(-6, 6)
+            px[x, y] = (max(0, min(255, c[0] + j)), max(0, min(255, c[1] + j)), max(0, min(255, c[2] + j)), 255)
+    return img
+
+
 def t_wall_tex():
     """Precast concrete: light grey with a fine grain, darker form-tie dots, rain streaks, a joint at the edges."""
     r = tex(91)
@@ -1436,6 +1481,41 @@ def blocks():
                 v[f'facing={f},in_wall={iw},open={op}'] = e
     gi.wjson('blockstates/chain_link_gate.json', {'variants': v})
     gi.wjson('models/item/chain_link_gate.json', {'parent': f'{MOD}:block/chain_link_gate'})
+    # sliding gate: the drive and the housings stacked on it (the slot faces the way the gate runs out); the gate
+    # itself is drawn panel by panel from the model of the leaf (a mesh panel in a tube frame, the leading panel
+    # with its upright and reflectors), which faces north here: the panel along z, the leading edge at z = 0
+    for name, drive in (('sliding_gate', True), ('gate_housing', False)):
+        gi.save_block_tex(name + '_front', gate_slot(drive))
+        gi.wjson(f'models/block/{name}.json', {'parent': 'minecraft:block/orientable', 'textures': {
+            'front': f'{MOD}:block/{name}_front', 'side': f'{MOD}:block/olive_metal', 'top': f'{MOD}:block/olive_metal'}})
+        rot = (('north', 0), ('east', 90), ('south', 180), ('west', 270))
+        if drive:
+            vv = {f'facing={f},open={o},powered={pw}': ({'model': f'{MOD}:block/{name}', 'y': y} if y else {'model': f'{MOD}:block/{name}'})
+                  for f, y in rot for o in ('false', 'true') for pw in ('false', 'true')}
+        else:
+            vv = {f'facing={f}': ({'model': f'{MOD}:block/{name}', 'y': y} if y else {'model': f'{MOD}:block/{name}'}) for f, y in rot}
+        gi.wjson(f'blockstates/{name}.json', {'variants': vv})
+        gi.wjson(f'models/item/{name}.json', {'parent': f'{MOD}:block/{name}'})
+    mesh = {'from': [8, 1.5, 0], 'to': [8, 14.5, 16], 'faces': {
+        'east': {'texture': '#mesh', 'uv': [0, 1.5, 16, 14.5]}, 'west': {'texture': '#mesh', 'uv': [0, 1.5, 16, 14.5]}}}
+    leaf = [box([7, 0, 0], [9, 1.5, 16], '#frame'), box([7, 14.5, 0], [9, 16, 16], '#frame'),
+            box([7.4, 7.4, 0], [8.6, 8.6, 16], '#frame'), box([7.4, 1.5, 7.4], [8.6, 14.5, 8.6], '#frame'), mesh]
+    end = leaf + [box([6.5, 0, 0], [9.5, 16, 2], '#frame'), box([6.4, 9, 0.5], [9.6, 11, 1.5], '#red')]
+    for name, els in (('gate_leaf', leaf), ('gate_leaf_end', end)):
+        gi.wjson(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout',
+                                               'textures': {'particle': fr, 'mesh': cl, 'frame': fr, 'red': 'minecraft:block/red_concrete'},
+                                               'elements': els})
+    gi.wjson('blockstates/gate_leaf.json', {'variants': {
+        f'end={e},facing={f}': ({'model': f'{MOD}:block/gate_leaf' + ('_end' if e == 'true' else ''), 'y': y} if y else
+                                {'model': f'{MOD}:block/gate_leaf' + ('_end' if e == 'true' else '')})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for e in ('false', 'true')}})
+    # drop arm: one segment of the striped arm along x (the post's renderer turns it and draws it out)
+    gi.save_block_tex('boom_arm', boom_arm_tex())
+    gi.wjson('models/block/boom_arm.json', {'parent': 'minecraft:block/block',
+                                           'textures': {'particle': f'{MOD}:block/boom_arm', 'a': f'{MOD}:block/boom_arm'},
+                                           'elements': [box([0, 6.5, 6.5], [16, 9.5, 9.5], '#a')]})
+    gi.wjson('blockstates/boom_arm.json', {'variants': {f'facing={f}': {'model': f'{MOD}:block/boom_arm'}
+                                                        for f in ('north', 'east', 'south', 'west')}})
     # drop-arm barrier post: red and white diagonal stripes on steel
     gi.save_block_tex('boom_barrier', boom_barrier_tex())
     gi.wjson('models/block/boom_barrier.json', {'parent': 'minecraft:block/cube_all',
@@ -1828,14 +1908,11 @@ def vehicle_park(level=1):
             if x != xa:
                 for y in range(0, 3):
                     p.set(x, y, z, 'air')
-    for z in (g0 - 1, g1 + 1):
-        for y in range(0, 3):
-            p.set(xa, y, z, 'smooth_stone')
-        p.set(xa, 3, z, 'lantern')
+    # the gate in the camp fence: a sliding gate out of the south post, standing open
+    sliding_gate(p, xa, g1 + 1, 'north', 'true', posts=(g0 - 1,), along='z')
     for z in range(g0, g1 + 1):
-        for y in (0, 1):
-            p.set(xa, y, z, M('chain_link_gate'), {'facing': 'east', 'open': 'true', 'in_wall': 'false', 'powered': 'false'})
-        p.set(xa, 2, z, 'air')
+        for y in (0, 1, 2):
+            p.set(xa, y, z, 'air')
     sign_wall(p, xa - 1, 2, g0 - 1, 'west', ['FAHRZEUGPARK', '', 'Schritt fahren'])
     # dispatch hut (Fahrbereitschaft) across the lane from the first stalls, the terminal inside
     hx0, hz0, hx1, hz1 = lx1 + 2, 9, xa - 1, 15
@@ -1956,43 +2033,44 @@ def depot(level=1):
 
 
 def ammo(level=1):
-    """Munitionslager: an earth berm round the plot open to the vehicle lot, two concrete bunkers under earth with
-    ammunition crates inside, a rearming pad in front, warning signs and a fire point."""
+    """Munitionslager: a ring of HESCO baskets round the plot open to the vehicle lot, two flat concrete bunkers with
+    ammunition crates inside, kept apart by a blast wall of T-walls, a rearming pad in front, warning signs and a
+    fire point. Everything on concrete plates - nothing of earth."""
     p = Piece('ammo_%d' % level, 61)
     X0, Z0, X1, Z1 = PLOTS['ammo']
     gate = range(X0 + 9, X0 + 13)
     for x in range(X0, X1 + 1):
         for z in range(Z0, Z1 + 1):
+            p.set(x, -1, z, PLATE)
             for y in range(0, 7):
                 p.set(x, y, z, 'air')
-            ring = min(x - X0, X1 - x, z - Z0, Z1 - z)
-            if ring <= 1 and not (x in gate and z - Z0 <= 1):
-                p.set(x, -1, z, 'dirt')
-                p.set(x, 0, z, 'dirt' if ring == 0 else 'grass_block')
-                if ring == 0:
-                    p.set(x, 1, z, 'grass_block')
-            else:
-                p.set(x, -1, z, PLATE)
     for x in gate:
-        for z in (Z0 - 1, Z0, Z0 + 1):
-            p.set(x, -1, z, PLATE)
-    # bunkers: concrete under an earth cover, doors to the pad
-    for bx0 in (X0 + 3, X0 + 12):
-        bx1, bz0, bz1 = bx0 + 6, Z0 + 10, Z1 - 3
+        p.set(x, -1, Z0 - 1, PLATE)
+    # the HESCO ring, two baskets high, the gap of the gate towards the lot
+    hesco_ring(p, X0, Z0, X1, Z1, gaps=(lambda x, z: x in gate and z == Z0,), h=2)
+    # bunkers: flat concrete with a double roof deck, steel doors to the pad
+    bunkers = [(X0 + 3, X0 + 9), (X0 + 12, X0 + 18)]
+    bz0, bz1 = Z0 + 10, Z1 - 3
+    for bx0, bx1 in bunkers:
         top = concrete_building(p, bx0, bz0, bx1, bz1, 4, [], [((bx0 + bx1) // 2, (bz0 + bz1) // 2)])
-        for x in range(bx0 - 1, bx1 + 2):
-            for z in range(bz0, bz1 + 2):
-                p.set(x, top + 1, z, 'grass_block')
-                if x in (bx0 - 1, bx1 + 1) or z == bz1 + 1:
-                    for y in range(0, top + 1):
-                        p.set(x, y, z, 'dirt' if y < top else 'grass_block')
+        # a second deck of concrete on the roof against what falls on it
+        for x in range(bx0 + 1, bx1):
+            for z in range(bz0 + 1, bz1):
+                p.set(x, top + 1, z, CONC_D)
         dx = (bx0 + bx1) // 2
         steel_door(p, dx, bz0, 'north')
+        # a hazard band over the door
+        for x in range(dx - 1, dx + 2):
+            p.set(x, 3, bz0, 'yellow_concrete')
         for z in range(bz0 + 2, bz1, 2):
             p.set(bx0 + 1, 0, z, M('ammo_crate'), {'facing': 'east'})
             p.set(bx1 - 1, 0, z, M('ammo_crate'), {'facing': 'west'})
         p.set(bx0 + 1, 0, bz1 - 1, M('supply_crate'))
         sign_wall(p, dx + 1, 2, bz0 - 1, 'north', ['MUNITION', '', 'Rauchen', 'verboten'], 'red')
+    # the blast wall between the bunkers (a fire in one does not reach the other), and behind them
+    for x in (bunkers[0][1] + 1, bunkers[1][0] - 1):
+        t_wall_row(p, x, bz0 - 1, x, bz1 + 1, h=4)
+    t_wall_row(p, bunkers[0][0], bz1 + 2, bunkers[1][1], bz1 + 2, h=3)
     # rearming pad, marked
     for x in range(X0 + 3, X1 - 2):
         p.set(x, -1, Z0 + 8, 'yellow_concrete')
@@ -2080,6 +2158,28 @@ def retrofit(level=1):
     return p
 
 
+def retrofit2(level=2):
+    """Nachrüstung 2 for a base founded with an older version: sliding gates in place of the chain-link gates at the
+    front and the back, the drop arm that swings (the old arm of end rods comes away)."""
+    p = Piece('retrofit_%d' % level, 82)
+    za, zb = FENCE['z0'], FENCE['z1']
+    for z, open_ in ((za, 'true'), (zb, 'false')):
+        for x in range(GATE_X - 5, GATE_X + 6):
+            for y in (0, 1):
+                p.set(x, y, z, 'air')
+        sliding_gate(p, GATE_X + 6, z, 'west', open_)
+    bz = ECP_BOOTH[1] + 1
+    for x in range(GATE_X - 4, GATE_X + 4):
+        p.set(x, 1, bz, 'air')
+    for y in range(2, 10):
+        p.set(GATE_X + 4, y, bz, 'air')
+    for (x, y, z), b in core_ecp().blocks.items():
+        if b[0] == M('boom_barrier'):
+            p.blocks[(x, y, z)] = b
+    p.set(GATE_X - 4, 0, bz, 'stone_brick_wall')
+    return p
+
+
 POWER_YARD = (104, 74, 117, 77)         # generator yard behind the aid station, between the back track and the fence
 GENERATORS = [(106, 0, 75), (109, 0, 75)]
 # floodlight masts (plan x, z, the way the lamp points, the stage whose ground they stand on); put up at run time
@@ -2152,7 +2252,7 @@ BUILDINGS = [
      'cost': {'minecraft:cobblestone': 128, 'minecraft:white_wool': 12, 'minecraft:red_dye': 8, 'minecraft:glass': 12,
               'minecraft:glistering_melon_slice': 2}},
     {'id': 'ammo_1', 'name': 'ammo', 'requires': ['found'],
-     'cost': {'minecraft:cobblestone': 160, 'minecraft:dirt': 128, 'minecraft:iron_ingot': 24, 'minecraft:gunpowder': 16}},
+     'cost': {'minecraft:cobblestone': 192, 'minecraft:sand': 64, 'minecraft:iron_ingot': 24, 'minecraft:gunpowder': 16}},
     # power supply: a generator yard; floodlight masts at the gates, crossroads, park, helipads and flight line
     {'id': 'power_1', 'name': 'power', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 96, 'minecraft:iron_ingot': 40, 'minecraft:redstone': 16,
@@ -2160,6 +2260,9 @@ BUILDINGS = [
     # for a base founded with an older version: the new roads, gate leaves and drop arm (new bases have them)
     {'id': 'retrofit_1', 'name': 'retrofit', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 8, 'minecraft:red_dye': 2, 'minecraft:stone_bricks': 32}},
+    # the same for the sliding gates and the swinging drop arm
+    {'id': 'retrofit_2', 'name': 'retrofit_2', 'requires': ['found'],
+     'cost': {'minecraft:iron_ingot': 16, 'minecraft:redstone': 4, 'minecraft:piston': 2}},
 ]
 BUILDINGS[4:4] = [
     {'id': 'helipads_1', 'name': 'helipads', 'requires': ['found'],
@@ -2188,7 +2291,7 @@ def plan():
         'airfield_2': ['airfield_2'],
         'vehicle_park_1': ['vehicle_park_1'],
         'depot_1': ['depot_1'], 'ammo_1': ['ammo_1'], 'medical_1': ['medical_1'],
-        'retrofit_1': ['retrofit_1'],
+        'retrofit_1': ['retrofit_1'], 'retrofit_2': ['retrofit_2'],
         'power_1': ['power_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
@@ -2254,15 +2357,15 @@ def plan():
             dx, dz = stand['north']
             posts.append({'id': f'airfield{lv}_{k + 1}', 'stage': f'airfield_{lv}', 'kind': 'tower',
                           'pos': [xt + dx, 6, zt + dz]})
-    # the entry control point: the post of the drop arm, a leaf of the main gate, what the guard watches
-    ecp = {'barrier': [GATE_X + 4, 1, bz0 + 1], 'gate': [GATE_X, 0, FENCE['z0']], 'watch': 32}
+    # the entry control point: the post of the drop arm, the drive of the main gate, what the guard watches
+    ecp = {'barrier': [GATE_X + 4, 1, bz0 + 1], 'gate': [GATE_X + 6, 0, FENCE['z0']], 'watch': 32}
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2),
                      'park': list(PARK)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots,
            # stages a base founded now has from the start (they bring older bases up to date)
-           'with_found': ['retrofit_1'], 'services': services,
+           'with_found': ['retrofit_1', 'retrofit_2'], 'services': services,
            'posts': posts, 'ecp': ecp,
            'power': {'stage': 'power_1', 'generators': [list(g) for g in GENERATORS],
                      'masts': [{'id': f'mast{i + 1}', 'stage': st, 'pos': [x, z], 'facing': f}
@@ -2276,6 +2379,6 @@ if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
                   helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
-                  retrofit(), power()):
+                  retrofit(), retrofit2(), power()):
         print(piece.name, piece.save(), 'blocks')
     plan()

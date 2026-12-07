@@ -4346,11 +4346,11 @@ public final class DevAutoTest {
             z.setNoAi(true);
             z.setInvulnerable(true);
             lvl.addFreshEntity(z);
-            LOG.info("gate before the enemy open={}", de.modernarms.fob.ChainLinkGateBlock.isOpen(lvl, de.modernarms.fob.FobManager.world(lvl, 95, 0, 4)));
+            LOG.info("gate before the enemy open={}", de.modernarms.fob.SlidingGateBlock.isOpen(lvl, de.modernarms.fob.FobManager.world(lvl, 101, 0, 4)));
         }));
         step(40, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
-            LOG.info("gate with the enemy open={}", de.modernarms.fob.ChainLinkGateBlock.isOpen(lvl, de.modernarms.fob.FobManager.world(lvl, 95, 0, 4)));
+            LOG.info("gate with the enemy open={}", de.modernarms.fob.SlidingGateBlock.isOpen(lvl, de.modernarms.fob.FobManager.world(lvl, 101, 0, 4)));
             BlockPos c = de.modernarms.fob.FobManager.world(lvl, 95, 5, 24), t = de.modernarms.fob.FobManager.world(lvl, 100, 1, 6);
             look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
         }));
@@ -4433,8 +4433,8 @@ public final class DevAutoTest {
                             LOG.info("attacker at plan {} riding {}", java.util.Arrays.toString(
                                     de.modernarms.fob.FobManager.toPlan(sp.serverLevel(), m.blockPosition())), m.getVehicle());
                 }
-            LOG.info("gate during the attack open={}", de.modernarms.fob.ChainLinkGateBlock.isOpen(sp.serverLevel(),
-                    de.modernarms.fob.FobManager.world(sp.serverLevel(), 95, 0, 4)));
+            LOG.info("gate during the attack open={}", de.modernarms.fob.SlidingGateBlock.isOpen(sp.serverLevel(),
+                    de.modernarms.fob.FobManager.world(sp.serverLevel(), 101, 0, 4)));
         }));
         step(80, mc -> shot(mc, "fob_53attack_later"));
         for (int k = 0; k < 45; k++) step(20, mc -> {});

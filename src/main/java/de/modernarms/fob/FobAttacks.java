@@ -55,14 +55,43 @@ public final class FobAttacks {
     /** What an attack brings: men on foot, and the vehicles (each with its crew). */
     public record Strength(int infantry, List<VehicleType> vehicles) {}
 
-    /** Bigger with every building of the base and with the difficulty. */
+    /**
+     * How strong attacks are, set in the settings or at the situation table: a factor on the men, how much sooner
+     * (or later) the vehicles come as the base grows, and the most men on foot.
+     */
+    public enum Intensity {
+        LIGHT(0.6, -3, 8), NORMAL(1.0, 0, 12), HEAVY(1.5, 2, 18), EXTREME(2.0, 4, 24);
+
+        public final double men;
+        public final int sooner, most;
+
+        Intensity(double men, int sooner, int most) {
+            this.men = men;
+            this.sooner = sooner;
+            this.most = most;
+        }
+
+        public Intensity next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+    }
+
+    /** Bigger with every building of the base and with the difficulty, at the strength set in the settings. */
     public static Strength strength(int stages, Difficulty difficulty) {
+        return strength(stages, difficulty, Config.BASE_ATTACK_STRENGTH.get());
+    }
+
+    public static Strength strength(int stages, Difficulty difficulty, Intensity in) {
         int d = difficulty.getId();   // 1 easy .. 3 hard
-        int inf = Math.min(12, 2 + d + stages / 2);
+        int inf = Math.max(2, Math.min(in.most, (int) Math.round((2 + d + stages / 2) * in.men)));
+        int s = stages + in.sooner;
+        boolean hard = in.ordinal() >= Intensity.HEAVY.ordinal();
         List<VehicleType> v = new ArrayList<>();
-        if (stages >= 4) v.add(VehicleType.JEEP);
-        if (stages >= 8 && d >= 2) v.add(VehicleType.MRAP);
-        if (stages >= 11) v.add(d >= 3 ? VehicleType.TANK : VehicleType.IFV);
+        if (s >= 4) v.add(VehicleType.JEEP);
+        if (s >= 8 && (d >= 2 || hard)) v.add(VehicleType.MRAP);
+        if (s >= 11) v.add(d >= 3 || in == Intensity.EXTREME ? VehicleType.TANK : VehicleType.IFV);
+        if (hard && s >= 14) v.add(VehicleType.JEEP);
+        if (in == Intensity.EXTREME && s >= 15) v.add(VehicleType.MRAP);
         return new Strength(inf, v);
     }
 

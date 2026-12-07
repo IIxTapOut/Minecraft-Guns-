@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OPO",
+    "FRF",
+    "OIO"
+  ],
+  "key": {
+    "O": {
+      "item": "modernarms:olive_metal"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "F": {
+      "item": "modernarms:chain_link_fence"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "modernarms:sliding_gate",
+    "count": 1
+  }
+}

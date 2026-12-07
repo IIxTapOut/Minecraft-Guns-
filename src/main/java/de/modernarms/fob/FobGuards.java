@@ -181,20 +181,20 @@ public final class FobGuards {
             }
         }
         if (gate != null) {
-            if (!(level.getBlockState(gate).getBlock() instanceof ChainLinkGateBlock)) return;
+            if (!(level.getBlockState(gate).getBlock() instanceof SlidingGateBlock)) return;
             Vec3 c = Vec3.atCenterOf(gate);
             AABB look = new AABB(c, c).inflate(w, 12, w);
             boolean enemy = !level.getEntitiesOfClass(Entity.class, look, e -> hostile(e) && e.distanceToSqr(c) < w * w).isEmpty();
             boolean friendCar = !level.getEntitiesOfClass(VehicleEntity.class, new AABB(c, c).inflate(GATE_FRIEND, 6, GATE_FRIEND),
                     v -> friendly(guard, v)).isEmpty();
-            boolean open = ChainLinkGateBlock.isOpen(level, gate);
+            boolean open = SlidingGateBlock.isOpen(level, gate);
             if (enemy) quietSince = now;
             if (enemy && !friendCar && open) {
-                ChainLinkGateBlock.setOpen(level, gate, false);
+                SlidingGateBlock.setOpen(level, gate, false);
                 gateShutByGuard = true;
                 tell(level, guard, "message.modernarms.fob.guard.shut", ChatFormatting.RED);
             } else if (!open && gateShutByGuard && (friendCar || now - quietSince > GATE_QUIET)) {
-                ChainLinkGateBlock.setOpen(level, gate, true);
+                SlidingGateBlock.setOpen(level, gate, true);
                 if (!friendCar) {
                     gateShutByGuard = false;
                     tell(level, guard, "message.modernarms.fob.guard.open", ChatFormatting.GREEN);

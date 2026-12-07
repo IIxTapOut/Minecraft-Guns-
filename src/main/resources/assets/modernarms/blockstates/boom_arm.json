@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/boom_arm"
+    },
+    "facing=east": {
+      "model": "modernarms:block/boom_arm"
+    },
+    "facing=south": {
+      "model": "modernarms:block/boom_arm"
+    },
+    "facing=west": {
+      "model": "modernarms:block/boom_arm"
+    }
+  }
+}
