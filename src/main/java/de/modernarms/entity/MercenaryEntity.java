@@ -309,9 +309,23 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, MercenaryEntity.class).setAlertOthers());
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
-        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.npc.AbstractVillager.class, 10, true, false,
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
+            @Override
+            protected net.minecraft.world.phys.AABB getTargetSearchArea(double r) {
+                return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
+            }
+        });
+        // on the attack (a raid, an attack on the base, a vehicle crew on patrol) they go for the player's soldiers too
+        // (a guard on a tower), not only once those have fired
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SoldierEntity.class, 10, true, false,
+                e -> raidCenter != null || patrolCenter != null) {
+            @Override
+            protected net.minecraft.world.phys.AABB getTargetSearchArea(double r) {
+                return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
+            }
+        });
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+        targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.npc.AbstractVillager.class, 10, true, false,
                 e -> raidCenter != null));
         goalSelector.addGoal(4, new RaidMoveGoal(this));
     }

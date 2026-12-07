@@ -2089,7 +2089,7 @@ MASTS = [(90, 12, 'east', 'found'), (100, 14, 'west', 'found'),            # ins
          (37, 39, 'east', 'found'), (126, 39, 'west', 'found'),            # the ends of the cross road, the vehicle lot
          (88, 75, 'east', 'found'), (102, 75, 'west', 'found'),            # the back gate
          (111, 77, 'north', 'power_1'),                                    # the generator yard
-         (25, 14, 'west', 'vehicle_park_1'), (25, 40, 'west', 'vehicle_park_1'), (25, 66, 'west', 'vehicle_park_1'),
+         (25, 20, 'west', 'vehicle_park_1'), (25, 40, 'west', 'vehicle_park_1'), (25, 66, 'west', 'vehicle_park_1'),
          (151, 47, 'west', 'helipads_1'), (151, 63, 'west', 'helipads_1'),
          (62, 103, 'south', 'airfield_1'), (84, 103, 'south', 'airfield_1'), (106, 103, 'south', 'airfield_1'),
          (128, 103, 'south', 'airfield_1')]
@@ -2242,13 +2242,18 @@ def plan():
     # platforms of the towers (y 6: on the platform slab at 5); a post counts only while its tower stands
     bx0, bz0 = ECP_BOOTH
     posts = [{'id': 'ecp', 'stage': 'found', 'kind': 'ecp', 'pos': [bx0 + 2, 0, bz0 + 1]}]
-    for i, ((x, z), _) in enumerate(core_towers()):
-        posts.append({'id': f'tower{i + 1}', 'stage': 'found', 'kind': 'tower', 'pos': [x + 2, 6, z + 2]})
+    # on the platform against the outer wall (the one with the ladder hatch, beside it): from there a guard sees
+    # over the parapet down to the ground in front, not only far out
+    stand = {'south': (3, 1), 'north': (3, 3), 'east': (1, 3), 'west': (3, 3)}
+    for i, ((x, z), side) in enumerate(core_towers()):
+        dx, dz = stand[side]
+        posts.append({'id': f'tower{i + 1}', 'stage': 'found', 'kind': 'tower', 'pos': [x + dx, 6, z + dz]})
     fx0, fz0, fx1, fz1 = af['fence']
     for lv, zt in ((1, fz1 - 5), (2, MIRROR_Z - fz0 - 5)):
         for k, xt in enumerate((fx0 + 1, fx1 - 5)):
+            dx, dz = stand['north']
             posts.append({'id': f'airfield{lv}_{k + 1}', 'stage': f'airfield_{lv}', 'kind': 'tower',
-                          'pos': [xt + 2, 6, zt + 2]})
+                          'pos': [xt + dx, 6, zt + dz]})
     # the entry control point: the post of the drop arm, a leaf of the main gate, what the guard watches
     ecp = {'barrier': [GATE_X + 4, 1, bz0 + 1], 'gate': [GATE_X, 0, FENCE['z0']], 'watch': 32}
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,

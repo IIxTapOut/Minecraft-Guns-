@@ -4386,7 +4386,8 @@ public final class DevAutoTest {
                 if (st.getBlock() instanceof de.modernarms.fob.FloodlightBlock) {
                     up++;
                     if (st.getValue(de.modernarms.fob.FloodlightBlock.LIT)) lit++;
-                }
+                } else LOG.info("no floodlight at {} ({}, {}): {}", m.id(), m.x(), m.z(),
+                        lvl.getBlockState(de.modernarms.fob.FobManager.world(lvl, m.x(), 0, m.z())));
             }
             LOG.info("floodlights up {} lit {} of {}", up, lit, plan.masts.size());
         }));
@@ -4425,11 +4426,24 @@ public final class DevAutoTest {
         for (int k = 0; k < 30; k++) step(20, mc -> {});
         step(10, mc -> server(mc, sp -> {
             for (var r : de.modernarms.entity.MercenaryRaids.active())
-                if (r.onBase) LOG.info("attack after a minute: {} of {} left", r.alive(), r.total);
+                if (r.onBase) {
+                    LOG.info("attack after a minute: {} of {} left", r.alive(), r.total);
+                    for (var id : r.members)
+                        if (sp.serverLevel().getEntity(id) instanceof de.modernarms.entity.MercenaryEntity m)
+                            LOG.info("attacker at plan {} riding {}", java.util.Arrays.toString(
+                                    de.modernarms.fob.FobManager.toPlan(sp.serverLevel(), m.blockPosition())), m.getVehicle());
+                }
             LOG.info("gate during the attack open={}", de.modernarms.fob.ChainLinkGateBlock.isOpen(sp.serverLevel(),
                     de.modernarms.fob.FobManager.world(sp.serverLevel(), 95, 0, 4)));
         }));
         step(80, mc -> shot(mc, "fob_53attack_later"));
+        for (int k = 0; k < 45; k++) step(20, mc -> {});
+        step(10, mc -> server(mc, sp -> {
+            for (var r : de.modernarms.entity.MercenaryRaids.active())
+                if (r.onBase) LOG.info("attack after two minutes: {} of {} left", r.alive(), r.total);
+            LOG.info("guards still standing {}", de.modernarms.fob.FobGuards.guards(sp.serverLevel()).size());
+        }));
+        step(60, mc -> shot(mc, "fob_54attack_end"));
         int[][] views3 = {
                 {124, 14, 34, 142, 0, 55},      // the helipads
                 {95, 70, 40, 95, 0, 125},       // the airfield from the air

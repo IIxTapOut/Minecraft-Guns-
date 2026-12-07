@@ -117,6 +117,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     /** How far a soldier goes to fetch a wounded comrade, and how far it drags him away from the threat. */
     public static final double RESCUE_RADIUS = 24, DRAG_DISTANCE = 10;
 
+    /** How far up and down a soldier or mercenary looks for targets (a tower is 6 high). */
+    public static final double SEARCH_HEIGHT = 16;
+
     /** The gunfight goal (for tests: flanking, cover). */
     private GunAttackGoal attackGoal;
 
@@ -390,8 +393,14 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new DefendOwnerGoal(this));
         targetSelector.addGoal(2, new HurtByTargetGoal(this, SoldierEntity.class));
+        // looking up and down further than mobs do (4 blocks): a guard on a tower sees the ground in front of it
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
-                e -> e instanceof Enemy && !(e instanceof SoldierEntity)));
+                e -> e instanceof Enemy && !(e instanceof SoldierEntity)) {
+            @Override
+            protected net.minecraft.world.phys.AABB getTargetSearchArea(double r) {
+                return mob.getBoundingBox().inflate(r, SEARCH_HEIGHT, r);
+            }
+        });
     }
 
     @Nullable

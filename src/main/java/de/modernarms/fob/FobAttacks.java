@@ -37,11 +37,17 @@ public final class FobAttacks {
     /** Ticks between two looks; how far from the middle of the camp a player counts as at the base. */
     public static final int CHECK = 600;
     public static final double AT_BASE = 160;
-    /** Where they come from: this far from the middle of the camp, within this angle either side of the front. */
-    public static final int FROM_MIN = 100, FROM_MAX = 120;
-    public static final double SPREAD = Math.toRadians(60);
-    /** The camp in plan coordinates: its middle, the point behind the gate the squad makes for, where vehicles circle. */
-    static final int[] MIDDLE = {95, 42}, OBJECTIVE = {95, 18}, FRONT = {95, -26};
+    /**
+     * Where they come from: this far from the middle of the camp, within this angle either side of the front - well
+     * outside the wire, yet close enough that they move (entities far from every player are not ticked).
+     */
+    public static final int FROM_MIN = 78, FROM_MAX = 90;
+    public static final double SPREAD = Math.toRadians(40);
+    /**
+     * The camp in plan coordinates: its middle, the assault position in the open before the gate the squad makes for
+     * (from there it fights what it sees: the guards, the gate, whoever comes out), where the vehicles circle.
+     */
+    static final int[] MIDDLE = {95, 42}, OBJECTIVE = {95, -14}, FRONT = {95, -26};
     public static final double FRONT_RING = 22;
 
     private FobAttacks() {}
