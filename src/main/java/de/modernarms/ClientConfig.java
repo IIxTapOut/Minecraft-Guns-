@@ -4,11 +4,16 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Client-only display options (config/modernarms-client.toml). */
 public final class ClientConfig {
-    public enum ArmsMode {
+    public enum ArmsMode implements net.neoforged.neoforge.common.TranslatableEnum {
         /** Both arms are always visible and hold the gun. */
         ALWAYS,
         /** Arms at the hip and while reloading; aiming down sights shows only the weapon, like most shooters. */
-        HIDE_WHEN_AIMING
+        HIDE_WHEN_AIMING;
+
+        @Override
+        public net.minecraft.network.chat.Component getTranslatedName() {
+            return net.minecraft.network.chat.Component.translatable("modernarms.configuration.armsMode." + name().toLowerCase(java.util.Locale.ROOT));
+        }
     }
 
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();

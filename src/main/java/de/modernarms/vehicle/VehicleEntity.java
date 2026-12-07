@@ -1806,7 +1806,10 @@ public class VehicleEntity extends Entity {
         if (entityData.get(RAMP) > 0) entityData.set(RAMP, entityData.get(RAMP) - 1);
         if (smokeCooldown > 0) smokeCooldown--;
         if (revealTicks > 0 && --revealTicks == 0) entityData.set(REVEALED, false);
-        if (engineRunning()) {
+        if (!de.modernarms.Config.VEHICLE_FUEL.get()) {
+            // fuel switched off in the settings: the tank stays full
+            if (!level().isClientSide && getFuel() < fuelCapacity()) setFuel(fuelCapacity());
+        } else if (engineRunning()) {
             float load = (float) Mth.clamp(smoothSpeed / maxSpeed(), 0, 1.3);
             if (type.fixedWing) load = 0.25f + 0.75f * throttle;
             else if (type.aircraft) load = 0.4f + 0.6f * load; // hovering takes power too

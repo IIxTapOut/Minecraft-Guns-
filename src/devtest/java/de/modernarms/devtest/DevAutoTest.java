@@ -701,6 +701,43 @@ public final class DevAutoTest {
     }
 
     /** The player drops from 60 blocks up and opens a parachute with the jump key; mercenaries jump from a helicopter. */
+    /** The settings screen: Mods -> Modern Arms -> Config, its two sections. */
+    private static void configScenes() {
+        step(20, mc -> {
+            var container = net.neoforged.fml.ModList.get().getModContainerById(de.modernarms.ModernArms.MODID).orElseThrow();
+            mc.setScreen(new net.neoforged.neoforge.client.gui.ConfigurationScreen(container, null));
+        });
+        step(10, mc -> shot(mc, "config_main"));
+        step(2, mc -> pressButton(mc, "Spiel"));
+        step(10, mc -> shot(mc, "config_game"));
+        step(2, mc -> {
+            // scroll down to the rest of the list
+            var sc = mc.screen;
+            for (var c : sc.children())
+                if (c instanceof net.minecraft.client.gui.components.AbstractSelectionList<?> list) list.setScrollAmount(list.getMaxScroll());
+        });
+        step(10, mc -> shot(mc, "config_game2"));
+        step(5, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    private static void pressButton(net.minecraft.client.Minecraft mc, String label) {
+        if (!press(mc.screen, label)) LOG.info("AUTOTEST config: no button {}", label);
+    }
+
+    private static boolean press(net.minecraft.client.gui.components.events.ContainerEventHandler parent, String label) {
+        for (var c : parent.children()) {
+            if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().contains(label)) {
+                b.onPress();
+                return true;
+            }
+            if (c instanceof net.minecraft.client.gui.components.events.ContainerEventHandler sub && press(sub, label)) return true;
+        }
+        return false;
+    }
+
     /** A soldier goes down wounded, a comrade drags him away from the husk that shot him and patches him up. */
     private static void soldierAiScenes() {
         java.util.List<String> log = new java.util.ArrayList<>();
@@ -4465,6 +4502,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("soldierai")) {
             soldierAiScenes();
+            return;
+        }
+        if (SCENE.equals("config")) {
+            configScenes();
             return;
         }
         if (SCENE.equals("parachute")) {

@@ -282,6 +282,7 @@ public class GunAttackGoal extends Goal {
             }
             return true;
         }
+        if (!de.modernarms.Config.FLANKING.get()) return false;
         if (sees || unseenTime < FLANK_AFTER || flankCooldown > 0 || reload > 0 || coverRun > 0 || mob.isPassenger()
                 || armed.post() != null || armed.sniper() || dist > 40) return false;
         PathfinderMob other = FLANKERS.get(target);

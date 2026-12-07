@@ -451,7 +451,7 @@ public final class GunServerHandler {
     // ------------------------------------------------------------------ reload
 
     public static boolean infiniteAmmo(ServerPlayer sp) {
-        return sp.getAbilities().instabuild && Config.CREATIVE_INFINITE_AMMO.get();
+        return Config.INFINITE_AMMO.get() || sp.getAbilities().instabuild && Config.CREATIVE_INFINITE_AMMO.get();
     }
 
     private static int countAmmo(ServerPlayer sp, Caliber cal, AmmoKind kind) {

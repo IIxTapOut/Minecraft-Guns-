@@ -17,6 +17,13 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue CREATIVE_INFINITE_AMMO = BUILDER
             .comment("Players in creative mode don't need ammunition to reload")
             .define("creativeInfiniteAmmo", true);
+    public static final ModConfigSpec.BooleanValue INFINITE_AMMO = BUILDER
+            .comment("Nobody needs ammunition: guns reload and vehicle weapons, smoke and flares fire without using any, in survival too",
+                    "(magazines still have to be reloaded)")
+            .define("infiniteAmmo", false);
+    public static final ModConfigSpec.BooleanValue VEHICLE_FUEL = BUILDER
+            .comment("Vehicles burn fuel and must be refuelled; off = every tank stays full")
+            .define("vehicleFuel", true);
     public static final ModConfigSpec.EnumValue<de.modernarms.world.TerrainDamage.Mode> TERRAIN_DAMAGE = BUILDER
             .comment("What projectiles and explosions do to blocks: OFF = nothing (bullets still break glass if enabled),",
                     "LIGHT = only glass, leaves and plants, FULL = craters and holes depending on the round",
@@ -59,6 +66,12 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue SOLDIER_DAMAGE = BUILDER
             .comment("Damage multiplier for guns fired by recruited soldiers")
             .defineInRange("soldierDamageMultiplier", 0.8, 0.0, 5.0);
+    public static final ModConfigSpec.BooleanValue WOUNDED_SOLDIERS = BUILDER
+            .comment("Badly hit soldiers go down wounded until a comrade drags them out and patches them up")
+            .define("woundedSoldiers", true);
+    public static final ModConfigSpec.BooleanValue FLANKING = BUILDER
+            .comment("Soldiers and mercenaries work round the flank of an enemy that holds out behind cover")
+            .define("flanking", true);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

@@ -1551,6 +1551,66 @@ for code in ('de_de', 'en_us'):
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
 
+# ---------------------------------------------------------------- settings screen (Mods -> Modern Arms -> Config)
+C = f'{MOD}.configuration'
+CONFIG_LANG = {
+    f'{C}.title': ('Modern Arms – Einstellungen', 'Modern Arms – Settings'),
+    f'{C}.section.modernarms.common.toml': ('Spiel-Einstellungen', 'Game settings'),
+    f'{C}.section.modernarms.common.toml.title': ('Modern Arms – Spiel', 'Modern Arms – Game'),
+    f'{C}.section.modernarms.client.toml': ('Anzeige', 'Display'),
+    f'{C}.section.modernarms.client.toml.title': ('Modern Arms – Anzeige', 'Modern Arms – Display'),
+}
+# key: (German label, English label, German explanation); the English explanation is the comment in the file
+for key, de, en, tip in [
+    ('damageMultiplier', 'Schadensfaktor', 'Damage multiplier', 'Faktor für den Schaden aller Kugeln (1,0 = normal).'),
+    ('headshots', 'Kopftreffer', 'Headshots', 'Treffer am Kopf richten mehr Schaden an.'),
+    ('bulletsBreakGlass', 'Kugeln zerbrechen Glas', 'Bullets break glass', 'Kugeln zerschlagen Glasblöcke und -scheiben.'),
+    ('creativeInfiniteAmmo', 'Kreativ: unendlich Munition', 'Creative: infinite ammo', 'Im Kreativmodus ohne Munition nachladen.'),
+    ('infiniteAmmo', 'Unendlich Munition', 'Infinite ammo',
+     'Niemand braucht Munition: Waffen laden nach, Fahrzeugwaffen, Nebel und Täuschkörper feuern ohne Verbrauch – '
+     'auch im Überlebensmodus. Nachladen muss man trotzdem.'),
+    ('vehicleFuel', 'Spritverbrauch', 'Fuel consumption', 'Fahrzeuge verbrauchen Sprit und müssen betankt werden. Aus: alle Tanks bleiben voll.'),
+    ('terrainDamage', 'Geländeschaden', 'Terrain damage',
+     'Was Geschosse und Explosionen mit Blöcken machen: OFF = nichts, LIGHT = nur Glas, Laub und Pflanzen, '
+     'FULL = Krater und Löcher je nach Geschoss. Truhen und Blöcke mit Inhalt bleiben immer heil.'),
+    ('mercenaryDamageMultiplier', 'Söldner-Schaden', 'Mercenary damage', 'Schadensfaktor für Waffen der Söldner (Standard 0,6).'),
+    ('mercenarySpawns', 'Söldner spawnen', 'Mercenaries spawn', 'Bewaffnete Söldner tauchen in der Oberwelt auf.'),
+    ('gunshotNoise', 'Schüsse locken Monster an', 'Gunshots attract mobs',
+     'Schüsse und Explosionen locken feindliche Mobs an (Schalldämpfer verringern die Reichweite stark).'),
+    ('noiseRangeMultiplier', 'Hörweite von Schüssen', 'Gunshot hearing range',
+     'Faktor, wie weit Mobs Schüsse hören (Pistole 32, Gewehr 48, Scharfschützengewehr 64, .50 BMG 80 Blöcke).'),
+    ('bleeding', 'Blutungen', 'Bleeding', 'Spieler können durch Kugeln und Splitter bluten (Verband oder Verbandskasten hilft).'),
+    ('mercenaryRaids', 'Söldner-Überfälle', 'Mercenary raids', 'Söldnertrupps überfallen ab und zu das Dorf, in dem du dich aufhältst.'),
+    ('raidChance', 'Überfall-Wahrscheinlichkeit', 'Raid chance',
+     'Chance je 30 Sekunden im Dorf, dass ein Überfall beginnt (höchstens einer alle 3 Tage).'),
+    ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
+    ('supplyDropDays', 'Tage zwischen Abwürfen', 'Days between drops', 'Durchschnittliche Spieltage zwischen zwei Abwürfen.'),
+    ('soldierLimit', 'Soldaten pro Spieler', 'Soldiers per player', 'Wie viele angeworbene Soldaten du gleichzeitig befehligen kannst.'),
+    ('soldierDamageMultiplier', 'Soldaten-Schaden', 'Soldier damage', 'Schadensfaktor für Waffen deiner Soldaten (Standard 0,8).'),
+    ('woundedSoldiers', 'Verwundete Soldaten', 'Wounded soldiers',
+     'Schwer getroffene Soldaten gehen verwundet zu Boden, bis ein Kamerad sie aus der Schusslinie zieht und verbindet.'),
+    ('flanking', 'Flankieren', 'Flanking', 'Soldaten und Söldner gehen seitlich um Gegner herum, die sich hinter Deckung halten.'),
+    ('armsMode', 'Arme in der Ego-Ansicht', 'First person arms',
+     'ALWAYS = beide Arme halten immer die Waffe, HIDE_WHEN_AIMING = beim Zielen nur die Waffe (im Spiel mit K umschalten).'),
+]:
+    CONFIG_LANG[f'{C}.{key}'] = (de, en)
+    CONFIG_LANG[f'{C}.{key}.tooltip'] = (tip, None)
+for key, de, en in [
+    ('terrainDamage.off', 'Aus', 'Off'), ('terrainDamage.light', 'Leicht', 'Light'), ('terrainDamage.full', 'Voll', 'Full'),
+    ('armsMode.always', 'Immer', 'Always'), ('armsMode.hide_when_aiming', 'Beim Zielen ausblenden', 'Hide when aiming'),
+]:
+    CONFIG_LANG[f'{C}.{key}'] = (de, en)
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in CONFIG_LANG.items():
+        if code == 'de_de':
+            L[k] = de
+        elif en is not None:
+            L[k] = en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
 # ---------------------------------------------------------------- soldier AI: wounded, rescue, flanking
 SOLDIER_AI = {
     'message.modernarms.soldier.wounded': ('%s ist verwundet!', '%s is down!'),

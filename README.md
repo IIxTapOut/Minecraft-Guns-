@@ -1014,6 +1014,8 @@ genauso. Im Messgefecht fiel die Server-Zeit von etwa 8–9 auf etwa 6 ms pro Ti
 Empfehlung: Sodium (oder Embeddium), Lithium, FerriteCore, ModernFix und EntityCulling können bedenkenlos mitlaufen.
 
 ## Konfiguration
+Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms → Konfiguration**
+(deutsche Namen, Erklärung beim Darüberfahren mit der Maus). Oder direkt in der Datei
 `config/modernarms-common.toml`:
 * `damageMultiplier`: globaler Schadensfaktor (Standard 1.0)
 * `headshots`: Kopftreffer an/aus
@@ -1025,6 +1027,12 @@ Empfehlung: Sodium (oder Embeddium), Lithium, FerriteCore, ModernFix und EntityC
 * `gunshotNoise`: Schüsse locken Monster an (Standard an), `noiseRangeMultiplier`: Reichweite dafür
 * `bleeding`: Treffer können Spieler bluten lassen (Standard an)
 * `soldierLimit`: Soldaten pro Spieler (Standard 8), `soldierDamageMultiplier`: Schadensfaktor ihrer Waffen (Standard 0.8)
+* `infiniteAmmo`: unendlich Munition auch im Überlebensmodus (Standard aus)
+* `vehicleFuel`: Fahrzeuge verbrauchen Treibstoff (Standard an; aus = Tank bleibt immer voll)
+* `woundedSoldiers`: schwer getroffene Soldaten gehen verwundet zu Boden und werden geborgen (Standard an; aus = sie fallen sofort)
+* `flanking`: Soldaten und Söldner umgehen Gegner in Deckung seitlich (Standard an)
+* `mercenaryRaids` / `raidChance`: Söldnerüberfälle auf Dörfer und ihre Wahrscheinlichkeit
+* `supplyDrops` / `supplyDropDays`: Versorgungsabwürfe und Tage dazwischen
 
 Die Militärstrukturen lassen sich per Datapack abschalten (eigene `worldgen/structure_set/*.json` mit
 leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).

@@ -415,7 +415,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         boolean hit = super.hurt(source, amount);
         if (hit && !level().isClientSide) {
             if (wounded) woundedQuiet = 0;
-            else if (isAlive() && !isPassenger() && source.getEntity() != null && getHealth() < getMaxHealth() * WOUNDED_AT)
+            else if (isAlive() && !isPassenger() && source.getEntity() != null && getHealth() < getMaxHealth() * WOUNDED_AT
+                    && Config.WOUNDED_SOLDIERS.get())
                 setWounded(true);
         }
         return hit;

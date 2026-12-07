@@ -43,7 +43,14 @@ import java.util.List;
  * (chests, furnaces, ...) are never touched.
  */
 public final class TerrainDamage {
-    public enum Mode { OFF, LIGHT, FULL }
+    public enum Mode implements net.neoforged.neoforge.common.TranslatableEnum {
+        OFF, LIGHT, FULL;
+
+        @Override
+        public net.minecraft.network.chat.Component getTranslatedName() {
+            return net.minecraft.network.chat.Component.translatable("modernarms.configuration.terrainDamage." + name().toLowerCase(java.util.Locale.ROOT));
+        }
+    }
 
     /** Blocks that shrug off everything: {@code modernarms:bulletproof}. */
     public static final TagKey<Block> BULLETPROOF = TagKey.create(Registries.BLOCK, ModernArms.id("bulletproof"));
