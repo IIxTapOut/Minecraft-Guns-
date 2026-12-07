@@ -486,6 +486,110 @@ public final class DevAutoTest {
         });
     }
 
+    private static void ospreyScenes() {
+        var OS = de.modernarms.vehicle.VehicleType.OSPREY;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnVehicle(lvl, OS, 0.5, 12.5, 0f, de.modernarms.vehicle.VehicleUpgrade.OSPREY_FLARES);
+                look(sp, 16.0, -54.0, 26.0, 0.5, -58.5, 12.5);
+            });
+        });
+        step(40, mc -> shot(mc, "osprey"));
+        // troops aboard, then out over the rear ramp
+        step(5, mc -> server(mc, sp -> {
+            var v = find(sp, e -> e.type == OS);
+            for (int i = 0; i < 7; i++) {
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(sp.serverLevel());
+                s.moveTo(v.getX(), v.getY(), v.getZ());
+                s.setNoAi(true);
+                sp.serverLevel().addFreshEntity(s);
+                s.startRiding(v, true);
+            }
+            look(sp, 9.0, -55.0, -8.0, 0.5, -58.5, 8.0);
+        }));
+        step(30, mc -> shot(mc, "osprey_cabin"));
+        step(5, mc -> server(mc, sp -> {
+            var v = find(sp, e -> e.type == OS);
+            v.ability(sp, false);
+            LOG.info("AUTOTEST osprey ramp={} aboard={}", v.rampDown(), v.getPassengers().size());
+        }));
+        step(30, mc -> shot(mc, "osprey_ramp"));
+        // the pilot takes over: up as a helicopter, then the nacelles swing forward
+        step(80, mc -> server(mc, sp -> {
+            var v = find(sp, e -> e.type == OS);
+            for (var e : new java.util.ArrayList<>(v.getPassengers())) e.discard();
+            for (var e : sp.serverLevel().getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, v.getBoundingBox().inflate(20))) e.discard();
+            v.setFuel(100f);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.startRiding(v, true);
+        }));
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setYRot(0f);
+            mc.player.setXRot(5f);
+        });
+        step(100, mc -> key(mc.options.keyJump, true));
+        step(110, mc -> {
+            key(mc.options.keyJump, false);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(8f);
+        });
+        step(25, mc -> shot(mc, "osprey_cockpit_hover"));
+        step(2, mc -> {
+            server(mc, sp -> {
+                var v = find(sp, e -> e.type == OS);
+                LOG.info("AUTOTEST osprey hover alt={} nacelle={}", v.altitude, v.nacelle);
+                v.ability(sp, false);
+            });
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(130f);
+            mc.player.setXRot(12f);
+        });
+        step(28, mc -> shot(mc, "osprey_tilting"));
+        step(5, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(0f);
+            key(mc.options.keyUp, true);
+        });
+        step(60, mc -> {
+            key(mc.options.keyUp, false);
+            server(mc, sp -> {
+                var v = find(sp, e -> e.type == OS);
+                LOG.info("AUTOTEST osprey plane={} nacelle={} speed={} alt={}", v.planeMode(), v.nacelle, v.speed(), v.altitude);
+            });
+            mc.player.setYRot(150f);
+            mc.player.setXRot(10f);
+        });
+        step(10, mc -> shot(mc, "osprey_plane"));
+        step(5, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(5f);
+        });
+        step(20, mc -> {
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            var local = mc.player.getEyePosition().subtract(v.position());
+            LOG.info("AUTOTEST osprey eye above floor {} model units (y {}), seat {}", local.y / v.type.scale, local.y, v.type.seats.get(0));
+            shot(mc, "osprey_cockpit");
+        });
+        step(5, mc -> server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).ability(sp, false)));
+        step(70, mc -> server(mc, sp -> {
+            var v = find(sp, e -> e.type == OS);
+            LOG.info("AUTOTEST osprey back heli={} nacelle={} speed={}", !v.tiltForward(), v.nacelle, v.speed());
+        }));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void m32Scenes() {
         gunScenes("m32", new String[]{"m32", "m320"}, new int[]{16, 40});
         step(10, mc -> {
@@ -3448,6 +3552,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("fpv")) {
             fpvScenes();
+            return;
+        }
+        if (SCENE.equals("osprey")) {
+            ospreyScenes();
             return;
         }
         if (SCENE.equals("littlebird")) {

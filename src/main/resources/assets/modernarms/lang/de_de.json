@@ -759,5 +759,18 @@
   "message.modernarms.fpv.map_target": "Kartenziel gesetzt: X %s  Z %s",
   "message.modernarms.fpv.scan_nothing": "Kein Boden im Blick",
   "message.modernarms.fpv.scan": "Aufklärung (%5$s m): %1$s Söldner, %2$s Fahrzeuge, %3$s Stellungen, %4$s Monster – 30 s markiert",
-  "message.modernarms.fpv.scan_base": "Söldnerstützpunkt %s m vom Punkt: %s"
+  "message.modernarms.fpv.scan_base": "Söldnerstützpunkt %s m vom Punkt: %s",
+  "item.modernarms.v22": "Kipprotor-Flugzeug V-22 Osprey",
+  "entity.modernarms.v22": "Kipprotor-Flugzeug V-22 Osprey",
+  "message.modernarms.tilt.too_low": "Erst auf %s m Höhe steigen – sonst schlagen die Rotoren auf",
+  "message.modernarms.tilt.plane": "Gondeln schwenken nach vorn – Flugzeugmodus",
+  "message.modernarms.tilt.heli": "Gondeln schwenken hoch – Hubschraubermodus",
+  "message.modernarms.tilt.strike": "Rotoren am Boden! Schwerer Schaden",
+  "hud.modernarms.tilt.mode_heli": "HUBSCHRAUBER",
+  "hud.modernarms.tilt.mode_moving": "GONDELN %s°",
+  "hud.modernarms.tilt.mode_plane": "FLUGZEUG · Schub %s %%",
+  "hud.modernarms.tilt.plane_help": "W/S Schub · A/D Kurve · Leertaste/Strg steigen/sinken · H Gondeln hoch",
+  "hud.modernarms.tilt.heli_help": "H: Gondeln nach vorn (Flugzeugmodus)",
+  "hud.modernarms.tilt.stall": "STRÖMUNGSABRISS – Schub geben",
+  "hud.modernarms.tilt.low": "ROTOREN – ZU NIEDRIG!"
 }

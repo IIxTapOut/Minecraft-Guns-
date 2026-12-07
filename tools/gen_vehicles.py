@@ -26,6 +26,7 @@ U = 32  # model units per block
 # some 85-100 % of the real thing: jeep, tank, IFV): k times, about their origin; cockpits stay at human scale.
 # (The same factors are in VehicleType: .scale(...))
 LITTLE_BIRD_K = 1.4
+V22_K = 2.8
 HELI_K, PREDATOR_K, A10_K, F35_K, EF_K, B21_K, AC130_K = 1.5, 1.3, 1.6, 1.55, 1.5, 3.6, 3.0
 
 # ------------------------------------------------------------------ geometry
@@ -2705,6 +2706,158 @@ def fpv_drone():
     return root, Painter('fpv_drone', 'olive')
 
 
+def v22():
+    """V-22 Osprey: a boxy fuselage with a hollow cabin (troop benches along the walls) and the flight deck in the
+    nose, sponsons for the main gear, a high wing on top with an engine nacelle at each tip that swings from straight
+    up (helicopter) to forward (aeroplane), three-blade proprotors, the twin-fin tail over an upswept rear fuselage
+    and the cargo ramp under it with a ramp gun."""
+    root = Part('root')
+    body = root.child('body')
+    can = root.child('canopy')
+    X, Y0, Y1, Z0, Z1 = 0.5, 0.42, 1.32, -1.55, 1.75
+    # cabin shell: belly, floor, walls, roof with chamfered upper edges
+    body.b(-X + 0.08, X - 0.08, Y0, Y0 + 0.05, Z0, Z1, 'paint')
+    body.b(-X + 0.04, X - 0.04, Y0 + 0.05, Y0 + 0.07, Z0, Z1, 'cockpit')
+    body.b(-X + 0.1, X - 0.1, Y1 - 0.05, Y1, Z0, 2.0, 'paint')
+    body.b(-X + 0.04, X - 0.04, Y1 - 0.07, Y1 - 0.05, Z0, Z1, 'cockpit')
+    for sg in (-1, 1):
+        a, b = sorted((sg * X, sg * (X - 0.04)))
+        body.b(a, b, Y0 + 0.08, Y1 - 0.1, Z0, Z1, 'paint')
+        a, b = sorted((sg * (X - 0.1), sg * (X - 0.02)))
+        body.b(a, b, Y1 - 0.1, Y1 - 0.03, Z0, 2.0, 'paint')                 # upper chamfer
+        body.b(a, b, Y0 + 0.02, Y0 + 0.08, Z0, Z1, 'paint')                 # lower chamfer
+        a, b = sorted((sg * (X - 0.04), sg * (X - 0.06)))
+        body.b(a, b, Y0 + 0.08, Y1 - 0.1, Z0, Z1, 'cockpit')                # lining
+        # cabin windows (small, dark) and the crew door on the right, forward
+        for z in (1.2, 0.5, -0.2, -0.9):
+            a, b = sorted((sg * X, sg * (X + 0.005)))
+            body.b(a, b, 0.95, 1.07, z, z + 0.14, 'glass')
+        # sponsons with the main gear and fuel
+        a, b = sorted((sg * 0.48, sg * 0.8))
+        body.oct(a, b, 0.36, 0.82, -0.75, 0.75, 0.1, 'paint')
+        a, b = sorted((sg * 0.6, sg * 0.8))
+        body.b(a, b, 0.6, 0.66, 0.75, 0.95, 'paint')
+    body.b(0.5, 0.505, 0.5, 1.15, 1.35, 1.65, 'dark')                       # crew door outline
+    # troop benches along both walls, the backs against the lining
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.3, sg * 0.44))
+        body.b(a, b, 0.5, 0.53, -1.0, 1.25, 'seat')
+        a, b = sorted((sg * 0.43, sg * 0.46))
+        body.b(a, b, 0.53, 0.78, -1.0, 1.25, 'seat')
+        for z in (-0.95, 0.15, 1.2):
+            body.b(a, b, 0.47, 0.5, z, z + 0.04, 'steel')
+    # bulkhead to the flight deck with its doorway
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.16, sg * (X - 0.04)))
+        body.b(a, b, Y0 + 0.07, Y1 - 0.07, 1.72, 1.75, 'cockpit')
+    body.b(-0.16, 0.16, 1.05, Y1 - 0.07, 1.72, 1.75, 'cockpit')
+    # flight deck: sides, floor, nose, windscreen sloping down to the nose
+    for sg in (-1, 1):
+        a, b = sorted((sg * X, sg * (X - 0.04)))
+        body.b(a, b, Y0 + 0.08, 0.83, Z1, 2.35, 'paint')
+        a, b = sorted((sg * (X - 0.02), sg * (X - 0.08)))
+        body.b(a, b, Y0 + 0.02, Y0 + 0.08, Z1, 2.35, 'paint')
+        body.side_window(can, sg * X, sg, 1.8, 2.15, 0.86, 1.22)
+        a, b = sorted((sg * X, sg * (X - 0.04)))
+        body.b(a, b, 0.83, 0.86, Z1, 2.35, 'paint')
+        body.b(a, b, 1.22, Y1 - 0.1, Z1, 2.0, 'paint')
+        body.b(a, b, 0.86, 1.22, 2.15, 2.35, 'paint')
+        body.b(a, b, 0.86, 1.22, Z1, 1.8, 'paint')
+    body.b(-X + 0.08, X - 0.08, Y0, Y0 + 0.05, Z1, 2.35, 'paint')
+    body.b(-X + 0.04, X - 0.04, Y0 + 0.05, Y0 + 0.07, Z1, 2.35, 'cockpit')
+    panes = [(-0.44, -0.03, 0.08, 0.9), (0.03, 0.44, 0.08, 0.9)]
+    body.glazed(can, 'windscreen', -X + 0.02, X - 0.02, (2.0, Y1 - 0.02), (2.46, 0.86), 0.04, panes, 'paint')
+    body.b(-X + 0.02, X - 0.02, Y0 + 0.02, 0.86, 2.38, 2.48, 'paint')
+    body.oct(-0.4, 0.4, 0.48, 0.84, 2.45, 2.65, 0.1, 'paint')
+    body.oct(-0.26, 0.26, 0.56, 0.84, 2.65, 2.78, 0.08, 'paint')                 # radome
+    body.b(-0.02, 0.02, 0.7, 0.74, 2.78, 3.05, 'dark')                          # refuelling probe
+    body.b(0.3, 0.34, 0.86, 0.9, 2.3, 2.95, 'dark')
+    # flight deck inside: two seats, the panel with its displays, centre console
+    for sx in (-0.24, 0.24):
+        body.b(sx - 0.12, sx + 0.12, 0.47, 0.58, 1.9, 2.08, 'dark')
+        body.b(sx - 0.12, sx + 0.12, 0.47, 0.88, 1.86, 1.9, 'dark')
+        body.b(sx - 0.02, sx + 0.02, 0.47, 0.7, 2.2, 2.23, 'dark')
+    body.beam('ipanel', -0.46, 0.46, (2.36, 0.8), (2.28, 0.64), 0.04, 'panel')
+    for k, (a, b) in enumerate(((-0.42, -0.26), (-0.2, -0.04), (0.04, 0.2), (0.26, 0.42))):
+        body.beam('mfd_%d' % k, a, b, (2.33, 0.78), (2.27, 0.67), 0.015, 'mfd')
+    body.b(-0.06, 0.06, 0.47, 0.66, 1.95, 2.3, 'panel')
+    # upswept rear fuselage over the ramp opening, closing in to the tail cone
+    for k in range(6):
+        z1 = Z0 - k * 0.16
+        z0 = z1 - 0.16
+        f = (k + 1) / 6
+        yb = Y0 + 0.6 * f
+        w = X - 0.12 * f
+        for sg in (-1, 1):
+            a, b = sorted((sg * w, sg * (w - 0.04)))
+            body.b(a, b, yb, Y1 - 0.1, z0, z1, 'paint')
+            a, b = sorted((sg * (w - 0.1), sg * (w - 0.02)))
+            body.b(a, b, Y1 - 0.1, Y1 - 0.03, z0, z1, 'paint')
+        body.b(-w + 0.1, w - 0.1, Y1 - 0.05, Y1, z0, z1, 'paint')
+    body.oct(-0.3, 0.3, 1.0, 1.32, -2.51, -2.9, 0.08, 'paint')                 # tail cone
+    body.oct(-0.18, 0.18, 1.08, 1.28, -2.9, -3.05, 0.05, 'paint')
+    # cargo ramp: hinged at the cabin floor, it closes the opening up to the tail
+    ramp = root.child('ramp', (0, Y0 + 0.05, Z0))
+    ramp.beam('ramp_plate', -X + 0.08, X - 0.08, (Z0, Y0 + 0.03), (Z0 - 0.96, Y0 + 0.6), 0.05, 'paint')
+    ramp.beam('ramp_lining', -X + 0.12, X - 0.12, (Z0 - 0.02, Y0 + 0.07), (Z0 - 0.9, Y0 + 0.6), 0.02, 'cockpit')
+    # high wing on top of the cabin, slightly swept forward, flaperons along the trailing edge
+    le = lambda x: 0.5 + 0.02 * x
+    te = lambda x: -0.1 + 0.02 * x
+    for sg in (-1, 1):
+        sd = 'r' if sg > 0 else 'l'
+        body.wing('wing_' + sd, sg * 0.1, sg * 2.18, le, te, Y1, Y1 + 0.08, 'paint', steps=6, edge=0.08)
+        lo, hi = sorted((sg * 0.5, sg * 2.1))
+        body.b(lo, hi, Y1 + 0.005, Y1 + 0.075, -0.16, -0.08, 'dark')
+    body.oct(-0.35, 0.35, Y1, Y1 + 0.14, -0.3, 0.7, 0.05, 'paint')               # wing centre fairing
+    body.b(-0.04, 0.04, Y1 + 0.14, Y1 + 0.3, 0.1, 0.4, 'dark')                  # antennas
+    # nacelles at the wing tips: pivot on the wing, pointing up; they swing forward about x
+    k = 0
+    for sg in (1, -1):
+        sd = 'r' if sg > 0 else 'l'
+        x = sg * 2.3
+        nac = root.child('nacelle_' + sd, (x, Y1 + 0.04, 0.2))
+        nac.oct(x - 0.17, x + 0.17, Y1 - 0.22, Y1 + 0.62, 0.02, 0.38, 0.05, 'paint')
+        nac.oct(x - 0.13, x + 0.13, Y1 + 0.62, Y1 + 0.78, 0.06, 0.34, 0.04, 'paint')
+        nac.b(x - 0.09, x + 0.09, Y1 + 0.78, Y1 + 0.84, 0.11, 0.29, 'dark')      # spinner base
+        nac.b(x - 0.08, x + 0.08, Y1 - 0.3, Y1 - 0.22, 0.08, 0.32, 'dark')       # exhaust
+        nac.b(x - 0.18, x + 0.18, Y1 + 0.2, Y1 + 0.24, 0.0, 0.4, 'dark')         # intake grille
+        hub = (x, Y1 + 0.86, 0.2)
+        lift = nac.child('lift_%d' % k, hub)
+        lift.b(x - 0.07, x + 0.07, Y1 + 0.84, Y1 + 0.98, 0.13, 0.27, 'paint')
+        for j in range(3):
+            bl = lift.child('blade_%d_%d' % (k, j), hub, (0, j * 120 + (0 if sg > 0 else 60), 0))
+            bl.b(x + 0.06, x + 1.95, Y1 + 0.89, Y1 + 0.92, 0.15, 0.27, 'dark')
+            bl.b(x + 1.75, x + 1.95, Y1 + 0.888, Y1 + 0.922, 0.149, 0.271, 'tip')
+        k += 1
+    body.b(2.14, 2.18, Y1 + 0.02, Y1 + 0.07, 0.3, 0.42, 'green')
+    body.b(-2.18, -2.14, Y1 + 0.02, Y1 + 0.07, 0.3, 0.42, 'redlight')
+    # tail: stabiliser across the tail cone, twin fins at its ends
+    for sg in (-1, 1):
+        body.wing('stab_' + ('r' if sg > 0 else 'l'), sg * 0.1, sg * 0.92, lambda x: -2.45 - 0.04 * x, lambda x: -2.85,
+                  1.22, 1.28, 'paint', steps=3, edge=0.06)
+        x = sg * 0.92
+        a, b = sorted((x - 0.03, x + 0.03))
+        body.fin('fin_' + ('r' if sg > 0 else 'l'), x, 0.06, 0.95, 1.85, lambda y: -2.42 - (y - 0.95) * 0.25,
+                 lambda y: -2.88 - (y - 0.95) * 0.05, 'paint', steps=5, edge=0.1)
+    # landing gear: nose leg and the mains under the sponsons
+    jet_gear(root, body, 'f', 0, 2.3, 0.11, 0.45)
+    for sg in (-1, 1):
+        jet_gear(root, body, 'r' + ('r' if sg > 0 else 'l'), sg * 0.64, 0.0, 0.13, 0.4)
+    # ramp gun: a pintle at the hinge of the ramp, the gun turning with the gunner's view (out of the back)
+    tur = root.child('turret', (0, 0.62, -1.75))
+    tur.b(-0.025, 0.025, Y0 + 0.07, 0.72, -1.78, -1.72, 'dark')
+    gun = tur.child('gun', (0, 0.78, -1.75))
+    gun.b(-0.04, 0.04, 0.74, 0.82, -1.85, -1.68, 'dark')
+    gun.b(-0.012, 0.012, 0.77, 0.795, -1.68, -1.36, 'dark')
+    gun.b(-0.03, 0.0, 0.7, 0.74, -1.8, -1.74, 'can')
+    # flare dispensers on the sponsons (upgrade)
+    for sg in (-1, 1):
+        u = root.child('upg_flares_' + ('r' if sg > 0 else 'l'))
+        a, b = sorted((sg * 0.78, sg * 0.84))
+        u.b(a, b, 0.55, 0.7, -0.6, -0.3, 'dark')
+    return scale_vehicle(root, V22_K, tex=2), Painter('v22', 'ghost')
+
+
 def hollow_section(body, z0, z1, w, y0, rail, ch, hw, floor, mat='paint'):
     """Fuselage section around an open cockpit: the belly up to the floor and the sills either side up to the canopy
     rail, so that the pilot looks down into the tub instead of onto the fuselage's top."""
@@ -3230,7 +3383,7 @@ VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck
             'attack_helicopter': helicopter, 'little_bird': little_bird, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
-            'predator': predator, 'fpv_drone': fpv_drone, 'a10': a10, 'f35': f35,
+            'predator': predator, 'fpv_drone': fpv_drone, 'v22': v22, 'a10': a10, 'f35': f35,
             'eurofighter': eurofighter, 'b21': b21, 'ac130': ac130}
 
 if __name__ == '__main__':

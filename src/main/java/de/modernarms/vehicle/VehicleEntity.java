@@ -85,6 +85,8 @@ public class VehicleEntity extends Entity {
     /** A drone is flown on the server: its throttle lever and ground station, for the operator's screen. */
     private static final EntityDataAccessor<Float> THROTTLE = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> AFTERBURNER = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Tilt-rotor: the nacelles are (to be) swung forward for aeroplane flight. */
+    private static final EntityDataAccessor<Boolean> TILT_FWD = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<java.util.Optional<BlockPos>> TERMINAL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** Landing craft: ticks the bow ramp stays down. */
     private static final EntityDataAccessor<Integer> RAMP = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
@@ -245,6 +247,7 @@ public class VehicleEntity extends Entity {
         b.define(ORBIT, false);
         b.define(THROTTLE, 0f);
         b.define(AFTERBURNER, false);
+        b.define(TILT_FWD, false);
         b.define(TERMINAL, java.util.Optional.empty());
     }
 
@@ -319,10 +322,69 @@ public class VehicleEntity extends Entity {
         if (has(VehicleUpgrade.TANK_ENGINE)) f *= 1.2;
         if (towing) f *= 0.7;
         if (afterburning()) f *= AFTERBURNER_BOOST;
+        if (type.tiltrotor) f *= 1 + (TILT_SPEED - 1) * nacelle;
         return type.maxSpeed * f;
     }
 
-    double accel() { return type.accel * (has(VehicleUpgrade.TANK_ENGINE) ? 1.4 : 1.0); }
+    double accel() { return type.accel * (has(VehicleUpgrade.TANK_ENGINE) ? 1.4 : 1.0) * (type.tiltrotor && planeMode() ? 0.6 : 1.0); }
+
+    // ------------------------------------------------------------------ tilt-rotor
+
+    /** Tilt-rotor: top speed as an aeroplane compared with hovering flight. */
+    public static final double TILT_SPEED = 1.5;
+    /** Ticks the nacelles take to swing all the way, and the least height above ground to start the swing forward. */
+    public static final int TILT_TICKS = 60;
+    public static final double TILT_MIN_ALT = 8;
+    /** Nacelle angle: 0 straight up (helicopter), 1 forward (aeroplane). */
+    public float nacelle, prevNacelle;
+
+    /** The nacelles are all the way forward: it flies on its wings. */
+    public boolean planeMode() {
+        return type.tiltrotor && nacelle >= 1f;
+    }
+
+    /** The pilot has asked for aeroplane mode (the nacelles are on their way forward, or there). */
+    public boolean tiltForward() {
+        return entityData.get(TILT_FWD);
+    }
+
+    private void tickNacelles() {
+        prevNacelle = nacelle;
+        float want = tiltForward() ? 1f : 0f;
+        boolean wasPlane = planeMode();
+        nacelle = Mth.approach(nacelle, want, 1f / TILT_TICKS);
+        if (!wasPlane && planeMode() && isControlledByLocalInstance()) {
+            // the wings take over: carry on at least at flying speed, the throttle set for cruise
+            Vec3 f = forward(getYRot());
+            Vec3 v = getDeltaMovement();
+            speed = Math.max(v.x * f.x + v.z * f.z, stallSpeed() * 1.15);
+            throttle = Math.max(throttle, 0.75f);
+        } else if (wasPlane && !planeMode() && isControlledByLocalInstance()) {
+            setDeltaMovement(forward(getYRot()).scale(speed).add(0, getDeltaMovement().y, 0));
+        }
+    }
+
+    /** The pilot swings the nacelles (forward only with room under the rotors). */
+    private void toggleTilt(Player p) {
+        boolean fwd = !tiltForward();
+        if (fwd && (onGround() || altitude < TILT_MIN_ALT)) {
+            p.displayClientMessage(Component.translatable("message.modernarms.tilt.too_low", (int) TILT_MIN_ALT), true);
+            return;
+        }
+        entityData.set(TILT_FWD, fwd);
+        playSound(SoundEvents.PISTON_EXTEND, 1.2f, fwd ? 0.6f : 0.5f);
+        p.displayClientMessage(Component.translatable(fwd ? "message.modernarms.tilt.plane" : "message.modernarms.tilt.heli"), true);
+    }
+
+    /** Server: nacelles forward with the wheels on the ground - the rotor blades strike it. */
+    private void checkRotorGround() {
+        if (nacelle > 0.4f && onGround() && tickCount % 10 == 0) {
+            entityData.set(TILT_FWD, false);
+            hurt(damageSources().flyIntoWall(), type.maxHealth * 0.25f);
+            level().playSound(null, getX(), getY() + 1, getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 1.5f, 0.6f);
+            if (getControllingPassenger() instanceof Player pl) pl.displayClientMessage(Component.translatable("message.modernarms.tilt.strike"), true);
+        }
+    }
 
     private float fuelUse() { return type.fuelPerTick * (has(VehicleUpgrade.TANK_ENGINE) ? 1.35f : 1f) * (afterburning() ? 3f : 1f); }
 
@@ -592,6 +654,7 @@ public class VehicleEntity extends Entity {
         }
         lastPos = now;
         if (type.aircraft) tickRotor();
+        if (type.tiltrotor) tickNacelles();
         super.tick();
         tickLerp();
         VehicleEntity tower = tower();
@@ -605,7 +668,7 @@ public class VehicleEntity extends Entity {
                 inputBrake = !type.aircraft;
                 inputDown = false;
             }
-            if (type.fixedWing) glide();
+            if (type.fixedWing || planeMode()) glide();
             else if (type.aircraft) fly();
             else if (type.emplacement) settle();
             else drive();
@@ -1165,7 +1228,7 @@ public class VehicleEntity extends Entity {
         if (!turretInit) {
             // a client learns about the vehicle without its turret angle: start aligned with the hull
             turretInit = true;
-            if (level().isClientSide) turretYaw = getYRot();
+            if (level().isClientSide) turretYaw = turretRest();
             yRotO = getYRot();
             if (gunPitch == 0) gunPitch = restPitch();
         }
@@ -1174,7 +1237,7 @@ public class VehicleEntity extends Entity {
         Entity d = gunner();
         if (d == null) {
             // unmanned: the turret settles back to the front so every client ends up showing the same thing
-            turretYaw = Mth.approachDegrees(turretYaw + getYRot() - yRotO, getYRot(), type.traverse * 0.25f);
+            turretYaw = Mth.approachDegrees(turretYaw + getYRot() - yRotO, turretRest(), type.traverse * 0.25f);
             gunPitch = (float) approach(gunPitch, restPitch(), type.elevationSpeed);
             return;
         }
@@ -1224,10 +1287,15 @@ public class VehicleEntity extends Entity {
         }
         turretYaw = Mth.approachDegrees(turretYaw, wantYaw, type.traverse);
         if (type.traverseLimit > 0) {
-            float centre = getYRot() + (type.sideGuns ? -90f : 0f);
+            float centre = getYRot() + (type.sideGuns ? -90f : type.rearGun ? 180f : 0f);
             turretYaw = centre + Mth.clamp(Mth.wrapDegrees(turretYaw - centre), -type.traverseLimit, type.traverseLimit);
         }
         gunPitch = (float) approach(gunPitch, target, type.elevationSpeed);
+    }
+
+    /** Where the turret faces with nobody on it: ahead, or back for a ramp gun. */
+    private float turretRest() {
+        return getYRot() + (type.rearGun ? 180f : 0f);
     }
 
     /** Where the gun points with nobody on it (level, or the mortar's lowest setting). */
@@ -1365,7 +1433,7 @@ public class VehicleEntity extends Entity {
         if (type.remote && operator() != null) OPERATED.put(operator(), this);
         if (type.fixedWing && !isControlledByLocalInstance()) throttle = entityData.get(THROTTLE);
         if (type.remote) terminal = entityData.get(TERMINAL).orElse(null);
-        if (type.bowRamp) ramp = Mth.approach(ramp, rampDown() ? 1f : 0f, 0.06f);
+        if (type.bowRamp || type.rearRamp) ramp = Mth.approach(ramp, rampDown() ? 1f : 0f, 0.06f);
         double fwdSpeed = isControlledByLocalInstance() ? speed
                 : measuredSpeed * Math.signum(forward(getYRot()).dot(new Vec3(getX() - xo, 0, getZ() - zo)) + 1e-9);
         wheelSpin += (float) (fwdSpeed / type.wheelRadius * Mth.RAD_TO_DEG);
@@ -1457,9 +1525,7 @@ public class VehicleEntity extends Entity {
         float roll = ground ? 0f : Mth.clamp(turn * 16f, -bank, bank);
         tiltPitch += (Mth.clamp(pitch, -35f, 35f) - tiltPitch) * 0.15f;
         tiltRoll += (roll - tiltRoll) * 0.12f;
-        Vec3 c = position();
-        HitResult hit = level().clip(new ClipContext(c.add(0, 0.5, 0), c.add(0, -256, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
-        altitude = hit.getType() == HitResult.Type.MISS ? 256 : Math.max(0, c.y - hit.getLocation().y);
+        altitude = groundClearance();
         if (engineRunning() && type.jet()) {
             // hot exhaust trailing behind the nozzles, the afterburner's flame right behind them
             Vec3 e0 = exhaust();
@@ -1494,6 +1560,13 @@ public class VehicleEntity extends Entity {
         }
     }
 
+    /** Height above the ground (or water) right below, up to 256. */
+    public double groundClearance() {
+        Vec3 c = position();
+        HitResult hit = level().clip(new ClipContext(c.add(0, 0.5, 0), c.add(0, -256, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
+        return hit.getType() == HitResult.Type.MISS ? 256 : Math.max(0, c.y - hit.getLocation().y);
+    }
+
     /** Aircraft: nose down when flying forwards, banking into turns, exhaust, rotor downwash, damage smoke. */
     private void aircraftVisuals(double fwdSpeed) {
         visualY = prevVisualY = getY();
@@ -1508,7 +1581,7 @@ public class VehicleEntity extends Entity {
         Vec3 c = position();
         HitResult hit = level().clip(new ClipContext(c.add(0, 0.5, 0), c.add(0, -256, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         altitude = hit.getType() == HitResult.Type.MISS ? 256 : Math.max(0, c.y - hit.getLocation().y);
-        if (engineRunning() && tickCount % 3 == 0 && !type.handheld) {
+        if (engineRunning() && tickCount % 3 == 0 && !type.handheld && !type.tiltrotor) {
             for (int sg = -1; sg <= 1; sg += 2) {
                 Vec3 ex = worldPoint(type.at(sg * 0.72, 2.02, -1.66));
                 level().addParticle(ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.02, 0);
@@ -1523,7 +1596,7 @@ public class VehicleEntity extends Entity {
                 level().addParticle(ParticleTypes.WHITE_ASH, g.x + Math.cos(a) * 0.5, g.y + 0.05, g.z + Math.sin(a) * 0.5,
                         Math.cos(a) * 0.08, 0.01, Math.sin(a) * 0.08);
             }
-        } else if (rotor > 0.6f && altitude < 9 * type.scale && hit.getType() != HitResult.Type.MISS) {
+        } else if (rotor > 0.6f && nacelle < 0.5f && altitude < 9 * type.scale && hit.getType() != HitResult.Type.MISS) {
             Vec3 g = hit.getLocation();
             boolean water = level().getFluidState(BlockPos.containing(g.x, g.y - 0.1, g.z)).is(net.minecraft.tags.FluidTags.WATER);
             int n = (int) (rotor * (9 - altitude / type.scale) * 0.5) + 1;
@@ -1536,7 +1609,7 @@ public class VehicleEntity extends Entity {
         }
         float hp = getHealth() / maxHealth();
         if (hp < 0.5f && random.nextFloat() < (0.6f - hp)) {
-            Vec3 eng = type.handheld ? worldPoint(new Vec3(0, 0.2, 0)) : worldPoint(type.at(random.nextBoolean() ? 0.72 : -0.72, 2.2, -0.6));
+            Vec3 eng = type.handheld ? worldPoint(new Vec3(0, 0.2, 0)) : type.tiltrotor ? worldPoint(type.at(random.nextBoolean() ? 2.3 : -2.3, 1.7, 0.1)) : worldPoint(type.at(random.nextBoolean() ? 0.72 : -0.72, 2.2, -0.6));
             level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.06, 0);
             if (hp < 0.2f && random.nextFloat() < 0.2f) level().addParticle(ParticleTypes.FLAME, eng.x, eng.y, eng.z, 0, 0.02, 0);
         }
@@ -1603,6 +1676,11 @@ public class VehicleEntity extends Entity {
             setFuel(getFuel() - type.idleFuel - fuelUse() * load);
         }
         if (type.aircraft) tickAircraft();
+        if (type.tiltrotor) {
+            // the server needs the height too: the pilot's nacelle switch is checked here
+            if (tickCount % 5 == 0) altitude = groundClearance();
+            checkRotorGround();
+        }
         if (type.fixedWing) entityData.set(THROTTLE, throttle);
         if (type.remote) tickRemote();
         mainTimer = Math.max(0f, mainTimer - 1f);
@@ -1640,7 +1718,7 @@ public class VehicleEntity extends Entity {
                 }
             }
         }
-        if (rotor > 0.4f && tickCount % 4 == 0 && !type.fixedWing && !type.handheld) rotorStrike();
+        if (rotor > 0.4f && tickCount % 4 == 0 && !type.fixedWing && !type.handheld && !type.tiltrotor) rotorStrike();
         if (pilot instanceof ServerPlayer sp && has(VehicleUpgrade.HELI_SIGHT) && tickCount % 10 == 0) thermalSight(sp, 96);
     }
 
@@ -1764,6 +1842,10 @@ public class VehicleEntity extends Entity {
             }
             case RECON, RADAR -> toggleSensor(p);
             case ORBIT -> toggleOrbit(p);
+            case TILT -> {
+                if (onGround() && !tiltForward()) dismountTroops(p);
+                else if (p == getControllingPassenger()) toggleTilt(p);
+            }
             case AFTERBURNER -> {
                 if (p != getControllingPassenger()) return;
                 boolean on = !afterburnerOn();
@@ -1984,7 +2066,7 @@ public class VehicleEntity extends Entity {
         int n = 0;
         // out of the back door, or down the bow ramp of a landing craft
         double dir = type.bowRamp ? 1 : -1;
-        if (type.bowRamp) entityData.set(RAMP, RAMP_TICKS);
+        if (type.bowRamp || type.rearRamp) entityData.set(RAMP, RAMP_TICKS);
         for (Entity e : back) {
             Vec3 spot = worldPoint(new Vec3(n % 2 == 0 ? -0.7 : 0.7, 0, dir * (type.length / 2 + 0.9 + (n / 2) * 1.0)));
             e.stopRiding();
@@ -2000,7 +2082,7 @@ public class VehicleEntity extends Entity {
         }
         Vec3 door = worldPoint(new Vec3(0, 1, dir * type.length / 2));
         level().playSound(null, door.x, door.y, door.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 1f, 0.6f);
-        p.displayClientMessage(Component.translatable(type.bowRamp ? "message.modernarms.vehicle.dismount.ramp" : "message.modernarms.vehicle.dismount", n), true);
+        p.displayClientMessage(Component.translatable(type.bowRamp || type.rearRamp ? "message.modernarms.vehicle.dismount.ramp" : "message.modernarms.vehicle.dismount", n), true);
     }
 
     public void toggleLight(Player p) {
@@ -2224,6 +2306,7 @@ public class VehicleEntity extends Entity {
 
     /** A gunship's guns only reach out to the left: is the shooter looking that way? */
     public boolean bears(LivingEntity shooter) {
+        if (type.rearGun) return shooter.getLookAngle().dot(forward(getYRot())) < -0.25;
         return !type.sideGuns || shooter.getLookAngle().dot(rotate(new Vec3(-1, 0, 0), getYRot())) > 0.25;
     }
 
@@ -2960,7 +3043,20 @@ public class VehicleEntity extends Entity {
             Vec3 ring = rotate(type.turretRing, getYRot());
             return ring.add(rotate(seat.subtract(type.turretRing), turretYaw)).add(0, smooth, 0);
         }
+        if (type.aircraft && level().isClientSide && (tiltPitch != 0f || tiltRoll != 0f)) seat = pitchAndRoll(seat, tiltPitch, tiltRoll);
         return rotate(seat, getYRot()).add(0, smooth, 0);
+    }
+
+    /**
+     * A point of the airframe as the renderer tilts it (nose up or down, banked): the seats go with the cockpit, or
+     * on a long aircraft the pilot's eye would end up in the roof or the floor as the nose pitches.
+     */
+    static Vec3 pitchAndRoll(Vec3 p, float pitch, float roll) {
+        double r = roll * Mth.DEG_TO_RAD, cr = Math.cos(r), sr = Math.sin(r);
+        // design x runs the other way to the renderer's (its mesh is mirrored): the roll turns it the other way round
+        double x = p.x * cr + p.y * sr, y = -p.x * sr + p.y * cr, z = p.z;
+        double a = -pitch * Mth.DEG_TO_RAD, ca = Math.cos(a), sa = Math.sin(a);
+        return new Vec3(x, y * ca - z * sa, y * sa + z * ca);
     }
 
     @Override
@@ -3113,6 +3209,10 @@ public class VehicleEntity extends Entity {
         tag.putBoolean("Sensor", sensorOn());
         if (type.fixedWing) tag.putFloat("Throttle", throttle);
         if (afterburnerOn()) tag.putBoolean("Afterburner", true);
+        if (type.tiltrotor) {
+            tag.putBoolean("TiltForward", tiltForward());
+            tag.putFloat("Nacelle", nacelle);
+        }
         if (type.remote) {
             tag.putBoolean("Orbit", orbiting());
             if (terminal != null) tag.putLong("Terminal", terminal.asLong());
@@ -3131,6 +3231,8 @@ public class VehicleEntity extends Entity {
         entityData.set(SENSOR, tag.getBoolean("Sensor"));
         throttle = tag.getFloat("Throttle");
         entityData.set(AFTERBURNER, tag.getBoolean("Afterburner"));
+        entityData.set(TILT_FWD, tag.getBoolean("TiltForward"));
+        nacelle = prevNacelle = tag.getFloat("Nacelle");
         entityData.set(ORBIT, tag.getBoolean("Orbit"));
         terminal = tag.contains("Terminal") ? BlockPos.of(tag.getLong("Terminal")) : null;
         fpvPilot = tag.hasUUID("FpvPilot") ? tag.getUUID("FpvPilot") : null;

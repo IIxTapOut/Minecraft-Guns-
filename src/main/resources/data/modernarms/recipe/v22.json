@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BEB",
+    "GXG",
+    "IEI"
+  ],
+  "key": {
+    "B": {
+      "item": "modernarms:rotor_blade"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "modernarms:v22",
+    "count": 1
+  }
+}

@@ -54,7 +54,9 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
     private final java.util.List<ModelPart> props = new java.util.ArrayList<>();
     /** A quadcopter's lifting propellers (lift_0, lift_1, ...), turning about the vertical. */
     private final java.util.List<ModelPart> lifts = new java.util.ArrayList<>();
-    private static final float RAMP_ANGLE = 104f;
+    /** A tilt-rotor's engine nacelles, swinging from straight up to forward. */
+    private ModelPart nacelleL, nacelleR;
+    private static final float RAMP_ANGLE = 104f, REAR_RAMP_ANGLE = 24f;
     /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
     private final float bipodCollar;
     private static final float BIPOD_MODEL_ELEVATION = 60f;
@@ -111,6 +113,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         prop = byName.get("prop");
         for (int i = 0; byName.get("prop_" + i) != null; i++) props.add(byName.get("prop_" + i));
         for (int i = 0; byName.get("lift_" + i) != null; i++) lifts.add(byName.get("lift_" + i));
+        nacelleL = byName.get("nacelle_l");
+        nacelleR = byName.get("nacelle_r");
         // drone missiles under the wings: as many as are loaded
         for (int i = 0; i < 2; i++) {
             ModelPart m = byName.get("msl_" + i);
@@ -124,7 +128,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             if (m != null) toggles.add(new Toggle(m, v -> n < v.getAmmo(VehicleWeapon.BOMB)));
         }
         // a jet folds its landing gear away once it is up, the afterburner flame shows while it burns
-        if (type.jet()) {
+        if (type.jet() || type.tiltrotor) {
             for (Map.Entry<String, ModelPart> e : byName.entrySet()) {
                 String n = e.getKey();
                 if ((n.startsWith("gear_") || n.startsWith("wheel_")) && !n.contains("_s")) toggles.add(new Toggle(e.getValue(), VehicleEntity::gearDown));
@@ -220,11 +224,17 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         if (prop != null) prop.zRot = Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * Mth.DEG_TO_RAD * 3f;
         for (int i = 0; i < props.size(); i++)
             props.get(i).zRot = (Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * 3f + i * 23f) * Mth.DEG_TO_RAD * (i % 2 == 0 ? 1 : -1);
+        if (nacelleL != null) {
+            float n = Mth.lerp(pt, v.prevNacelle, v.nacelle) * 90f * Mth.DEG_TO_RAD;
+            nacelleL.xRot = n;
+            nacelleR.xRot = n;
+        }
         for (int i = 0; i < lifts.size(); i++)
             lifts.get(i).yRot = (Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * 4f + i * 37f) * Mth.DEG_TO_RAD * (i % 2 == 0 ? 1 : -1);
         if (ramp != null) {
             float r = Mth.lerp(pt, v.prevRamp, v.ramp);
-            ramp.xRot = -r * r * (3 - 2 * r) * RAMP_ANGLE * Mth.DEG_TO_RAD;
+            float eased = r * r * (3 - 2 * r);
+            ramp.xRot = type.rearRamp ? eased * REAR_RAMP_ANGLE * Mth.DEG_TO_RAD : -eased * RAMP_ANGLE * Mth.DEG_TO_RAD;
         }
 
         int overlay = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(hurt > 4));

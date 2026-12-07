@@ -227,6 +227,22 @@ public enum VehicleType {
             .camera(10f).wheels(2.4, 1.2, 0.3).engine(0.9f).ability(Ability.DISMOUNT).boat(0.5).bowRamp()
             .exhaust(new Vec3(1.2, 2.0, -3.3))),
     /**
+     * V-22 Osprey tilt-rotor: takes off and lands like a helicopter, then swings its nacelles forward and flies on as
+     * an aeroplane, much faster. Two pilots up front, a gunner on the ramp gun in the tail and eight troops in the
+     * cabin, who get out down the rear ramp.
+     */
+    OSPREY(new Builder("v22").size(1.3f, 1.25f, 5.0f).health(260f).armor(0.4f, 0.85f)
+            .drive(1.4, 0.03, 0.04, 2.4f, 0.6f).fuel(420f, 0.03f, 0.005f)
+            .seats(new Vec3(0.24, 0.58, 1.92), new Vec3(-0.24, 0.58, 1.92), new Vec3(0, 0.5, -1.55),
+                    new Vec3(0.34, 0.52, 1.0), new Vec3(-0.34, 0.52, 1.0), new Vec3(0.34, 0.52, 0.45), new Vec3(-0.34, 0.52, 0.45),
+                    new Vec3(0.34, 0.52, -0.1), new Vec3(-0.34, 0.52, -0.1), new Vec3(0.34, 0.52, -0.65), new Vec3(-0.34, 0.52, -0.65))
+            .enclosed(11).gunner(2)
+            .weapons(VehicleWeapon.HMG)
+            .turretRing(new Vec3(0, 0.62, -1.75))
+            .turret(new Vec3(0, 0.78, -1.75), 25f, 20f, 15f, 45f, 0.35).traverseLimit(70f).rearGun()
+            .scale(2.8).span(8.6).hitWidth(4.0)
+            .camera(20f).wheels(1.6, 0.7, 0.2).tiltrotor().rearRamp().engine(0.85f).ability(Ability.TILT)),
+    /**
      * Small FPV quadcopter for reconnaissance, flown with a handheld controller: the pilot stands still and sees
      * through the drone's camera. Unarmed: it marks targets (also as the map target for the artillery) and scans
      * an area for hostiles. Quick and nimble, but a battery lasts only a few minutes and one hit brings it down.
@@ -360,6 +376,12 @@ public enum VehicleType {
     public final boolean fixedWing;
     /** Unmanned: flown from a drone terminal, nobody rides it. */
     public final boolean remote;
+    /** Tilt-rotor: hovers like a helicopter, the nacelles swing forward to fly as an aeroplane (see VehicleEntity#nacelle). */
+    public final boolean tiltrotor;
+    /** A ramp in the tail that lowers when the troops get out (drawn as the part "ramp"). */
+    public final boolean rearRamp;
+    /** The turret's gun points out of the back (ramp gun): its limits are counted from the tail. */
+    public final boolean rearGun;
     /** Unmanned and flown with a handheld controller instead of a terminal (short range, the pilot stands still). */
     public final boolean handheld;
 
@@ -443,7 +465,9 @@ public enum VehicleType {
     public final Vec3 sightPoint;
 
     public enum Ability {
-        NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR, ORBIT, AFTERBURNER;
+        NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR, ORBIT, AFTERBURNER,
+        /** Tilt-rotor: swing the nacelles between helicopter and aeroplane mode (on the ground: troops out the back). */
+        TILT;
 
         /** Abilities that are switched on and off and keep running. */
         public boolean sensor() {
@@ -470,7 +494,7 @@ public enum VehicleType {
     VehicleType(Builder b) {
         b.applyScale();
         scale = b.scale; span = Math.max(b.span, Math.max(b.width, b.length));
-        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; handheld = b.handheld; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; sight = b.sight != null ? b.sight : deriveSight(b); sightPoint = sight == Sight.NONE ? null : b.sightPoint != null ? b.sightPoint : defaultSightPoint(b, sight); width = b.width; height = b.height; length = b.length; maxHealth = b.health;
+        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; handheld = b.handheld; tiltrotor = b.tiltrotor; rearRamp = b.rearRamp; rearGun = b.rearGun; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; sight = b.sight != null ? b.sight : deriveSight(b); sightPoint = sight == Sight.NONE ? null : b.sightPoint != null ? b.sightPoint : defaultSightPoint(b, sight); width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
         idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons; gunnerSeat = b.gunner;
@@ -490,7 +514,8 @@ public enum VehicleType {
      * <li>no view of its own for emplacements, drones (their terminal), turretless vehicles, aircraft without a
      * separate gunner (the pilot keeps the cockpit) and vehicles whose weapons all fire along the nose, drop or are
      * sent off to map coordinates;</li>
-     * <li>{@link Sight#NONE} too for a gunner out in the open (pintle MG on a jeep or boat: he looks over the gun);</li>
+     * <li>{@link Sight#NONE} too for a gunner out in the open (pintle MG on a jeep or boat, the MG on an aircraft's
+     * rear ramp: he looks over the gun);</li>
      * <li>{@link Sight#LAUNCHER} when the turret carries artillery rockets;</li>
      * <li>{@link Sight#CAMERA} for an aircraft's gunner (sensor turret) and for a gunner sitting in the hull well
      * below the turret ring (remote weapon station on the roof);</li>
@@ -501,7 +526,7 @@ public enum VehicleType {
         if (b.emplacement || b.remote || b.gunPivot == null || b.weapons == null) return Sight.NONE;
         List<VehicleWeapon> aimed = b.weapons.stream().filter(w -> !w.fixedForward() && !w.dropped() && !w.ballistic()).toList();
         if (aimed.isEmpty() || b.seats == null || b.seats.isEmpty()) return Sight.NONE;
-        if (b.aircraft) return b.gunner >= 0 ? Sight.CAMERA : Sight.NONE;
+        if (b.aircraft) return b.gunner >= 0 && !b.rearGun ? Sight.CAMERA : Sight.NONE;
         int seat = Math.max(b.gunner, 0);
         if (seat >= b.enclosed || seat >= b.seats.size()) return Sight.NONE;
         if (aimed.stream().anyMatch(VehicleWeapon::rocketArtillery)) return Sight.LAUNCHER;
@@ -544,7 +569,7 @@ public enum VehicleType {
 
     private static final class Builder {
         final String id;
-        boolean tracked, lampOnTurret, aircraft, emplacement, fixedWing, remote, handheld;
+        boolean tracked, lampOnTurret, aircraft, emplacement, fixedWing, remote, handheld, tiltrotor, rearRamp, rearGun;
         float traverseLimit;
         float width, height, length, health, armorClass, explosionFactor, turnRate, step, fuelCap, fuelUse, idle;
         double maxSpeed, accel, brake, muzzle, axle, halfTrack, wheelR;
@@ -636,6 +661,9 @@ public enum VehicleType {
         Builder fixedWing() { aircraft = true; fixedWing = true; return this; }
         Builder remote() { remote = true; return this; }
         Builder handheld() { handheld = true; return this; }
+        Builder tiltrotor() { aircraft = true; tiltrotor = true; return this; }
+        Builder rearRamp() { rearRamp = true; return this; }
+        Builder rearGun() { rearGun = true; return this; }
         /** A piloted aeroplane. */
         Builder jet() { return fixedWing(); }
         Builder traverseLimit(float deg) { traverseLimit = deg; return this; }

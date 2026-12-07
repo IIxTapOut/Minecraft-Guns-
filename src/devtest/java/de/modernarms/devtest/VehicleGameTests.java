@@ -1066,6 +1066,66 @@ public class VehicleGameTests {
         });
     }
 
+    /**
+     * V-22: troops leave over the rear ramp on the ground; the nacelles only swing forward with room under the rotors,
+     * as an aeroplane it is much faster; forward nacelles touching the ground break the blades.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "osprey")
+    public static void ospreySwingsItsNacellesAndUnloadsOverTheRamp(GameTestHelper h) {
+        backstop(h);
+        var level = h.getLevel();
+        var r = level.getRecipeManager().byKey(ModernArms.id("v22"));
+        h.assertTrue(r.isPresent() && r.get().value().getResultItem(level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.OSPREY).get()), "recipe");
+        VehicleType t = VehicleType.OSPREY;
+        h.assertTrue(t.tiltrotor && t.aircraft && t.rearRamp && t.rearGun && t.seats.size() == 11, "tilt-rotor, eleven aboard");
+        VehicleEntity v = spawn(h, t, new Vec3(4.5, 2, 12.5), 0f);
+        v.setFuel(100f);
+        ServerPlayer p = player(h);
+        Mob[] crew = new Mob[4];
+        // let it settle on its wheels first (with a player at the controls the server leaves the flying to his client)
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(v.onGround(), "standing on its wheels");
+            p.startRiding(v, true);
+            for (int i = 0; i < crew.length; i++) {
+                crew[i] = EntityType.VILLAGER.create(level);
+                crew[i].moveTo(v.position());
+                level.addFreshEntity(crew[i]);
+                crew[i].startRiding(v, true);
+            }
+            h.assertTrue(v.getPassengers().size() == 5, "pilot, co-pilot, ramp gunner, two troops: " + v.getPassengers().size());
+            // on the ground the ability key opens the ramp: the troops walk out behind, the crew stays
+            v.ability(p, false);
+            h.assertTrue(v.rampDown(), "the ramp is down");
+            h.assertTrue(crew[0].isPassenger() && crew[1].isPassenger(), "the crew stays aboard");
+            for (int i = 2; i < 4; i++) {
+                h.assertTrue(!crew[i].isPassenger(), "troop " + i + " is out");
+                double back = crew[i].getZ() - v.getZ();
+                h.assertTrue(back < -t.length / 2, "out of the back: " + back);
+            }
+            h.assertTrue(!v.tiltForward(), "the ramp key does not swing the nacelles on the ground");
+            // airborne, but too low: the nacelles stay up
+            v.setOnGround(false);
+            v.altitude = 3;
+            v.ability(p, false);
+            h.assertTrue(!v.tiltForward(), "too low for the swing");
+            v.altitude = 20;
+            v.ability(p, false);
+            h.assertTrue(v.tiltForward(), "nacelles going forward");
+            h.assertTrue(!v.planeMode(), "not at once");
+            double heli = v.maxSpeed();
+            v.nacelle = 1f;
+            h.assertTrue(v.planeMode() && v.maxSpeed() > heli * 1.4, "as an aeroplane: " + v.maxSpeed() + " vs " + heli);
+            float hp = v.getHealth();
+            // still on its wheels: the blades hit the ground (the pilot gets out so the server moves it)
+            p.stopRiding();
+            h.runAfterDelay(35, () -> {
+                h.assertTrue(v.getHealth() <= hp - t.maxHealth * 0.2f, "rotor strike: " + (hp - v.getHealth()));
+                h.assertTrue(!v.tiltForward(), "nacelles back up");
+                h.succeed();
+            });
+        });
+    }
+
     @GameTest(template = RANGE, timeoutTicks = 60)
     public static void helicopterUpgradesAndFlares(GameTestHelper h) {
         VehicleEntity v = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 6.5), 0f);

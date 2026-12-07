@@ -1491,3 +1491,29 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in FPV.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- V-22 Osprey tilt-rotor
+shaped('v22', ['BEB', 'GXG', 'IEI'], {'B': M('rotor_blade'), 'E': M('engine'), 'G': 'minecraft:glass_pane', 'X': X, 'I': I}, M('v22'))
+OSPREY = {
+    'item.modernarms.v22': ('Kipprotor-Flugzeug V-22 Osprey', 'V-22 Osprey Tilt-Rotor'),
+    'entity.modernarms.v22': ('Kipprotor-Flugzeug V-22 Osprey', 'V-22 Osprey Tilt-Rotor'),
+    'message.modernarms.tilt.too_low': ('Erst auf %s m Höhe steigen – sonst schlagen die Rotoren auf', 'Climb to %s m first – or the rotors hit the ground'),
+    'message.modernarms.tilt.plane': ('Gondeln schwenken nach vorn – Flugzeugmodus', 'Nacelles swinging forward – aeroplane mode'),
+    'message.modernarms.tilt.heli': ('Gondeln schwenken hoch – Hubschraubermodus', 'Nacelles swinging up – helicopter mode'),
+    'message.modernarms.tilt.strike': ('Rotoren am Boden! Schwerer Schaden', 'Rotors struck the ground! Heavy damage'),
+    'hud.modernarms.tilt.mode_heli': ('HUBSCHRAUBER', 'HELICOPTER'),
+    'hud.modernarms.tilt.mode_moving': ('GONDELN %s°', 'NACELLES %s°'),
+    'hud.modernarms.tilt.mode_plane': ('FLUGZEUG · Schub %s %%', 'AEROPLANE · throttle %s %%'),
+    'hud.modernarms.tilt.plane_help': ('W/S Schub · A/D Kurve · Leertaste/Strg steigen/sinken · H Gondeln hoch',
+                                       'W/S throttle · A/D turn · Space/Ctrl climb/dive · H nacelles up'),
+    'hud.modernarms.tilt.heli_help': ('H: Gondeln nach vorn (Flugzeugmodus)', 'H: nacelles forward (aeroplane mode)'),
+    'hud.modernarms.tilt.stall': ('STRÖMUNGSABRISS – Schub geben', 'STALL – more throttle'),
+    'hud.modernarms.tilt.low': ('ROTOREN – ZU NIEDRIG!', 'ROTORS – TOO LOW!'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in OSPREY.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

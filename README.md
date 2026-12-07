@@ -411,6 +411,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Raketenwerfer** (6×6-LKW) | 2, geschützt in der Kabine | Werfer mit 12 Rohren für Artillerieraketen | 180 (240 mit Panzerkabine) | keine (Bausatz: leicht) | 90 % (68 %) | 180 l |
 | **Kampfhubschrauber** | 2 im Tandem-Cockpit, geschützt | 30-mm-Bordkanone im Kinnturm, 70-mm-Raketen (optional Lenkraketen) | 160 (220 mit Cockpitpanzerung) | leicht (Bausatz: mittel) | 90 % (72 %) | 240 l |
 | **Leichter Hubschrauber AH-6** | 6 (2 Piloten, 4 außen auf den Bänken), offen | 2 Miniguns 7,62 mm und 70-mm-Raketen | 90 | keine | 100 % | 150 l |
+| **Kipprotor-Flugzeug V-22 Osprey** | 11 (2 Piloten, Schütze an der Heckrampe, 8 in der Kabine), geschützt | .50 BMG an der Heckrampe (nach hinten) | 260 | leicht | 85 % | 420 l |
 | **MRAP** | 6 (Fahrer, Schütze an der Waffenstation, 4 hinten), alle geschützt | Waffenstation: .50 BMG und 40-mm-Granatwerfer | 170 | leicht | 40 % | 120 l |
 | **Spähwagen Fennek** | 3, geschützt | Waffenstation: 40-mm-Granatwerfer und .50 BMG | 110 | leicht | 60 % | 90 l |
 | **Radpanzer Stryker MGS** (8×8) | 3, geschützt | 105-mm-Kanone (AP oder HE), koaxiales MG | 220 (260 mit Gitter) | mittel | 50 % (40 %) | 170 l |
@@ -493,6 +494,7 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 | **Kampfpanzer** (Richtschütze) | **Wärmebildgerät** an/aus: graues Bild mit Nachtsicht, Lebewesen im Visier (bis 128 Blöcke) leuchten weiß auf. |
 | **Schützenpanzer** (Fahrer oder Schütze) | **Absitzen**: alle hinten im Kampfraum steigen über die Heckklappe aus und stehen in zwei Reihen hinter dem Fahrzeug. |
 | **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
+| **V-22 Osprey** (Pilot) | In der Luft: **Gondeln schwenken** (Hubschrauber ↔ Flugzeug). Am Boden: **Heckrampe** auf, die Kabine sitzt ab. |
 | **MRAP** / **Amphibienpanzer** | **Absitzen** wie beim Schützenpanzer (über die Hecktür bzw. -rampe). |
 | **Landungsboot** | **Rampe runter**: die Bugrampe klappt auf den Strand, die Soldaten stürmen nach vorn hinaus. Nach 5 s geht sie wieder hoch. |
 | **Raketenwerfer**, **Panzerhaubitze 2000**, **M270**, **Mörser** | Wechsel zwischen **Artilleriesicht** und **Direktsicht** (siehe oben). |
@@ -727,6 +729,23 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 * Bau: `Rotorblatt ×3` / `Glasscheibe Motor Glasscheibe` / `Eisenblock – Eisenblock` (kein Bauplan nötig).
 * Umbau: **Täuschkörperwerfer** am Heckausleger (**R**, wie beim Kampfhubschrauber).
 
+**Kipprotor-Flugzeug V-22 Osprey** (Hubschrauber und Flugzeug in einem)
+* **Hubschraubermodus** (Gondeln senkrecht): startet und landet senkrecht, schwebt und fliegt wie ein
+  Hubschrauber (Leertaste/Strg steigen und sinken, W/S neigen, A/D drehen), bis ~100 km/h. Die großen Rotoren
+  brauchen ein paar Sekunden zum Hochlaufen.
+* **Flugzeugmodus:** In der Luft (ab **8 m** über Grund) schwenkt **H** die Triebwerksgondeln in 3 s nach vorn.
+  Dann fliegt die Osprey auf ihren Flügeln wie ein Flugzeug: W/S stellen den **Schub**, sie folgt dem Blick,
+  bis ~150 km/h. Wird sie zu langsam, reißt die Strömung ab. **H** schwenkt die Gondeln wieder hoch –
+  vor der Landung nicht vergessen: **Gondeln vorn und Räder am Boden** zerschlagen die Rotorblätter (schwerer Schaden,
+  die Gondeln gehen von selbst hoch). Das HUD zeigt Modus, Gondelwinkel und Warnungen.
+* **Plätze:** 2 Piloten im Cockpit, ein **MG-Schütze an der Heckrampe** (schießt nach hinten, schaut über das MG),
+  8 Soldaten auf den Bänken der Kabine.
+* **Absetzen:** Am Boden öffnet **H** die **Heckrampe** – alle in der Kabine laufen hinten hinaus, Piloten und
+  Schütze bleiben an Bord.
+* Munition: **.50 BMG**. Bau: `Rotorblatt Motor Rotorblatt` / `Glasscheibe Eisenblock Glasscheibe` /
+  `Eisenbarren Motor Eisenbarren`.
+* Umbau: **Täuschkörperwerfer** an den Fahrwerksverkleidungen (**R**, wie beim Kampfhubschrauber).
+
 **Raketenwerfer (Artillerie)**
 * Schau mit dem Fadenkreuz auf den Boden, wo die Raketen einschlagen sollen: Der Werfer schwenkt selbst
   dorthin und **errechnet die Rohrerhöhung** für die Entfernung (Reichweite etwa **250 Blöcke**). Der Kreis
@@ -770,6 +789,7 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 | Kampfhubschrauber | Täuschkörperwerfer | **R** stößt Täuschkörper aus: Lenkraketen in bis zu 48 Blöcken verlieren ihr Ziel. 6 Salven, Nachladen mit Täuschkörpern |
 | Kampfhubschrauber | Rumpf-Zusatztanks | +120 l |
 | AH-6 | Täuschkörperwerfer | am Heckausleger, wie beim Kampfhubschrauber |
+| V-22 Osprey | Täuschkörperwerfer | an den Fahrwerksverkleidungen, wie beim Kampfhubschrauber |
 | MRAP / Fennek / Stryker / Gepard | Nebelwurfanlage | wie beim Kampfpanzer |
 | MRAP | Suchscheinwerfer | auf dem Dach |
 | Fennek / Gepard | Tarnnetz | wie beim Kampfpanzer |
@@ -904,7 +924,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 145 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 146 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -917,6 +937,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=crew` ein Soldat fährt den Jeep und fliegt den Hubschrauber, du als Schütze mit G-Befehlen und Platztausch,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
+  `-Pscene=osprey` die V-22: Rampe mit absitzenden Soldaten, Steigflug, Gondeln schwenken, Flugzeugmodus und Cockpit,
   `-Pscene=littlebird` der AH-6 mit Soldaten auf den Bänken, Minigun- und Raketenfeuer und Cockpit,
   `-Pscene=missile` der schwere Raketenwerfer: Behälter aufrichten, Start und Einschlag 300 Blöcke weiter,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,

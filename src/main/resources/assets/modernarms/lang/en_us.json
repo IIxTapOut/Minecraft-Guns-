@@ -759,5 +759,18 @@
   "message.modernarms.fpv.map_target": "Map target set: X %s  Z %s",
   "message.modernarms.fpv.scan_nothing": "No ground in view",
   "message.modernarms.fpv.scan": "Recon (%5$s m): %1$s mercenaries, %2$s vehicles, %3$s emplacements, %4$s monsters – marked for 30 s",
-  "message.modernarms.fpv.scan_base": "Mercenary base %s m from the point: %s"
+  "message.modernarms.fpv.scan_base": "Mercenary base %s m from the point: %s",
+  "item.modernarms.v22": "V-22 Osprey Tilt-Rotor",
+  "entity.modernarms.v22": "V-22 Osprey Tilt-Rotor",
+  "message.modernarms.tilt.too_low": "Climb to %s m first – or the rotors hit the ground",
+  "message.modernarms.tilt.plane": "Nacelles swinging forward – aeroplane mode",
+  "message.modernarms.tilt.heli": "Nacelles swinging up – helicopter mode",
+  "message.modernarms.tilt.strike": "Rotors struck the ground! Heavy damage",
+  "hud.modernarms.tilt.mode_heli": "HELICOPTER",
+  "hud.modernarms.tilt.mode_moving": "NACELLES %s°",
+  "hud.modernarms.tilt.mode_plane": "AEROPLANE · throttle %s %%",
+  "hud.modernarms.tilt.plane_help": "W/S throttle · A/D turn · Space/Ctrl climb/dive · H nacelles up",
+  "hud.modernarms.tilt.heli_help": "H: nacelles forward (aeroplane mode)",
+  "hud.modernarms.tilt.stall": "STALL – more throttle",
+  "hud.modernarms.tilt.low": "ROTORS – TOO LOW!"
 }

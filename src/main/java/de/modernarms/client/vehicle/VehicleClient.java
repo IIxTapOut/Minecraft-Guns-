@@ -294,6 +294,21 @@ public final class VehicleClient {
         if (v.type.aircraft) {
             Component alt = Component.translatable("hud.modernarms.vehicle.altitude", Math.round(v.altitude));
             g.drawString(font, alt, x + pw - font.width(alt), y + 54, 0xFFFFFFFF, true);
+            if (v.type.tiltrotor) {
+                // which way the nacelles stand, and what that means for the pilot
+                Component mode = v.planeMode() ? Component.translatable("hud.modernarms.tilt.mode_plane", Math.round(v.throttle * 100))
+                        : v.nacelle > 0f ? Component.translatable("hud.modernarms.tilt.mode_moving", Math.round(v.nacelle * 90))
+                        : Component.translatable("hud.modernarms.tilt.mode_heli");
+                g.drawString(font, mode, x, y - 40, v.planeMode() ? 0xFF9FD7FF : 0xFFDDDDDD, true);
+                if (driver && v.planeMode()) g.drawString(font, Component.translatable("hud.modernarms.tilt.plane_help"), x, y - 52, 0xFF9A9A9A, true);
+                else if (driver && !v.onGround() && v.nacelle == 0f && v.altitude > TILT_HINT_ALT)
+                    g.drawString(font, Component.translatable("hud.modernarms.tilt.heli_help"), x, y - 52, 0xFF9A9A9A, true);
+                boolean blink = (v.tickCount / 6) % 2 == 0;
+                if (driver && v.planeMode() && !v.onGround() && v.measuredSpeed < v.stallSpeed() && blink)
+                    g.drawCenteredString(font, Component.translatable("hud.modernarms.tilt.stall"), w / 2, h / 2 - 40, 0xFFFF5040);
+                if (driver && v.nacelle > 0.4f && !v.onGround() && v.altitude < 6 && blink)
+                    g.drawCenteredString(font, Component.translatable("hud.modernarms.tilt.low"), w / 2, h / 2 - 52, 0xFFFF5040);
+            }
             if (driver && v.engineRunning() && v.rotor < de.modernarms.vehicle.Flight.LIFT_ROTOR) {
                 g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.rotor_spool", Math.round(v.rotor * 100)),
                         w / 2, h / 2 + 26, 0xFFE0A030);
@@ -440,6 +455,9 @@ public final class VehicleClient {
         g.drawCenteredString(font, Component.translatable("hud.modernarms.artillery.pod", v.podRounds(),
                 de.modernarms.vehicle.VehicleEntity.POD_TUBES), cx, cy + 24 + (v.reloadTicks() > 8 ? 12 : 0), 0xFFDDDDDD);
     }
+
+    /** Above this height the tilt-rotor's HUD reminds the pilot that the nacelles can swing forward. */
+    private static final double TILT_HINT_ALT = de.modernarms.vehicle.VehicleEntity.TILT_MIN_ALT;
 
     // ------------------------------------------------------------------ engine sound
 
