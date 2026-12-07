@@ -706,9 +706,14 @@ public final class DevAutoTest {
      * angles: front quarter, side, rear quarter, head on and from above.
      */
     private static void galleryScenes(String only) {
+        // a name ending in "+" shows that vehicle with all its upgrades fitted
         var types = new java.util.ArrayList<de.modernarms.vehicle.VehicleType>();
-        for (var t : de.modernarms.vehicle.VehicleType.values())
-            if (only.isEmpty() || java.util.Arrays.asList(only.toUpperCase(java.util.Locale.ROOT).split(",")).contains(t.name())) types.add(t);
+        var upgraded = new java.util.HashSet<de.modernarms.vehicle.VehicleType>();
+        var wanted = java.util.Arrays.asList(only.toUpperCase(java.util.Locale.ROOT).split(","));
+        for (var t : de.modernarms.vehicle.VehicleType.values()) {
+            if (only.isEmpty() || wanted.contains(t.name())) types.add(t);
+            if (wanted.contains(t.name() + "+")) { types.add(t); upgraded.add(t); }
+        }
         step(20, mc -> {
             mc.options.hideGui = true;
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -736,7 +741,17 @@ public final class DevAutoTest {
                 sp.setGameMode(GameType.SPECTATOR);
                 for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(200))) v.discard();
                 // nose towards +z (yaw 0)
-                spawned[0] = spawnVehicle(lvl, t, 0.5, 0.5, 0f);
+                var ups = upgraded.contains(t) ? java.util.Arrays.stream(de.modernarms.vehicle.VehicleUpgrade.values())
+                        .filter(u -> u.type == t).toArray(de.modernarms.vehicle.VehicleUpgrade[]::new) : new de.modernarms.vehicle.VehicleUpgrade[0];
+                spawned[0] = spawnVehicle(lvl, t, 0.5, 0.5, 0f, ups);
+                if (t.aircraft) {
+                    // a pilot in the seat: does his head fit under the canopy?
+                    var pilot = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                    pilot.moveTo(0.5, -60, 0.5);
+                    pilot.setNoAi(true);
+                    lvl.addFreshEntity(pilot);
+                    pilot.startRiding(spawned[0], true);
+                }
             }));
             for (int i = 0; i < views.length; i++) {
                 double az = Math.toRadians(views[i][0]), el = Math.toRadians(views[i][1]);
@@ -757,6 +772,7 @@ public final class DevAutoTest {
             step(4, mc -> server(mc, sp -> {
                 sp.setGameMode(GameType.CREATIVE);
                 sp.teleportTo(0.5, -59, 0.5);
+                for (var e : java.util.List.copyOf(spawned[0].getPassengers())) e.discard();
                 sp.startRiding(spawned[0], true);
                 sp.setYRot(0f);
                 sp.setYHeadRot(0f);

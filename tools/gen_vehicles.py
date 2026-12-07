@@ -275,6 +275,14 @@ class Part:
             yield from c.walk()
 
 
+def disc(part, cx, y0, y1, cz, r, mat):
+    """Round slab about a vertical axis (radar domes, hatches): three boxes make a 16-sided outline."""
+    k = 0.41
+    part.b(cx - r, cx + r, y0, y1, cz - r * k, cz + r * k, mat)
+    part.b(cx - r * k, cx + r * k, y0, y1, cz - r, cz + r, mat)
+    part.b(cx - r * 0.71, cx + r * 0.71, y0, y1, cz - r * 0.71, cz + r * 0.71, mat)
+
+
 def crew_part(parent, name, anchor):
     """A part at human scale (seats, sticks, panels, consoles): scale_vehicle moves it with its anchor instead of
     enlarging it, so the cockpit still fits a player when the airframe around it grows."""
@@ -1796,11 +1804,11 @@ def helicopter():
                 atgm.b(x + dx - 0.05, x + dx + 0.05, y - 0.07, y + 0.03, 0.5, 0.56, 'black')
         atgm.b(x - 0.2, x + 0.2, 0.92, 0.96, -0.6, 0.5, 'dark')
     flir = root.child('upg_flir')                                     # mast-mounted radar dome
-    flir.b(-0.07, 0.07, 3.3, 3.44, -0.4, -0.26, 'steel')
-    flir.b(-0.46, 0.46, 3.5, 3.72, -0.79, 0.13, 'dark')
-    flir.b(-0.38, 0.38, 3.44, 3.8, -0.71, 0.05, 'dark')
-    flir.b(-0.26, 0.26, 3.8, 3.85, -0.59, -0.07, 'dark')
-    flir.b(-0.47, 0.47, 3.58, 3.62, -0.8, 0.14, 'black')
+    flir.b(-0.07, 0.07, 3.3, 3.46, -0.4, -0.26, 'steel')
+    # the round "cheese" dome on the mast: a flat drum, rounded at its rims, a seam round its middle
+    for y0, y1, r in ((3.44, 3.5, 0.3), (3.5, 3.56, 0.4), (3.56, 3.66, 0.44), (3.66, 3.72, 0.4), (3.72, 3.77, 0.3), (3.77, 3.8, 0.17)):
+        disc(flir, 0, y0, y1, -0.33, r, 'paint')
+    disc(flir, 0, 3.6, 3.62, -0.33, 0.445, 'dark')
     fl = root.child('upg_flares')
     for sg in (-1, 1):
         x0, x1 = sorted((sg * 0.25, sg * 0.35))
@@ -3329,7 +3337,10 @@ def f35():
     body.oct(-0.06, 0.06, 1.05, 1.15, 4.15, 4.3, 0.03, 'paint')
     body.oct(-0.62, 0.62, 0.8, 1.36, -3.25, -2.7, 0.14, 'paint')
     body.oct(-0.48, 0.48, 1.42, 1.52, -2.1, 1.25, 0.04, 'paint')     # spine
-    body.b(-0.33, 0.33, 1.42, 1.62, 1.2, 1.27, 'dark')               # canopy rear frame
+    body.b(-0.29, 0.29, 1.42, 1.58, 1.2, 1.26, 'dark')               # canopy rear frame
+    # the canopy runs out into a dorsal hump that sinks into the spine
+    body.beam('hump', -0.27, 0.27, (1.21, 1.6), (-0.2, 1.49), 0.12, 'paint')
+    body.beam('hump_s', -0.38, 0.38, (1.21, 1.53), (-0.2, 1.47), 0.1, 'paint')
     body.beam('spine_aft', -0.46, 0.46, (-2.1, 1.49), (-2.9, 1.36), 0.08, 'paint')
     body.b(-0.7, 0.7, 0.74, 0.77, -1.8, 0.8, 'dark')                 # bay doors
     body.b(-0.01, 0.01, 0.73, 0.77, -1.8, 0.8, 'dark')
@@ -3346,13 +3357,16 @@ def f35():
                   lambda x: -2.2 + (x - 0.75) * 0.143, 1.0, 1.08, 'paint', steps=8, edge=0.25)
         lo, hi = sorted((side * 0.8, side * 2.6))
         body.b(lo, hi, 1.075, 1.085, -2.18, -2.0, 'dark')               # flaperons
-        # tailplanes
-        body.wing('tail_' + sd, side * 0.6, side * 2.05, lambda x: -2.75 - (x - 0.6) * 0.48,
-                  lambda x: -3.9 + (x - 0.6) * 0.07, 1.02, 1.07, 'paint', steps=5, edge=0.18)
-        # canted fins
-        fin = body.child('fin_' + sd, (side * 0.6, 1.45, -3.0), (0, 0, side * -25))
-        fin.fin('fin_' + sd + '_s', side * 0.6, 0.08, 1.45, 2.4, lambda y: -2.4 - (y - 1.45) * 0.6,
-                lambda y: -3.55 - (y - 1.45) * 0.05, 'paint', steps=5, edge=0.18)
+        # tail booms either side of the nozzle: they carry the tailplanes and the fins
+        body.oct(*sx(0.38, 0.84), 0.9, 1.3, -3.8, -3.2, 0.08, 'paint')
+        body.oct(*sx(0.44, 0.8), 0.94, 1.26, -3.95, -3.8, 0.06, 'paint')
+        # tailplanes (all-moving), pivoting on the booms
+        body.wing('tail_' + sd, side * 0.78, side * 2.05, lambda x: -2.95 - (x - 0.78) * 0.5,
+                  lambda x: -4.05 + (x - 0.78) * 0.08, 1.06, 1.11, 'paint', steps=5, edge=0.18)
+        # canted fins standing on the booms' upper edge
+        fin = body.child('fin_' + sd, (side * 0.62, 1.27, -3.0), (0, 0, side * -25))
+        fin.fin('fin_' + sd + '_s', side * 0.62, 0.08, 1.27, 2.25, lambda y: -2.35 - (y - 1.27) * 0.6,
+                lambda y: -3.6 - (y - 1.27) * 0.05, 'paint', steps=5, edge=0.18)
     body.b(2.83, 2.87, 1.0, 1.08, -1.7, -1.0, 'green')
     body.b(-2.87, -2.83, 1.0, 1.08, -1.7, -1.0, 'redlight')
     # gun fairing over the left intake
@@ -3360,9 +3374,10 @@ def f35():
     body.b(-0.65, -0.57, 1.42, 1.48, 2.6, 2.64, 'black')
     # canopy, one piece, and its frame
     can = root.child('canopy')
-    can.oct(-0.32, 0.32, 1.42, 1.96, 1.25, 2.7, 0.1, 'glass')
-    can.oct(-0.2, 0.2, 1.92, 2.04, 1.45, 2.4, 0.05, 'glass')
-    can.beam('windscreen', -0.28, 0.28, (2.68, 1.94), (3.05, 1.44), 0.14, 'glass')
+    # (low and long: it rises only about half the fuselage's depth above the canopy rail)
+    can.oct(-0.29, 0.29, 1.42, 1.78, 1.22, 2.72, 0.1, 'glass')
+    can.oct(-0.18, 0.18, 1.76, 1.84, 1.4, 2.4, 0.05, 'glass')
+    can.beam('windscreen', -0.26, 0.26, (2.7, 1.77), (3.12, 1.44), 0.12, 'glass')
     # engine: nozzle and the afterburner flame inside it
     body.cyl_z('nozzle', 0, 1.08, -3.45, 0.38, 0.5, 'dark', n=8)
     body.cyl_z('nozzle_in', 0, 1.08, -3.71, 0.3, 0.02, 'black', n=6)
