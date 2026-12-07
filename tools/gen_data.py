@@ -1718,10 +1718,12 @@ MANUAL = {
         'Söldner sind bewaffnet und gehen in Trupps vor: Schützen, Scharfschützen (das Zielfernrohr blitzt vor dem Schuss), '
         'schwere MG-Schützen, Sanitäter und Offiziere, die ihr Ziel an alle in der Nähe funken.\n'
         'Sie suchen Deckung, werfen Granaten und überfallen Dörfer. Schüsse locken sie und Monster an – ein Schalldämpfer hilft.\n'
+        'Unter Beschuss ducken sie sich, rennen in Deckung und schießen auf den, der auf sie schießt.\n'
         'Gefallene Söldner lassen Munition, Waffenteile und manchmal Baupläne fallen.',
         'Mercenaries are armed and move in squads: riflemen, snipers (their scope glints before they fire), heavy gunners, '
         'medics and officers who radio their target to everyone nearby.\n'
         'They take cover, throw grenades and raid villages. Gunfire draws them and monsters in – a suppressor helps.\n'
+        'Under fire they keep low, dash for cover and turn on whoever is shooting at them.\n'
         'Fallen mercenaries drop ammunition, gun parts and sometimes blueprints.'),
     'manual.modernarms.ch.bases': ('Stützpunkte', 'Bases'),
     'manual.modernarms.ch.bases.text': (

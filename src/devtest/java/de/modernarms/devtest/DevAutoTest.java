@@ -672,6 +672,39 @@ public final class DevAutoTest {
         });
     }
 
+    /** Mercenaries standing and keeping low, side by side. */
+    private static void crouchScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getServer().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
+                sp.setGameMode(GameType.CREATIVE);
+                for (int i = 0; i < 2; i++) {
+                    var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                    m.setRole(de.modernarms.entity.MercenaryRole.RIFLEMAN);
+                    m.moveTo(-1.5 + i * 1.5, -60, 6.5, 180f, 0f);
+                    m.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(m.blockPosition()), net.minecraft.world.entity.MobSpawnType.COMMAND, null);
+                    m.setNoAi(true);
+                    m.yBodyRot = m.yHeadRot = 180f;
+                    if (i == 0) m.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+                    lvl.addFreshEntity(m);
+                }
+                sp.teleportTo(lvl, 0.75, -59.5, 1.5, 0f, 10f);
+            });
+        });
+        step(30, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            shot(mc, "crouch_front");
+        });
+        step(2, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), 6.5, -59.5, 6.5, 90f, 10f)));
+        step(20, mc -> shot(mc, "crouch_side"));
+        step(5, mc -> mc.stop());
+    }
+
     private static void atmosphereScenes() {
         var E = de.modernarms.vehicle.VehicleType.EUROFIGHTER;
         step(20, mc -> {
@@ -3818,6 +3851,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("fpv")) {
             fpvScenes();
+            return;
+        }
+        if (SCENE.equals("crouch")) {
+            crouchScenes();
             return;
         }
         if (SCENE.equals("infantry")) {

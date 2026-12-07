@@ -284,6 +284,19 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
         if (n > 0) level().playSound(null, getX(), getY(), getZ(), SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 1f, 0.8f);
     }
 
+    /** Mercenaries stick together: they never turn on each other, nor pin each other down. */
+    @Override
+    public boolean isAlliedTo(net.minecraft.world.entity.Entity other) {
+        return other instanceof MercenaryEntity || super.isAlliedTo(other);
+    }
+
+    /** Keeping low under fire: a smaller target. */
+    @Override
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        var d = super.getDefaultDimensions(pose);
+        return pose == net.minecraft.world.entity.Pose.CROUCHING ? d.scale(1f, 0.82f) : d;
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));

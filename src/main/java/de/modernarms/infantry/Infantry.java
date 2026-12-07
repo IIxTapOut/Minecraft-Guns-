@@ -45,7 +45,7 @@ public final class Infantry {
     public static final int SUPPRESSION_TICKS = 60;
     /** Spread multipliers: lying flat; per suppression level. */
     public static final float PRONE_SPREAD = 0.55f, PRONE_SPREAD_LMG = 0.35f, SUPPRESSED_SPREAD = 0.3f;
-    public static final float PRONE_RECOIL = 0.6f;
+    public static final float PRONE_RECOIL = 0.6f, MOB_CROUCH_SPREAD = 0.8f;
 
     /** Lean of each player (-1 left, 0 upright, 1 right), by entity id: on the server and, synced, on each client. */
     private static final Map<Integer, Integer> LEAN_SERVER = new ConcurrentHashMap<>(), LEAN_CLIENT = new ConcurrentHashMap<>();
@@ -149,12 +149,29 @@ public final class Infantry {
         int now = suppression(e);
         int level = miss < 1.5 && !flat ? Math.min(SUPPRESSION_MAX, now + 1) : Math.max(0, now);
         e.addEffect(new MobEffectInstance(ModGear.SUPPRESSED, SUPPRESSION_TICKS + level * 10, level, false, false, true), source);
+        returnFire(e, source);
+    }
+
+    /**
+     * A fighter shot at turns on the shooter - unless it is busy with a target it can see. Creative and spectating
+     * players, and anyone on its own side, are left alone.
+     */
+    static void returnFire(LivingEntity e, Entity source) {
+        if (!(e instanceof net.minecraft.world.entity.Mob m) || !(e instanceof de.modernarms.entity.ArmedMob)) return;
+        if (!(source instanceof LivingEntity shooter) || !shooter.isAlive() || shooter == m || m.isAlliedTo(shooter)) return;
+        if (shooter instanceof Player p && (p.isCreative() || p.isSpectator())) return;
+        LivingEntity cur = m.getTarget();
+        if (cur == shooter || (cur != null && cur.isAlive() && m.getSensing().hasLineOfSight(cur))) return;
+        if (!m.canAttack(shooter)) return;
+        m.setTarget(shooter);
     }
 
     /** Multiplier on the spread cone: steadier lying flat, shakier when pinned down. */
     public static float spreadFactor(LivingEntity e, boolean lmg) {
         float f = 1f;
         if (prone(e)) f *= lmg ? PRONE_SPREAD_LMG : PRONE_SPREAD;
+        // players' crouch is counted with the gun's own numbers; a mob keeping low steadies too
+        if (!(e instanceof Player) && e.getPose() == Pose.CROUCHING) f *= MOB_CROUCH_SPREAD;
         int s = suppression(e);
         if (s >= 0) f *= 1f + SUPPRESSED_SPREAD * (s + 1);
         return f;

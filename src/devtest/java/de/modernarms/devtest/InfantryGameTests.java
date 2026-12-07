@@ -127,4 +127,51 @@ public class InfantryGameTests {
             h.succeed();
         });
     }
+
+    /**
+     * A mercenary shot at from behind a wall turns on the shooter (a soldier), keeps low and fights on crouched (a
+     * smaller target, a steadier aim). The shooter's comrade next to the path is neither pinned down nor turned hostile.
+     * (Mock players count as creative, whom nobody returns fire at - so a soldier does the shooting.)
+     */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "ai_fire")
+    public static void mercenaryUnderFireKeepsLowAndTurnsOnTheShooter(GameTestHelper h) {
+        ServerPlayer p = player(h, new Vec3(7.5, 2, 0.5), 0f);
+        for (int x = 0; x < 9; x++)
+            for (int y = 1; y < 6; y++) h.setBlock(new BlockPos(x, y, 5), Blocks.OBSIDIAN);
+        var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(h.getLevel());
+        Vec3 a = h.absoluteVec(new Vec3(4.5, 2, 10.5));
+        m.moveTo(a.x, a.y, a.z, 180f, 0f);
+        m.setRole(de.modernarms.entity.MercenaryRole.RIFLEMAN);
+        m.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(m.blockPosition()),
+                net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+        h.getLevel().addFreshEntity(m);
+        var shooter = de.modernarms.entity.SoldierEntity.recruit(p, de.modernarms.entity.SoldierRole.RIFLEMAN, h.absoluteVec(new Vec3(3.5, 2, 2.5)));
+        shooter.setNoAi(true);
+        var mate = de.modernarms.entity.SoldierEntity.recruit(p, de.modernarms.entity.SoldierRole.RIFLEMAN, h.absoluteVec(new Vec3(2.5, 2, 10.5)));
+        mate.setNoAi(true);
+        float standing = m.getBbHeight();
+        h.assertTrue(m.getTarget() == null, "no target yet: the wall hides the shooter");
+        for (int i = 0; i < 3; i++)
+            h.runAfterDelay(2 + i * 5, () -> {
+                // the soldier's rounds: through a loophole, a metre past the mercenary and past his comrade
+                Vec3 from = h.absoluteVec(new Vec3(3.5, 3.0, 6.5)), to = h.absoluteVec(new Vec3(3.5, 3.0, 13.5));
+                BulletEntity b = new BulletEntity(h.getLevel(), shooter, 4f, 0f, 1f, 100f, 0f);
+                b.launch(from, to.subtract(from), 800f);
+                h.getLevel().addFreshEntity(b);
+            });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(m.getTarget() == shooter, "turns on the shooter: " + m.getTarget());
+            h.assertTrue(Infantry.suppression(m) >= 1, "pinned down: " + Infantry.suppression(m));
+            h.assertTrue(m.getPose() == Pose.CROUCHING, "keeps low: " + m.getPose());
+            h.assertTrue(m.getBbHeight() < standing, "a smaller target: " + m.getBbHeight());
+            h.assertTrue(Infantry.spreadFactor(m, false) < 1f + Infantry.SUPPRESSED_SPREAD * (Infantry.suppression(m) + 1),
+                    "crouched steadies the aim a little");
+            h.assertTrue(Infantry.suppression(mate) < 0 && mate.getTarget() != shooter, "his comrade: neither pinned nor hostile");
+            m.discard();
+            mate.discard();
+            shooter.discard();
+            p.discard();
+            h.succeed();
+        });
+    }
 }

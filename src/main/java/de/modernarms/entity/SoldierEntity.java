@@ -323,6 +323,13 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     // ------------------------------------------------------------------ AI
 
+    /** Keeping low under fire: a smaller target. */
+    @Override
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        var d = super.getDefaultDimensions(pose);
+        return pose == net.minecraft.world.entity.Pose.CROUCHING ? d.scale(1f, 0.82f) : d;
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));

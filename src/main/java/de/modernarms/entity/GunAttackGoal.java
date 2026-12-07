@@ -27,6 +27,10 @@ public class GunAttackGoal extends Goal {
     private final PathfinderMob mob;
     private LivingEntity target;
     private int seeTime, unseenTime, cooldown, burstLeft, reload, reloadTotal, grenadeCooldown, strafeTime;
+    /** Under fire: ticks still keeping low after the last near miss, running for cover, until it may look again. */
+    private int keepLow, coverRun, coverCooldown;
+    /** Ticks a pinned-down mob keeps low after the last round cracked past. */
+    public static final int KEEP_LOW = 40;
     private boolean strafeLeft, strafeBack;
 
     public GunAttackGoal(ArmedMob armed) {
@@ -63,6 +67,8 @@ public class GunAttackGoal extends Goal {
 
     @Override
     public void stop() {
+        crouch(false);
+        keepLow = coverRun = 0;
         mob.setAggressive(false);
         mob.getMoveControl().strafe(0, 0);
         mob.getNavigation().stop();
@@ -96,7 +102,19 @@ public class GunAttackGoal extends Goal {
         }
         float[] band = armed.band(st);
         mob.getLookControl().setLookAt(target, 30f, 30f);
-        if (!mob.isPassenger() && reload <= 0) move(dist, sees, band);
+        // under fire: keep low, and when it gets heavy, dash for cover before fighting on
+        int pinned = de.modernarms.infantry.Infantry.suppression(mob);
+        if (pinned >= 0) keepLow = KEEP_LOW;
+        else if (keepLow > 0) keepLow--;
+        crouch(keepLow > 0 && !mob.isPassenger() && coverRun <= 0);
+        if (coverCooldown > 0) coverCooldown--;
+        if (coverRun > 0) coverRun--;
+        if (pinned >= 1 && coverCooldown <= 0 && coverRun <= 0 && !mob.isPassenger()) {
+            coverCooldown = 120 + mob.getRandom().nextInt(60);
+            if (seekCover()) coverRun = 30;
+        }
+        if (!mob.isPassenger() && reload <= 0 && coverRun <= 0) move(dist, sees, band);
+        if (coverRun > 0 && mob.getNavigation().isDone()) coverRun = 0;
 
         // grenade: flush out a target hiding behind cover, or now and then at a group
         if (grenadeCooldown > 0) grenadeCooldown--;
@@ -157,6 +175,11 @@ public class GunAttackGoal extends Goal {
             if (burstLeft <= 0) burstLeft = armed.burst(mob.getRandom());
             burstLeft--;
             cooldown = burstLeft > 0 ? interval : 14 + mob.getRandom().nextInt(16);
+            // pinned down: shorter bursts, longer pauses with the head down
+            if (pinned >= 2) {
+                burstLeft = Math.min(burstLeft, 1);
+                if (burstLeft <= 0) cooldown += 10 * pinned;
+            }
         } else if (st.boltAction() || st.pumpAction()) {
             cooldown = Math.max(interval, 22) + mob.getRandom().nextInt(8);
             armed.sound(st.pumpAction() ? ModSounds.PUMP.get() : ModSounds.BOLT.get(), 1f);
@@ -199,8 +222,20 @@ public class GunAttackGoal extends Goal {
         }
     }
 
+    /** Keeps low (crouched: a smaller target, a steadier aim) or stands up again. */
+    private void crouch(boolean low) {
+        net.minecraft.world.entity.Pose want = low ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING;
+        if (mob.getPose() != want && (mob.getPose() == net.minecraft.world.entity.Pose.STANDING
+                || mob.getPose() == net.minecraft.world.entity.Pose.CROUCHING)) mob.setPose(want);
+    }
+
+    /** Running to cover right now (for tests). */
+    public boolean takingCover() {
+        return coverRun > 0;
+    }
+
     /** A spot nearby the target cannot see (a wall, a tree, a rise in the ground), to reload behind. */
-    private void seekCover() {
+    private boolean seekCover() {
         Vec3 eye = target.getEyePosition();
         Vec3 post = armed.post();
         for (int i = 0; i < 14; i++) {
@@ -212,7 +247,8 @@ public class GunAttackGoal extends Goal {
             if (hit.getType() == HitResult.Type.MISS) continue;
             mob.getMoveControl().strafe(0, 0);
             mob.getNavigation().moveTo(p.x, p.y, p.z, 1.25);
-            return;
+            return true;
         }
+        return false;
     }
 }

@@ -107,6 +107,10 @@ Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
   **30 % mehr Streuung je Stufe**. Das gilt für dich genauso wie für Söldner und Soldaten – Sperrfeuer lohnt sich.
   Am Bildschirm rücken die Ränder dunkel zusammen und das Bild zittert. Wer liegt, steckt fast alles weg;
   Verbündete halten sich nicht gegenseitig nieder.
+* **Die KI reagiert auf Beschuss:** Söldner und Soldaten, die niedergehalten werden, gehen in die Hocke (kleineres
+  Ziel, etwas ruhigere Hand), feuern nur noch kurze Stöße mit längeren Pausen und rennen bei stärkerem Beschuss in
+  die nächste Deckung. Wer auf sie schießt, wird zu ihrem Ziel – auch hinter einer Mauer, solange sie nicht gerade
+  einen sichtbaren Gegner bekämpfen. Kreativ-Spieler und Verbündete lassen sie in Ruhe.
 
 ### Ego-Ansicht und Nachladen
 * Beide Arme halten die Waffe (mit deinem eigenen Skin): Schusshand am Griff, Stützhand am
@@ -958,7 +962,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 153 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 154 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -968,7 +972,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
+  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,

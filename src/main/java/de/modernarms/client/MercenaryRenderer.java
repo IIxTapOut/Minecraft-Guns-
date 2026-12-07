@@ -26,6 +26,12 @@ public class MercenaryRenderer extends HumanoidMobRenderer<MercenaryEntity, Merc
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)), ctx.getModelManager()));
     }
 
+    /** Crouched: drawn lower, like a sneaking player. */
+    @Override
+    public net.minecraft.world.phys.Vec3 getRenderOffset(MercenaryEntity e, float pt) {
+        return e.isCrouching() ? new net.minecraft.world.phys.Vec3(0, -0.125, 0) : super.getRenderOffset(e, pt);
+    }
+
     @Override
     public ResourceLocation getTextureLocation(MercenaryEntity e) {
         return TEX[e.role().ordinal()];
@@ -42,6 +48,7 @@ public class MercenaryRenderer extends HumanoidMobRenderer<MercenaryEntity, Merc
             rightArmPose = ArmPose.EMPTY;
             leftArmPose = ArmPose.EMPTY;
             if (e.gun() != null) rightArmPose = e.isAggressive() ? ArmPose.CROSSBOW_HOLD : ArmPose.ITEM;
+            crouching = e.isCrouching();
             super.prepareMobModel(e, limbSwing, limbSwingAmount, partial);
         }
     }
