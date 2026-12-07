@@ -24,6 +24,10 @@ public final class NoiseHandler {
     public static final String TAG = "modernarms_noise";
     /** How long a mob keeps walking towards a noise (ticks). */
     private static final int INVESTIGATE_TICKS = 600;
+    /** How often an investigating mob looks at its path (ticks). */
+    private static final int CHECK_EVERY = 10;
+    /** Noises closer together than this (blocks) count as the same place: no new path. */
+    private static final double SAME_SPOT = 8;
 
     private NoiseHandler() {}
 
@@ -65,30 +69,44 @@ public final class NoiseHandler {
                 m.setTarget(player);
                 continue;
             }
+            CompoundTag old = m.getPersistentData().getCompound(TAG);
+            // already on its way to (nearly) the same spot: a burst of fire only keeps it going
+            if (!old.isEmpty() && pos.distanceToSqr(old.getDouble("x"), old.getDouble("y"), old.getDouble("z")) < SAME_SPOT * SAME_SPOT) {
+                old.putInt("t", INVESTIGATE_TICKS);
+                continue;
+            }
             CompoundTag t = new CompoundTag();
             t.putDouble("x", pos.x);
             t.putDouble("y", pos.y);
             t.putDouble("z", pos.z);
             t.putInt("t", INVESTIGATE_TICKS);
+            // the path is found on the mob's own next check (spread over the ticks), not here for every mob at once
+            t.putBoolean("new", true);
             m.getPersistentData().put(TAG, t);
-            m.getNavigation().moveTo(pos.x, pos.y, pos.z, 1.0);
         }
     }
 
-    /** Keeps investigating mobs walking (their idle goals would otherwise overwrite the path). */
+    /**
+     * Sets investigating mobs walking and keeps them at it (their idle goals would otherwise overwrite the path).
+     * Each mob checks twice a second, on its own tick, so a firefight does not make every mob in earshot find a new
+     * path on every shot.
+     */
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post e) {
-        if (!(e.getEntity() instanceof Mob m) || m.level().isClientSide || (m.tickCount % 20) != 0) return;
+        if (!(e.getEntity() instanceof Mob m) || m.level().isClientSide || ((m.tickCount + m.getId()) % CHECK_EVERY) != 0) return;
         CompoundTag data = m.getPersistentData();
         if (!data.contains(TAG)) return;
         CompoundTag t = data.getCompound(TAG);
-        int left = t.getInt("t") - 20;
+        int left = t.getInt("t") - CHECK_EVERY;
         Vec3 pos = new Vec3(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"));
         if (left <= 0 || m.getTarget() != null || m.distanceToSqr(pos) < 9) {
             data.remove(TAG);
             return;
         }
         t.putInt("t", left);
-        if (m.getNavigation().isDone()) m.getNavigation().moveTo(pos.x, pos.y, pos.z, 1.0);
+        if (t.getBoolean("new") || m.getNavigation().isDone()) {
+            t.remove("new");
+            m.getNavigation().moveTo(pos.x, pos.y, pos.z, 1.0);
+        }
     }
 }

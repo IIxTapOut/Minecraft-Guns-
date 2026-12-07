@@ -916,6 +916,11 @@ gerieten sich in die Quere, und der Server schickte dem Client das ganze Geländ
 etwa 100 Chunks pro Tick. Der Client baute es deshalb ständig neu auf. Jetzt kommt jeder Chunk nur noch einmal an,
 im Messflug etwa 32-mal weniger Daten, und das Gelände ist bis zum Rand der Sicht vollständig.
 
+Ein Profil des großen Gefechts zeigte außerdem, dass etwa 12 % der Server-Zeit in den Schusslärm flossen: Jeder Schuss
+ließ jeden untätigen Gegner in Hörweite sofort einen neuen Weg berechnen. Jetzt sucht jeder Gegner höchstens zweimal
+pro Sekunde einen Weg, und Schüsse, die fast vom selben Ort kommen, verlängern nur die Suche. Die Gegner reagieren
+genauso. Im Messgefecht fiel die Server-Zeit von etwa 8–9 auf etwa 6 ms pro Tick.
+
 Empfehlung: Sodium (oder Embeddium), Lithium, FerriteCore, ModernFix und EntityCulling können bedenkenlos mitlaufen.
 
 ## Konfiguration
