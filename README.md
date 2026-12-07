@@ -466,18 +466,26 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Beton-Hangars** (Bogendach wie echte Flugzeugschutzbauten, innen 16 × 16), **zwei große Abstellflächen**
     (38 × 29) für AC-130, B-21 und V-22, Vorfeld, **Tower** mit Glaskanzel, Leiter und Terminal, Windsack, eigener
     Zaun mit Wachtürmen, der an den Zaun der Basis anschließt, und die Straße vom hinteren Tor.
+  * **Fahrzeugpark** (256 Bruchstein, 64 Kies, 48 Eisen, 8 gelber Farbstoff, 16 Kohle; nach der Fahrzeughalle):
+    ein Anbau **westlich neben dem Lager**, direkt bei der Fahrzeughalle. Das Gelände wird erst planiert, dann
+    entsteht ein eigenes umzäuntes Gelände mit Stacheldraht und **12 überdachten Stellplätzen** (12 × 5, Carport
+    aus olivem Wellblech, nummeriert). Vor den Plätzen liegt eine Fahrgasse aus Asphalt, dazu die **Fahrbereitschaft**
+    (Hütte mit Fahrzeug-Terminal), eine Tankstelle mit Fässern und Laternen. Die Querstraße führt durch ein
+    **Doppeltor** im Lagerzaun hinein; der Stacheldraht zwischen Lager und Park wird dafür abgebaut. Das Terminal der
+    Fahrzeughalle füllt danach auch die Plätze im Park (erst die Hallen, dann der Abstellplatz, dann der Park).
   * **Flugfeld Stufe 2** (640 Bruchstein, 80 Eisen, 48 Kohle, 16 Glas, 16 Glowstonestaub, 16 gelber Farbstoff):
     Das Gelände jenseits der Bahn wird planiert, dann entsteht dort die **gespiegelte Flugzeile**: noch einmal
     **vier Hangars** (Hangar 5–8), **zwei große Abstellflächen**, Vorfeld und ein zweiter Rollweg mit Zufahrten zur
     Bahn. Der Zaun wird nach hinten versetzt. Damit hat das Flugfeld Platz für 8 Jets und 4 große Maschinen.
   * **Fahrzeug-Terminals** (Rechtsklick) – was ein Terminal baut, hängt davon ab, wo es steht:
-    * in der **Fahrzeughalle**: Bodenfahrzeuge (schwere erst mit Stufe 2),
+    * in der **Fahrzeughalle** oder der Fahrbereitschaft im **Fahrzeugpark**: Bodenfahrzeuge (schwere erst mit
+      Fahrzeughalle Stufe 2),
     * in der Hütte an den **Landeplätzen**: Hubschrauber (Kampfhubschrauber, Little Bird, UH-60),
     * im **Tower**: Flugzeuge (A-10, F-35, Eurofighter, B-21, AC-130, Predator) und die V-22.
 
     Reiter **Bauen**: dieselben Teile wie im Rezept, das Fahrzeug steht sofort auf dem **ersten freien Platz, auf den
     es passt** – gerechnet wird mit der echten Größe samt Rotor und Spannweite. Bodenfahrzeuge kommen in eine Halle
-    (Nase zum Tor), sonst auf den **Abstellplatz** an der Querstraße. Hubschrauber kommen auf die Landeplätze. Jets
+    (Nase zum Tor), sonst auf den **Abstellplatz** an der Querstraße und dann in den **Fahrzeugpark**. Hubschrauber kommen auf die Landeplätze. Jets
     und die Predator kommen in die Hangars (Nase zum Vorfeld). AC-130, B-21 und V-22 passen in keinen Hangar und
     kommen auf die großen Abstellflächen. Ist kein passender Platz frei, wird nichts gebaut und nichts bezahlt.
     Reiter **Aufrüsten**: die Fahrzeuge auf den Plätzen dieses Terminals mit allen passenden Upgrades – eingebaut

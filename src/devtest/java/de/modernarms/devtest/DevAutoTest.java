@@ -4278,6 +4278,24 @@ public final class DevAutoTest {
                         de.modernarms.vehicle.VehicleType.A10, de.modernarms.vehicle.VehicleType.F35,
                         de.modernarms.vehicle.VehicleType.EUROFIGHTER, de.modernarms.vehicle.VehicleType.PREDATOR})
                     LOG.info("airfield rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, air, t) != null);
+                de.modernarms.fob.FobManager.buildNow(lvl, "vehicle_park_1");
+            }));
+        }
+        // the vehicle park beside the motor pool (levelled first): the ground vehicles that found no place before
+        final boolean[] park = {false};
+        for (int k = 0; k < 90; k++) {
+            step(20, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                if (park[0] || de.modernarms.fob.FobManager.busy(lvl) || !de.modernarms.fob.FobManager.stages(lvl).contains("vehicle_park_1")) return;
+                park[0] = true;
+                LOG.info("park done at tick {}", lvl.getGameTime());
+                for (var t : new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.SUPPLY_TRUCK,
+                        de.modernarms.vehicle.VehicleType.MISSILE_TRUCK, de.modernarms.vehicle.VehicleType.FENNEK,
+                        de.modernarms.vehicle.VehicleType.STRYKER_MGS, de.modernarms.vehicle.VehicleType.M270,
+                        de.modernarms.vehicle.VehicleType.ROCKET_TRUCK, de.modernarms.vehicle.VehicleType.AAV,
+                        de.modernarms.vehicle.VehicleType.TANK, de.modernarms.vehicle.VehicleType.PZH2000,
+                        de.modernarms.vehicle.VehicleType.JEEP})
+                    LOG.info("park rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, t) != null);
             }));
         }
         int[][] views3 = {
@@ -4292,9 +4310,13 @@ public final class DevAutoTest {
                 {44, 14, 154, 22, 0, 180},      // a far stand
                 {70, 4, 28, 110, 0, 36},        // the cross road of concrete plates
                 {95, 3, 4, 95, 0, 30},          // the main road from the gate
+                {34, 18, 0, 12, 0, 42},         // the vehicle park from above
+                {21, 3, 26, 6, 1, 40},          // under the carport
+                {44, 4, 35, 18, 1, 35},         // through the gate from the cross road
         };
         String[] names3 = {"24helipads", "25airfield", "26shelter", "27stand", "28tower", "29runway",
-                "31far_side", "32far_shelter", "33far_stand", "34cross_road", "35main_road"};
+                "31far_side", "32far_shelter", "33far_stand", "34cross_road", "35main_road",
+                "36park", "37carport", "38park_gate"};
         for (int v = 0; v < views3.length; v++) {
             int[] w = views3[v];
             String n = "fob_" + names3[v];

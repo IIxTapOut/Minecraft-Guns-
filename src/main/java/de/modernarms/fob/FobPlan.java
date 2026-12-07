@@ -34,10 +34,15 @@ public final class FobPlan {
     public record Building(String id, String name, List<String> requires, Map<String, Integer> cost, boolean planned,
                            String level) {}
 
-    /** What a vehicle terminal builds where it stands: its stages (lowest first), the kind of vehicle, its area. */
-    public record Facility(String id, List<String> stages, String kind, int[] area) {
+    /**
+     * What a vehicle terminal builds where it stands: its stages (lowest first), the kind of vehicle, its area (one or
+     * more rectangles x0, z0, x1, z1 inclusive) and extra buildings whose places it fills too, once they stand.
+     */
+    public record Facility(String id, List<String> stages, String kind, int[] area, List<String> extras) {
         public boolean contains(int px, int pz) {
-            return px >= area[0] && px <= area[2] && pz >= area[1] && pz <= area[3];
+            for (int i = 0; i + 3 < area.length; i += 4)
+                if (px >= area[i] && px <= area[i + 2] && pz >= area[i + 1] && pz <= area[i + 3]) return true;
+            return false;
         }
     }
 
@@ -84,7 +89,10 @@ public final class FobPlan {
                     JsonObject f = e.getValue().getAsJsonObject();
                     List<String> st = new ArrayList<>();
                     f.getAsJsonArray("stages").forEach(j -> st.add(j.getAsString()));
-                    p.facilities.put(e.getKey(), new Facility(e.getKey(), st, f.get("kind").getAsString(), ints(f.getAsJsonArray("area"))));
+                    List<String> ex = new ArrayList<>();
+                    if (f.has("extras")) f.getAsJsonArray("extras").forEach(j -> ex.add(j.getAsString()));
+                    p.facilities.put(e.getKey(), new Facility(e.getKey(), st, f.get("kind").getAsString(),
+                            ints(f.getAsJsonArray("area")), ex));
                 }
             } catch (Exception e) {
                 ModernArms.LOGGER.error("FOB plan unreadable", e);

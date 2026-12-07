@@ -27,6 +27,7 @@ W, D = 190, 200                       # whole plan, both sides of the airfield i
 CORE = (25, 0, 165, 84)               # x0, z0, x1, z1 (end exclusive): the part levelled when the base is founded
 AIRFIELD = (0, 84, 190, 165)          # reserved, levelled when the airfield is built
 AIRFIELD2 = (0, 165, 190, 200)        # beyond the runway, levelled when the airfield is extended
+PARK = (0, 0, 25, 84)                 # vehicle park west of the camp, beside the motor pool: levelled when built
 GATE_X = 95                           # centre of the main gate / main road
 BLEND = 25                            # blocks over which the levelled ground runs out into the terrain
 # perimeter lines (core): concertina at the edge, the fence, a patrol road inside
@@ -62,6 +63,11 @@ AIRFIELD_PLAN = {
 }
 # helicopter landing zone: two pads 15 x 15 (the UH-60 rotor is 15.6 across), the operations hut beside them
 HELIPADS = [(135, 40, 149, 54), (135, 56, 149, 70)]
+# vehicle park: one row of twelve roofed stalls 12 x 5 (the missile truck is 10.8 long, the widest vehicle 3.4),
+# noses towards the lane, the lane joins the cross road through a gate in the camp's west fence
+PARK_STALLS = [(4, z, 15, z + 4) for z in range(6, 77, 6)]
+PARK_LANE = (16, 23)
+PARK_GATE = (33, 37)
 
 
 # ------------------------------------------------------------------ sparse piece
@@ -1656,6 +1662,111 @@ def airfield(level=1):
     sign_wall(p, GATE_X - 5, 1, fz0 - 1, 'north', ['FLUGFELD', '', 'Rollverkehr', 'hat Vorrang'])
     return p
 
+def vehicle_park(level=1):
+    """Fahrzeugpark: an annex west of the camp beside the motor pool with a fence and wire of its own. A row of
+    twelve stalls under a carport roof of olive corrugated metal, an asphalt lane in front of them, the dispatch hut
+    (Fahrbereitschaft) with a vehicle terminal, a fuel point, lamps; a double gate in the camp's west fence where the
+    cross road comes out. The wire between the camp and the annex is taken up."""
+    p = Piece('vehicle_park_%d' % level, 41)
+    xa, za, zb = FENCE['x0'], FENCE['z0'], FENCE['z1']
+    # the camp's west wire between the two fences comes up
+    for x in (xa - 3, xa - 2):
+        for z in range(za - 1, zb + 2):
+            p.set(x, 0, z, 'air')
+    # ground: grass, cleared
+    for x in range(3, xa):
+        for z in range(za + 1, zb):
+            p.set(x, -1, z, 'grass_block')
+            for y in range(0, 7):
+                p.set(x, y, z, 'air')
+    # stalls on concrete plates, yellow lines between them, the lane in asphalt with a dashed edge
+    sx0, sx1 = PARK_STALLS[0][0], PARK_STALLS[0][2]
+    for x in range(sx0, sx1 + 1):
+        for z in range(PARK_STALLS[0][1] - 1, PARK_STALLS[-1][3] + 2):
+            p.set(x, -1, z, PLATE)
+    for (x0, z0, x1, z1) in PARK_STALLS:
+        for x in range(x0, x1 + 1):
+            p.set(x, -1, z0 - 1, 'yellow_concrete')
+            p.set(x, -1, z1 + 1, 'yellow_concrete')
+    lx0, lx1 = PARK_LANE
+    for x in range(lx0, lx1 + 1):
+        for z in range(za + 1, zb):
+            p.set(x, -1, z, ASPHALT)
+    for z in range(za + 2, zb - 1, 3):
+        p.set(lx0, -1, z, M('asphalt_line'))
+    for z in range(za + 1, zb):
+        p.set(lx1 + 1, -1, z, PAVE)
+    # carport: posts on the stall lines front and back, a roof deck of olive corrugated metal at y = 5
+    rz0, rz1 = PARK_STALLS[0][1] - 1, PARK_STALLS[-1][3] + 1
+    for (x0, z0, x1, z1) in PARK_STALLS + [(sx0, PARK_STALLS[-1][3] + 2, sx1, 0)]:
+        for x in (sx0, sx1):
+            for y in range(0, 5):
+                p.set(x, y, z0 - 1, 'iron_bars')
+    for x in range(sx0 - 1, sx1 + 2):
+        for z in range(rz0, rz1 + 1):
+            p.set(x, 5, z, OLIVE_SLAB, {'type': 'bottom'})
+    for z in range(rz0, rz1 + 1):                          # closed at the back: a wall of the same metal
+        for y in range(0, 6):
+            p.set(sx0 - 1, y, z, OLIVE)
+    for z in range(rz0 + 3, rz1, 6):
+        p.set(sx0 + 6, 5, z, 'sea_lantern')
+    for i, (x0, z0, x1, z1) in enumerate(PARK_STALLS):
+        sign_wall(p, sx0, 3, (z0 + z1) // 2, 'east', ['', 'PLATZ %d' % (i + 1)])
+    # the gate in the camp fence and the way through to the cross road
+    g0, g1 = PARK_GATE
+    for x in range(lx1 + 1, xa + 6):
+        for z in range(g0 - 1, g1 + 2):
+            p.set(x, -1, z, PAVE if z in (g0 - 1, g1 + 1) else PLATE)
+            if x != xa:
+                for y in range(0, 3):
+                    p.set(x, y, z, 'air')
+    for z in (g0 - 1, g1 + 1):
+        for y in range(0, 3):
+            p.set(xa, y, z, 'smooth_stone')
+        p.set(xa, 3, z, 'lantern')
+    for z in range(g0, g1 + 1):
+        for y in (0, 1):
+            p.set(xa, y, z, M('chain_link_gate'), {'facing': 'east', 'open': 'false', 'in_wall': 'false', 'powered': 'false'})
+        p.set(xa, 2, z, 'air')
+    sign_wall(p, xa - 1, 2, g0 - 1, 'west', ['FAHRZEUGPARK', '', 'Schritt fahren'])
+    # dispatch hut (Fahrbereitschaft) across the lane from the first stalls, the terminal inside
+    hx0, hz0, hx1, hz1 = lx1 + 2, 9, xa - 1, 15
+    concrete_building(p, hx0, hz0, hx1, hz1, 3, [(hx0, 1, 10), (hx0, 1, 14), (hx1, 1, 12)], [(hx0 + 1, 12)])
+    steel_door(p, hx0, 12, 'west')
+    p.set(hx0 + 1, 0, 11, M('vehicle_terminal'), {'facing': 'west'})
+    p.set(hx0 + 2, 0, 14, 'chest', {'facing': 'west'})
+    p.set(hx0 + 2, 0, 10, 'barrel', {'facing': 'up'})
+    sign_wall(p, hx0 - 1, 2, 10, 'west', ['FAHRBEREITSCHAFT', '', 'Terminal innen'])
+    # fuel point: drums along the east side at the back
+    for z in range(58, 70, 2):
+        p.set(xa - 3, 0, z, OLIVE)
+        p.set(xa - 3, 1, z, 'iron_trapdoor', {'facing': 'west', 'half': 'bottom'})
+    p.set(xa - 3, 0, 72, 'red_concrete')
+    p.set(xa - 3, 1, 72, 'cauldron')
+    sign_wall(p, xa - 4, 0, 58, 'west', ['TREIBSTOFF', 'Diesel'])
+    # lamps along the lane
+    for z in (22, 46, 60, 74):
+        for y in range(0, 5):
+            p.set(lx1 + 1, y, z, 'iron_bars')
+        p.set(lx1 + 1, 5, z, 'lantern')
+    # the annex's own perimeter: fence round the west, front and back, wire outside it
+    def fence_at(x, z):
+        p.set(x, 0, z, CHAIN)
+        p.set(x, 1, z, CHAIN)
+        p.set(x, 2, z, CHAIN_TOP)
+    for z in range(za, CORE[3] + 1):                        # on to where the airfield fence will start
+        fence_at(2, z)
+    for x in range(2, xa):
+        fence_at(x, za)
+        fence_at(x, zb)
+    for z in range(za - 3, CORE[3] + 2):
+        p.set(0, 0, z, WIRE)
+    for x in range(0, xa - 3):
+        for z in (za - 3, za - 2, zb + 2, zb + 3):
+            if x > 2 or z < za:
+                p.set(x, 0, z, WIRE)
+    return p
+
 
 BUILDINGS = [
     {'id': 'motor_pool_1', 'name': 'motor_pool', 'requires': ['found'],
@@ -1669,6 +1780,10 @@ BUILDINGS = [
     {'id': 'barracks_2', 'name': 'barracks_2', 'requires': ['barracks_1'],
      'cost': {'minecraft:cobblestone': 192, 'minecraft:iron_ingot': 16, 'minecraft:glass': 24,
               'minecraft:green_wool': 12, 'minecraft:oak_planks': 32, 'minecraft:emerald': 8}},
+    # the vehicle park beside the motor pool: ground west of the camp, levelled first
+    {'id': 'vehicle_park_1', 'name': 'vehicle_park', 'requires': ['motor_pool_1'], 'level': 'park',
+     'cost': {'minecraft:cobblestone': 256, 'minecraft:gravel': 64, 'minecraft:iron_ingot': 48,
+              'minecraft:yellow_dye': 8, 'minecraft:coal': 16}},
     # planned: shown in the menu, not buildable yet
     {'id': 'depot_1', 'name': 'depot', 'requires': ['found'], 'cost': {}, 'planned': True},
     {'id': 'medical_1', 'name': 'medical', 'requires': ['found'], 'cost': {}, 'planned': True},
@@ -1699,6 +1814,7 @@ def plan():
         'helipads_1': ['helipads_1'],
         'airfield_1': ['airfield_1'],
         'airfield_2': ['airfield_2'],
+        'vehicle_park_1': ['vehicle_park_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -1707,7 +1823,8 @@ def plan():
     lot = [[a, LOT[1] + 1, b, LOT[3], 1, 0, 0, 0] for (a, b) in LOT_STALLS]
     spots = {f'motor_pool_{lv}': [[X0 + 1 + 10 * i, Z0 + 1, X0 + 9 + 10 * i, Z0 + 12, 0, 1, 39, 1] for i in range(n)] + lot
              for lv, n in ((1, 3), (2, 5))}
-    # kinds: 0 lot, 1 hall bay, 2 landing pad, 3 aircraft shelter, 4 stand for the big aircraft
+    # kinds: 0 lot, 1 hall bay, 2 landing pad, 3 aircraft shelter, 4 stand for the big aircraft, 5 vehicle park
+    spots['vehicle_park_1'] = [[x0, z0, x1, z1, 1, 0, 48, 5] for (x0, z0, x1, z1) in PARK_STALLS]
     spots['helipads_1'] = [[a, b, c, d, 0, 1, 0, 2] for (a, b, c, d) in HELIPADS]
     af = AIRFIELD_PLAN
     spots['airfield_1'] = [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 40, 3] for (x0, z0, x1, z1) in af['hangars']] + \
@@ -1719,13 +1836,16 @@ def plan():
     # which terminal serves what: the one standing in the area of a facility builds its kind of vehicle there
     facilities = {
         'motor': {'stages': ['motor_pool_1', 'motor_pool_2'], 'kind': 'ground',
-                  'area': [PLOTS['motor_pool'][0], PLOTS['motor_pool'][1], LOT[2], LOT[3]]},
+                  'area': [PLOTS['motor_pool'][0], PLOTS['motor_pool'][1], LOT[2], LOT[3],
+                           PARK[0], PARK[1], FENCE['x0'] - 1, PARK[3] - 1],
+                  'extras': ['vehicle_park_1']},
         'heli': {'stages': ['helipads_1'], 'kind': 'rotor', 'area': list(PLOTS['helipads'])},
         'air': {'stages': ['airfield_1', 'airfield_2'], 'kind': 'fixed',
                 'area': [AIRFIELD[0], AIRFIELD[1], AIRFIELD2[2] - 1, AIRFIELD2[3] - 1]},
     }
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
-           'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2)},
+           'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2),
+                     'park': list(PARK)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots}
     os.makedirs(DATA, exist_ok=True)
@@ -1736,6 +1856,6 @@ def plan():
 if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
-                  helipads(), airfield(), airfield(2)):
+                  helipads(), airfield(), airfield(2), vehicle_park()):
         print(piece.name, piece.save(), 'blocks')
     plan()

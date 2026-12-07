@@ -3,7 +3,8 @@ Run: cd tools && python3 draw_fob_plan.py"""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN, HELIPADS, LOT, LOT_STALLS, MIRROR_Z
+from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN, HELIPADS, LOT, LOT_STALLS, MIRROR_Z, \
+    PARK_STALLS, PARK_LANE, PARK_GATE
 
 S = 5                                   # pixels per block
 M = BLEND * S + 20                      # margin: the blend zone
@@ -116,6 +117,19 @@ def main():
     r(GATE_X - 3, 0, GATE_X + 3, road_end, fill=(70, 70, 70))
     for z in range(1, road_end - 6, 4):
         r(GATE_X, z, GATE_X, z + 1, fill=(240, 240, 240))
+
+    # vehicle park west of the camp (built later, levelled first)
+    r(2, fe['z0'], fe['x0'], fe['z1'], outline=(40, 40, 40), width=2)
+    r(PARK_LANE[0], fe['z0'] + 1, PARK_LANE[1], fe['z1'] - 1, fill=(70, 70, 70))
+    r(PARK_STALLS[0][0] - 1, PARK_STALLS[0][1] - 1, PARK_STALLS[0][2], PARK_STALLS[-1][3] + 1, fill=(120, 130, 95))
+    for (x0, z0, x1, z1) in PARK_STALLS:
+        r(x0, z0, x1, z1, fill=(160, 160, 155), outline=(220, 190, 40), width=1)
+    r(PARK_LANE[1] + 1, PARK_GATE[0] - 1, fe['x0'] + 5, PARK_GATE[1] + 1, fill=(160, 160, 155))
+    r(fe['x0'], PARK_GATE[0], fe['x0'], PARK_GATE[1], fill=(235, 235, 235))
+    r(PARK_LANE[1] + 2, 9, fe['x0'] - 1, 15, fill=(200, 190, 160), outline=(60, 60, 60))
+    cx = M + (PARK_STALLS[0][0] + PARK_STALLS[0][2] + 1) * S / 2
+    for i, ch in enumerate('FAHRZEUGPARK'):
+        d.text((cx, M + (14 + i * 4.5) * S), ch, font=fb, fill=(30, 30, 30), anchor='mm')
 
     # vehicle lot of the motor pool
     r(*LOT, fill=(70, 70, 70))

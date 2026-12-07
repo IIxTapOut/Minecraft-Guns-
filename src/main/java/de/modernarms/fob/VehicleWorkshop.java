@@ -199,7 +199,11 @@ public final class VehicleWorkshop {
         List<Spot> out = new ArrayList<>();
         if (lv == 0) return out;
         int[] counts = new int[8];
-        for (int[] s : FobPlan.get(level.getServer()).spots.getOrDefault(f.stages().get(lv - 1), List.of())) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        var built = FobManager.stages(level);
+        List<int[]> all = new ArrayList<>(plan.spots.getOrDefault(f.stages().get(lv - 1), List.of()));
+        for (String extra : f.extras()) if (built.contains(extra)) all.addAll(plan.spots.getOrDefault(extra, List.of()));
+        for (int[] s : all) {
             BlockPos a = FobManager.world(level, s[0], 0, s[1]), c = FobManager.world(level, s[2], 0, s[3]);
             double h = s[6] > 0 ? s[6] / 10.0 : 0;
             AABB box = new AABB(Math.min(a.getX(), c.getX()), a.getY(), Math.min(a.getZ(), c.getZ()),
