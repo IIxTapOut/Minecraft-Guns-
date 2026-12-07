@@ -76,6 +76,10 @@ public final class ModBlocks {
     public static final DeferredBlock<de.modernarms.fob.ChainLinkGateBlock> CHAIN_LINK_GATE = REGISTER.registerBlock("chain_link_gate",
             de.modernarms.fob.ChainLinkGateBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f)
                     .sound(SoundType.CHAIN).noOcclusion().requiresCorrectToolForDrops());
+    /** Hinge post of the drop-arm barrier at the gate: right-click raises or lowers the arm of end rods. */
+    public static final DeferredBlock<de.modernarms.fob.BoomBarrierBlock> BOOM_BARRIER = REGISTER.registerBlock("boom_barrier",
+            de.modernarms.fob.BoomBarrierBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops());
     /** Vehicle terminal of the motor pool: builds vehicles into the bays and fits upgrades. */
     public static final DeferredBlock<de.modernarms.fob.VehicleTerminalBlock> VEHICLE_TERMINAL = REGISTER.registerBlock("vehicle_terminal",
             de.modernarms.fob.VehicleTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)

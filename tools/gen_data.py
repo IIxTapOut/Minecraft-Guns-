@@ -2046,12 +2046,13 @@ shaped('situation_board', ['PPP', 'PMP'], {'P': 'minecraft:paper', 'M': M('plywo
 shaped('fob_command', ['PMP', 'S S'], {'P': 'minecraft:paper', 'M': 'minecraft:map', 'S': '#minecraft:wooden_slabs'}, M('fob_command'))
 shaped('t_wall_base', ['C', 'C', 'S'], {'C': 'minecraft:smooth_stone', 'S': 'minecraft:stone_slab'}, M('t_wall_base'), 2)
 shaped('t_wall', ['C', 'C'], {'C': 'minecraft:smooth_stone'}, M('t_wall'), 2)
+shaped('boom_barrier', ['RER', ' I '], {'R': 'minecraft:red_dye', 'E': 'minecraft:end_rod', 'I': I}, M('boom_barrier'))
 shaped('chain_link_gate', ['IFI', 'IFI'], {'I': I, 'F': M('chain_link_fence')}, M('chain_link_gate'), 2)
 shaped('vehicle_terminal', ['IGI', 'IRI', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
                                                    'O': M('olive_metal')}, M('vehicle_terminal'))
 FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corrugated_metal', 'corrugated_metal_stairs',
               'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command',
-              't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones']
+              't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier']
 for b in FOB_SIMPLE:
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -2074,7 +2075,7 @@ def merge_tag(path, values):
 merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
     'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
     'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base',
-    'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones')])
+    'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier')])
 merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
 merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command')])
 merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
@@ -2160,6 +2161,7 @@ FOB = {
     'fob.modernarms.building.airfield.desc': ('Wird planiert: Startbahn 175 × 15, 4 Hangars, Vorfeld, Tower – Flugzeuge bauen',
                                               'Levelled first: runway 175 × 15, 4 shelters, stands, tower – build aircraft'),
     'block.modernarms.chain_link_gate': ('Maschendrahttor', 'Chain-Link Gate'),
+    'block.modernarms.boom_barrier': ('Schranke', 'Drop-Arm Barrier'),
     'block.modernarms.concrete_plate': ('Betonplatte', 'Concrete Road Plate'),
     'block.modernarms.paving_stones': ('Pflastersteine', 'Paving Stones'),
     'fob.modernarms.building.airfield_2': ('Flugfeld Stufe 2', 'Airfield Level 2'),

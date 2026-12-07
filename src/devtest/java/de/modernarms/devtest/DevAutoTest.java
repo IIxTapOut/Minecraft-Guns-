@@ -4328,6 +4328,21 @@ public final class DevAutoTest {
             }));
             step(90, mc -> shot(mc, n));
         }
+        // the gates: the main gate standing open with the drop arm raised, then the arm lowered across the road
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos c = de.modernarms.fob.FobManager.world(lvl, 95, 4, 22), t = de.modernarms.fob.FobManager.world(lvl, 95, 1, 6);
+            look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+        }));
+        step(80, mc -> shot(mc, "fob_39gate_open"));
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos post = de.modernarms.fob.FobManager.world(lvl, 99, 1, 11);
+            var st = lvl.getBlockState(post);
+            LOG.info("ecp post {}", st);
+            if (st.getBlock() instanceof de.modernarms.fob.BoomBarrierBlock) de.modernarms.fob.BoomBarrierBlock.toggle(lvl, post, st);
+        }));
+        step(40, mc -> shot(mc, "fob_40arm_down"));
         // the terminal in the tower
         step(10, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();

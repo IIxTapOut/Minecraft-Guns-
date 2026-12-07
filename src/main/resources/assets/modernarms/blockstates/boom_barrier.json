@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "modernarms:block/boom_barrier"
+    },
+    "facing=north,open=true": {
+      "model": "modernarms:block/boom_barrier"
+    },
+    "facing=east,open=false": {
+      "model": "modernarms:block/boom_barrier"
+    },
+    "facing=east,open=true": {
+      "model": "modernarms:block/boom_barrier"
+    },
+    "facing=south,open=false": {
+      "model": "modernarms:block/boom_barrier"
+    },
+    "facing=south,open=true": {
+      "model": "modernarms:block/boom_barrier"
+    },
+    "facing=west,open=false": {
+      "model": "modernarms:block/boom_barrier"
+    },
+    "facing=west,open=true": {
+      "model": "modernarms:block/boom_barrier"
+    }
+  }
+}

@@ -361,6 +361,10 @@ def core_perimeter():
         for y in range(0, 3):
             p.set(x, y, za, 'smooth_stone')
         p.set(x, 3, za, 'lantern')
+    # the main gate: a chain-link double gate like the back one, standing open (one click closes it)
+    for x in gate:
+        for y in (0, 1):
+            p.set(x, y, za, M('chain_link_gate'), {'facing': 'south', 'open': 'true', 'in_wall': 'false', 'powered': 'false'})
     # back gate (to the airfield later): the same posts, a chain-link gate two leaves high that opens all at once
     for x in (GATE_X - 6, GATE_X + 6):
         for y in range(0, 3):
@@ -417,10 +421,11 @@ def core_ecp():
     p.set(bx0 - 1, 1, bz0 + 4, SANDBAGS)
     # drop arm across the road at the booth, hinge post on the booth side, rest post opposite
     zb = bz0 + 1
+    # (raised: right-click the striped post to lower it across the road; lowered it stops vehicles)
     p.set(GATE_X + 4, 0, zb, 'polished_andesite')
-    p.set(GATE_X + 4, 1, zb, 'stone_brick_wall')
-    for x in range(GATE_X - 3, GATE_X + 4):
-        p.set(x, 1, zb, 'end_rod', {'facing': 'west'})
+    p.set(GATE_X + 4, 1, zb, M('boom_barrier'), {'facing': 'west', 'open': 'true'})
+    for y in range(2, 9):
+        p.set(GATE_X + 4, y, zb, 'end_rod', {'facing': 'up'})
     p.set(GATE_X - 4, 0, zb, 'stone_brick_wall')
     # signs at the gate
     for x, txt in ((GATE_X - 5, ['HALT', 'STOP']), (GATE_X + 5, ['Ausweis', 'zeigen'])):
@@ -1068,6 +1073,21 @@ def paving_stones():
     return img
 
 
+def boom_barrier_tex():
+    r = tex(77)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for x in range(16):
+        for y in range(16):
+            red = ((x + y) // 4) % 2 == 0
+            c = (190, 35, 30) if red else (235, 232, 225)
+            j = r.randint(-8, 8)
+            px[x, y] = (c[0] + j, max(0, c[1] + j), max(0, c[2] + j), 255)
+            if x in (0, 15) or y in (0, 15):
+                px[x, y] = (90, 90, 92, 255)
+    return img
+
+
 def plywood():
     img = Image.new('RGBA', (16, 16))
     px = img.load()
@@ -1366,6 +1386,14 @@ def blocks():
                 v[f'facing={f},in_wall={iw},open={op}'] = e
     gi.wjson('blockstates/chain_link_gate.json', {'variants': v})
     gi.wjson('models/item/chain_link_gate.json', {'parent': f'{MOD}:block/chain_link_gate'})
+    # drop-arm barrier post: red and white diagonal stripes on steel
+    gi.save_block_tex('boom_barrier', boom_barrier_tex())
+    gi.wjson('models/block/boom_barrier.json', {'parent': 'minecraft:block/cube_all',
+                                               'textures': {'all': f'{MOD}:block/boom_barrier'}})
+    gi.wjson('blockstates/boom_barrier.json', {'variants': {
+        f'facing={f},open={o}': {'model': f'{MOD}:block/boom_barrier'}
+        for f in ('north', 'east', 'south', 'west') for o in ('false', 'true')}})
+    gi.wjson('models/item/boom_barrier.json', {'parent': f'{MOD}:block/boom_barrier'})
     # vehicle terminal: an olive console with a screen on the front
     gi.save_block_tex('vehicle_terminal_front', terminal_front())
     gi.wjson('models/block/vehicle_terminal.json', {'parent': 'minecraft:block/orientable', 'textures': {
@@ -1726,7 +1754,7 @@ def vehicle_park(level=1):
         p.set(xa, 3, z, 'lantern')
     for z in range(g0, g1 + 1):
         for y in (0, 1):
-            p.set(xa, y, z, M('chain_link_gate'), {'facing': 'east', 'open': 'false', 'in_wall': 'false', 'powered': 'false'})
+            p.set(xa, y, z, M('chain_link_gate'), {'facing': 'east', 'open': 'true', 'in_wall': 'false', 'powered': 'false'})
         p.set(xa, 2, z, 'air')
     sign_wall(p, xa - 1, 2, g0 - 1, 'west', ['FAHRZEUGPARK', '', 'Schritt fahren'])
     # dispatch hut (Fahrbereitschaft) across the lane from the first stalls, the terminal inside

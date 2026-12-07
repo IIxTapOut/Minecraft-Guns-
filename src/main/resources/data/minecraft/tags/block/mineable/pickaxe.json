@@ -24,6 +24,7 @@
     "modernarms:chain_link_gate",
     "modernarms:vehicle_terminal",
     "modernarms:concrete_plate",
-    "modernarms:paving_stones"
+    "modernarms:paving_stones",
+    "modernarms:boom_barrier"
   ]
 }

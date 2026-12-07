@@ -114,7 +114,7 @@ def main():
     r(35, 32, 155, 38, fill=(160, 160, 155))
     r(35, 32, 155, 32, fill=(125, 125, 120))
     r(35, 38, 155, 38, fill=(125, 125, 120))
-    r(GATE_X - 3, 0, GATE_X + 3, road_end, fill=(70, 70, 70))
+    r(GATE_X - 3, 0, GATE_X + 3, CORE[3] - 1, fill=(70, 70, 70))      # through the back gate on to the airfield road
     for z in range(1, road_end - 6, 4):
         r(GATE_X, z, GATE_X, z + 1, fill=(240, 240, 240))
 
@@ -165,6 +165,12 @@ def main():
     for x, z in ((xa + 1, za + 1), (xb - 5, za + 1), (xa + 1, zb - 5), (xb - 5, zb - 5), (xa + 1, 40), (xb - 5, 40),
                  (GATE_X - 11, za + 1), (GATE_X + 7, za + 1)):
         r(x, z, x + 4, z + 4, fill=(120, 85, 50), outline=(30, 30, 30))
+    # gates (chain-link double gates, one click opens or closes the whole gate) and the drop arm at the ECP
+    GATE = (245, 245, 245)
+    r(GATE_X - 5, fe['z0'], GATE_X + 5, fe['z0'], fill=GATE)
+    r(GATE_X - 5, fe['z1'], GATE_X + 5, fe['z1'], fill=GATE)
+    r(fe['x0'], PARK_GATE[0], fe['x0'], PARK_GATE[1], fill=GATE)
+    r(GATE_X - 3, fe['z0'] + 7, GATE_X + 4, fe['z0'] + 7, fill=(200, 40, 40))
     # the player's stand
     px, pz = M + GATE_X * S, M - 4 * S
     d.polygon([(px, pz + 12), (px - 7, pz - 4), (px + 7, pz - 4)], fill=(200, 40, 40))
@@ -176,7 +182,7 @@ def main():
     d.text((M - BLEND * S + 8, y), 'Masterplan Stützpunkt', font=ft, fill=(30, 30, 30))
     items = [((120, 85, 50), 'Wachturm'), ((190, 170, 120), 'HESCO-Wall'), ((120, 90, 60), 'Stacheldraht (Linie)'),
              ((40, 40, 40), 'Maschendrahtzaun'), ((160, 160, 155), 'Betonplatten'), ((125, 125, 120), 'Pflaster'),
-             ((70, 70, 70), 'Asphalt')]
+             ((70, 70, 70), 'Asphalt'), ((245, 245, 245), 'Tor'), ((200, 40, 40), 'Schranke')]
     x = M - BLEND * S + 8
     for col, t in items:
         d.rectangle([x, y + 40, x + 16, y + 54], fill=col)

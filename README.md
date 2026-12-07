@@ -429,7 +429,9 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   * **Wachtürme** aus Beton an allen Ecken, an den Seiten und beiderseits des Tors: hohler Schaft mit Leiter innen,
     Plattform in 5 m Höhe mit Brüstung und umlaufendem Sichtschlitz, Flachdach. Dazwischen **Kampfstände** aus
     Sandsäcken mit Schießscharte und Deckung.
-  * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen aus Beton mit Sandsäcken, Schranke, Schilder, Lampen.
+  * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen aus Beton mit Sandsäcken, Schilder, Lampen und eine
+    **Schranke**, die oben steht. Ein Rechtsklick auf den rot-weißen Pfosten senkt sie über die Straße (dann kommt kein
+    Fahrzeug durch), ein zweiter hebt sie wieder.
   * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zum hinteren Tor (Richtung Flugfeld),
     Querstraße aus **Betonplatten** mit gepflasterten Bordsteinen, Gehwege aus **Pflastersteinen**, Laternen,
     Streifenweg innen aus Betonplatten.
@@ -490,12 +492,18 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     kommen auf die großen Abstellflächen. Ist kein passender Platz frei, wird nichts gebaut und nichts bezahlt.
     Reiter **Aufrüsten**: die Fahrzeuge auf den Plätzen dieses Terminals mit allen passenden Upgrades – eingebaut
     wird der Bausatz aus dem Inventar oder, falls keiner dabei ist, direkt dessen Teile.
-* **Hinteres Tor:** Die Hauptstraße läuft durch ein Doppeltor aus Maschendraht in der hinteren Umzäunung weiter
-  zum Flugfeld. Ein Rechtsklick öffnet bzw. schließt beide Flügel zusammen.
+* **Tore** – alle aus Maschendraht-Torflügeln, ein Rechtsklick auf einen Flügel öffnet bzw. schließt das ganze Tor:
+  * **Haupttor** vorne an der Torwache (11 breit, steht offen; nachts zumachen hält Monster draußen),
+  * **hinteres Tor** zum Flugfeld (11 breit, geschlossen) – die Hauptstraße läuft durch bis zum Vorfeld,
+  * **Tor zum Fahrzeugpark** am Ende der Querstraße (5 breit, steht offen).
+
+  Das Flugfeld ist mit eigenem Zaun an das Lager angeschlossen und nur durchs hintere Tor zu erreichen; zur Straße hin
+  hat es eine offene Durchfahrt.
 * **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
   **T-Wall** (Betonschutzwand wie an US-Basen, mit und ohne Fuß; dünn, steht quer zur Blickrichtung), Wellblech und
   olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch,
-  **Maschendrahttor** (2 Eisen + 2 Maschendrahtzaun-Spalten → 2), **Fahrzeug-Terminal**, **Betonplatte**
+  **Maschendrahttor** (2 Eisen + 2 Maschendrahtzaun-Spalten → 2), **Schranke** (2 roter Farbstoff + Endstab +
+  Eisen; der Arm sind Endstäbe), **Fahrzeug-Terminal**, **Betonplatte**
   (2 Glatter Stein + 2 Kies → 4) und **Pflastersteine** (4 Steinziegel im Quadrat → 4).
 * **Masterplan** ([Lageplan](docs/fob_masterplan.png)), angelehnt an echte US-Feldlager: Fahrzeughalle direkt am
   Tor (Fahrzeuge fahren raus, ohne durchs Lager zu müssen), Unterkunft mit Kantine abseits, Gefechtsstand in der

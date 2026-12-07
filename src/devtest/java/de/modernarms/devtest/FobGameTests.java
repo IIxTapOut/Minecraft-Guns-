@@ -84,4 +84,69 @@ public class FobGameTests {
         }
         h.succeed();
     }
+
+    /** Every ground vehicle fits a stall of the vehicle park too. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void vehicleParkFits(GameTestHelper h) {
+        var plan = FobPlan.get(h.getLevel().getServer());
+        var motor = plan.facilities.get("motor");
+        h.assertTrue(motor.extras().contains("vehicle_park_1"), "the park counts for the motor pool");
+        var stalls = plan.spots.get("vehicle_park_1");
+        h.assertTrue(stalls != null && stalls.size() == 12, "twelve stalls");
+        h.assertTrue(motor.contains(10, 40) && motor.contains(26, 12), "the park and its dispatch hut are motor pool ground");
+        for (var t : de.modernarms.vehicle.VehicleType.values()) {
+            if (!de.modernarms.fob.VehicleWorkshop.builds("ground", t)) continue;
+            int[] s = stalls.get(0);
+            var spot = new de.modernarms.fob.VehicleWorkshop.Spot(new net.minecraft.world.phys.AABB(0, 0, 0, 1, 1, 1), 0f,
+                    s[2] - s[0] + 1, s[3] - s[1] + 1, s[6] / 10.0, s[7], 1);
+            h.assertTrue(spot.fits(t), t.id + " fits a park stall");
+        }
+        h.succeed();
+    }
+
+    /** A gate of chain-link leaves opens and closes all together, along x and along z; the drop arm goes up and down. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void gatesAndBarrier(GameTestHelper h) {
+        var gate = de.modernarms.registry.ModBlocks.CHAIN_LINK_GATE.get();
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        for (var facing : new net.minecraft.core.Direction[]{net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST}) {
+            var along = facing.getClockWise();
+            net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(facing == net.minecraft.core.Direction.SOUTH ? 1 : 7, 2, 1);
+            for (int i = 0; i < 5; i++)
+                for (int y = 0; y < 2; y++)
+                    h.setBlock(base.relative(along, i).above(y), gate.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, facing));
+            var abs = h.absolutePos(base.relative(along, 2));
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                    net.minecraft.core.Direction.UP, abs, false);
+            h.getLevel().getBlockState(abs).useWithoutItem(h.getLevel(), player, hit);
+            for (int i = 0; i < 5; i++)
+                for (int y = 0; y < 2; y++)
+                    h.assertTrue(h.getBlockState(base.relative(along, i).above(y))
+                            .getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN), "leaf open, gate facing " + facing);
+            h.getLevel().getBlockState(abs).useWithoutItem(h.getLevel(), player, hit);
+            h.assertTrue(!h.getBlockState(base).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN), "gate closed again");
+        }
+        // the drop arm: raised (three rods up here), lowered across, raised again
+        var post = new net.minecraft.core.BlockPos(6, 2, 10);
+        h.setBlock(post, de.modernarms.registry.ModBlocks.BOOM_BARRIER.get().defaultBlockState()
+                .setValue(de.modernarms.fob.BoomBarrierBlock.FACING, net.minecraft.core.Direction.WEST)
+                .setValue(de.modernarms.fob.BoomBarrierBlock.OPEN, true));
+        for (int y = 1; y <= 3; y++)
+            h.setBlock(post.above(y), net.minecraft.world.level.block.Blocks.END_ROD.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.EndRodBlock.FACING, net.minecraft.core.Direction.UP));
+        var ap = h.absolutePos(post);
+        de.modernarms.fob.BoomBarrierBlock.toggle(h.getLevel(), ap, h.getLevel().getBlockState(ap));
+        for (int i = 1; i <= 3; i++) {
+            h.assertBlockPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.west(i));
+            h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.above(i));
+        }
+        h.assertTrue(!h.getBlockState(post).getValue(de.modernarms.fob.BoomBarrierBlock.OPEN), "arm down");
+        de.modernarms.fob.BoomBarrierBlock.toggle(h.getLevel(), ap, h.getLevel().getBlockState(ap));
+        for (int i = 1; i <= 3; i++) {
+            h.assertBlockPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.above(i));
+            h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.END_ROD, post.west(i));
+        }
+        h.succeed();
+    }
 }
