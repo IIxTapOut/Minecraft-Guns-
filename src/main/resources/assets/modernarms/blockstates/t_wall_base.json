@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/t_wall_base"
+    },
+    "facing=east": {
+      "model": "modernarms:block/t_wall_base",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/t_wall_base"
+    },
+    "facing=west": {
+      "model": "modernarms:block/t_wall_base",
+      "y": 90
+    }
+  }
+}

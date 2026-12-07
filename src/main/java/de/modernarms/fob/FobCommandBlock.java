@@ -13,7 +13,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** The situation table in the command post: right-click for the state of the base and what can be built next. */
+/** The situation table in the command post: right-click for the build menu: the state of the base and
+ * the buildings of the master plan with their cost. */
 public class FobCommandBlock extends Block {
     private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 12, 0, 16, 15, 16), Block.box(1, 0, 1, 15, 12, 15));
 
@@ -28,7 +29,7 @@ public class FobCommandBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer sp) FobManager.status(sp);
+        if (player instanceof ServerPlayer sp) FobManager.openMenu(sp, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

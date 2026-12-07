@@ -426,17 +426,30 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
 * **Aufbau beim Gründen:**
   * **Umzäunung:** zwei Reihen Stacheldrahtrollen vor einem Maschendrahtzaun mit Stacheldraht-Ausleger oben,
     vorne zusätzlich eine Wand aus HESCO-Barrieren, Patrouillenweg innen.
-  * **Wachtürme** aus Holz an allen Ecken, an den Seiten und beiderseits des Tors: Plattform in 5 m Höhe mit
-    Sandsackbrüstung, Wellblechdach, Leiter. Dazwischen **Kampfstände** aus Sandsäcken mit Schießscharte und Deckung.
-  * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen mit Sandsäcken, Schranke, Schilder, Lampen.
+  * **Wachtürme** aus Beton an allen Ecken, an den Seiten und beiderseits des Tors: hohler Schaft mit Leiter innen,
+    Plattform in 5 m Höhe mit Brüstung und umlaufendem Sichtschlitz, Flachdach. Dazwischen **Kampfstände** aus
+    Sandsäcken mit Schießscharte und Deckung.
+  * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen aus Beton mit Sandsäcken, Schranke, Schilder, Lampen.
   * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zum hinteren Patrouillenweg (dort kommt später
     das Flugfeld-Tor hin), Querstraße aus Schotter, Laternen.
-  * **Gefechtsstand (TOC)** in der Mitte der Basis: Sperrholz-Baracke mit flachem Wellblechdach in einem HESCO-Ring. Innen der
-    **Lagetisch** (Rechtsklick zeigt den Stand der Basis), Arbeitsplätze mit Bildschirmen, Lagekarten an der Wand und
-    das **Drohnen-Terminal**. Draußen Stromaggregat mit Treibstofffässern, Antennenmasten, Flaggenmast und
-    Splitterschutz vor der Tür.
+  * **Gefechtsstand (TOC)** in der Mitte der Basis: Betonbau mit Flachdach und Klimageräten in einem HESCO-Ring,
+    Stahltür (Knopf außen, Trittplatte innen) hinter einer Reihe T-Walls. Innen der **Lagetisch**, Arbeitsplätze mit
+    Bildschirmen, Lagekarten an der Wand und das **Drohnen-Terminal**. Draußen Stromaggregat mit Treibstofffässern,
+    Antennenmasten und Flaggenmast.
+* **Bau-Menü am Lagetisch** (Rechtsklick): alle Gebäude des Masterplans mit Beschreibung und Materialkosten –
+  was du dabeihast grün, was fehlt rot. Bezahlt wird aus dem Inventar (im Kreativmodus kostenlos), das Gebäude steht
+  **sofort** auf seinem Bauplatz. Gebaute Gebäude sind markiert, kommende stehen als „In Planung“ drin.
+  * **Fahrzeughalle** (256 Bruchstein, 48 Eisen, 16 Glas, 8 Redstone): Betonhalle mit drei Durchfahrten
+    (9 × 12 × 7 innen, Tore 7 breit – Panzer, PzH 2000 und der lange Raketen-LKW passen rein), hochgerollte Rolltore,
+    Warnstreifen, Prüfgrube, Werkbänke (Werkbank, Amboss, Schmiedetisch, Schleifstein, Waffenwerkbank, Kisten),
+    Kettenzüge. Daneben Büro, Waschplatz und markierte Stellplätze, davor Asphalt bis zur Querstraße.
+  * **Unterkunft** (192 Bruchstein, 16 Eisen, 32 Glas, 12 grüne Wolle, 32 Eichenbretter): zweistöckiger Betonbau.
+    Unten das **Rekrutierungsbüro** mit dem Kasernen-Tisch (Soldaten anwerben wie gewohnt), Aufenthaltsraum und
+    Treppenhaus, oben der Schlafsaal mit Betten und Spinden. Vordach, Fahnenmast und ein Schutzbunker aus Beton
+    und Sandsäcken nebenan.
 * **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
-  Wellblech und olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch.
+  **T-Wall** (Betonschutzwand wie an US-Basen, mit und ohne Fuß; dünn, steht quer zur Blickrichtung), Wellblech und
+  olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch.
 * **Masterplan** ([Lageplan](docs/fob_masterplan.png)), angelehnt an echte US-Feldlager: Fahrzeughalle direkt am
   Tor (Fahrzeuge fahren raus, ohne durchs Lager zu müssen), Unterkunft mit Kantine abseits, Gefechtsstand in der
   Mitte, Munitionslager allein in der hinteren Ecke hinter einem Erdwall, Hubschrauberlandeplätze hinten neben der

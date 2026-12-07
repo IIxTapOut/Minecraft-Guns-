@@ -26,6 +26,18 @@ public class FobGameTests {
                 h.assertTrue(p.bad == 0, name + " has " + p.bad + " unknown block states");
             }
         }
+        // the build menu: every building that can be bought has pieces, real items as cost and known prerequisites
+        h.assertTrue(!plan.buildings.isEmpty(), "buildings in the plan");
+        for (FobPlan.Building b : plan.buildings) {
+            for (String r : b.requires()) h.assertTrue(plan.stages.containsKey(r), b.id() + " needs unknown " + r);
+            if (b.planned()) continue;
+            h.assertTrue(plan.stages.containsKey(b.id()) && !plan.stages.get(b.id()).isEmpty(), b.id() + " has pieces");
+            h.assertTrue(!b.cost().isEmpty(), b.id() + " costs something");
+            for (var c : b.cost().entrySet()) {
+                var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(c.getKey()));
+                h.assertTrue(item != net.minecraft.world.item.Items.AIR && c.getValue() > 0, b.id() + " cost " + c.getKey());
+            }
+        }
         h.succeed();
     }
 }

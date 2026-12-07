@@ -22,6 +22,16 @@ public final class FobPlan {
     public final Map<String, int[]> plots = new LinkedHashMap<>();
     /** stage -> pieces laid in that order. */
     public final Map<String, List<String>> stages = new LinkedHashMap<>();
+    /** The buildings offered on the situation table, in menu order. */
+    public final List<Building> buildings = new ArrayList<>();
+
+    /** A building: its stage id, its name (lang key fob.modernarms.building.NAME), what must stand first, its cost. */
+    public record Building(String id, String name, List<String> requires, Map<String, Integer> cost, boolean planned) {}
+
+    public Building building(String id) {
+        for (Building b : buildings) if (b.id().equals(id)) return b;
+        return null;
+    }
 
     public static synchronized FobPlan get(MinecraftServer server) {
         if (cached != null) return cached;
@@ -40,6 +50,15 @@ public final class FobPlan {
                     List<String> l = new ArrayList<>();
                     e.getValue().getAsJsonArray().forEach(j -> l.add(j.getAsString()));
                     p.stages.put(e.getKey(), l);
+                }
+                if (o.has("buildings")) for (var el : o.getAsJsonArray("buildings")) {
+                    JsonObject b = el.getAsJsonObject();
+                    List<String> req = new ArrayList<>();
+                    b.getAsJsonArray("requires").forEach(j -> req.add(j.getAsString()));
+                    Map<String, Integer> cost = new LinkedHashMap<>();
+                    for (var c : b.getAsJsonObject("cost").entrySet()) cost.put(c.getKey(), c.getValue().getAsInt());
+                    p.buildings.add(new Building(b.get("id").getAsString(), b.get("name").getAsString(), req, cost,
+                            b.has("planned") && b.get("planned").getAsBoolean()));
                 }
             } catch (Exception e) {
                 ModernArms.LOGGER.error("FOB plan unreadable", e);

@@ -4127,6 +4127,31 @@ public final class DevAutoTest {
                 }
             }));
         }
+        // the build menu at the situation table, as a player with some materials sees it
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.setGameMode(GameType.SURVIVAL);
+            BlockPos table = de.modernarms.fob.FobManager.world(lvl, 113, 0, 49);
+            BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 110, 0, 49);
+            look(sp, stand.getX() + 0.5, stand.getY() + 1.6, stand.getZ() + 0.5, table.getX() + 0.5, table.getY() + 0.5, table.getZ() + 0.5);
+            sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64 * 4));
+            sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 20));
+            sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.GLASS, 32));
+            de.modernarms.fob.FobManager.openMenu(sp, table);
+        }));
+        step(5, mc -> mc.options.hideGui = false);
+        step(40, mc -> shot(mc, "fob_16menu"));
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            server(mc, sp -> sp.setGameMode(GameType.SPECTATOR));
+        });
+        // buildings bought on the situation table go up at once
+        step(5, mc -> server(mc, sp -> {
+            de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "motor_pool_1");
+            de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "barracks_1");
+            LOG.info("fob stages {}", de.modernarms.fob.FobManager.stages(sp.serverLevel()));
+        }));
         // plan coordinates: camera point, then the point looked at
         int[][] views = {
                 {20, 70, -40, 95, 0, 40},       // from the air, front left
@@ -4139,8 +4164,14 @@ public final class DevAutoTest {
                 {44, 10, 16, 32, 5, 7},         // a corner tower
                 {-12, 16, 42, 34, 0, 42},       // the left edge running out into the land
                 {95, 22, 100, 95, 0, 66},       // from behind: the road ends inside the wire
+                {66, 7, 44, 52, 2, 26},         // the motor pool from the cross road
+                {66, 4, 26, 40, 1, 17},         // inside the hall
+                {124, 7, 42, 124, 4, 22},       // the barracks from the cross road
+                {115, 1, 26, 110, 0, 20},       // the recruiting office
+                {139, 6, 22, 108, 5, 22},       // the sleeping bay upstairs
         };
-        String[] names = {"1air", "2air_back", "3top", "4gate", "5ecp", "6hq", "7hq_inside", "8tower", "9edge", "10back"};
+        String[] names = {"1air", "2air_back", "3top", "4gate", "5ecp", "6hq", "7hq_inside", "8tower", "9edge", "10back",
+                "11motor", "12motor_inside", "13barracks", "14recruit", "15bunks"};
         for (int v = 0; v < views.length; v++) {
             int[] w = views[v];
             String n = "fob_" + names[v];

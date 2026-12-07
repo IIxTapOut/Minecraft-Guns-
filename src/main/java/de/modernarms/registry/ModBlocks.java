@@ -66,6 +66,13 @@ public final class ModBlocks {
     public static final DeferredBlock<de.modernarms.fob.SituationBoardBlock> SITUATION_BOARD = REGISTER.registerBlock("situation_board",
             de.modernarms.fob.SituationBoardBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f)
                     .sound(SoundType.WOOD).noOcclusion().noCollission());
+    /** T-wall (Bremer wall): precast concrete blast wall panels, the base one with the foot. */
+    public static final DeferredBlock<de.modernarms.fob.TWallBlock> T_WALL = REGISTER.registerBlock("t_wall",
+            p -> new de.modernarms.fob.TWallBlock(p, false), BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                    .strength(4.0f, 12.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<de.modernarms.fob.TWallBlock> T_WALL_BASE = REGISTER.registerBlock("t_wall_base",
+            p -> new de.modernarms.fob.TWallBlock(p, true), BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                    .strength(4.0f, 12.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<de.modernarms.fob.FobCommandBlock> FOB_COMMAND = REGISTER.registerBlock("fob_command",
             de.modernarms.fob.FobCommandBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(2.5f)
                     .sound(SoundType.WOOD).noOcclusion());

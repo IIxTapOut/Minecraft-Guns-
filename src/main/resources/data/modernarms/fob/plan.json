@@ -72,6 +72,12 @@
    "core_perimeter",
    "core_ecp",
    "hq_1"
+  ],
+  "motor_pool_1": [
+   "motor_pool_1"
+  ],
+  "barracks_1": [
+   "barracks_1"
   ]
  },
  "airfield_plan": {
@@ -149,5 +155,79 @@
    100,
    79
   ]
- }
+ },
+ "buildings": [
+  {
+   "id": "motor_pool_1",
+   "name": "motor_pool",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 256,
+    "minecraft:iron_ingot": 48,
+    "minecraft:glass": 16,
+    "minecraft:redstone": 8
+   }
+  },
+  {
+   "id": "barracks_1",
+   "name": "barracks",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 192,
+    "minecraft:iron_ingot": 16,
+    "minecraft:glass": 32,
+    "minecraft:green_wool": 12,
+    "minecraft:oak_planks": 32
+   }
+  },
+  {
+   "id": "depot_1",
+   "name": "depot",
+   "requires": [
+    "found"
+   ],
+   "cost": {},
+   "planned": true
+  },
+  {
+   "id": "medical_1",
+   "name": "medical",
+   "requires": [
+    "found"
+   ],
+   "cost": {},
+   "planned": true
+  },
+  {
+   "id": "helipads_1",
+   "name": "helipads",
+   "requires": [
+    "found"
+   ],
+   "cost": {},
+   "planned": true
+  },
+  {
+   "id": "ammo_1",
+   "name": "ammo",
+   "requires": [
+    "found"
+   ],
+   "cost": {},
+   "planned": true
+  },
+  {
+   "id": "airfield_1",
+   "name": "airfield",
+   "requires": [
+    "found"
+   ],
+   "cost": {},
+   "planned": true
+  }
+ ]
 }

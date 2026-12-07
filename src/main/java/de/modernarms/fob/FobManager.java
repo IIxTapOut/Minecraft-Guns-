@@ -5,6 +5,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -114,8 +118,10 @@ public final class FobManager {
         List<String> level = new ArrayList<>(), keep = new ArrayList<>();
         // survey grid in plan coordinates
         int gx0, gz0, gw, gh;
-        int[] ground, clear, top, sub, deep;
-        byte[] water;
+        int[] ground = new int[0], clear = new int[0], top = new int[0], sub = new int[0], deep = new int[0];
+        byte[] water = new byte[0];
+        /** A building bought on the situation table: laid in one go. */
+        boolean instant;
         int cursor;
         int piece, block;
         long expires;
@@ -145,6 +151,7 @@ public final class FobManager {
             t.putInt("cursor", cursor);
             t.putInt("piece", piece);
             t.putInt("block", block);
+            t.putBoolean("instant", instant);
             return t;
         }
 
@@ -173,6 +180,7 @@ public final class FobManager {
             j.cursor = t.getInt("cursor");
             j.piece = t.getInt("piece");
             j.block = t.getInt("block");
+            j.instant = t.getBoolean("instant");
             return j;
         }
 
@@ -324,22 +332,9 @@ public final class FobManager {
         if (j.phase == Phase.SURVEY) survey(level, plan, j);
         else if (j.phase == Phase.TERRAFORM) terraform(level, plan, j);
         else if (j.phase == Phase.BUILD) build(level, plan, j);
-        if (j.phase == Phase.DONE) {
-            d.job = null;
-            d.founded = true;
-            d.origin = j.origin;
-            d.rot = j.rot;
-            d.baseY = j.baseY;
-            d.levelled.addAll(j.level);
-            d.stages.add(j.stage);
-            ServerPlayer p = j.owner == null ? null : level.getServer().getPlayerList().getPlayer(j.owner);
-            if (p != null) {
-                p.displayClientMessage(Component.translatable("message.modernarms.fob.founded").withStyle(ChatFormatting.GREEN), false);
-                level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.9f);
-            }
-        }
+        if (j.phase == Phase.DONE) complete(level, plan, d, j);
         d.setDirty();
-        if (level.getGameTime() % 20 == 0 && j.owner != null && j.phase != Phase.DONE) {
+        if (level.getGameTime() % 20 == 0 && j.owner != null && j.phase != Phase.DONE && !j.instant) {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(j.owner);
             if (p != null) {
                 int pct = progress(level.getServer(), plan, j);
@@ -347,6 +342,25 @@ public final class FobManager {
                         : "message.modernarms.fob.progress_level", pct).withStyle(ChatFormatting.GOLD), true);
             }
         }
+    }
+
+    private static void complete(ServerLevel level, FobPlan plan, Data d, Job j) {
+        d.job = null;
+        d.founded = true;
+        d.origin = j.origin;
+        d.rot = j.rot;
+        d.baseY = j.baseY;
+        d.levelled.addAll(j.level);
+        d.stages.add(j.stage);
+        ServerPlayer p = j.owner == null ? null : level.getServer().getPlayerList().getPlayer(j.owner);
+        if (p != null) {
+            FobPlan.Building b = plan.building(j.stage);
+            p.displayClientMessage((j.found || b == null ? Component.translatable("message.modernarms.fob.founded")
+                    : Component.translatable("message.modernarms.fob.built", Component.translatable("fob.modernarms.building." + b.name())))
+                    .withStyle(ChatFormatting.GREEN), false);
+            level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.9f);
+        }
+        d.setDirty();
     }
 
     private static int progress(net.minecraft.server.MinecraftServer server, FobPlan plan, Job j) {
@@ -626,7 +640,7 @@ public final class FobManager {
 
     private static void build(ServerLevel level, FobPlan plan, Job j) {
         List<String> pieces = plan.stages.getOrDefault(j.stage, List.of());
-        int budget = BLOCKS_PER_TICK;
+        int budget = j.instant ? Integer.MAX_VALUE : BLOCKS_PER_TICK;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         while (budget > 0 && j.piece < pieces.size()) {
             FobPiece piece = FobPiece.get(level.getServer(), pieces.get(j.piece));
@@ -669,6 +683,120 @@ public final class FobManager {
         }
         p.displayClientMessage(Component.translatable("message.modernarms.fob.status", d.baseY, String.join(", ", d.stages))
                 .withStyle(ChatFormatting.GREEN), false);
+    }
+
+    // ------------------------------------------------------------------ the build menu (situation table)
+
+    /** How far from the table a build order is accepted. */
+    private static final double TABLE_REACH = 8.0;
+
+    /** Opens (or refreshes) the build menu at the situation table for this player. */
+    public static void openMenu(ServerPlayer p, BlockPos table) {
+        ServerLevel level = p.serverLevel();
+        Data d = data(level);
+        FobPlan plan = FobPlan.get(level.getServer());
+        CompoundTag t = new CompoundTag();
+        t.putBoolean("founded", d.founded);
+        t.putBoolean("busy", d.job != null);
+        t.putInt("baseY", d.baseY);
+        ListTag list = new ListTag();
+        for (FobPlan.Building b : plan.buildings) {
+            CompoundTag e = new CompoundTag();
+            e.putString("id", b.id());
+            e.putString("name", b.name());
+            e.putInt("state", state(d, b));
+            ListTag cost = new ListTag();
+            for (var c : b.cost().entrySet()) {
+                CompoundTag ct = new CompoundTag();
+                ct.putString("item", c.getKey());
+                ct.putInt("n", c.getValue());
+                cost.add(ct);
+            }
+            e.put("cost", cost);
+            list.add(e);
+        }
+        t.put("b", list);
+        de.modernarms.network.ModNetwork.sendTo(p, new FobPayloads.Menu(table, t));
+    }
+
+    /** 0 built, 1 can be built, 2 needs something else first, 3 only planned so far. */
+    private static int state(Data d, FobPlan.Building b) {
+        if (d.stages.contains(b.id())) return 0;
+        if (b.planned()) return 3;
+        return d.founded && d.stages.containsAll(b.requires()) ? 1 : 2;
+    }
+
+    /** A build order from the menu: checks the table, pays from the inventory (free in creative) and builds. */
+    public static void buildRequested(ServerPlayer p, BlockPos table, String id) {
+        ServerLevel level = p.serverLevel();
+        if (!level.getBlockState(table).is(de.modernarms.registry.ModBlocks.FOB_COMMAND.get())
+                || p.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(table)) > TABLE_REACH * TABLE_REACH) return;
+        Data d = data(level);
+        FobPlan plan = FobPlan.get(level.getServer());
+        FobPlan.Building b = plan.building(id);
+        if (b == null) return;
+        if (d.job != null) {
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.busy", d.job.origin.getX(), d.job.origin.getZ()), true);
+            return;
+        }
+        if (state(d, b) != 1) return;
+        boolean free = p.getAbilities().instabuild;
+        if (!free) {
+            for (var c : b.cost().entrySet()) {
+                Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey()));
+                if (count(p, item) < c.getValue()) {
+                    p.displayClientMessage(Component.translatable("message.modernarms.fob.too_poor").withStyle(ChatFormatting.RED), true);
+                    return;
+                }
+            }
+            for (var c : b.cost().entrySet()) take(p, BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey())), c.getValue());
+        }
+        startBuilding(level, p, b.id());
+        level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);
+        openMenu(p, table);
+    }
+
+    private static void startBuilding(ServerLevel level, @Nullable ServerPlayer p, String stage) {
+        Data d = data(level);
+        Job j = new Job();
+        j.owner = p == null ? null : p.getUUID();
+        j.origin = d.origin;
+        j.rot = d.rot;
+        j.baseY = d.baseY;
+        j.stage = stage;
+        j.phase = Phase.BUILD;
+        j.instant = true;
+        d.job = j;
+        // no build time: the whole building goes up now
+        FobPlan plan = FobPlan.get(level.getServer());
+        build(level, plan, j);
+        complete(level, plan, d, j);
+    }
+
+    private static int count(ServerPlayer p, Item item) {
+        int n = 0;
+        for (ItemStack st : p.getInventory().items) if (st.is(item)) n += st.getCount();
+        return n;
+    }
+
+    private static void take(ServerPlayer p, Item item, int n) {
+        for (ItemStack st : p.getInventory().items) {
+            if (n <= 0) break;
+            if (!st.is(item)) continue;
+            int k = Math.min(n, st.getCount());
+            st.shrink(k);
+            n -= k;
+        }
+    }
+
+    /** For tests: put up a building of the plan right away, without paying. */
+    public static void buildNow(ServerLevel level, String stage) {
+        startBuilding(level, null, stage);
+    }
+
+    /** For tests: the stages finished so far. */
+    public static java.util.Set<String> stages(ServerLevel level) {
+        return java.util.Collections.unmodifiableSet(data(level).stages);
     }
 
     /** For tests: found instantly at the player's position looking the way they do (no survey preview). */

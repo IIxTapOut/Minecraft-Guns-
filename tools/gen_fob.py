@@ -99,14 +99,14 @@ class Piece:
             return False
         soft = ('slab', 'stairs', 'door', 'trapdoor', 'lantern', 'chain', 'ladder', 'barbed_wire', 'carpet', 'sign',
                 'rod', 'bed', 'button', 'torch', 'banner', 'pane', 'bars', 'fence', 'wall', 'chain_link', 'lever',
-                'flower_pot', 'barrel', 'end_rod', 'campfire', 'fob_command')
+                'flower_pot', 'barrel', 'end_rod', 'campfire', 'fob_command', 'pressure_plate', 'situation_board')
         return not any(k in n for k in soft)
 
     def connect(self):
         dirs = {'north': (0, -1), 'south': (0, 1), 'west': (-1, 0), 'east': (1, 0)}
         for (x, y, z), (name, props) in list(self.blocks.items()):
             if not (name.endswith('_wall') or any(k in name for k in ('fence', 'iron_bars', 'pane', 'chain_link'))) \
-                    or 'fence_gate' in name:
+                    or 'fence_gate' in name or name.startswith(M('t_wall')):
                 continue
             links = {}
             for d, (dx, dz) in dirs.items():
@@ -116,7 +116,8 @@ class Piece:
                 elif name.endswith('_fence'):
                     ok = (n.endswith('_fence') or 'fence_gate' in n) or self.solid(n)
                 else:
-                    ok = any(k in n for k in ('iron_bars', 'pane', 'chain_link')) or n.endswith('_wall') or self.solid(n)
+                    ok = any(k in n for k in ('iron_bars', 'pane', 'chain_link')) or \
+                         (n.endswith('_wall') and not n.startswith(M('t_wall'))) or self.solid(n)
                 links[d] = ok
             if name.endswith('_wall'):
                 for d, ok in links.items():
@@ -173,6 +174,13 @@ ASPHALT = M('asphalt')
 PLY = M('plywood')
 POST = 'stripped_spruce_log'
 GRAVEL = [('gravel', 5), ('coarse_dirt', 2), ('dirt_path', 1)]
+CONC = 'light_gray_concrete'           # walls of the permanent buildings
+CONC_D = 'gray_concrete'               # plinth, bands, roof decks
+FLOOR = 'polished_andesite'            # concrete floors inside
+COPING = 'smooth_stone_slab'
+ROOF = 'smooth_stone'                  # roof decks: a light concrete slab, also the ceiling inside
+TWALL = M('t_wall')                    # Bremer/T-wall blast wall panel, FACING = the thin direction
+TWALL_BASE = M('t_wall_base')
 
 
 def sign_nbt(lines, color='black'):
@@ -182,53 +190,46 @@ def sign_nbt(lines, color='black'):
 
 
 def guard_tower(p, x0, z0, ladder_side='south'):
-    """Timber guard tower on a 5x5 footprint: four posts, a platform 5 m up, sandbagged parapet, open firing band,
-    corner posts carrying a corrugated roof with an overhang, a ladder up one leg, a searchlight on the rail."""
+    """Concrete guard tower on a 5x5 footprint, like the precast towers on US bases: a hollow shaft with a doorway
+    towards the base and a ladder inside, a platform 5 up, a breast-high parapet, an open firing band all round
+    between corner posts, a lintel band and a flat roof slab with an overhang; a lamp hangs over the platform."""
     x1, z1 = x0 + 4, z0 + 4
-    for x in (x0, x1):
-        for z in (z0, z1):
-            for y in range(0, 9):
-                p.set(x, y, z, POST, {'axis': 'y'})
-    # cross bracing low on two sides (spruce fences make it look like timber struts)
-    for x in range(x0 + 1, x1):
-        for z in (z0, z1):
-            p.set(x, 2, z, 'spruce_fence')
-    for z in range(z0 + 1, z1):
-        for x in (x0, x1):
-            p.set(x, 2, z, 'spruce_fence')
-    # platform and parapet: plywood skirt below, sandbags on the floor's edge
-    p.fill(x0, 5, z0, x1, 5, z1, 'spruce_planks')
+    cx, cz = x0 + 2, z0 + 2
+    door = {'south': (cx, z1), 'north': (cx, z0), 'east': (x1, cz), 'west': (x0, cz)}[ladder_side]
+    # the ladder hangs on the wall opposite the door, inside the shaft
+    lad = {'south': (cx, z0 + 1, 'south'), 'north': (cx, z1 - 1, 'north'),
+           'east': (x0 + 1, cz, 'east'), 'west': (x1 - 1, cz, 'west')}[ladder_side]
+    for y in range(0, 5):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                edge = x in (x0, x1) or z in (z0, z1)
+                p.set(x, y, z, (CONC_D if y == 0 else CONC) if edge else 'air')
+    p.set(door[0], 0, door[1], 'air')
+    p.set(door[0], 1, door[1], 'air')
+    for y in range(0, 7):
+        p.set(lad[0], y, lad[1], 'ladder', {'facing': lad[2]})
+    # platform with the ladder hatch
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
-            if x in (x0, x1) or z in (z0, z1):
-                if not (x in (x0, x1) and z in (z0, z1)):
-                    p.set(x, 6, z, SANDBAGS)
-                    p.set(x, 4, z, PLY)
-    # ladder on the inner face (towards the base), through a hatch in the floor
-    if ladder_side == 'south':
-        lx, lz, face = x0 + 2, z1 + 1, 'south'
-        hole = (x0 + 2, 5, z1)
-    elif ladder_side == 'north':
-        lx, lz, face = x0 + 2, z0 - 1, 'north'
-        hole = (x0 + 2, 5, z0)
-    elif ladder_side == 'east':
-        lx, lz, face = x1 + 1, z0 + 2, 'east'
-        hole = (x1, 5, z0 + 2)
-    else:
-        lx, lz, face = x0 - 1, z0 + 2, 'west'
-        hole = (x0, 5, z0 + 2)
-    # the ladder hangs on a plank stringer just outside the tower
-    for y in range(0, 7):
-        p.set(lx, y, lz, 'ladder', {'facing': face})
-    bx, bz = hole[0], hole[2]
-    for y in range(0, 5):
-        p.set(bx, y, bz, 'spruce_planks')
-    p.set(bx, 6, bz, 'air')
-    # roof: a corrugated deck one block wider all round
+            if (x, z) != (lad[0], lad[1]):
+                p.set(x, 5, z, CONC_D)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            edge = x in (x0, x1) or z in (z0, z1)
+            corner = x in (x0, x1) and z in (z0, z1)
+            if edge:
+                p.set(x, 6, z, CONC)
+                p.set(x, 7, z, CONC if corner else 'air')
+                p.set(x, 8, z, CONC)
+            else:
+                for y in (6, 7, 8):
+                    if (x, z) != (lad[0], lad[1]) or y > 6:
+                        p.set(x, y, z, 'air')
+    # roof slab with an overhang, a lamp under it
     for x in range(x0 - 1, x1 + 2):
         for z in range(z0 - 1, z1 + 2):
-            p.set(x, 9, z, TIN_SLAB, {'type': 'bottom'})
-    p.set(x0 + 2, 8, z0 + 2, 'lantern', {'hanging': 'true'})
+            p.set(x, 9, z, COPING, {'type': 'bottom'})
+    p.set(cx, 8, cz, 'lantern', {'hanging': 'true'})
     return p
 
 
@@ -375,22 +376,15 @@ def core_ecp():
         p.set(x, 0, za + 3, 'andesite_wall')
     for x in range(GATE_X + 2, GATE_X + 4):
         p.set(x, 0, za + 6, 'andesite_wall')
-    # guard booth: plywood on a concrete pad, windows all round, sandbags in front, a flat tin roof
+    # guard booth: a small concrete hut with windows all round, sandbags in front, a flat roof
     bx0, bz0 = GATE_X + 5, za + 6
-    p.fill(bx0, -1, bz0, bx0 + 3, -1, bz0 + 3, 'smooth_stone')
-    for y in (0, 1, 2):
-        for x in range(bx0, bx0 + 4):
-            for z in range(bz0, bz0 + 4):
-                edge = x in (bx0, bx0 + 3) or z in (bz0, bz0 + 3)
-                p.set(x, y, z, PLY if edge else 'air')
+    concrete_building(p, bx0, bz0, bx0 + 3, bz0 + 3, 3)
     for z in (bz0 + 1, bz0 + 2):
         p.set(bx0, 1, z, 'glass_pane')
         p.set(bx0 + 3, 1, z, 'glass_pane')
     p.set(bx0 + 1, 1, bz0, 'glass_pane')
     p.set(bx0 + 2, 1, bz0, 'glass_pane')
-    p.set(bx0 + 2, 0, bz0 + 3, 'spruce_door', {'half': 'lower', 'facing': 'north', 'hinge': 'left'})
-    p.set(bx0 + 2, 1, bz0 + 3, 'spruce_door', {'half': 'upper', 'facing': 'north', 'hinge': 'left'})
-    p.fill(bx0 - 1, 3, bz0 - 1, bx0 + 4, 3, bz0 + 4, TIN_SLAB, {'type': 'bottom'})
+    steel_door(p, bx0 + 2, bz0 + 3, 'south')
     p.set(bx0 + 1, 0, bz0 + 1, 'spruce_stairs', {'facing': 'east'})
     p.set(bx0 + 1, 2, bz0 + 2, 'lantern', {'hanging': 'true'})
     for z in range(bz0 - 1, bz0 + 5):
@@ -476,10 +470,71 @@ def antenna_mast(p, x, z, h):
     p.set(x, 0, z, 'polished_andesite')
 
 
+def concrete_building(p, x0, z0, x1, z1, h, windows=(), roof_lights=(), plinth=True):
+    """Flat-roofed concrete building on x0..x1, z0..z1: a darker plinth course, walls h high, a roof deck at y=h
+    with a slab coping round the edge, a concrete floor inside. windows = [(x, y, z)] glass panes set into the
+    walls; roof_lights = [(x, z)] ceiling lights set into the deck. Returns the y of the roof deck."""
+    p.fill(x0 - 1, -1, z0 - 1, x1 + 1, -1, z1 + 1, 'smooth_stone')
+    for y in range(0, h):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                edge = x in (x0, x1) or z in (z0, z1)
+                if edge:
+                    p.set(x, y, z, CONC_D if (y == 0 and plinth) or y == h - 1 else CONC)
+                else:
+                    p.set(x, y, z, 'air')
+    p.fill(x0 + 1, -1, z0 + 1, x1 - 1, -1, z1 - 1, FLOOR)
+    p.fill(x0, h, z0, x1, h, z1, ROOF)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                p.set(x, h + 1, z, COPING, {'type': 'bottom'})
+    for (x, y, z) in windows:
+        p.set(x, y, z, 'glass_pane')
+    for (x, z) in roof_lights:
+        p.set(x, h, z, 'sea_lantern')
+    return h
+
+
+def steel_door(p, x, z, facing, y=0, inside=None):
+    """Iron door with a button outside and a pressure plate inside (it closes behind you). facing = the way out."""
+    inward = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}[facing]
+    p.set(x, y, z, 'iron_door', {'half': 'lower', 'facing': inward, 'hinge': 'left'})
+    p.set(x, y + 1, z, 'iron_door', {'half': 'upper', 'facing': inward, 'hinge': 'left'})
+    dx, dz = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}[facing]
+    side = {'north': (1, 0), 'south': (-1, 0), 'east': (0, 1), 'west': (0, -1)}[facing]
+    # button on the wall beside the door, outside
+    p.set(x + side[0] + dx, y + 1, z + side[1] + dz, 'stone_button', {'face': 'wall', 'facing': facing})
+    p.set(x - dx, y, z - dz, 'stone_pressure_plate')
+
+
+def t_wall_row(p, x0, z0, x1, z1, h=3):
+    """A row of T-walls (Bremer walls) from x0,z0 to x1,z1 (straight along x or z), h blocks high."""
+    along_x = z0 == z1
+    facing = 'south' if along_x else 'east'
+    for i in range((x1 - x0 if along_x else z1 - z0) + 1):
+        x, z = (x0 + i, z0) if along_x else (x0, z0 + i)
+        p.set(x, 0, z, TWALL_BASE, {'facing': facing})
+        for y in range(1, h):
+            p.set(x, y, z, TWALL, {'facing': facing})
+
+
+def roof_unit(p, x, y, z):
+    """Air conditioner on a roof: a grey box with a fan grille on top."""
+    p.set(x, y, z, 'smooth_stone')
+    p.set(x + 1, y, z, 'smooth_stone')
+    p.set(x, y + 1, z, 'iron_trapdoor', {'facing': 'north', 'half': 'bottom'})
+    p.set(x + 1, y + 1, z, 'iron_trapdoor', {'facing': 'north', 'half': 'bottom'})
+
+
+def sign_wall(p, x, y, z, facing, lines, color='black'):
+    p.set(x, y, z, 'spruce_wall_sign', {'facing': facing}, sign_nbt(lines, color))
+
+
 def hq(level=1):
-    """Gefechtsstand (tactical operations centre): a long plywood SEA hut inside a HESCO enclosure, the situation
-    table in the middle, desks with screens along the walls, the drone terminal, a generator with fuel drums,
-    antenna masts, a flag pole at the entrance, a sandbag blast wall in front of the door."""
+    """Gefechtsstand (tactical operations centre): a flat-roofed concrete building inside a HESCO enclosure, a T-wall
+    blast wall in front of the steel door, the situation table in the middle, desks with screens along the walls,
+    the drone terminal, a generator with fuel drums, antenna masts, air conditioners on the roof, a flag pole."""
     p = Piece('hq_%d' % level, 7)
     X0, Z0, X1, Z1 = PLOTS['hq']
     # yard: gravel inside the HESCO, a path to the road
@@ -490,20 +545,17 @@ def hq(level=1):
         for z in range(Z0 + 8, Z0 + 12):
             p.set(x, -1, z, 'dirt_path')
     hesco_ring(p, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, gaps=(lambda x, z: x == X0 + 1 and Z0 + 8 <= z <= Z0 + 11,))
-    # the hut: 16 x 11, door in the west wall facing the road
+    # the building: 16 x 11, door in the west wall facing the road
     hx0, hz0, hx1, hz1 = X0 + 5, Z0 + 4, X0 + 20, Z0 + 14
-    win = [(x, 1, hz0) for x in (hx0 + 3, hx0 + 7, hx0 + 11)] + [(x, 1, hz1) for x in (hx0 + 3, hx0 + 7, hx0 + 11)]
-    top = sea_hut(p, hx0, hz0, hx1, hz1, (hx0, hz0 + 6, 'west'), win)
-    # shutters over the windows (propped open)
-    for (x, y, z) in win:
-        p.set(x, y + 1, z + (-1 if z == hz0 else 1), 'spruce_trapdoor',
-              {'facing': 'north' if z == hz0 else 'south', 'half': 'top', 'open': 'false'})
-    # blast wall: sandbags two high in front of the door, open at both ends
-    for z in range(hz0 + 4, hz0 + 9):
-        p.set(hx0 - 3, 0, z, SANDBAGS)
-        p.set(hx0 - 3, 1, z, SANDBAGS)
-    # inside: the situation table in the middle, desks with screens along the long walls, the drone terminal
     cx, cz = (hx0 + hx1) // 2, (hz0 + hz1) // 2
+    win = [(x, y, z) for x in (hx0 + 3, hx0 + 7, hx0 + 11) for z in (hz0, hz1) for y in (1, 2)]
+    top = concrete_building(p, hx0, hz0, hx1, hz1, 4, win, [(hx0 + 4, cz), (cx, cz), (hx1 - 4, cz)])
+    steel_door(p, hx0, hz0 + 6, 'west')
+    # blast wall: T-walls in front of the door, open at both ends
+    t_wall_row(p, hx0 - 3, hz0 + 3, hx0 - 3, hz0 + 9)
+    for x, z in ((hx0 + 5, hz0 + 2), (hx1 - 5, hz1 - 2)):
+        roof_unit(p, x, top + 1, z)
+    # inside: the situation table in the middle, desks with screens along the long walls, the drone terminal
     p.set(cx, 0, cz, M('fob_command'))
     p.set(cx + 1, 0, cz, 'spruce_slab', {'type': 'top'})
     p.set(cx - 1, 0, cz, 'spruce_slab', {'type': 'top'})
@@ -520,10 +572,6 @@ def hq(level=1):
     for z in range(cz - 2, cz + 3):
         for y in (1, 2):
             p.set(hx1 - 1, y, z, M('situation_board'), {'facing': 'west'})
-    # lights hanging from the ridge
-    for x in (hx0 + 4, cx, hx1 - 4):
-        p.set(x, top, cz, 'chain', {'axis': 'y'})
-        p.set(x, top - 1, cz, 'lantern', {'hanging': 'true'})
     # chests for maps and paperwork, a bunk for the duty officer
     p.set(hx0 + 1, 0, hz1 - 1, 'chest', {'facing': 'east'})
     p.set(hx0 + 1, 0, hz0 + 1, 'barrel', {'facing': 'up'})
@@ -540,7 +588,7 @@ def hq(level=1):
     # antenna masts: a tall one in the yard corner, a whip on the roof
     antenna_mast(p, X1 - 3, Z1 - 3, 12)
     antenna_mast(p, X1 - 3, Z0 + 3, 9)
-    p.set(hx0 + 2, top + 2, hz0 + 3, 'lightning_rod', {'facing': 'up'})
+    p.set(hx0 + 2, top + 1, hz0 + 3, 'lightning_rod', {'facing': 'up'})
     # flag pole at the entrance
     for y in range(0, 9):
         p.set(X0 + 3, y, Z0 + 7, 'iron_bars')
@@ -548,6 +596,257 @@ def hq(level=1):
     p.set(X0 + 4, 8, Z0 + 7, 'green_wall_banner', {'facing': 'east'})
     # sign
     p.set(X0 + 2, 0, Z0 + 12, 'spruce_sign', {'rotation': '4'}, sign_nbt(['GEFECHTS-', 'STAND', '', 'TOC']))
+    return p
+
+
+def motor_pool(level=1):
+    """Fahrzeughalle (motor pool): a concrete maintenance hall with three drive-through bays big enough for a tank or
+    the missile truck (9 wide, 12 deep, 7 high inside, doors 7 x 4.5 with the roller shutters rolled up), hazard
+    stripes on the door jambs, an inspection pit, workbenches and a chain hoist; an office, a wash rack and a
+    marked parking pad beside it, an asphalt apron in front."""
+    p = Piece('motor_pool_%d' % level, 11)
+    X0, Z0, X1, Z1 = PLOTS['motor_pool']
+    # clear the plot (survey stakes) and lay the ground
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            p.set(x, 0, z, 'air')
+            p.set(x, -1, z, p.pick(GRAVEL))
+    hx0, hz0, hx1, hz1 = X0, Z0, X0 + 30, Z0 + 13          # hall, doors in the south wall (towards the cross road)
+    H = 7
+    bays = [(hx0 + 1 + 10 * i, hx0 + 9 + 10 * i) for i in range(3)]
+    lights = [(x, z) for (a, b) in bays for x in (a + 2, b - 2) for z in (hz0 + 3, hz0 + 8)]
+    win = [(x, 5, z) for x in range(hx0 + 2, hx1 - 1, 3) for z in (hz0,)] + \
+          [(x, 5, z) for z in range(hz0 + 2, hz1 - 1, 3) for x in (hx0, hx1)]
+    top = concrete_building(p, hx0, hz0, hx1, hz1, H, win, lights)
+    for i, (a, b) in enumerate(bays):
+        d0, d1 = a + 1, b - 1                                # door opening, 7 wide
+        for x in range(d0, d1 + 1):
+            for y in range(0, 4):
+                p.set(x, y, hz1, 'air')
+            p.set(x, 4, hz1, OLIVE_SLAB, {'type': 'top'})      # the bottom of the rolled-up shutter
+            p.set(x, 5, hz1 - 1, OLIVE)                        # the shutter drum inside, over the opening
+            p.set(x, -1, hz1, FLOOR)
+        for x in (d0 - 1, d1 + 1):                             # hazard stripes on the jambs
+            for y in range(0, 4):
+                p.set(x, y, hz1, 'yellow_concrete' if y % 2 == 0 else 'black_concrete')
+        sign_wall(p, (d0 + d1) // 2, 5, hz1 + 1, 'south', ['', 'HALLE %d' % (i + 1)], 'white')
+        # yellow lines on the floor between the bays
+        if i < 2:
+            for z in range(hz0 + 1, hz1):
+                p.set(b + 1, -1, z, 'yellow_concrete')
+    # inspection pit in the middle bay: two wide, eight long, two deep, steps down at the back
+    a, b = bays[1]
+    px0, px1, pz0, pz1 = a + 3, a + 4, hz0 + 3, hz0 + 10
+    for x in range(px0 - 1, px1 + 2):
+        for z in range(pz0 - 1, pz1 + 2):
+            for y in (-1, -2, -3):
+                inside = px0 <= x <= px1 and pz0 <= z <= pz1
+                if inside:
+                    p.set(x, y, z, FLOOR if y == -3 else 'air')
+                else:
+                    p.set(x, y, z, 'stone_bricks' if y > -3 else FLOOR)
+    p.set(px0, -2, pz0, 'stone_brick_stairs', {'facing': 'south'})
+    p.set(px1, -2, pz0, 'stone_brick_stairs', {'facing': 'south'})
+    p.set(px0 - 1, -2, pz0 + 4, 'sea_lantern')
+    p.set(px1 + 1, -2, pz0 + 4, 'sea_lantern')
+    for x in (px0, px1):                                     # a yellow edge round the pit
+        p.set(x, -1, pz0 - 1, 'yellow_concrete')
+        p.set(x, -1, pz1 + 1, 'yellow_concrete')
+    # workbenches along the back wall
+    bench = ['crafting_table', 'smithing_table', 'anvil', 'grindstone', 'barrel', 'chest', 'blast_furnace',
+             'stonecutter', 'crafting_table', 'barrel', 'chest', 'anvil']
+    xs = [x for x in range(hx0 + 2, hx1 - 1) if not any(a + 3 <= x <= a + 5 for (a, _) in bays[1:2])]
+    for x, blk in zip(xs[::2], bench):
+        props = {'facing': 'south'} if blk in ('anvil', 'chest', 'blast_furnace', 'stonecutter') else None
+        if blk == 'barrel':
+            props = {'facing': 'up'}
+        if blk == 'grindstone':
+            props = {'face': 'floor', 'facing': 'south'}
+        p.set(x, 0, hz0 + 1, blk, props)
+    p.set(hx0 + 1, 0, hz0 + 1, M('gunsmith_table'), {'facing': 'south'})
+    # chain hoists over bays one and three
+    for (a, b) in (bays[0], bays[2]):
+        x = (a + b) // 2
+        for y in range(4, H):
+            p.set(x, y, hz0 + 6, 'chain', {'axis': 'y'})
+        p.set(x, 3, hz0 + 6, 'lightning_rod', {'facing': 'down'})
+    # apron in front of the doors, down to the cross road
+    for x in range(hx0 - 1, hx1 + 2):
+        for z in range(hz1 + 1, Z1 + 2):
+            p.set(x, -1, z, ASPHALT)
+    # office annex east of the hall
+    ox0, oz0, ox1, oz1 = hx1 + 2, Z0, hx1 + 10, Z0 + 7
+    owin = [(x, y, oz1) for x in (ox0 + 2, ox1 - 2) for y in (1, 2)] + [(ox1, y, oz0 + 3) for y in (1, 2)]
+    otop = concrete_building(p, ox0, oz0, ox1, oz1, 4, owin, [(ox0 + 4, oz0 + 3)])
+    steel_door(p, ox0 + 4, oz1, 'south')
+    p.set(ox0 + 1, 0, oz0 + 1, 'spruce_slab', {'type': 'top'})
+    p.set(ox0 + 2, 0, oz0 + 1, 'spruce_slab', {'type': 'top'})
+    p.set(ox0 + 1, 1, oz0 + 1, 'black_stained_glass_pane')
+    p.set(ox0 + 1, 0, oz0 + 2, 'spruce_stairs', {'facing': 'north'})
+    p.set(ox1 - 1, 0, oz0 + 1, 'chest', {'facing': 'west'})
+    p.set(ox1 - 1, 0, oz0 + 2, 'barrel', {'facing': 'up'})
+    for y in (1, 2):
+        p.set(ox0 + 4, y, oz0 + 1, M('situation_board'), {'facing': 'south'})
+    roof_unit(p, ox0 + 3, otop + 1, oz0 + 3)
+    sign_wall(p, ox0 + 2, 2, oz1 + 1, 'south', ['FAHRZEUG-', 'HALLE', '', 'MOTOR POOL'])
+    # wash rack: a concrete pad with a kerb, a drain grate and a water trough
+    wx0, wz0, wx1, wz1 = ox1 + 2, Z0, X1, Z0 + 7
+    for x in range(wx0, wx1 + 1):
+        for z in range(wz0, wz1 + 1):
+            edge = x in (wx0, wx1) or z in (wz0, wz1)
+            p.set(x, -1, z, FLOOR)
+            if edge and z != wz1:
+                p.set(x, 0, z, COPING, {'type': 'bottom'})
+    p.set((wx0 + wx1) // 2, -1, (wz0 + wz1) // 2, 'iron_trapdoor', {'facing': 'north', 'half': 'top'})
+    p.set(wx1 - 1, 0, wz0 + 1, 'water_cauldron', {'level': '3'})
+    sign_wall(p, wx0 + 1, 1, wz0, 'south', ['WASCHPLATZ'])
+    # parking pad with stalls
+    for x in range(ox0, X1 + 1):
+        for z in range(Z0 + 9, Z1 + 1):
+            p.set(x, -1, z, ASPHALT)
+    for x in range(ox0 + 1, X1 + 1, 5):
+        for z in range(Z0 + 10, Z0 + 16):
+            p.set(x, -1, z, 'yellow_concrete')
+    # lamps at the apron corners
+    for x in (hx0 - 1, X1):
+        for y in range(0, 5):
+            p.set(x, y, Z1, 'iron_bars')
+        p.set(x, 5, Z1, 'lantern')
+    return p
+
+
+def barracks(level=1):
+    """Unterkunft (barracks): a two-storey concrete block with the recruiting office (the barracks desk where soldiers
+    are hired), a day room and the stairs on the ground floor, the sleeping bay with bunks and lockers upstairs;
+    a canopy over the entrance, a flag, a duck-and-cover bunker of concrete and sandbags beside it."""
+    p = Piece('barracks_%d' % level, 13)
+    X0, Z0, X1, Z1 = PLOTS['barracks']
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            p.set(x, 0, z, 'air')
+            p.set(x, -1, z, 'grass_block')
+    bx0, bz0, bx1, bz1 = X0 + 4, Z0 + 2, X0 + 39, Z0 + 12       # 36 x 11
+    F = 4                                                         # floor height: ground y 0..3, deck 4, upper 5..8
+    ex = (bx0 + bx1) // 2                                         # entrance
+    win = []
+    for x in range(bx0 + 2, bx1 - 1, 3):
+        if abs(x - ex) <= 1:
+            continue
+        for z in (bz0, bz1):
+            win += [(x, 1, z), (x, 2, z), (x, F + 2, z), (x, F + 3, z)]
+    for z in (bz0 + 3, bz1 - 3):
+        for x in (bx0, bx1):
+            win += [(x, 1, z), (x, 2, z), (x, F + 2, z), (x, F + 3, z)]
+    lights = [(x, z) for x in range(bx0 + 3, bx1 - 1, 6) for z in (bz0 + 3, bz1 - 3)]
+    top = concrete_building(p, bx0, bz0, bx1, bz1, 2 * F + 1, win, lights)
+    # the floor between the storeys, its own lights, and a band on the facade
+    for x in range(bx0 + 1, bx1):
+        for z in range(bz0 + 1, bz1):
+            p.set(x, F, z, FLOOR)
+    for (x, z) in lights:                                         # lamps under the floor slab downstairs
+        p.set(x, F - 1, z, 'lantern', {'hanging': 'true'})
+    for x in range(bx0, bx1 + 1):
+        for z in (bz0, bz1):
+            p.set(x, F, z, CONC_D)
+    for z in range(bz0, bz1 + 1):
+        for x in (bx0, bx1):
+            p.set(x, F, z, CONC_D)
+    # entrance: double steel door in the south facade, a canopy, steps
+    steel_door(p, ex, bz1, 'south')
+    p.set(ex + 1, 0, bz1, 'iron_door', {'half': 'lower', 'facing': 'north', 'hinge': 'right'})
+    p.set(ex + 1, 1, bz1, 'iron_door', {'half': 'upper', 'facing': 'north', 'hinge': 'right'})
+    p.set(ex + 1, 0, bz1 - 1, 'stone_pressure_plate')
+    for x in range(ex - 2, ex + 4):
+        for z in range(bz1 + 1, bz1 + 4):
+            p.set(x, 3, z, COPING, {'type': 'bottom'})
+            p.set(x, -1, z, FLOOR)
+    for x in (ex - 2, ex + 3):
+        for y in range(0, 3):
+            p.set(x, y, bz1 + 3, 'iron_bars')
+    for x in range(ex - 1, ex + 3):
+        for z in range(bz1 + 4, Z1 + 2):
+            p.set(x, -1, z, 'dirt_path' if z < Z1 + 1 else 'gravel')
+    sign_wall(p, ex - 1, 2, bz1 + 1, 'south', ['UNTERKUNFT', '', 'KASERNE'])
+    # ground floor: partition walls
+    wa, wb = bx0 + 11, bx1 - 11                                   # office | stair hall | day room
+    for x in (wa, wb):
+        for z in range(bz0 + 1, bz1):
+            for y in range(0, F):
+                p.set(x, y, z, CONC)
+        for y in (0, 1):
+            p.set(x, y, bz1 - 3, 'air')                           # doorways near the front
+    # recruiting office (west): the barracks desk, a counter, chairs, flags, a notice board
+    ox = bx0 + 5
+    p.set(ox, 0, bz0 + 4, M('barracks'), {'facing': 'south'})
+    for x in (ox - 2, ox - 1, ox + 1, ox + 2):
+        p.set(x, 0, bz0 + 4, 'spruce_slab', {'type': 'top'})
+    p.set(ox - 1, 0, bz0 + 3, 'spruce_stairs', {'facing': 'south'})
+    p.set(ox + 1, 0, bz0 + 3, 'spruce_stairs', {'facing': 'south'})
+    for x in (ox - 2, ox + 2):
+        p.set(x, 0, bz0 + 6, 'spruce_stairs', {'facing': 'north'})
+    for y in (1, 2):
+        for x in (ox - 1, ox, ox + 1):
+            p.set(x, y, bz0 + 1, M('situation_board'), {'facing': 'south'})
+    p.set(bx0 + 1, 2, bz0 + 2, 'green_wall_banner', {'facing': 'east'})
+    p.set(bx0 + 1, 2, bz1 - 2, 'green_wall_banner', {'facing': 'east'})
+    p.set(bx0 + 1, 0, bz1 - 1, 'chest', {'facing': 'east'})
+    p.set(bx0 + 1, 0, bz0 + 1, 'barrel', {'facing': 'up'})
+    sign_wall(p, wa + 1, 2, bz1 - 3, 'east', ['REKRUTIERUNG'])
+    # day room (east): tables and benches, a jukebox, lockers
+    for tx in (wb + 3, wb + 7):
+        for tz in (bz0 + 3, bz0 + 6):
+            p.set(tx, 0, tz, 'spruce_slab', {'type': 'top'})
+            p.set(tx + 1, 0, tz, 'spruce_slab', {'type': 'top'})
+            p.set(tx, 0, tz - 1, 'spruce_stairs', {'facing': 'south'})
+            p.set(tx + 1, 0, tz + 1, 'spruce_stairs', {'facing': 'north'})
+    p.set(bx1 - 1, 0, bz0 + 1, 'jukebox')
+    for z in range(bz0 + 3, bz1 - 1):
+        p.set(bx1 - 1, 0, z, 'barrel', {'facing': 'west'})
+    # stairs in the hall: straight up along x against the back wall
+    sx = wa + 3
+    for i in range(F + 1):
+        p.set(sx + i, i, bz0 + 1, 'stone_brick_stairs', {'facing': 'east'})
+        for y in range(0, i):
+            p.set(sx + i, y, bz0 + 1, CONC)
+        if i < F:
+            p.set(sx + i, F, bz0 + 1, 'air')                      # the hole in the deck over the flight
+    for i in range(F):                                            # railing round the stair hole upstairs
+        p.set(sx + i, F + 1, bz0 + 2, 'iron_bars')
+    p.set(sx - 1, F + 1, bz0 + 1, 'iron_bars')
+    # upstairs: the sleeping bay - bunks along both long walls, a locker between each pair
+    for x in range(bx0 + 2, bx1 - 1, 3):
+        if sx - 1 <= x <= sx + F + 1:
+            continue
+        p.set(x, F + 1, bz0 + 1, 'green_bed', {'facing': 'north', 'part': 'head'})
+        p.set(x, F + 1, bz0 + 2, 'green_bed', {'facing': 'north', 'part': 'foot'})
+        p.set(x + 1, F + 1, bz0 + 1, 'barrel', {'facing': 'south'})
+        p.set(x, F + 1, bz1 - 1, 'green_bed', {'facing': 'south', 'part': 'head'})
+        p.set(x, F + 1, bz1 - 2, 'green_bed', {'facing': 'south', 'part': 'foot'})
+        p.set(x + 1, F + 1, bz1 - 1, 'barrel', {'facing': 'north'})
+    # roof: air conditioners, an antenna
+    for x in (bx0 + 6, bx0 + 18, bx1 - 6):
+        roof_unit(p, x, top + 1, bz0 + 3)
+    p.set(bx1 - 2, top + 1, bz1 - 2, 'lightning_rod', {'facing': 'up'})
+    # flag pole at the entrance
+    for y in range(0, 9):
+        p.set(ex - 4, y, bz1 + 3, 'iron_bars')
+    p.set(ex - 4, 9, bz1 + 3, 'lightning_rod', {'facing': 'up'})
+    p.set(ex - 3, 8, bz1 + 3, 'green_wall_banner', {'facing': 'east'})
+    # duck-and-cover bunker east of the block: a concrete tunnel open at both ends, sandbags on top
+    kx0, kz0 = bx1 + 3, bz0 + 3
+    for x in range(kx0, kx0 + 6):
+        for z in (kz0, kz0 + 3):
+            p.set(x, 0, z, CONC)
+            p.set(x, 1, z, CONC)
+        for z in range(kz0, kz0 + 4):
+            p.set(x, 2, z, CONC_D)
+            p.set(x, 3, z, SANDBAGS)
+        for z in (kz0 + 1, kz0 + 2):
+            p.set(x, -1, z, FLOOR)
+    # benches and a smoking area by the bunker
+    p.set(kx0 + 1, 0, kz0 + 6, 'spruce_stairs', {'facing': 'north'})
+    p.set(kx0 + 2, 0, kz0 + 6, 'spruce_stairs', {'facing': 'north'})
+    p.set(kx0 + 4, 0, kz0 + 6, 'cauldron')
     return p
 
 
@@ -745,6 +1044,27 @@ def planner_icon():
     return img
 
 
+def t_wall_tex():
+    """Precast concrete: light grey with a fine grain, darker form-tie dots, rain streaks, a joint at the edges."""
+    r = tex(91)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            v = 168 + r.randint(-7, 7)
+            px[x, y] = (v, v - 2, v - 6, 255)
+    for x in (3, 9, 13):                                # rain streaks
+        for y in range(r.randint(0, 4), 16):
+            c = px[x, y]
+            px[x, y] = (c[0] - 12, c[1] - 12, c[2] - 10, 255)
+    for (x, y) in ((4, 4), (11, 4), (4, 11), (11, 11)):  # form ties
+        px[x, y] = (120, 118, 112, 255)
+    for y in range(16):                                 # joint to the next panel
+        px[0, y] = (130, 128, 122, 255)
+        px[15, y] = (190, 188, 182, 255)
+    return img
+
+
 def block_cube(name, all_tex=None, side=None, top=None, render=None):
     if side:
         model = {'parent': 'minecraft:block/cube_column', 'textures': {'side': side, 'end': top}}
@@ -864,20 +1184,56 @@ def blocks():
                                                              ('up', 'north', 'south', 'east', 'west')}}] + legs})
     gi.wjson('blockstates/fob_command.json', {'variants': {'': {'model': f'{MOD}:block/fob_command'}}})
     gi.wjson('models/item/fob_command.json', {'parent': f'{MOD}:block/fob_command'})
+    # T-wall: a thin precast panel (the thin side is FACING), the base block adds the foot of the "T"
+    gi.save_block_tex('t_wall', t_wall_tex())
+    tw = f'{MOD}:block/t_wall'
+    panel = {'from': [0, 0, 5], 'to': [16, 16, 11], 'faces': {
+        'north': {'texture': '#t'}, 'south': {'texture': '#t'}, 'east': {'texture': '#t', 'uv': [5, 0, 11, 16]},
+        'west': {'texture': '#t', 'uv': [5, 0, 11, 16]}, 'up': {'texture': '#t', 'uv': [0, 5, 16, 11]},
+        'down': {'texture': '#t', 'uv': [0, 5, 16, 11]}}}
+    foot = {'from': [0, 0, 1], 'to': [16, 4, 15], 'faces': {
+        'north': {'texture': '#t', 'uv': [0, 12, 16, 16]}, 'south': {'texture': '#t', 'uv': [0, 12, 16, 16]},
+        'east': {'texture': '#t', 'uv': [1, 12, 15, 16]}, 'west': {'texture': '#t', 'uv': [1, 12, 15, 16]},
+        'up': {'texture': '#t', 'uv': [0, 1, 16, 15]}, 'down': {'texture': '#t', 'uv': [0, 1, 16, 15]}}}
+    for name, els in (('t_wall', [panel]), ('t_wall_base', [panel, foot])):
+        gi.wjson(f'models/block/{name}.json', {'parent': 'minecraft:block/block',
+                                               'textures': {'particle': tw, 't': tw}, 'elements': els})
+        gi.wjson(f'blockstates/{name}.json', {'variants': {
+            f'facing={f}': ({'model': f'{MOD}:block/{name}', 'y': y} if y else {'model': f'{MOD}:block/{name}'})
+            for f, y in (('north', 0), ('east', 90), ('south', 0), ('west', 90))}})
+        gi.wjson(f'models/item/{name}.json', {'parent': f'{MOD}:block/{name}'})
     # the planner
     gi.save_tex('fob_planner', planner_icon())
     gi.wjson('models/item/fob_planner.json', {'parent': 'minecraft:item/generated',
                                               'textures': {'layer0': f'{MOD}:item/fob_planner'}})
 
 
+# buildings offered on the situation table: what they need first and what they cost (built at once when paid)
+BUILDINGS = [
+    {'id': 'motor_pool_1', 'name': 'motor_pool', 'requires': ['found'],
+     'cost': {'minecraft:cobblestone': 256, 'minecraft:iron_ingot': 48, 'minecraft:glass': 16, 'minecraft:redstone': 8}},
+    {'id': 'barracks_1', 'name': 'barracks', 'requires': ['found'],
+     'cost': {'minecraft:cobblestone': 192, 'minecraft:iron_ingot': 16, 'minecraft:glass': 32,
+              'minecraft:green_wool': 12, 'minecraft:oak_planks': 32}},
+    # planned: shown in the menu, not buildable yet
+    {'id': 'depot_1', 'name': 'depot', 'requires': ['found'], 'cost': {}, 'planned': True},
+    {'id': 'medical_1', 'name': 'medical', 'requires': ['found'], 'cost': {}, 'planned': True},
+    {'id': 'helipads_1', 'name': 'helipads', 'requires': ['found'], 'cost': {}, 'planned': True},
+    {'id': 'ammo_1', 'name': 'ammo', 'requires': ['found'], 'cost': {}, 'planned': True},
+    {'id': 'airfield_1', 'name': 'airfield', 'requires': ['found'], 'cost': {}, 'planned': True},
+]
+
+
 def plan():
     pieces = {
         'found': ['core_ground', 'core_perimeter', 'core_ecp', 'hq_1'],
+        'motor_pool_1': ['motor_pool_1'],
+        'barracks_1': ['barracks_1'],
     }
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0],
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
-           'airfield_plan': AIRFIELD_PLAN}
+           'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS}
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, 'plan.json'), 'w') as f:
         json.dump(out, f, indent=1)
@@ -885,6 +1241,6 @@ def plan():
 
 if __name__ == '__main__':
     blocks()
-    for piece in (core_ground(), core_perimeter(), core_ecp(), hq()):
+    for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks()):
         print(piece.name, piece.save(), 'blocks')
     plan()

@@ -2041,8 +2041,11 @@ shapeless('asphalt_line', [M('asphalt'), 'minecraft:white_dye'], M('asphalt_line
 shaped('plywood', ['SS', 'SS'], {'S': '#minecraft:wooden_slabs'}, M('plywood'), 2)
 shaped('situation_board', ['PPP', 'PMP'], {'P': 'minecraft:paper', 'M': M('plywood')}, M('situation_board'))
 shaped('fob_command', ['PMP', 'S S'], {'P': 'minecraft:paper', 'M': 'minecraft:map', 'S': '#minecraft:wooden_slabs'}, M('fob_command'))
+shaped('t_wall_base', ['C', 'C', 'S'], {'C': 'minecraft:smooth_stone', 'S': 'minecraft:stone_slab'}, M('t_wall_base'), 2)
+shaped('t_wall', ['C', 'C'], {'C': 'minecraft:smooth_stone'}, M('t_wall'), 2)
 FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corrugated_metal', 'corrugated_metal_stairs',
-              'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command']
+              'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command',
+              't_wall', 't_wall_base']
 for b in FOB_SIMPLE:
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -2064,7 +2067,7 @@ def merge_tag(path, values):
 
 merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
     'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
-    'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line')])
+    'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base')])
 merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
 merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command')])
 merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
@@ -2115,6 +2118,39 @@ FOB = {
     'message.modernarms.fob.founded': ('Stützpunkt gegründet! Der Lagetisch im Gefechtsstand zeigt den Stand.',
                                        'Base founded! The situation table in the command post shows its state.'),
     'message.modernarms.fob.none': ('Noch kein Stützpunkt – gründe einen mit dem Stützpunkt-Planer', 'No base yet – found one with the base planner'),
+    'block.modernarms.t_wall': ('T-Wall (Betonschutzwand)', 'T-Wall (Concrete Blast Wall)'),
+    'block.modernarms.t_wall_base': ('T-Wall mit Fuß', 'T-Wall Base'),
+    'message.modernarms.fob.built': ('%s gebaut!', '%s built!'),
+    'message.modernarms.fob.too_poor': ('Dafür fehlt dir Material', 'You are short of materials for that'),
+    'screen.modernarms.fob': ('Lagetisch – Bauplanung', 'Situation Table – Construction'),
+    'screen.modernarms.fob.none': ('Noch kein Stützpunkt gegründet', 'No base founded yet'),
+    'screen.modernarms.fob.busy': ('Pioniere sind noch bei der Arbeit …', 'The engineers are still at work …'),
+    'screen.modernarms.fob.state': ('Stützpunkt auf Y=%s · bezahlt wird aus dem Inventar',
+                                    'Base at Y=%s · paid from your inventory'),
+    'screen.modernarms.fob.build': ('Bauen', 'Build'),
+    'screen.modernarms.fob.built': ('Steht', 'Built'),
+    'screen.modernarms.fob.locked': ('Gesperrt', 'Locked'),
+    'screen.modernarms.fob.planned': ('In Planung', 'Planned'),
+    'screen.modernarms.fob.cost': ('%s: %s von %s', '%s: %s of %s'),
+    'screen.modernarms.fob.help': ('Gebaut wird auf dem Bauplatz des Masterplans – sofort, sobald bezahlt',
+                                   'Built on its plot of the master plan – at once, as soon as it is paid'),
+    'fob.modernarms.building.motor_pool': ('Fahrzeughalle', 'Motor Pool'),
+    'fob.modernarms.building.motor_pool.desc': ('3 Hallen für Panzer und LKW, Werkstatt, Waschplatz',
+                                                '3 bays for tanks and trucks, workshop, inspection pit, wash rack'),
+    'fob.modernarms.building.barracks': ('Unterkunft', 'Barracks'),
+    'fob.modernarms.building.barracks.desc': ('Rekrutierung, Schlafsaal, Aufenthaltsraum',
+                                              'Recruiting office (hire soldiers), sleeping bay, day room'),
+    'fob.modernarms.building.depot': ('Nachschublager', 'Supply Depot'),
+    'fob.modernarms.building.depot.desc': ('Lagerhalle und Tankstelle', 'Warehouse and fuel point'),
+    'fob.modernarms.building.medical': ('Sanitätsstation', 'Aid Station'),
+    'fob.modernarms.building.medical.desc': ('Versorgung Verwundeter, neben den Landeplätzen', 'Treats the wounded, next to the helipads'),
+    'fob.modernarms.building.helipads': ('Hubschrauberlandeplätze', 'Helipads'),
+    'fob.modernarms.building.helipads.desc': ('Zwei Landeplätze mit Befeuerung', 'Two lit landing pads'),
+    'fob.modernarms.building.ammo': ('Munitionslager', 'Ammunition Point'),
+    'fob.modernarms.building.ammo.desc': ('Bunker hinter einem Erdwall, abseits', 'Bunkers behind an earth berm, set apart'),
+    'fob.modernarms.building.airfield': ('Flugfeld', 'Airfield'),
+    'fob.modernarms.building.airfield.desc': ('Startbahn 171 × 15, Rollweg, Vorfeld, Beton-Hangars, Tower',
+                                              'Runway 171 × 15, taxiway, apron, concrete hangars, tower'),
     'message.modernarms.fob.status': ('Stützpunkt auf Höhe Y=%s · fertige Bauabschnitte: %s · Kaserne, Fahrzeughalle und Flugfeld folgen',
                                       'Base at Y=%s · finished stages: %s · barracks, motor pool and airfield to follow'),
 }
