@@ -237,7 +237,7 @@ public final class GunServerHandler {
         float aim = aimMax <= 0 ? 1f : (float) s.aimTicks / aimMax;
         float spread = GunHelper.spread(st, d, aim, moving, sp.isSprinting(), !sp.onGround(), sp.isCrouching())
                 * de.modernarms.infantry.Infantry.spreadFactor(sp, st.gunClass() == GunClass.LMG);
-        boolean suppressed = d.has(AttachmentType.SUPPRESSOR);
+        boolean suppressed = GunHelper.suppressed(st, d);
 
         Vec3 eye = de.modernarms.infantry.Infantry.eye(sp);
         Vec3 look = sp.getLookAngle();

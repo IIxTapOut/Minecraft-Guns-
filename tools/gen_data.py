@@ -15,7 +15,7 @@ def write(path, obj):
 GUNS = ['glock_17', 'm1911', 'desert_eagle', 'mp5', 'uzi', 'p90', 'ak47', 'm4a1', 'aug',
         'remington_870', 'benelli_m4', 'svd', 'm24', 'barrett_m82', 'm249', 'pkm',
         'sw_686', 'double_barrel', 'mosin_nagant', 'rpg7', 'm72_law', 'm320',
-        'mp7', 'ak74', 'g36', 'scar_h', 'spas_12', 'awm', 'rpk', 'm32']
+        'mp7', 'ak74', 'g36', 'scar_h', 'spas_12', 'awm', 'rpk', 'm32', 'mp5sd', 'm110']
 
 # ------------------------------------------------------------------ recipes
 def shaped(name, pattern, keys, result, count=1, group=None):
@@ -86,10 +86,13 @@ gun_recipes = {
     'spas_12':       (['IRL', ' GP'], {'I': I, 'R': R, 'L': LB, 'G': GS, 'P': PS}),
     'awm':           (['PRH', 'SDI'], {'P': PS, 'R': R, 'H': HB, 'S': SG, 'D': 'minecraft:diamond', 'I': I}),
     'rpk':           (['WRL', 'IGI'], {'W': WS, 'R': R, 'L': LB, 'I': I, 'G': GS}),
+    # stage 3: the MP5SD needs a suppressor for its barrel, the M110 a scope on top of the 7.62 rifle parts
+    'mp5sd':         (['PRS', ' U '], {'P': PS, 'R': R, 'S': SB, 'U': M('suppressor')}),
+    'm110':          (['PRL', 'SGI'], {'P': PS, 'R': R, 'L': LB, 'S': SG, 'G': GS, 'I': I}),
 }
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
-BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'mp7', 'benelli_m4', 'spas_12'], 'rifle': ['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h'],
-              'marksman': ['svd', 'm24', 'barrett_m82', 'awm'], 'lmg': ['m249', 'pkm', 'rpk', 'hmg_tripod'],
+BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'mp7', 'mp5sd', 'benelli_m4', 'spas_12'], 'rifle': ['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h'],
+              'marksman': ['svd', 'm24', 'm110', 'barrett_m82', 'awm'], 'lmg': ['m249', 'pkm', 'rpk', 'hmg_tripod'],
               'launcher': ['rpg7', 'm72_law', 'm320', 'm32', 'mortar'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
@@ -230,7 +233,9 @@ def snd(name, files, subtitle):
     sounds[name] = {'subtitle': f'subtitles.{MOD}.{subtitle}',
                     'sounds': [{'name': f'{MOD}:{f}', 'attenuation_distance': 16} for f in files]}
 for g in GUNS:
-    snd(f'{g}_shot', [f'shot/{"m320" if g == "m32" else g}_{i}' for i in range(1, 4)], 'shot')
+    # the M32 shares the M320's files, the MP5SD only ever sounds suppressed
+    src_ = {'m32': 'm320', 'mp5sd': 'suppressed_pistol'}.get(g, g)
+    snd(f'{g}_shot', [f'shot/{src_}_{i}' for i in range(1, 4)], 'shot')
 # the M32 fires the same 40 mm 'bloop' as the M320, a touch deeper from the longer barrel
 for s_ in sounds['m32_shot']['sounds']: s_['pitch'] = 0.92
 snd('suppressed_pistol', [f'shot/suppressed_pistol_{i}' for i in range(1, 4)], 'suppressed')
@@ -264,7 +269,7 @@ names_de = {
     'sw_686': 'S&W Model 686', 'mosin_nagant': 'Mosin-Nagant M91/30',
     'rpg7': 'RPG-7', 'm72_law': 'M72 LAW', 'm320': 'HK M320', 'm32': 'Milkor M32A1 MGL',
     'mp7': 'HK MP7A1', 'ak74': 'AK-74M', 'g36': 'HK G36', 'scar_h': 'FN SCAR-H', 'spas_12': 'Franchi SPAS-12',
-    'awm': 'Accuracy International AWM', 'rpk': 'RPK',
+    'awm': 'Accuracy International AWM', 'rpk': 'RPK', 'mp5sd': 'HK MP5SD6', 'm110': 'Knight\'s M110 SASS',
 }
 ammo_names = {
     'ammo_9mm': '9×19mm', 'ammo_45acp': '.45 ACP', 'ammo_357': '.357 Magnum', 'ammo_50ae': '.50 AE', 'ammo_57x28': '5,7×28mm',
@@ -1587,13 +1592,17 @@ MANUAL = {
         'Stärkere Waffen brauchen einen Bauplan, der im Rezept liegt und erhalten bleibt (MP, Sturmgewehr, Präzision, '
         'MG, Werfer, Panzerfahrzeuge). Baupläne findest du in Kisten von Militärstrukturen, beim Büchsenmacher und bei Söldnern.\n'
         'Jede Kugel fliegt mit Geschossabfall – weite Schüsse musst du vorhalten. Kopftreffer zählen 1,5-fach, beim '
-        'Scharfschützengewehr doppelt. Zielen, Hocken und Stillstehen machen dich genauer, Laufen und Springen ungenauer.',
+        'Scharfschützengewehr doppelt. Zielen, Hocken und Stillstehen machen dich genauer, Laufen und Springen ungenauer.\n'
+        'Die MP5SD hat einen eingebauten Schalldämpfer: immer leise, aber kein Mündungsaufsatz möglich. Das M110 ist ein '
+        'halbautomatisches Präzisionsgewehr mit 20 Schuss und festem 6×-Zielfernrohr.',
         'Over 30 guns from the revolver to the Barrett. They are built from parts: barrels, receiver, trigger group, '
         'stock and, for automatics, a gas system.\n'
         'Stronger guns need a blueprint, which sits in the recipe and is kept (SMG, assault rifle, precision, MG, '
         'launcher, armoured vehicles). Find blueprints in chests of military structures, at the gunsmith and on mercenaries.\n'
         'Every bullet drops over distance – lead long shots. Headshots count 1.5×, twice with a sniper rifle. '
-        'Aiming, crouching and standing still make you more accurate; running and jumping less.'),
+        'Aiming, crouching and standing still make you more accurate; running and jumping less.\n'
+        'The MP5SD has a built-in suppressor: always quiet, but it takes no muzzle attachment. The M110 is a '
+        'semi-automatic precision rifle with 20 rounds and a fixed 6× scope.'),
     'manual.modernarms.ch.workshop': ('Werkbank & Aufsätze', 'Workbench & Attachments'),
     'manual.modernarms.ch.workshop.text': (
         'Die Waffenwerkbank (Eisen, Bretter, Werkbank) zeigt live, wie ein Aufsatz Schaden, Rückstoß, Streuung, Zoom '

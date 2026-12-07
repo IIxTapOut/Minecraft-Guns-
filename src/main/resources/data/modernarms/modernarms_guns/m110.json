@@ -1,0 +1,29 @@
+{
+  "class": "sniper",
+  "caliber": "c762x51",
+  "damage": 11.0,
+  "rpm": 180,
+  "magazine": 20,
+  "fire_modes": [
+    "semi"
+  ],
+  "muzzle_velocity": 780.0,
+  "recoil_vertical": 3.0,
+  "recoil_horizontal": 0.9,
+  "hip_spread": 5.0,
+  "ads_spread": 0.08,
+  "reload_ticks": 56,
+  "empty_reload_extra_ticks": 14,
+  "effective_range": 130.0,
+  "pellets": 1,
+  "headshot_multiplier": 2.0,
+  "armor_penetration": 0.55,
+  "ads_zoom": 6.0,
+  "aim_ticks": 9,
+  "attachment_slots": [
+    "muzzle",
+    "underbarrel"
+  ],
+  "sound_volume": 6.0,
+  "knockback": 0.12
+}

@@ -4112,6 +4112,14 @@ public final class DevAutoTest {
             kitScenes();
             return;
         }
+        if (SCENE.equals("stage3")) {
+            gunScenes("stage3", new String[]{"mp5", "mp5sd", "m110"}, new int[]{0, 62, 70});
+            step(10, mc -> {
+                LOG.info("AUTOTEST DONE");
+                mc.stop();
+            });
+            return;
+        }
         if (SCENE.equals("stage2")) {
             stage2Scenes();
             return;

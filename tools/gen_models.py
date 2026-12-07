@@ -978,6 +978,79 @@ g.support = (29.0, 8.0, 0)
 
 
 # ================================================================== LAUNCHERS
+g = gun('mp5sd', 780, 'smg')
+# MP5SD: the MP5 receiver with a fat integral suppressor in place of handguard and barrel
+g.b(9.0, 27.0, 8.5, 11.5, 2.4, 'black_metal')                # receiver
+g.round(22.0, 30.0, 11.0, 1.3, 'black_metal')                # cocking tube, running along the top of the can
+g.b(23.8, 24.8, 10.6, 11.2, 0.6, 'black_metal', z=-1.4)      # cocking handle
+g.round(24.0, 39.0, 9.7, 2.6, 'black_metal')                 # integral suppressor
+g.b(24.5, 31.0, 8.0, 11.3, 2.95, 'polymer')                  # slim handguard around the rear of the can
+g.stripes(25.0, 30.5, 7.95, 8.05, 2.5, 'rubber', 6)
+g.b(38.9, 39.0, 8.7, 10.7, 1.6, 'gunmetal')                  # end cap
+g.b(36.4, 37.2, 10.9, 12.8, 0.3, 'black_metal', z=0.65)      # front sight hood on the can
+g.b(36.4, 37.2, 10.9, 12.8, 0.3, 'black_metal', z=-0.65)
+g.b(36.4, 37.2, 12.6, 12.9, 1.6, 'black_metal')
+g.b(36.6, 37.0, 10.9, 12.0, 0.3, 'black_metal')              # front post
+g.b(9.8, 11.4, 11.5, 11.95, 1.5, 'black_metal')              # rear drum sight
+g.b(9.8, 11.4, 11.95, 12.5, 0.35, 'black_metal', z=0.58)
+g.b(9.8, 11.4, 11.95, 12.5, 0.35, 'black_metal', z=-0.58)
+g.b(12.0, 20.0, 6.6, 8.5, 2.0, 'polymer')                    # trigger housing
+g.b(12.2, 15.2, 1.6, 6.6, 2.2, 'polymer', tilt=-22.5, pivot=(13.7, 6.6))  # grip
+g.b(15.0, 19.5, 5.2, 5.7, 1.0, 'polymer')
+g.b(19.2, 19.8, 5.2, 6.6, 1.0, 'polymer')
+g.b(16.2, 16.8, 5.8, 6.7, 0.5, 'black_metal')
+g.b(12.5, 13.5, 8.0, 9.0, 2.5, 'black_metal')                # selector
+g.b(19.8, 22.6, 7.2, 8.5, 2.0, 'black_metal')                # mag well
+sd_mag = g.chain(21.2, 7.4, 2.0, 1.5, [(4.6, 0), (2.2, 22.5)], 'black_metal', mag=True)
+g.b(17.0, 20.0, 10.6, 11.25, 0.6, 'steel', z=0.95)           # ejection port
+g.b(6.0, 9.2, 8.6, 10.8, 1.8, 'polymer')                     # fixed stock
+g.b(0.0, 6.5, 5.0, 11.0, 2.0, 'polymer')
+g.b(0.0, 0.6, 5.0, 11.0, 2.1, 'rubber')
+g.b(2.0, 5.5, 6.2, 9.0, 2.05, 'rubber')
+g.sight = (10.6, 12.0, 0); g.grip = (13.7, 4.0); g.rail = (14.5, 11.5, 0)
+g.muzzle = (39.0, 9.7); g.under = (28.0, 8.0); g.bore_d = 1.0
+g.mag = sd_mag
+g.support = (28.0, 7.8, 0)
+
+g = gun('m110', 1029, 'sniper')
+# M110: AR-10 pattern marksman rifle, free-floated rail, 20 round box, long scope in rings
+g.b(0.0, 7.0, 6.2, 11.4, 2.1, 'polymer')                     # fixed stock
+g.b(0.0, 0.5, 6.2, 11.4, 2.2, 'rubber')
+g.b(1.5, 6.0, 11.4, 12.1, 1.7, 'polymer')                    # cheek riser
+g.b(1.0, 5.5, 5.6, 6.6, 1.6, 'polymer')
+g.round(5.0, 11.0, 9.9, 1.5, 'black_metal')                  # buffer tube
+g.b(10.0, 25.0, 9.4, 11.9, 2.4, 'black_metal')               # upper receiver
+g.b(10.0, 38.0, 11.9, 12.4, 1.6, 'black_metal')              # continuous top rail
+g.stripes(10.3, 37.7, 12.3, 12.42, 1.65, 'rubber', 30)
+g.b(11.0, 23.0, 7.4, 9.4, 2.3, 'black_metal')                # lower receiver
+g.b(17.0, 21.5, 5.4, 7.4, 2.2, 'black_metal')                # mag well
+g.b(12.0, 14.8, 1.8, 7.4, 2.0, 'polymer', tilt=-22.5, pivot=(13.4, 7.4))  # grip
+g.b(14.5, 18.0, 6.0, 6.4, 0.8, 'black_metal')                # guard
+g.b(15.3, 15.8, 6.4, 7.4, 0.4, 'steel')
+g.b(9.5, 11.0, 11.3, 11.9, 1.6, 'black_metal')               # charging handle
+g.b(25.0, 38.0, 8.4, 11.9, 2.6, 'black_metal')               # free-float handguard
+g.stripes(25.5, 37.5, 8.5, 11.7, 2.66, 'gunmetal', 9)
+g.b(25.0, 38.0, 8.0, 8.4, 1.6, 'black_metal')                # bottom rail
+g.round(38.0, 48.5, 10.0, 0.95, 'black_metal')               # heavy barrel
+g.round(48.5, 51.0, 10.0, 1.25, 'black_metal')               # flash hider / suppressor mount
+g.stripes(48.8, 50.8, 9.3, 10.7, 1.3, 'rubber', 3)
+m110_mag = g.chain(19.25, 5.5, 3.6, 1.8, [(4.6, 0)], 'black_metal', mag=True)   # straight 20 round box
+g.b(15.0, 19.5, 9.9, 10.7, 0.4, 'gunmetal', z=1.25)          # ejection port cover
+g.b(19.0, 20.0, 10.3, 10.9, 0.6, 'black_metal', z=1.4)       # forward assist
+g.b(14.5, 15.7, 12.4, 13.6, 1.5, 'black_metal')              # scope rings
+g.b(21.0, 22.2, 12.4, 13.6, 1.5, 'black_metal')
+g.round(13.0, 26.0, 14.0, 1.25, 'black_metal')               # scope tube
+g.round(24.0, 29.0, 14.0, 2.0, 'black_metal')                # objective bell
+g.round(11.0, 14.5, 14.0, 1.7, 'black_metal')                # eyepiece
+g.b(17.4, 18.8, 14.6, 15.7, 1.0, 'black_metal')              # elevation turret
+g.b(17.4, 18.8, 13.5, 14.5, 0.9, 'black_metal', z=1.05)      # windage turret
+g.b(29.0, 29.08, 13.1, 14.9, 1.7, 'glass')
+g.b(10.92, 11.0, 13.3, 14.7, 1.4, 'glass')
+g.sight = (11.0, 14.0, 0); g.grip = (13.4, 4.6)
+g.muzzle = (51.0, 10.0); g.under = (32.0, 8.0); g.bore_d = 1.1
+g.mag = m110_mag
+g.support = (31.0, 7.8, 0)
+
 g = gun('rpg7', 1300, 'launcher')
 g.round(0.0, 3.6, 10.0, 3.2, 'black_metal')                  # flared venturi
 g.round(3.6, 5.4, 10.0, 2.5, 'black_metal')
@@ -1266,7 +1339,8 @@ GUN_SLOTS = {
     'rpg7': [], 'm72_law': [], 'm320': [], 'm32': [],
     'mp7': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'ak74': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
     'g36': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'scar_h': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
-    'spas_12': ['OPTIC', 'MAGAZINE', 'SIDE'], 'awm': ['MUZZLE', 'UNDERBARREL'], 'rpk': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'],
+    'spas_12': ['OPTIC', 'MAGAZINE', 'SIDE'], 'awm': ['MUZZLE', 'UNDERBARREL'],
+    'mp5sd': ['OPTIC', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'm110': ['MUZZLE', 'UNDERBARREL'], 'rpk': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'],
 }
 NO_ACOG = ('pistol', 'shotgun')
 

@@ -263,6 +263,18 @@ def stage2():
             save(f'shot/{gid}_{i}', x)
 
 
+def stage3():
+    """Third wave: the M110 marksman rifle (the MP5SD always uses the suppressed pistol sound)."""
+    v = [0.985, 1.0, 1.015]
+    m4 = shot('m4a1', 0, 1.6)
+    sn = loudest_shots('sniper', 3, gap=0.5)
+    # M110: 7.62x51 from a 20 inch barrel: the SCAR-H's weight, less blast, a longer crack and tail
+    xs = [master(shelf(tail(mix((pitch(m4, 0.84 * v[i]), 0.6), (pitch(shot('sniper', o, 1.5), 1.02), 0.8)), 0.9, 0.3,
+                                lp=3200, seed=90 + i), 140, 3), length=1.6, drive=1.3, decay=0.4) for i, o in enumerate(sn)]
+    for i, x in enumerate(xs, 1):
+        save(f'shot/m110_{i}', x)
+
+
 def suppressed():
     for i, o in enumerate(loudest_shots('p226_supp', 3, gap=0.3), 1):
         save(f'shot/suppressed_pistol_{i}', master(shot('p226_supp', o, 0.5), peak=0.8, length=0.5))
@@ -651,6 +663,9 @@ def main():
     if sys.argv[1:] == ['stage2']:
         stage2()
         return
+    if sys.argv[1:] == ['stage3']:
+        stage3()
+        return
     if sys.argv[1:] == ['emplacements']:
         emplacements()
         return
@@ -663,6 +678,7 @@ def main():
     G = guns()
     early_guns()
     stage2()
+    stage3()
     suppressed()
     distant(G)
     mech()

@@ -512,6 +512,40 @@
       }
     ]
   },
+  "mp5sd_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/suppressed_pistol_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/suppressed_pistol_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/suppressed_pistol_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "m110_shot": {
+    "subtitle": "subtitles.modernarms.shot",
+    "sounds": [
+      {
+        "name": "modernarms:shot/m110_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m110_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "modernarms:shot/m110_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "suppressed_pistol": {
     "subtitle": "subtitles.modernarms.suppressed",
     "sounds": [

@@ -246,6 +246,57 @@ public class GunGameTests {
         });
     }
 
+    @GameTest(template = RANGE, timeoutTicks = 220)
+    public static void mp5sdIsAlwaysQuietM110Semi(GameTestHelper h) {
+        var SUP = de.modernarms.attachment.AttachmentType.SUPPRESSOR;
+        h.assertFalse(SUP.fits(Guns.MP5SD), "the MP5SD has its suppressor built in");
+        h.assertTrue(GunHelper.suppressed(Guns.MP5SD, GunHelper.data(new ItemStack(ModItems.GUNS.get("mp5sd").get()))), "MP5SD counts as suppressed");
+        h.assertFalse(GunHelper.suppressed(Guns.MP5, GunHelper.data(new ItemStack(ModItems.GUNS.get("mp5").get()))), "plain MP5 is loud");
+        h.assertTrue(Guns.M110.magazine() > Guns.SVD.magazine() && Guns.M110.fireModes().size() == 1, "M110: 20 round semi-auto");
+        h.assertTrue(Guns.MP5SD.muzzleVelocity() < 343, "MP5SD shoots subsonic");
+        h.assertTrue(de.modernarms.gun.Blueprint.forGun("mp5sd") != null && de.modernarms.gun.Blueprint.forGun("m110") != null, "both need a blueprint");
+        // hearing distance: the MP5SD as quiet as a suppressed pistol, the M110 as loud as any rifle
+        double quiet = de.modernarms.gun.NoiseHandler.shotRadius(Guns.MP5SD, true);
+        h.assertTrue(quiet <= 6 && de.modernarms.gun.NoiseHandler.shotRadius(Guns.M110, false) >= 48, "noise radii");
+        String[] ids = {"mp5sd", "m110"};
+        ServerPlayer[] ps = new ServerPlayer[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            GunStats st = Guns.ALL.get(ids[i]);
+            ServerPlayer p = h.makeMockServerPlayerInLevel();
+            p.setGameMode(GameType.SURVIVAL);
+            Vec3 pos = h.absoluteVec(new Vec3(1.5 + i * 6, 2.0, 1.5));
+            p.moveTo(pos.x, pos.y, pos.z, 180f, -60f);
+            p.getInventory().selected = 0;
+            p.getInventory().setItem(0, new ItemStack(ModItems.GUNS.get(ids[i]).get()));
+            p.getInventory().setItem(1, new ItemStack(ModItems.AMMO.get(st.caliber()).get(), 64));
+            ps[i] = p;
+        }
+        int[] tick = {0};
+        int[] start = new int[2];
+        h.onEachTick(() -> {
+            tick[0]++;
+            for (ServerPlayer p : ps) GunServerHandler.onPlayerTick(new PlayerTickEvent.Post(p));
+            if (tick[0] == 5) for (ServerPlayer p : ps) GunServerHandler.handleAction(p, GunActionPayload.Action.RELOAD, true);
+            if (tick[0] == 150) {
+                for (int i = 0; i < 2; i++) {
+                    int ammo = GunHelper.data(ps[i].getMainHandItem()).ammo();
+                    h.assertTrue(ammo == Guns.ALL.get(ids[i]).magazine(), ids[i] + " loaded " + ammo);
+                    start[i] = ammo;
+                }
+                for (ServerPlayer p : ps) GunServerHandler.handleAction(p, GunActionPayload.Action.TRIGGER, true);
+            }
+            if (tick[0] == 151) for (ServerPlayer p : ps) GunServerHandler.handleAction(p, GunActionPayload.Action.TRIGGER, false);
+            if (tick[0] == 170) {
+                for (int i = 0; i < 2; i++) {
+                    int ammo = GunHelper.data(ps[i].getMainHandItem()).ammo();
+                    h.assertTrue(ammo < start[i] && ammo >= start[i] - 3, ids[i] + " fired (" + start[i] + " -> " + ammo + ")");
+                }
+                for (ServerPlayer p : ps) p.discard();
+                h.succeed();
+            }
+        });
+    }
+
     @GameTest(template = RANGE)
     public static void gunsHaveNoDurability(GameTestHelper h) {
         for (var gun : de.modernarms.registry.ModItems.GUNS.values()) {

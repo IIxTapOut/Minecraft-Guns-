@@ -68,6 +68,13 @@ public final class Guns {
             .recoil(0.6f, 0.3f).spread(2.8f, 0.5f).reload(46, 12).range(45)
             .armorPen(0.5f).zoom(1.25f).aimTicks(4).volume(3.5f).build());
 
+    /** HK MP5SD: integral suppressor around a ported barrel, subsonic and quiet, no muzzle attachment possible. */
+    public static final GunStats MP5SD = add(GunStats.builder("mp5sd", SMG, C9X19)
+            .damage(4.1f).rpm(700).mag(30).modes(SEMI, BURST, AUTO).velocity(285)
+            .recoil(0.7f, 0.35f).spread(3.0f, 0.6f).reload(50, 12).range(30)
+            .armorPen(0.08f).zoom(1.25f).aimTicks(5).slots(OPTIC, UNDERBARREL, MAGAZINE, SIDE)
+            .volume(1.2f).build());
+
     // ---------------- Assault rifles ----------------
     public static final GunStats AK47 = add(GunStats.builder("ak47", RIFLE, C762X39)
             .damage(7f).rpm(600).mag(30).modes(SEMI, AUTO).velocity(715)
@@ -151,6 +158,13 @@ public final class Guns {
             .headshot(2.0f).armorPen(0.55f).scope(8f).aimTicks(10).slots(MUZZLE, UNDERBARREL)
             .boltAction().movePenalty(0.05f).volume(6f).knockback(0.15f).build());
 
+    /** Knight's M110: semi-automatic 7.62x51 marksman rifle on the AR pattern, 20 round box, scope fitted. */
+    public static final GunStats M110 = add(GunStats.builder("m110", SNIPER, C762X51)
+            .damage(11f).rpm(180).mag(20).modes(SEMI).velocity(780)
+            .recoil(3.0f, 0.9f).spread(5.0f, 0.08f).reload(56, 14).range(130)
+            .headshot(2.0f).armorPen(0.55f).scope(6f).aimTicks(9).slots(MUZZLE, UNDERBARREL)
+            .movePenalty(0.05f).volume(6f).knockback(0.12f).build());
+
     public static final GunStats BARRETT_M82 = add(GunStats.builder("barrett_m82", SNIPER, C50BMG)
             .damage(26f).rpm(60).mag(10).modes(SEMI).velocity(853)
             .recoil(9.0f, 2.0f).spread(10.0f, 0.05f).reload(80, 20).range(200)
@@ -222,6 +236,9 @@ public final class Guns {
         ALL.put(s.id(), s);
         return s;
     }
+
+    /** Guns whose suppressor is built in: they always shoot quietly and take no muzzle attachment. */
+    public static final java.util.Set<String> INTEGRALLY_SUPPRESSED = java.util.Set.of("mp5sd");
 
     public static boolean allows(GunStats s, AttachmentSlot slot) {
         return s.slots().contains(slot);

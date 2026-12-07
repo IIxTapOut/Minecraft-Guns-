@@ -110,7 +110,7 @@ public interface ArmedMob {
             b.launch(eye.add(look.scale(0.6)), dir, st.muzzleVelocity());
             sl.addFreshEntity(b);
         }
-        boolean quiet = d.has(AttachmentType.SUPPRESSOR);
+        boolean quiet = de.modernarms.gun.GunHelper.suppressed(st, d);
         SoundEvent sound = quiet ? (st.gunClass() == GunClass.PISTOL || st.gunClass() == GunClass.SMG
                 ? ModSounds.SUPPRESSED_PISTOL.get() : ModSounds.SUPPRESSED_RIFLE.get()) : ModSounds.shot(st);
         GunServerHandler.playShotSound(sl, mob, st, sound, quiet ? 1f : st.soundVolume(), quiet, 0.96f + rnd.nextFloat() * 0.08f);

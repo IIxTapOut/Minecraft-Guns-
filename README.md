@@ -70,6 +70,9 @@ Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
 | Franchi SPAS-12 | Schrotflinte | 12 Gauge | 9 × 2,5 | 60 (Pump) | 8 | 400 |
 | AI AWM | Scharfschützengewehr | .338 Lapua Magnum | 21 | 40 (Repetierer) | 5 | 936 |
 | RPK | LMG | 7,62×39 mm | 7 | 600 | 75 (Trommel) | 745 |
+| **Stufe 3** | | | | | | |
+| HK MP5SD6 | MP, integrierter Schalldämpfer | 9×19 mm | 4,1 | 700 | 30 | 285 |
+| Knight's M110 SASS | Präzisionsgewehr (halbautomatisch) | 7,62×51 mm | 11 | 180 | 20 | 780 |
 
 Die Stufe-2-Waffen haben jeweils eine eigene Nische:
 * **MP7**: kleines, schnelles 4,6-mm-Geschoss mit 50 % Rüstungsdurchschlag, kaum Rückstoß, 40-Schuss-Magazin im Griff.
@@ -79,6 +82,13 @@ Die Stufe-2-Waffen haben jeweils eine eigene Nische:
 * **SPAS-12**: die schwerste Pumpflinte, 8 Patronen im Röhrenmagazin, 9 Schrotkugeln pro Schuss.
 * **AWM**: .338 Lapua zwischen M24 und Barrett, 180 m effektive Reichweite, 10×-Zielfernrohr, 70 % Durchschlag.
 * **RPK**: lange, schwere AK mit 75-Schuss-Trommel; schießt die verbreitete 7,62×39 und lädt wie ein Gewehr, also schneller als Gurt-MGs.
+
+Stufe 3:
+* **MP5SD**: der Schalldämpfer ist fest eingebaut – jeder Schuss ist leise (Hörweite 6 Blöcke statt 32, kein Mündungsfeuer),
+  ohne dass ein Aufsatz-Platz verloren geht; dafür kein Mündungsaufsatz und ein langsames Unterschallgeschoss (285 m/s).
+  Wird mit einem Schalldämpfer als Bauteil gebaut (MP-Bauplan).
+* **M110**: halbautomatisches 7,62×51-Präzisionsgewehr mit 20-Schuss-Magazin und festem 6×-Zielfernrohr –
+  schneller in der Schussfolge als die Repetierer, etwas weniger Schaden als die SWD pro Treffer (Präzisions-Bauplan).
 
 Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
 
@@ -207,9 +217,9 @@ einen **Bauplan**, der im Rezept in der dritten Reihe in der Mitte liegt und dab
 
 | Bauplan | Waffen |
 |---|---|
-| MP | MP5, Uzi, P90, MP7, Benelli M4, SPAS-12 |
+| MP | MP5, Uzi, P90, MP7, MP5SD, Benelli M4, SPAS-12 |
 | Sturmgewehr | AK-47, M4A1, AUG, AK-74, G36, SCAR-H |
-| Präzision | SWD, M24, Barrett M82, AWM |
+| Präzision | SWD, M24, M110, Barrett M82, AWM |
 | MG | M249, PKM, RPK, schweres MG (Dreibein) |
 | Werfer | RPG-7, M72 LAW, M320, 81-mm-Mörser |
 | Panzerfahrzeuge | Kampfpanzer, Schützenpanzer, Raketenwerfer, Kampfhubschrauber |
@@ -350,8 +360,8 @@ Eigene Truppen statt Söldner: In der **Kaserne** wirbst du Soldaten für Smarag
 |---|---|---|---|
 | Schütze | 8 ◆ | M4A1/G36/AUG/SCAR-H mit ACOG oder Rotpunkt, Helm, Weste | Allrounder |
 | MG-Schütze | 14 ◆ | M249 mit Zweibein, schwer gepanzert | lange Feuerstöße, hält Gegner nieder (verlangsamt, schwächt, streut ihre Schüsse) |
-| Scharfschütze | 14 ◆ | M24 mit variablem Zielfernrohr, Tarnanzug | trifft auf große Entfernung |
-| Sanitäter | 10 ◆ | MP5/MP7 mit Rotpunkt | heilt verwundete Soldaten und dich, stoppt Blutungen |
+| Scharfschütze | 14 ◆ | M24 oder M110, Tarnanzug | trifft auf große Entfernung |
+| Sanitäter | 10 ◆ | MP5/MP7/MP5SD mit Rotpunkt | heilt verwundete Soldaten und dich, stoppt Blutungen |
 | Panzerabwehr | 16 ◆ | M4/AK-74 mit Rotpunkt, **RPG-7** mit 3 Raketen, Schutzweste | schießt Raketen auf **besetzte Feindfahrzeuge** (8–70 Blöcke) und große Monster; nie, wenn eigene Leute in der Nähe des Ziels sind. Außerhalb von Gefechten kommt alle 30 s eine Rakete nach |
 | Pionier | 12 ◆ | Flinte (SPAS-12, M870 oder M4 Super 90) | **repariert** beschädigte eigene (oder herrenlose) Fahrzeuge und Geschütze bis 20 Blöcke weit, 10 % alle 1,5 s – auch unter Feuer |
 | Funker | 15 ◆ | M4/G36 mit Optik, Funkgerät | fordert **Mörserfeuer** an: Ist sein Ziel 24–120 Blöcke weit weg und in Sicht, kommen wenige Sekunden später 4 Granaten herunter. Nie mit eigenen Leuten näher als 12 Blöcke am Ziel; danach 60 s Pause |
@@ -1071,7 +1081,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=parachute` Absprung mit Fallschirm und Söldner, die aus einem Hubschrauber springen, `-Pscene=explosives` Panzerminen, C4 an Mauer und Panzer, Funkzünder und eine Mine unter dem Panzer, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
+  `-Pscene=stage3` MP5SD (neben der MP5) und M110 in Hand, Visier und beim Nachladen, `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=parachute` Absprung mit Fallschirm und Söldner, die aus einem Hubschrauber springen, `-Pscene=explosives` Panzerminen, C4 an Mauer und Panzer, Funkzünder und eine Mine unter dem Panzer, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,

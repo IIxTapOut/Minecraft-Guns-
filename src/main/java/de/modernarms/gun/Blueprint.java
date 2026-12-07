@@ -8,9 +8,9 @@ import java.util.List;
  * chests and structures, dropped by mercenaries and sold by the gunsmith villager.
  */
 public enum Blueprint {
-    SMG("smg", List.of("mp5", "uzi", "p90", "mp7", "benelli_m4", "spas_12")),
+    SMG("smg", List.of("mp5", "uzi", "p90", "mp7", "mp5sd", "benelli_m4", "spas_12")),
     RIFLE("rifle", List.of("ak47", "m4a1", "aug", "ak74", "g36", "scar_h")),
-    MARKSMAN("marksman", List.of("svd", "m24", "barrett_m82", "awm")),
+    MARKSMAN("marksman", List.of("svd", "m24", "m110", "barrett_m82", "awm")),
     /** Light machine guns and the heavy MG on its tripod. */
     LMG("lmg", List.of("m249", "pkm", "rpk", "hmg_tripod")),
     /** Anti-tank and grenade launchers, and the mortar. */

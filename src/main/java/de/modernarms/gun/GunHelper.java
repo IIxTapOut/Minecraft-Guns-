@@ -36,6 +36,11 @@ public final class GunHelper {
         return Math.max(1, Math.round(t));
     }
 
+    /** Quiet shot: a fitted suppressor or one built into the gun (whose stats already account for it). */
+    public static boolean suppressed(GunStats s, GunData d) {
+        return d.has(AttachmentType.SUPPRESSOR) || Guns.INTEGRALLY_SUPPRESSED.contains(s.id());
+    }
+
     public static float damage(GunStats s, GunData d) {
         return s.damage() * (d.has(AttachmentType.SUPPRESSOR) ? 0.9f : 1f);
     }

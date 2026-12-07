@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRS",
+    " U ",
+    " Z "
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "S": {
+      "item": "modernarms:short_barrel"
+    },
+    "U": {
+      "item": "modernarms:suppressor"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_smg"
+    }
+  },
+  "result": {
+    "id": "modernarms:mp5sd",
+    "count": 1
+  },
+  "group": "guns"
+}

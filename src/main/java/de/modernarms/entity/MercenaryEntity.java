@@ -56,7 +56,7 @@ import java.util.List;
  */
 public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.vehicle.VehicleCrew {
     private static final List<String> PISTOLS = List.of("glock_17", "m1911", "desert_eagle", "sw_686");
-    private static final List<String> SMGS = List.of("mp5", "uzi", "p90", "mp7");
+    private static final List<String> SMGS = List.of("mp5", "uzi", "p90", "mp7", "mp5sd");
     private static final List<String> RIFLES = List.of("ak47", "m4a1", "aug", "ak74", "g36", "scar_h");
     private static final List<String> SHOTGUNS = List.of("remington_870", "benelli_m4", "double_barrel", "spas_12");
 

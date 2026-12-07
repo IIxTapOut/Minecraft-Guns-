@@ -120,7 +120,7 @@ public class GunsmithScreen extends AbstractContainerScreen<GunsmithMenu> {
         String rlS = st.singleShellReload() ? fmt(rl / 20f, 2) + " s/" + Component.translatable("gui.modernarms.gunsmith.shell").getString()
                 : fmt(rl / 20f, 1) + " s";
         stat(g, row++, "reload", rlS, cmp(rl, rl0, false));
-        boolean quiet = d.has(AttachmentType.SUPPRESSOR);
+        boolean quiet = GunHelper.suppressed(st, d);
         stat(g, row, "volume", Component.translatable("gui.modernarms.gunsmith." + (quiet ? "quiet" : "loud")).getString(),
                 quiet ? GOOD : NEUTRAL);
     }
