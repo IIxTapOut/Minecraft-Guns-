@@ -2875,6 +2875,17 @@ public class VehicleEntity extends Entity {
                 Component.translatable(last.item().getDescriptionId())), true);
     }
 
+    /** An engineer patches the vehicle up by this share of its health, working from where he stands. */
+    public void fieldRepair(float share, Vec3 from) {
+        if (getHealth() >= maxHealth()) return;
+        setHealth(Math.min(maxHealth(), getHealth() + maxHealth() * share));
+        playSound(SoundEvents.ANVIL_USE, 0.6f, 1.3f);
+        if (level() instanceof ServerLevel sl) {
+            Vec3 c = from.add(position().add(0, type.height * 0.4, 0).subtract(from).normalize());
+            sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 8, 0.2, 0.2, 0.2, 0.1);
+        }
+    }
+
     private void repair(Player player, ItemStack kit, InteractionHand hand) {
         if (getHealth() >= maxHealth()) {
             player.displayClientMessage(Component.translatable("message.modernarms.vehicle.intact"), true);

@@ -313,6 +313,9 @@ Eigene Truppen statt Söldner: In der **Kaserne** wirbst du Soldaten für Smarag
 | MG-Schütze | 14 ◆ | M249 mit Zweibein, schwer gepanzert | lange Feuerstöße, hält Gegner nieder (verlangsamt, schwächt, streut ihre Schüsse) |
 | Scharfschütze | 14 ◆ | M24 mit variablem Zielfernrohr, Tarnanzug | trifft auf große Entfernung |
 | Sanitäter | 10 ◆ | MP5/MP7 mit Rotpunkt | heilt verwundete Soldaten und dich, stoppt Blutungen |
+| Panzerabwehr | 16 ◆ | M4/AK-74 mit Rotpunkt, **RPG-7** mit 3 Raketen, Schutzweste | schießt Raketen auf **besetzte Feindfahrzeuge** (8–70 Blöcke) und große Monster; nie, wenn eigene Leute in der Nähe des Ziels sind. Außerhalb von Gefechten kommt alle 30 s eine Rakete nach |
+| Pionier | 12 ◆ | Flinte (SPAS-12, M870 oder M4 Super 90) | **repariert** beschädigte eigene (oder herrenlose) Fahrzeuge und Geschütze bis 20 Blöcke weit, 10 % alle 1,5 s – auch unter Feuer |
+| Funker | 15 ◆ | M4/G36 mit Optik, Funkgerät | fordert **Mörserfeuer** an: Ist sein Ziel 24–120 Blöcke weit weg und in Sicht, kommen wenige Sekunden später 4 Granaten herunter. Nie mit eigenen Leuten näher als 12 Blöcke am Ziel; danach 60 s Pause |
 
 * **Kaserne** (Rezept: `grüne Wolle ×3 / Eisen, Glocke, Eisen / Bretter, Holztür, Bretter`): Rechtsklick öffnet
   das Anwerbe-Menü, der Soldat meldet sich vor der Tür. Im Kreativmodus kostenlos.
@@ -924,7 +927,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 146 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 149 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -934,6 +937,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
+  `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,
   `-Pscene=crew` ein Soldat fährt den Jeep und fliegt den Hubschrauber, du als Schütze mit G-Befehlen und Platztausch,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,

@@ -772,5 +772,13 @@
   "hud.modernarms.tilt.plane_help": "W/S throttle · A/D turn · Space/Ctrl climb/dive · H nacelles up",
   "hud.modernarms.tilt.heli_help": "H: nacelles forward (aeroplane mode)",
   "hud.modernarms.tilt.stall": "STALL – more throttle",
-  "hud.modernarms.tilt.low": "ROTORS – TOO LOW!"
+  "hud.modernarms.tilt.low": "ROTORS – TOO LOW!",
+  "soldier_role.modernarms.anti_tank": "Anti-Tank",
+  "soldier_role.modernarms.engineer": "Engineer",
+  "soldier_role.modernarms.radio": "Radio Operator",
+  "soldier_role.modernarms.anti_tank.desc": "RPG-7 and carbine. Rockets for crewed enemy vehicles.",
+  "soldier_role.modernarms.engineer.desc": "Shotgun. Repairs damaged vehicles and guns nearby.",
+  "soldier_role.modernarms.radio.desc": "Rifle and radio: calls mortar fire down on enemies further off.",
+  "message.modernarms.soldier.radio_strike": "%s: fire mission, mortars, %s m – rounds on the way",
+  "subtitles.modernarms.radio_call": "Radio call"
 }

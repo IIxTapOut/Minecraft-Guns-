@@ -181,6 +181,105 @@ public class SoldierGameTests {
         });
     }
 
+    private static VehicleEntity vehicle(GameTestHelper h, VehicleType type, Vec3 rel, boolean hostile) {
+        VehicleEntity v = ModEntities.VEHICLES.get(type).get().create(h.getLevel());
+        Vec3 a = h.absoluteVec(rel);
+        v.moveTo(a.x, a.y, a.z, 0f, 0f);
+        v.initNew();
+        if (hostile) v.setFaction(VehicleEntity.MERCENARY);
+        h.getLevel().addFreshEntity(v);
+        return v;
+    }
+
+    /**
+     * Anti-tank soldier: shoulders the RPG and puts a rocket into a crewed enemy jeep, then has his carbine back in
+     * hand. An empty enemy vehicle is not worth a rocket.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 160, batch = "anti_tank") // alone: it would rocket other tests' enemy vehicles
+    public static void antiTankSoldierRocketsACrewedEnemyVehicle(GameTestHelper h) {
+        backstop(h);
+        ServerPlayer p = commander(h, new Vec3(1.5, 2, 1.5));
+        VehicleEntity jeep = vehicle(h, VehicleType.JEEP, new Vec3(4.5, 2, 10.5), true);
+        SoldierEntity at = soldier(h, p, SoldierRole.ANTI_TANK, new Vec3(4.5, 2, 1.5));
+        at.orderHold(at.position());
+        h.assertTrue(at.rockets() == SoldierEntity.MAX_ROCKETS, "three rockets");
+        h.assertTrue(at.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.PLATE_CARRIER.get()), "plate carrier");
+        h.assertTrue(at.antiTankTarget() == null, "nobody aboard: not worth a rocket");
+        Mob crew = EntityType.VILLAGER.create(h.getLevel());
+        crew.moveTo(jeep.position());
+        crew.setNoAi(true);
+        h.getLevel().addFreshEntity(crew);
+        crew.startRiding(jeep, true);
+        float hp = jeep.getHealth();
+        boolean[] shouldered = {false};
+        h.onEachTick(() -> {
+            if (at.getMainHandItem().is(ModItems.GUNS.get("rpg7").get())) shouldered[0] = true;
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(at.rockets() == SoldierEntity.MAX_ROCKETS - 1, "one rocket fired: " + at.rockets());
+            h.assertTrue(shouldered[0], "with the RPG on the shoulder");
+            h.assertTrue(!jeep.isAlive() || jeep.getHealth() < hp - 40, "the jeep is hit hard: " + jeep.getHealth() + " of " + hp);
+            h.assertTrue(!at.getMainHandItem().is(ModItems.GUNS.get("rpg7").get()), "carbine back in hand");
+            h.assertTrue(p.getHealth() == p.getMaxHealth(), "the commander is fine");
+        });
+    }
+
+    /** Engineer: walks over to a damaged jeep of his side and repairs it fully; an enemy vehicle he leaves alone. */
+    @GameTest(template = RANGE, timeoutTicks = 500, batch = "engineer") // alone: it would mend other tests' vehicles
+    public static void engineerRepairsADamagedVehicle(GameTestHelper h) {
+        ServerPlayer p = commander(h, new Vec3(1.5, 2, 1.5));
+        VehicleEntity jeep = vehicle(h, VehicleType.JEEP, new Vec3(4.5, 2, 8.5), false);
+        jeep.setHealth(jeep.maxHealth() * 0.4f);
+        VehicleEntity enemy = vehicle(h, VehicleType.JEEP, new Vec3(1.5, 2, 8.5), true);
+        enemy.setHealth(enemy.maxHealth() * 0.3f);
+        SoldierEntity e = soldier(h, p, SoldierRole.ENGINEER, new Vec3(6.5, 2, 2.5));
+        h.assertTrue(e.repairJob() == jeep, "our jeep, not theirs");
+        h.succeedWhen(() -> {
+            h.assertTrue(jeep.getHealth() >= jeep.maxHealth() * 0.99f, "repaired: " + jeep.getHealth() / jeep.maxHealth()
+                    + " gap " + SoldierEntity.gapTo(e, jeep) + " at " + e.position().subtract(jeep.position()) + " box " + jeep.getBoundingBox()
+                    + " nav " + e.getNavigation().isDone());
+            h.assertTrue(enemy.getHealth() <= enemy.maxHealth() * 0.3f + 0.01f, "the enemy jeep stays broken");
+        });
+    }
+
+    /**
+     * Radio operator: calls a mortar barrage down on a target 40 blocks off - four rounds out of the sky on and
+     * around it - but never with a friend near the target.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 300, batch = "radio_strike", skyAccess = true)
+    public static void radioOperatorCallsInMortars(GameTestHelper h) {
+        // outside the test structure (its barrier shell): open ground with a clear view
+        Vec3 start = h.absoluteVec(new Vec3(4.5, 2, 18.5));
+        var forced = GroundVehicleGameTests.forceChunks(h, start.add(0, 0, 20), 4);
+        ServerPlayer p = commander(h, new Vec3(4.5, 2, 4.5));
+        SoldierEntity r = SoldierEntity.recruit(p, SoldierRole.RADIO, start);
+        r.orderHold(start);
+        Mob husk = EntityType.HUSK.create(h.getLevel());
+        husk.moveTo(start.x, start.y, start.z + 40, 180f, 0f);
+        husk.setNoAi(true);
+        h.getLevel().addFreshEntity(husk);
+        h.assertTrue(!r.clearOfFriends(p.position(), SoldierEntity.DANGER_CLOSE), "the commander counts as a friend");
+        h.assertTrue(r.clearOfFriends(husk.position(), SoldierEntity.DANGER_CLOSE), "nobody of ours near the husk");
+        java.util.Set<Integer> shells = new java.util.HashSet<>();
+        java.util.List<Vec3> falls = new java.util.ArrayList<>();
+        h.runAfterDelay(5, () -> r.orderAttack(husk));
+        h.onEachTick(() -> {
+            for (var sh : h.getLevel().getEntitiesOfClass(de.modernarms.vehicle.ShellEntity.class, husk.getBoundingBox().inflate(16, 60, 16)))
+                if (sh.kind() == de.modernarms.vehicle.ShellEntity.Kind.MORTAR_81 && shells.add(sh.getId())) falls.add(sh.position());
+        });
+        h.runAfterDelay(40, () -> h.assertTrue(r.strikeUnderWay(), "fire mission called"));
+        h.runAfterDelay(200, () -> {
+            GroundVehicleGameTests.unforce(h, forced);
+            h.assertTrue(shells.size() >= 3, "shells came down: " + shells.size());
+            for (Vec3 f : falls) h.assertTrue(Math.hypot(f.x - husk.getX(), f.z - husk.getZ()) < 14, "on the target: " + f.subtract(husk.position()));
+            h.assertTrue(!r.strikeUnderWay() && r.radioCooldown() > 0, "one mission, then a wait");
+            // both stand outside the structure: the test framework would leave them behind for the next tests
+            if (husk.isAlive()) husk.discard();
+            r.discard();
+            h.succeed();
+        });
+    }
+
     /** Commanders and their soldiers are on one side; a stranger is not. */
     @GameTest(template = RANGE)
     public static void sidesAndFriendlyFire(GameTestHelper h) {

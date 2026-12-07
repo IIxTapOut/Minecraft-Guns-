@@ -1105,5 +1105,14 @@
         "attenuation_distance": 64
       }
     ]
+  },
+  "radio_call": {
+    "subtitle": "subtitles.modernarms.radio_call",
+    "sounds": [
+      {
+        "name": "modernarms:soldier/radio_call",
+        "attenuation_distance": 24
+      }
+    ]
   }
 }

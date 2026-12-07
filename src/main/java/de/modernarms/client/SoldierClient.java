@@ -23,7 +23,7 @@ public final class SoldierClient {
     /** One row per role: what it does, what it costs, a button to hire it. */
     public static class BarracksScreen extends Screen {
         private final BlockPos pos;
-        private static final int ROW = 50;
+        private static final int ROW = 38;
 
         public BarracksScreen(BlockPos pos) {
             super(Component.translatable("screen.modernarms.barracks"));
@@ -36,11 +36,11 @@ public final class SoldierClient {
 
         @Override
         protected void init() {
-            int left = width / 2 - 150;
+            int left = width / 2 - 170;
             for (SoldierRole r : SoldierRole.values()) {
                 int y = top() + r.ordinal() * ROW;
                 addRenderableWidget(Button.builder(Component.translatable("screen.modernarms.barracks.hire", r.cost),
-                        b -> PacketDistributor.sendToServer(new RecruitPayload(pos, r.ordinal()))).bounds(left + 210, y + 6, 90, 20).build());
+                        b -> PacketDistributor.sendToServer(new RecruitPayload(pos, r.ordinal()))).bounds(left + 250, y + 6, 90, 20).build());
             }
         }
 
@@ -54,15 +54,15 @@ public final class SoldierClient {
         @Override
         public void render(GuiGraphics g, int mx, int my, float pt) {
             super.render(g, mx, my, pt);
-            int left = width / 2 - 150;
+            int left = width / 2 - 170;
             g.drawCenteredString(font, title, width / 2, top() - 30, 0xFFE8C547);
             g.drawCenteredString(font, Component.translatable("screen.modernarms.barracks.emeralds", emeralds()), width / 2, top() - 17, 0xFF7FDF7F);
             for (SoldierRole r : SoldierRole.values()) {
                 int y = top() + r.ordinal() * ROW;
-                g.fill(left - 4, y - 2, left + 304, y + ROW - 4, 0x80000000);
+                g.fill(left - 4, y - 2, left + 344, y + ROW - 3, 0x80000000);
                 g.renderItem(new ItemStack(de.modernarms.registry.ModItems.GUNS.get(r.guns.get(0)).get()), left, y + 8);
-                g.drawString(font, Component.translatable("soldier_role.modernarms." + r.id()), left + 22, y + 3, 0xFFFFFFFF);
-                g.drawWordWrap(font, Component.translatable("soldier_role.modernarms." + r.id() + ".desc"), left + 22, y + 15, 182, 0xFFAAAAAA);
+                g.drawString(font, Component.translatable("soldier_role.modernarms." + r.id()), left + 22, y + 2, 0xFFFFFFFF);
+                g.drawWordWrap(font, Component.translatable("soldier_role.modernarms." + r.id() + ".desc"), left + 22, y + 14, 222, 0xFFAAAAAA);
             }
             g.drawCenteredString(font, Component.translatable("screen.modernarms.barracks.help"), width / 2,
                     top() + SoldierRole.values().length * ROW + 2, 0xFF999999);

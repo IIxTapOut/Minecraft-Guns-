@@ -86,6 +86,27 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     private int ammo, grenades = 1;
     /** Medic: ticks until the next bandage is ready. */
     private int medicCooldown;
+    /** Anti-tank soldier: rockets left for the RPG, and ticks until it can shoulder it again. */
+    int rockets;
+    private int rocketCooldown;
+    /** Radio operator: ticks until the next fire mission, and the one under way (shells still to come). */
+    int radioCooldown;
+    @Nullable
+    private Vec3 strikeAt;
+    private int strikeShells, strikeDelay;
+
+    /** RPG: rockets carried, reach (blocks), nearest a target may be, a fresh rocket every this many ticks out of a fight. */
+    public static final int MAX_ROCKETS = 3, ROCKET_RANGE = 70, ROCKET_MIN = 8, ROCKET_RESUPPLY = 600;
+    /** Ticks it takes to shoulder and aim the launcher, and between two rockets. */
+    public static final int ROCKET_AIM = 25, ROCKET_COOLDOWN = 80;
+    /** Engineer: how far it looks for damaged vehicles, ticks per repair step and the share each step restores. */
+    public static final int REPAIR_RADIUS = 20, REPAIR_TICKS = 30;
+    public static final float REPAIR_STEP = 0.1f;
+    /** Radio operator: fire missions between these distances, shells per mission, the wait between missions. */
+    public static final int RADIO_MIN = 24, RADIO_RANGE = 120, STRIKE_SHELLS = 4, RADIO_COOLDOWN = 1200;
+    /** Ticks from the call to the first impact, and between impacts; no shell lands this close to a friend. */
+    public static final int STRIKE_DELAY = 60, STRIKE_INTERVAL = 8;
+    public static final double DANGER_CLOSE = 12;
 
     public SoldierEntity(EntityType<? extends SoldierEntity> type, Level level) {
         super(type, level);
@@ -159,7 +180,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         GunHelper.setData(gun, d.withAmmo(GunHelper.capacity(st, d)));
         setItemSlot(EquipmentSlot.MAINHAND, gun);
         if (r != SoldierRole.MARKSMAN) setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.BALLISTIC_HELMET.get()));
-        if (r == SoldierRole.RIFLEMAN || r == SoldierRole.MACHINE_GUNNER) setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.PLATE_CARRIER.get()));
+        if (r == SoldierRole.RIFLEMAN || r == SoldierRole.MACHINE_GUNNER || r == SoldierRole.ANTI_TANK)
+            setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.PLATE_CARRIER.get()));
+        rockets = r == SoldierRole.ANTI_TANK ? MAX_ROCKETS : 0;
         for (EquipmentSlot s : EquipmentSlot.values()) setDropChance(s, 0f); // no emeralds-for-guns trade
         ammo = GunHelper.capacity(st, d);
     }
@@ -304,6 +327,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MedicGoal(this));
+        goalSelector.addGoal(1, new RepairGoal(this));
+        goalSelector.addGoal(2, new AntiTankGoal(this));
         goalSelector.addGoal(2, new CrewGunGoal(this, false, (m, e) -> allied(m, e)));
         goalSelector.addGoal(2, new BoardGoal(this));
         goalSelector.addGoal(3, new GunAttackGoal(this));
@@ -330,6 +355,150 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         // patches itself up between fights
         if (getTarget() == null && tickCount % 50 == 0 && getHealth() < getMaxHealth()) heal(1f);
         if (getTarget() != null && (!getTarget().isAlive() || allied(this, getTarget()))) setTarget(null);
+        if (rocketCooldown > 0) rocketCooldown--;
+        if (role() == SoldierRole.ANTI_TANK && rockets < MAX_ROCKETS && getTarget() == null && tickCount % ROCKET_RESUPPLY == 0) rockets++;
+        if (role() == SoldierRole.RADIO) tickRadio();
+    }
+
+    // ------------------------------------------------------------------ anti-tank
+
+    public int rockets() {
+        return rockets;
+    }
+
+    /** What deserves a rocket: a crewed enemy vehicle in reach (the one its target rides first), or a big monster. */
+    @Nullable
+    public Entity antiTankTarget() {
+        LivingEntity t = getTarget();
+        if (t != null && t.getVehicle() instanceof VehicleEntity v && rocketWorthy(v)) return v;
+        if (t != null && t instanceof Enemy && t.getMaxHealth() >= 60 && inRocketRange(t) && clearShot(t)) return t;
+        Entity best = null;
+        double bd = Double.MAX_VALUE;
+        for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, getBoundingBox().inflate(ROCKET_RANGE), this::rocketWorthy)) {
+            double d = distanceToSqr(v);
+            if (d < bd) {
+                bd = d;
+                best = v;
+            }
+        }
+        return best;
+    }
+
+    private boolean rocketWorthy(VehicleEntity v) {
+        return v.isAlive() && v.enemyCrewAboard() && !v.hidden() && inRocketRange(v) && clearShot(v);
+    }
+
+    private boolean inRocketRange(Entity e) {
+        double d = distanceTo(e);
+        return d >= ROCKET_MIN && d <= ROCKET_RANGE;
+    }
+
+    private boolean clearShot(Entity e) {
+        Vec3 c = e.getBoundingBox().getCenter();
+        HitResult hit = level().clip(new ClipContext(getEyePosition(), c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return (hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceTo(c) < e.getBbWidth() * 0.6 + 1) && mayGrenade(c);
+    }
+
+    private static ItemStack launcher() {
+        return ModItems.GUNS.get("rpg7").get().createFull();
+    }
+
+    /** Fires one rocket at the centre of the target, leading a moving one and allowing for the drop. */
+    void fireRocket(Entity target) {
+        if (!(level() instanceof ServerLevel sl) || rockets <= 0) return;
+        ItemStack tube = launcher();
+        GunStats st = GunHelper.stats(tube);
+        double speed = (st != null ? st.muzzleVelocity() : 115.0) / 20.0;
+        Vec3 eye = getEyePosition();
+        Vec3 c = target.getBoundingBox().getCenter();
+        double t = c.distanceTo(eye) / speed;
+        Vec3 aim = c.add(target.getDeltaMovement().scale(t)).add(0, 0.5 * de.modernarms.vehicle.ShellEntity.Kind.RPG.gravity * t * t, 0);
+        Vec3 dir = aim.subtract(eye).normalize().add(random.nextGaussian() * 0.01, random.nextGaussian() * 0.01, random.nextGaussian() * 0.01).normalize();
+        sl.addFreshEntity(new de.modernarms.vehicle.ShellEntity(sl, this, de.modernarms.vehicle.ShellEntity.Kind.RPG, eye.add(dir.scale(0.9)), dir.scale(speed)));
+        if (st != null) sl.playSound(null, getX(), getY(), getZ(), de.modernarms.registry.ModSounds.shot(st), SoundSource.NEUTRAL, st.soundVolume(), 1f);
+        Vec3 m = eye.add(dir.scale(1.2)), back = eye.subtract(dir.scale(0.8));
+        sl.sendParticles(ParticleTypes.FLAME, m.x, m.y, m.z, 4, 0.05, 0.05, 0.05, 0.02);
+        sl.sendParticles(ParticleTypes.CLOUD, back.x, back.y, back.z, 10, 0.2, 0.2, 0.2, 0.08);
+        rockets--;
+        rocketCooldown = ROCKET_COOLDOWN;
+    }
+
+    // ------------------------------------------------------------------ engineer
+
+    /** The nearest damaged vehicle or gun of this side (or nobody's) in reach. */
+    @Nullable
+    public VehicleEntity repairJob() {
+        VehicleEntity best = null;
+        double bd = Double.MAX_VALUE;
+        for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, getBoundingBox().inflate(REPAIR_RADIUS),
+                v -> v.isAlive() && !v.hostile() && v.getHealth() < v.maxHealth() * 0.85f)) {
+            double d = distanceToSqr(v);
+            if (d < bd) {
+                bd = d;
+                best = v;
+            }
+        }
+        return best;
+    }
+
+    /** Gap between the soldier and the outside of the vehicle's box. */
+    public static double gapTo(Entity s, Entity v) {
+        var b = v.getBoundingBox();
+        double dx = Math.max(Math.max(b.minX - s.getX(), 0), s.getX() - b.maxX);
+        double dz = Math.max(Math.max(b.minZ - s.getZ(), 0), s.getZ() - b.maxZ);
+        double dy = Math.max(Math.max(b.minY - s.getY() - s.getBbHeight(), 0), s.getY() - b.maxY);
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    // ------------------------------------------------------------------ radio operator
+
+    /** Nobody of this side (soldiers, the commander) within this distance of a point. */
+    public boolean clearOfFriends(Vec3 at, double r) {
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(r)))
+            if (e == this || allied(this, e)) return false;
+        return true;
+    }
+
+    public int radioCooldown() {
+        return radioCooldown;
+    }
+
+    /** A fire mission is coming in (the shells are on their way). */
+    public boolean strikeUnderWay() {
+        return strikeAt != null;
+    }
+
+    private void tickRadio() {
+        if (radioCooldown > 0) radioCooldown--;
+        if (strikeAt != null) {
+            if (--strikeDelay > 0) return;
+            Vec3 p = strikeAt.add(random.nextGaussian() * 3.5, 0, random.nextGaussian() * 3.5);
+            if (clearOfFriends(p, DANGER_CLOSE - 3)) {
+                var shell = new de.modernarms.vehicle.ShellEntity(level(), this, de.modernarms.vehicle.ShellEntity.Kind.MORTAR_81,
+                        p.add(0, 45, 0), new Vec3(0, -1.2, 0));
+                level().addFreshEntity(shell);
+            }
+            strikeDelay = STRIKE_INTERVAL;
+            if (--strikeShells <= 0) strikeAt = null;
+            return;
+        }
+        LivingEntity t = getTarget();
+        if (radioCooldown > 0 || t == null || !t.isAlive() || (tickCount + getId()) % 10 != 0) return;
+        double d = distanceTo(t);
+        if (d < RADIO_MIN || d > RADIO_RANGE || !hasLineOfSight(t) || !clearOfFriends(t.position(), DANGER_CLOSE)) return;
+        callStrike(t.position());
+    }
+
+    /** Radios a mortar barrage onto a point: four rounds, the first some seconds later. */
+    public void callStrike(Vec3 at) {
+        strikeAt = at;
+        strikeShells = STRIKE_SHELLS;
+        strikeDelay = STRIKE_DELAY;
+        radioCooldown = RADIO_COOLDOWN;
+        level().playSound(null, getX(), getY(), getZ(), de.modernarms.registry.ModSounds.RADIO_CALL.get(), SoundSource.NEUTRAL, 1f, 1f);
+        if (owner() instanceof ServerPlayer sp && sp.distanceToSqr(this) < 200 * 200)
+            sp.displayClientMessage(Component.translatable("message.modernarms.soldier.radio_strike", getDisplayName(),
+                    (int) Math.round(Math.sqrt(distanceToSqr(at)))), true);
     }
 
     // ------------------------------------------------------------------ ArmedMob
@@ -374,6 +543,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             case MARKSMAN -> new float[]{20, 60};
             case MACHINE_GUNNER -> new float[]{10, 28};
             case MEDIC -> new float[]{6, 16};
+            case ENGINEER -> new float[]{4, 12};
             default -> new float[]{8, 24};
         };
     }
@@ -491,6 +661,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         if (landAtPost) tag.putBoolean("LandAtPost", true);
         tag.putInt("Ammo", ammo);
         tag.putInt("Grenades", grenades);
+        tag.putInt("Rockets", rockets);
+        tag.putInt("RadioCooldown", radioCooldown);
     }
 
     @Override
@@ -504,6 +676,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         landAtPost = tag.getBoolean("LandAtPost");
         ammo = tag.getInt("Ammo");
         grenades = tag.getInt("Grenades");
+        rockets = tag.getInt("Rockets");
+        radioCooldown = tag.getInt("RadioCooldown");
     }
 
     // ------------------------------------------------------------------ goals
@@ -716,6 +890,121 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 if (s.level() instanceof ServerLevel sl)
                     sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
                 patient = null;
+            }
+        }
+    }
+
+    /** Anti-tank soldier: stops, shoulders the RPG, aims and fires a rocket at a crewed enemy vehicle or a big monster. */
+    static class AntiTankGoal extends Goal {
+        private final SoldierEntity s;
+        private Entity aim;
+        private int time;
+        private ItemStack stowed = ItemStack.EMPTY;
+
+        AntiTankGoal(SoldierEntity s) {
+            this.s = s;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (s.role() != SoldierRole.ANTI_TANK || s.rockets <= 0 || s.rocketCooldown > 0 || s.isPassenger()
+                    || (s.tickCount + s.getId()) % 10 != 0) return false;
+            aim = s.antiTankTarget();
+            return aim != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return aim != null && aim.isAlive() && time < ROCKET_AIM + 15 && !s.isPassenger();
+        }
+
+        @Override
+        public void start() {
+            time = 0;
+            s.getNavigation().stop();
+            stowed = s.getMainHandItem().copy();
+            s.setItemSlot(EquipmentSlot.MAINHAND, launcher());
+        }
+
+        @Override
+        public void stop() {
+            if (!stowed.isEmpty()) s.setItemSlot(EquipmentSlot.MAINHAND, stowed);
+            stowed = ItemStack.EMPTY;
+            aim = null;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            time++;
+            Vec3 c = aim.getBoundingBox().getCenter();
+            s.getLookControl().setLookAt(c.x, c.y, c.z, 30f, 30f);
+            if (time == ROCKET_AIM) {
+                if (s.clearShot(aim)) s.fireRocket(aim);
+                else s.rocketCooldown = 20; // a friend walked into the way: try again shortly
+            }
+        }
+    }
+
+    /** Engineer: walks to a damaged vehicle or gun of its side and patches it up, a tenth at a time. */
+    static class RepairGoal extends Goal {
+        private final SoldierEntity s;
+        private VehicleEntity v;
+        private int time, work;
+
+        RepairGoal(SoldierEntity s) {
+            this.s = s;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (s.role() != SoldierRole.ENGINEER || s.isPassenger() || (s.tickCount + s.getId()) % 10 != 0) return false;
+            v = s.repairJob();
+            return v != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return v != null && v.isAlive() && !v.hostile() && v.getHealth() < v.maxHealth() && time < 600 && !s.isPassenger();
+        }
+
+        @Override
+        public void start() {
+            time = work = 0;
+        }
+
+        @Override
+        public void stop() {
+            v = null;
+            s.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            time++;
+            Vec3 c = v.getBoundingBox().getCenter();
+            s.getLookControl().setLookAt(c.x, Math.min(c.y, s.getEyeY()), c.z, 30f, 30f);
+            if (gapTo(s, v) > 2.0) { // the path ends on the block next to the hull
+                if (time % 10 == 1) s.getNavigation().moveTo(c.x, v.getY(), c.z, 1.2);
+                work = 0;
+                return;
+            }
+            s.getNavigation().stop();
+            if (time % 8 == 0) s.swing(InteractionHand.MAIN_HAND);
+            if (++work >= REPAIR_TICKS) {
+                v.fieldRepair(REPAIR_STEP, s.position().add(0, 1, 0));
+                work = 0;
             }
         }
     }

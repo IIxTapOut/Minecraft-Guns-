@@ -590,6 +590,96 @@ public final class DevAutoTest {
         });
     }
 
+    private static void roleScenes() {
+        var J = de.modernarms.vehicle.VehicleType.JEEP;
+        step(20, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                lvl.setBlockAndUpdate(new BlockPos(0, -60, 4), de.modernarms.registry.ModBlocks.BARRACKS.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH));
+                look(sp, 0.5, -59.0, 8.5, 0.5, -59.5, 4.5);
+            });
+        });
+        step(20, mc -> de.modernarms.client.SoldierClient.openBarracks(new BlockPos(0, -60, 4)));
+        step(10, mc -> shot(mc, "roles_screen"));
+        // the three new roles from behind: rocket bag, tool belt, radio pack
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                var roles = new de.modernarms.entity.SoldierRole[]{de.modernarms.entity.SoldierRole.ANTI_TANK,
+                        de.modernarms.entity.SoldierRole.ENGINEER, de.modernarms.entity.SoldierRole.RADIO};
+                for (int i = 0; i < roles.length; i++) {
+                    var s = de.modernarms.entity.SoldierEntity.recruit(sp, roles[i], new net.minecraft.world.phys.Vec3(-1.5 + i * 1.5, -60, 7.0));
+                    s.orderHold(s.position());
+                    s.setNoAi(true);
+                    s.setYRot(i == 1 ? 180f : 30f);
+                    s.setYHeadRot(i == 1 ? 180f : 30f);
+                    s.setYBodyRot(i == 1 ? 180f : 30f);
+                }
+                look(sp, 0.0, -58.5, 4.2, 0.0, -59.0, 7.0);
+            });
+        });
+        step(30, mc -> shot(mc, "roles_lineup"));
+        step(5, mc -> server(mc, sp -> look(sp, 0.0, -58.5, 10.2, 0.0, -59.0, 7.0)));
+        step(20, mc -> shot(mc, "roles_backs"));
+        // anti-tank: an enemy jeep with a crewman 35 blocks off
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var e : lvl.getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, sp.getBoundingBox().inflate(40))) e.setNoAi(false);
+            var jeep = spawnVehicle(lvl, J, 0.5, 45.5, 180f);
+            jeep.setFaction(de.modernarms.vehicle.VehicleEntity.MERCENARY);
+            var crew = EntityType.VILLAGER.create(lvl);
+            crew.moveTo(jeep.position());
+            crew.setNoAi(true);
+            lvl.addFreshEntity(crew);
+            crew.startRiding(jeep, true);
+            look(sp, 4.0, -58.0, 3.0, 0.0, -59.0, 20.0);
+        }));
+        step(20, mc -> shot(mc, "roles_at_aim"));
+        step(10, mc -> shot(mc, "roles_at_fire"));
+        step(25, mc -> server(mc, sp -> {
+            var jeep = find(sp, e -> e.type == J && e.hostile());
+            LOG.info("AUTOTEST roles jeep alive={} health={}", jeep != null && jeep.isAlive(), jeep == null ? 0 : jeep.getHealth());
+        }));
+        // engineer: a damaged jeep of ours
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var j = spawnVehicle(lvl, J, 6.5, 10.5, 90f);
+            j.setHealth(j.maxHealth() * 0.3f);
+            look(sp, 2.0, -58.0, 5.0, 6.5, -59.0, 10.5);
+        }));
+        step(60, mc -> shot(mc, "roles_repair"));
+        // radio: husks far off - a mortar barrage comes down on them
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int i = 0; i < 3; i++) {
+                var husk = EntityType.HUSK.create(lvl);
+                husk.moveTo(-3 + i * 3, -60, 60, 180, 0);
+                husk.setNoAi(true);
+                lvl.addFreshEntity(husk);
+            }
+            look(sp, 0.0, -50.0, 30.0, 0.0, -59.0, 60.0);
+        }));
+        step(80, mc -> shot(mc, "roles_strike1"));
+        step(12, mc -> shot(mc, "roles_strike2"));
+        step(10, mc -> server(mc, sp -> {
+            var r = sp.serverLevel().getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, sp.getBoundingBox().inflate(60),
+                    e -> e.role() == de.modernarms.entity.SoldierRole.RADIO);
+            LOG.info("AUTOTEST roles radio cooldown={}", r.isEmpty() ? -1 : r.get(0).radioCooldown());
+        }));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void m32Scenes() {
         gunScenes("m32", new String[]{"m32", "m320"}, new int[]{16, 40});
         step(10, mc -> {
@@ -2351,13 +2441,13 @@ public final class DevAutoTest {
             server(mc, sp -> {
                 var roles = de.modernarms.entity.SoldierRole.values();
                 for (int i = 0; i < roles.length; i++) {
-                    var s = de.modernarms.entity.SoldierEntity.recruit(sp, roles[i], new net.minecraft.world.phys.Vec3(-2.5 + i * 1.6, -60, 7.0));
+                    var s = de.modernarms.entity.SoldierEntity.recruit(sp, roles[i], new net.minecraft.world.phys.Vec3(-4.3 + i * 1.4, -60, 7.0));
                     s.orderHold(s.position());
                     s.setYRot(180f);
                     s.setYHeadRot(180f);
                     s.setYBodyRot(180f);
                 }
-                look(sp, 0.0, -58.4, 3.2, 0.0, -59.0, 7.0);
+                look(sp, 0.0, -58.4, 1.2, 0.0, -59.0, 7.0);
             });
         });
         step(30, mc -> shot(mc, "soldiers_lineup"));
@@ -3552,6 +3642,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("fpv")) {
             fpvScenes();
+            return;
+        }
+        if (SCENE.equals("roles")) {
+            roleScenes();
             return;
         }
         if (SCENE.equals("osprey")) {

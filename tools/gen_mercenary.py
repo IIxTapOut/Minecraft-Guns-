@@ -159,6 +159,38 @@ def role_paint(part, base):
                 return CROSS if (y == 2 and x in (1, 2)) or (x == (1 if face != 'right' else 2) and y in (1, 3)) else (236, 236, 230)
             if part == 'body' and face == 'back' and 2 <= y <= 6 and 2 <= x <= 5:
                 return CROSS if x in (3, 4) or y == 4 else (236, 236, 230)
+        elif ROLE == 'antitank':
+            # rocket bag on the back: two RPG rounds standing in it, their warheads showing over the top
+            if part == 'body' and face == 'back' and 1 <= y <= 9:
+                if x in (1, 2, 5, 6):
+                    return (44, 48, 30) if y <= 2 else (78, 84, 52) if y <= 3 else (64, 70, 42)
+                return (58, 62, 40) if y >= 4 else c
+            if part == 'body' and face == 'top' and x in (1, 2, 5, 6):
+                return (44, 48, 30)
+        elif ROLE == 'engineer':
+            # tool belt with a hammer and spanner, yellow-black hazard band on the sleeves
+            if part == 'body' and face == 'front' and y == 9:
+                return (150, 150, 146) if x in (1, 6) else (120, 90, 50) if x in (2, 5) else c
+            if part == 'body' and face == 'front' and y == 10 and x in (1, 6):
+                return (110, 110, 106)
+            if part == 'arm' and face in ('front', 'right', 'left', 'back') and y == 4:
+                return (222, 180, 40) if (x + ay) % 2 == 0 else (32, 32, 30)
+            if part == 'hat' and face == 'front' and y == 1 and x in (3, 4):
+                return (230, 220, 150)  # head lamp
+        elif ROLE == 'radio':
+            # radio pack on the back with its dials, a headset over the ears
+            if part == 'body' and face == 'back' and 1 <= y <= 8 and 1 <= x <= 6:
+                if y == 2 and x in (2, 4):
+                    return (150, 150, 140)
+                if y == 2 and x == 5:
+                    return (200, 60, 40)
+                return (50, 54, 48) if y != 1 else (36, 38, 34)
+            if part == 'body' and face == 'top' and x == 6:
+                return (24, 24, 24)  # antenna base
+            if part == 'head' and face in ('left', 'right') and y in (3, 4) and x in (3, 4):
+                return (28, 28, 28)  # ear cups
+            if part == 'hat' and face in ('left', 'right') and y == 3 and x in (3, 4):
+                return (28, 28, 28)
         elif ROLE == 'officer':
             if part == 'hat':
                 if face == 'top' or (face != 'bottom' and y <= 1):
@@ -196,6 +228,7 @@ build('rifleman', OUT)
 for r in ('sniper', 'heavy', 'medic', 'officer'):
     build(r, OUT.replace('mercenary.png', f'mercenary_{r}.png'))
 SIDE = 'soldier'
-for r, name in (('rifleman', 'rifleman'), ('heavy', 'machine_gunner'), ('sniper', 'marksman'), ('medic', 'medic')):
+for r, name in (('rifleman', 'rifleman'), ('heavy', 'machine_gunner'), ('sniper', 'marksman'), ('medic', 'medic'),
+                ('antitank', 'anti_tank'), ('engineer', 'engineer'), ('radio', 'radio')):
     build(r, OUT.replace('mercenary.png', f'soldier_{name}.png'))
 print('mercenary textures generated')

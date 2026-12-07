@@ -109,11 +109,16 @@ public class EnemyVehicleGameTests {
         for (int t = 30; t < 400; t += 5) {
             h.runAfterDelay(t, () -> {
                 closest[0] = Math.min(closest[0], flat(jeep.position(), g[0].position()));
+                // mock players other tests leave behind in the world can catch its eye; when that target goal lets go
+                // it clears the target too - keep it on the golem
+                if (m.getTarget() != g[0]) m.setTarget(g[0]);
             });
         }
         h.runAfterDelay(400, () -> {
             double d = flat(jeep.position(), g[0].position());
-            h.assertTrue(closest[0] < 40, "drove out at it: " + closest[0]);
+            h.assertTrue(closest[0] < 40, "drove out at it: " + closest[0] + " target " + m.getTarget() + " riding " + m.isPassenger()
+                    + " driver " + jeep.getControllingPassenger() + " fuel " + jeep.getFuel() + " golem " + g[0].isAlive() + " " + g[0].position().subtract(start)
+                    + " ground " + h.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(start.add(0, -1, 20))));
             h.assertTrue(d > 10, "stood off: " + d);
             h.assertTrue(jeep.measuredSpeed < 0.05, "stands and fights: " + jeep.measuredSpeed);
             shots[0] = jeep.getAmmo(VehicleWeapon.HMG);

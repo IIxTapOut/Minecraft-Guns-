@@ -772,5 +772,13 @@
   "hud.modernarms.tilt.plane_help": "W/S Schub · A/D Kurve · Leertaste/Strg steigen/sinken · H Gondeln hoch",
   "hud.modernarms.tilt.heli_help": "H: Gondeln nach vorn (Flugzeugmodus)",
   "hud.modernarms.tilt.stall": "STRÖMUNGSABRISS – Schub geben",
-  "hud.modernarms.tilt.low": "ROTOREN – ZU NIEDRIG!"
+  "hud.modernarms.tilt.low": "ROTOREN – ZU NIEDRIG!",
+  "soldier_role.modernarms.anti_tank": "Panzerabwehr",
+  "soldier_role.modernarms.engineer": "Pionier",
+  "soldier_role.modernarms.radio": "Funker",
+  "soldier_role.modernarms.anti_tank.desc": "RPG-7 und Karabiner. Raketen gegen besetzte Feindfahrzeuge.",
+  "soldier_role.modernarms.engineer.desc": "Flinte. Repariert beschädigte Fahrzeuge und Geschütze in der Nähe.",
+  "soldier_role.modernarms.radio.desc": "Sturmgewehr und Funkgerät: fordert Mörserfeuer auf ferne Gegner an.",
+  "message.modernarms.soldier.radio_strike": "%s: Feuerauftrag Mörser, %s m – Einschlag in Kürze",
+  "subtitles.modernarms.radio_call": "Funkspruch"
 }

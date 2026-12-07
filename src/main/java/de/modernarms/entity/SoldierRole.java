@@ -11,13 +11,19 @@ import java.util.List;
  *     <li>MACHINE_GUNNER: M249 on a bipod, long suppressive bursts, the heaviest armour.</li>
  *     <li>MARKSMAN: bolt-action rifle with a variable scope, engages from far away, ghillie suit.</li>
  *     <li>MEDIC: SMG, patches up wounded soldiers and their commander.</li>
+ *     <li>ANTI_TANK: carbine and an RPG-7 with a few rockets for crewed enemy vehicles and big monsters.</li>
+ *     <li>ENGINEER: shotgun, repairs the side's damaged vehicles and guns nearby.</li>
+ *     <li>RADIO: rifle and a field radio; calls a mortar barrage down on enemies further off.</li>
  * </ul>
  */
 public enum SoldierRole {
     RIFLEMAN(8, List.of("m4a1", "g36", "aug", "scar_h"), 30, 0.30, 0.8f, AttachmentType.ACOG, AttachmentType.RED_DOT),
     MACHINE_GUNNER(14, List.of("m249"), 40, 0.27, 1.0f, AttachmentType.BIPOD),
     MARKSMAN(14, List.of("m24"), 26, 0.30, 0.35f, AttachmentType.VARIABLE_SCOPE),
-    MEDIC(10, List.of("mp5", "mp7"), 30, 0.32, 0.9f, AttachmentType.RED_DOT);
+    MEDIC(10, List.of("mp5", "mp7"), 30, 0.32, 0.9f, AttachmentType.RED_DOT),
+    ANTI_TANK(16, List.of("m4a1", "ak74"), 32, 0.29, 0.85f, AttachmentType.RED_DOT),
+    ENGINEER(12, List.of("spas_12", "remington_870", "benelli_m4"), 32, 0.30, 0.9f),
+    RADIO(15, List.of("m4a1", "g36"), 30, 0.30, 0.8f, AttachmentType.ACOG, AttachmentType.RED_DOT);
 
     /** Price in emeralds. */
     public final int cost;

@@ -1517,3 +1517,27 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in OSPREY.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- soldier roles: anti-tank, engineer, radio operator
+sounds['radio_call'] = {'subtitle': f'subtitles.{MOD}.radio_call', 'sounds': [{'name': f'{MOD}:soldier/radio_call', 'attenuation_distance': 24}]}
+write(f'assets/{MOD}/sounds.json', sounds)
+ROLES2 = {
+    'soldier_role.modernarms.anti_tank': ('Panzerabwehr', 'Anti-Tank'),
+    'soldier_role.modernarms.engineer': ('Pionier', 'Engineer'),
+    'soldier_role.modernarms.radio': ('Funker', 'Radio Operator'),
+    'soldier_role.modernarms.anti_tank.desc': ('RPG-7 und Karabiner. Raketen gegen besetzte Feindfahrzeuge.',
+                                               'RPG-7 and carbine. Rockets for crewed enemy vehicles.'),
+    'soldier_role.modernarms.engineer.desc': ('Flinte. Repariert beschädigte Fahrzeuge und Geschütze in der Nähe.',
+                                              'Shotgun. Repairs damaged vehicles and guns nearby.'),
+    'soldier_role.modernarms.radio.desc': ('Sturmgewehr und Funkgerät: fordert Mörserfeuer auf ferne Gegner an.',
+                                           'Rifle and radio: calls mortar fire down on enemies further off.'),
+    'message.modernarms.soldier.radio_strike': ('%s: Feuerauftrag Mörser, %s m – Einschlag in Kürze', '%s: fire mission, mortars, %s m – rounds on the way'),
+    'subtitles.modernarms.radio_call': ('Funkspruch', 'Radio call'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in ROLES2.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
