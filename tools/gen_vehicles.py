@@ -1957,8 +1957,17 @@ def transport_helicopter():
         body.b(sg * 0.8 - 0.025, sg * 0.8 + 0.025, 0.9, 1.06, 1.42, 1.48, 'steel')
     # ---- cockpit: windscreen, chin windows, nose, the panel, two seats
     can.beam('windscreen', -W + 0.05, W - 0.05, (2.45, RF - 0.06), (3.05, 1.06), 0.03, 'glass')
-    body.b(-0.025, 0.025, 1.06, RF - 0.04, 2.42, 3.02, 'dark')      # centre post (vertical strip)
-    body.sym(W - 0.06, W, 1.0, RF - 0.06, 2.4, 3.05, 'paint')         # windscreen side posts
+    body.beam('centre_post', -0.025, 0.025, (2.44, RF - 0.05), (3.04, 1.05), 0.05, 'dark')   # centre post along the screen
+    # nose sides: the posts follow the slope of the windscreen, a small side window in the triangle below them
+    for sg, nm in ((1, 'r'), (-1, 'l')):
+        x0, x1 = sorted((sg * (W - 0.06), sg * W))
+        body.beam(f'post_{nm}', x0, x1, (2.42, RF - 0.06), (3.05, 1.02), 0.06, 'paint')
+        g0, g1 = sorted((sg * (W - 0.045), sg * (W - 0.025)))
+        for k in range(5):
+            za, zb = 2.45 + k * 0.11, 2.45 + (k + 1) * 0.11
+            top = RF - 0.06 - (zb - 2.45) * (RF - 0.06 - 1.06) / 0.6 - 0.02
+            if top > 1.1: can.b(g0, g1, 1.06, top, za, zb, 'glass')
+    body.sym(W - 0.06, W, FL, 1.06, 2.4, 2.9, 'paint')                # nose side panel below the window
     body.b(-W, W, 0.42, 1.06, 2.9, 3.05, 'paint')                    # nose
     body.b(-W + 0.08, W - 0.08, 0.46, 1.0, 3.05, 3.3, 'paint')
     body.b(-W + 0.2, W - 0.2, 0.52, 0.9, 3.3, 3.45, 'paint')

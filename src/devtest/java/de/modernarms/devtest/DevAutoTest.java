@@ -726,6 +726,10 @@ public final class DevAutoTest {
             });
         });
         step(40, mc -> shot(mc, "uh60"));
+        step(5, mc -> server(mc, sp -> look(sp, 7.6, -56.8, 8.2, 2.6, -58.0, 11.0)));
+        step(25, mc -> shot(mc, "uh60_nose"));
+        step(5, mc -> server(mc, sp -> look(sp, -1.5, -56.8, 5.5, 2.6, -58.0, 11.0)));
+        step(25, mc -> shot(mc, "uh60_nose_left"));
         step(5, mc -> server(mc, sp -> look(sp, -12.0, -56.0, 24.5, 0.5, -58.5, 14.5)));
         step(25, mc -> shot(mc, "uh60_rear"));
         step(5, mc -> server(mc, sp -> look(sp, 9.0, -58.3, 18.0, 0.5, -58.8, 14.5)));
