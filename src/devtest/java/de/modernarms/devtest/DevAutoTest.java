@@ -672,6 +672,34 @@ public final class DevAutoTest {
         });
     }
 
+    /** Ammunition crates, each way round, and one in the hotbar. */
+    private static void crateScenes() {
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+            lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+            lvl.getServer().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
+            sp.setGameMode(GameType.CREATIVE);
+            var dirs = new net.minecraft.core.Direction[]{net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST,
+                    net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST};
+            for (int i = 0; i < 4; i++)
+                lvl.setBlock(new BlockPos(-2 + i * 2, -60, 3), de.modernarms.registry.ModBlocks.AMMO_CRATE.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, dirs[i]), 3);
+            lvl.setBlock(new BlockPos(1, -60, 5), de.modernarms.registry.ModBlocks.AMMO_CRATE.get().defaultBlockState(), 3);
+            lvl.setBlock(new BlockPos(1, -59, 5), de.modernarms.registry.ModBlocks.AMMO_CRATE.get().defaultBlockState(), 3);
+            sp.getInventory().setItem(0, new ItemStack(de.modernarms.registry.ModItems.AMMO_CRATE.get()));
+            sp.getInventory().setItem(1, new ItemStack(de.modernarms.registry.ModItems.SMOKE_GRENADE.get()));
+            sp.getInventory().selected = 0;
+            sp.teleportTo(lvl, 0.5, -58.6, -0.5, 0f, 38f);
+        }));
+        step(30, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            shot(mc, "crate");
+        });
+        step(5, mc -> mc.stop());
+    }
+
     /** A smoke grenade between the player and a mercenary: the canister pops, the cloud builds and hides him. */
     private static void smokeScenes() {
         step(20, mc -> {
@@ -3895,6 +3923,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("fpv")) {
             fpvScenes();
+            return;
+        }
+        if (SCENE.equals("crate")) {
+            crateScenes();
             return;
         }
         if (SCENE.equals("smoke")) {

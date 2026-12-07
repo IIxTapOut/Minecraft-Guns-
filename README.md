@@ -422,6 +422,15 @@ halten Abstand zu Dörfern.
   vergrabene Schätze, Portalruinen (klein) sowie Plünderer-Außenposten, Waldanwesen, Festungen,
   antike Städte, Bastionen und Endstädte (groß) enthalten Munition, Waffenteile, Aufsätze und Granaten.
 
+## Nachschub
+* **Munitionskiste** (Bretter, Eisen, Schwarzpulver und eine Splittergranate): eine olivgrüne Kiste mit 24 Punkten
+  Vorrat. **Rechtsklick** gibt dir für jede Waffe, die du dabeihast, zwei Magazine der geladenen Munitionsart und
+  eine Splittergranate, falls du keine mehr hast (je 1 Punkt). Wer schon drei Magazine oder mehr dabeihat, bekommt
+  für diese Waffe nichts. **Schwarzpulver** füllt die Kiste um 2 Punkte auf.
+* **Soldaten** in bis zu 6 Blöcken Umkreis holen sich selbst, was ihnen fehlt: eine Granate, der Panzerabwehrschütze
+  seine drei Raketen. Stell eine Kiste an den Sammelpunkt deines Trupps.
+* Mit der Axt abgebaut **behält die Kiste ihren Vorrat** (steht im Tooltip). Im Kreativmodus verschwindet sie.
+
 ## Eroberungsmodus: Flaggenpunkte
 
 * **Flaggenmast** (Werkbank: zwei Eisenbarren und zwei blaue Wolle übereinander, darunter drei glatte Steinstufen).
@@ -965,7 +974,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 155 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 156 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -975,7 +984,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
+  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,

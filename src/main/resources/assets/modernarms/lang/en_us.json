@@ -801,7 +801,7 @@
   "manual.modernarms.ch.grenades": "Grenades & Launchers",
   "manual.modernarms.ch.grenades.text": "Holding right click pulls the pin – the fuse runs from then on. Hold longer to throw further; crouch to roll it.\n• Frag grenade: blast and fragments, cover protects\n• Flashbang: blinds and stuns\n• Smoke grenade: 15 s of thick smoke nobody sees through – mercenaries included\nRifles barely scratch vehicles. That is what the RPG-7, M72 LAW, M320 and M32 are for.\nMind the backblast: anyone up to 6.5 blocks behind an RPG or LAW gets hurt – and a wall right behind you throws it back at you.",
   "manual.modernarms.ch.gear": "Gear",
-  "manual.modernarms.ch.gear.text": "• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n• Night vision goggles (N)\n• Binoculars: 6× zoom, rangefinder, left click marks targets\n• Ghillie suit: mobs notice you much later\n• Magazine pouches: faster reloads\n• Backpack: 27 slots\n• Military map (M): terrain, situation, targets\n• Sandbags, barbed wire and claymores for defence",
+  "manual.modernarms.ch.gear.text": "• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n• Night vision goggles (N)\n• Binoculars: 6× zoom, rangefinder, left click marks targets\n• Ghillie suit: mobs notice you much later\n• Magazine pouches: faster reloads\n• Backpack: 27 slots\n• Military map (M): terrain, situation, targets\n• Sandbags, barbed wire and claymores for defence\n• Ammunition crate: right-click tops up rounds for every gun, soldiers next to it take grenades and rockets. Gunpowder refills it",
   "manual.modernarms.ch.medical": "Medical",
   "manual.modernarms.ch.medical.text": "Bullets and fragments can cause bleeding: half a heart every 2 seconds, armour does not help.\n• Bandage (1.5 s): stops bleeding, heals 2 hearts\n• Medical kit (4 s): stops bleeding and poison, heals 6 hearts and gives regeneration\nA plate carrier greatly lowers the risk of bleeding. Medics among your soldiers patch you up on their own.",
   "manual.modernarms.ch.soldiers": "Soldiers",
@@ -824,5 +824,12 @@
   "manual.modernarms.ch.tips.text": "• Crouching and short bursts beat spraying from the hip – lying flat is best of all.\n• Under fire (dark screen edges) your aim shakes: go prone or find cover.\n• Crossing open ground? Throw smoke first – nobody sees you through it.\n• Lean round corners instead of stepping out: only your head and gun show.\n• A helmet saves lives – snipers go for the head.\n• Always carry bandages.\n• Enemy vehicle empty? Get in – you capture it.\n• An engineer behind the tanks keeps them in the fight.\n• Keep the radio operator well away from the target: he never calls fire on his own side.\n• At night: night vision on, weapon light off.",
   "key.modernarms.prone": "Go prone / get up",
   "key.modernarms.lean": "Lean (with left/right)",
-  "effect.modernarms.suppressed": "Suppressed"
+  "effect.modernarms.suppressed": "Suppressed",
+  "block.modernarms.ammo_crate": "Ammunition Crate",
+  "tooltip.modernarms.ammo_crate.stock": "Stock: %s / %s",
+  "tooltip.modernarms.ammo_crate.use": "Right-click: rounds for every gun you carry + a grenade · Gunpowder refills it · Soldiers next to it take grenades and rockets",
+  "message.modernarms.ammo_crate.taken": "Resupplied – stock %s / %s",
+  "message.modernarms.ammo_crate.full": "You carry enough already (stock %s)",
+  "message.modernarms.ammo_crate.empty": "The crate is empty – gunpowder refills it",
+  "message.modernarms.ammo_crate.stocked": "Stock %s / %s"
 }

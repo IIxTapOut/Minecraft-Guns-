@@ -85,5 +85,13 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("flag", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.base.FlagBlockEntity::new, FLAG.get()).build(null));
 
+    /** Ammunition crate: tops up rounds, grenades and rockets from its stock. */
+    public static final DeferredBlock<de.modernarms.logistics.AmmoCrateBlock> AMMO_CRATE = REGISTER.registerBlock("ammo_crate",
+            de.modernarms.logistics.AmmoCrateBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f).sound(SoundType.WOOD).noOcclusion().noLootTable());
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.logistics.AmmoCrateBlockEntity>> AMMO_CRATE_BE =
+            BLOCK_ENTITIES.register("ammo_crate", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.logistics.AmmoCrateBlockEntity::new, AMMO_CRATE.get()).build(null));
+
     private ModBlocks() {}
 }

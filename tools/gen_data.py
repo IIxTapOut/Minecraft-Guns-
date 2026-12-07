@@ -1642,12 +1642,16 @@ MANUAL = {
         '• Nachtsichtgerät (N)\n• Fernglas: 6× Zoom, Entfernungsmesser, Linksklick markiert Ziele\n'
         '• Ghillie-Anzug: Mobs bemerken dich viel später\n• Magazintaschen: schneller nachladen\n'
         '• Rucksack: 27 Plätze\n• Militärkarte (M): Gelände, Lage, Ziele\n'
-        '• Sandsäcke, Stacheldraht und Claymores für die Verteidigung',
+        '• Sandsäcke, Stacheldraht und Claymores für die Verteidigung\n'
+        '• Munitionskiste: Rechtsklick füllt Munition für jede Waffe auf, Soldaten daneben holen sich Granaten und Raketen. '
+        'Schwarzpulver füllt nach',
         '• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n'
         '• Night vision goggles (N)\n• Binoculars: 6× zoom, rangefinder, left click marks targets\n'
         '• Ghillie suit: mobs notice you much later\n• Magazine pouches: faster reloads\n'
         '• Backpack: 27 slots\n• Military map (M): terrain, situation, targets\n'
-        '• Sandbags, barbed wire and claymores for defence'),
+        '• Sandbags, barbed wire and claymores for defence\n'
+        '• Ammunition crate: right-click tops up rounds for every gun, soldiers next to it take grenades and rockets. '
+        'Gunpowder refills it'),
     'manual.modernarms.ch.medical': ('Sanität', 'Medical'),
     'manual.modernarms.ch.medical.text': (
         'Kugeln und Splitter können Blutungen verursachen: ein halbes Herz alle 2 Sekunden, Rüstung hilft nicht.\n'
@@ -1794,5 +1798,28 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in INFANTRY.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- logistics: ammunition crate
+shaped('ammo_crate', ['PIP', 'GSG', 'PPP'], {'P': '#minecraft:planks', 'I': I, 'G': G, 'S': M('frag_grenade')}, M('ammo_crate'))
+write('data/minecraft/tags/block/mineable/axe.json', {'replace': False, 'values': [M('gunsmith_table'), M('supply_crate'), M('barracks'), M('ammo_crate')]})
+LOGISTICS = {
+    'block.modernarms.ammo_crate': ('Munitionskiste', 'Ammunition Crate'),
+    'tooltip.modernarms.ammo_crate.stock': ('Vorrat: %s / %s', 'Stock: %s / %s'),
+    'tooltip.modernarms.ammo_crate.use': ('Rechtsklick: Munition für jede Waffe dabei + eine Granate · Schwarzpulver füllt nach · '
+                                          'Soldaten daneben holen sich Granaten und Raketen',
+                                          'Right-click: rounds for every gun you carry + a grenade · Gunpowder refills it · '
+                                          'Soldiers next to it take grenades and rockets'),
+    'message.modernarms.ammo_crate.taken': ('Aufmunitioniert – Vorrat %s / %s', 'Resupplied – stock %s / %s'),
+    'message.modernarms.ammo_crate.full': ('Du hast genug dabei (Vorrat %s)', 'You carry enough already (stock %s)'),
+    'message.modernarms.ammo_crate.empty': ('Die Kiste ist leer – Schwarzpulver füllt sie wieder', 'The crate is empty – gunpowder refills it'),
+    'message.modernarms.ammo_crate.stocked': ('Vorrat %s / %s', 'Stock %s / %s'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in LOGISTICS.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

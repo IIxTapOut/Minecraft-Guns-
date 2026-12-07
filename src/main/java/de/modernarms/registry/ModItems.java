@@ -119,6 +119,8 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARBED_WIRE = REGISTER.registerSimpleBlockItem(ModBlocks.BARBED_WIRE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> CLAYMORE = REGISTER.registerSimpleBlockItem(ModBlocks.CLAYMORE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SUPPLY_CRATE = REGISTER.registerSimpleBlockItem(ModBlocks.SUPPLY_CRATE);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> AMMO_CRATE = REGISTER.registerItem("ammo_crate",
+            p -> new de.modernarms.logistics.AmmoCrateItem(ModBlocks.AMMO_CRATE.get(), p));
     public static final DeferredItem<de.modernarms.supply.SignalFlareItem> SIGNAL_FLARE = REGISTER.registerItem("signal_flare",
             de.modernarms.supply.SignalFlareItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.RARE));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARRACKS =

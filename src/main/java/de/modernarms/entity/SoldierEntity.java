@@ -373,6 +373,10 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         return rockets;
     }
 
+    public void setRockets(int n) {
+        rockets = Math.max(0, Math.min(MAX_ROCKETS, n));
+    }
+
     /** What deserves a rocket: a crewed enemy vehicle in reach (the one its target rides first), or a big monster. */
     @Nullable
     public Entity antiTankTarget() {

@@ -801,7 +801,7 @@
   "manual.modernarms.ch.grenades": "Granaten & Werfer",
   "manual.modernarms.ch.grenades.text": "Rechtsklick halten zieht den Stift – der Zünder läuft ab dann. Länger halten wirft weiter, geduckt wird gerollt.\n• Splittergranate: Explosion und Splitter, Deckung schützt\n• Blendgranate: blendet und betäubt\n• Rauchgranate: 15 s dichter Rauch, durch den niemand sieht – auch die Söldner nicht\nGegen Fahrzeuge helfen Gewehre kaum. Dafür gibt es RPG-7, M72 LAW, M320 und M32.\nAchtung Rückstrahl: Hinter RPG und LAW wird jeder bis 6,5 Blöcke verletzt – und eine Wand direkt hinter dir wirft den Strahl auf dich zurück.",
   "manual.modernarms.ch.gear": "Ausrüstung",
-  "manual.modernarms.ch.gear.text": "• Ballistischer Helm: hält die Hälfte von Kopftreffern ab\n• Plattenträger: schützt den Körper, etwas langsamer\n• Nachtsichtgerät (N)\n• Fernglas: 6× Zoom, Entfernungsmesser, Linksklick markiert Ziele\n• Ghillie-Anzug: Mobs bemerken dich viel später\n• Magazintaschen: schneller nachladen\n• Rucksack: 27 Plätze\n• Militärkarte (M): Gelände, Lage, Ziele\n• Sandsäcke, Stacheldraht und Claymores für die Verteidigung",
+  "manual.modernarms.ch.gear.text": "• Ballistischer Helm: hält die Hälfte von Kopftreffern ab\n• Plattenträger: schützt den Körper, etwas langsamer\n• Nachtsichtgerät (N)\n• Fernglas: 6× Zoom, Entfernungsmesser, Linksklick markiert Ziele\n• Ghillie-Anzug: Mobs bemerken dich viel später\n• Magazintaschen: schneller nachladen\n• Rucksack: 27 Plätze\n• Militärkarte (M): Gelände, Lage, Ziele\n• Sandsäcke, Stacheldraht und Claymores für die Verteidigung\n• Munitionskiste: Rechtsklick füllt Munition für jede Waffe auf, Soldaten daneben holen sich Granaten und Raketen. Schwarzpulver füllt nach",
   "manual.modernarms.ch.medical": "Sanität",
   "manual.modernarms.ch.medical.text": "Kugeln und Splitter können Blutungen verursachen: ein halbes Herz alle 2 Sekunden, Rüstung hilft nicht.\n• Verband (1,5 s): stoppt die Blutung, heilt 2 Herzen\n• Sanitätskasten (4 s): stoppt Blutung und Gift, heilt 6 Herzen und gibt Regeneration\nEin Plattenträger senkt die Gefahr zu bluten stark. Sanitäter unter deinen Soldaten verbinden dich von selbst.",
   "manual.modernarms.ch.soldiers": "Soldaten",
@@ -824,5 +824,12 @@
   "manual.modernarms.ch.tips.text": "• Hocken und kurze Feuerstöße schlagen Dauerfeuer aus der Hüfte – liegend trifft man am besten.\n• Unter Beschuss (dunkler Bildrand) streut die Waffe: hinlegen oder Deckung suchen.\n• Über offenes Gelände? Erst eine Rauchgranate – durch den Rauch sieht dich keiner.\n• Um Ecken lehnen statt hinaustreten: nur Kopf und Waffe zeigen sich.\n• Ein Helm rettet Leben – Scharfschützen zielen auf den Kopf.\n• Verbände immer dabei haben.\n• Leer im Feindfahrzeug? Rein damit – du erbeutest es.\n• Ein Pionier hinter den Panzern hält sie im Gefecht.\n• Den Funker mit Abstand zum Ziel aufstellen: Er ruft nie Feuer auf die eigenen Leute.\n• Nachts: Nachtsicht an, Waffenlicht aus.",
   "key.modernarms.prone": "Hinlegen / aufstehen",
   "key.modernarms.lean": "Lehnen (mit links/rechts)",
-  "effect.modernarms.suppressed": "Niedergehalten"
+  "effect.modernarms.suppressed": "Niedergehalten",
+  "block.modernarms.ammo_crate": "Munitionskiste",
+  "tooltip.modernarms.ammo_crate.stock": "Vorrat: %s / %s",
+  "tooltip.modernarms.ammo_crate.use": "Rechtsklick: Munition für jede Waffe dabei + eine Granate · Schwarzpulver füllt nach · Soldaten daneben holen sich Granaten und Raketen",
+  "message.modernarms.ammo_crate.taken": "Aufmunitioniert – Vorrat %s / %s",
+  "message.modernarms.ammo_crate.full": "Du hast genug dabei (Vorrat %s)",
+  "message.modernarms.ammo_crate.empty": "Die Kiste ist leer – Schwarzpulver füllt sie wieder",
+  "message.modernarms.ammo_crate.stocked": "Vorrat %s / %s"
 }
