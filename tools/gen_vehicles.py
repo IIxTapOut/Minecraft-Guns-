@@ -1920,6 +1920,141 @@ def little_bird():
     return scale_vehicle(root, LITTLE_BIRD_K), Painter('little_bird', 'nato_black')
 
 
+def transport_helicopter():
+    """Medium transport helicopter after the UH-60 Black Hawk: a long, low cabin with big sliding doors (open, slid
+    back along the rear fuselage), the two-seat cockpit ahead of it with its large side windows, the gunner's windows
+    behind the cockpit doors with an M240 on a pintle in each, twin engines either side of the transmission on the
+    roof, a four-blade main rotor, the tail boom with its canted tail rotor on the right of the pylon, the stabilator
+    low across the tail, main wheels under the cockpit and a tail wheel."""
+    root = Part('root')
+    body = root.child('body')
+    can = root.child('canopy')
+    W, FL, RF = 0.78, 0.55, 1.95                                      # half width, floor, roof
+    # ---- floor, belly and roof of cabin and cockpit
+    body.b(-W, W, 0.42, FL, -1.2, 2.9, 'paint')                      # belly
+    body.b(-W + 0.03, W - 0.03, FL - 0.01, FL, -1.15, 2.85, 'dark')  # floor plates
+    body.b(-W, W, RF - 0.06, RF, -1.2, 2.45, 'paint')                # roof
+    body.b(-W + 0.03, W - 0.03, RF - 0.08, RF - 0.06, -1.15, 1.8, 'cockpit')  # headliner
+    body.b(-W, W, FL, RF, -1.24, -1.18, 'paint')                     # rear cabin bulkhead
+    body.b(-W + 0.03, W - 0.03, FL, RF - 0.06, -1.18, -1.16, 'cockpit')
+    # ---- side walls: the cockpit door with its big window, the gunner's window behind it (open: the gun sticks
+    # out), the cabin door opening, a short wall aft of it
+    for sg in (-1, 1):
+        x = sg * W
+        t = -sg * 0.04
+        body.wall('x', x, t, 1.12, 2.45, FL, RF - 0.06, [(1.84, 2.4, 1.0, 1.8), (1.16, 1.76, 0.84, 1.84, False)], 'paint',
+                  glass_part=can)
+        body.wall('x', x, t, -1.2, -0.68, FL, RF - 0.06, [(-1.02, -0.8, 1.2, 1.6)], 'paint', glass_part=can)
+        body.b(min(x, x + sg * 0.03), max(x, x + sg * 0.03), FL - 0.03, FL + 0.03, -0.68, 1.12, 'dark')   # door sill
+        body.b(min(x, x + sg * 0.03), max(x, x + sg * 0.03), RF - 0.12, RF - 0.06, -0.68, 1.12, 'dark')   # door rail
+        # the sliding door, open: parked outside the rear fuselage
+        x0, x1 = sorted((x + sg * 0.03, x + sg * 0.07))
+        body.b(x0, x1, FL + 0.02, RF - 0.1, -2.42, -0.66, 'paint')
+        can.b(min(x1, x1 + sg * 0.005), max(x1, x1 + sg * 0.005), 1.05, 1.55, -1.2, -0.8, 'glass')
+        can.b(min(x1, x1 + sg * 0.005), max(x1, x1 + sg * 0.005), 1.05, 1.55, -2.1, -1.7, 'glass')
+        # pintle for the door gun: an arm out of the gunner's window frame
+        body.b(min(x, x + sg * 0.06), max(x, x + sg * 0.06), 0.86, 0.92, 1.4, 1.5, 'dark')
+        body.b(sg * 0.8 - 0.025, sg * 0.8 + 0.025, 0.9, 1.06, 1.42, 1.48, 'steel')
+    # ---- cockpit: windscreen, chin windows, nose, the panel, two seats
+    can.beam('windscreen', -W + 0.05, W - 0.05, (2.45, RF - 0.06), (3.05, 1.06), 0.03, 'glass')
+    body.b(-0.025, 0.025, 1.06, RF - 0.04, 2.42, 3.02, 'dark')      # centre post (vertical strip)
+    body.sym(W - 0.06, W, 1.0, RF - 0.06, 2.4, 3.05, 'paint')         # windscreen side posts
+    body.b(-W, W, 0.42, 1.06, 2.9, 3.05, 'paint')                    # nose
+    body.b(-W + 0.08, W - 0.08, 0.46, 1.0, 3.05, 3.3, 'paint')
+    body.b(-W + 0.2, W - 0.2, 0.52, 0.9, 3.3, 3.45, 'paint')
+    body.b(-0.1, 0.1, 0.62, 0.8, 3.45, 3.5, 'dark')                  # nose cap
+    can.sym(0.3, W - 0.1, 0.5, 0.78, 3.02, 3.04, 'glass')            # chin windows
+    body.b(-W + 0.05, W - 0.05, 1.0, 1.08, 2.72, 3.0, 'dark')        # glare shield
+    body.b(-W + 0.05, W - 0.05, 0.6, 1.0, 2.8, 2.88, 'panel')        # instrument panel
+    for x in (-0.34, 0.34):
+        body.b(x - 0.16, x + 0.16, 0.74, 0.96, 2.79, 2.8, 'mfd')
+        body.b(x - 0.02, x + 0.02, FL, 0.98, 2.5, 2.54, 'black')    # cyclic
+        body.b(x - 0.2, x + 0.2, FL, 0.66, 2.15, 2.5, 'seat')       # seat
+        body.b(x - 0.2, x + 0.2, 0.66, 1.1, 2.08, 2.15, 'seat')
+        body.b(x - 0.2, x + 0.2, FL, 1.14, 2.04, 2.08, 'dark')      # armoured seat shell
+    body.b(-0.1, 0.1, FL, 0.9, 2.2, 2.8, 'panel')                    # centre console
+    # ---- cabin inside: the gunner's seat by the right window, eight troop seats in four rows
+    body.b(0.1, 0.4, FL, 0.64, 1.3, 1.6, 'canvas')
+    for z in (0.8, 0.25, -0.3, -0.85):
+        for x in (-0.36, 0.36):
+            body.b(x - 0.15, x + 0.15, 0.6, 0.65, z - 0.12, z + 0.16, 'canvas')     # canvas seat
+            body.b(x - 0.15, x + 0.15, 0.65, 1.2, z - 0.18, z - 0.14, 'canvas')     # back
+            body.b(x - 0.13, x - 0.11, FL, 0.6, z - 0.1, z - 0.08, 'steel')         # legs
+            body.b(x + 0.11, x + 0.13, FL, 0.6, z - 0.1, z - 0.08, 'steel')
+            body.b(x - 0.15, x + 0.15, 1.2, 1.24, z - 0.18, z - 0.12, 'steel')       # tube along the top
+    # ---- upper deck: transmission fairing, the two engines either side with intakes in front, exhausts aft
+    body.b(-0.5, 0.5, RF, 2.29, -1.25, 1.35, 'paint')
+    body.b(-0.4, 0.4, 2.29, 2.41, -0.9, 1.05, 'paint')
+    body.b(-0.4, 0.4, RF, 2.15, 1.35, 1.75, 'paint')                 # fairing over the cockpit
+    body.b(-0.09, 0.09, 2.41, 2.61, 0.26, 0.44, 'steel')              # mast
+    for sg in (-1, 1):
+        xc = sg * 0.66
+        body.b(xc - 0.17, xc + 0.17, RF + 0.04, 2.31, -1.5, 0.5, 'paint')       # engine nacelle
+        body.b(xc - 0.13, xc + 0.13, RF + 0.08, 2.27, 0.5, 0.58, 'dark')        # intake
+        body.b(xc - 0.09, xc + 0.09, 2.05, 2.17, 0.56, 0.6, 'black')
+        x0, x1 = sorted((xc, xc + sg * 0.24))
+        body.b(x0, x1, 2.03, 2.25, -1.85, -1.5, 'dark')               # exhaust turned outwards
+        body.b(min(x1, x1 + sg * 0.02), max(x1, x1 + sg * 0.02), 2.07, 2.21, -1.8, -1.55, 'black')
+    # ---- rear fuselage tapering up into the boom, the boom, the tail pylon, stabilator and tail wheel
+    body.b(-0.7, 0.7, 0.62, RF, -1.9, -1.24, 'paint')
+    body.b(-0.56, 0.56, 0.82, 1.86, -2.5, -1.9, 'paint')
+    body.b(-0.4, 0.4, 1.06, 1.76, -3.0, -2.5, 'paint')
+    body.b(-0.26, 0.26, 1.22, 1.7, -4.2, -3.0, 'paint')
+    body.b(-0.2, 0.2, 1.28, 1.68, -5.5, -4.2, 'paint')
+    body.b(-0.04, 0.04, 1.68, 1.76, -5.5, -2.5, 'dark')               # drive shaft cover
+    body.b(-0.1, 0.1, 1.28, 2.3, -5.95, -5.5, 'paint')                # pylon, leaning back in steps
+    body.b(-0.1, 0.1, 2.3, 2.75, -6.15, -5.7, 'paint')
+    body.b(-0.08, 0.08, 2.75, 2.9, -6.25, -5.9, 'paint')
+    body.b(0.1, 0.2, 2.2, 2.42, -6.05, -5.8, 'dark')                  # tail rotor gearbox (right side)
+    body.b(-0.95, 0.95, 1.32, 1.38, -6.1, -5.6, 'paint')              # stabilator
+    body.b(-0.04, 0.04, 0.3, 1.3, -5.1, -5.0, 'steel')                # tail wheel leg
+    body.cyl_x('gear_t', 0, 0.14, -5.05, 0.14, 0.1, 'tire', n=3)
+    # ---- main wheels under the cockpit on their struts
+    for sg, nm in ((-1, 'gear_l'), (1, 'gear_r')):
+        x = sg * 0.92
+        body.b(min(x, sg * 0.6), max(x, sg * 0.6), 0.4, 0.48, 2.1, 2.2, 'dark')    # drag beam
+        body.b(x - 0.04, x + 0.04, 0.2, 0.48, 2.12, 2.18, 'steel')
+        body.cyl_x(nm, x + sg * 0.05, 0.2, 2.15, 0.2, 0.12, 'tire', n=4)
+    # ---- door guns: M240 on its pintle, built facing forward; the renderer swings the one in use
+    for sg, nm in ((1, 'door_gun_r'), (-1, 'door_gun_l')):
+        x = sg * 0.8
+        g = root.child(nm, (x, 1.12, 1.45))
+        g.b(x - 0.035, x + 0.035, 1.07, 1.17, 1.28, 1.62, 'dark')   # receiver
+        g.b(x - 0.03, x + 0.03, 1.08, 1.16, 1.18, 1.28, 'dark')
+        g.b(x - 0.06, x + 0.06, 1.06, 1.14, 1.12, 1.16, 'black')     # spade grips
+        g.b(x - 0.02, x + 0.02, 1.12, 1.2, 1.5, 1.56, 'black')       # front sight
+        g.cyl_z(f'{nm}_bbl', x, 1.12, 1.81, 0.022, 0.4, 'dark', n=2)
+        g.b(x - 0.03, x + 0.03, 1.09, 1.15, 1.98, 2.02, 'black')     # flash hider
+        g.b(min(x, x - sg * 0.12), max(x, x - sg * 0.12), 0.98, 1.1, 1.36, 1.5, 'can')   # ammo can on the inboard side
+        g.b(x - 0.015, x + 0.015, 1.06, 1.08, 1.5, 1.6, 'black')     # bipod folded under
+    # ---- main rotor: hub and four blades
+    rot = root.child('rotor_main', (0, 2.67, 0.35))
+    rot.b(-0.16, 0.16, 2.61, 2.73, 0.19, 0.51, 'dark')
+    rot.b(-0.06, 0.06, 2.73, 2.81, 0.29, 0.41, 'steel')
+    for k in range(4):
+        bl = rot.child(f'blade_{k}', (0, 2.67, 0.35), (0, k * 90.0, 0))
+        bl.b(0.15, 2.6, 2.65, 2.69, 0.24, 0.46, 'dark')
+        bl.b(2.6, 5.0, 2.65, 2.69, 0.24, 0.46, 'dark')
+        bl.b(5.0, 5.2, 2.65, 2.69, 0.24, 0.46, 'tip')
+    # tail rotor on the right of the pylon, spinning about the x axis
+    tr = root.child('rotor_tail', (0.24, 2.3, -5.92))
+    tr.b(0.2, 0.28, 2.25, 2.35, -5.97, -5.87, 'steel')
+    for k, ang in enumerate((0.0, 90.0)):
+        bl = tr.child(f'tblade_{k}', (0.24, 2.3, -5.92), (ang, 0, 0))
+        bl.b(0.22, 0.26, 1.55, 3.05, -5.97, -5.87, 'dark')
+        bl.b(0.22, 0.26, 2.95, 3.05, -5.97, -5.87, 'tip')
+        bl.b(0.22, 0.26, 1.55, 1.65, -5.97, -5.87, 'tip')
+    # ---- upgrades
+    fl = root.child('upg_flares')
+    for sg in (-1, 1):
+        x0, x1 = sorted((sg * 0.26, sg * 0.36))
+        fl.b(x0, x1, 1.26, 1.58, -3.6, -3.2, 'dark')
+        for z in (-3.52, -3.37):
+            for y in (1.32, 1.46):
+                fl.b(x0 - 0.01 if sg < 0 else x1, x0 if sg < 0 else x1 + 0.01, y, y + 0.08, z, z + 0.1, 'black')
+    return scale_vehicle(root, HELI_K), Painter('transport_helicopter', 'heli')
+
+
 def hmg_tripod():
     """Browning .50 cal on a low three-legged mount, ammunition box on the left of the cradle."""
     root = Part('root')
@@ -3492,7 +3627,7 @@ def ac130():
 
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck, 'missile_truck': missile_truck,
             'supply_truck': supply_truck,
-            'attack_helicopter': helicopter, 'little_bird': little_bird, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
+            'attack_helicopter': helicopter, 'little_bird': little_bird, 'transport_helicopter': transport_helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
             'predator': predator, 'fpv_drone': fpv_drone, 'v22': v22, 'a10': a10, 'f35': f35,

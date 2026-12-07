@@ -496,6 +496,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Kampfhubschrauber** | 2 im Tandem-Cockpit, geschützt | 30-mm-Bordkanone im Kinnturm, 70-mm-Raketen (optional Lenkraketen) | 160 (220 mit Cockpitpanzerung) | leicht (Bausatz: mittel) | 90 % (72 %) | 240 l |
 | **Leichter Hubschrauber AH-6** | 6 (2 Piloten, 4 außen auf den Bänken), offen | 2 Miniguns 7,62 mm und 70-mm-Raketen | 90 | keine | 100 % | 150 l |
 | **Kipprotor-Flugzeug V-22 Osprey** | 11 (2 Piloten, Schütze an der Heckrampe, 8 in der Kabine), geschützt | .50 BMG an der Heckrampe (nach hinten) | 260 | leicht | 85 % | 420 l |
+| **Transporthubschrauber UH-60** | 11 (2 Piloten, Türschütze, 8 in der Kabine), Piloten geschützt | 2 Tür-MGs 7,62 mm (links und rechts) | 220 | leicht | 90 % | 360 l |
 | **MRAP** | 6 (Fahrer, Schütze an der Waffenstation, 4 hinten), alle geschützt | Waffenstation: .50 BMG und 40-mm-Granatwerfer | 170 | leicht | 40 % | 120 l |
 | **Spähwagen Fennek** | 3, geschützt | Waffenstation: 40-mm-Granatwerfer und .50 BMG | 110 | leicht | 60 % | 90 l |
 | **Radpanzer Stryker MGS** (8×8) | 3, geschützt | 105-mm-Kanone (AP oder HE), koaxiales MG | 220 (260 mit Gitter) | mittel | 50 % (40 %) | 170 l |
@@ -580,6 +581,7 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 | **Schützenpanzer** (Fahrer oder Schütze) | **Absitzen**: alle hinten im Kampfraum steigen über die Heckklappe aus und stehen in zwei Reihen hinter dem Fahrzeug. |
 | **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
 | **V-22 Osprey** (Pilot) | In der Luft: **Gondeln schwenken** (Hubschrauber ↔ Flugzeug). Am Boden: **Heckrampe** auf, die Kabine sitzt ab. |
+| **UH-60** (Pilot oder Schütze) | **Absitzen** durch die Seitentüren. Am Boden stellen sich alle links und rechts neben die Kabine; in der Luft **springen** die Soldaten mit Fallschirm ab, Spieler ohne Fallschirm bleiben an Bord. |
 | **MRAP** / **Amphibienpanzer** | **Absitzen** wie beim Schützenpanzer (über die Hecktür bzw. -rampe). |
 | **Landungsboot** | **Rampe runter**: die Bugrampe klappt auf den Strand, die Soldaten stürmen nach vorn hinaus. Nach 5 s geht sie wieder hoch. |
 | **Raketenwerfer**, **Panzerhaubitze 2000**, **M270**, **Mörser** | Wechsel zwischen **Artilleriesicht** und **Direktsicht** (siehe oben). |
@@ -848,6 +850,23 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   Schütze bleiben an Bord.
 * Munition: **.50 BMG**. Bau: `Rotorblatt Motor Rotorblatt` / `Glasscheibe Eisenblock Glasscheibe` /
   `Eisenbarren Motor Eisenbarren`.
+
+**Transporthubschrauber UH-60** (angelehnt an den Black Hawk)
+* Fliegt wie der Kampfhubschrauber (Leertaste/Strg steigen und sinken, W/S neigen, A/D drehen), bis ~105 km/h.
+  Die großen Schiebetüren der Kabine stehen offen.
+* **Plätze:** 2 Piloten im geschützten Cockpit, ein **Türschütze** hinter dem Cockpit, 8 Soldaten auf den
+  Sitzen der Kabine. Neben einem Soldaten als Pilot steigst du mit **Schleichen + Rechtsklick** (leere Hand)
+  direkt als Schütze ein.
+* **Tür-MGs:** In jedem Schützenfenster hängt ein **M240 (7,62 mm)** an einer Lafette. Der Schütze schaut einfach
+  zur Seite: nach rechts schießt das rechte MG, nach links das linke (der Schütze wechselt mit). Jedes MG schwenkt
+  von schräg vorn bis schräg hinten, quer über die Nase oder das Heck geht es nicht. Kein Visier – gezielt wird
+  über das MG, Leuchtspur hilft.
+* **Absetzen (H):** Am Boden steigt die Kabine durch beide Seitentüren aus und steht links und rechts neben dem
+  Hubschrauber. **In der Luft** springen alle mit Fallschirm (Soldaten haben immer einen) aus der Tür und öffnen
+  ihn nach kurzem Fall; Spieler ohne **Fallschirm** im Inventar bleiben sitzen.
+* Munition: **7,62×51-Patronen** (800 an Bord). Bau: `Rotorblatt ×3` / `Motor Eisenblock Motor` /
+  `Glasscheibe Eisenbarren Glasscheibe`.
+* Umbau: **Täuschkörperwerfer** am Heck.
 * Umbau: **Täuschkörperwerfer** an den Fahrwerksverkleidungen (**R**, wie beim Kampfhubschrauber).
 
 **Raketenwerfer (Artillerie)**
@@ -894,6 +913,7 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 | Kampfhubschrauber | Rumpf-Zusatztanks | +120 l |
 | AH-6 | Täuschkörperwerfer | am Heckausleger, wie beim Kampfhubschrauber |
 | V-22 Osprey | Täuschkörperwerfer | an den Fahrwerksverkleidungen, wie beim Kampfhubschrauber |
+| UH-60 | Täuschkörperwerfer | am Heck, wie beim Kampfhubschrauber |
 | MRAP / Fennek / Stryker / Gepard | Nebelwurfanlage | wie beim Kampfpanzer |
 | MRAP | Suchscheinwerfer | auf dem Dach |
 | Fennek / Gepard | Tarnnetz | wie beim Kampfpanzer |
@@ -1090,6 +1110,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
   `-Pscene=osprey` die V-22: Rampe mit absitzenden Soldaten, Steigflug, Gondeln schwenken, Flugzeugmodus und Cockpit,
   `-Pscene=littlebird` der AH-6 mit Soldaten auf den Bänken, Minigun- und Raketenfeuer und Cockpit,
+  `-Pscene=transportheli` der UH-60: du als Türschütze links und rechts, Feuer, Blick nach vorn und ein zweiter, der seine Soldaten am Fallschirm absetzt,
   `-Pscene=missile` der schwere Raketenwerfer: Behälter aufrichten, Start und Einschlag 300 Blöcke weiter,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,
   `-Pscene=fpv` die FPV-Drohne: Startplatz, Flug, Markieren, Gebietsscan über einem Söldnerposten, Wärmebild,

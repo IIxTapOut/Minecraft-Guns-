@@ -1126,6 +1126,98 @@ public class VehicleGameTests {
         });
     }
 
+    /**
+     * UH-60: the door gunner takes up the gun on the side he looks to (neither reaches across the nose), and the
+     * troops leave through the side doors - on the ground beside the cabin, in the air only those who can jump.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 100, batch = "transport_heli")
+    public static void transportHelicopterDoorGunsAndTroops(GameTestHelper h) {
+        backstop(h);
+        var level = h.getLevel();
+        var r = level.getRecipeManager().byKey(ModernArms.id("transport_helicopter"));
+        VehicleType t = VehicleType.TRANSPORT_HELICOPTER;
+        h.assertTrue(r.isPresent() && r.get().value().getResultItem(level.registryAccess()).is(ModItems.VEHICLES.get(t).get()), "recipe");
+        h.assertTrue(t.aircraft && t.doorGuns && t.seats.size() == 11 && t.gunnerSeat == 2, "two pilots, a door gunner, eight troops");
+        // nose to the west: the left door looks at the backstop
+        VehicleEntity v = spawn(h, t, new Vec3(4.5, 2, 4.5), 90f);
+        v.setFuel(100f);
+        ServerPlayer pilot = player(h), gunner = player(h), stowaway = player(h);
+        use(v, pilot, new ItemStack(ModItems.AMMO.get(de.modernarms.gun.Caliber.C762X51).get(), 64));
+        h.assertTrue(v.getAmmo(VehicleWeapon.DOOR_GUN) > 0, "7.62 for the door guns");
+        int[] start = {0};
+        Mob[] troops = new Mob[5];
+        h.runAfterDelay(10, () -> {
+            pilot.startRiding(v, true);
+            Mob copilot = EntityType.VILLAGER.create(level);
+            copilot.moveTo(v.position());
+            level.addFreshEntity(copilot);
+            copilot.startRiding(v, true);
+            gunner.startRiding(v, true);
+            for (int i = 0; i < 4; i++) {
+                troops[i] = EntityType.VILLAGER.create(level);
+                troops[i].moveTo(v.position());
+                level.addFreshEntity(troops[i]);
+                troops[i].startRiding(v, true);
+            }
+            h.assertTrue(v.gunner() == gunner && v.weaponOf(gunner) == VehicleWeapon.DOOR_GUN, "the gunner has the door guns");
+            // looking out of the right door
+            gunner.setYRot(90f + 90f);
+            gunner.setXRot(20f);
+        });
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(v.doorSide() == 1, "right gun in use: " + net.minecraft.util.Mth.wrapDegrees(v.turretYaw - v.getYRot()));
+            Vec3 m = v.muzzlePos(VehicleWeapon.DOOR_GUN).subtract(v.position());
+            h.assertTrue(m.z < -1.0, "muzzle out of the right door (north): " + m);
+            // straight ahead: neither gun reaches across the nose, the trigger does nothing
+            gunner.setYRot(90f);
+            start[0] = v.getAmmo(VehicleWeapon.DOOR_GUN);
+            v.setFiring(gunner, true);
+        });
+        h.runAfterDelay(32, () -> {
+            v.setFiring(gunner, false);
+            float rel = net.minecraft.util.Mth.wrapDegrees(v.turretYaw - v.getYRot());
+            h.assertTrue(Math.abs(rel) >= VehicleEntity.DOOR_MIN - 0.01f, "the gun stops short of the nose: " + rel);
+            h.assertTrue(v.getAmmo(VehicleWeapon.DOOR_GUN) == start[0], "no shots across the nose");
+            // over to the left door, down at the ground in front of the backstop
+            gunner.setYRot(0f);
+            gunner.setXRot(25f);
+        });
+        h.runAfterDelay(45, () -> {
+            h.assertTrue(v.doorSide() == -1, "left gun in use");
+            Vec3 m = v.muzzlePos(VehicleWeapon.DOOR_GUN).subtract(v.position());
+            h.assertTrue(m.z > 1.0, "muzzle out of the left door (south): " + m);
+            v.setFiring(gunner, true);
+        });
+        h.runAfterDelay(52, () -> {
+            v.setFiring(gunner, false);
+            h.assertTrue(v.getAmmo(VehicleWeapon.DOOR_GUN) < start[0], "the left gun fired: " + v.getAmmo(VehicleWeapon.DOOR_GUN));
+            // on the ground: the four troops step out beside the cabin, pilots and gunner stay
+            v.ability(pilot, false);
+            for (int i = 0; i < 4; i++) {
+                h.assertTrue(!troops[i].isPassenger(), "troop " + i + " out");
+                double side = Math.abs(troops[i].getZ() - v.getZ());
+                h.assertTrue(side > t.width / 2, "out of a side door: " + side);
+            }
+            h.assertTrue(gunner.isPassenger() && pilot.isPassenger(), "crew stays");
+            // in the air: a soldier jumps, a player without a parachute stays aboard
+            troops[4] = EntityType.VILLAGER.create(level);
+            troops[4].moveTo(v.position());
+            level.addFreshEntity(troops[4]);
+            troops[4].startRiding(v, true);
+            stowaway.startRiding(v, true);
+            v.setPos(v.getX(), v.getY() + 12, v.getZ());
+            v.setOnGround(false);
+            h.assertTrue(!v.landed(), "airborne");
+            v.ability(pilot, false);
+            h.assertTrue(!troops[4].isPassenger() && stowaway.isPassenger(), "the troop jumped, the player without a chute did not");
+            h.assertTrue(troops[4].getY() > v.getY() - 1, "jumped from the door, high up");
+            stowaway.getInventory().add(new ItemStack(ModItems.PARACHUTE.get()));
+            v.ability(pilot, false);
+            h.assertTrue(!stowaway.isPassenger(), "with a parachute he jumps");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = RANGE, timeoutTicks = 60)
     public static void helicopterUpgradesAndFlares(GameTestHelper h) {
         VehicleEntity v = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 6.5), 0f);

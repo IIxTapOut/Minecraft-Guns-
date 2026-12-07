@@ -70,6 +70,8 @@ public enum VehicleUpgrade {
     LITTLE_BIRD_FLARES(VehicleType.LITTLE_BIRD, 0, "flare_dispenser", List.of("upg_flares")),
     /** Flare dispensers on the Osprey's sponsons. */
     OSPREY_FLARES(VehicleType.OSPREY, 0, "flare_dispenser", List.of("upg_flares_r", "upg_flares_l")),
+    /** Flare dispensers either side of the transport helicopter's tail boom. */
+    TRANSPORT_FLARES(VehicleType.TRANSPORT_HELICOPTER, 0, "flare_dispenser", List.of("upg_flares")),
 
     /** Smoke dischargers on the roof corners. */
     MRAP_SMOKE(VehicleType.MRAP, 0, "smoke_launcher", List.of("upg_smoke")),

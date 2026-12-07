@@ -56,6 +56,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
     private final java.util.List<ModelPart> lifts = new java.util.ArrayList<>();
     /** A tilt-rotor's engine nacelles, swinging from straight up to forward. */
     private ModelPart nacelleL, nacelleR;
+    /** Transport helicopter: a gun in each side door. */
+    private ModelPart doorGunR, doorGunL;
     private static final float RAMP_ANGLE = 104f, REAR_RAMP_ANGLE = 24f;
     /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
     private final float bipodCollar;
@@ -115,6 +117,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         for (int i = 0; byName.get("lift_" + i) != null; i++) lifts.add(byName.get("lift_" + i));
         nacelleL = byName.get("nacelle_l");
         nacelleR = byName.get("nacelle_r");
+        doorGunR = byName.get("door_gun_r");
+        doorGunL = byName.get("door_gun_l");
         // drone missiles under the wings: as many as are loaded
         for (int i = 0; i < 2; i++) {
             ModelPart m = byName.get("msl_" + i);
@@ -189,6 +193,16 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         float gunPitch = -Mth.lerp(pt, v.prevGunPitch, v.gunPitch) * Mth.DEG_TO_RAD;
         if (gun != null) gun.xRot = gunPitch;
         for (ModelPart p : pitchParts) p.xRot = gunPitch;
+        if (doorGunR != null && doorGunL != null) {
+            // the gun in use follows the gunner; the other one stays swung forward against its door frame
+            float rel = Mth.wrapDegrees(turretYaw - yaw);
+            boolean right = rel >= 0;
+            ModelPart used = right ? doorGunR : doorGunL, idle = right ? doorGunL : doorGunR;
+            used.yRot = rel * Mth.DEG_TO_RAD;
+            used.xRot = gunPitch;
+            idle.yRot = (right ? -1 : 1) * (VehicleEntity.DOOR_MIN + 10f) * Mth.DEG_TO_RAD;
+            idle.xRot = 0f;
+        }
         if (bipod != null) {
             // the bipod stands upright under its collar and its legs reach down to the ground at any elevation
             bipod.xRot = -gunPitch;

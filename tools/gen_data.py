@@ -1527,6 +1527,25 @@ for code in ('de_de', 'en_us'):
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
 
+# ---------------------------------------------------------------- UH-60 transport helicopter
+shaped('transport_helicopter', ['BBB', 'EXE', 'GIG'], {'B': M('rotor_blade'), 'E': M('engine'), 'X': X, 'G': 'minecraft:glass_pane', 'I': I},
+       M('transport_helicopter'))
+TRANSPORT = {
+    'item.modernarms.transport_helicopter': ('Transporthubschrauber UH-60', 'UH-60 Transport Helicopter'),
+    'entity.modernarms.transport_helicopter': ('Transporthubschrauber UH-60', 'UH-60 Transport Helicopter'),
+    'vehicle_weapon.modernarms.door_gun': ('Tür-MGs 7,62 mm', '7.62 mm Door Guns'),
+    'message.modernarms.vehicle.dismount.doors': ('%s durch die Seitentüren abgesessen', '%s dismounted through the side doors'),
+    'message.modernarms.vehicle.dismount.jump': ('%1$s abgesprungen – Fallschirme auf! (%2$s ohne Fallschirm bleiben an Bord)',
+                                                 '%1$s jumped – chutes open! (%2$s without a parachute stay aboard)'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in TRANSPORT.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
 # ---------------------------------------------------------------- soldier roles: anti-tank, engineer, radio operator
 sounds['radio_call'] = {'subtitle': f'subtitles.{MOD}.radio_call', 'sounds': [{'name': f'{MOD}:soldier/radio_call', 'attenuation_distance': 24}]}
 write(f'assets/{MOD}/sounds.json', sounds)
@@ -1720,13 +1739,17 @@ MANUAL = {
         'Strömung ab. Nachbrenner mit H, Täuschkörper mit R.\n'
         'V-22 Osprey: startet wie ein Hubschrauber; ab 8 m Höhe schwenkt H die Gondeln nach vorn – dann fliegt sie wie '
         'ein Flugzeug. Vor der Landung die Gondeln wieder hoch!\n'
-        'Am Boden setzt H bei Transportern die Truppen über die Rampe ab.',
+        'Am Boden setzt H bei Transportern die Truppen über die Rampe ab.\n'
+        'UH-60: der Türschütze bedient das MG der Tür, zu der er schaut. H setzt die acht Soldaten durch die '
+        'Seitentüren ab – in der Luft springen sie mit Fallschirm.',
         'Helicopters: Space climbs, Ctrl sinks, W/S pitch, A/D turn. The rotors take a few seconds to spin up.\n'
         'Jets: W/S set the throttle, the aircraft follows your view. Below its minimum speed it stalls. '
         'Afterburner on H, flares on R.\n'
         'V-22 Osprey: takes off like a helicopter; from 8 m up, H swings the nacelles forward – then it flies like an '
         'aeroplane. Swing them back up before landing!\n'
-        'On the ground, H on a transport unloads the troops over the ramp.'),
+        'On the ground, H on a transport unloads the troops over the ramp.\n'
+        'UH-60: the door gunner works the gun in whichever door he looks to. H puts the eight troops out through the '
+        'side doors – in the air they jump with parachutes.'),
     'manual.modernarms.ch.drones': ('Drohnen', 'Drones'),
     'manual.modernarms.ch.drones.text': (
         'Predator: von der Bodenstation aus gesteuert, mit Kamera, Wärmebild und Zoom. Ihre Flüge füllen auch die Militärkarte.\n'

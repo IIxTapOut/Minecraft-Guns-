@@ -111,6 +111,21 @@ public enum VehicleType {
             .mount(VehicleWeapon.HYDRA, new Vec3(2.0, 0.5, 1.06), 0.1)
             .scale(1.4).span(7.2).camera(10f).wheels(1.6, 0.9, 0.1).aircraft().engine(1.15f)),
     /**
+     * Medium transport helicopter after the UH-60 Black Hawk: two pilots, a door gunner and eight troops in the
+     * cabin. The gunner works an M240 in each door, whichever side he looks to (nothing ahead or astern). With the
+     * ability key the troops get out through the side doors - on the ground, or in the air under their parachutes.
+     */
+    TRANSPORT_HELICOPTER(new Builder("transport_helicopter").size(1.6f, 2.5f, 9.6f).health(220f).armor(0.3f, 0.9f)
+            .drive(1.45, 0.026, 0.04, 2.7f, 0.6f).fuel(360f, 0.016f, 0.005f)
+            .seats(new Vec3(0.34, 0.62, 2.3), new Vec3(-0.34, 0.62, 2.3), new Vec3(0.25, 0.6, 1.45),
+                    new Vec3(0.36, 0.6, 0.8), new Vec3(-0.36, 0.6, 0.8), new Vec3(0.36, 0.6, 0.25), new Vec3(-0.36, 0.6, 0.25),
+                    new Vec3(0.36, 0.6, -0.3), new Vec3(-0.36, 0.6, -0.3), new Vec3(0.36, 0.6, -0.85), new Vec3(-0.36, 0.6, -0.85))
+            .enclosed(2).gunner(2)
+            .weapons(VehicleWeapon.DOOR_GUN)
+            .turret(new Vec3(0.8, 1.12, 1.45), 30f, 25f, 20f, 60f, 0.5).doorGuns()
+            .scale(1.5).span(10.4).hitWidth(3.0)
+            .camera(15f).wheels(1.3, 0.85, 0.2).aircraft().engine(0.9f).ability(Ability.DISMOUNT)),
+    /**
      * Mine-resistant ambush-protected truck: a V-hull that shrugs off blasts from below, a remote weapon station on
      * the roof (heavy MG or grenade launcher) and room for four in the back.
      */
@@ -408,6 +423,11 @@ public enum VehicleType {
     public final boolean sideGuns;
     /** Turboprops instead of jet engines: propellers turn, no afterburner glow. */
     public final boolean props;
+    /**
+     * A gun in either side door (the turret is given for the right one, the left one mirrors it): the gunner works
+     * the one on the side he looks to; neither reaches across the nose or the tail.
+     */
+    public final boolean doorGuns;
     /** Hitbox: square side (main box and the extra front/rear boxes), height and overall length. */
     public final float width, height, length;
     public final float maxHealth;
@@ -509,7 +529,7 @@ public enum VehicleType {
     VehicleType(Builder b) {
         b.applyScale();
         scale = b.scale; span = Math.max(b.span, Math.max(b.width, b.length));
-        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; handheld = b.handheld; tiltrotor = b.tiltrotor; rearRamp = b.rearRamp; rearGun = b.rearGun; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; sight = b.sight != null ? b.sight : deriveSight(b); sightPoint = sight == Sight.NONE ? null : b.sightPoint != null ? b.sightPoint : defaultSightPoint(b, sight); width = b.width; height = b.height; length = b.length; maxHealth = b.health;
+        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; handheld = b.handheld; tiltrotor = b.tiltrotor; rearRamp = b.rearRamp; rearGun = b.rearGun; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; doorGuns = b.doorGuns; sight = b.sight != null ? b.sight : deriveSight(b); sightPoint = sight == Sight.NONE ? null : b.sightPoint != null ? b.sightPoint : defaultSightPoint(b, sight); width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
         idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons; gunnerSeat = b.gunner;
@@ -541,7 +561,7 @@ public enum VehicleType {
         if (b.emplacement || b.remote || b.gunPivot == null || b.weapons == null) return Sight.NONE;
         List<VehicleWeapon> aimed = b.weapons.stream().filter(w -> !w.fixedForward() && !w.dropped() && !w.ballistic()).toList();
         if (aimed.isEmpty() || b.seats == null || b.seats.isEmpty()) return Sight.NONE;
-        if (b.aircraft) return b.gunner >= 0 && !b.rearGun ? Sight.CAMERA : Sight.NONE;
+        if (b.aircraft) return b.gunner >= 0 && !b.rearGun && !b.doorGuns ? Sight.CAMERA : Sight.NONE; // open guns: aimed over the sights
         int seat = Math.max(b.gunner, 0);
         if (seat >= b.enclosed || seat >= b.seats.size()) return Sight.NONE;
         if (aimed.stream().anyMatch(VehicleWeapon::rocketArtillery)) return Sight.LAUNCHER;
@@ -599,7 +619,7 @@ public enum VehicleType {
         Ability ability = Ability.NONE;
         float recoil;
         Vec3 exhaust;
-        boolean cab, boat, bowRamp, sideGuns, props;
+        boolean cab, boat, bowRamp, sideGuns, props, doorGuns;
         double podGap, draft;
         double scale = 1, span, hitWidth;
         final List<Crew> crews = new java.util.ArrayList<>();
@@ -692,6 +712,7 @@ public enum VehicleType {
         Builder boat(double waterline) { draft = waterline; boat = true; return this; }
         Builder bowRamp() { bowRamp = true; return this; }
         Builder sideGuns() { sideGuns = true; return this; }
+        Builder doorGuns() { doorGuns = true; return this; }
         Builder props() { props = true; return this; }
         /** Overrides the derived sight (see {@link #deriveSight}); only for a vehicle the rules get wrong. */
         Builder sight(Sight s, Vec3 at) { sight = s; sightPoint = at; return this; }

@@ -592,9 +592,24 @@ public class VehicleEntity extends Entity {
     /** Muzzle of a weapon: its mount turns with the turret around the turret ring, the barrel follows the gun. */
     public Vec3 muzzlePos(VehicleWeapon w) {
         VehicleType.Mount m = type.mountFor(w);
+        if (type.doorGuns) return worldPoint(doorPivot()).add(gunDirection().scale(m.muzzle()));
         Vec3 ring = worldPoint(type.turretRing);
         Vec3 pivot = ring.add(rotate(m.pivot().subtract(type.turretRing), turretYaw));
         return pivot.add(gunDirection().scale(m.muzzle()));
+    }
+
+    /** Door guns: the closest the guns come to the nose and to the tail (degrees off the nose / off the tail). */
+    public static final float DOOR_MIN = 20f, DOOR_MAX = 165f;
+
+    /** Door guns: +1 while the right door's gun is in use, -1 for the left one (from where the turret points). */
+    public int doorSide() {
+        return Mth.wrapDegrees(turretYaw - getYRot()) < 0 ? -1 : 1;
+    }
+
+    /** Design-space pivot of the door gun in use (the type gives the right one). */
+    public Vec3 doorPivot() {
+        Vec3 p = type.gunPivot;
+        return doorSide() < 0 ? new Vec3(-p.x, p.y, p.z) : p;
     }
 
     /** A design-space point on the turret (given for the turret facing forward) in the world. */
@@ -1347,7 +1362,18 @@ public class VehicleEntity extends Entity {
             wantYaw = getYRot();
             target = -(float) solution;
         }
-        turretYaw = Mth.approachDegrees(turretYaw, wantYaw, type.traverse);
+        if (type.doorGuns) {
+            // each door gun covers its own side: looking across to the other door takes up the other gun
+            float want = Mth.wrapDegrees(wantYaw - getYRot()), cur = Mth.wrapDegrees(turretYaw - getYRot());
+            int side = cur < 0 ? -1 : 1;
+            if (Math.abs(want) >= DOOR_MIN && Math.signum(want) != side) {
+                side = -side;
+                cur = side * Mth.clamp(Math.abs(want), DOOR_MIN, DOOR_MAX);
+                prevTurretYaw = getYRot() + cur;
+            }
+            float goal = side * Mth.clamp(want * side, DOOR_MIN, DOOR_MAX);
+            turretYaw = getYRot() + Mth.approach(cur, goal, type.traverse);
+        } else turretYaw = Mth.approachDegrees(turretYaw, wantYaw, type.traverse);
         if (type.traverseLimit > 0) {
             float centre = getYRot() + (type.sideGuns ? -90f : type.rearGun ? 180f : 0f);
             turretYaw = centre + Mth.clamp(Mth.wrapDegrees(turretYaw - centre), -type.traverseLimit, type.traverseLimit);
@@ -1357,6 +1383,7 @@ public class VehicleEntity extends Entity {
 
     /** Where the turret faces with nobody on it: ahead, or back for a ramp gun. */
     private float turretRest() {
+        if (type.doorGuns) return getYRot() + doorSide() * (DOOR_MIN + 10f); // swung forward against the door frame
         return getYRot() + (type.rearGun ? 180f : 0f);
     }
 
@@ -2253,6 +2280,10 @@ public class VehicleEntity extends Entity {
             return;
         }
         int n = 0;
+        if (type.doorGuns) {
+            dismountSideDoors(p, back);
+            return;
+        }
         // out of the back door, or down the bow ramp of a landing craft
         double dir = type.bowRamp ? 1 : -1;
         if (type.bowRamp || type.rearRamp) entityData.set(RAMP, RAMP_TICKS);
@@ -2272,6 +2303,40 @@ public class VehicleEntity extends Entity {
         Vec3 door = worldPoint(new Vec3(0, 1, dir * type.length / 2));
         level().playSound(null, door.x, door.y, door.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 1f, 0.6f);
         p.displayClientMessage(Component.translatable(type.bowRamp || type.rearRamp ? "message.modernarms.vehicle.dismount.ramp" : "message.modernarms.vehicle.dismount", n), true);
+    }
+
+    /**
+     * Troops out through both side doors: on the ground they step out beside the cabin; in the air they jump (soldiers
+     * open their parachutes on the way down, a player only goes if he carries one).
+     */
+    private void dismountSideDoors(Player p, List<Entity> back) {
+        boolean air = !landed();
+        int n = 0, stay = 0;
+        for (Entity e : back) {
+            if (air && e instanceof Player pl && de.modernarms.gear.Parachute.carried(pl).isEmpty()) {
+                stay++;
+                continue;
+            }
+            int side = n % 2 == 0 ? 1 : -1;
+            double z = type.scale * (0.9 - (n / 2) * 0.55);
+            Vec3 spot = worldPoint(new Vec3(side * (type.width / 2 + (air ? 0.6 : 0.9)), 0, z));
+            e.stopRiding();
+            if (air) {
+                e.dismountTo(spot.x, getY() + 0.3, spot.z);
+                e.setDeltaMovement(getDeltaMovement().add(rotate(new Vec3(side * 0.15, 0, 0), getYRot())));
+            } else {
+                Vec3 safe = null;
+                for (int dy = -1; dy <= 2 && safe == null; dy++)
+                    safe = DismountHelper.findSafeDismountLocation(e.getType(), level(), BlockPos.containing(spot).above(dy), true);
+                if (safe != null) e.dismountTo(safe.x, safe.y, safe.z);
+            }
+            e.setYRot(getYRot() + side * 90f);
+            n++;
+        }
+        Vec3 door = worldPoint(new Vec3(0, 1, 0));
+        level().playSound(null, door.x, door.y, door.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 1f, 0.8f);
+        p.displayClientMessage(Component.translatable(air ? "message.modernarms.vehicle.dismount.jump" : "message.modernarms.vehicle.dismount.doors",
+                n, stay), true);
     }
 
     public void toggleLight(Player p) {
@@ -2495,6 +2560,11 @@ public class VehicleEntity extends Entity {
 
     /** A gunship's guns only reach out to the left: is the shooter looking that way? */
     public boolean bears(LivingEntity shooter) {
+        if (type.doorGuns) {
+            Vec3 l = shooter.getLookAngle();
+            float off = Math.abs(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-l.x, l.z)) - getYRot()));
+            return off >= DOOR_MIN - 5f && off <= DOOR_MAX + 5f;
+        }
         if (type.rearGun) return shooter.getLookAngle().dot(forward(getYRot())) < -0.25;
         return !type.sideGuns || shooter.getLookAngle().dot(rotate(new Vec3(-1, 0, 0), getYRot())) > 0.25;
     }
@@ -2696,7 +2766,7 @@ public class VehicleEntity extends Entity {
                     new de.modernarms.network.RecoilPayload(kick, (random.nextFloat() - 0.5f) * 0.4f));
             return;
         }
-        boolean coax = w == VehicleWeapon.COAX || w == VehicleWeapon.MINIGUN;
+        boolean coax = w == VehicleWeapon.COAX || w == VehicleWeapon.MINIGUN || w == VehicleWeapon.DOOR_GUN;
         BulletEntity b = new BulletEntity(sl, driver, w.damage, w.armorPen, 1.5f, w.range, 0.25f);
         b.setDiameter(coax ? 7.62f : 12.7f);
         if (w == VehicleWeapon.HMG) b.setSuppressive();

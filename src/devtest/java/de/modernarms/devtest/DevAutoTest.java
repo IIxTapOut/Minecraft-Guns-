@@ -701,6 +701,150 @@ public final class DevAutoTest {
     }
 
     /** The player drops from 60 blocks up and opens a parachute with the jump key; mercenaries jump from a helicopter. */
+    /** UH-60 from outside, the door gunner's view out of either door, then troops jumping from a hover. */
+    private static void transportHeliScenes() {
+        var UH = de.modernarms.vehicle.VehicleType.TRANSPORT_HELICOPTER;
+        java.util.List<String> log = new java.util.ArrayList<>();
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                var v = spawnVehicle(lvl, UH, 0.5, 14.5, 210f, de.modernarms.vehicle.VehicleUpgrade.TRANSPORT_FLARES);
+                for (int i = 0; i < 9; i++) {
+                    var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                    s.moveTo(v.getX(), v.getY(), v.getZ());
+                    s.setNoAi(true);
+                    lvl.addFreshEntity(s);
+                    s.startRiding(v, true);
+                }
+                look(sp, 11.5, -56.5, 4.0, 0.5, -58.5, 14.5);
+            });
+        });
+        step(40, mc -> shot(mc, "uh60"));
+        step(5, mc -> server(mc, sp -> look(sp, -12.0, -56.0, 24.5, 0.5, -58.5, 14.5)));
+        step(25, mc -> shot(mc, "uh60_rear"));
+        step(5, mc -> server(mc, sp -> look(sp, 9.0, -58.3, 18.0, 0.5, -58.8, 14.5)));
+        step(25, mc -> shot(mc, "uh60_cabin"));
+        // into the gunner's seat: pilots up front, the player at the door guns, troops behind
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var v = find(sp, e -> e.type == UH);
+            var all = new java.util.ArrayList<>(v.getPassengers());
+            v.ejectPassengers();
+            for (var e : all) e.discard();
+            v.moveTo(0.5, -60, 14.5, 0f, 0f);
+            for (int i = 0; i < 2; i++) {
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                s.moveTo(v.getX(), v.getY(), v.getZ());
+                s.setNoAi(true);
+                s.setOwner(sp);
+                lvl.addFreshEntity(s);
+                s.startRiding(v, true);
+            }
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().invulnerable = true;
+            // sneak + use beside a soldier pilot: into the gunner's seat
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            sp.setShiftKeyDown(true);
+            v.interact(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            sp.setShiftKeyDown(false);
+            log.add("player seat " + v.getPassengers().indexOf(sp));
+            for (int i = 0; i < 6; i++) {
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                s.moveTo(v.getX(), v.getY(), v.getZ());
+                lvl.addFreshEntity(s);
+                s.startRiding(v, true);
+            }
+            v.setAmmo(de.modernarms.vehicle.VehicleWeapon.DOOR_GUN, 400);
+        }));
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.player.setYRot(mc.player.getVehicle().getYRot() + 90f);
+            mc.player.setXRot(10f);
+        });
+        step(25, mc -> shot(mc, "uh60_gun_right"));
+        step(2, mc -> {
+            mc.player.setYRot(mc.player.getVehicle().getYRot() - 80f);
+            mc.player.setXRot(10f);
+        });
+        step(25, mc -> {
+            shot(mc, "uh60_gun_left");
+            var v = (de.modernarms.vehicle.VehicleEntity) mc.player.getVehicle();
+            log.add(String.format("eye above hull %.2f (design %.2f)", mc.player.getEyeY() - v.getY(), (mc.player.getEyeY() - v.getY()) / v.type.scale));
+            log.add(String.format("player yaw %.0f turret rel %.0f side %d", mc.player.getYRot(),
+                    net.minecraft.util.Mth.wrapDegrees(v.turretYaw - v.getYRot()), v.doorSide()));
+            server(mc, sp -> {
+                var sv = (de.modernarms.vehicle.VehicleEntity) sp.getVehicle();
+                log.add(String.format("server: yaw %.0f look %.0f rel %.0f bears %s weapon %s crewed %s gunner %s", sv.getYRot(), sp.getYRot(),
+                        net.minecraft.util.Mth.wrapDegrees(sv.turretYaw - sv.getYRot()), sv.bears(sp), sv.weaponOf(sp), sv.crewed(), sv.gunner() == sp));
+            });
+        });
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(6, mc -> shot(mc, "uh60_gun_firing"));
+        step(2, mc -> {
+            key(mc.options.keyAttack, false);
+            server(mc, sp -> log.add("ammo after firing " + ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).getAmmo(de.modernarms.vehicle.VehicleWeapon.DOOR_GUN)));
+        });
+        step(5, mc -> {
+            mc.player.setYRot(mc.player.getVehicle().getYRot());
+            mc.player.setXRot(0f);
+        });
+        step(15, mc -> shot(mc, "uh60_gun_ahead"));
+        // a second one hovering high up sends its troops out: they fall away and open their parachutes
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var v = de.modernarms.registry.ModEntities.VEHICLES.get(UH).get().create(lvl);
+            v.moveTo(-14.5, -38, 14.5, 0f, 0f);
+            v.initNew();
+            v.rotor = v.prevRotor = 1f;
+            v.setNoGravity(true);
+            lvl.addFreshEntity(v);
+            for (int i = 0; i < 9; i++) {
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                s.moveTo(v.getX(), v.getY(), v.getZ());
+                if (i < 3) s.setNoAi(true);
+                lvl.addFreshEntity(s);
+                s.startRiding(v, true);
+            }
+        }));
+        step(20, mc -> server(mc, sp -> {
+            var v = find(sp, e -> e.type == UH && e.getY() > -45);
+            log.add("landed before jump " + v.landed());
+            v.ability(sp, false);
+            log.add("aboard after jump " + v.getPassengers().size());
+        }));
+        // watch from the ground beside the parked one
+        step(2, mc -> server(mc, sp -> {
+            sp.stopRiding();
+            sp.teleportTo(sp.serverLevel(), 10.5, -60, 22.5, 108f, -38f);
+        }));
+        step(28, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.player.setYRot(108f);
+            mc.player.setXRot(-30f);
+        });
+        step(5, mc -> shot(mc, "uh60_jump"));
+        step(25, mc -> {
+            var soldiers = mc.level.getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, mc.player.getBoundingBox().inflate(80));
+            log.add("soldiers " + soldiers.size() + " open " + soldiers.stream().filter(de.modernarms.gear.Parachute::isOpen).count());
+        });
+        step(10, mc -> {
+            mc.player.setXRot(-12f);
+            shot(mc, "uh60_chutes");
+        });
+        step(5, mc -> {
+            for (String l : log) LOG.info("AUTOTEST transport {}", l);
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void parachuteScenes() {
         java.util.List<String> log = new java.util.ArrayList<>();
         step(20, mc -> {
@@ -4222,6 +4366,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("smoke")) {
             smokeScenes();
+            return;
+        }
+        if (SCENE.equals("transportheli")) {
+            transportHeliScenes();
             return;
         }
         if (SCENE.equals("parachute")) {
