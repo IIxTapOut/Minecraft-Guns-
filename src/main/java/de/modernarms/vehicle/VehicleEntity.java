@@ -1013,10 +1013,68 @@ public class VehicleEntity extends Entity {
     public BlockPos terminal;
     /** Where the operator stood when they took over. */
     private Vec3 standing;
-    /** Drones being flown, by operator (each side keeps its own entities). */
-    private static final java.util.Map<Entity, VehicleEntity> OPERATED = new java.util.WeakHashMap<>();
+    /**
+     * Drones being flown, by operator: one map per side. Entities compare by their id, and in single player the
+     * client's player has the same id as the server's - a shared map had each side overwrite the other's entry every
+     * tick, so the server kept losing the drone and re-sent the whole view round it again and again.
+     */
+    private static final java.util.Map<Entity, VehicleEntity> OPERATED_SERVER = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>()),
+            OPERATED_CLIENT = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static java.util.Map<Entity, VehicleEntity> operated(Entity e) {
+        return e.level().isClientSide ? OPERATED_CLIENT : OPERATED_SERVER;
+    }
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> DRONE_TICKET =
             net.minecraft.server.level.TicketType.create("modernarms_drone", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
+    /** The land in the operator's view: loaded and sent, but not ticking (only the simulation distance ticks). */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> DRONE_VIEW_TICKET =
+            net.minecraft.server.level.TicketType.create("modernarms_drone_view", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 40);
+    /** The land the drone is about to fly over, generated ahead of time. */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> DRONE_AHEAD_TICKET =
+            net.minecraft.server.level.TicketType.create("modernarms_drone_ahead", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
+    /** Ticks of flight the land ahead is loaded for, and how wide round that point (chunks). */
+    private static final int AHEAD_TICKS = 60, AHEAD_RADIUS = 4;
+    private net.minecraft.world.level.ChunkPos ticketChunk;
+    private Vec3 aheadFrom;
+
+    /**
+     * Server: keeps the land round a drone in the air loaded. Flown, the operator's whole view is loaded and sent, the
+     * part a player there would simulate ticks, and the land ahead along the flight path is generated before the
+     * drone gets there. Tickets are renewed as soon as the drone crosses into another chunk.
+     */
+    private void keepLandLoaded(ServerLevel sl) {
+        var cp = chunkPosition();
+        boolean flown = operator() != null;
+        if (tickCount % 10 == 0) {
+            if (flown && aheadFrom != null) {
+                Vec3 v = position().subtract(aheadFrom).scale(AHEAD_TICKS / 10.0);
+                double len = Math.min(v.horizontalDistance(), 16 * 12);
+                if (len > 16) {
+                    Vec3 at = position().add(new Vec3(v.x, 0, v.z).normalize().scale(len));
+                    var ac = new net.minecraft.world.level.ChunkPos(BlockPos.containing(at));
+                    sl.getChunkSource().chunkMap.getDistanceManager().addTicket(DRONE_AHEAD_TICKET, ac,
+                            net.minecraft.server.level.ChunkLevel.byStatus(net.minecraft.server.level.FullChunkStatus.FULL) - AHEAD_RADIUS, ac);
+                }
+            }
+            aheadFrom = position();
+        }
+        if (cp.equals(ticketChunk) && tickCount % 20 != 0) return;
+        ticketChunk = cp;
+        var cache = sl.getChunkSource();
+        if (!flown) {
+            cache.addRegionTicket(DRONE_TICKET, cp, 2, cp);
+            return;
+        }
+        var players = sl.getServer().getPlayerList();
+        // as far as the operator sees (their own setting, capped by the server's), and ticking as far as a player there would
+        int view = Mth.clamp(Math.min(players.getViewDistance(), operator() instanceof ServerPlayer sp ? sp.clientInformation().viewDistance() : 32), 2, 12);
+        int sim = Mth.clamp(players.getSimulationDistance(), 2, view);
+        // block-ticking level (32) out to the view distance: what a client is sent; no ticking from this ticket
+        cache.chunkMap.getDistanceManager().addTicket(DRONE_VIEW_TICKET, cp,
+                net.minecraft.server.level.ChunkLevel.byStatus(net.minecraft.server.level.FullChunkStatus.BLOCK_TICKING) - view, cp);
+        // entity-ticking level (31) out to the simulation distance, like a player's own
+        cache.addRegionTicket(DRONE_TICKET, cp, sim + 2, cp);
+    }
 
     /** The player flying this drone, or null. */
     public Player operator() {
@@ -1027,7 +1085,7 @@ public class VehicleEntity extends Entity {
     /** The drone this entity flies from a terminal, or null. */
     public static VehicleEntity droneOf(Entity e) {
         if (e == null) return null;
-        VehicleEntity d = OPERATED.get(e);
+        VehicleEntity d = operated(e).get(e);
         if (d == null || d.isRemoved() || d.operator() != e) return null;
         return d;
     }
@@ -1044,7 +1102,7 @@ public class VehicleEntity extends Entity {
         terminal = term == null ? null : term.immutable();
         standing = p.position();
         entityData.set(OPERATOR, p.getId());
-        OPERATED.put(p, this);
+        operated(p).put(p, this);
         inputForward = inputSteer = 0;
         inputBrake = inputDown = false;
         de.modernarms.network.ModNetwork.sendTo(p, new de.modernarms.network.DroneLinkPayload(getId()));
@@ -1061,7 +1119,7 @@ public class VehicleEntity extends Entity {
         inputForward = inputSteer = 0;
         inputBrake = inputDown = false;
         if (p == null) return;
-        OPERATED.remove(p);
+        operated(p).remove(p);
         viewHome(p);
         dropSightVision(p);
         if (p instanceof ServerPlayer sp) de.modernarms.network.ModNetwork.sendTo(sp, new de.modernarms.network.DroneLinkPayload(-1));
@@ -1083,7 +1141,7 @@ public class VehicleEntity extends Entity {
         Player p = operator();
         if (entityData.get(OPERATOR) >= 0 && p == null) disconnect("lost");
         if (p != null) {
-            OPERATED.put(p, this);
+            operated(p).put(p, this);
             // the operator stands still at the terminal (their client may not even have the ground under them now)
             if (standing != null && p instanceof ServerPlayer sp && sp.position().distanceToSqr(standing) > 0.25) {
                 sp.teleportTo(standing.x, standing.y, standing.z);
@@ -1104,12 +1162,7 @@ public class VehicleEntity extends Entity {
             if (broken != null) disconnect(broken);
             else if (thermalOn() && p instanceof ServerPlayer sp && tickCount % 10 == 0) thermalSight(sp, 160, cameraPos());
         }
-        if ((operator() != null || !onGround()) && tickCount % 20 == 0 && level() instanceof ServerLevel sl) {
-            var cp = chunkPosition();
-            // flown: the operator sees the land round the drone, so it is loaded as far as their view reaches
-            int radius = operator() != null ? Mth.clamp(sl.getServer().getPlayerList().getViewDistance(), 2, 12) : 2;
-            sl.getChunkSource().addRegionTicket(DRONE_TICKET, cp, radius, cp);
-        }
+        if ((operator() != null || !onGround()) && level() instanceof ServerLevel sl) keepLandLoaded(sl);
         if (operator() instanceof ServerPlayer sp && level() instanceof ServerLevel sl) {
             // the chunks and entities the operator is sent follow the drone (see DroneView)
             ((de.modernarms.mixin.ChunkMapAccessor) sl.getChunkSource().chunkMap).modernarms$updateChunkTracking(sp);
@@ -1430,7 +1483,7 @@ public class VehicleEntity extends Entity {
         prevTrackRight = trackRight;
         prevRecoil = recoil;
         prevRamp = ramp;
-        if (type.remote && operator() != null) OPERATED.put(operator(), this);
+        if (type.remote && operator() instanceof Player op) operated(op).put(op, this);
         if (type.fixedWing && !isControlledByLocalInstance()) throttle = entityData.get(THROTTLE);
         if (type.remote) terminal = entityData.get(TERMINAL).orElse(null);
         if (type.bowRamp || type.rearRamp) ramp = Mth.approach(ramp, rampDown() ? 1f : 0f, 0.06f);

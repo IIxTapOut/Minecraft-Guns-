@@ -122,7 +122,8 @@ public class SmokeScreenEntity extends Entity {
 
     @Override
     public void remove(RemovalReason reason) {
-        ACTIVE.remove(this);
+        // server copies only: in single player the client copy has the same id, and entities compare by id
+        if (!level().isClientSide) ACTIVE.remove(this);
         super.remove(reason);
     }
 

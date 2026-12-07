@@ -712,6 +712,9 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 * **Große Reichweite:** Solange du fliegst, folgen die geladene Welt und alles, was du siehst und hörst, der
   Drohne: Gelände, Gegner und Explosionen werden um sie herum geladen und angezeigt, auch weit jenseits deiner
   Sichtweite. Dein Körper bleibt sicher am Terminal stehen; nach dem Trennen springt die Sicht zurück.
+  Das Gelände in Flugrichtung wird etwa 3 Sekunden im Voraus geladen. Rund um die Drohne wird nur so weit
+  simuliert, wie es auch bei einem Spieler an dieser Stelle der Fall wäre. Der Rest der Sicht wird nur geladen
+  und angezeigt, damit der Server weniger zu tun hat.
 * **Fliegen:** **W/S** stellen den Schubhebel (er bleibt stehen, wo du ihn loslässt), über 50 % rollt sie los
   und hebt bei gut 30 km/h ab. **A/D** Kurven, **Leertaste** steigen, **Strg** sinken, nichts = Höhe halten.
   Zu langsam überzieht sie und sackt durch. **H** schaltet den **Autopiloten** (weite Kreise über dem Gebiet),
@@ -907,6 +910,11 @@ Die Leistung wurde mit einem großen Gefecht gemessen (20 Söldner gegen 20 Sold
 - Die Mods bringen dort keinen messbaren Unterschied.
 - Wie viel FPS Sodium bringt, ließ sich hier nicht messen: Die Testumgebung hat keine Grafikkarte und rendert in Software.
   Auf echter Hardware gibt es keinen Grund, warum es weniger bringen sollte als sonst.
+
+Bei diesen Messungen fiel ein Fehler auf, der Einzelspieler mit Drohne stark ausbremste: Server und Client
+gerieten sich in die Quere, und der Server schickte dem Client das ganze Gelände um die Drohne fast jeden Tick neu,
+etwa 100 Chunks pro Tick. Der Client baute es deshalb ständig neu auf. Jetzt kommt jeder Chunk nur noch einmal an,
+im Messflug etwa 32-mal weniger Daten, und das Gelände ist bis zum Rand der Sicht vollständig.
 
 Empfehlung: Sodium (oder Embeddium), Lithium, FerriteCore, ModernFix und EntityCulling können bedenkenlos mitlaufen.
 

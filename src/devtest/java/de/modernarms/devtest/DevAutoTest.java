@@ -1418,6 +1418,23 @@ public final class DevAutoTest {
     }
 
     /** The drone 800 blocks out: the operator sees the land and a marker tower there; back home after the link. */
+    /** Chunks on the client round the camera, sections drawn, and chunk traffic since the last call. */
+    private static void logDroneLoad(Minecraft mc, String label) {
+        var cam = mc.getCameraEntity();
+        int r = mc.options.getEffectiveRenderDistance(), have = 0, all = 0;
+        int cx = cam.chunkPosition().x, cz = cam.chunkPosition().z;
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > r * r) continue;
+                all++;
+                if (mc.level.hasChunk(cx + dx, cz + dz)) have++;
+            }
+        int sent = SENT.values().stream().mapToInt(Integer::intValue).sum();
+        SENT.clear();
+        LOG.info("AUTOTEST dronefar load {} chunks={}/{} sent={} received={} dropped={} stats={}", label, have, all, sent,
+                clientChunkLoads, clientChunkUnloads, mc.levelRenderer.getSectionStatistics());
+    }
+
     private static void droneFarScenes() {
         var PR = de.modernarms.vehicle.VehicleType.PREDATOR;
         BlockPos term = new BlockPos(0, -60, 0);
@@ -1441,11 +1458,17 @@ public final class DevAutoTest {
             d.launch(0.5, 0.6f);
         }));
         // a fast flight out (four blocks a tick): the land streams in round the drone on the way
-        for (int i = 0; i < 195; i++) step(1, mc -> server(mc, sp -> {
-            var d = drone[0];
-            d.setPos(d.getX(), -30, d.getZ() + 4);
-            d.launch(0.5, 0.6f);
-        }));
+        for (int i = 0; i < 195; i++) {
+            final int n = i;
+            step(1, mc -> {
+                server(mc, sp -> {
+                    var d = drone[0];
+                    d.setPos(d.getX(), -30, d.getZ() + 4);
+                    d.launch(0.5, 0.6f);
+                });
+                if (n % 39 == 38) logDroneLoad(mc, "flight" + n);
+            });
+        }
         step(60, mc -> server(mc, sp -> {
             var d = drone[0];
             LOG.info("AUTOTEST dronefar: drone at {} alive {} operator {} view {}", d.position(), d.isAlive(), d.operator(), sp.getChunkTrackingView());
@@ -1453,7 +1476,12 @@ public final class DevAutoTest {
         step(1, mc -> LOG.info("AUTOTEST dronefar: client camera {} at {}, chunk 0/49 {} home chunk {}, drone {} active {}", mc.getCameraEntity(),
                 mc.getCameraEntity() == null ? null : mc.getCameraEntity().position(), mc.level.hasChunk(0, 49), mc.level.hasChunk(0, 0),
                 de.modernarms.client.vehicle.DroneClient.drone(), de.modernarms.client.vehicle.DroneClient.active()));
-        step(200, mc -> shot(mc, "dronefar_view"));
+        // how quickly the land round the drone arrives and is drawn
+        for (int i = 1; i <= 10; i++) {
+            final int t = i * 20;
+            step(20, mc -> logDroneLoad(mc, "after+" + t));
+        }
+        step(5, mc -> shot(mc, "dronefar_view"));
         // a while later the chunk builders have caught up everywhere, renderer mods included
         step(400, mc -> shot(mc, "dronefar_view_late"));
         step(5, mc -> server(mc, sp -> drone[0].disconnect("exit")));
@@ -4457,6 +4485,27 @@ public final class DevAutoTest {
             LOG.info("AUTOTEST DONE");
             mc.stop();
         });
+    }
+
+    /** Chunks the client has received and dropped (for the load measurements). */
+    private static int clientChunkLoads, clientChunkUnloads;
+
+    /** Server: chunk sends in the current window, by chunk. */
+    private static final java.util.Map<Long, Integer> SENT = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @SubscribeEvent
+    public static void chunkSent(net.neoforged.neoforge.event.level.ChunkWatchEvent.Sent e) {
+        SENT.merge(e.getPos().toLong(), 1, Integer::sum);
+    }
+
+    @SubscribeEvent
+    public static void chunkLoad(net.neoforged.neoforge.event.level.ChunkEvent.Load e) {
+        if (e.getLevel().isClientSide()) clientChunkLoads++;
+    }
+
+    @SubscribeEvent
+    public static void chunkUnload(net.neoforged.neoforge.event.level.ChunkEvent.Unload e) {
+        if (e.getLevel().isClientSide()) clientChunkUnloads++;
     }
 
     @SubscribeEvent

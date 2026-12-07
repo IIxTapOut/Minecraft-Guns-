@@ -581,6 +581,54 @@ public class GroundVehicleGameTests {
         });
     }
 
+    /**
+     * A flown drone: the land ahead along its flight path is loaded before it gets there (further than the operator
+     * can see), the whole view round it is ready to be sent, and the simulation distance round it ticks.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "drone_ahead", skyAccess = true)
+    public static void flownDroneLoadsTheLandAheadOfIt(GameTestHelper h) {
+        BlockPos term = new BlockPos(1, 2, 1);
+        h.setBlock(term, de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get());
+        ServerPlayer p = player(h);
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 2, 0.3));
+        p.moveTo(at.x, at.y, at.z, 0f, 0f);
+        Vec3 far = h.absoluteVec(new Vec3(4.5, 40, 600.5));
+        var forced = forceChunks(h, far, 3);
+        VehicleEntity d = spawn(h, VehicleType.PREDATOR, new Vec3(4.5, 2, 4.5), 0f);
+        h.assertTrue(de.modernarms.vehicle.DroneTerminalBlock.connect(p, h.absolutePos(term)), "linked");
+        d.moveTo(far.x, far.y, far.z, 0f, 0f);
+        d.setFuel(40f);
+        d.launch(0.5, 0.6f);
+        var map = h.getLevel().getChunkSource().chunkMap;
+        h.onEachTick(() -> {
+            if (d.operator() != null) d.remoteInput(1f, 0f, false, false);
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(d.operator() == p && d.isAlive(), "still flown");
+            var c = d.chunkPosition();
+            int view = p.getChunkTrackingView() instanceof net.minecraft.server.level.ChunkTrackingView.Positioned pv ? pv.viewDistance() : -1;
+            h.assertTrue(view >= 2 && p.getChunkTrackingView() instanceof net.minecraft.server.level.ChunkTrackingView.Positioned pv2
+                    && pv2.center().equals(c), "the view follows the drone: " + p.getChunkTrackingView() + " drone " + c);
+            Vec3 dir = new Vec3(d.getDeltaMovement().x, 0, d.getDeltaMovement().z);
+            h.assertTrue(dir.length() > 0.3, "flying on: " + dir.length());
+            // the land well past the edge of the view, where the drone is headed: already there
+            var ahead = new net.minecraft.world.level.ChunkPos(BlockPos.containing(d.position().add(dir.normalize().scale(16 * (view + 4)))));
+            var ha = map.getVisibleChunkIfPresent(ahead.toLong());
+            h.assertTrue(ha != null && ha.getTicketLevel() <= 33, "the land ahead is loaded: " + ahead + " speed " + dir.length() + " level "
+                    + (ha == null ? null : ha.getTicketLevel()) + " drone " + c + " view " + view);
+            // the edge of the view can be sent (block-ticking level), and the simulation distance ticks
+            var edge = map.getVisibleChunkIfPresent(net.minecraft.world.level.ChunkPos.asLong(c.x + view, c.z));
+            h.assertTrue(edge != null && edge.getTicketLevel() <= 32, "the edge of the view can be sent: " + (edge == null ? null : edge.getTicketLevel()));
+            int sim = Math.min(h.getLevel().getServer().getPlayerList().getSimulationDistance(), view);
+            h.assertTrue(map.getDistanceManager().inEntityTickingRange(net.minecraft.world.level.ChunkPos.asLong(c.x + sim, c.z)),
+                    "the simulation distance ticks");
+            d.disconnect("exit");
+            unforce(h, forced);
+            d.discard();
+            h.succeed();
+        });
+    }
+
     /** The Hellfire flies to what the drone camera looks at, not to what the operator's own eyes see. */
     @GameTest(template = RANGE, timeoutTicks = 160, batch = "drone_hellfire", skyAccess = true)
     public static void hellfireFollowsTheDroneCamera(GameTestHelper h) {
