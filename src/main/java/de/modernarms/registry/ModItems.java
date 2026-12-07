@@ -144,6 +144,16 @@ public final class ModItems {
             REGISTER.registerSimpleBlockItem(ModBlocks.RELOADING_PRESS);
     public static final DeferredItem<de.modernarms.soldier.RadioItem> RADIO = REGISTER.registerItem("radio",
             de.modernarms.soldier.RadioItem::new, new Item.Properties().stacksTo(1));
+    public static final java.util.List<DeferredItem<net.minecraft.world.item.BlockItem>> FOB_BLOCKS = java.util.List.of(
+            REGISTER.registerSimpleBlockItem(ModBlocks.CHAIN_LINK_FENCE), REGISTER.registerSimpleBlockItem(ModBlocks.CHAIN_LINK_FENCE_TOP),
+            REGISTER.registerSimpleBlockItem(ModBlocks.HESCO_BARRIER), REGISTER.registerSimpleBlockItem(ModBlocks.CORRUGATED_METAL),
+            REGISTER.registerSimpleBlockItem(ModBlocks.CORRUGATED_METAL_SLAB), REGISTER.registerSimpleBlockItem(ModBlocks.CORRUGATED_METAL_STAIRS),
+            REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL), REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL_SLAB),
+            REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL_STAIRS), REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT),
+            REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT_LINE), REGISTER.registerSimpleBlockItem(ModBlocks.PLYWOOD),
+            REGISTER.registerSimpleBlockItem(ModBlocks.SITUATION_BOARD), REGISTER.registerSimpleBlockItem(ModBlocks.FOB_COMMAND));
+    public static final DeferredItem<de.modernarms.fob.FobPlannerItem> FOB_PLANNER = REGISTER.registerItem("fob_planner",
+            de.modernarms.fob.FobPlannerItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
             REGISTER.registerSimpleBlockItem(ModBlocks.SANDBAGS);
 

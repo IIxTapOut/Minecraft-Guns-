@@ -8,6 +8,16 @@
     "modernarms:reloading_press",
     "modernarms:flag",
     "modernarms:flag_pole",
-    "modernarms:at_mine"
+    "modernarms:at_mine",
+    "modernarms:chain_link_fence",
+    "modernarms:chain_link_fence_top",
+    "modernarms:corrugated_metal",
+    "modernarms:corrugated_metal_slab",
+    "modernarms:corrugated_metal_stairs",
+    "modernarms:olive_metal",
+    "modernarms:olive_metal_slab",
+    "modernarms:olive_metal_stairs",
+    "modernarms:asphalt",
+    "modernarms:asphalt_line"
   ]
 }

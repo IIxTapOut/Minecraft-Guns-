@@ -19,6 +19,8 @@ public final class ModTabs {
                 out.accept(ModItems.RELOADING_PRESS);
                 out.accept(ModItems.SANDBAGS);
                 out.accept(ModItems.BARRACKS);
+                out.accept(ModItems.FOB_PLANNER);
+                ModItems.FOB_BLOCKS.forEach(out::accept);
                 out.accept(ModItems.DRONE_TERMINAL);
                 out.accept(ModItems.FPV_CONTROLLER);
                 out.accept(ModItems.BASE_COMMAND);

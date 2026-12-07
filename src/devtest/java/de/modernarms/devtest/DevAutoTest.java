@@ -57,7 +57,7 @@ public final class DevAutoTest {
     private static final boolean ARMS = Boolean.getBoolean("modernarms.autotest.arms");
     private static final String SCENE = System.getProperty("modernarms.autotest.scene", "");
     /** Scenes in a generated world (structures) instead of the flat test world. */
-    private static final boolean NORMAL_WORLD = SCENE.equals("structures") || SCENE.equals("base");
+    private static final boolean NORMAL_WORLD = SCENE.equals("structures") || SCENE.equals("base") || SCENE.startsWith("fob");
     private static boolean worldCreated;
     private static int inWorldTicks;
     private static final List<Step> steps = new ArrayList<>();
@@ -4071,6 +4071,94 @@ public final class DevAutoTest {
         sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
     }
 
+    /**
+     * The forward operating base: founded where the player stands (a spot with some relief nearby), the levelling and
+     * building run to the end, then photos from the air, the gate, a tower, the command post (outside and in) and the
+     * edge where the site runs out into the terrain. Scene "fob-<x>,<z>" founds at another spot.
+     */
+    private static void fobScenes() {
+        double[] at = {0, 0};
+        if (SCENE.length() > 4) {
+            String[] xz = SCENE.substring(4).split(",");
+            at[0] = Double.parseDouble(xz[0]);
+            at[1] = Double.parseDouble(xz[1]);
+        }
+        step(20, mc -> {
+            mc.options.renderDistance().set(12);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int x = (int) at[0], z = (int) at[1];
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                sp.teleportTo(lvl, x + 0.5, y, z + 0.5, 0f, 10f);
+            });
+        });
+        // before: from above the gate, looking in
+        step(60, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), sp.getX(), sp.getY() + 70, sp.getZ() - 40, 0f, 40f)));
+        step(80, mc -> shot(mc, "fob_0before"));
+        // the planner as a player uses it: survey (the outline shows), then confirm on the same spot
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int x = (int) at[0], z = (int) at[1];
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            sp.teleportTo(lvl, x + 0.5, y, z + 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(100, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), sp.getX(), sp.getY() + 60, sp.getZ() - 35, 0f, 45f)));
+        step(40, mc -> shot(mc, "fob_0preview"));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int x = (int) at[0], z = (int) at[1];
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            sp.teleportTo(lvl, x + 0.5, y, z + 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+            LOG.info("fob founding at {} {} busy={}", x, z, de.modernarms.fob.FobManager.busy(lvl));
+        }));
+        for (int k = 0; k < 60; k++) {
+            step(20, mc -> server(mc, sp -> {
+                if (de.modernarms.fob.FobManager.busy(sp.serverLevel())) return;
+                if (!sp.isSpectator()) {
+                    LOG.info("fob done at tick {}", sp.serverLevel().getGameTime());
+                    sp.setGameMode(GameType.SPECTATOR);
+                }
+            }));
+        }
+        // plan coordinates: camera point, then the point looked at
+        int[][] views = {
+                {-40, 95, -60, 95, 0, 40},      // from the air, front left
+                {230, 80, 130, 95, 0, 40},      // from the air, back right
+                {95, 120, 42, 95, 0, 43},       // straight down
+                {95, 4, -14, 95, 2, 8},         // the gate
+                {72, 9, 8, 102, 2, 13},         // gate towers and the booth
+                {90, 7, 22, 113, 2, 23},        // the command post
+                {108, 1, 23, 119, 1, 23},       // inside the command post
+                {44, 10, 16, 32, 5, 7},         // a corner tower
+                {-12, 16, 42, 34, 0, 42},       // the left edge running out into the land
+                {95, 30, 110, 95, 0, 60},       // from behind
+        };
+        String[] names = {"1air", "2air_back", "3top", "4gate", "5ecp", "6hq", "7hq_inside", "8tower", "9edge", "10back"};
+        for (int v = 0; v < views.length; v++) {
+            int[] w = views[v];
+            String n = "fob_" + names[v];
+            step(10, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                BlockPos c = de.modernarms.fob.FobManager.world(lvl, w[0], w[1], w[2]);
+                BlockPos t = de.modernarms.fob.FobManager.world(lvl, w[3], w[4], w[5]);
+                if (w[1] == 120) sp.teleportTo(lvl, c.getX() + 0.5, c.getY(), c.getZ() + 0.51, 0f, 90f);
+                else look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+            }));
+            step(70, mc -> shot(mc, n));
+        }
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void structureScenes() {
         structureScenes(new String[]{"mercenary_camp", "checkpoint", "bunker", "mercenary_base"});
     }
@@ -4461,6 +4549,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("base")) {
             structureScenes(new String[]{"mercenary_base"});
+            return;
+        }
+        if (SCENE.startsWith("fob")) {
+            fobScenes();
             return;
         }
         if (SCENE.equals("supply")) {

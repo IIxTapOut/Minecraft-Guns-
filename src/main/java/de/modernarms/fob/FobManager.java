@@ -1,0 +1,696 @@
+package de.modernarms.fob;
+
+import de.modernarms.ModernArms;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.joml.Vector3f;
+
+import javax.annotation.Nullable;
+import java.util.*;
+
+/**
+ * The player's forward operating base. Founding it surveys the ground under the master plan, levels the core zone
+ * to one height and lets the ground run out into the terrain over {@link FobPlan#blend} blocks (hills cut back,
+ * hollows filled, trees on the site felled), then lays the fence, the gate and the command post block by block.
+ * The work runs a few hundred blocks per tick and is saved with the world, so quitting half way just resumes.
+ */
+@EventBusSubscriber(modid = ModernArms.MODID)
+public final class FobManager {
+    private static final String NAME = "modernarms_fob";
+    /** Columns surveyed / levelled and blocks laid per tick. */
+    private static final int SURVEY_PER_TICK = 600, COLUMNS_PER_TICK = 48, BLOCKS_PER_TICK = 500;
+    /** More water than this in the core zone and the site is refused. */
+    private static final double MAX_WATER = 0.15;
+    private static final int PREVIEW_TICKS = 1200;
+    /** Where the player stands when founding, in plan coordinates (just outside the gate). */
+    private static final int STAND_Z = -4;
+    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+    private static final Map<UUID, Job> PREVIEWS = new HashMap<>();
+
+    private FobManager() {}
+
+    // ------------------------------------------------------------------ saved state
+
+    public static final class Data extends SavedData {
+        boolean founded;
+        BlockPos origin = BlockPos.ZERO;
+        Rotation rot = Rotation.NONE;
+        int baseY;
+        final Set<String> stages = new LinkedHashSet<>();
+        final Set<String> levelled = new LinkedHashSet<>();
+        @Nullable Job job;
+
+        static Data load(CompoundTag t, HolderLookup.Provider reg) {
+            Data d = new Data();
+            d.founded = t.getBoolean("founded");
+            d.origin = BlockPos.of(t.getLong("origin"));
+            d.rot = Rotation.values()[t.getInt("rot")];
+            d.baseY = t.getInt("baseY");
+            t.getList("stages", Tag.TAG_STRING).forEach(s -> d.stages.add(s.getAsString()));
+            t.getList("levelled", Tag.TAG_STRING).forEach(s -> d.levelled.add(s.getAsString()));
+            if (t.contains("job")) d.job = Job.load(t.getCompound("job"));
+            return d;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag t, HolderLookup.Provider reg) {
+            t.putBoolean("founded", founded);
+            t.putLong("origin", origin.asLong());
+            t.putInt("rot", rot.ordinal());
+            t.putInt("baseY", baseY);
+            ListTag s = new ListTag();
+            stages.forEach(x -> s.add(StringTag.valueOf(x)));
+            t.put("stages", s);
+            ListTag l = new ListTag();
+            levelled.forEach(x -> l.add(StringTag.valueOf(x)));
+            t.put("levelled", l);
+            if (job != null) t.put("job", job.save());
+            return t;
+        }
+    }
+
+    public static Data data(ServerLevel level) {
+        ServerLevel ow = level.getServer().overworld();
+        return ow.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null), NAME);
+    }
+
+    // ------------------------------------------------------------------ a job: survey, level, build
+
+    enum Phase { SURVEY, PREVIEW, TERRAFORM, BUILD, DONE }
+
+    static final class Job {
+        Phase phase = Phase.SURVEY;
+        boolean found;
+        UUID owner;
+        BlockPos origin;
+        Rotation rot;
+        int baseY;
+        String stage = "found";
+        List<String> level = new ArrayList<>(), keep = new ArrayList<>();
+        // survey grid in plan coordinates
+        int gx0, gz0, gw, gh;
+        int[] ground, clear, top, sub, deep;
+        byte[] water;
+        int cursor;
+        int piece, block;
+        long expires;
+        // report
+        long cut, fill;
+        int maxDiff;
+        double waterShare;
+
+        CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            t.putInt("phase", phase.ordinal());
+            t.putBoolean("found", found);
+            if (owner != null) t.putUUID("owner", owner);
+            t.putLong("origin", origin.asLong());
+            t.putInt("rot", rot.ordinal());
+            t.putInt("baseY", baseY);
+            t.putString("stage", stage);
+            t.putString("level", String.join(",", level));
+            t.putString("keep", String.join(",", keep));
+            t.putIntArray("grid", new int[]{gx0, gz0, gw, gh});
+            t.putIntArray("ground", ground);
+            t.putIntArray("clear", clear);
+            t.putIntArray("top", top);
+            t.putIntArray("sub", sub);
+            t.putIntArray("deep", deep);
+            t.putByteArray("water", water);
+            t.putInt("cursor", cursor);
+            t.putInt("piece", piece);
+            t.putInt("block", block);
+            return t;
+        }
+
+        static Job load(CompoundTag t) {
+            Job j = new Job();
+            j.phase = Phase.values()[t.getInt("phase")];
+            j.found = t.getBoolean("found");
+            if (t.hasUUID("owner")) j.owner = t.getUUID("owner");
+            j.origin = BlockPos.of(t.getLong("origin"));
+            j.rot = Rotation.values()[t.getInt("rot")];
+            j.baseY = t.getInt("baseY");
+            j.stage = t.getString("stage");
+            j.level = split(t.getString("level"));
+            j.keep = split(t.getString("keep"));
+            int[] g = t.getIntArray("grid");
+            j.gx0 = g[0];
+            j.gz0 = g[1];
+            j.gw = g[2];
+            j.gh = g[3];
+            j.ground = t.getIntArray("ground");
+            j.clear = t.getIntArray("clear");
+            j.top = t.getIntArray("top");
+            j.sub = t.getIntArray("sub");
+            j.deep = t.getIntArray("deep");
+            j.water = t.getByteArray("water");
+            j.cursor = t.getInt("cursor");
+            j.piece = t.getInt("piece");
+            j.block = t.getInt("block");
+            return j;
+        }
+
+        private static List<String> split(String s) {
+            return s.isEmpty() ? new ArrayList<>() : new ArrayList<>(List.of(s.split(",")));
+        }
+
+        int columns() {
+            return gw * gh;
+        }
+    }
+
+    // ------------------------------------------------------------------ plan <-> world
+
+    static Rotation rotationFor(Direction facing) {
+        return switch (facing) {
+            case WEST -> Rotation.CLOCKWISE_90;
+            case NORTH -> Rotation.CLOCKWISE_180;
+            case EAST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+    }
+
+    static int wx(BlockPos origin, Rotation rot, int px, int pz) {
+        return origin.getX() + switch (rot) {
+            case NONE -> px;
+            case CLOCKWISE_90 -> -pz;
+            case CLOCKWISE_180 -> -px;
+            case COUNTERCLOCKWISE_90 -> pz;
+        };
+    }
+
+    static int wz(BlockPos origin, Rotation rot, int px, int pz) {
+        return origin.getZ() + switch (rot) {
+            case NONE -> pz;
+            case CLOCKWISE_90 -> px;
+            case CLOCKWISE_180 -> -pz;
+            case COUNTERCLOCKWISE_90 -> -px;
+        };
+    }
+
+    // ------------------------------------------------------------------ the planner
+
+    /** Planner used: survey this spot (looking into the base), or found the base on a spot surveyed before. */
+    public static void plannerUsed(ServerPlayer p, boolean sneaking) {
+        ServerLevel level = p.serverLevel();
+        if (level.dimension() != Level.OVERWORLD) {
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.overworld").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        Data d = data(level);
+        if (sneaking) {
+            if (PREVIEWS.remove(p.getUUID()) != null)
+                p.displayClientMessage(Component.translatable("message.modernarms.fob.cancelled"), true);
+            return;
+        }
+        if (d.founded || d.job != null) {
+            BlockPos at = d.job != null ? d.job.origin : d.origin;
+            p.displayClientMessage(Component.translatable(d.founded ? "message.modernarms.fob.exists" : "message.modernarms.fob.busy",
+                    at.getX(), at.getZ()).withStyle(ChatFormatting.YELLOW), false);
+            return;
+        }
+        FobPlan plan = FobPlan.get(level.getServer());
+        Rotation rot = rotationFor(p.getDirection());
+        BlockPos stand = p.blockPosition();
+        Job prev = PREVIEWS.get(p.getUUID());
+        if (prev != null && prev.rot == rot && prev.phase == Phase.PREVIEW
+                && Math.abs(standX(prev, plan) - stand.getX()) <= 3 && Math.abs(standZ(prev, plan) - stand.getZ()) <= 3) {
+            if (prev.waterShare > MAX_WATER) {
+                p.displayClientMessage(Component.translatable("message.modernarms.fob.water", Math.round(prev.waterShare * 100))
+                        .withStyle(ChatFormatting.RED), false);
+                return;
+            }
+            // found it
+            PREVIEWS.remove(p.getUUID());
+            prev.found = true;
+            prev.phase = Phase.TERRAFORM;
+            prev.cursor = 0;
+            d.job = prev;
+            d.setDirty();
+            if (!p.isCreative()) p.getMainHandItem().shrink(1);
+            level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.founding").withStyle(ChatFormatting.GREEN), false);
+            return;
+        }
+        if (prev != null && prev.phase == Phase.SURVEY && prev.rot == rot) {
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.surveying"), true);
+            return;
+        }
+        Job j = new Job();
+        j.owner = p.getUUID();
+        j.rot = rot;
+        int sx = stand.getX(), sz = stand.getZ();
+        // the origin is where plan (0, 0) lands; the player stands at (gateX, STAND_Z)
+        BlockPos o = new BlockPos(sx, 0, sz);
+        j.origin = new BlockPos(sx - (wx(o, rot, plan.gateX, STAND_Z) - sx), 0, sz - (wz(o, rot, plan.gateX, STAND_Z) - sz));
+        j.level.add("core");
+        int[] c = plan.zones.get("core");
+        j.gx0 = c[0] - plan.blend;
+        j.gz0 = c[1] - plan.blend;
+        j.gw = c[2] - c[0] + 2 * plan.blend;
+        j.gh = c[3] - c[1] + 2 * plan.blend;
+        int n = j.columns();
+        j.ground = new int[n];
+        j.clear = new int[n];
+        j.top = new int[n];
+        j.sub = new int[n];
+        j.deep = new int[n];
+        j.water = new byte[n];
+        PREVIEWS.put(p.getUUID(), j);
+        p.displayClientMessage(Component.translatable("message.modernarms.fob.surveying"), true);
+    }
+
+    private static int standX(Job j, FobPlan plan) {
+        return wx(j.origin, j.rot, plan.gateX, STAND_Z);
+    }
+
+    private static int standZ(Job j, FobPlan plan) {
+        return wz(j.origin, j.rot, plan.gateX, STAND_Z);
+    }
+
+    // ------------------------------------------------------------------ ticking
+
+    @SubscribeEvent
+    public static void tick(LevelTickEvent.Post e) {
+        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        FobPlan plan = FobPlan.get(level.getServer());
+        for (Iterator<Map.Entry<UUID, Job>> it = PREVIEWS.entrySet().iterator(); it.hasNext(); ) {
+            var en = it.next();
+            Job j = en.getValue();
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(en.getKey());
+            if (p == null) {
+                it.remove();
+                continue;
+            }
+            if (j.phase == Phase.SURVEY) {
+                survey(level, plan, j);
+                if (j.phase == Phase.PREVIEW) report(p, plan, j);
+            } else if (level.getGameTime() > j.expires) {
+                it.remove();
+                p.displayClientMessage(Component.translatable("message.modernarms.fob.expired"), true);
+            } else if (level.getGameTime() % 10 == 0) {
+                outline(level, p, plan, j);
+            }
+        }
+        Data d = data(level);
+        Job j = d.job;
+        if (j == null) return;
+        if (j.phase == Phase.SURVEY) survey(level, plan, j);
+        else if (j.phase == Phase.TERRAFORM) terraform(level, plan, j);
+        else if (j.phase == Phase.BUILD) build(level, plan, j);
+        if (j.phase == Phase.DONE) {
+            d.job = null;
+            d.founded = true;
+            d.origin = j.origin;
+            d.rot = j.rot;
+            d.baseY = j.baseY;
+            d.levelled.addAll(j.level);
+            d.stages.add(j.stage);
+            ServerPlayer p = j.owner == null ? null : level.getServer().getPlayerList().getPlayer(j.owner);
+            if (p != null) {
+                p.displayClientMessage(Component.translatable("message.modernarms.fob.founded").withStyle(ChatFormatting.GREEN), false);
+                level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.9f);
+            }
+        }
+        d.setDirty();
+        if (level.getGameTime() % 20 == 0 && j.owner != null && j.phase != Phase.DONE) {
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(j.owner);
+            if (p != null) {
+                int pct = progress(level.getServer(), plan, j);
+                p.displayClientMessage(Component.translatable(j.phase == Phase.BUILD ? "message.modernarms.fob.progress_build"
+                        : "message.modernarms.fob.progress_level", pct).withStyle(ChatFormatting.GOLD), true);
+            }
+        }
+    }
+
+    private static int progress(net.minecraft.server.MinecraftServer server, FobPlan plan, Job j) {
+        if (j.phase == Phase.TERRAFORM) return j.cursor * 100 / Math.max(1, j.columns());
+        if (j.phase != Phase.BUILD) return 0;
+        List<String> pieces = plan.stages.getOrDefault(j.stage, List.of());
+        int total = 0, done = 0;
+        for (int i = 0; i < pieces.size(); i++) {
+            int s = FobPiece.get(server, pieces.get(i)).size();
+            total += s;
+            if (i < j.piece) done += s;
+            else if (i == j.piece) done += j.block;
+        }
+        return done * 100 / Math.max(1, total);
+    }
+
+    // ------------------------------------------------------------------ survey
+
+    private static void survey(ServerLevel level, FobPlan plan, Job j) {
+        int n = j.columns();
+        for (int k = 0; k < SURVEY_PER_TICK && j.cursor < n; k++, j.cursor++) {
+            int i = j.cursor;
+            int px = j.gx0 + i % j.gw, pz = j.gz0 + i / j.gw;
+            int x = wx(j.origin, j.rot, px, pz), z = wz(j.origin, j.rot, px, pz);
+            int surf = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, surf, z);
+            int y = surf;
+            boolean wet = false;
+            while (y > level.getMinBuildHeight()) {
+                BlockState s = level.getBlockState(m.setY(y));
+                if (!s.getFluidState().isEmpty()) wet = true;
+                if (!notGround(s)) break;
+                y--;
+            }
+            j.ground[i] = y;
+            j.clear[i] = surf;
+            j.water[i] = (byte) (wet ? 1 : 0);
+            j.top[i] = Block.getId(level.getBlockState(m.setY(y)));
+            j.sub[i] = Block.getId(level.getBlockState(m.setY(y - 2)));
+            j.deep[i] = Block.getId(level.getBlockState(m.setY(y - 6)));
+        }
+        if (j.cursor < n) return;
+        // the level of the base: the median ground of the zones to level, so as little as possible is moved
+        List<Integer> hs = new ArrayList<>();
+        int wet = 0;
+        for (int i = 0; i < n; i++) {
+            int px = j.gx0 + i % j.gw, pz = j.gz0 + i / j.gw;
+            if (distance(plan, j, px, pz) > 0) continue;
+            hs.add(j.ground[i]);
+            if (j.water[i] != 0) wet++;
+        }
+        Collections.sort(hs);
+        j.baseY = hs.isEmpty() ? level.getSeaLevel() : Math.max(level.getSeaLevel(), hs.get(hs.size() / 2));
+        j.waterShare = hs.isEmpty() ? 0 : wet / (double) hs.size();
+        j.cut = j.fill = 0;
+        j.maxDiff = 0;
+        for (int i = 0; i < n; i++) {
+            int t = target(plan, j, i);
+            if (t == Integer.MIN_VALUE) continue;
+            j.cut += Math.max(0, j.ground[i] - t);
+            j.fill += Math.max(0, t - j.ground[i]);
+            j.maxDiff = Math.max(j.maxDiff, Math.abs(j.ground[i] - t));
+        }
+        j.cursor = 0;
+        j.phase = j.found ? Phase.TERRAFORM : Phase.PREVIEW;
+        j.expires = level.getGameTime() + PREVIEW_TICKS;
+    }
+
+    /** Above the ground proper: air, water, plants, trees, snow. */
+    private static boolean notGround(BlockState s) {
+        return s.isAir() || !s.getFluidState().isEmpty() || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)
+                || s.canBeReplaced() || s.is(Blocks.BAMBOO) || s.is(Blocks.CACTUS) || s.is(Blocks.SUGAR_CANE)
+                || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM)
+                || s.is(BlockTags.FLOWERS) || s.is(Blocks.SNOW) || s.is(Blocks.POWDER_SNOW) || s.is(Blocks.KELP_PLANT)
+                || s.is(Blocks.KELP) || s.is(Blocks.SEAGRASS) || s.is(Blocks.TALL_SEAGRASS) || s.is(BlockTags.CORAL_PLANTS)
+                || s.is(Blocks.VINE) || s.is(Blocks.MOSS_CARPET) || s.is(Blocks.PUMPKIN) || s.is(Blocks.MELON)
+                || s.is(Blocks.BEE_NEST) || s.is(Blocks.SWEET_BERRY_BUSH) || s.is(Blocks.LILY_PAD);
+    }
+
+    /** How far (plan blocks) a column lies outside the zones being levelled and those levelled before. */
+    private static double distance(FobPlan plan, Job j, int px, int pz) {
+        double best = Double.MAX_VALUE;
+        for (List<String> names : List.of(j.level, j.keep)) {
+            for (String name : names) {
+                int[] r = plan.zones.get(name);
+                if (r == null) continue;
+                double dx = Math.max(0, Math.max(r[0] - px, px - (r[2] - 1)));
+                double dz = Math.max(0, Math.max(r[1] - pz, pz - (r[3] - 1)));
+                best = Math.min(best, Math.hypot(dx, dz));
+            }
+        }
+        return best;
+    }
+
+    /** Height the ground of column i is to have, or MIN_VALUE where it stays as it is. */
+    private static int target(FobPlan plan, Job j, int i) {
+        int px = j.gx0 + i % j.gw, pz = j.gz0 + i / j.gw;
+        double d = distance(plan, j, px, pz);
+        if (d <= 0) return j.baseY;
+        if (d >= plan.blend || j.water[i] != 0) return Integer.MIN_VALUE;
+        double t = d / plan.blend, s = t * t * (3 - 2 * t);
+        double wobble = noise(px, pz) * 2.5 * 4 * s * (1 - s);
+        return (int) Math.round(j.baseY + (j.ground[i] - j.baseY) * s + wobble);
+    }
+
+    private static double noise(int x, int z) {
+        double fx = x / 9.0, fz = z / 9.0;
+        int ix = (int) Math.floor(fx), iz = (int) Math.floor(fz);
+        double ux = fx - ix, uz = fz - iz;
+        ux = ux * ux * (3 - 2 * ux);
+        uz = uz * uz * (3 - 2 * uz);
+        double a = hash(ix, iz), b = hash(ix + 1, iz), c = hash(ix, iz + 1), dd = hash(ix + 1, iz + 1);
+        return (a + (b - a) * ux) + ((c + (dd - c) * ux) - (a + (b - a) * ux)) * uz;
+    }
+
+    private static double hash(int x, int z) {
+        long h = x * 374761393L + z * 668265263L;
+        h = (h ^ (h >>> 13)) * 1274126177L;
+        return ((h ^ (h >>> 16)) & 0xffff) / 32767.5 - 1;
+    }
+
+    // ------------------------------------------------------------------ report and outline
+
+    private static void report(ServerPlayer p, FobPlan plan, Job j) {
+        p.displayClientMessage(Component.translatable("message.modernarms.fob.report", j.baseY, j.cut, j.fill, j.maxDiff,
+                Math.round(j.waterShare * 100)).withStyle(ChatFormatting.AQUA), false);
+        if (j.waterShare > MAX_WATER)
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.water", Math.round(j.waterShare * 100))
+                    .withStyle(ChatFormatting.RED), false);
+        else
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.confirm").withStyle(ChatFormatting.GREEN), false);
+    }
+
+    private static final DustParticleOptions GREEN = new DustParticleOptions(new Vector3f(0.2f, 1f, 0.3f), 3f),
+            YELLOW = new DustParticleOptions(new Vector3f(1f, 0.85f, 0.2f), 3f),
+            WHITE = new DustParticleOptions(new Vector3f(0.95f, 0.95f, 0.95f), 2.5f);
+
+    private static void outline(ServerLevel level, ServerPlayer p, FobPlan plan, Job j) {
+        int[] core = plan.zones.get("core"), air = plan.zones.get("airfield");
+        rect(level, p, j, core[0], core[1], core[2], core[3], GREEN, 2);
+        if (air != null) rect(level, p, j, air[0], air[1], air[2], air[3], YELLOW, 3);
+        rect(level, p, j, core[0] - plan.blend, core[1] - plan.blend, core[2] + plan.blend, core[3] + plan.blend, WHITE, 4);
+    }
+
+    private static void rect(ServerLevel level, ServerPlayer p, Job j, int x0, int z0, int x1, int z1, DustParticleOptions dust, int step) {
+        List<int[]> pts = new ArrayList<>();
+        for (int x = x0; x <= x1; x += step) {
+            pts.add(new int[]{x, z0});
+            pts.add(new int[]{x, z1});
+        }
+        for (int z = z0; z <= z1; z += step) {
+            pts.add(new int[]{x0, z});
+            pts.add(new int[]{x1, z});
+        }
+        for (int[] q : pts) {
+            int x = wx(j.origin, j.rot, q[0], q[1]), z = wz(j.origin, j.rot, q[0], q[1]);
+            if (Math.abs(x - p.getX()) > 200 || Math.abs(z - p.getZ()) > 200) continue;
+            // on top of the trees, so the line shows through a forest
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            level.sendParticles(p, dust, true, x + 0.5, y + 0.6, z + 0.5, 1, 0, 0.3, 0, 0);
+        }
+        // the corners as tall posts of light
+        for (int[] q : new int[][]{{x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
+            int x = wx(j.origin, j.rot, q[0], q[1]), z = wz(j.origin, j.rot, q[0], q[1]);
+            if (Math.abs(x - p.getX()) > 200 || Math.abs(z - p.getZ()) > 200) continue;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            for (int k = 0; k < 16; k++) level.sendParticles(p, dust, true, x + 0.5, y + 0.5 + k, z + 0.5, 1, 0, 0, 0, 0);
+        }
+    }
+
+    // ------------------------------------------------------------------ levelling
+
+    private static void terraform(ServerLevel level, FobPlan plan, Job j) {
+        int n = j.columns();
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int k = 0; k < COLUMNS_PER_TICK && j.cursor < n; j.cursor++) {
+            int i = j.cursor;
+            int t = target(plan, j, i);
+            if (t == Integer.MIN_VALUE) continue;
+            k++;
+            int px = j.gx0 + i % j.gw, pz = j.gz0 + i / j.gw;
+            int x = wx(j.origin, j.rot, px, pz), z = wz(j.origin, j.rot, px, pz);
+            int g = j.ground[i];
+            boolean inside = distance(plan, j, px, pz) <= 0;
+            // clear everything above the new ground: earth, trees (whole trees go), plants, water
+            for (int y = Math.max(j.clear[i], g); y > t; y--) {
+                BlockState s = level.getBlockState(m.set(x, y, z));
+                if (s.isAir()) continue;
+                if (s.is(BlockTags.LOGS)) fell(level, m.immutable());
+                level.setBlock(m, Blocks.AIR.defaultBlockState(), FLAGS);
+            }
+            // a steep stretch shows bare rock, a gentle one keeps the land's own surface
+            boolean steep = false;
+            for (int[] dd : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int nx = i % j.gw + dd[0], nz = i / j.gw + dd[1];
+                if (nx < 0 || nz < 0 || nx >= j.gw || nz >= j.gh) continue;
+                int ni = nz * j.gw + nx;
+                int nt = target(plan, j, ni);
+                if (Math.abs((nt == Integer.MIN_VALUE ? j.ground[ni] : nt) - t) >= 2) steep = true;
+            }
+            BlockState top = surface(Block.stateById(j.top[i])), sub = subsoil(Block.stateById(j.sub[i]), top),
+                    deep = rock(Block.stateById(j.deep[i]));
+            level.setBlock(m.set(x, t, z), steep && !inside ? deep : top, FLAGS);
+            for (int y = t - 1; y >= t - 3; y--) level.setBlock(m.set(x, y, z), steep && !inside ? deep : sub, FLAGS);
+            for (int y = t - 4; y > g; y--) level.setBlock(m.set(x, y, z), t - y > 5 ? deep : sub, FLAGS);
+            if (inside) {
+                // fill caves and pockets right under the site
+                for (int y = t - 4; y >= t - 9; y--) {
+                    BlockState s = level.getBlockState(m.set(x, y, z));
+                    if (s.isAir() || !s.getFluidState().isEmpty()) level.setBlock(m, deep, FLAGS);
+                }
+            }
+        }
+        // nobody gets buried: anyone stuck in the new ground is lifted onto it
+        for (ServerPlayer p : level.players()) {
+            if (!p.isSpectator() && p.isInWall()) {
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ());
+                p.teleportTo(p.getX(), top + 0.1, p.getZ());
+            }
+        }
+        if (j.cursor >= n) {
+            j.phase = Phase.BUILD;
+            j.piece = 0;
+            j.block = 0;
+        }
+    }
+
+    /** Fells a whole tree from one of its logs: connected logs, and the leaves hanging on them. */
+    private static void fell(ServerLevel level, BlockPos start) {
+        ArrayDeque<BlockPos> q = new ArrayDeque<>();
+        Map<BlockPos, Integer> seen = new HashMap<>();
+        q.add(start);
+        seen.put(start, 0);
+        while (!q.isEmpty() && seen.size() < 2500) {
+            BlockPos at = q.poll();
+            int depth = seen.get(at);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dz = -1; dz <= 1; dz++) {
+                        BlockPos n = at.offset(dx, dy, dz);
+                        if (seen.containsKey(n)) continue;
+                        BlockState s = level.getBlockState(n);
+                        int nd;
+                        if (s.is(BlockTags.LOGS)) nd = 0;
+                        else if (s.is(BlockTags.LEAVES) && !(s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT))
+                                && depth < 6) nd = depth + 1;
+                        else continue;
+                        seen.put(n, nd);
+                        q.add(n);
+                        level.setBlock(n, Blocks.AIR.defaultBlockState(), FLAGS);
+                    }
+        }
+    }
+
+    private static BlockState surface(BlockState s) {
+        // (plain dirt is what lies under a tree trunk: the land around is grass)
+        if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) return s.getBlock().defaultBlockState();
+        if (s.is(BlockTags.SAND) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.GRAVEL) || s.is(Blocks.COARSE_DIRT)
+                || s.is(Blocks.MUD) || s.is(Blocks.MOSS_BLOCK) || s.is(BlockTags.TERRACOTTA)) return s;
+        return Blocks.GRASS_BLOCK.defaultBlockState();
+    }
+
+    private static BlockState subsoil(BlockState s, BlockState top) {
+        if (s.is(BlockTags.SAND) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE) || s.is(Blocks.GRAVEL)
+                || s.is(Blocks.CLAY) || s.is(BlockTags.TERRACOTTA) || s.is(Blocks.DIRT) || s.is(Blocks.COARSE_DIRT)) return s;
+        if (top.is(BlockTags.SAND)) return top.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState();
+        return Blocks.DIRT.defaultBlockState();
+    }
+
+    private static BlockState rock(BlockState s) {
+        if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
+                || s.is(BlockTags.TERRACOTTA)) return s;
+        return Blocks.STONE.defaultBlockState();
+    }
+
+    // ------------------------------------------------------------------ building
+
+    private static void build(ServerLevel level, FobPlan plan, Job j) {
+        List<String> pieces = plan.stages.getOrDefault(j.stage, List.of());
+        int budget = BLOCKS_PER_TICK;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        while (budget > 0 && j.piece < pieces.size()) {
+            FobPiece piece = FobPiece.get(level.getServer(), pieces.get(j.piece));
+            int n = piece.size();
+            for (; budget > 0 && j.block < n; j.block++, budget--) {
+                int b = j.block * 4;
+                int px = piece.blocks[b], py = piece.blocks[b + 1], pz = piece.blocks[b + 2];
+                BlockState s = piece.palette[piece.blocks[b + 3]].rotate(j.rot);
+                m.set(wx(j.origin, j.rot, px, pz), j.baseY + 1 + py, wz(j.origin, j.rot, px, pz));
+                level.setBlock(m, s, FLAGS);
+                CompoundTag tag = piece.nbt.get(j.block);
+                if (tag != null) {
+                    var be = level.getBlockEntity(m);
+                    if (be != null) {
+                        be.loadWithComponents(tag, level.registryAccess());
+                        be.setChanged();
+                        level.sendBlockUpdated(m, s, s, Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            if (j.block >= n) {
+                j.piece++;
+                j.block = 0;
+            }
+        }
+        if (j.piece >= pieces.size()) j.phase = Phase.DONE;
+    }
+
+    // ------------------------------------------------------------------ status
+
+    public static void status(ServerPlayer p) {
+        Data d = data(p.serverLevel());
+        if (d.job != null) {
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.busy", d.job.origin.getX(), d.job.origin.getZ()), false);
+            return;
+        }
+        if (!d.founded) {
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.none"), false);
+            return;
+        }
+        p.displayClientMessage(Component.translatable("message.modernarms.fob.status", d.baseY, String.join(", ", d.stages))
+                .withStyle(ChatFormatting.GREEN), false);
+    }
+
+    /** For tests: found instantly at the player's position looking the way they do (no survey preview). */
+    public static void foundNow(ServerPlayer p) {
+        plannerUsed(p, false);
+        Job j = PREVIEWS.get(p.getUUID());
+        if (j == null) return;
+        PREVIEWS.remove(p.getUUID());
+        j.found = true;
+        Data d = data(p.serverLevel());
+        d.job = j;
+        d.setDirty();
+    }
+
+    /** For tests: whether the base is still being laid. */
+    public static boolean busy(ServerLevel level) {
+        return data(level).job != null;
+    }
+
+    /** For tests: plan point to world (ground level + 1 + y). */
+    public static BlockPos world(ServerLevel level, int px, int py, int pz) {
+        Data d = data(level);
+        return new BlockPos(wx(d.origin, d.rot, px, pz), d.baseY + 1 + py, wz(d.origin, d.rot, px, pz));
+    }
+}

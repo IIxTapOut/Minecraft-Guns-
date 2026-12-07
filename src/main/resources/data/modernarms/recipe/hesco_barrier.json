@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NFN",
+    "SSS",
+    "NFN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "F": {
+      "tag": "minecraft:wool"
+    },
+    "S": {
+      "tag": "c:sands"
+    }
+  },
+  "result": {
+    "id": "modernarms:hesco_barrier",
+    "count": 4
+  }
+}

@@ -408,6 +408,38 @@ Eigene Truppen statt Söldner: In der **Kaserne** wirbst du Soldaten für Smarag
     Flugzeuge selbst – Platz tauschen und los.
 * Fällt ein Soldat, bekommst du eine Nachricht. Höchstens 8 Soldaten pro Spieler (`soldierLimit`).
 
+## Stützpunkt (eigene Basis)
+Eine eigene Militärbasis nach dem Vorbild echter Feldlager (FOB). Sie folgt einem festen **Masterplan**: Alles liegt
+auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekommen feste Bauplätze.
+
+* **Stützpunkt-Planer** (Rezept: `Papier, Karte, Papier / Papier, Eisen, Papier / Papier, Kompass, Papier`):
+  Dort hinstellen, wo das **Haupttor** hin soll, in Richtung Basis schauen und Rechtsklick. Das Gelände wird
+  vermessen, Umrisse zeigen die Zaunlinie (grün), die Fläche für das spätere Flugfeld (gelb) und den Rand, an dem
+  das Gelände angeglichen wird (weiß). Im Chat steht die Basishöhe, wie viel abgetragen und aufgefüllt wird und der
+  Wasseranteil. **Nochmals Rechtsklick** an derselben Stelle in dieselbe Richtung gründet den Stützpunkt,
+  Schleichen + Rechtsklick bricht ab. Zu nasses Gelände (über 15 % Wasser) wird abgelehnt. Ein Stützpunkt pro Welt.
+* **Planieren:** Der Kernbereich (140 × 84 Blöcke) wird auf die mittlere Geländehöhe gebracht. Nach außen läuft
+  die Fläche über **25 Blöcke** weich ins Gelände aus – Hügel werden abgetragen, Senken aufgefüllt, mit leicht
+  welligem Übergang, Gras auf flachen und Fels auf steilen Stücken, Sand in der Wüste. Bäume auf der Fläche werden
+  ganz gefällt, Höhlen direkt darunter verfüllt. Das läuft sichtbar Stück für Stück (gut eine halbe Minute) und
+  wird mit der Welt gespeichert. **Achtung:** Was auf der Fläche steht, auch Eigenbauten, wird abgetragen.
+* **Aufbau beim Gründen:**
+  * **Umzäunung:** zwei Reihen Stacheldrahtrollen vor einem Maschendrahtzaun mit Stacheldraht-Ausleger oben,
+    vorne zusätzlich eine Wand aus HESCO-Barrieren, Patrouillenweg innen.
+  * **Wachtürme** aus Holz an allen Ecken, an den Seiten und beiderseits des Tors: Plattform in 5 m Höhe mit
+    Sandsackbrüstung, Wellblechdach, Leiter. Dazwischen **Kampfstände** aus Sandsäcken mit Schießscharte und Deckung.
+  * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen mit Sandsäcken, Schranke, Schilder, Lampen.
+  * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zur späteren Flugfeldseite, Querstraße aus
+    Schotter, Laternen.
+  * **Gefechtsstand (TOC):** Sperrholz-Baracke mit flachem Wellblechdach in einem HESCO-Ring. Innen der
+    **Lagetisch** (Rechtsklick zeigt den Stand der Basis), Arbeitsplätze mit Bildschirmen, Lagekarten an der Wand und
+    das **Drohnen-Terminal**. Draußen Stromaggregat mit Treibstofffässern, Antennenmasten, Flaggenmast und
+    Splitterschutz vor der Tür.
+* **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
+  Wellblech und olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch.
+* **Als Nächstes geplant:** Kaserne, Fahrzeughalle, Hubschrauberlandeplätze, Depot und Lazarett auf den vorgesehenen
+  Bauplätzen, später das Flugfeld mit Hangars für die Kampfjets.
+
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
 halten Abstand zu Dörfern.
@@ -1127,7 +1159,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   normale Welt und fotografiert die generierten Militärstrukturen (`-Pscene=base` nur den Söldnerstützpunkt, als Stufe 3 geweckt, mit besetzten Waffen, Patrouille, Hubschrauber und Einnahme), `-Pscene=flag` den Flaggenmast, `-Pscene=dronefar` einen Drohnenflug über 1000 Blöcke, `-Pscene=milmap` die Militärkarte, `-Pscene=gear` die Schutzausrüstung,
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
-  `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
+  `-Pscene=fob` gründet einen Stützpunkt mit dem Planer (Vorschau, Planieren, Aufbau) und fotografiert ihn (`fob-<x>,<z>` an anderer Stelle), `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
   `-Pscene=stage3` MP5SD (neben der MP5) und M110 in Hand, Visier und beim Nachladen, `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=parachute` Absprung mit Fallschirm und Söldner, die aus einem Hubschrauber springen, `-Pscene=explosives` Panzerminen, C4 an Mauer und Panzer, Funkzünder und eine Mine unter dem Panzer, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden, `-Pscene=soldierai` ein verwundeter Soldat wird vom Sanitäter aus der Schusslinie gezogen und verbunden, `-Pscene=gallery` jedes Fahrzeug aus sechs Blickwinkeln (vorn, Seite, hinten, frontal, oben, vom Fahrersitz; `-Pscene=gallery-TANK,JEEP` nur die genannten, `HELICOPTER+` mit allen Upgrades; Flugzeuge mit Pilot), `-Pscene=config` das Einstellungsmenü,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),

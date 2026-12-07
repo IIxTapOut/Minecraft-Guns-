@@ -12,6 +12,7 @@ import net.neoforged.fml.config.ModConfig;
 @Mod(ModernArms.MODID)
 public class ModernArms {
     public static final String MODID = "modernarms";
+    public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     public ModernArms(IEventBus modBus, ModContainer container) {
         Guns.init();

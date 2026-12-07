@@ -2025,3 +2025,103 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in CHUTE.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- base building (Stützpunkt)
+shaped('fob_planner', ['PMP', 'PIP', 'PCP'], {'P': 'minecraft:paper', 'M': 'minecraft:map', 'I': I, 'C': 'minecraft:compass'}, M('fob_planner'))
+shaped('chain_link_fence', ['NIN', 'NIN'], {'N': N, 'I': I}, M('chain_link_fence'), 12)
+shaped('chain_link_fence_top', ['WWW', 'CCC'], {'W': M('barbed_wire'), 'C': M('chain_link_fence')}, M('chain_link_fence_top'), 3)
+shaped('hesco_barrier', ['NFN', 'SSS', 'NFN'], {'N': N, 'F': '#minecraft:wool', 'S': '#c:sands'}, M('hesco_barrier'), 4)
+shaped('corrugated_metal', ['II', 'II'], {'I': I}, M('corrugated_metal'), 8)
+shapeless('olive_metal', [M('corrugated_metal')] * 4 + ['minecraft:green_dye'], M('olive_metal'), 4)
+for b in ('corrugated_metal', 'olive_metal'):
+    shaped(b + '_slab', ['MMM'], {'M': M(b)}, M(b + '_slab'), 6)
+    shaped(b + '_stairs', ['M  ', 'MM ', 'MMM'], {'M': M(b)}, M(b + '_stairs'), 4)
+shapeless('asphalt', ['minecraft:gravel', 'minecraft:gravel', 'minecraft:gravel', '#minecraft:coals'], M('asphalt'), 3)
+shapeless('asphalt_line', [M('asphalt'), 'minecraft:white_dye'], M('asphalt_line'))
+shaped('plywood', ['SS', 'SS'], {'S': '#minecraft:wooden_slabs'}, M('plywood'), 2)
+shaped('situation_board', ['PPP', 'PMP'], {'P': 'minecraft:paper', 'M': M('plywood')}, M('situation_board'))
+shaped('fob_command', ['PMP', 'S S'], {'P': 'minecraft:paper', 'M': 'minecraft:map', 'S': '#minecraft:wooden_slabs'}, M('fob_command'))
+FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corrugated_metal', 'corrugated_metal_stairs',
+              'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command']
+for b in FOB_SIMPLE:
+    write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
+        'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+for b in ('corrugated_metal_slab', 'olive_metal_slab'):
+    write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{
+        'type': 'minecraft:item', 'name': M(b), 'functions': [{'function': 'minecraft:set_count', 'add': False, 'count': 2,
+        'conditions': [{'condition': 'minecraft:block_state_property', 'block': M(b), 'properties': {'type': 'double'}}]},
+        {'function': 'minecraft:explosion_decay'}]}]}]})
+
+
+def merge_tag(path, values):
+    full = os.path.join(ROOT, path)
+    cur = []
+    if os.path.exists(full):
+        with open(full, encoding='utf-8') as f:
+            cur = json.load(f).get('values', [])
+    write(path, {'replace': False, 'values': cur + [v for v in values if v not in cur]})
+
+
+merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
+    'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
+    'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line')])
+merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
+merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command')])
+merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
+merge_tag('data/minecraft/tags/block/stairs.json', [M('corrugated_metal_stairs'), M('olive_metal_stairs')])
+merge_tag('data/minecraft/tags/item/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
+merge_tag('data/minecraft/tags/item/stairs.json', [M('corrugated_metal_stairs'), M('olive_metal_stairs')])
+FOB = {
+    'item.modernarms.fob_planner': ('Stützpunkt-Planer', 'Base Planner'),
+    'tooltip.modernarms.fob_planner': ('Dort stehen, wo das Haupttor hin soll, in die Basis schauen und Rechtsklick: vermisst das '
+                                       'Gelände und zeigt die Umrisse. Nochmals Rechtsklick an derselben Stelle gründet den Stützpunkt. '
+                                       'Schleichen + Rechtsklick bricht ab.',
+                                       'Stand where the main gate is to go, look into the base and right-click: surveys the ground and '
+                                       'shows the outline. Right-click again on the same spot to found the base. Sneak + right-click cancels.'),
+    'block.modernarms.chain_link_fence': ('Maschendrahtzaun', 'Chain-Link Fence'),
+    'block.modernarms.chain_link_fence_top': ('Maschendrahtzaun mit Stacheldraht', 'Chain-Link Fence with Barbed Wire'),
+    'block.modernarms.hesco_barrier': ('HESCO-Barriere', 'HESCO Barrier'),
+    'block.modernarms.corrugated_metal': ('Wellblech', 'Corrugated Metal'),
+    'block.modernarms.corrugated_metal_slab': ('Wellblechstufe', 'Corrugated Metal Slab'),
+    'block.modernarms.corrugated_metal_stairs': ('Wellblechtreppe', 'Corrugated Metal Stairs'),
+    'block.modernarms.olive_metal': ('Olivgrünes Wellblech', 'Olive Corrugated Metal'),
+    'block.modernarms.olive_metal_slab': ('Olivgrüne Wellblechstufe', 'Olive Corrugated Metal Slab'),
+    'block.modernarms.olive_metal_stairs': ('Olivgrüne Wellblechtreppe', 'Olive Corrugated Metal Stairs'),
+    'block.modernarms.asphalt': ('Asphalt', 'Asphalt'),
+    'block.modernarms.asphalt_line': ('Asphalt mit Markierung', 'Asphalt with Marking'),
+    'block.modernarms.plywood': ('Sperrholz', 'Plywood'),
+    'block.modernarms.situation_board': ('Lagekarte', 'Situation Map'),
+    'block.modernarms.fob_command': ('Lagetisch', 'Situation Table'),
+    'message.modernarms.fob.overworld': ('Einen Stützpunkt kannst du nur in der Oberwelt gründen', 'A base can only be founded in the Overworld'),
+    'message.modernarms.fob.cancelled': ('Planung abgebrochen', 'Planning cancelled'),
+    'message.modernarms.fob.exists': ('Es gibt schon einen Stützpunkt (bei %s, %s)', 'There is a base already (at %s, %s)'),
+    'message.modernarms.fob.busy': ('Der Stützpunkt bei %s, %s wird gerade gebaut', 'The base at %s, %s is being built'),
+    'message.modernarms.fob.surveying': ('Gelände wird vermessen …', 'Surveying the ground …'),
+    'message.modernarms.fob.expired': ('Vermessung verfallen – Planer erneut benutzen', 'Survey expired – use the planner again'),
+    'message.modernarms.fob.report': ('Vermessung: Basishöhe Y=%s · %s Blöcke abtragen, %s auffüllen · größter Höhenunterschied %s · Wasser %s %%. '
+                                      'Grün: Zaunlinie, gelb: Flugfeld (später), weiß: Übergang ins Gelände.',
+                                      'Survey: base level Y=%s · %s blocks to cut, %s to fill · largest height change %s · water %s %%. '
+                                      'Green: fence line, yellow: airfield (later), white: blended into the terrain.'),
+    'message.modernarms.fob.confirm': ('Nochmals Rechtsklick an derselben Stelle (gleiche Blickrichtung): Stützpunkt gründen. '
+                                       'Woanders hinstellen oder drehen: neu vermessen. Schleichen + Rechtsklick: abbrechen.',
+                                       'Right-click again on the same spot (same direction): found the base. Move or turn to survey '
+                                       'somewhere else. Sneak + right-click: cancel.'),
+    'message.modernarms.fob.water': ('Zu viel Wasser im Baugebiet (%s %%) – such dir trockeneres Gelände',
+                                     'Too much water on the site (%s %%) – find drier ground'),
+    'message.modernarms.fob.founding': ('Stützpunkt wird gegründet: Pioniere planieren das Gelände, danach entstehen Zaun, Tor und Gefechtsstand',
+                                        'Founding the base: engineers level the ground, then the fence, the gate and the command post go up'),
+    'message.modernarms.fob.progress_level': ('Stützpunkt: Gelände wird planiert … %s %%', 'Base: levelling the ground … %s %%'),
+    'message.modernarms.fob.progress_build': ('Stützpunkt: Aufbau … %s %%', 'Base: building … %s %%'),
+    'message.modernarms.fob.founded': ('Stützpunkt gegründet! Der Lagetisch im Gefechtsstand zeigt den Stand.',
+                                       'Base founded! The situation table in the command post shows its state.'),
+    'message.modernarms.fob.none': ('Noch kein Stützpunkt – gründe einen mit dem Stützpunkt-Planer', 'No base yet – found one with the base planner'),
+    'message.modernarms.fob.status': ('Stützpunkt auf Höhe Y=%s · fertige Bauabschnitte: %s · Kaserne, Fahrzeughalle und Flugfeld folgen',
+                                      'Base at Y=%s · finished stages: %s · barracks, motor pool and airfield to follow'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in FOB.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

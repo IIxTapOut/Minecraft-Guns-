@@ -32,6 +32,44 @@ public final class ModBlocks {
             de.modernarms.explosive.AtMineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.8f, 0.5f)
                     .sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
 
+    // ------------------------------------------------------------------ base building (Stützpunkt)
+    private static BlockBehaviour.Properties metal() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f).sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    public static final DeferredBlock<de.modernarms.fob.ChainLinkFenceBlock> CHAIN_LINK_FENCE = REGISTER.registerBlock("chain_link_fence",
+            de.modernarms.fob.ChainLinkFenceBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f)
+                    .sound(SoundType.CHAIN).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<de.modernarms.fob.ChainLinkFenceBlock> CHAIN_LINK_FENCE_TOP = REGISTER.registerBlock("chain_link_fence_top",
+            de.modernarms.fob.ChainLinkFenceBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f)
+                    .sound(SoundType.CHAIN).noOcclusion().requiresCorrectToolForDrops());
+    /** HESCO barrier: a wire-mesh basket lined with fabric and filled with earth - stops shells like stone. */
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> HESCO_BARRIER = REGISTER.registerSimpleBlock("hesco_barrier",
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.5f, 9.0f).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> CORRUGATED_METAL = REGISTER.registerSimpleBlock("corrugated_metal", metal());
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> CORRUGATED_METAL_SLAB = REGISTER.registerBlock("corrugated_metal_slab",
+            net.minecraft.world.level.block.SlabBlock::new, metal());
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> CORRUGATED_METAL_STAIRS = REGISTER.registerBlock("corrugated_metal_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(CORRUGATED_METAL.get().defaultBlockState(), p), metal());
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> OLIVE_METAL = REGISTER.registerSimpleBlock("olive_metal", metal());
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> OLIVE_METAL_SLAB = REGISTER.registerBlock("olive_metal_slab",
+            net.minecraft.world.level.block.SlabBlock::new, metal());
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> OLIVE_METAL_STAIRS = REGISTER.registerBlock("olive_metal_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(OLIVE_METAL.get().defaultBlockState(), p), metal());
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> ASPHALT = REGISTER.registerSimpleBlock("asphalt",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> ASPHALT_LINE = REGISTER.registerSimpleBlock("asphalt_line",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> PLYWOOD = REGISTER.registerSimpleBlock("plywood",
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f)
+                    .sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<de.modernarms.fob.SituationBoardBlock> SITUATION_BOARD = REGISTER.registerBlock("situation_board",
+            de.modernarms.fob.SituationBoardBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f)
+                    .sound(SoundType.WOOD).noOcclusion().noCollission());
+    public static final DeferredBlock<de.modernarms.fob.FobCommandBlock> FOB_COMMAND = REGISTER.registerBlock("fob_command",
+            de.modernarms.fob.FobCommandBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(2.5f)
+                    .sound(SoundType.WOOD).noOcclusion());
+
     public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES =
             net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, ModernArms.MODID);
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.block.ClaymoreBlockEntity>> CLAYMORE_BE =

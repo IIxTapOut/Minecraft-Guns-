@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "modernarms:corrugated_metal"
+    },
+    {
+      "item": "modernarms:corrugated_metal"
+    },
+    {
+      "item": "modernarms:corrugated_metal"
+    },
+    {
+      "item": "modernarms:corrugated_metal"
+    },
+    {
+      "item": "minecraft:green_dye"
+    }
+  ],
+  "result": {
+    "id": "modernarms:olive_metal",
+    "count": 4
+  }
+}

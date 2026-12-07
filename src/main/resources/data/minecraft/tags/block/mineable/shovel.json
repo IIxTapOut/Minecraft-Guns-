@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "modernarms:sandbags"
+    "modernarms:sandbags",
+    "modernarms:hesco_barrier"
   ]
 }

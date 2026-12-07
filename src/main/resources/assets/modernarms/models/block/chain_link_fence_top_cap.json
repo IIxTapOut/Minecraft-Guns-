@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/iron_bars_cap",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "particle": "modernarms:block/chain_link_fence_top",
+    "bars": "modernarms:block/chain_link_fence_top",
+    "edge": "modernarms:block/chain_link_fence_top"
+  }
+}

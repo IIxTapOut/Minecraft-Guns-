@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "modernarms:block/olive_metal_slab"
+    },
+    "type=top": {
+      "model": "modernarms:block/olive_metal_slab_top"
+    },
+    "type=double": {
+      "model": "modernarms:block/olive_metal"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/situation_board"
+    },
+    "facing=east": {
+      "model": "modernarms:block/situation_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/situation_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/situation_board",
+      "y": 270
+    }
+  }
+}

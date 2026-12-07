@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "modernarms:block/corrugated_metal",
+    "top": "modernarms:block/corrugated_metal",
+    "side": "modernarms:block/corrugated_metal"
+  }
+}

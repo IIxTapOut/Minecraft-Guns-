@@ -1,0 +1,59 @@
+package de.modernarms.fob;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import de.modernarms.ModernArms;
+import net.minecraft.server.MinecraftServer;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** The master plan of the base (data/modernarms/fob/plan.json, written by tools/gen_fob.py). */
+public final class FobPlan {
+    private static FobPlan cached;
+
+    public int width = 190, depth = 165, blend = 25, gateX = 95;
+    /** name -> x0, z0, x1, z1 (end exclusive) in plan coordinates. */
+    public final Map<String, int[]> zones = new LinkedHashMap<>();
+    public final Map<String, int[]> plots = new LinkedHashMap<>();
+    /** stage -> pieces laid in that order. */
+    public final Map<String, List<String>> stages = new LinkedHashMap<>();
+
+    public static synchronized FobPlan get(MinecraftServer server) {
+        if (cached != null) return cached;
+        FobPlan p = new FobPlan();
+        var res = server.getResourceManager().getResource(ModernArms.id("fob/plan.json"));
+        if (res.isPresent()) {
+            try (var in = new InputStreamReader(res.get().open(), StandardCharsets.UTF_8)) {
+                JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
+                p.width = o.getAsJsonArray("size").get(0).getAsInt();
+                p.depth = o.getAsJsonArray("size").get(1).getAsInt();
+                p.blend = o.get("blend").getAsInt();
+                p.gateX = o.getAsJsonArray("gate").get(0).getAsInt();
+                for (var e : o.getAsJsonObject("zones").entrySet()) p.zones.put(e.getKey(), ints(e.getValue().getAsJsonArray()));
+                for (var e : o.getAsJsonObject("plots").entrySet()) p.plots.put(e.getKey(), ints(e.getValue().getAsJsonArray()));
+                for (var e : o.getAsJsonObject("stages").entrySet()) {
+                    List<String> l = new ArrayList<>();
+                    e.getValue().getAsJsonArray().forEach(j -> l.add(j.getAsString()));
+                    p.stages.put(e.getKey(), l);
+                }
+            } catch (Exception e) {
+                ModernArms.LOGGER.error("FOB plan unreadable", e);
+            }
+        } else {
+            ModernArms.LOGGER.error("FOB plan missing");
+        }
+        cached = p;
+        return p;
+    }
+
+    private static int[] ints(com.google.gson.JsonArray a) {
+        int[] r = new int[a.size()];
+        for (int i = 0; i < r.length; i++) r[i] = a.get(i).getAsInt();
+        return r;
+    }
+}

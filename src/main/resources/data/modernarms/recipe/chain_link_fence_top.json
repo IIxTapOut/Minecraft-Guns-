@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WWW",
+    "CCC"
+  ],
+  "key": {
+    "W": {
+      "item": "modernarms:barbed_wire"
+    },
+    "C": {
+      "item": "modernarms:chain_link_fence"
+    }
+  },
+  "result": {
+    "id": "modernarms:chain_link_fence_top",
+    "count": 3
+  }
+}
