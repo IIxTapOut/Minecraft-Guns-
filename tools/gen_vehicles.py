@@ -307,6 +307,26 @@ def bubble_frame(part, rail, z, dz, h, w, t=0.025, layers=5, mat='dark'):
     part.b(-hw, hw, rail + h - t, rail + h, z - dz / 2, z + dz / 2, mat)
 
 
+def windscreen(glass, frame, rail, z0, z1, h0, w_top, w_bot, slices=8, layers=5, t=0.022):
+    """Faceted windscreen in front of a bubble (the A-10's armoured one): a flat centre pane sloping from height h0
+    above the rail at z0 down to the rail at z1, angled side panes either side of it, a frame post along each joint
+    and a sill. Built from slices like the bubble, so its glass shades the same."""
+    dz = (z1 - z0) / slices
+    for i in range(slices):
+        h = h0 * (1 - (i + 0.5) / slices)
+        if h <= 0.01:
+            continue
+        n = max(2, min(layers, int(round(h / 0.06))))
+        for k in range(n):
+            hw = w_bot + (w_top - w_bot) * (k + 0.5) / n
+            glass.b(-hw, hw, rail + h * k / n, rail + h * (k + 1) / n, z0 + i * dz, z0 + (i + 1) * dz, 'bglass')
+    for sg in (-1, 1):
+        x = sg * w_top
+        frame.beam('ws_post_%s' % ('r' if sg > 0 else 'l'), x - t / 2, x + t / 2, (z0, rail + h0 + 0.01),
+                   (z1, rail + 0.01), t, 'dark')
+    frame.b(-w_bot - 0.01, w_bot + 0.01, rail - 0.01, rail + 0.025, z0, z1, 'dark')
+
+
 def teardrop(peak, back, front=0.0):
     """Side line of a bubble: 1 at t = peak, falling as a quarter ellipse to back at t = 0 and to front at t = 1."""
     def f(t):
@@ -3323,8 +3343,8 @@ def a10():
     hs, ws = teardrop(0.55, 0.45, 0.82), teardrop(0.5, 0.8, 0.85)
     bubble(can, 1.55, 1.7, 2.86, lambda t: 0.56 * hs(t), lambda t: 0.31 * ws(t), slices=14)
     bubble_frame(body, 1.55, 2.86, 0.04, 0.56 * hs(1.0), 0.31 * ws(1.0))
-    can.beam('windscreen', -0.25, 0.25, (2.8, 1.93), (3.08, 1.55), 0.16, 'glass')
-    can.b(-0.25, 0.25, 1.55, 1.8, 2.85, 2.96, 'glass')
+    # the flat bullet-proof windscreen: a centre pane and two angled side panes in a heavy frame
+    windscreen(can, body, 1.55, 2.86, 3.17, 0.56 * hs(1.0) - 0.02, 0.12, 0.27)
     body.b(-0.31, 0.31, 1.5, 1.6, 1.68, 1.75, 'dark')
     # wings: straight, thick at the root, tapering out to rounded tips
     le = lambda x: 1.0 - (x - 0.38) * 0.07
@@ -3392,7 +3412,7 @@ def a10():
 
 def f35():
     """F-35: wide blended fuselage with the side intakes, long canopy, trapezoid wings and tailplanes, twin canted
-    fins, one big engine nozzle. Weapons stay in the internal bays; the afterburner flame shows at the nozzle."""
+    fins, one big engine nozzle. Missiles and bombs on external pylons; the afterburner flame shows at the nozzle."""
     root = Part('root')
     body = root.child('body')
     # wide flat body with chamfered chines, the nose tapering in steps to a pointed radome
@@ -3447,14 +3467,32 @@ def f35():
     can = root.child('canopy')
     # (low and long, no bow frame: it rises about half the fuselage's depth above the rail, its highest point over
     # the pilot's head, sloping long to the nose and running out behind into the dorsal hump)
-    hs, ws = teardrop(0.42, 0.42), teardrop(0.38, 0.8, 0.2)
-    bubble(can, 1.42, 1.2, 3.16, lambda t: 0.42 * hs(t), lambda t: 0.3 * ws(t), slices=18)
+    hs, ws = teardrop(0.45, 0.42), teardrop(0.4, 0.8, 0.35)
+    bubble(can, 1.42, 1.2, 2.98, lambda t: 0.4 * hs(t), lambda t: 0.3 * ws(t), slices=18)
     # engine: nozzle and the afterburner flame inside it
     body.cyl_z('nozzle', 0, 1.08, -3.45, 0.38, 0.5, 'dark', n=8)
     body.cyl_z('nozzle_in', 0, 1.08, -3.71, 0.3, 0.02, 'black', n=6)
     ab = root.child('burner')
     ab.cyl_z('burner_core', 0, 1.08, -4.0, 0.26, 0.6, 'flame', n=4)
     ab.cyl_z('burner_tip', 0, 1.08, -4.55, 0.16, 0.5, 'flame', n=4)
+    # stores on external pylons (the heavy-load fit): a missile under each outer wing, a bomb under each inner wing
+    # and one either side under the belly (bomb_0..3, as many as are loaded)
+    for sg in (-1, 1):
+        nm = 'r' if sg > 0 else 'l'
+        x = sg * 2.05
+        body.b(x - 0.03, x + 0.03, 0.86, 1.0, -1.4, -0.5, 'dark')
+        body.cyl_z('aam_' + nm, x, 0.8, -0.9, 0.06, 1.3, 'steel', n=2)
+        body.b(x - 0.15, x + 0.15, 0.79, 0.81, -1.5, -1.3, 'dark')
+        body.b(x - 0.01, x + 0.01, 0.65, 0.95, -1.5, -1.3, 'dark')
+        body.b(sg * 1.35 - 0.03, sg * 1.35 + 0.03, 0.86, 1.0, -1.3, -0.4, 'dark')
+    for i, (x, z) in enumerate(((1.35, -0.85), (-1.35, -0.85), (0.45, -0.4), (-0.45, -0.4))):
+        bm = root.child('bomb_%d' % i)
+        y = 0.72 if abs(x) > 1 else 0.59
+        bm.cyl_z('bomb_%d_body' % i, x, y, z, 0.12, 0.9, 'nato_bomb', n=4)
+        bm.b(x - 0.16, x + 0.16, y - 0.01, y + 0.01, z - 0.45, z - 0.3, 'dark')
+        bm.b(x - 0.01, x + 0.01, y - 0.16, y + 0.16, z - 0.45, z - 0.3, 'dark')
+        bm.b(x - 0.125, x + 0.125, y - 0.125, y + 0.125, z + 0.42, z + 0.46, 'tip')
+        bm.b(x - 0.02, x + 0.02, y + 0.12, (0.86 if abs(x) > 1 else 0.75), z - 0.2, z + 0.2, 'dark')
     # landing gear
     jet_gear(root, body, 'f', 0, 2.7, 0.17, 0.86)
     jet_gear(root, body, 'rr', 0.95, -0.9, 0.22, 1.02)
@@ -3488,9 +3526,9 @@ def eurofighter():
     body.b(-0.02, 0.02, 0.56, 0.86, 1.6, 1.74, 'dark')               # splitter
     # bubble canopy (hidden from the inside) and its frame
     can = root.child('canopy')
-    # (a tall bubble, highest over the pilot's head, the windscreen in front of the arch sloping down to the nose)
-    hs, ws = teardrop(0.45, 0.3), teardrop(0.42, 0.75, 0.3)
-    H, W, ZB, ZF = 0.48, 0.31, 1.52, 3.12
+    # (a low bubble, highest over the pilot's head, the windscreen in front of the arch sloping down to the nose)
+    hs, ws = teardrop(0.45, 0.35), teardrop(0.42, 0.78, 0.3)
+    H, W, ZB, ZF = 0.38, 0.31, 1.52, 3.1
     bubble(can, 1.5, ZB, ZF, lambda t: H * hs(t), lambda t: W * ws(t), slices=18)
     ta = 0.72                                                          # the windscreen arch
     bubble_frame(body, 1.5, ZB + (ZF - ZB) * ta, 0.04, H * hs(ta), W * ws(ta))

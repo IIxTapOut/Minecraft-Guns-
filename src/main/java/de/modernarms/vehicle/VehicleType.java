@@ -322,8 +322,8 @@ public enum VehicleType {
             .turretRing(new Vec3(0, 1.0, 2.6))
             .turret(new Vec3(0, 1.0, 2.6), 30f, 30f, 15f, 30f, 0.3)
             .mount(VehicleWeapon.JET_GUN, new Vec3(-0.55, 1.05, 2.4), 0.3)
-            .mount(VehicleWeapon.AAM, new Vec3(1.8, 0.55, 0.0), 0.6)
-            .mount(VehicleWeapon.BOMB, new Vec3(0.55, 0.35, 0.2), 0)
+            .mount(VehicleWeapon.AAM, new Vec3(2.05, 0.8, -0.4), 0.3)
+            .mount(VehicleWeapon.BOMB, new Vec3(1.35, 0.6, -0.85), 0)
             .scale(1.55).span(5.7).crew(new Vec3(0, 1.45, 1.9), 0)
             .camera(14f).wheels(1.8, 1.0, 0.25).jet().engine(1.0f).ability(Ability.AFTERBURNER)
             .exhaust(new Vec3(0, 1.0, -3.9))),

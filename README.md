@@ -734,7 +734,7 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 * **F-35:** schnell (bis ~140 km/h, mit **Nachbrenner** – Taste **H**, nur bei Vollschub, frisst Treibstoff –
   gut 170 km/h). Bordkanone 25 mm entlang der Nase, **Luft-Luft-Raketen** mit Infrarot-Suchkopf: Das HUD zeigt
   den Suchkreis und rahmt ein erfasstes Ziel ein („ERFASST“) – Hubschrauber, andere Jets, Phantome, Ghasts,
-  Spieler mit Elytren. Täuschkörper des Gegners lenken sie ab. Waffen und Bomben stecken im Rumpf (Tarnkappe).
+  Spieler mit Elytren. Täuschkörper des Gegners lenken sie ab. Raketen und Bomben hängen sichtbar an Außenstationen unter Flügeln und Rumpf.
 * **A-10:** langsamer, aber zäh. Die **GAU-8** feuert 30-mm-Panzerbrandgeschosse in einem Strom (auch gegen
   Schützenpanzer), dazu 70-mm-Raketenbehälter und **Bomben**. Die Bomben hängen sichtbar unter den Flügeln.
 * **Eurofighter Typhoon:** Deltaflügel mit Canards vorn, der wendigste und schnellste Jet (~145 km/h, mit
