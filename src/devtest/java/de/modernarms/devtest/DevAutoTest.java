@@ -701,6 +701,81 @@ public final class DevAutoTest {
     }
 
     /** The player drops from 60 blocks up and opens a parachute with the jump key; mercenaries jump from a helicopter. */
+    /**
+     * Every vehicle (or those listed after "gallery-", comma separated) alone on the flat, photographed from five
+     * angles: front quarter, side, rear quarter, head on and from above.
+     */
+    private static void galleryScenes(String only) {
+        var types = new java.util.ArrayList<de.modernarms.vehicle.VehicleType>();
+        for (var t : de.modernarms.vehicle.VehicleType.values())
+            if (only.isEmpty() || java.util.Arrays.asList(only.toUpperCase(java.util.Locale.ROOT).split(",")).contains(t.name())) types.add(t);
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.fov().set(50);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SPECTATOR);
+            });
+        });
+        // {azimuth from the nose in degrees, elevation in degrees}
+        double[][] views = {{35, 18}, {90, 6}, {150, 20}, {0, 4}, {60, 55}};
+        String[] names = {"front", "side", "rear", "head", "top"};
+        for (var t : types) {
+            double ext = Math.max(t.span, t.length);
+            double d0 = Math.max(1.8, ext * (t.span > t.length ? 0.95 : 1.15) + 1.2);
+            double cy = -60 + Math.min(t.height, ext * 0.25) * 0.45;
+            de.modernarms.vehicle.VehicleEntity[] spawned = {null};
+            step(5, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.stopRiding();
+                sp.setGameMode(GameType.SPECTATOR);
+                for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(200))) v.discard();
+                // nose towards +z (yaw 0)
+                spawned[0] = spawnVehicle(lvl, t, 0.5, 0.5, 0f);
+            }));
+            for (int i = 0; i < views.length; i++) {
+                double az = Math.toRadians(views[i][0]), el = Math.toRadians(views[i][1]);
+                // side on, a wide aircraft's near wing would fill the picture: step back
+                double d = i == 1 && t.span > t.length ? d0 * 1.7 : d0;
+                double x = 0.5 + Math.sin(az) * Math.cos(el) * d, z = 0.5 + Math.cos(az) * Math.cos(el) * d, y = cy + Math.sin(el) * d;
+                String n = "gal_" + t.name().toLowerCase(java.util.Locale.ROOT) + "_" + i + names[i];
+                // spectator: place the eye, not the feet
+                step(i == 0 ? 50 : 4, mc -> server(mc, sp -> {
+                    double ey = Math.max(y, -59.75);
+                    look(sp, x, ey, z, 0.5, cy, 0.5);
+                    sp.teleportTo(sp.serverLevel(), x, ey - sp.getEyeHeight(), z, sp.getYRot(), sp.getXRot());
+                }));
+                step(i == 0 ? 10 : 12, mc -> shot(mc, n));
+            }
+            // from the driver's / pilot's seat
+            String pov = "gal_" + t.name().toLowerCase(java.util.Locale.ROOT) + "_5pov";
+            step(4, mc -> server(mc, sp -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.teleportTo(0.5, -59, 0.5);
+                sp.startRiding(spawned[0], true);
+                sp.setYRot(0f);
+                sp.setYHeadRot(0f);
+                sp.setXRot(8f);
+            }));
+            step(15, mc -> {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                if (mc.player.getVehicle() != null) mc.player.setYRot(mc.player.getVehicle().getYRot());
+                mc.player.setXRot(8f);
+            });
+            step(10, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+            step(5, mc -> shot(mc, pov));
+        }
+        step(5, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** The settings screen: Mods -> Modern Arms -> Config, its two sections. */
     private static void configScenes() {
         step(20, mc -> {
@@ -4502,6 +4577,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("soldierai")) {
             soldierAiScenes();
+            return;
+        }
+        if (SCENE.startsWith("gallery")) {
+            galleryScenes(SCENE.length() > 8 ? SCENE.substring(8) : "");
             return;
         }
         if (SCENE.equals("config")) {

@@ -320,7 +320,7 @@ MAT = {
     'light': (236, 228, 190), 'redlight': (170, 30, 24), 'canvas': (150, 132, 96), 'seat': (66, 70, 48),
     'net': (80, 88, 58), 'can': (78, 86, 54), 'black': (22, 22, 22), 'brass': (178, 140, 64), 'wood': (122, 86, 52),
     'mud': (92, 76, 56), 'deck': (70, 74, 76), 'nato_bomb': (84, 92, 60), 'flame': (255, 170, 70), 'green': (40, 150, 64), 'amber': (220, 140, 40), 'chrome': (180, 184, 186), 'tip': (196, 168, 52),
-    'mfd': (14, 22, 16), 'panel': (44, 46, 46), 'cockpit': (74, 78, 78),
+    'mfd': (14, 22, 16), 'panel': (44, 46, 46), 'cockpit': (74, 78, 78), 'orange': (222, 96, 30), 'white': (214, 214, 208),
 }
 
 
@@ -819,6 +819,8 @@ def jeep():
     body.b(-0.98, 0.98, 1.72, 1.8, 0.9, 0.98, 'paint')
     body.b(-0.98, 0.98, 1.2, 1.26, 0.9, 0.98, 'paint')
     body.b(-0.04, 0.04, 1.26, 1.72, 0.91, 0.97, 'paint')
+    body.sym(0.98, 1.16, 1.5, 1.54, 0.92, 0.96, 'dark')           # mirror arms off the windscreen frame
+    body.sym(1.12, 1.2, 1.4, 1.62, 0.9, 0.97, 'black')
     can = root.child('canopy')   # windscreen panes: not in the driver's way in first person
     can.b(-0.9, -0.04, 1.26, 1.72, 0.92, 0.95, 'glass')
     can.b(0.04, 0.9, 1.26, 1.72, 0.92, 0.95, 'glass')
@@ -1827,14 +1829,14 @@ def little_bird():
     body.b(-0.7, 0.7, 0.62, 1.95, -0.48, -0.36, 'paint')              # rear bulkhead
     body.b(-0.68, 0.68, 1.95, 2.06, -0.48, 1.25, 'paint')             # roof
     body.sym(0.66, 0.74, 0.55, 0.78, -0.48, 1.62, 'paint')            # sills
-    body.sym(0.64, 0.74, 0.62, 2.0, 1.4, 1.5, 'paint')                # front door posts
+    body.sym(0.67, 0.73, 0.62, 2.0, 1.42, 1.48, 'paint')              # front door posts
     body.sym(0.64, 0.74, 0.62, 2.0, -0.48, -0.36, 'paint')            # rear door posts
     body.sym(0.62, 0.7, 1.85, 1.98, -0.4, 1.45, 'paint')              # roof rails
     # nose: rounded in steps, the chin under the windscreen
     body.b(-0.62, 0.62, 0.58, 0.98, 1.5, 1.86, 'paint')
     body.b(-0.5, 0.5, 0.62, 0.92, 1.86, 2.02, 'paint')
     body.b(-0.36, 0.36, 0.68, 0.86, 2.02, 2.1, 'paint')
-    body.b(-0.04, 0.04, 0.98, 1.96, 1.84, 1.92, 'dark')               # windscreen centre post
+    body.b(-0.02, 0.02, 0.98, 1.96, 1.84, 1.9, 'dark')                # windscreen centre post
     # windscreen and roof panes (glass: hidden from inside)
     can.b(-0.6, -0.04, 0.98, 1.78, 1.84, 1.88, 'glass')
     can.b(0.04, 0.6, 0.98, 1.78, 1.84, 1.88, 'glass')
@@ -1842,6 +1844,10 @@ def little_bird():
     can.b(-0.62, 0.62, 1.92, 2.0, 1.25, 1.6, 'glass')
     can.sym(0.6, 0.64, 0.98, 1.78, 1.5, 1.84, 'glass')                # side panes of the nose
     can.sym(0.6, 0.64, 0.62, 0.96, 1.5, 1.84, 'glass')                # chin windows
+    # the bubble: the middle of the windscreen bulges forward, the chin glass curves under
+    can.b(-0.5, 0.5, 1.08, 1.66, 1.88, 1.95, 'glass')
+    can.b(-0.36, 0.36, 1.18, 1.56, 1.95, 1.99, 'glass')
+    can.b(-0.56, 0.56, 1.72, 1.84, 1.84, 1.9, 'glass')
     # inside: instrument panel, sticks, two seats
     body.b(-0.6, 0.6, 1.0, 1.18, 1.48, 1.78, 'dark')
     body.b(-0.56, 0.56, 1.18, 1.22, 1.5, 1.6, 'black')
@@ -1851,12 +1857,19 @@ def little_bird():
         body.b(x - 0.24, x + 0.24, 0.76, 1.45, 0.58, 0.68, 'cockpit') # seat back
     # ---- engine bay and transmission fairing, tapering into the boom
     body.b(-0.56, 0.56, 0.72, 1.92, -1.15, -0.48, 'paint')
-    body.b(-0.4, 0.4, 0.84, 1.8, -1.45, -1.15, 'paint')
+    # the egg closes in steps towards the boom, its belly sweeping up
+    body.b(-0.48, 0.48, 0.8, 1.88, -1.3, -1.15, 'paint')
+    body.b(-0.38, 0.38, 0.92, 1.82, -1.45, -1.3, 'paint')
+    body.b(-0.26, 0.26, 1.1, 1.76, -1.6, -1.45, 'paint')
+    # rounded belly and roof shoulders
+    body.b(-0.6, 0.6, 0.48, 0.55, -0.3, 1.5, 'paint')
+    body.b(-0.46, 0.46, 0.62, 0.72, -1.1, -0.48, 'paint')
+    body.b(-0.56, 0.56, 2.06, 2.11, -0.45, 1.18, 'paint')
     body.b(-0.44, 0.44, 2.06, 2.3, -0.95, 0.75, 'paint')              # fairing on the roof
     body.b(-0.3, 0.3, 2.3, 2.36, -0.7, 0.6, 'paint')
     body.sym(0.44, 0.46, 2.1, 2.25, -0.6, -0.2, 'dark')               # intake grilles
     body.b(-0.08, 0.08, 2.36, 2.48, 0.27, 0.43, 'steel')              # mast
-    body.b(-0.12, 0.12, 1.42, 1.64, -1.52, -1.45, 'black')            # exhaust
+    body.b(-0.12, 0.12, 1.42, 1.64, -1.67, -1.6, 'black')             # exhaust
     # ---- tail boom and T-tail
     body.b(-0.16, 0.16, 1.38, 1.7, -2.9, -1.45, 'paint')
     body.b(-0.13, 0.13, 1.44, 1.72, -4.4, -2.9, 'paint')
@@ -2829,6 +2842,30 @@ def landing_craft():
         body.b(x - 0.2, x + 0.2, 0.58, 0.6, -1.9, 3.1, 'rubber')
     body.b(-0.4, 0.4, 0.55, 1.3, -2.08, -2.04, 'dark')
     body.sym(1.0, 1.2, 1.33, 1.5, -3.55, -3.45, 'dark')
+    # old tyres hung over the side as fenders, on ropes from the cap rail
+    for k, z in enumerate((-2.85, -1.15, 0.55, 2.25)):
+        for sg in (-1, 1):
+            sd = 'r' if sg > 0 else 'l'
+            body.cyl_x(f'fender_{sd}{k}', sg * 1.65, 1.08, z, 0.25, 0.14, 'tire', n=4)
+            body.b(*sorted((sg * 1.6, sg * 1.63)), 1.32, 2.04, z - 0.02, z + 0.02, 'canvas')
+            body.b(*sorted((sg * 1.35, sg * 1.63)), 2.0, 2.04, z - 0.02, z + 0.02, 'canvas')
+    # mooring cleats on the cap rail, bow and amidships
+    for z in (-1.9, 0.0, 3.0):
+        body.sym(1.29, 1.47, 2.0, 2.05, z - 0.14, z + 0.14, 'dark')
+        body.sym(1.33, 1.43, 2.05, 2.12, z - 0.2, z + 0.2, 'dark')
+    # stern mast behind the helm: masthead light, the side lights on a crossbar, a whip antenna
+    body.b(1.12, 1.18, 1.33, 3.3, -3.18, -3.12, 'dark')
+    body.b(0.86, 1.44, 3.0, 3.05, -3.17, -3.13, 'dark')
+    body.b(1.1, 1.2, 3.3, 3.4, -3.2, -3.1, 'light')
+    body.b(1.4, 1.46, 2.94, 3.06, -3.18, -3.12, 'green')
+    body.b(0.84, 0.9, 2.94, 3.06, -3.18, -3.12, 'redlight')
+    body.b(1.34, 1.36, 3.05, 3.95, -3.16, -3.14, 'black')
+    body.b(1.06, 1.24, 3.08, 3.16, -3.2, -3.1, 'dark')                # horn
+    # life ring on the transom
+    for (x0, x1, y0, y1) in ((-0.3, 0.3, 1.62, 1.72), (-0.3, 0.3, 1.08, 1.18), (-0.3, -0.2, 1.18, 1.62), (0.2, 0.3, 1.18, 1.62)):
+        body.b(x0, x1, y0, y1, -3.74, -3.68, 'orange')
+    for (x0, x1) in ((-0.3, -0.2), (0.2, 0.3)):
+        body.b(x0, x1, 1.36, 1.44, -3.75, -3.74, 'white')
     # bow ramp: hinged at its foot, stands up as the front wall, folds down onto the beach
     ramp = root.child('ramp', (0, 0.55, 3.38))
     ramp.b(-1.35, 1.35, 0.55, 2.05, 3.32, 3.45, 'armor')
