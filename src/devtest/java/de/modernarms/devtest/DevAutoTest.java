@@ -4129,16 +4129,16 @@ public final class DevAutoTest {
         }
         // plan coordinates: camera point, then the point looked at
         int[][] views = {
-                {-40, 95, -60, 95, 0, 40},      // from the air, front left
+                {20, 70, -40, 95, 0, 40},       // from the air, front left
                 {230, 80, 130, 95, 0, 40},      // from the air, back right
                 {95, 120, 42, 95, 0, 43},       // straight down
                 {95, 4, -14, 95, 2, 8},         // the gate
                 {72, 9, 8, 102, 2, 13},         // gate towers and the booth
-                {90, 7, 22, 113, 2, 23},        // the command post
-                {108, 1, 23, 119, 1, 23},       // inside the command post
+                {88, 7, 46, 113, 2, 49},        // the command post
+                {108, 1, 49, 119, 1, 49},       // inside the command post
                 {44, 10, 16, 32, 5, 7},         // a corner tower
                 {-12, 16, 42, 34, 0, 42},       // the left edge running out into the land
-                {95, 30, 110, 95, 0, 60},       // from behind
+                {95, 22, 100, 95, 0, 66},       // from behind: the road ends inside the wire
         };
         String[] names = {"1air", "2air_back", "3top", "4gate", "5ecp", "6hq", "7hq_inside", "8tower", "9edge", "10back"};
         for (int v = 0; v < views.length; v++) {

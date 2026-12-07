@@ -1,0 +1,157 @@
+"""Draws the base master plan (docs/fob_masterplan.png) from the same coordinates gen_fob.py builds from.
+Run: cd tools && python3 draw_fob_plan.py"""
+import os
+from PIL import Image, ImageDraw, ImageFont
+
+from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN
+
+S = 5                                   # pixels per block
+M = BLEND * S + 20                      # margin: the blend zone
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'fob_masterplan.png')
+FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+
+NAMES = {
+    'motor_pool': ('Fahrzeughalle', 'Panzer, LKW, Werkstatt'),
+    'barracks': ('Unterkunft', 'Kaserne, Rekrutierung, Kantine'),
+    'depot': ('Nachschub', 'Lager + Tankstelle'),
+    'ammo': ('Munition', 'hinter Erdwall'),
+    'hq': ('Gefechtsstand', 'TOC - Phase 1'),
+    'medical': ('Sanität', 'MEDEVAC'),
+    'helipads': ('Hubschrauber', '2 Landeplätze'),
+}
+COLORS = {
+    'motor_pool': (150, 140, 110), 'barracks': (170, 150, 110), 'depot': (140, 130, 100), 'ammo': (160, 90, 70),
+    'hq': (90, 120, 90), 'medical': (220, 220, 220), 'helipads': (120, 120, 120),
+}
+
+
+def main():
+    img = Image.new('RGB', (W * S + 2 * M, D * S + 2 * M + 90), (232, 228, 215))
+    d = ImageDraw.Draw(img)
+    f = ImageFont.truetype(FONT, 15)
+    fs = ImageFont.truetype(FONT, 12)
+    fb = ImageFont.truetype(BOLD, 17)
+    ft = ImageFont.truetype(BOLD, 24)
+
+    def r(x0, z0, x1, z1, **kw):
+        d.rectangle([M + x0 * S, M + z0 * S, M + (x1 + 1) * S - 1, M + (z1 + 1) * S - 1], **kw)
+
+    def label(x0, z0, x1, z1, title, sub=None, fill=(20, 20, 20)):
+        cx, cy = M + (x0 + x1 + 1) * S / 2, M + (z0 + z1 + 1) * S / 2
+        d.text((cx, cy - (8 if sub else 0)), title, font=fb, fill=fill, anchor='mm')
+        if sub:
+            d.text((cx, cy + 11), sub, font=fs, fill=fill, anchor='mm')
+
+    # blend zone and the levelled areas
+    r(-BLEND, -BLEND, W - 1 + BLEND, D - 1 + BLEND, fill=(205, 215, 185))
+    r(0, 0, W - 1, D - 1, fill=(186, 204, 160), outline=(150, 160, 130))
+    r(CORE[0], CORE[1], CORE[2] - 1, CORE[3] - 1, fill=(176, 196, 145))
+    d.text((M - BLEND * S + 8, M - BLEND * S + 6), 'Übergang ins Gelände (25 Blöcke)', font=fs, fill=(90, 100, 80))
+
+    # airfield (later stage)
+    a = AIRFIELD_PLAN
+    fx0, fz0, fx1, fz1 = a['fence']
+    r(fx0, fz0, fx1, fz1, outline=(110, 110, 110), width=2)
+    r(*a['apron'], fill=(185, 185, 180))
+    r(*a['taxiway'], fill=(95, 95, 95))
+    for x in (30, 95, 160):
+        r(x - 2, a['apron'][3] + 1, x + 2, a['taxiway'][1] - 1, fill=(95, 95, 95))
+    rw = a['runway']
+    r(rw[0], a['taxiway'][1], rw[0] + 5, rw[3], fill=(95, 95, 95))
+    r(rw[2] - 5, a['taxiway'][1], rw[2], rw[3], fill=(95, 95, 95))
+    r(*rw, fill=(60, 60, 60))
+    zc = (rw[1] + rw[3]) // 2
+    for x in range(rw[0] + 14, rw[2] - 14, 8):
+        if abs(x - (rw[0] + rw[2]) // 2) < 36:
+            continue
+        r(x, zc, x + 3, zc, fill=(240, 240, 240))
+    for x0 in (rw[0] + 2, rw[2] - 6):
+        for z in range(rw[1] + 2, rw[3] - 1, 2):
+            r(x0, z, x0 + 4, z, fill=(240, 240, 240))
+    label(rw[0], rw[1], rw[2], rw[3], 'Start- und Landebahn  171 x 15', fill=(240, 240, 240))
+    label(a['taxiway'][0], a['taxiway'][1], a['taxiway'][2], a['taxiway'][3], 'Rollweg', fill=(235, 235, 235))
+    label(*a['apron'], 'Vorfeld (Parkplätze, große Flugzeuge)')
+    for i, (x0, z0, x1, z1) in enumerate(a['hangars']):
+        later = i in (0, 5)
+        r(x0, z0, x1, z1, fill=(175, 175, 165) if later else (130, 140, 120), outline=(60, 60, 60),
+          width=1 if later else 2)
+        r(x0 + 2, z1 - 1, x1 - 2, z1, fill=(80, 80, 80))
+        label(x0, z0, x1, z1, 'Hangar', 'Ausbau' if later else '16 breit')
+    r(*a['tower'], fill=(200, 190, 160), outline=(60, 60, 60), width=2)
+    label(*a['tower'], 'Tower')
+    d.text((M + 2 * S, M + (fz1 + 2) * S), 'FLUGFELD (spätere Ausbaustufe, wird erst dann planiert)', font=fb,
+           fill=(70, 70, 70))
+    # road from the back gate to the apron
+    bg = a['back_gate']
+    r(GATE_X - 3, FENCE['z1'], GATE_X + 3, a['apron'][1] - 1, fill=(120, 120, 120))
+    d.text((M + (GATE_X + 5) * S, M + (FENCE['z1'] + 1) * S), 'Flugfeld-Tor (später)', font=fs, fill=(60, 60, 60))
+
+    # core: roads
+    fe = FENCE
+    road_end = fe['z1'] - 6
+    for x in (fe['x0'] + 6, fe['x1'] - 7):
+        r(x, fe['z0'] + 6, x + 1, road_end, fill=(170, 160, 140))
+    r(fe['x0'] + 6, road_end - 1, fe['x1'] - 6, road_end, fill=(170, 160, 140))
+    r(35, 33, 155, 37, fill=(170, 160, 140))
+    r(GATE_X - 3, 0, GATE_X + 3, road_end, fill=(70, 70, 70))
+    for z in range(1, road_end - 6, 4):
+        r(GATE_X, z, GATE_X, z + 1, fill=(240, 240, 240))
+
+    # plots
+    for k, (x0, z0, x1, z1) in PLOTS.items():
+        built = k == 'hq'
+        r(x0, z0, x1, z1, fill=COLORS[k], outline=(40, 40, 40), width=3 if built else 1)
+        if k == 'helipads':
+            for pz in (z0 + 1, z1 - 14):
+                cx = (x0 + x1) // 2
+                d.ellipse([M + (cx - 7) * S, M + pz * S, M + (cx + 7) * S, M + (pz + 14) * S],
+                          outline=(240, 240, 240), width=2)
+                d.text((M + cx * S, M + (pz + 7) * S), 'H', font=ft, fill=(240, 240, 240), anchor='mm')
+            d.text((M + (x0 + x1 + 1) * S / 2, M + (z0 + z1 + 1) * S / 2), NAMES[k][0], font=fs,
+                   fill=(20, 20, 20), anchor='mm')
+            continue
+        if k == 'ammo':
+            r(x0 + 2, z0 + 2, x1 - 2, z1 - 2, outline=(110, 70, 50), width=3)
+        label(x0, z0, x1, z1, *NAMES[k])
+
+    # ECP and the perimeter
+    r(GATE_X - 9, 0, GATE_X + 9, 3, fill=(200, 200, 195))
+    r(GATE_X + 5, 10, GATE_X + 8, 13, fill=(190, 170, 120))
+    d.text((M + (GATE_X + 12) * S, M - 2 * S), 'Torwache (ECP)', font=fs, fill=(30, 30, 30))
+    for (x0, z0, x1, z1), w, col in (((fe['x0'] - 3, fe['z0'] - 3, fe['x1'] + 3, fe['z1'] + 3), 1, (120, 90, 60)),
+                                      ((fe['x0'], fe['z0'], fe['x1'], fe['z1']), 2, (40, 40, 40))):
+        r(x0, z0, x1, z1, outline=col, width=w)
+    r(GATE_X - 5, fe['z0'] - 3, GATE_X + 5, fe['z0'], fill=(70, 70, 70))
+    r(fe['x0'] + 1, fe['z0'] + 2, GATE_X - 11, fe['z0'] + 2, fill=(190, 170, 120))
+    r(GATE_X + 11, fe['z0'] + 2, fe['x1'] - 1, fe['z0'] + 2, fill=(190, 170, 120))
+    xa, za, xb, zb = fe['x0'], fe['z0'], fe['x1'], fe['z1']
+    for x, z in ((xa + 1, za + 1), (xb - 5, za + 1), (xa + 1, zb - 5), (xb - 5, zb - 5), (xa + 1, 40), (xb - 5, 40),
+                 (GATE_X - 11, za + 1), (GATE_X + 7, za + 1)):
+        r(x, z, x + 4, z + 4, fill=(120, 85, 50), outline=(30, 30, 30))
+    # the player's stand
+    px, pz = M + GATE_X * S, M - 4 * S
+    d.polygon([(px, pz + 12), (px - 7, pz - 4), (px + 7, pz - 4)], fill=(200, 40, 40))
+    d.text((px - 12, pz - 10), 'Hier stehst du beim Gründen (Blick in die Basis)', font=fs,
+           fill=(150, 30, 30), anchor='ra')
+
+    # legend
+    y = D * S + 2 * M + 8
+    d.text((M - BLEND * S + 8, y), 'Masterplan Stützpunkt', font=ft, fill=(30, 30, 30))
+    items = [((120, 85, 50), 'Wachturm'), ((190, 170, 120), 'HESCO-Wall'), ((120, 90, 60), 'Stacheldraht (Linie)'),
+             ((40, 40, 40), 'Maschendrahtzaun'), ((170, 160, 140), 'Schotterweg / Streife'),
+             ((70, 70, 70), 'Asphalt')]
+    x = M - BLEND * S + 8
+    for col, t in items:
+        d.rectangle([x, y + 40, x + 16, y + 54], fill=col)
+        d.text((x + 22, y + 39), t, font=f, fill=(30, 30, 30))
+        x += 34 + d.textlength(t, font=f)
+    d.text((M - BLEND * S + 8, y + 64), f'Kern {CORE[2] - CORE[0]} x {CORE[3] - CORE[1]} Blöcke, gesamt {W} x {D}; '
+           'dick umrandet = schon gebaut, sonst reservierte Bauplätze', font=fs, fill=(60, 60, 60))
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    img.save(OUT)
+    print('wrote', os.path.normpath(OUT), img.size)
+
+
+if __name__ == '__main__':
+    main()

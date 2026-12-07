@@ -31,13 +31,27 @@ BLEND = 25                            # blocks over which the levelled ground ru
 # perimeter lines (core): concertina at the edge, the fence, a patrol road inside
 FENCE = {'x0': 29, 'x1': 160, 'z0': 4, 'z1': 79}
 PLOTS = {
-    # name: (x0, z0, x1, z1) inclusive
-    'depot': (38, 14, 58, 32),
-    'barracks': (62, 14, 89, 32),
-    'hq': (101, 14, 125, 32),
-    'hospital': (129, 14, 152, 32),
-    'motor_pool': (38, 39, 89, 70),
-    'helipads': (101, 39, 152, 70),
+    # name: (x0, z0, x1, z1) inclusive. Laid out like a US base camp: the motor pool next to the gate so vehicles
+    # leave without crossing the camp, the TOC in the middle, the living area off the main road, the ammunition
+    # point alone in the far corner, the helicopter landing zone at the back next to the aid station (MEDEVAC) and
+    # the flight line; the road runs on to the airfield through a back gate once that is built.
+    'motor_pool': (38, 15, 88, 31),       # Fahrzeughalle + Fahrzeugpark (Panzer passen rein), Waschplatz
+    'barracks': (102, 15, 152, 31),       # Unterkunft: B-Huts, Rekrutierung, Kantine, Duschen
+    'depot': (64, 40, 88, 70),            # Nachschublager + Tankstelle
+    'ammo': (38, 46, 59, 70),             # Munitionslager hinter Erdwall, abseits
+    'hq': (101, 40, 125, 58),             # Gefechtsstand in der Mitte
+    'medical': (101, 61, 125, 70),        # Sanitätsstation neben den Landeplätzen
+    'helipads': (130, 40, 152, 70),       # zwei Hubschrauberlandeplätze
+}
+# airfield (built later): hangars facing the runway, apron, parallel taxiway, the runway across the back
+AIRFIELD_PLAN = {
+    'hangars': [(x, 87, x + 17, 103) for x in (20, 42, 64, 116, 138, 160)],   # 16 inside: every jet fits
+    'tower': (103, 87, 111, 96),
+    'apron': (15, 104, 175, 113),
+    'taxiway': (12, 117, 178, 122),
+    'runway': (10, 132, 180, 146),        # 171 x 15; the longest take-off roll is about 26 blocks
+    'fence': (3, 85, 186, 158),
+    'back_gate': (90, 79, 100, 79),
 }
 
 
@@ -252,13 +266,14 @@ def core_ground():
     plots, the patrol track inside the fence; the plot corners marked with stakes."""
     p = Piece('core_ground', 3)
     x0, z0, x1, z1 = CORE
-    for z in range(z0, z1):
+    road_end = FENCE['z1'] - 6                            # T-junction with the back patrol track, inside the wire
+    for z in range(z0, road_end + 1):
         for x in range(GATE_X - 3, GATE_X + 4):
             p.set(x, -1, z, ASPHALT)
         for x in (GATE_X - 4, GATE_X + 4):
             p.set(x, -1, z, p.pick(GRAVEL[:2]))
     # centre line, dashed
-    for z in range(z0 + 1, z1, 4):
+    for z in range(z0 + 1, road_end - 6, 4):
         p.set(GATE_X, -1, z, M('asphalt_line'))
         p.set(GATE_X, -1, z + 1, M('asphalt_line'))
     for z in range(33, 38):
@@ -284,7 +299,7 @@ def core_ground():
             if n > (0.58 if near_road else 0.7):
                 p.set(x, -1, z, 'coarse_dirt' if n < 0.75 else 'gravel')
     # lamp posts along the main road
-    for z in range(16, 78, 14):
+    for z in range(16, 72, 14):
         for x in (GATE_X - 5, GATE_X + 5):
             for y in range(0, 5):
                 p.set(x, y, z, 'iron_bars')
@@ -416,22 +431,25 @@ def sea_hut(p, x0, z0, x1, z1, door, windows=(), floor_y=0, wall_h=4, mat=PLY, r
     dx, dz, facing = door
     p.set(dx, floor_y, dz, 'spruce_door', {'half': 'lower', 'facing': facing, 'hinge': 'left'})
     p.set(dx, floor_y + 1, dz, 'spruce_door', {'half': 'upper', 'facing': facing, 'hinge': 'left'})
-    # roof: half a block of rise per block in from the eaves
+    # roof: half a block of rise every two blocks in from the eaves - the shallow pitch of a real B-hut
     top = floor_y + wall_h
     zs = list(range(z0 - 1, z1 + 2))
     n = len(zs)
     for i, z in enumerate(zs):
-        k = min(i, n - 1 - i)                     # steps in from the nearer eave
+        k = min(i, n - 1 - i) // 2                # half steps in from the nearer eave
         y = top + k // 2
         typ = 'bottom' if k % 2 == 0 else 'top'
-        mid = (n % 2 == 1 and i == n // 2)
         for x in range(x0 - 1, x1 + 2):
             p.set(x, y, z, roof, {'type': typ})
-        # gable ends: plywood up to the roof (under a top slab the wall closes the half block too)
+        # gable ends: plywood up to the roof; under a top slab the half block left open is closed with a full
+        # block of roofing over the gable wall, like the flashing along the verge of a real hut
         if z0 <= z <= z1:
-            for yy in range(top, y + (1 if typ == 'top' else 0)):
+            for yy in range(top, y):
                 p.set(x0, yy, z, mat)
                 p.set(x1, yy, z, mat)
+            if typ == 'top':
+                p.set(x0, y, z, roof_full)
+                p.set(x1, y, z, roof_full)
         # clear the attic inside, up to the roof
         if z0 < z < z1:
             for yy in range(top, y):
@@ -469,9 +487,9 @@ def hq(level=1):
         for z in range(Z0 + 1, Z1):
             p.set(x, -1, z, p.pick(GRAVEL))
     for x in range(X0 - 1, X0 + 3):
-        for z in range(22, 26):
+        for z in range(Z0 + 8, Z0 + 12):
             p.set(x, -1, z, 'dirt_path')
-    hesco_ring(p, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, gaps=(lambda x, z: x == X0 + 1 and 22 <= z <= 25,))
+    hesco_ring(p, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, gaps=(lambda x, z: x == X0 + 1 and Z0 + 8 <= z <= Z0 + 11,))
     # the hut: 16 x 11, door in the west wall facing the road
     hx0, hz0, hx1, hz1 = X0 + 5, Z0 + 4, X0 + 20, Z0 + 14
     win = [(x, 1, hz0) for x in (hx0 + 3, hx0 + 7, hx0 + 11)] + [(x, 1, hz1) for x in (hx0 + 3, hx0 + 7, hx0 + 11)]
@@ -504,9 +522,8 @@ def hq(level=1):
             p.set(hx1 - 1, y, z, M('situation_board'), {'facing': 'west'})
     # lights hanging from the ridge
     for x in (hx0 + 4, cx, hx1 - 4):
-        y = top + 2
-        p.set(x, y, cz, 'chain', {'axis': 'y'})
-        p.set(x, y - 1, cz, 'lantern', {'hanging': 'true'})
+        p.set(x, top, cz, 'chain', {'axis': 'y'})
+        p.set(x, top - 1, cz, 'lantern', {'hanging': 'true'})
     # chests for maps and paperwork, a bunk for the duty officer
     p.set(hx0 + 1, 0, hz1 - 1, 'chest', {'facing': 'east'})
     p.set(hx0 + 1, 0, hz0 + 1, 'barrel', {'facing': 'up'})
@@ -523,14 +540,14 @@ def hq(level=1):
     # antenna masts: a tall one in the yard corner, a whip on the roof
     antenna_mast(p, X1 - 3, Z1 - 3, 12)
     antenna_mast(p, X1 - 3, Z0 + 3, 9)
-    p.set(hx0 + 2, top + 1, hz0 + 3, 'lightning_rod', {'facing': 'up'})
+    p.set(hx0 + 2, top + 2, hz0 + 3, 'lightning_rod', {'facing': 'up'})
     # flag pole at the entrance
     for y in range(0, 9):
-        p.set(X0 + 3, y, 21, 'iron_bars')
-    p.set(X0 + 3, 9, 21, 'lightning_rod', {'facing': 'up'})
-    p.set(X0 + 4, 8, 21, 'green_wall_banner', {'facing': 'east'})
+        p.set(X0 + 3, y, Z0 + 7, 'iron_bars')
+    p.set(X0 + 3, 9, Z0 + 7, 'lightning_rod', {'facing': 'up'})
+    p.set(X0 + 4, 8, Z0 + 7, 'green_wall_banner', {'facing': 'east'})
     # sign
-    p.set(X0 + 2, 0, 26, 'spruce_sign', {'rotation': '4'}, sign_nbt(['GEFECHTS-', 'STAND', '', 'TOC']))
+    p.set(X0 + 2, 0, Z0 + 12, 'spruce_sign', {'rotation': '4'}, sign_nbt(['GEFECHTS-', 'STAND', '', 'TOC']))
     return p
 
 
@@ -859,7 +876,8 @@ def plan():
     }
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0],
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD)},
-           'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces}
+           'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
+           'airfield_plan': AIRFIELD_PLAN}
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, 'plan.json'), 'w') as f:
         json.dump(out, f, indent=1)

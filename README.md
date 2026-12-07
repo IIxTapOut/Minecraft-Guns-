@@ -429,16 +429,21 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   * **Wachtürme** aus Holz an allen Ecken, an den Seiten und beiderseits des Tors: Plattform in 5 m Höhe mit
     Sandsackbrüstung, Wellblechdach, Leiter. Dazwischen **Kampfstände** aus Sandsäcken mit Schießscharte und Deckung.
   * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen mit Sandsäcken, Schranke, Schilder, Lampen.
-  * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zur späteren Flugfeldseite, Querstraße aus
-    Schotter, Laternen.
-  * **Gefechtsstand (TOC):** Sperrholz-Baracke mit flachem Wellblechdach in einem HESCO-Ring. Innen der
+  * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zum hinteren Patrouillenweg (dort kommt später
+    das Flugfeld-Tor hin), Querstraße aus Schotter, Laternen.
+  * **Gefechtsstand (TOC)** in der Mitte der Basis: Sperrholz-Baracke mit flachem Wellblechdach in einem HESCO-Ring. Innen der
     **Lagetisch** (Rechtsklick zeigt den Stand der Basis), Arbeitsplätze mit Bildschirmen, Lagekarten an der Wand und
     das **Drohnen-Terminal**. Draußen Stromaggregat mit Treibstofffässern, Antennenmasten, Flaggenmast und
     Splitterschutz vor der Tür.
 * **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
   Wellblech und olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch.
-* **Als Nächstes geplant:** Kaserne, Fahrzeughalle, Hubschrauberlandeplätze, Depot und Lazarett auf den vorgesehenen
-  Bauplätzen, später das Flugfeld mit Hangars für die Kampfjets.
+* **Masterplan** ([Lageplan](docs/fob_masterplan.png)), angelehnt an echte US-Feldlager: Fahrzeughalle direkt am
+  Tor (Fahrzeuge fahren raus, ohne durchs Lager zu müssen), Unterkunft mit Kantine abseits, Gefechtsstand in der
+  Mitte, Munitionslager allein in der hinteren Ecke hinter einem Erdwall, Hubschrauberlandeplätze hinten neben der
+  Sanitätsstation (MEDEVAC). Das **Flugfeld** liegt quer hinter der Basis und wird erst in einer späteren Stufe
+  planiert: Hangars (16 Blöcke breit, da passt jeder Jet rein) mit Toren zur Bahn, Vorfeld, Rollweg und eine
+  **Start- und Landebahn von 171 × 15 Blöcken** (die längste Startstrecke im Mod sind etwa 26 Blöcke).
+  Der Lageplan wird mit `cd tools && python3 draw_fob_plan.py` aus denselben Koordinaten gezeichnet wie die Basis.
 
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
