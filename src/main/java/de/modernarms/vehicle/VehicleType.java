@@ -84,6 +84,20 @@ public enum VehicleType {
             .scale(1.5).span(8.6).crew(new Vec3(0, 1.9, 0.9), 0).crew(new Vec3(0, 1.86, 2.05), 1)
             .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f).ability(Ability.MARK)),
     /**
+     * Light helicopter after the AH-6 Little Bird: quick and nimble, two pilots side by side in a doorless cabin and
+     * four more on the benches outside. The pilot fires a pair of miniguns and 70 mm rockets along the nose (switch
+     * with the weapon key). No armour to speak of.
+     */
+    LITTLE_BIRD(new Builder("little_bird").size(2.0f, 2.7f, 7.0f).health(90f).armor(0f, 1.0f)
+            .drive(1.75, 0.036, 0.045, 4.2f, 0.6f).fuel(150f, 0.009f, 0.004f)
+            .seats(new Vec3(0.35, 0.82, 0.95), new Vec3(-0.35, 0.82, 0.95), new Vec3(1.05, 1.0, 0.65), new Vec3(-1.05, 1.0, 0.65),
+                    new Vec3(1.05, 1.0, -0.35), new Vec3(-1.05, 1.0, -0.35)).enclosed(2)
+            .weapons(VehicleWeapon.MINIGUN, VehicleWeapon.HYDRA)
+            .turretRing(new Vec3(0, 0.5, 1.3)).turret(new Vec3(0, 0.5, 1.3), 30f, 30f, 15f, 30f, 0.3)
+            .mount(VehicleWeapon.MINIGUN, new Vec3(1.58, 0.48, 1.3), 0.05)
+            .mount(VehicleWeapon.HYDRA, new Vec3(2.0, 0.5, 1.06), 0.1)
+            .scale(1.4).span(7.2).camera(10f).wheels(1.6, 0.9, 0.1).aircraft().engine(1.15f)),
+    /**
      * Mine-resistant ambush-protected truck: a V-hull that shrugs off blasts from below, a remote weapon station on
      * the roof (heavy MG or grenade launcher) and room for four in the back.
      */
@@ -507,6 +521,11 @@ public enum VehicleType {
     public Mount mountFor(VehicleWeapon w) {
         Mount m = mounts.get(w);
         return m != null ? m : new Mount(gunPivot, muzzle);
+    }
+
+    /** The weapon has its own station on the airframe (given with {@code mount}). */
+    public boolean mounted(VehicleWeapon w) {
+        return mounts.containsKey(w);
     }
 
     private static final class Builder {

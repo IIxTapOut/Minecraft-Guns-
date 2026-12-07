@@ -732,5 +732,8 @@
   "hud.modernarms.missile.raising": "Startbehälter richtet sich auf: %s %%",
   "hud.modernarms.missile.ready": "Startbereit - Feuer frei",
   "message.modernarms.missile.no_target": "Kein gültiges Ziel für die Rakete",
-  "message.modernarms.missile.not_raised": "Startbehälter ist nicht aufgerichtet - anhalten und warten"
+  "message.modernarms.missile.not_raised": "Startbehälter ist nicht aufgerichtet - anhalten und warten",
+  "item.modernarms.little_bird": "Leichter Hubschrauber AH-6",
+  "entity.modernarms.little_bird": "Leichter Hubschrauber AH-6",
+  "vehicle_weapon.modernarms.minigun": "Miniguns 7,62 mm"
 }

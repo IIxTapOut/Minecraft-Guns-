@@ -22,6 +22,7 @@ public final class ModEntities {
             () -> EntityType.Builder.<de.modernarms.entity.MercenaryEntity>of(de.modernarms.entity.MercenaryEntity::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f)
                     .eyeHeight(1.62f)
+                    .ridingOffset(-0.6f) // (sit in a seat like a player does, not half a block above it)
                     .clientTrackingRange(10)
                     .build("mercenary"));
 
@@ -29,6 +30,7 @@ public final class ModEntities {
             () -> EntityType.Builder.<de.modernarms.entity.SoldierEntity>of(de.modernarms.entity.SoldierEntity::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f)
                     .eyeHeight(1.62f)
+                    .ridingOffset(-0.6f) // (sit in a seat like a player does, not half a block above it)
                     .clientTrackingRange(10)
                     .build("soldier"));
 

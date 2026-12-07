@@ -60,6 +60,8 @@ public enum VehicleWeapon {
      * the map coordinates it was given before launch (no seeker, no guidance) and lands somewhere inside a scatter
      * circle that grows with the distance. Conventional high-explosive warhead.
      */
+    /** M134 six-barrel minigun pair on the Little Bird's weapon bar: a stream of 7.62 mm along the nose, left and right in turn. */
+    MINIGUN("minigun", "ammo_762x51", 1500, 1200, 9f, 0.5f, 840f, 1.3f, 110f, null),
     TACTICAL("tactical_missile", "tactical_missile", 4, 10, 0f, 0f, 0.6f, 0f, 0f, ShellEntity.Kind.BALLISTIC);
 
     /** Shortest and longest distance the tactical missile can be sent (blocks). */
@@ -130,12 +132,12 @@ public enum VehicleWeapon {
 
     /** Fixed to the airframe: fires along the nose (within a small cone), not where the turret points. */
     public boolean fixedForward() {
-        return this == HYDRA || this == GAU8 || this == JET_GUN;
+        return this == HYDRA || this == GAU8 || this == JET_GUN || this == MINIGUN;
     }
 
     /** Carried in pairs under the wings (or in the bay): left and right in turn. */
     public boolean paired() {
-        return this == HYDRA || this == AAM || this == BOMB || this == BOMB_BAY || this == ATGM;
+        return this == HYDRA || this == AAM || this == BOMB || this == BOMB_BAY || this == ATGM || this == MINIGUN;
     }
 
     /** Free-fall bombs: let go with the aircraft's own speed, no push of their own. */

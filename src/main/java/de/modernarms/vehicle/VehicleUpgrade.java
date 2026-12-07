@@ -65,6 +65,8 @@ public enum VehicleUpgrade {
     /** Decoy flare dispensers (reload key): guided missiles in the air lose their lock. */
     HELI_FLARES(VehicleType.HELICOPTER, 3, "flare_dispenser", List.of("upg_flares")),
     /** Fuel cells along the fuselage: +120 litres. */
+    /** Flare dispensers on the tail boom of the Little Bird. */
+    LITTLE_BIRD_FLARES(VehicleType.LITTLE_BIRD, 0, "flare_dispenser", List.of("upg_flares")),
     HELI_FUEL(VehicleType.HELICOPTER, 4, "sponson_tanks", List.of("upg_fuel")),
 
     /** Smoke dischargers on the roof corners. */

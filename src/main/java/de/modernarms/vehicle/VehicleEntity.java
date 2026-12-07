@@ -351,7 +351,7 @@ public class VehicleEntity extends Entity {
 
     public int smokeSalvos() { return entityData.get(SMOKE); }
 
-    public boolean hasFlares() { return has(VehicleUpgrade.HELI_FLARES) || type.jet(); }
+    public boolean hasFlares() { return hasKit("flare_dispenser") || type.jet(); }
 
     /** Salvos the smoke dischargers or flare dispensers hold. */
     public int smokeCapacity() { return hasFlares() ? FLARE_SALVOS : SMOKE_SALVOS; }
@@ -2132,6 +2132,13 @@ public class VehicleEntity extends Entity {
             int side = shotsFired++ % 2 == 0 ? -1 : 1;
             muzzle = worldPoint(type.at(side * 1.55, 0.52, 0.7));
             aim = driver.getLookAngle();
+        } else if (type.aircraft && type.mounted(w)) {
+            // its own station either side of the airframe: left and right in turn, along the nose
+            VehicleType.Mount m = type.mountFor(w);
+            Vec3 at = m.pivot();
+            if (w.paired()) at = new Vec3((shotsFired++ % 2 == 0 ? -1 : 1) * Math.abs(at.x), at.y, at.z);
+            muzzle = worldPoint(at.add(0, 0, m.muzzle()));
+            aim = w.fixedForward() ? fixedAim(driver.getYRot(), driver.getXRot()) : driver.getLookAngle();
         } else if (type.aircraft && (w.fixedForward() || w == VehicleWeapon.ATGM)) {
             // wing stations, left and right in turn: rockets along the nose, missiles off the rails towards the sight line
             int side = shotsFired++ % 2 == 0 ? -1 : 1;
@@ -2289,14 +2296,19 @@ public class VehicleEntity extends Entity {
                     new de.modernarms.network.RecoilPayload(kick, (random.nextFloat() - 0.5f) * 0.4f));
             return;
         }
-        boolean coax = w == VehicleWeapon.COAX;
+        boolean coax = w == VehicleWeapon.COAX || w == VehicleWeapon.MINIGUN;
         BulletEntity b = new BulletEntity(sl, driver, w.damage, w.armorPen, 1.5f, w.range, 0.25f);
         b.setDiameter(coax ? 7.62f : 12.7f);
         if (w == VehicleWeapon.HMG) b.setSuppressive();
         if (shotsFired++ % (coax ? 5 : 4) == 0) b.setKind(AmmoKind.TRACER);
         b.launch(muzzle, dir, w.velocity);
         sl.addFreshEntity(b);
-        if (coax) GunServerHandler.playShotSound(sl, driver, Guns.PKM, ModSounds.shot(Guns.PKM), 4f, false,
+        if (w == VehicleWeapon.MINIGUN) {
+            // one long buzz rather than single shots: a sound every other round, pitched up from the GAU-8
+            if (shotsFired % 2 == 0) sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.GAU8.get(), SoundSource.PLAYERS, 5f,
+                    1.55f + random.nextFloat() * 0.1f);
+            de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
+        } else if (coax) GunServerHandler.playShotSound(sl, driver, Guns.PKM, ModSounds.shot(Guns.PKM), 4f, false,
                 0.95f + random.nextFloat() * 0.1f);
         else GunServerHandler.playShotSound(sl, driver, Guns.BARRETT_M82, ModSounds.VEHICLE_HMG.get(), 7f, false,
                 0.95f + random.nextFloat() * 0.1f);

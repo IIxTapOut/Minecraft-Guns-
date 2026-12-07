@@ -1030,7 +1030,7 @@ def refinery_model(lit, level):
 def main():
     for name, (rows, pal) in ICONS.items():
         gi.save_tex(name, gi.icon(rows, pal, seed=len(name)))
-    for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'missile_truck', 'attack_helicopter', 'hmg_tripod', 'mortar',
+    for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'missile_truck', 'little_bird', 'attack_helicopter', 'hmg_tripod', 'mortar',
                 'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav', 'patrol_boat', 'landing_craft', 'predator', 'a10', 'f35',
                 'eurofighter', 'b21', 'ac130'):
         gi.wjson(f'models/item/{vid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'modernarms:item/{vid}'}})

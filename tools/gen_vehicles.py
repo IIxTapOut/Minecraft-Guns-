@@ -25,6 +25,7 @@ U = 32  # model units per block
 # Aircraft are built at player-fit proportions and then brought up to the size of the ground vehicles (which are
 # some 85-100 % of the real thing: jeep, tank, IFV): k times, about their origin; cockpits stay at human scale.
 # (The same factors are in VehicleType: .scale(...))
+LITTLE_BIRD_K = 1.4
 HELI_K, PREDATOR_K, A10_K, F35_K, EF_K, B21_K, AC130_K = 1.5, 1.3, 1.6, 1.55, 1.5, 3.6, 3.0
 
 # ------------------------------------------------------------------ geometry
@@ -1702,6 +1703,111 @@ def helicopter():
     return scale_vehicle(root, HELI_K), Painter('attack_helicopter', 'heli')
 
 
+def little_bird():
+    """Light attack/transport helicopter after the AH-6: a small egg-shaped cabin with two pilots side by side and
+    no doors, outboard benches over the skids for four more, a slim tail boom with a T-tail, a five-blade rotor, and
+    on the weapon bar either side a six-barrel minigun and a seven-tube rocket pod."""
+    root = Part('root')
+    body = root.child('body')
+    can = root.child('canopy')
+    # ---- cabin: floor, rear bulkhead, roof, door frames (doors off), nose
+    body.b(-0.72, 0.72, 0.55, 0.62, -0.45, 1.62, 'paint')            # floor
+    body.b(-0.7, 0.7, 0.62, 1.95, -0.48, -0.36, 'paint')              # rear bulkhead
+    body.b(-0.68, 0.68, 1.95, 2.06, -0.48, 1.25, 'paint')             # roof
+    body.sym(0.66, 0.74, 0.55, 0.78, -0.48, 1.62, 'paint')            # sills
+    body.sym(0.64, 0.74, 0.62, 2.0, 1.4, 1.5, 'paint')                # front door posts
+    body.sym(0.64, 0.74, 0.62, 2.0, -0.48, -0.36, 'paint')            # rear door posts
+    body.sym(0.62, 0.7, 1.85, 1.98, -0.4, 1.45, 'paint')              # roof rails
+    # nose: rounded in steps, the chin under the windscreen
+    body.b(-0.62, 0.62, 0.58, 0.98, 1.5, 1.86, 'paint')
+    body.b(-0.5, 0.5, 0.62, 0.92, 1.86, 2.02, 'paint')
+    body.b(-0.36, 0.36, 0.68, 0.86, 2.02, 2.1, 'paint')
+    body.b(-0.04, 0.04, 0.98, 1.96, 1.84, 1.92, 'dark')               # windscreen centre post
+    # windscreen and roof panes (glass: hidden from inside)
+    can.b(-0.6, -0.04, 0.98, 1.78, 1.84, 1.88, 'glass')
+    can.b(0.04, 0.6, 0.98, 1.78, 1.84, 1.88, 'glass')
+    can.b(-0.62, 0.62, 1.78, 1.92, 1.6, 1.84, 'glass')
+    can.b(-0.62, 0.62, 1.92, 2.0, 1.25, 1.6, 'glass')
+    can.sym(0.6, 0.64, 0.98, 1.78, 1.5, 1.84, 'glass')                # side panes of the nose
+    can.sym(0.6, 0.64, 0.62, 0.96, 1.5, 1.84, 'glass')                # chin windows
+    # inside: instrument panel, sticks, two seats
+    body.b(-0.6, 0.6, 1.0, 1.18, 1.48, 1.78, 'dark')
+    body.b(-0.56, 0.56, 1.18, 1.22, 1.5, 1.6, 'black')
+    for x in (-0.35, 0.35):
+        body.b(x - 0.02, x + 0.02, 0.62, 1.0, 1.25, 1.29, 'black')    # cyclic
+        body.b(x - 0.24, x + 0.24, 0.62, 0.76, 0.7, 1.15, 'cockpit')  # seat pan
+        body.b(x - 0.24, x + 0.24, 0.76, 1.45, 0.58, 0.68, 'cockpit') # seat back
+    # ---- engine bay and transmission fairing, tapering into the boom
+    body.b(-0.56, 0.56, 0.72, 1.92, -1.15, -0.48, 'paint')
+    body.b(-0.4, 0.4, 0.84, 1.8, -1.45, -1.15, 'paint')
+    body.b(-0.44, 0.44, 2.06, 2.3, -0.95, 0.75, 'paint')              # fairing on the roof
+    body.b(-0.3, 0.3, 2.3, 2.36, -0.7, 0.6, 'paint')
+    body.sym(0.44, 0.46, 2.1, 2.25, -0.6, -0.2, 'dark')               # intake grilles
+    body.b(-0.08, 0.08, 2.36, 2.48, 0.27, 0.43, 'steel')              # mast
+    body.b(-0.12, 0.12, 1.42, 1.64, -1.52, -1.45, 'black')            # exhaust
+    # ---- tail boom and T-tail
+    body.b(-0.16, 0.16, 1.38, 1.7, -2.9, -1.45, 'paint')
+    body.b(-0.13, 0.13, 1.44, 1.72, -4.4, -2.9, 'paint')
+    body.b(-0.11, 0.11, 1.48, 1.74, -4.75, -4.4, 'paint')
+    body.b(-0.04, 0.04, 1.74, 2.42, -4.78, -4.42, 'paint')             # upper fin
+    body.b(-0.04, 0.04, 2.3, 2.42, -4.95, -4.6, 'paint')
+    body.b(-0.04, 0.04, 1.05, 1.48, -4.72, -4.48, 'paint')             # lower fin with its skid
+    body.b(-0.03, 0.03, 1.0, 1.05, -4.95, -4.45, 'dark')
+    body.b(-0.74, 0.74, 2.4, 2.46, -4.85, -4.55, 'paint')              # stabiliser on top of the fin
+    body.sym(0.7, 0.76, 2.2, 2.62, -4.9, -4.55, 'paint')               # end plates
+    body.b(-0.16, -0.1, 1.68, 1.82, -4.62, -4.48, 'dark')              # tail rotor gearbox
+    # ---- skids: two crosstubes, the runners turned up in front
+    for z in (1.05, -0.55):
+        body.b(-0.95, 0.95, 0.42, 0.5, z - 0.05, z + 0.05, 'dark')
+        body.sym(0.86, 0.94, 0.06, 0.46, z - 0.05, z + 0.05, 'dark')
+    body.sym(0.84, 0.96, 0.0, 0.08, -1.1, 1.9, 'dark')
+    body.sym(0.84, 0.96, 0.08, 0.2, 1.9, 2.05, 'dark')
+    # ---- outboard benches for four
+    body.sym(0.74, 1.32, 0.82, 0.88, -0.75, 1.15, 'dark')
+    body.sym(1.26, 1.32, 0.88, 0.95, -0.75, 1.15, 'dark')              # lip
+    for z in (-0.6, 0.95):
+        body.sym(1.18, 1.24, 0.5, 0.82, z - 0.04, z + 0.04, 'dark')    # brackets down to the crosstube
+    body.sym(0.95, 1.3, 0.46, 0.52, -0.64, 1.1, 'dark')
+    # ---- weapon bar: minigun inboard, rocket pod outboard
+    body.sym(0.74, 2.15, 0.58, 0.66, 0.15, 0.32, 'dark')
+    for sg in (-1, 1):
+        x = sg * 1.58
+        body.b(x - 0.11, x + 0.11, 0.38, 0.6, -0.15, 0.6, 'dark')     # minigun housing and motor
+        body.cyl_z(f'mg_{"l" if sg < 0 else "r"}', x, 0.48, 0.95, 0.075, 0.7, 'dark', n=3)
+        body.b(x - 0.08, x + 0.08, 0.4, 0.56, 1.28, 1.31, 'black')
+        body.b(x - 0.04 + sg * 0.12, x + 0.04 + sg * 0.12, 0.4, 0.56, -0.15, 0.2, 'dark')   # feed chute
+        x = sg * 2.0
+        body.cyl_z(f'pod_{"l" if sg < 0 else "r"}', x, 0.5, 0.35, 0.21, 1.4, 'paint', n=4)
+        body.b(x - 0.15, x + 0.15, 0.35, 0.65, 1.05, 1.06, 'black')
+        body.b(x - 0.15, x + 0.15, 0.35, 0.65, -0.36, -0.35, 'black')
+    # main rotor: hub and five blades
+    rot = root.child('rotor_main', (0, 2.52, 0.35))
+    rot.b(-0.16, 0.16, 2.48, 2.6, 0.19, 0.51, 'dark')
+    rot.b(-0.06, 0.06, 2.6, 2.68, 0.29, 0.41, 'steel')
+    for k in range(5):
+        bl = rot.child(f'blade_{k}', (0, 2.52, 0.35), (0, k * 72.0, 0))
+        bl.b(0.15, 1.9, 2.52, 2.56, 0.25, 0.45, 'dark')
+        bl.b(1.9, 3.45, 2.52, 2.56, 0.25, 0.45, 'dark')
+        bl.b(3.45, 3.6, 2.52, 2.56, 0.25, 0.45, 'tip')
+    # tail rotor on the left of the boom, spinning about the x axis
+    tr = root.child('rotor_tail', (-0.2, 1.75, -4.55))
+    tr.b(-0.24, -0.16, 1.71, 1.79, -4.59, -4.51, 'steel')
+    for k, ang in enumerate((0.0, 90.0)):
+        bl = tr.child(f'tblade_{k}', (-0.2, 1.75, -4.55), (ang, 0, 0))
+        bl.b(-0.22, -0.18, 1.2, 2.3, -4.6, -4.5, 'dark')
+        bl.b(-0.22, -0.18, 2.2, 2.3, -4.6, -4.5, 'tip')
+        bl.b(-0.22, -0.18, 1.2, 1.3, -4.6, -4.5, 'tip')
+    # ---- upgrades
+    fl = root.child('upg_flares')
+    for sg in (-1, 1):
+        x0, x1 = sorted((sg * 0.16, sg * 0.26))
+        fl.b(x0, x1, 1.4, 1.72, -2.4, -2.0, 'dark')
+        for z in (-2.32, -2.17):
+            for y in (1.46, 1.6):
+                fl.b(x0 - 0.01 if sg < 0 else x1, x0 if sg < 0 else x1 + 0.01, y, y + 0.08, z, z + 0.1, 'black')
+    return scale_vehicle(root, LITTLE_BIRD_K), Painter('little_bird', 'nato_black')
+
+
 def hmg_tripod():
     """Browning .50 cal on a low three-legged mount, ammunition box on the left of the cradle."""
     root = Part('root')
@@ -3083,7 +3189,7 @@ def ac130():
 
 
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck, 'missile_truck': missile_truck,
-            'attack_helicopter': helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
+            'attack_helicopter': helicopter, 'little_bird': little_bird, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
             'predator': predator, 'a10': a10, 'f35': f35,

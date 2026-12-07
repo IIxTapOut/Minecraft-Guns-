@@ -732,5 +732,8 @@
   "hud.modernarms.missile.raising": "Raising launch container: %s %%",
   "hud.modernarms.missile.ready": "Ready to launch - fire",
   "message.modernarms.missile.no_target": "No valid target for the missile",
-  "message.modernarms.missile.not_raised": "Launch container not raised - stop and wait"
+  "message.modernarms.missile.not_raised": "Launch container not raised - stop and wait",
+  "item.modernarms.little_bird": "AH-6 Light Helicopter",
+  "entity.modernarms.little_bird": "AH-6 Light Helicopter",
+  "vehicle_weapon.modernarms.minigun": "7.62 mm Miniguns"
 }

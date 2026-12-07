@@ -250,6 +250,95 @@ public final class DevAutoTest {
         });
     }
 
+    /** AH-6 Little Bird: on the ground, then in the air with troops on the benches, miniguns and rockets. */
+    private static void littleBirdScenes() {
+        var LB = de.modernarms.vehicle.VehicleType.LITTLE_BIRD;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnVehicle(lvl, LB, 0.5, 12.5, 210f, de.modernarms.vehicle.VehicleUpgrade.LITTLE_BIRD_FLARES);
+                look(sp, 9.5, -57.0, 3.0, 0.5, -59.0, 12.5);
+            });
+        });
+        step(40, mc -> shot(mc, "lb"));
+        step(5, mc -> server(mc, sp -> look(sp, -9.0, -56.5, 22.5, 0.5, -59.0, 12.5)));
+        step(25, mc -> shot(mc, "lb_rear"));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int i = 0; i < 5; i++) {
+                var husk = EntityType.HUSK.create(lvl);
+                husk.moveTo(-4 + i * 2, -60, 75, 0, 0);
+                husk.setNoAi(true);
+                lvl.addFreshEntity(husk);
+            }
+            var v = find(sp, e -> e.type == LB);
+            v.moveTo(0.5, -60, 10.5, 0f, 0f);
+            sp.teleportTo(lvl, 0.5, -60, 8.0, 0f, 0f);
+        }));
+        step(10, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            var v = find(sp, e -> e.type == LB);
+            sp.startRiding(v, true);
+            for (int i = 0; i < 5; i++) {
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(sp.serverLevel());
+                s.moveTo(v.getX(), v.getY(), v.getZ());
+                s.setNoAi(true);
+                sp.serverLevel().addFreshEntity(s);
+                s.startRiding(v, true);
+            }
+        }));
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setYRot(0f);
+            mc.player.setXRot(10f);
+        });
+        step(110, mc -> key(mc.options.keyJump, true));
+        step(30, mc -> {
+            key(mc.options.keyJump, false);
+            key(mc.options.keyUp, true);
+        });
+        step(15, mc -> {
+            key(mc.options.keyUp, false);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(140f);
+            mc.player.setXRot(15f);
+        });
+        step(10, mc -> shot(mc, "lb_flight"));
+        step(30, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(12f);
+        });
+        step(80, mc -> {
+            mc.player.setYRot(0f);
+            mc.player.setXRot(12f);
+            shot(mc, "lb_cockpit");
+        });
+        step(2, mc -> key(mc.options.keyAttack, true));
+        step(8, mc -> shot(mc, "lb_minigun"));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(5, mc -> server(mc, sp -> ((de.modernarms.vehicle.VehicleEntity) sp.getVehicle()).cycleWeapon(sp)));
+        step(5, mc -> key(mc.options.keyAttack, true));
+        step(6, mc -> shot(mc, "lb_rockets"));
+        step(2, mc -> key(mc.options.keyAttack, false));
+        step(20, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(200f);
+            mc.player.setXRot(10f);
+        });
+        step(10, mc -> shot(mc, "lb_side"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void m32Scenes() {
         gunScenes("m32", new String[]{"m32", "m320"}, new int[]{16, 40});
         step(10, mc -> {
@@ -3208,6 +3297,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("missile")) {
             missileScenes();
+            return;
+        }
+        if (SCENE.equals("littlebird")) {
+            littleBirdScenes();
             return;
         }
         if (SCENE.equals("m32")) {

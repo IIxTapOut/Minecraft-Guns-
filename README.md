@@ -410,6 +410,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Kampfpanzer** | Kommandant/Fahrer und Richtschütze im Turm + 2 außen auf dem Heck | 120-mm-Kanone (AP oder HE), koaxiales MG 7,62 mm | 400 (480 mit ERA) | schwer | 25 % (19 %) | 200 l |
 | **Raketenwerfer** (6×6-LKW) | 2, geschützt in der Kabine | Werfer mit 12 Rohren für Artillerieraketen | 180 (240 mit Panzerkabine) | keine (Bausatz: leicht) | 90 % (68 %) | 180 l |
 | **Kampfhubschrauber** | 2 im Tandem-Cockpit, geschützt | 30-mm-Bordkanone im Kinnturm, 70-mm-Raketen (optional Lenkraketen) | 160 (220 mit Cockpitpanzerung) | leicht (Bausatz: mittel) | 90 % (72 %) | 240 l |
+| **Leichter Hubschrauber AH-6** | 6 (2 Piloten, 4 außen auf den Bänken), offen | 2 Miniguns 7,62 mm und 70-mm-Raketen | 90 | keine | 100 % | 150 l |
 | **MRAP** | 6 (Fahrer, Schütze an der Waffenstation, 4 hinten), alle geschützt | Waffenstation: .50 BMG und 40-mm-Granatwerfer | 170 | leicht | 40 % | 120 l |
 | **Spähwagen Fennek** | 3, geschützt | Waffenstation: 40-mm-Granatwerfer und .50 BMG | 110 | leicht | 60 % | 90 l |
 | **Radpanzer Stryker MGS** (8×8) | 3, geschützt | 105-mm-Kanone (AP oder HE), koaxiales MG | 220 (260 mit Gitter) | mittel | 50 % (40 %) | 170 l |
@@ -690,6 +691,19 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 * Bau: `Rotorblatt ×3` / `Glasscheibe Motor Glasscheibe` / `Panzerplatte Bauplan Panzerplatte` (Bauplan
   **Panzerfahrzeuge**). Rotorblatt = 3 Eisenbarren diagonal.
 
+**Leichter Hubschrauber AH-6** (angelehnt an den Little Bird)
+* Klein, schnell und wendig: fliegt wie der Kampfhubschrauber (Leertaste/Strg steigen und sinken, W/S neigen,
+  A/D drehen), läuft aber schneller hoch, beschleunigt flotter und kommt auf ~125 km/h. Dafür hält er wenig aus
+  (90 Lebenspunkte, keine Panzerung) – Gewehrfeuer trifft die Besatzung durch die offenen Türen.
+* **Plätze:** 2 Piloten vorn, 4 Mitfahrer auf den **Außenbänken** links und rechts – ideal, um einen Trupp
+  Soldaten schnell abzusetzen. Mitfahrer können von den Bänken aus mit ihren eigenen Waffen schießen.
+* **Waffen (Pilot):** Linksklick feuert, die Waffentaste wechselt.
+  * **Miniguns 7,62 mm** links und rechts am Waffenträger, fest nach vorn, sehr hohe Feuerrate (1500 Schuss an Bord).
+  * **70-mm-Raketen** aus den äußeren Behältern im Wechsel (wie beim Kampfhubschrauber).
+* Munition: **7,62×51-Patronen** für die Miniguns, 70-mm-Raketen.
+* Bau: `Rotorblatt ×3` / `Glasscheibe Motor Glasscheibe` / `Eisenblock – Eisenblock` (kein Bauplan nötig).
+* Umbau: **Täuschkörperwerfer** am Heckausleger (**R**, wie beim Kampfhubschrauber).
+
 **Raketenwerfer (Artillerie)**
 * Schau mit dem Fadenkreuz auf den Boden, wo die Raketen einschlagen sollen: Der Werfer schwenkt selbst
   dorthin und **errechnet die Rohrerhöhung** für die Entfernung (Reichweite etwa **250 Blöcke**). Der Kreis
@@ -732,6 +746,7 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 | Kampfhubschrauber | Mastvisier mit Wärmebild | Kugel über dem Rotor: Nachtsicht für den Piloten, Lebewesen in Blickrichtung (bis ~100 Blöcke) leuchten auf |
 | Kampfhubschrauber | Täuschkörperwerfer | **R** stößt Täuschkörper aus: Lenkraketen in bis zu 48 Blöcken verlieren ihr Ziel. 6 Salven, Nachladen mit Täuschkörpern |
 | Kampfhubschrauber | Rumpf-Zusatztanks | +120 l |
+| AH-6 | Täuschkörperwerfer | am Heckausleger, wie beim Kampfhubschrauber |
 | MRAP / Fennek / Stryker / Gepard | Nebelwurfanlage | wie beim Kampfpanzer |
 | MRAP | Suchscheinwerfer | auf dem Dach |
 | Fennek / Gepard | Tarnnetz | wie beim Kampfpanzer |
@@ -866,7 +881,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 143 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 144 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -879,6 +894,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=crew` ein Soldat fährt den Jeep und fliegt den Hubschrauber, du als Schütze mit G-Befehlen und Platztausch,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
+  `-Pscene=littlebird` der AH-6 mit Soldaten auf den Bänken, Minigun- und Raketenfeuer und Cockpit,
   `-Pscene=missile` der schwere Raketenwerfer: Behälter aufrichten, Start und Einschlag 300 Blöcke weiter,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,
   `-Pscene=drone` Bodenstation, Drohnenkamera mit HUD, Zoom, Wärmebild und Hellfire-Angriff,

@@ -1021,6 +1021,51 @@ public class VehicleGameTests {
         });
     }
 
+    /**
+     * AH-6: six aboard (two pilots, four on the benches), no gunner - the pilot has both weapons and switches between
+     * them; miniguns and rockets leave their own stations either side, in turn. Flare dispensers fit.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "little_bird")
+    public static void littleBirdPilotFiresMinigunsAndRocketsFromBothSides(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity v = spawn(h, VehicleType.LITTLE_BIRD, new Vec3(4.5, 2, 4.5), 0f);
+        ServerPlayer p = player(h);
+        h.assertTrue(VehicleType.LITTLE_BIRD.seats.size() == 6 && VehicleType.LITTLE_BIRD.gunnerSeat < 0, "six seats, the pilot shoots");
+        h.assertTrue(VehicleType.LITTLE_BIRD.sight == VehicleType.Sight.NONE, "the pilot keeps the cockpit view");
+        h.assertTrue(v.weapons().equals(java.util.List.of(VehicleWeapon.MINIGUN, VehicleWeapon.HYDRA)), "miniguns and rockets");
+        use(v, p, new ItemStack(ModItems.AMMO.get(de.modernarms.gun.Caliber.C762X51).get(), 64));
+        use(v, p, new ItemStack(ModItems.ROCKET_70MM.get(), 6));
+        h.assertTrue(v.getAmmo(VehicleWeapon.MINIGUN) == 64 && v.getAmmo(VehicleWeapon.HYDRA) == 6, "loaded: " + v.getAmmo(VehicleWeapon.MINIGUN));
+        use(v, p, new ItemStack(VehicleUpgrade.LITTLE_BIRD_FLARES.item()));
+        h.assertTrue(v.hasFlares(), "flare dispensers fit");
+        p.startRiding(v, true);
+        p.setYRot(0f);
+        p.setXRot(5f);
+        h.runAfterDelay(5, () -> v.setFiring(true));
+        h.runAfterDelay(15, () -> {
+            v.setFiring(false);
+            int left = v.getAmmo(VehicleWeapon.MINIGUN);
+            h.assertTrue(left <= 64 - 8 && left >= 64 - 12, "twenty rounds a second: " + left);
+            v.cycleWeapon(p);
+            h.assertTrue(v.currentWeapon() == VehicleWeapon.HYDRA, "the pilot switches to the rockets");
+        });
+        java.util.List<Vec3> launches = new java.util.ArrayList<>();
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        h.onEachTick(() -> {
+            for (ShellEntity sh : h.getLevel().getEntitiesOfClass(ShellEntity.class, v.fullBounds().inflate(4))) {
+                if (sh.kind() == ShellEntity.Kind.ROCKET_70MM && seen.add(sh.getId())) launches.add(sh.position());
+            }
+        });
+        h.runAfterDelay(20, () -> v.setFiring(true));
+        h.runAfterDelay(26, () -> {
+            v.setFiring(false);
+            h.assertTrue(launches.size() >= 2, "two rockets: " + launches.size());
+            Vec3 a = launches.get(0).subtract(v.position()), b = launches.get(1).subtract(v.position());
+            h.assertTrue(a.x * b.x < 0 && Math.abs(a.x) > 1.5 && Math.abs(b.x) > 1.5, "outboard pods, left then right: " + a + " " + b);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = RANGE, timeoutTicks = 60)
     public static void helicopterUpgradesAndFlares(GameTestHelper h) {
         VehicleEntity v = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 6.5), 0f);

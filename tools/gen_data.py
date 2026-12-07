@@ -1428,3 +1428,18 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in MISSILE.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- AH-6 Little Bird
+shaped('little_bird', ['BBB', 'GEG', 'I I'], {'B': M('rotor_blade'), 'G': 'minecraft:glass_pane', 'E': M('engine'), 'I': X}, M('little_bird'))
+LITTLE = {
+    'item.modernarms.little_bird': ('Leichter Hubschrauber AH-6', 'AH-6 Light Helicopter'),
+    'entity.modernarms.little_bird': ('Leichter Hubschrauber AH-6', 'AH-6 Light Helicopter'),
+    'vehicle_weapon.modernarms.minigun': ('Miniguns 7,62 mm', '7.62 mm Miniguns'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in LITTLE.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
