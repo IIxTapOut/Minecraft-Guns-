@@ -440,6 +440,7 @@
   "hud.modernarms.vehicle.rotor_spool": "Rotor spinning up: %s%%",
   "hud.modernarms.vehicle.heli_controls": "Space: climb · Sprint: descend · W/S: forward/back · A/D: turn",
   "subtitles.modernarms.heli_rotor": "Helicopter",
+  "subtitles.modernarms.uh60_rotor": "Transport helicopter",
   "subtitles.modernarms.heli_start": "Turbine starts",
   "subtitles.modernarms.chain_gun": "Chain gun fires",
   "subtitles.modernarms.heli_rocket": "Rocket fires",

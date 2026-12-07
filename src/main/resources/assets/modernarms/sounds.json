@@ -1083,6 +1083,15 @@
       }
     ]
   },
+  "uh60_rotor": {
+    "subtitle": "subtitles.modernarms.uh60_rotor",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/uh60_rotor",
+        "attenuation_distance": 144
+      }
+    ]
+  },
   "heli_start": {
     "subtitle": "subtitles.modernarms.heli_start",
     "sounds": [

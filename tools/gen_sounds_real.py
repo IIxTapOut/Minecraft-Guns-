@@ -631,6 +631,37 @@ def jets():
         save(f'vehicle/gau8_{i}', master(tail(x, 0.6, 0.2, lp=1500, seed=i + 90), peak=0.95, drive=1.8, hp=40, length=0.5))
 
 
+def transport_helicopter():
+    """UH-60 rotor loop: four big, heavy blades turning slower than the attack helicopter's, so a deeper, slower
+    "wop" with a long low thump and less slap, a broad rumble of rotor wash and two turbines whining lower."""
+    rng = np.random.default_rng(97)
+    secs, rate = 2.0, 8.5
+    n = int(secs * SR)
+    nb = int(round(secs * rate))
+    period = n / nb
+    loop = np.zeros(n)
+    tt = np.arange(int(0.14 * SR)) / SR
+    for k in range(nb):
+        # each blade pass: a deep thump that sags in pitch, a soft swish of air behind it
+        thump = np.sin(2 * np.pi * (48 + 26 * np.exp(-tt * 45)) * tt) * np.exp(-tt * 26)
+        body = np.sin(2 * np.pi * 96 * tt) * np.exp(-tt * 40) * 0.35
+        slap = filt(rng.standard_normal(len(tt)), 'bandpass', [180, 900]) * np.exp(-tt * 55)
+        g = (1.0 + 0.06 * rng.standard_normal()) * (thump + body) + (0.32 + 0.08 * rng.random()) * slap
+        a = int(k * period + rng.uniform(-0.002, 0.002) * SR)
+        idx = (a + np.arange(len(g))) % n
+        loop[idx] += g
+    # the rotor wash: low broadband rumble, periodic over the loop
+    wash = rng.standard_normal(n)
+    f = np.abs(np.fft.fftfreq(n, 1 / SR))
+    wash = np.real(np.fft.ifft(np.fft.fft(wash) * (f < 450) * (f > 25)))
+    t = np.arange(n) / SR
+    # twin turbines, lower and a touch apart, with the gearbox hum underneath
+    whine = (np.sin(2 * np.pi * 1450 * t) + 0.7 * np.sin(2 * np.pi * 1458.5 * t) + 0.25 * np.sin(2 * np.pi * 2900 * t))
+    hum = np.sin(2 * np.pi * 210 * t) * 0.5 + np.sin(2 * np.pi * 420 * t) * 0.2
+    out = loop / np.abs(loop).max() + 0.42 * wash / np.abs(wash).max() + 0.035 * whine + 0.05 * hum
+    save_loop('vehicle/uh60_rotor', 0.82 * out / np.abs(out).max())
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -674,6 +705,9 @@ def main():
         return
     if sys.argv[1:] == ['helicopter']:
         helicopter()
+        return
+    if sys.argv[1:] == ['transportheli']:
+        transport_helicopter()
         return
     G = guns()
     early_guns()

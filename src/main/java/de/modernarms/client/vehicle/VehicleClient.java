@@ -474,7 +474,7 @@ public final class VehicleClient {
         private final VehicleEntity v;
 
         EngineSound(VehicleEntity v) {
-            super(v.type.handheld ? ModSounds.FPV_BUZZ.get() : v.type.jet() ? ModSounds.ENGINE_JET.get() : v.type.fixedWing ? ModSounds.ENGINE_JEEP.get() : v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
+            super(v.type.handheld ? ModSounds.FPV_BUZZ.get() : v.type.jet() ? ModSounds.ENGINE_JET.get() : v.type.fixedWing ? ModSounds.ENGINE_JEEP.get() : v.type == de.modernarms.vehicle.VehicleType.TRANSPORT_HELICOPTER ? ModSounds.UH60_ROTOR.get() : v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
                     SoundSource.NEUTRAL, v.getRandom());
             this.v = v;
             this.looping = true;

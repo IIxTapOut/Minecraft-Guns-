@@ -731,6 +731,7 @@ for s_ in sounds['mortar_fire']['sounds']: s_['attenuation_distance'] = 96
 snd('mortar_whistle', [f'vehicle/mortar_whistle_{i}' for i in range(1, 3)], 'mortar_whistle')
 for s_ in sounds['mortar_whistle']['sounds']: s_['attenuation_distance'] = 64
 sounds['heli_rotor'] = {'subtitle': f'subtitles.{MOD}.heli_rotor', 'sounds': [{'name': f'{MOD}:vehicle/heli_rotor', 'attenuation_distance': 128}]}
+sounds['uh60_rotor'] = {'subtitle': f'subtitles.{MOD}.uh60_rotor', 'sounds': [{'name': f'{MOD}:vehicle/uh60_rotor', 'attenuation_distance': 144}]}
 sounds['heli_start'] = {'subtitle': f'subtitles.{MOD}.heli_start', 'sounds': [{'name': f'{MOD}:vehicle/heli_start', 'attenuation_distance': 64}]}
 sounds['engine_jet'] = {'subtitle': f'subtitles.{MOD}.engine_jet', 'sounds': [{'name': f'{MOD}:vehicle/engine_jet', 'attenuation_distance': 160}]}
 sounds['fpv_buzz'] = {'subtitle': f'subtitles.{MOD}.fpv_buzz', 'sounds': [{'name': f'{MOD}:vehicle/fpv_buzz', 'attenuation_distance': 32}]}
@@ -913,6 +914,7 @@ VEH = {
     'hud.modernarms.vehicle.heli_controls': ('Leertaste: steigen · Sprinten: sinken · W/S: vor/zurück · A/D: drehen',
                                             'Space: climb · Sprint: descend · W/S: forward/back · A/D: turn'),
     'subtitles.modernarms.heli_rotor': ('Hubschrauber', 'Helicopter'),
+    'subtitles.modernarms.uh60_rotor': ('Transporthubschrauber', 'Transport helicopter'),
     'subtitles.modernarms.heli_start': ('Turbine startet', 'Turbine starts'),
     'subtitles.modernarms.chain_gun': ('Bordkanone feuert', 'Chain gun fires'),
     'subtitles.modernarms.heli_rocket': ('Rakete zischt los', 'Rocket fires'),

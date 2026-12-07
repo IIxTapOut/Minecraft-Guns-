@@ -64,6 +64,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ROCKET_SALVO = reg("rocket_salvo");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHELL_IMPACT = reg("shell_impact");
     public static final DeferredHolder<SoundEvent, SoundEvent> HELI_ROTOR = reg("heli_rotor");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UH60_ROTOR = reg("uh60_rotor");
     public static final DeferredHolder<SoundEvent, SoundEvent> FPV_BUZZ = reg("fpv_buzz");
     public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_CALL = reg("radio_call");
     public static final DeferredHolder<SoundEvent, SoundEvent> HELI_START = reg("heli_start");
