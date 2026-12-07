@@ -1438,8 +1438,7 @@ def hangar(p, x0, z0, x1, z1, number):
     p.set(x1 - 2, 0, z0 + 1, 'barrel', {'facing': 'up'})
     p.set(x1 - 2, 0, z0 + 2, 'barrel', {'facing': 'up'})
     p.set(x0 + 2, 0, z0 + 3, 'red_concrete')
-    sign_wall(p, mid, 3, z1 + 1, 'south', ['HANGAR %d' % number])
-    p.set(mid, 3, z1, CONC_D)
+    sign_wall(p, mid, int(Ri) + 1, z1 + 1, 'south', ['HANGAR %d' % number])   # on the arch over the opening
 
 
 def control_tower(p, x0, z0, x1, z1):
@@ -1566,6 +1565,11 @@ def airfield(level=1):
         p.set(x, 3, fz0, 'lantern')
     guard_tower(p, fx0 + 1, fz1 - 5, 'north')
     guard_tower(p, fx1 - 5, fz1 - 5, 'north')
+    # the rest of the field inside the fence: a level grass strip, as round a real runway
+    for x in range(fx0 + 1, fx1):
+        for z in range(fz0 + 1, fz1):
+            if (x, -1, z) not in p.blocks:
+                p.set(x, -1, z, 'grass_block')
     sign_wall(p, GATE_X - 5, 1, fz0 - 1, 'north', ['FLUGFELD', '', 'Rollverkehr', 'hat Vorrang'])
     return p
 
