@@ -10,6 +10,8 @@ Kampfpanzer, Schützenpanzer, Raketenwerfer, Kampfhubschrauber) mit Treibstoff, 
 dazu stationäre Waffen (schweres MG auf Dreibein, 81-mm-Mörser). Ausgelegt dafür, sich nahtlos in ein
 normales Vanilla-Survival einzufügen.
 
+Ideen und geplante Verbesserungen: [docs/IDEEN.md](docs/IDEEN.md)
+
 ## Installation
 1. Minecraft **1.21.1** mit **NeoForge 21.1.x** installieren.
 2. `modernarms-1.0.0.jar` (fertig gebaut in `dist/`) in den `mods`-Ordner legen.
@@ -430,8 +432,9 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Plattform in 5 m Höhe mit Brüstung und umlaufendem Sichtschlitz, Flachdach. Dazwischen **Kampfstände** aus
     Sandsäcken mit Schießscharte und Deckung.
   * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen aus Beton mit Sandsäcken, Schilder, Lampen und eine
-    **Schranke**, die oben steht. Ein Rechtsklick auf den rot-weißen Pfosten senkt sie über die Straße (dann kommt kein
-    Fahrzeug durch), ein zweiter hebt sie wieder.
+    **Schranke**, die oben steht. Ein Rechtsklick auf den rot-weißen Pfosten (oder den Schlagbaum) **schwenkt den
+    rot-weiß gestreiften Schlagbaum** wie eine echte Schranke langsam herunter bis auf den Auflagepfosten gegenüber
+    (dann kommt kein Fahrzeug durch), ein zweiter schwenkt ihn wieder hoch.
   * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zum hinteren Tor (Richtung Flugfeld),
     Querstraße aus **Betonplatten** mit gepflasterten Bordsteinen, Gehwege aus **Pflastersteinen**, Laternen,
     Streifenweg innen aus Betonplatten.
@@ -442,6 +445,10 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
 * **Bau-Menü am Lagetisch** (Rechtsklick): alle Gebäude des Masterplans mit Beschreibung und Materialkosten –
   was du dabeihast grün, was fehlt rot. Bezahlt wird aus dem Inventar (im Kreativmodus kostenlos), das Gebäude steht
   **sofort** auf seinem Bauplatz. Gebaute Gebäude sind markiert.
+  * **Erneuern:** Ein stehendes Gebäude lässt sich für die **halben Kosten** neu aufbauen – das repariert Schäden
+    (z. B. nach einem Angriff) und bringt es nach einem Mod-Update auf den neuesten Plan (so bekommt etwa ein altes
+    Munitionslager den neuen Look). Was in Kisten und Fässern liegt, bleibt erhalten. Geht nur für die oberste
+    Ausbaustufe eines Gebäudes (Fahrzeughalle 1 nicht, wenn Stufe 2 steht) und nicht für die Nachrüstungen.
   * **Fahrzeughalle** (256 Bruchstein, 48 Eisen, 16 Glas, 8 Redstone): Betonhalle mit drei Durchfahrten
     (9 × 12 × 7 innen, Tore 7 breit – Panzer, PzH 2000 und der lange Raketen-LKW passen rein), hochgerollte Rolltore,
     Warnstreifen, Prüfgrube, Werkbänke (Werkbank, Amboss, Schmiedetisch, Schleifstein, Waffenwerkbank, Kisten),
@@ -473,15 +480,20 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Querstraße, Regalen aus Fässern und Kisten und Paletten mit Versorgungskisten; an der Hauptstraße eine
     **Tankstelle** mit zwei Dieseltanks und zwei Zapfsäulen (Raffinerien, füllen Kanister) unter einem Dach;
     zwei Schiffscontainer im Hof.
-  * **Munitionslager** (160 Bruchstein, 128 Erde, 24 Eisen, 16 Schwarzpulver): ein Erdwall rundherum, offen zum
-    Abstellplatz, zwei Bunker unter Erde mit Stahltür und **Munitionskisten** (voll, zum Nachladen wie gewohnt),
-    davor ein markierter Platz zum Aufmunitionieren, Warnschilder und Löschposten.
+  * **Munitionslager** (192 Bruchstein, 64 Sand, 24 Eisen, 16 Schwarzpulver): ein Ring aus **HESCO-Barrieren**
+    rundherum, offen zum Abstellplatz, der ganze Platz aus Betonplatten. Zwei flache **Betonbunker** mit doppelter
+    Decke, Stahltür, Warnstreifen und **Munitionskisten** (voll, zum Nachladen wie gewohnt), zwischen und hinter den
+    Bunkern **T-Walls** als Splitterschutz; davor ein markierter Platz zum Aufmunitionieren, Warnschilder und
+    Löschposten.
   * **Sanitätsstation** (128 Bruchstein, 12 weiße Wolle, 8 roter Farbstoff, 12 Glas, 2 glitzernde Melonen):
     Krankenstation mit rotem Kreuz auf dem Dach, Betten an beiden Wänden, Behandlungsecke mit Braustand,
     Türen zur Hauptstraße und zu den Landeplätzen (MEDEVAC) mit Pflasterweg.
   * **Basis nachrüsten** (8 Eisen, 2 roter Farbstoff, 32 Steinziegel): für eine Basis, die mit einer älteren
-    Version gegründet wurde – legt die Straßen neu in Betonplatten und Pflaster, setzt die Torflügel ins Haupttor
-    und tauscht die alte Schranke aus Endstäben gegen die funktionierende. Neu gegründete Basen haben das schon.
+    Version gegründet wurde – legt die Straßen neu in Betonplatten und Pflaster und tauscht die alte Schranke aus
+    Endstäben gegen die funktionierende. Neu gegründete Basen haben das schon.
+  * **Basis nachrüsten: Tore** (16 Eisen, 4 Redstone, 2 Kolben): ebenfalls für ältere Basen – ersetzt die
+    Maschendraht-Torflügel vorne und hinten durch **Schiebetore** und die Schranke durch die schwenkende. Das Tor
+    zum Fahrzeugpark bekommt man mit **Erneuern** des Fahrzeugparks.
   * **Fahrzeugpark** (256 Bruchstein, 64 Kies, 48 Eisen, 8 gelber Farbstoff, 16 Kohle; nach der Fahrzeughalle):
     ein Anbau **westlich neben dem Lager**, direkt bei der Fahrzeughalle. Das Gelände wird erst planiert, dann
     entsteht ein eigenes umzäuntes Gelände mit Stacheldraht und **12 überdachten Stellplätzen** (12 × 5, Carport
@@ -531,31 +543,54 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   wie vielen Leuten und Fahrzeugen. Ein Trupp zu Fuß marschiert aufs Haupttor zu; je weiter die Basis ausgebaut ist,
   desto größer der Trupp, und dazu kommen Fahrzeuge, die vor dem Tor kreisen und kämpfen: ab 4 Gebäuden ein Jeep,
   ab 8 ein MRAP (ab „Normal“), ab 11 ein Schützenpanzer bzw. auf „Schwer“ ein Kampfpanzer. Eine Leiste oben zählt die
-  Angreifer; sind alle erledigt, ist der Angriff abgewehrt. In den Einstellungen abschaltbar („Angriffe auf die Basis“)
-  und die Tage dazwischen einstellbar.
+  Angreifer; sind alle erledigt, ist der Angriff abgewehrt.
+  * **Einstellen:** direkt am **Lagetisch** mit den Knöpfen **„Angriffe: An/Aus“** und **„Stärke“** (Leicht, Normal,
+    Stark, Extrem; das Menü zeigt auch, in wie vielen Tagen etwa der nächste Angriff kommt) – oder in den
+    Einstellungen („Angriffe auf die Basis“, „Stärke der Angriffe“, „Tage zwischen Angriffen“). **Leicht:** gut halb so
+    viele Söldner, Fahrzeuge erst bei einer großen Basis; **Stark:** anderthalbmal so viele, Fahrzeuge früher, ab 14
+    Gebäuden ein zweiter Jeep; **Extrem:** doppelt so viele (bis 24), Kampfpanzer auch auf „Normal“, dazu ein zweiter
+    Jeep und MRAP. Ändern dürfen das der Besitzer der Einzelspielerwelt und Operatoren.
+* **Keine Monster in der Basis:** Auf dem Gelände des Stützpunkts – Lager, Fahrzeugpark und Flugfeld, mit einem
+  Streifen von 12 Blöcken rundherum – erscheinen **keine Monster von selbst** (auch nicht in dunklen Hallen oder
+  nachts). Angreifer bei einem Angriff auf die Basis, Spawner und Spawn-Eier sind nicht betroffen. Abschaltbar in den
+  Einstellungen („Keine Monster in der Basis“).
 * **Stromversorgung** (96 Bruchstein, 40 Eisen, 16 Redstone, 16 Glowstone, 32 Kohle, 2 Kolben): ein Generatorhof
   hinter der Sanitätsstation mit zwei **Stromaggregaten**, Tank und Warnschild. Damit gehen **Flutlichtmasten** hoch:
   an Haupttor und hinterem Tor, an den Kreuzungen und am Abstellplatz, im Fahrzeugpark, an den Landeplätzen und am
   Vorfeld (beide Seiten der Bahn). Masten für Park, Landeplätze und Flugfeld kommen dazu, sobald das jeweilige Gebäude
   steht. **Nachts** und bei Gewitter laufen die Aggregate (Abgas, Brummen) und die Flutlichter leuchten den Boden aus,
-  dort spawnen keine Monster mehr. Werden beide Aggregate zerstört, ist die Basis dunkel. Flutlicht und Aggregat gibt es
+  Werden beide Aggregate zerstört, ist die Basis dunkel. Flutlicht und Aggregat gibt es
   auch als Block zum selbst Bauen (Flutlicht: `IGI`/` I ` mit Eisen und Glowstone).
-* **Tore** – alle aus Maschendraht-Torflügeln, ein Rechtsklick auf einen Flügel öffnet bzw. schließt das ganze Tor:
-  * **Haupttor** vorne an der Torwache (11 breit, steht offen; nachts zumachen hält Monster draußen),
+* **Tore** – alle als **Schiebetore**: Das Tor ist ein Maschendraht-Feld in einem Stahlrohrrahmen, zwei Blöcke hoch.
+  Ein Rechtsklick auf das Tor oder den olivgrünen **Antrieb** im Torpfosten (oder ein Redstone-Impuls) lässt es
+  **in einem Stück zur Seite fahren**: Beim Öffnen gleitet es in den Pfosten und verschwindet darin, beim Schließen
+  fährt es wieder heraus, bis es am Pfosten gegenüber anliegt (ein 11 breites Tor braucht gut 4 Sekunden). Steht
+  jemand oder ein Fahrzeug im Weg, hält es an und fährt weiter, sobald der Weg frei ist. Offen ist die ganze
+  Durchfahrt frei, auch für Panzer.
+  * **Haupttor** vorne an der Torwache (11 breit, steht offen; nachts zumachen hält Söldner draußen),
   * **hinteres Tor** zum Flugfeld (11 breit, geschlossen) – die Hauptstraße läuft durch bis zum Vorfeld,
   * **Tor zum Fahrzeugpark** am Ende der Querstraße (5 breit, steht offen).
 
   Das Flugfeld ist mit eigenem Zaun an das Lager angeschlossen und nur durchs hintere Tor zu erreichen; zur Straße hin
   hat es eine offene Durchfahrt.
+
+  ![Schiebetor fährt zu](docs/img/fob_gate_closing.png) ![Schranke schwenkt herunter](docs/img/fob_arm_swinging.png)
+  ![Munitionslager](docs/img/fob_ammo.png)
 * **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
   **T-Wall** (Betonschutzwand wie an US-Basen, mit und ohne Fuß; dünn, steht quer zur Blickrichtung), Wellblech und
   olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch,
-  **Maschendrahttor** (2 Eisen + 2 Maschendrahtzaun-Spalten → 2), **Schranke** (2 roter Farbstoff + Endstab +
-  Eisen; der Arm sind Endstäbe), **Fahrzeug-Terminal**, **Betonplatte**
+  **Maschendrahttor** (2 Eisen + 2 Maschendrahtzaun-Spalten → 2; Flügel, die zusammen aufschwingen),
+  **Schiebetor-Antrieb** (`OKO`/`ZRZ`/`OEO`: olives Wellblech, Kolben, Maschendrahtzaun, Redstone, Eisen) und
+  **Schiebetor-Gehäuse** (`OZO`/`O O`/`OEO`): Den Antrieb in den Torpfosten setzen, **aus der Durchfahrt heraus auf
+  den Pfosten schauend** – das Tor fährt dann zu dir hin über die Öffnung bis zum nächsten festen Block (höchstens
+  16). Jedes Gehäuse, das du auf den Antrieb stapelst, macht das Tor einen Block höher (bis 4). **Schranke** (2 roter
+  Farbstoff + Endstab + Eisen): Der Schlagbaum zeigt nach rechts vom Setzenden und reicht bis kurz vor den nächsten
+  Block oder bis auf einen Auflagepfosten (Mauer oder Zaun darunter); **Schleichen + Rechtsklick** ändert die Länge
+  (3–9). **Fahrzeug-Terminal**, **Betonplatte**
   (2 Glatter Stein + 2 Kies → 4) und **Pflastersteine** (4 Steinziegel im Quadrat → 4).
 * **Masterplan** ([Lageplan](docs/fob_masterplan.png)), angelehnt an echte US-Feldlager: Fahrzeughalle direkt am
   Tor (Fahrzeuge fahren raus, ohne durchs Lager zu müssen), Unterkunft mit Kantine abseits, Gefechtsstand in der
-  Mitte, Munitionslager allein in der hinteren Ecke hinter einem Erdwall, Hubschrauberlandeplätze hinten neben der
+  Mitte, Munitionslager allein in der hinteren Ecke hinter HESCO-Wällen, Hubschrauberlandeplätze hinten neben der
   Sanitätsstation (MEDEVAC). Das **Flugfeld** liegt quer hinter der Basis: Hangars und Abstellflächen zur Bahn hin,
   davor Vorfeld und Rollweg, dahinter die **Start- und Landebahn von 175 × 15 Blöcken** (die längste Startstrecke
   im Mod sind etwa 26 Blöcke).
@@ -1186,6 +1221,9 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
 * `flanking`: Soldaten und Söldner umgehen Gegner in Deckung seitlich (Standard an)
 * `mercenaryRaids` / `raidChance`: Söldnerüberfälle auf Dörfer und ihre Wahrscheinlichkeit
 * `supplyDrops` / `supplyDropDays`: Versorgungsabwürfe und Tage dazwischen
+* `baseAttacks` / `baseAttackDays` / `baseAttackStrength`: Angriffe auf die eigene Basis, Tage dazwischen (Standard 3)
+  und Stärke `LIGHT`, `NORMAL` (Standard), `HEAVY`, `EXTREME` – auch am Lagetisch umschaltbar
+* `noMonstersInBase`: keine Monster-Spawns auf dem Gelände der Basis (Standard an)
 
 Die Militärstrukturen lassen sich per Datapack abschalten (eigene `worldgen/structure_set/*.json` mit
 leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).

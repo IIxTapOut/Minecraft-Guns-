@@ -1,0 +1,197 @@
+# Modern Arms – Ideen und Verbesserungen
+
+Stand: Dezember 2026. Die Grundlage ist ein Durchgang durch alles, was der Mod heute hat: 33 Waffen, 28 Fahrzeuge
+und Geschütze, Soldaten mit 7 Rollen, Söldner mit Lagern und Stützpunkten, Flaggenpunkte, Nachschub und die eigene
+Basis mit Masterplan.
+
+Was der Mod schon sehr gut kann: **Kämpfen** (Ballistik, Waffenbau, Infanterie-Bewegung), **Fahrzeuge** (Land, Luft,
+Wasser, mit KI-Fahrern) und **Bauen** (Basis nach Plan). Am dünnsten ist der Teil dazwischen, also das, was einen
+**Grund gibt, rauszufahren und wiederzukommen**. Deshalb stehen die Ideen, die diesen Kreislauf schließen, ganz oben.
+
+Bewertung: ★★★ = großer Spielwert, ★★ = deutlich spürbar, ★ = Feinschliff. Aufwand: S (ein Abend), M (ein paar
+Tage), L (größeres Projekt).
+
+---
+
+## 1. Meine Top 5 (Empfehlung für die nächsten Schritte)
+
+| # | Idee | Wert | Aufwand | Warum |
+|---|---|---|---|---|
+| 1 | **Aufträge am Lagetisch** | ★★★ | L | Gibt allem einen Zweck: Fahrzeuge, Soldaten, Basis, Karte |
+| 2 | **Alarm-Knopf + Gefechtsstationen + Sirene** | ★★★ | M | Angriffe werden zu einem echten Ereignis statt „ach, es schießt wieder“ |
+| 3 | **Pioniere reparieren die Basis selbst** | ★★★ | M | Nach einem Angriff baut der Trupp die Schäden aus dem Lager wieder auf |
+| 4 | **Abwechslungsreichere Angriffe** | ★★ | M | Nicht immer nur von vorne zum Haupttor |
+| 5 | **Diesel für die Generatoren** | ★★ | S | Verbindet Raffinerie, Tankstelle und Strom zu einem Kreislauf |
+
+---
+
+## 2. Eigene Basis (FOB)
+
+### 2.1 Alarm und Gefechtsstationen ★★★ (M)
+* **Alarm-Knopf am Lagetisch** (und automatisch, wenn ein Angriff gemeldet wird): Alle eigenen Soldaten in der Basis
+  laufen auf ihre **Gefechtsstationen**. Das sind Türme, Kampfstände, Torwache und Dach des Gefechtsstands. Nach
+  dem Angriff gehen sie zurück („Entwarnung“).
+* **Sirene** auf dem Gefechtsstand (eigener Ton, weit hörbar), dazu rote Rundumleuchten an den Toren.
+* **Stationäre Waffen besetzen:** Auf Türme und Kampfstände kommt ein schweres MG (gibt es schon als Geschütz). Wachen
+  setzen sich dahinter.
+* Das **hintere Tor** bekommt eine eigene Wache, die es bei Feindkontakt schließt.
+
+### 2.2 Pioniere reparieren die Basis ★★★ (M)
+* Die Basis kennt ihren Plan. Ein **Pionier auf Wache** in der Basis geht alle paar Sekunden zu einem fehlenden oder
+  zerstörten Block des Plans und setzt ihn wieder ein. Mit Bauanimation: Er hämmert, es gibt Partikel.
+* Das Material kommt aus den Kisten des **Nachschublagers** (Bruchstein, Eisen …). Fehlt etwas, meldet er es am
+  Lagetisch.
+* Ergänzt das „Erneuern“ von heute: Erneuern ist sofort und teuer, die Pioniere sind langsam und billig.
+
+### 2.3 Lager als Materialquelle ★★ (S–M)
+* Das Bau-Menü zieht Material **auch aus dem Nachschublager**, nicht nur aus dem Inventar. Das spart das Hin- und
+  Herschleppen.
+* Anzeige am Lagetisch: „Im Lager: 1.240 Bruchstein, 96 Eisen …“.
+
+### 2.4 Strom braucht Diesel ★★ (S)
+* Die Generatoren haben einen Tank. Nachts verbrauchen sie Diesel aus der Raffinerie bzw. vom Versorgungs-LKW. Ohne
+  Diesel bleiben die Flutlichter aus.
+* Ein Rechtsklick mit dem Kanister füllt nach. Es gibt eine Anzeige am Aggregat.
+
+### 2.5 Neue Gebäude ★★ (je M)
+* **Schießstand:** Zielscheiben auf 25/50/100/200 Blöcke, Trefferanzeige (Ringe, Gruppe, Zeit), ideal zum
+  Ausprobieren von Waffen und Aufsätzen.
+* **Kantine / Feldküche:** Essen aus den Vorräten. Wer gegessen und in der Unterkunft geschlafen hat, bekommt
+  „ausgeruht“: schnellere Heilung, weniger Rückstoß-Wackeln.
+* **Beobachtungsposten (OP)** vor der Basis: kleiner Sandsackposten mit Fernglas-Stellung. Eine Wache dort meldet
+  Angreifer früher und zeigt sie auf der Karte.
+* **Mörserstellung** in der Basis: Ein Funker am Lagetisch kann auf markierte Angreifer Feuer anfordern.
+* **Hubschrauber-Wartungshalle** neben den Landeplätzen (Reparatur für Hubschrauber wie in der Fahrzeughalle).
+
+### 2.6 Bau- und Menü-Komfort ★ (S)
+* Lagetisch mit **Reitern** (Bauen · Wachen · Angriffe · Lager) statt einer langen Liste.
+* **Lageplan im Menü:** kleine Karte der Basis. Gebaute Gebäude sind grün, geplante grau, Wachen sind Punkte,
+  Angreifer rot.
+* Optional **Bauzeit** (Einstellung): Gebäude entstehen Stück für Stück durch einen Bautrupp, statt sofort zu stehen.
+* **Panzersperren / Tschechenigel** und **Betonleitwände** als Blöcke für eigene Sperren vor dem Tor.
+
+---
+
+## 3. Angriffe und Gegner
+
+### 3.1 Abwechslungsreichere Angriffe ★★ (M)
+* **Andere Richtungen:** von der Seite oder von hinten über das Flugfeld, nicht nur zum Haupttor.
+* **Zangenangriff:** zwei Trupps aus zwei Richtungen gleichzeitig (ab „Stark“).
+* **Mörserbeschuss:** Bei großen Basen gehen vor dem Sturm ein paar Granaten in der Basis nieder. Der Funker kann den
+  Mörser bekämpfen, wenn man ihn findet.
+* **Scharfschützen** auf einem Hügel vor der Basis, die Wachen auf den Türmen beschießen.
+* **Nachtangriffe** mit Leuchtgranaten.
+* **Hubschrauber-Angriff** bei sehr großen Basen (Stufe „Extrem“), wie beim Söldnerstützpunkt Stufe 3.
+
+### 3.2 Belohnung und Folgen ★★ (S)
+* Abgewehrter Angriff: **Beute** liegt bei den Gefallenen (Waffen, Munition, manchmal ein Bauplan) und es gibt
+  einen Fortschritt („Basis gehalten“, „10 Angriffe abgewehrt“).
+* **Erbeutete Fahrzeuge** der Angreifer gehören dir, wenn die Besatzung ausgeschaltet ist (wie beim
+  Söldnerstützpunkt).
+* **Ruf / Bedrohungsstufe:** Wer viele Söldnerlager aushebt, wird seltener, aber härter angegriffen.
+
+### 3.3 Söldner-KI ★★ (M)
+* Söldner nutzen **Rauchgranaten**, bevor sie über offenes Gelände laufen (die eigenen Soldaten könnten das auch).
+* **Pioniere der Söldner** sprengen das geschlossene Tor mit C4, statt davor zu warten.
+* Rückzug, wenn die Hälfte gefallen ist. Die Überlebenden fliehen, und man kann sie verfolgen.
+
+---
+
+## 4. Aufträge / Missionen ★★★ (L)
+
+Der größte Hebel für Langzeitspaß. Am Lagetisch (Reiter „Aufträge“) liegen 3 bis 4 Aufträge aus, die alle paar
+Tage wechseln:
+
+| Auftrag | Ablauf | Nutzt |
+|---|---|---|
+| **Lager ausheben** | Ein Söldnerlager in 500–1500 Blöcken wird auf der Karte markiert | Waffen, Fahrzeuge, Soldaten |
+| **Konvoi eskortieren** | Zwei Versorgungs-LKW (KI-Fahrer) fahren zu einem Dorf, Hinterhalt unterwegs | Fahrer-KI, Fahrzeuge |
+| **Pilot bergen** | Ein „abgestürzter“ Hubschrauber mit verwundetem Piloten, Söldner auf dem Weg dorthin | UH-60, Abseilen, Sanitäter |
+| **Nachschub liefern** | Kisten mit dem LKW oder per Fallschirm-Abwurf zu einem Außenposten bringen | Logistik, Flugzeuge |
+| **Aufklärung** | Mit Drohne oder Fernglas drei Punkte erkunden und markieren | Drohnen, Karte |
+| **Dorf verteidigen** | Ein Dorf meldet Söldner, Ankunft in X Minuten | Soldaten, schnelle Fahrzeuge |
+
+* Belohnung: Smaragde (für Soldaten), Baumaterial, Baupläne, Fahrzeug-Upgrades, Ruf.
+* Anzeige auf der **Militärkarte** (Marker gibt es schon).
+
+---
+
+## 5. Soldaten
+
+### 5.1 Erfahrung und Ränge ★★ (M)
+* Soldaten sammeln Erfahrung (Abschüsse, überstandene Gefechte) und steigen auf: Gefreiter → Unteroffizier →
+  Feldwebel. Jeder Rang trifft etwas besser, hat etwas mehr Lebenspunkte und sieht man am Abzeichen.
+* **Namen** (zufällig, umbenennbar mit Namensschild). Fällt ein Veteran, tut das richtig weh, und darum geht es.
+
+### 5.2 Ausrüstung selbst wählen ★★ (S–M)
+* Ein **Spind** in der Unterkunft: Waffe, Aufsätze, Helm, Weste, Granaten eines Soldaten einsehen und tauschen.
+* Soldaten nehmen Munition aus Munitionskisten in der Nähe (heute haben sie unbegrenzt).
+
+### 5.3 Trupps und Formationen ★★ (M)
+* Soldaten in **Trupps** einteilen (Alpha, Bravo …). Das Funkgerät befiehlt einem Trupp statt allen.
+* Formationen: Reihe, Keil, Schützenkette. „Gebäude räumen“ als Befehl.
+* **Streife laufen:** eine Wache läuft den Patrouillenweg der Basis ab.
+
+---
+
+## 6. Fahrzeuge und Logistik
+
+* **Hubschrauber-Außenlast** ★★ (M): Der UH-60/V-22 hängt einen Jeep, einen Container oder ein Geschütz unten an
+  und fliegt es ab.
+* **Bergepanzer / Abschleppen** ★★ (M): liegengebliebene oder zerstörte Fahrzeuge zurück in die Halle ziehen.
+  Zerstörte Fahrzeuge werden dort für Teile wieder aufgebaut statt zu verschwinden.
+* **Trefferzonen** ★★ (L): Kette, Motor und Turm können einzeln ausfallen (Panzer fährt nicht mehr, Turm dreht
+  langsam). Der Pionier repariert gezielt.
+* **Tarnanstrich** ★ (S): Wald / Wüste / Winter / Grau für jedes Fahrzeug in der Fahrzeughalle, als Upgrade ohne
+  Werte.
+* **Tarnnetz** ★ (S): abgestellte Fahrzeuge unter einem Netz, bei Angriffen schwerer zu entdecken.
+* **Versorgungs-LKW automatisch** ★★ (M): fährt alleine zwischen Basis und Außenposten / Flaggenpunkten und füllt
+  dort Munitionskisten auf.
+
+---
+
+## 7. Waffen und Ausrüstung
+
+* **Bundeswehr-Paket** ★★ (M): passt gut zu einem deutschen Spieler. Dazu gehören das G36 (gibt es schon), dazu
+  **HK416/G95**, **MG5**, **P8/P30**, **G28** (DMR), **Panzerfaust 3** und als Fahrzeug der **Wiesel**
+  (kleiner Waffenträger, luftverladbar).
+* **Waffenpflege** ★ (S, optional per Einstellung): Schmutz durch Wasser/Sand erhöht die Ladehemmungs-Chance,
+  Reinigungsset behebt es.
+* **Magazine als Gegenstände** ★ (M, optional): echte Magazine füllen und tauschen, Anzeige der Restpatronen.
+* **Weitere Granaten** ★ (S): Leuchtgranate für die Nacht, Brandgranate.
+* **Funkgerät mit Karte** ★★ (S): Befehle direkt auf der Militärkarte geben (Punkt anklicken → „Vorrücken“).
+
+---
+
+## 8. Welt und Atmosphäre
+
+* **Außenposten (COP)** ★★ (M): eine kleine zweite Basis (HESCO-Ring, Turm, Lagetisch-Light) an einem
+  Flaggenpunkt. Sie wird nur angegriffen, wenn man in der Nähe ist.
+* **Freundliche Miliz in Dörfern** ★ (M): Nach einem verteidigten Dorf stehen dort ein paar bewaffnete Dorfbewohner.
+  Das Dorf gibt Rabatt beim Büchsenmacher.
+* **Wetter** ★ (S): Sandsturm in der Wüste (Sicht, Drohnen landen), Nebel am Morgen.
+* **Funksprüche** ★ (S): kurze Meldungen im Chat bzw. als Ton bei Ereignissen („Kontakt Nord!“, „Tor zu!“,
+  „Angriff abgewehrt“).
+
+---
+
+## 9. Feinschliff und offene Punkte, die mir aufgefallen sind
+
+* **Schiebetor / Schranke:** Das Tor wird von seinem Antrieb gezeichnet. Aus mehr als ~160 Blöcken Entfernung
+  ist es unsichtbar (Minecraft blendet Block-Renderer dort aus), die Sperre gilt aber weiter. In der Praxis fällt
+  das kaum auf.
+* **Torwache:** Sie bedient nur das Haupttor; das hintere Tor und das Tor zum Fahrzeugpark sind ohne Wache.
+* **Flutlichtmasten** stehen an festen Plätzen. Ein Mast, der im Weg ist, lässt sich nicht versetzen (nur abbauen).
+* **Bestehende Monster** in der Basis aus der Zeit vor der Gründung oder vor dem Update bleiben, bis sie
+  verschwinden oder erledigt sind. Neu erscheinen keine mehr.
+* **Angriffe** laufen heute immer auf das Haupttor zu (siehe 3.1).
+* **Söldner-Fahrzeuge** kreisen vor dem Tor. Durchs Tor fahren sie nie, das könnte man bei „Extrem“ erlauben.
+* **Lagetisch-Menü** wird mit jedem Gebäude länger. Reiter wären übersichtlicher (2.6).
+* **Feldhandbuch:** Das Kapitel „Eigene Basis“ ist jetzt neu dabei. Bilder der Gebäude im Handbuch wären schön.
+
+---
+
+## 10. Bewusst nicht geplant
+
+Tarnkappen-Mechaniken (Radar umgehen, unsichtbar sein) und lasergelenkte Bomben kommen bewusst nicht hinein. Die
+FPV-Drohne bleibt eine reine Aufklärungsdrohne.

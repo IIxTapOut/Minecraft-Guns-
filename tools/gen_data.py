@@ -1885,6 +1885,27 @@ MANUAL = {
         'The further from world spawn, the stronger: beyond 2000 blocks with a tank and a helicopter.\n'
         'When the last defender falls, the base is taken: loot at the radio, and the vehicles are yours.\n'
         'Tip: scout with a drone or binoculars, then bring artillery, anti-tank soldiers and a radio operator.'),
+    'manual.modernarms.ch.fob': ('Eigene Basis', 'Your Base'),
+    'manual.modernarms.ch.fob.text': (
+        'Mit dem Stützpunkt-Planer gründest du eine Basis nach festem Plan: dort hinstellen, wo das Haupttor hin soll, '
+        'zur Basis schauen, Rechtsklick (vermessen), nochmal Rechtsklick (gründen).\n'
+        'Am Lagetisch im Gefechtsstand baust du alles Weitere – bezahlt aus dem Inventar, es steht sofort. '
+        '„Erneuern“ baut ein Gebäude für die halben Kosten neu auf (repariert, bringt es auf den neuesten Stand).\n'
+        'Fahrzeughalle, Tankstelle, Munitionslager und Flugfeld reparieren, tanken und munitionieren stehende Fahrzeuge.\n'
+        'Die Tore sind Schiebetore: Rechtsklick aufs Tor, es fährt in den Pfosten und wieder heraus. '
+        'Die Schranke schwenkt hoch und runter.\n'
+        '„Wachen aufstellen“ schickt Soldaten auf Türme und in die Torwache. Alle paar Tage greifen Söldner an, '
+        'solange du da bist – an- und abschalten und die Stärke wählen kannst du am Lagetisch. '
+        'In der Basis erscheinen keine Monster.',
+        'Found a base on a fixed plan with the base planner: stand where the main gate goes, look towards the base, '
+        'right-click (survey), right-click again (found).\n'
+        'Everything else is built at the situation table in the command post – paid from your inventory, up at once. '
+        '“Renew” puts a building up anew for half the cost (repairs it, brings it up to date).\n'
+        'The motor pool, fuel point, ammunition point and airfield repair, refuel and re-arm vehicles standing there.\n'
+        'The gates are sliding gates: right-click the gate and it glides into the post and out again. '
+        'The drop arm swings up and down.\n'
+        '“Post guards” sends soldiers to the towers and the gate booth. Every few days mercenaries attack while you '
+        'are there – switch it on or off and pick the strength at the table. No monsters spawn inside the base.'),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -2179,8 +2200,8 @@ FOB = {
     'fob.modernarms.building.helipads.desc': ('Zwei Landeplätze, Flugbetrieb-Hütte mit Terminal: Hubschrauber bauen',
                                               'Two pads, operations hut with a terminal: build helicopters'),
     'fob.modernarms.building.ammo': ('Munitionslager', 'Ammunition Point'),
-    'fob.modernarms.building.ammo.desc': ('Zwei Bunker voller Munitionskisten hinter einem Erdwall',
-                                          'Two bunkers full of ammunition crates behind an earth berm'),
+    'fob.modernarms.building.ammo.desc': ('Zwei Betonbunker voller Munitionskisten hinter HESCO-Wällen und T-Walls',
+                                          'Two concrete bunkers full of ammunition crates behind HESCO walls and T-walls'),
     'fob.modernarms.building.airfield': ('Flugfeld', 'Airfield'),
     'fob.modernarms.building.airfield.desc': ('Wird planiert: Startbahn 175 × 15, 4 Hangars, Vorfeld, Tower – Flugzeuge bauen',
                                               'Levelled first: runway 175 × 15, 4 shelters, stands, tower – build aircraft'),
@@ -2253,14 +2274,14 @@ FOB = {
     'block.modernarms.boom_arm': ('Schlagbaum', 'Barrier Arm'),
     'screen.modernarms.fob.attacks.on': ('Angriffe: An', 'Attacks: On'),
     'screen.modernarms.fob.attacks.off': ('Angriffe: Aus', 'Attacks: Off'),
-    'screen.modernarms.fob.attacks.tip': ('Ob Söldner ab und zu deine Basis angreifen (nur, während du dort bist). Gilt für die ganze Welt, wie in den Einstellungen.',
+    'screen.modernarms.fob.attacks.tip': ('Ob Söldner ab und zu deine Basis angreifen – nur, während du dort bist (sonst wartet der Angriff, bis du kommst). Gilt für die ganze Welt, wie in den Einstellungen.',
                                           'Whether mercenaries now and then attack your base (only while you are there). For the whole world, as in the settings.'),
     'screen.modernarms.fob.intensity': ('Stärke: %s', 'Strength: %s'),
     'screen.modernarms.fob.intensity.tip': ('Wie stark die Angriffe sind: mehr Söldner und früher Fahrzeuge. Sie wachsen weiter mit der Basis.',
                                             'How strong the attacks are: more mercenaries and vehicles sooner. They still grow with the base.'),
-    'screen.modernarms.fob.attacks.none': ('Keine Angriffe auf die Basis', 'No attacks on the base'),
-    'screen.modernarms.fob.attacks.soon': ('Nächster Angriff: frühestens morgen', 'Next attack: tomorrow at the earliest'),
-    'screen.modernarms.fob.attacks.next': ('Nächster Angriff: in etwa %s Tagen (nur, wenn du hier bist)', 'Next attack: in about %s days (only while you are here)'),
+    'screen.modernarms.fob.attacks.none': ('Keine Angriffe', 'No attacks'),
+    'screen.modernarms.fob.attacks.soon': ('Angriff: ab morgen', 'Attack: from tomorrow'),
+    'screen.modernarms.fob.attacks.next': ('Angriff in ~%s Tagen', 'Attack in ~%s days'),
     'message.modernarms.fob.attacks.on': ('Angriffe auf die Basis: an, Stärke %s', 'Attacks on the base: on, strength %s'),
     'message.modernarms.fob.attacks.off': ('Angriffe auf die Basis: aus (Stärke %s)', 'Attacks on the base: off (strength %s)'),
     'fob.modernarms.intensity.light': ('Leicht', 'Light'),

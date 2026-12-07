@@ -4076,6 +4076,134 @@ public final class DevAutoTest {
      * building run to the end, then photos from the air, the gate, a tower, the command post (outside and in) and the
      * edge where the site runs out into the terrain. Scene "fob-<x>,<z>" founds at another spot.
      */
+    /** Plan view helper for the gate scenes: camera at plan point c, looking at plan point t. */
+    private static void planView(String name, int[] c, int[] t, int wait) {
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos a = de.modernarms.fob.FobManager.world(lvl, c[0], c[1], c[2]);
+            BlockPos b = de.modernarms.fob.FobManager.world(lvl, t[0], t[1], t[2]);
+            look(sp, a.getX() + 0.5, a.getY() + 0.6, a.getZ() + 0.5, b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5);
+        }));
+        step(wait, mc -> shot(mc, name));
+    }
+
+    /** The sliding gates, the swinging drop arm, the ammunition store, the table's new buttons, no monsters inside. */
+    private static void gateScenes() {
+        step(20, mc -> {
+            mc.options.renderDistance().set(10);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        for (int k = 0; k < 60; k++)
+            step(20, mc -> server(mc, sp -> {
+                if (!de.modernarms.fob.FobManager.busy(sp.serverLevel()) && !sp.isSpectator()) {
+                    LOG.info("fob done at tick {}", sp.serverLevel().getGameTime());
+                    sp.setGameMode(GameType.SPECTATOR);
+                }
+            }));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.setGameMode(GameType.SPECTATOR);
+            de.modernarms.fob.FobManager.buildNow(lvl, "motor_pool_1");
+            de.modernarms.fob.FobManager.buildNow(lvl, "ammo_1");
+            LOG.info("gates: stages {}", de.modernarms.fob.FobManager.stages(lvl));
+        }));
+        // the main gate from outside: open, closing, shut
+        planView("gate_1open", new int[]{95, 4, -12}, new int[]{97, 1, 6}, 60);
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos drive = de.modernarms.fob.FobManager.world(lvl, 101, 0, 4);
+            LOG.info("gates: drive {} open={}", lvl.getBlockState(drive), de.modernarms.fob.SlidingGateBlock.isOpen(lvl, drive));
+            de.modernarms.fob.SlidingGateBlock.setOpen(lvl, drive, false);
+        }));
+        step(40, mc -> shot(mc, "gate_2closing"));
+        step(70, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos drive = de.modernarms.fob.FobManager.world(lvl, 101, 0, 4);
+            int leaves = 0;
+            for (int x = 90; x <= 100; x++) for (int y = 0; y <= 1; y++)
+                if (lvl.getBlockState(de.modernarms.fob.FobManager.world(lvl, x, y, 4)).getBlock() instanceof de.modernarms.fob.GateLeafBlock) leaves++;
+            LOG.info("gates: main gate shut={} leaves={}", de.modernarms.fob.SlidingGateBlock.isShut(lvl, drive), leaves);
+        }));
+        step(10, mc -> shot(mc, "gate_3shut"));
+        planView("gate_4shut_inside", new int[]{92, 3, 14}, new int[]{97, 1, 4}, 40);
+        // the drop arm: up, swinging down, down
+        planView("arm_1up", new int[]{93, 2, 19}, new int[]{96, 2, 11}, 40);
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos post = de.modernarms.fob.FobManager.world(lvl, 99, 1, 11);
+            de.modernarms.fob.BoomBarrierBlock.toggle(lvl, post, lvl.getBlockState(post));
+        }));
+        step(15, mc -> shot(mc, "arm_2swinging"));
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos post = de.modernarms.fob.FobManager.world(lvl, 99, 1, 11);
+            LOG.info("gates: arm down={} length={}", de.modernarms.fob.BoomBarrierBlock.down(lvl, post),
+                    lvl.getBlockEntity(post) instanceof de.modernarms.fob.BoomBarrierBlockEntity be ? be.armLength() : -1);
+        }));
+        step(5, mc -> shot(mc, "arm_3down"));
+        planView("arm_4down_side", new int[]{95, 2, 16}, new int[]{95, 2, 11}, 30);
+        // the gate opening again, half way
+        step(5, mc -> server(mc, sp -> de.modernarms.fob.SlidingGateBlock.setOpen(sp.serverLevel(),
+                de.modernarms.fob.FobManager.world(sp.serverLevel(), 101, 0, 4), true)));
+        planView("gate_5opening", new int[]{95, 4, -12}, new int[]{97, 1, 6}, 30);
+        // the back gate (shut from the start)
+        planView("gate_6back", new int[]{95, 4, 90}, new int[]{97, 1, 79}, 40);
+        // the ammunition store
+        planView("ammo_1air", new int[]{48, 24, 30}, new int[]{48, 0, 58}, 60);
+        planView("ammo_2front", new int[]{56, 4, 40}, new int[]{48, 1, 58}, 40);
+        // the table with the renew and attack buttons
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.setGameMode(GameType.SURVIVAL);
+            BlockPos table = de.modernarms.fob.FobManager.world(lvl, 113, 0, 49);
+            BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 110, 0, 49);
+            look(sp, stand.getX() + 0.5, stand.getY() + 1.6, stand.getZ() + 0.5, table.getX() + 0.5, table.getY() + 0.5, table.getZ() + 0.5);
+            sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64 * 4));
+            de.modernarms.fob.FobManager.openMenu(sp, table);
+        }));
+        step(5, mc -> mc.options.hideGui = false);
+        step(40, mc -> shot(mc, "table_1"));
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.SPECTATOR);
+                // night: monsters spawn round about, not inside
+                lvl.setDayTime(18000);
+                BlockPos mid = de.modernarms.fob.FobManager.world(lvl, 95, 30, 42);
+                sp.teleportTo(lvl, mid.getX() + 0.5, mid.getY(), mid.getZ() + 0.5, 0f, 90f);
+            });
+        });
+        for (int k = 0; k < 30; k++) step(20, mc -> {});
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int in = 0, out = 0;
+            for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(128, 64, 128),
+                    m -> m instanceof net.minecraft.world.entity.monster.Enemy)) {
+                if (de.modernarms.fob.FobPeace.inBase(lvl, e.blockPosition())) in++;
+                else out++;
+            }
+            LOG.info("gates: monsters at night in the base {} outside {}", in, out);
+        }));
+    }
+
     private static void fobScenes() {
         double[] at = {0, 0};
         if (SCENE.length() > 4) {
@@ -4901,6 +5029,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("base")) {
             structureScenes(new String[]{"mercenary_base"});
+            return;
+        }
+        if (SCENE.equals("gates")) {
+            gateScenes();
             return;
         }
         if (SCENE.startsWith("fob")) {
