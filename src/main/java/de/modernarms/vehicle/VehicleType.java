@@ -71,6 +71,19 @@ public enum VehicleType {
             .turret(new Vec3(0, 2.05, -4.9), 0f, 0.9f, 90f, 0f, 7.0).traverseLimit(0.01f)
             .camera(14f).wheels(3.6, 1.12, 0.62).engine(0.75f).exhaust(new Vec3(1.12, 3.06, 2.37))),
     /**
+     * 6x6 supply truck: ammunition, fuel and grenades for everyone around it. Stopped, the driver opens the load
+     * (ability key), and every two seconds the players, soldiers and vehicles close by are topped up from its stock;
+     * gunpowder and ammunition crates refill it. A heavy MG on a ring mount over the co-driver's hatch.
+     */
+    SUPPLY_TRUCK(new Builder("supply_truck").size(2.6f, 3.0f, 7.8f).health(170f).armor(0f, 0.9f)
+            .drive(0.58, 0.012, 0.04, 2.5f, 1.1f).fuel(200f, 0.008f, 0.0008f)
+            // driver; the gunner stands on the co-driver's seat with head and shoulders out of the hatch
+            .seats(new Vec3(-0.55, 1.42, 2.95), new Vec3(0.5, 1.5, 2.7)).enclosed(1).gunner(1)
+            .weapons(VehicleWeapon.HMG)
+            .turretRing(new Vec3(0.5, 2.8, 2.7))
+            .turret(new Vec3(0.5, 3.15, 2.7), 14f, 3.5f, 40f, 12f, 1.64)
+            .camera(11f).wheels(2.05, 1.0, 0.55).engine(0.8f).ability(Ability.SUPPLY).exhaust(new Vec3(1.06, 3.05, 1.9))),
+    /**
      * Two-seat attack helicopter: flies (space climbs, sprint key sinks, W/S tilt it forwards and back, A/D turn), a
      * 30 mm chain gun in a chin turret that follows the pilot's view, and unguided rockets that leave the wing pods
      * roughly along the nose. Lightly armoured against rifle fire; the rotor has to spin up before it lifts.
@@ -467,7 +480,9 @@ public enum VehicleType {
     public enum Ability {
         NONE, TOW, THERMAL, DISMOUNT, MARK, RECON, RADAR, ORBIT, AFTERBURNER,
         /** Tilt-rotor: swing the nacelles between helicopter and aeroplane mode (on the ground: troops out the back). */
-        TILT;
+        TILT,
+        /** Supply truck: open or close the load. */
+        SUPPLY;
 
         /** Abilities that are switched on and off and keep running. */
         public boolean sensor() {

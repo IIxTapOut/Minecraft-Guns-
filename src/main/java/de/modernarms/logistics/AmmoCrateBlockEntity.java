@@ -32,8 +32,6 @@ import java.util.Set;
  */
 public class AmmoCrateBlockEntity extends BlockEntity {
     public static final int MAX = 24;
-    /** A gun is only topped up while its owner carries less than this many magazines of rounds for it. */
-    public static final int TOP_UP_MAGS = 3, MAGS_PER_POINT = 2;
     /** Points per gunpowder; soldiers within this many blocks take what they lack, every this many ticks. */
     public static final int POWDER_POINTS = 2, SOLDIER_RANGE = 6, SOLDIER_INTERVAL = 40;
 
@@ -60,31 +58,7 @@ public class AmmoCrateBlockEntity extends BlockEntity {
             p.displayClientMessage(Component.translatable("message.modernarms.ammo_crate.empty"), true);
             return;
         }
-        int given = 0;
-        Inventory inv = p.getInventory();
-        Set<Caliber> done = EnumSet.noneOf(Caliber.class);
-        for (int i = 0; i < inv.getContainerSize() && supplies > 0; i++) {
-            ItemStack gun = inv.getItem(i);
-            GunStats st = GunHelper.stats(gun);
-            if (st == null || !ModItems.AMMO.containsKey(st.caliber()) || !done.add(st.caliber())) continue;
-            GunData d = GunHelper.data(gun);
-            int mag = Math.max(1, GunHelper.capacity(st, d));
-            var item = ModItems.ammo(st.caliber(), d.ammoKind());
-            if (count(inv, item) >= mag * TOP_UP_MAGS) continue;
-            int n = mag * MAGS_PER_POINT;
-            while (n > 0) {
-                ItemStack s = new ItemStack(item, Math.min(n, item.getDefaultMaxStackSize()));
-                n -= s.getCount();
-                if (!inv.add(s)) p.drop(s, false);
-            }
-            supplies--;
-            given++;
-        }
-        if (supplies > 0 && count(inv, ModItems.FRAG_GRENADE.get()) == 0) {
-            if (!inv.add(new ItemStack(ModItems.FRAG_GRENADE.get()))) p.drop(new ItemStack(ModItems.FRAG_GRENADE.get()), false);
-            supplies--;
-            given++;
-        }
+        int given = Supplies.player(p, stock());
         setChanged();
         if (given == 0) {
             p.displayClientMessage(Component.translatable("message.modernarms.ammo_crate.full", supplies), true);
@@ -94,10 +68,19 @@ public class AmmoCrateBlockEntity extends BlockEntity {
         p.displayClientMessage(Component.translatable("message.modernarms.ammo_crate.taken", supplies, MAX), true);
     }
 
-    private static int count(Inventory inv, net.minecraft.world.item.Item item) {
-        int n = 0;
-        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(item)) n += inv.getItem(i).getCount();
-        return n;
+    /** This crate's points, for {@link Supplies}. */
+    private Supplies.Stock stock() {
+        return new Supplies.Stock() {
+            @Override
+            public int left() {
+                return supplies;
+            }
+
+            @Override
+            public void take() {
+                supplies--;
+            }
+        };
     }
 
     /** Gunpowder tops the crate up. */
@@ -118,16 +101,7 @@ public class AmmoCrateBlockEntity extends BlockEntity {
         boolean any = false;
         for (SoldierEntity s : level.getEntitiesOfClass(SoldierEntity.class, new AABB(pos).inflate(SOLDIER_RANGE))) {
             if (be.supplies <= 0) break;
-            if (s.grenades() < 1) {
-                s.setGrenades(1);
-                be.supplies--;
-                any = true;
-            }
-            if (be.supplies > 0 && s.role() == SoldierRole.ANTI_TANK && s.rockets() < SoldierEntity.MAX_ROCKETS) {
-                s.setRockets(SoldierEntity.MAX_ROCKETS);
-                be.supplies--;
-                any = true;
-            }
+            if (Supplies.soldier(s, be.stock()) > 0) any = true;
         }
         if (any) {
             be.setChanged();

@@ -807,7 +807,7 @@
   "manual.modernarms.ch.soldiers": "Soldiers",
   "manual.modernarms.ch.soldiers.text": "Recruit soldiers for emeralds at the barracks:\n• Rifleman – the all-rounder\n• Machine gunner – pins enemies down\n• Marksman – hits from far away\n• Medic – patches up the wounded\n• Anti-tank – RPG for crewed enemy vehicles\n• Engineer – repairs vehicles and guns\n• Radio operator – calls mortar fire on distant enemies\nGive orders with the field radio: follow, hold, advance, attack, mount up, dismount. Right-click a soldier to switch between follow and hold. Soldiers drive and fly vehicles too and man their guns.",
   "manual.modernarms.ch.vehicles": "Vehicles",
-  "manual.modernarms.ch.vehicles.text": "From the jeep through MRAP, infantry fighting vehicle and main battle tank to boats. Right-click to get in, WASD drives, the mouse lays the turret, left click fires, V switches weapons, R fires smoke.\nVehicles run on diesel from the diesel still, carried in a jerry can. Repair them with the toolkit or an engineer.\nUpgrades (armour, smoke launchers, camo net …) go on with a right click – and show on the model.\nCrouch and right-click with an empty hand to pick up an empty, barely damaged vehicle.",
+  "manual.modernarms.ch.vehicles.text": "From the jeep through MRAP, infantry fighting vehicle and main battle tank to boats. Right-click to get in, WASD drives, the mouse lays the turret, left click fires, V switches weapons, R fires smoke.\nVehicles run on diesel from the diesel still, carried in a jerry can. Repair them with the toolkit or an engineer.\nUpgrades (armour, smoke launchers, camo net …) go on with a right click – and show on the model.\nCrouch and right-click with an empty hand to pick up an empty, barely damaged vehicle.\nThe supply truck is an ammunition crate on wheels: stop, press H to open the load – everything within 8 blocks gets rounds, grenades, rockets, diesel and smoke. Gunpowder or whole ammunition crates refill it.",
   "manual.modernarms.ch.aircraft": "Aircraft",
   "manual.modernarms.ch.aircraft.text": "Helicopters: Space climbs, Ctrl sinks, W/S pitch, A/D turn. The rotors take a few seconds to spin up.\nJets: W/S set the throttle, the aircraft follows your view. Below its minimum speed it stalls. Afterburner on H, flares on R.\nV-22 Osprey: takes off like a helicopter; from 8 m up, H swings the nacelles forward – then it flies like an aeroplane. Swing them back up before landing!\nOn the ground, H on a transport unloads the troops over the ramp.",
   "manual.modernarms.ch.drones": "Drones",
@@ -831,5 +831,15 @@
   "message.modernarms.ammo_crate.taken": "Resupplied – stock %s / %s",
   "message.modernarms.ammo_crate.full": "You carry enough already (stock %s)",
   "message.modernarms.ammo_crate.empty": "The crate is empty – gunpowder refills it",
-  "message.modernarms.ammo_crate.stocked": "Stock %s / %s"
+  "message.modernarms.ammo_crate.stocked": "Stock %s / %s",
+  "item.modernarms.supply_truck": "Supply Truck",
+  "entity.modernarms.supply_truck": "Supply Truck",
+  "message.modernarms.supply.stop": "Stop first – the load only opens standing still",
+  "message.modernarms.supply.open": "Load open – stock %s / %s",
+  "message.modernarms.supply.closed": "Load closed – stock %s / %s",
+  "message.modernarms.supply.taken": "Resupplied from the supply truck – stock %s / %s",
+  "message.modernarms.supply.stocked": "Supply truck: stock %s / %s",
+  "hud.modernarms.supply.open": "Supplies OPEN  %s / %s",
+  "hud.modernarms.supply.closed": "Supplies closed  %s / %s  (H opens when stopped)",
+  "tooltip.modernarms.supply_truck": "An ammunition crate on wheels: H opens the load when stopped – players, soldiers and vehicles within 8 blocks get rounds, grenades, rockets, diesel and smoke. Gunpowder or ammunition crates refill it."
 }

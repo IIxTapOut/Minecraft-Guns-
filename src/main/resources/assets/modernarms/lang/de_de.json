@@ -807,7 +807,7 @@
   "manual.modernarms.ch.soldiers": "Soldaten",
   "manual.modernarms.ch.soldiers.text": "In der Kaserne wirbst du Soldaten für Smaragde an:\n• Schütze – der Allrounder\n• MG-Schütze – hält Gegner nieder\n• Scharfschütze – trifft auf große Entfernung\n• Sanitäter – verbindet Verwundete\n• Panzerabwehr – RPG gegen besetzte Feindfahrzeuge\n• Pionier – repariert Fahrzeuge und Geschütze\n• Funker – fordert Mörserfeuer auf ferne Gegner an\nMit dem Funkgerät befiehlst du: folgen, halten, vorrücken, angreifen, aufsitzen, absitzen. Rechtsklick auf einen Soldaten wechselt zwischen folgen und halten. Soldaten fahren und fliegen auch Fahrzeuge und bedienen deren Waffen.",
   "manual.modernarms.ch.vehicles": "Fahrzeuge",
-  "manual.modernarms.ch.vehicles.text": "Vom Geländewagen über MRAP, Schützen- und Kampfpanzer bis zu Booten. Rechtsklick steigt ein, WASD fährt, die Maus richtet den Turm, Linksklick schießt, V wechselt die Waffe, R wirft Nebel.\nFahrzeuge brauchen Diesel aus der Diesel-Destille, abgefüllt im Kanister. Repariert wird mit dem Werkzeugkasten oder vom Pionier.\nUmbauten (Panzerung, Nebelwerfer, Tarnnetz …) setzt du per Rechtsklick ein – sie sind am Modell zu sehen.\nGeduckt und Rechtsklick mit leerer Hand hebt ein leeres, kaum beschädigtes Fahrzeug wieder auf.",
+  "manual.modernarms.ch.vehicles.text": "Vom Geländewagen über MRAP, Schützen- und Kampfpanzer bis zu Booten. Rechtsklick steigt ein, WASD fährt, die Maus richtet den Turm, Linksklick schießt, V wechselt die Waffe, R wirft Nebel.\nFahrzeuge brauchen Diesel aus der Diesel-Destille, abgefüllt im Kanister. Repariert wird mit dem Werkzeugkasten oder vom Pionier.\nUmbauten (Panzerung, Nebelwerfer, Tarnnetz …) setzt du per Rechtsklick ein – sie sind am Modell zu sehen.\nGeduckt und Rechtsklick mit leerer Hand hebt ein leeres, kaum beschädigtes Fahrzeug wieder auf.\nDer Versorgungs-LKW ist eine fahrende Munitionskiste: anhalten, H öffnet die Ladung – alles in 8 Blöcken wird mit Munition, Granaten, Raketen, Diesel und Nebel versorgt. Schwarzpulver oder ganze Munitionskisten füllen ihn wieder auf.",
   "manual.modernarms.ch.aircraft": "Luftfahrzeuge",
   "manual.modernarms.ch.aircraft.text": "Hubschrauber: Leertaste steigen, Strg sinken, W/S neigen, A/D drehen. Die Rotoren brauchen ein paar Sekunden.\nJets: W/S stellen den Schub, das Flugzeug folgt deinem Blick. Unter der Mindestgeschwindigkeit reißt die Strömung ab. Nachbrenner mit H, Täuschkörper mit R.\nV-22 Osprey: startet wie ein Hubschrauber; ab 8 m Höhe schwenkt H die Gondeln nach vorn – dann fliegt sie wie ein Flugzeug. Vor der Landung die Gondeln wieder hoch!\nAm Boden setzt H bei Transportern die Truppen über die Rampe ab.",
   "manual.modernarms.ch.drones": "Drohnen",
@@ -831,5 +831,15 @@
   "message.modernarms.ammo_crate.taken": "Aufmunitioniert – Vorrat %s / %s",
   "message.modernarms.ammo_crate.full": "Du hast genug dabei (Vorrat %s)",
   "message.modernarms.ammo_crate.empty": "Die Kiste ist leer – Schwarzpulver füllt sie wieder",
-  "message.modernarms.ammo_crate.stocked": "Vorrat %s / %s"
+  "message.modernarms.ammo_crate.stocked": "Vorrat %s / %s",
+  "item.modernarms.supply_truck": "Versorgungs-LKW",
+  "entity.modernarms.supply_truck": "Versorgungs-LKW",
+  "message.modernarms.supply.stop": "Erst anhalten – die Ladung öffnet nur im Stand",
+  "message.modernarms.supply.open": "Ladung offen – Vorrat %s / %s",
+  "message.modernarms.supply.closed": "Ladung verschlossen – Vorrat %s / %s",
+  "message.modernarms.supply.taken": "Vom Versorgungs-LKW aufmunitioniert – Vorrat %s / %s",
+  "message.modernarms.supply.stocked": "Versorgungs-LKW: Vorrat %s / %s",
+  "hud.modernarms.supply.open": "Versorgung OFFEN  %s / %s",
+  "hud.modernarms.supply.closed": "Versorgung zu  %s / %s  (H öffnet im Stand)",
+  "tooltip.modernarms.supply_truck": "Fahrende Munitionskiste: H öffnet die Ladung im Stand – Spieler, Soldaten und Fahrzeuge in 8 Blöcken bekommen Munition, Granaten, Raketen, Diesel und Nebel. Schwarzpulver oder Munitionskisten füllen nach."
 }

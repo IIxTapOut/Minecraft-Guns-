@@ -1683,12 +1683,16 @@ MANUAL = {
         'Maus richtet den Turm, Linksklick schießt, V wechselt die Waffe, R wirft Nebel.\n'
         'Fahrzeuge brauchen Diesel aus der Diesel-Destille, abgefüllt im Kanister. Repariert wird mit dem Werkzeugkasten oder vom Pionier.\n'
         'Umbauten (Panzerung, Nebelwerfer, Tarnnetz …) setzt du per Rechtsklick ein – sie sind am Modell zu sehen.\n'
-        'Geduckt und Rechtsklick mit leerer Hand hebt ein leeres, kaum beschädigtes Fahrzeug wieder auf.',
+        'Geduckt und Rechtsklick mit leerer Hand hebt ein leeres, kaum beschädigtes Fahrzeug wieder auf.\n'
+        'Der Versorgungs-LKW ist eine fahrende Munitionskiste: anhalten, H öffnet die Ladung – alles in 8 Blöcken wird mit Munition, '
+        'Granaten, Raketen, Diesel und Nebel versorgt. Schwarzpulver oder ganze Munitionskisten füllen ihn wieder auf.',
         'From the jeep through MRAP, infantry fighting vehicle and main battle tank to boats. Right-click to get in, WASD '
         'drives, the mouse lays the turret, left click fires, V switches weapons, R fires smoke.\n'
         'Vehicles run on diesel from the diesel still, carried in a jerry can. Repair them with the toolkit or an engineer.\n'
         'Upgrades (armour, smoke launchers, camo net …) go on with a right click – and show on the model.\n'
-        'Crouch and right-click with an empty hand to pick up an empty, barely damaged vehicle.'),
+        'Crouch and right-click with an empty hand to pick up an empty, barely damaged vehicle.\n'
+        'The supply truck is an ammunition crate on wheels: stop, press H to open the load – everything within 8 blocks gets rounds, '
+        'grenades, rockets, diesel and smoke. Gunpowder or whole ammunition crates refill it.'),
     'manual.modernarms.ch.aircraft': ('Luftfahrzeuge', 'Aircraft'),
     'manual.modernarms.ch.aircraft.text': (
         'Hubschrauber: Leertaste steigen, Strg sinken, W/S neigen, A/D drehen. Die Rotoren brauchen ein paar Sekunden.\n'
@@ -1821,5 +1825,31 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in LOGISTICS.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- logistics: supply truck
+shaped('supply_truck', ['CAC', 'XEX', 'WZW'], {'C': 'minecraft:chest', 'A': M('ammo_crate'), 'X': X, 'E': M('engine'), 'W': M('wheel'), 'Z': ZA},
+       M('supply_truck'))
+SUPPLY = {
+    'item.modernarms.supply_truck': ('Versorgungs-LKW', 'Supply Truck'),
+    'entity.modernarms.supply_truck': ('Versorgungs-LKW', 'Supply Truck'),
+    'message.modernarms.supply.stop': ('Erst anhalten – die Ladung öffnet nur im Stand', 'Stop first – the load only opens standing still'),
+    'message.modernarms.supply.open': ('Ladung offen – Vorrat %s / %s', 'Load open – stock %s / %s'),
+    'message.modernarms.supply.closed': ('Ladung verschlossen – Vorrat %s / %s', 'Load closed – stock %s / %s'),
+    'message.modernarms.supply.taken': ('Vom Versorgungs-LKW aufmunitioniert – Vorrat %s / %s', 'Resupplied from the supply truck – stock %s / %s'),
+    'message.modernarms.supply.stocked': ('Versorgungs-LKW: Vorrat %s / %s', 'Supply truck: stock %s / %s'),
+    'hud.modernarms.supply.open': ('Versorgung OFFEN  %s / %s', 'Supplies OPEN  %s / %s'),
+    'hud.modernarms.supply.closed': ('Versorgung zu  %s / %s  (H öffnet im Stand)', 'Supplies closed  %s / %s  (H opens when stopped)'),
+    'tooltip.modernarms.supply_truck': ('Fahrende Munitionskiste: H öffnet die Ladung im Stand – Spieler, Soldaten und Fahrzeuge in 8 Blöcken '
+                                        'bekommen Munition, Granaten, Raketen, Diesel und Nebel. Schwarzpulver oder Munitionskisten füllen nach.',
+                                        'An ammunition crate on wheels: H opens the load when stopped – players, soldiers and vehicles within 8 blocks '
+                                        'get rounds, grenades, rockets, diesel and smoke. Gunpowder or ammunition crates refill it.'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in SUPPLY.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

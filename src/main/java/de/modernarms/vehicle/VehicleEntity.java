@@ -85,6 +85,9 @@ public class VehicleEntity extends Entity {
     /** A drone is flown on the server: its throttle lever and ground station, for the operator's screen. */
     private static final EntityDataAccessor<Float> THROTTLE = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> AFTERBURNER = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Supply truck: points left, and whether the load is open. */
+    private static final EntityDataAccessor<Integer> SUPPLIES = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> SUPPLY_OPEN = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     /** Tilt-rotor: the nacelles are (to be) swung forward for aeroplane flight. */
     private static final EntityDataAccessor<Boolean> TILT_FWD = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<java.util.Optional<BlockPos>> TERMINAL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
@@ -247,6 +250,8 @@ public class VehicleEntity extends Entity {
         b.define(ORBIT, false);
         b.define(THROTTLE, 0f);
         b.define(AFTERBURNER, false);
+        b.define(SUPPLIES, 0);
+        b.define(SUPPLY_OPEN, false);
         b.define(TILT_FWD, false);
         b.define(TERMINAL, java.util.Optional.empty());
     }
@@ -256,6 +261,7 @@ public class VehicleEntity extends Entity {
         setHealth(maxHealth());
         // a quadcopter comes with its battery charged, anything else with a splash of fuel
         setFuel(type.handheld ? type.fuelCapacity : Math.min(type.fuelCapacity, 10f));
+        if (type.ability == VehicleType.Ability.SUPPLY) setSupplies(SUPPLY_MAX);
     }
 
     // ------------------------------------------------------------------ state
@@ -413,6 +419,9 @@ public class VehicleEntity extends Entity {
     public boolean hidden() { return hasCamo() && measuredSpeed < 0.08 && !entityData.get(REVEALED); }
 
     public int smokeSalvos() { return entityData.get(SMOKE); }
+
+    /** One more smoke (or flare) salvo, up to the launcher's capacity. */
+    public void addSmokeSalvo() { entityData.set(SMOKE, Math.min(smokeCapacity(), smokeSalvos() + 1)); }
 
     public boolean hasFlares() { return hasKit("flare_dispenser") || type.jet(); }
 
@@ -1758,6 +1767,7 @@ public class VehicleEntity extends Entity {
     // ------------------------------------------------------------------ server
 
     private void serverTick() {
+        if (type.ability == VehicleType.Ability.SUPPLY) supplyTick();
         if (entityData.get(HURT) > 0) entityData.set(HURT, entityData.get(HURT) - 1);
         if (entityData.get(RAMP) > 0) entityData.set(RAMP, entityData.get(RAMP) - 1);
         if (smokeCooldown > 0) smokeCooldown--;
@@ -1930,6 +1940,7 @@ public class VehicleEntity extends Entity {
                 if (p == gunner()) toggleThermal(p);
             }
             case DISMOUNT -> dismountTroops(p);
+            case SUPPLY -> toggleSupply(p);
             case MARK -> {
                 if (p == gunner() && p instanceof ServerPlayer sp) de.modernarms.gear.GearEvents.markFrom(sp, MARK_RANGE);
             }
@@ -2146,6 +2157,91 @@ public class VehicleEntity extends Entity {
     /** Everyone in the back gets out over the rear ramp, in two files behind the vehicle. */
     /** How long the landing craft's ramp stays down after the troops went out. */
     public static final int RAMP_TICKS = 100;
+
+    // ------------------------------------------------------------------ supply truck
+
+    /** Points a supply truck carries; per gunpowder; how far it reaches and how often it hands out (ticks). */
+    public static final int SUPPLY_MAX = 80, SUPPLY_POWDER = 2, SUPPLY_INTERVAL = 40;
+    public static final double SUPPLY_RANGE = 8;
+    /** At most this many points per vehicle and handout. */
+    private static final int SUPPLY_PER_VEHICLE = 2;
+
+    public int supplies() { return entityData.get(SUPPLIES); }
+
+    public void setSupplies(int n) { entityData.set(SUPPLIES, Mth.clamp(n, 0, SUPPLY_MAX)); }
+
+    public boolean supplyOpen() { return entityData.get(SUPPLY_OPEN); }
+
+    private final de.modernarms.logistics.Supplies.Stock supplyStock = new de.modernarms.logistics.Supplies.Stock() {
+        @Override
+        public int left() {
+            return supplies();
+        }
+
+        @Override
+        public void take() {
+            setSupplies(supplies() - 1);
+        }
+    };
+
+    /** The load is opened where the truck stands (and closed again for the drive). */
+    private void toggleSupply(Player p) {
+        boolean open = !supplyOpen();
+        if (open && measuredSpeed > 0.05) {
+            p.displayClientMessage(Component.translatable("message.modernarms.supply.stop"), true);
+            return;
+        }
+        entityData.set(SUPPLY_OPEN, open);
+        playSound(open ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.CHAIN_PLACE, 1f, open ? 0.8f : 1f);
+        p.displayClientMessage(Component.translatable(open ? "message.modernarms.supply.open" : "message.modernarms.supply.closed",
+                supplies(), SUPPLY_MAX), true);
+    }
+
+    /**
+     * Open and standing still, the truck hands out to the players, soldiers and vehicles around it every two seconds
+     * (driving off closes the load).
+     */
+    private void supplyTick() {
+        if (!supplyOpen()) return;
+        if (measuredSpeed > 0.12) {
+            entityData.set(SUPPLY_OPEN, false);
+            if (getControllingPassenger() instanceof Player p)
+                p.displayClientMessage(Component.translatable("message.modernarms.supply.closed", supplies(), SUPPLY_MAX), true);
+            return;
+        }
+        if (supplies() <= 0 || (tickCount + getId()) % SUPPLY_INTERVAL != 0 || hostile()) return;
+        AABB area = getBoundingBox().inflate(SUPPLY_RANGE);
+        int spent = 0;
+        for (Player p : level().getEntitiesOfClass(Player.class, area, e -> e.isAlive() && !e.isSpectator())) {
+            if (supplies() <= 0) break;
+            int n = de.modernarms.logistics.Supplies.player(p, supplyStock);
+            if (n > 0) p.displayClientMessage(Component.translatable("message.modernarms.supply.taken", supplies(), SUPPLY_MAX), true);
+            spent += n;
+        }
+        for (var s : level().getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, area)) {
+            if (supplies() <= 0) break;
+            spent += de.modernarms.logistics.Supplies.soldier(s, supplyStock);
+        }
+        for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, area, e -> e.isAlive() && !e.hostile() && !e.type.remote)) {
+            if (supplies() <= 0) break;
+            // the truck re-arms its own gun too, but its fuel is not for itself
+            spent += de.modernarms.logistics.Supplies.vehicle(v, supplyStock, SUPPLY_PER_VEHICLE, v != this);
+        }
+        if (spent > 0) playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 0.9f);
+    }
+
+    /** Gunpowder or a whole ammunition crate goes into the truck's stock. */
+    private void restock(Player player, ItemStack st) {
+        if (supplies() >= SUPPLY_MAX) {
+            player.displayClientMessage(Component.translatable("message.modernarms.supply.stocked", supplies(), SUPPLY_MAX), true);
+            return;
+        }
+        int add = st.is(ModItems.AMMO_CRATE.get()) ? de.modernarms.logistics.AmmoCrateItem.supplies(st) : SUPPLY_POWDER;
+        setSupplies(supplies() + add);
+        if (!player.getAbilities().instabuild) st.shrink(1);
+        playSound(SoundEvents.SAND_PLACE, 0.8f, 1.1f);
+        player.displayClientMessage(Component.translatable("message.modernarms.supply.stocked", supplies(), SUPPLY_MAX), true);
+    }
 
     private void dismountTroops(Player p) {
         List<Entity> back = new java.util.ArrayList<>();
@@ -2782,6 +2878,10 @@ public class VehicleEntity extends Entity {
             if (!client) charge(player, st);
             return InteractionResult.sidedSuccess(client);
         }
+        if (type.ability == VehicleType.Ability.SUPPLY && (st.is(net.minecraft.world.item.Items.GUNPOWDER) || st.is(ModItems.AMMO_CRATE.get()))) {
+            if (!client) restock(player, st);
+            return InteractionResult.sidedSuccess(client);
+        }
         if (st.getItem() instanceof JerryCanItem && type.handheld) {
             if (!client) player.displayClientMessage(Component.translatable("message.modernarms.fpv.battery"), true);
             return InteractionResult.sidedSuccess(client);
@@ -3292,6 +3392,10 @@ public class VehicleEntity extends Entity {
         tag.putBoolean("Light", lightOn());
         tag.putInt("Smoke", smokeSalvos());
         tag.putInt("PodFired", entityData.get(POD_FIRED));
+        if (type.ability == VehicleType.Ability.SUPPLY) {
+            tag.putInt("Supplies", supplies());
+            tag.putBoolean("SupplyOpen", supplyOpen());
+        }
     }
 
     public void loadState(CompoundTag tag) {
@@ -3303,6 +3407,10 @@ public class VehicleEntity extends Entity {
         entityData.set(LIGHT, tag.getBoolean("Light"));
         entityData.set(SMOKE, tag.getInt("Smoke"));
         entityData.set(POD_FIRED, Mth.clamp(tag.getInt("PodFired"), 0, POD_TUBES - 1));
+        if (type.ability == VehicleType.Ability.SUPPLY) {
+            setSupplies(tag.getInt("Supplies"));
+            entityData.set(SUPPLY_OPEN, tag.getBoolean("SupplyOpen"));
+        }
     }
 
     @Override
