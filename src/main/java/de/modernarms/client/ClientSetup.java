@@ -55,6 +55,7 @@ public final class ClientSetup {
         e.registerSpriteSet(de.modernarms.registry.ModParticles.EXHAUST.get(), de.modernarms.client.fx.FxParticles.ExhaustProvider::new);
         e.registerSpriteSet(de.modernarms.registry.ModParticles.CONTRAIL.get(), de.modernarms.client.fx.FxParticles.ContrailProvider::new);
         e.registerSpriteSet(de.modernarms.registry.ModParticles.VAPOUR.get(), de.modernarms.client.fx.FxParticles.VapourProvider::new);
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.SCREEN_SMOKE.get(), de.modernarms.client.fx.FxParticles.ScreenSmokeProvider::new);
         e.registerSpriteSet(de.modernarms.registry.ModParticles.SPARK.get(), de.modernarms.client.fx.FxParticles.SparkProvider::new);
         e.registerSpriteSet(de.modernarms.registry.ModParticles.AFTERBURNER.get(), de.modernarms.client.fx.FxParticles.FlameProvider::new);
     }
@@ -115,7 +116,7 @@ public final class ClientSetup {
     public static void extensions(RegisterClientExtensionsEvent e) {
         Item[] guns = ModItems.GUNS.values().stream().map(h -> (Item) h.get()).toArray(Item[]::new);
         e.registerItem(new GunItemExtensions(), guns);
-        e.registerItem(new GrenadeItemExtensions(), ModItems.FRAG_GRENADE.get(), ModItems.FLASHBANG.get());
+        e.registerItem(new GrenadeItemExtensions(), ModItems.FRAG_GRENADE.get(), ModItems.FLASHBANG.get(), ModItems.SMOKE_GRENADE.get());
     }
 
     @SubscribeEvent

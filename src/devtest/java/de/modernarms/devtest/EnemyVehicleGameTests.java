@@ -122,7 +122,14 @@ public class EnemyVehicleGameTests {
             h.assertTrue(d > 10, "stood off: " + d);
             h.assertTrue(jeep.measuredSpeed < 0.05, "stands and fights: " + jeep.measuredSpeed);
             shots[0] = jeep.getAmmo(VehicleWeapon.HMG);
-            h.assertTrue(shots[0] < VehicleWeapon.HMG.capacity, "the driver works the gun: " + shots[0]);
+            Vec3 muzzle = jeep.muzzlePos(VehicleWeapon.HMG), aim = g[0].position().add(0, 1.5, 0);
+            var clip = h.getLevel().clip(new net.minecraft.world.level.ClipContext(muzzle, aim, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, m));
+            h.assertTrue(shots[0] < VehicleWeapon.HMG.capacity, "the driver works the gun: " + shots[0] + " gunner " + jeep.gunner()
+                    + " weapon " + jeep.currentWeapon() + " target " + m.getTarget() + " dist " + d + " clip " + clip.getType() + " at "
+                    + net.minecraft.core.BlockPos.containing(clip.getLocation()).subtract(net.minecraft.core.BlockPos.containing(start)) + " "
+                    + h.getLevel().getBlockState(clip.getBlockPos()) + " gunDir " + jeep.gunDirection() + " want " + aim.subtract(muzzle).normalize()
+                    + " goals " + m.goalSelector.getAvailableGoals().stream().filter(x -> x.isRunning()).map(x -> x.getGoal().getClass().getSimpleName()).toList());
             g[0].discard();
             m.setTarget(null);
         });

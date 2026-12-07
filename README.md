@@ -254,9 +254,12 @@ Alle Aufsätze werden am Waffenmodell angezeigt.
 |---|---|---|
 | Splittergranate | Explosion + 40 Splitter, Deckung schützt; Zünder 4 s | `_ N _` / `I S I` / `I S I` → 4 (Nugget, Eisen, Schwarzpulver) |
 | Blendgranate | Blendet Spieler, die hinsehen (weißer Bildschirm + Pfeifen), betäubt Monster; Zünder 2 s | `_ N _` / `I S I` / `I G I` → 2 (G = Glowstonestaub) |
+| Rauchgranate | Der Kanister zischt 15 s lang und baut eine dichte Rauchwand auf, die langsam mit dem Wind treibt. Niemand sieht hindurch: Söldner verlieren ein Ziel dahinter und können keins durch den Rauch anvisieren. Kein Schaden; Zünder 2 s | `_ N _` / `I K I` / `I S I` → 2 (K = Holzkohle) |
 
 Rechtsklick halten zieht den Stift, der Zünder läuft ab dann („kochen“) – zu lange halten ist keine gute Idee.
 Je länger du hältst, desto weiter fliegt sie; geduckt wird sie gerollt. Granaten prallen von Wänden ab.
+Auch Söldner und Soldaten tragen eine Rauchgranate: Wer im offenen Gelände festgenagelt ist und keine Deckung
+findet, wirft Rauch zwischen sich und den Schützen. Die Nebelwerfer der Fahrzeuge erzeugen denselben dichten Rauch.
 
 ## Panzerabwehr und Werfer
 Gegen Fahrzeuge helfen Gewehre kaum (ab Panzerklasse „leicht“ prallen Kugeln ab). Dafür gibt es Werfer
@@ -962,7 +965,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 154 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 155 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -972,7 +975,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
+  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,

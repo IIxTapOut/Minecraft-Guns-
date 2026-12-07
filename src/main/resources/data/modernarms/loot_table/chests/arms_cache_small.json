@@ -165,6 +165,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "modernarms:smoke_grenade",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "modernarms:red_dot",
           "weight": 1
         },

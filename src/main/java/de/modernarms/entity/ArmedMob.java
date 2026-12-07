@@ -126,8 +126,13 @@ public interface ArmedMob {
 
     /** Lobs a frag grenade so it lands near the given point. */
     static void lob(PathfinderMob mob, Vec3 at, SoundSource src) {
+        lob(mob, at, src, GrenadeEntity.Kind.FRAG);
+    }
+
+    /** Lobs a grenade of the given kind so it lands near the given point. */
+    static void lob(PathfinderMob mob, Vec3 at, SoundSource src, GrenadeEntity.Kind kind) {
         if (!(mob.level() instanceof ServerLevel sl)) return;
-        GrenadeEntity g = new GrenadeEntity(sl, mob, GrenadeEntity.Kind.FRAG, 45 + mob.getRandom().nextInt(20));
+        GrenadeEntity g = new GrenadeEntity(sl, mob, kind, kind == GrenadeEntity.Kind.SMOKE ? 20 : 45 + mob.getRandom().nextInt(20));
         Vec3 from = mob.getEyePosition().add(0, -0.1, 0);
         g.setPos(from.x, from.y, from.z);
         Vec3 d = at.subtract(from);

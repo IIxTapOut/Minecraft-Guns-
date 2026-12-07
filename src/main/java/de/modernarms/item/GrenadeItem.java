@@ -65,9 +65,11 @@ public class GrenadeItem extends Item {
         int held = USE - remaining;
         if (!level.isClientSide && held >= fuse) {
             // cooked too long
-            GrenadeEntity g = new GrenadeEntity(level, entity, kind, 0);
+            GrenadeEntity g = new GrenadeEntity(level, entity, kind, kind == GrenadeEntity.Kind.SMOKE ? 1 : 0);
             g.setPos(entity.getX(), entity.getY() + 1.0, entity.getZ());
-            g.detonate();
+            // smoke just drops at your feet and starts pouring; the others go off in the hand
+            if (kind == GrenadeEntity.Kind.SMOKE) level.addFreshEntity(g);
+            else g.detonate();
             entity.stopUsingItem();
             consume(entity, stack);
         }
@@ -103,7 +105,7 @@ public class GrenadeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.modernarms.grenade." + (kind == GrenadeEntity.Kind.FLASH ? "flash" : "frag"))
+        tooltip.add(Component.translatable("tooltip.modernarms.grenade." + kind.name().toLowerCase(java.util.Locale.ROOT))
                 .withStyle(ChatFormatting.GREEN));
         tooltip.add(Component.translatable("tooltip.modernarms.grenade.use").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }

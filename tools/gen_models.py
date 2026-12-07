@@ -1730,6 +1730,12 @@ def build_small():
                 + [Part(7.0, 9.0, 11.5, 13.0, 1.8, 'steel'), Part(9.0, 10.6, 12.4, 13.0, 1.2, 'steel'),
                    Part(10.0, 10.6, 6.0, 12.4, 1.2, 'steel'), Part(4.8, 6.8, 12.0, 14.0, 0.3, 'steel', z=1.0),
                    Part(6.8, 7.2, 12.8, 13.2, 0.3, 'steel', z=0.8)], hand=0.45)
+    # smoke grenade: an olive canister with a white band and a white top, spoon down the side
+    small_model('smoke_grenade', [Part(5.6, 10.4, 1.0, 12.0, 4.4, 'od_green'), Part(5.9, 10.1, 1.0, 12.0, 4.8, 'od_green'),
+                                  Part(5.55, 10.45, 9.0, 10.2, 4.5, 'white'), Part(5.85, 10.15, 9.0, 10.2, 4.9, 'white'),
+                                  Part(6.0, 10.0, 12.0, 12.6, 4.0, 'white'),
+                                  Part(7.0, 9.0, 12.6, 13.6, 1.8, 'steel'), Part(9.0, 10.6, 13.0, 13.6, 1.2, 'steel'),
+                                  Part(10.2, 10.8, 5.0, 13.6, 1.2, 'steel'), Part(4.8, 6.8, 12.8, 14.8, 0.3, 'steel', z=1.0)], hand=0.45)
 
     # parts
     small_model('short_barrel', [Part(4, 12, 4.4, 5.6, 1.2, 'black_metal'), Part(4.01, 11.99, 4.5, 5.5, 0.98, 'black_metal', roll=True),

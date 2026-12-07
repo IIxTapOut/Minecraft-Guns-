@@ -310,6 +310,21 @@
         },
         {
           "type": "minecraft:item",
+          "name": "modernarms:smoke_grenade",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "name": "modernarms:red_dot",
           "weight": 2
         },

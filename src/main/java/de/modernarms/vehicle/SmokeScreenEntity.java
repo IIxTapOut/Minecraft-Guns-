@@ -58,13 +58,15 @@ public class SmokeScreenEntity extends Entity {
         double floor = groundBelow() + 1.4;
         setPos(getX() + drift.x, getY() > floor ? Math.max(floor, getY() - 0.12) : floor, getZ() + drift.z);
         if (level().isClientSide) {
-            int n = age < 40 ? 5 : age < LIFE - 80 ? 3 : 1;
+            // a wall from the ground up: denser low down, thinning towards the top
+            int n = age < 40 ? 4 : age < LIFE - 80 ? 2 : (age % 2 == 0 ? 1 : 0);
             float r = radius();
             for (int i = 0; i < n; i++) {
                 double a = random.nextDouble() * Math.PI * 2, d = Math.sqrt(random.nextDouble()) * r;
-                level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX() + Math.cos(a) * d,
-                        getY() - 1.0 + random.nextDouble() * r * 0.8, getZ() + Math.sin(a) * d,
-                        (random.nextDouble() - 0.5) * 0.02, 0.004 + random.nextDouble() * 0.006, (random.nextDouble() - 0.5) * 0.02);
+                double h = random.nextDouble() * random.nextDouble() * r * 0.9;
+                level().addParticle(de.modernarms.registry.ModParticles.SCREEN_SMOKE.get(), getX() + Math.cos(a) * d,
+                        getY() - 1.1 + h, getZ() + Math.sin(a) * d,
+                        (random.nextDouble() - 0.5) * 0.02, 0.002 + random.nextDouble() * 0.004, (random.nextDouble() - 0.5) * 0.02);
             }
             return;
         }

@@ -29,6 +29,8 @@ public class GunAttackGoal extends Goal {
     private int seeTime, unseenTime, cooldown, burstLeft, reload, reloadTotal, grenadeCooldown, strafeTime;
     /** Under fire: ticks still keeping low after the last near miss, running for cover, until it may look again. */
     private int keepLow, coverRun, coverCooldown;
+    /** Each fighter carries one smoke grenade per fight, for when it is pinned down in the open. */
+    private boolean smokeUsed;
     /** Ticks a pinned-down mob keeps low after the last round cracked past. */
     public static final int KEEP_LOW = 40;
     private boolean strafeLeft, strafeBack;
@@ -62,6 +64,7 @@ public class GunAttackGoal extends Goal {
         if (target != null) armed.engaged(target);
         mob.setAggressive(true);
         cooldown = 12 + mob.getRandom().nextInt(10); // reaction time
+        smokeUsed = false;
         grenadeCooldown = 60;
     }
 
@@ -112,6 +115,14 @@ public class GunAttackGoal extends Goal {
         if (pinned >= 1 && coverCooldown <= 0 && coverRun <= 0 && !mob.isPassenger()) {
             coverCooldown = 120 + mob.getRandom().nextInt(60);
             if (seekCover()) coverRun = 30;
+            else if (pinned >= 2 && !smokeUsed && dist > 6) {
+                // pinned down in the open: smoke between us, then fall back through it
+                smokeUsed = true;
+                Vec3 to = target.position().subtract(mob.position());
+                ArmedMob.lob(mob, mob.position().add(to.normalize().scale(Math.min(8, dist * 0.35))), armed.soundSource(),
+                        GrenadeEntity.Kind.SMOKE);
+                cooldown = Math.max(cooldown, 15);
+            }
         }
         if (!mob.isPassenger() && reload <= 0 && coverRun <= 0) move(dist, sees, band);
         if (coverRun > 0 && mob.getNavigation().isDone()) coverRun = 0;

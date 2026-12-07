@@ -142,6 +142,7 @@ shaped('bipod', ['III', 'S S'], {'I': I, 'S': 'minecraft:stick'}, M('bipod'))
 shaped('flashlight', ['IGP'], {'I': I, 'G': 'minecraft:glowstone_dust', 'P': 'minecraft:glass_pane'}, M('flashlight'))
 shaped('frag_grenade', [' N ', 'IGI', 'IGI'], {'N': N, 'I': I, 'G': G}, M('frag_grenade'), 4)
 shaped('flashbang', [' N ', 'IGI', 'ILI'], {'N': N, 'I': I, 'G': G, 'L': 'minecraft:glowstone_dust'}, M('flashbang'), 2)
+shaped('smoke_grenade', [' N ', 'ICI', 'IGI'], {'N': N, 'I': I, 'G': G, 'C': 'minecraft:charcoal'}, M('smoke_grenade'), 2)
 shaped('gunsmith_table', ['III', 'PTP', 'P P'], {'I': I, 'T': 'minecraft:crafting_table', 'P': '#minecraft:planks'}, M('gunsmith_table'))
 shaped('ballistic_helmet', ['III', 'ILI'], {'I': I, 'L': 'minecraft:leather'}, M('ballistic_helmet'))
 shapeless('ballistic_plate', [I, I, I, 'minecraft:brick'], M('ballistic_plate'))
@@ -172,7 +173,7 @@ PART_IDS = ['short_barrel', 'barrel', 'long_barrel', 'heavy_barrel', 'trigger_gr
 common_ammo = ['ammo_9mm', 'ammo_45acp', 'ammo_357', 'ammo_556', 'ammo_762x39', 'ammo_12g']
 small = ([item_entry(M(p), 5) for p in PART_IDS]
          + [item_entry(M(a), 4, 4, 14) for a in common_ammo]
-         + [item_entry(M('frag_grenade'), 2, 1, 2), item_entry(M('flashbang'), 1)]
+         + [item_entry(M('frag_grenade'), 2, 1, 2), item_entry(M('flashbang'), 1), item_entry(M('smoke_grenade'), 1)]
          + [item_entry(M(a), 1) for a in ('red_dot', 'grip', 'suppressor', 'flashlight')]
          + [item_entry(M(g), 1) for g in ('sw_686', 'double_barrel')]
          + [item_entry(M('blueprint_smg'), 1), item_entry(M('blueprint_rifle'), 1)]
@@ -182,7 +183,7 @@ large = ([item_entry(M(p), 4) for p in PART_IDS]
          + [item_entry(M(a), 3, 8, 24) for a in common_ammo + ['ammo_762x51', 'ammo_762x54r', 'ammo_57x28', 'ammo_545x39', 'ammo_46x30']]
          + [item_entry(M('ammo_338lm'), 1, 4, 10)]
          + [item_entry(M(a), 1, 4, 12) for a in ('ammo_556_ap', 'ammo_762x39_tracer', 'ammo_12g_slug')]
-         + [item_entry(M('frag_grenade'), 3, 1, 3), item_entry(M('flashbang'), 2, 1, 2)]
+         + [item_entry(M('frag_grenade'), 3, 1, 3), item_entry(M('flashbang'), 2, 1, 2), item_entry(M('smoke_grenade'), 2, 1, 2)]
          + [item_entry(M(a), 2) for a in ('red_dot', 'acog', 'grip', 'suppressor', 'extended_mag', 'laser', 'flashlight', 'bipod')]
          + [item_entry(M(g), 1) for g in ('glock_17', 'm1911', 'mp5', 'uzi', 'ak47', 'remington_870', 'sw_686', 'double_barrel', 'mosin_nagant',
                                           'ak74', 'mp7', 'spas_12')]
@@ -386,6 +387,9 @@ def lang(de):
                                          'Blast + fragments: lethal to ~3 m, dangerous to ~8 m. Cover stops fragments. Fuse: 4 s')
     L[f'tooltip.{MOD}.grenade.flash'] = t('Blendet und betäubt alle, die hinsehen – weggucken hilft. Monster verlieren ihr Ziel. Zünder: 2 s',
                                           'Blinds and stuns everyone looking at it – looking away helps. Mobs lose their target. Fuse: 2 s')
+    L[f'item.{MOD}.smoke_grenade'] = t('Rauchgranate', 'Smoke Grenade')
+    L[f'tooltip.{MOD}.grenade.smoke'] = t('Qualmt 15 s lang eine dichte Wand: niemand sieht hindurch, Söldner verlieren ihr Ziel. Zünder: 2 s',
+                                          'Pours out a thick wall for 15 s: nobody sees through it, mercenaries lose their target. Fuse: 2 s')
     L[f'tooltip.{MOD}.grenade.use'] = t('Rechtsklick halten: Stift ziehen (Zünder läuft!) · Loslassen: werfen, länger halten = weiter · Schleichen: rollen',
                                         'Hold right-click: pull the pin (fuse is running!) · Release: throw, hold longer = farther · Sneak: underhand roll')
     L[f'death.attack.{MOD}.backblast'] = t('%1$s stand im Rückstrahl von %2$s', "%1$s stood in %2$s's backblast")
@@ -1622,11 +1626,13 @@ MANUAL = {
     'manual.modernarms.ch.grenades.text': (
         'Rechtsklick halten zieht den Stift – der Zünder läuft ab dann. Länger halten wirft weiter, geduckt wird gerollt.\n'
         '• Splittergranate: Explosion und Splitter, Deckung schützt\n• Blendgranate: blendet und betäubt\n'
+        '• Rauchgranate: 15 s dichter Rauch, durch den niemand sieht – auch die Söldner nicht\n'
         'Gegen Fahrzeuge helfen Gewehre kaum. Dafür gibt es RPG-7, M72 LAW, M320 und M32.\n'
         'Achtung Rückstrahl: Hinter RPG und LAW wird jeder bis 6,5 Blöcke verletzt – und eine Wand direkt hinter dir '
         'wirft den Strahl auf dich zurück.',
         'Holding right click pulls the pin – the fuse runs from then on. Hold longer to throw further; crouch to roll it.\n'
         '• Frag grenade: blast and fragments, cover protects\n• Flashbang: blinds and stuns\n'
+        '• Smoke grenade: 15 s of thick smoke nobody sees through – mercenaries included\n'
         'Rifles barely scratch vehicles. That is what the RPG-7, M72 LAW, M320 and M32 are for.\n'
         'Mind the backblast: anyone up to 6.5 blocks behind an RPG or LAW gets hurt – and a wall right behind you '
         'throws it back at you.'),
@@ -1749,6 +1755,7 @@ MANUAL = {
     'manual.modernarms.ch.tips.text': (
         '• Hocken und kurze Feuerstöße schlagen Dauerfeuer aus der Hüfte – liegend trifft man am besten.\n'
         '• Unter Beschuss (dunkler Bildrand) streut die Waffe: hinlegen oder Deckung suchen.\n'
+        '• Über offenes Gelände? Erst eine Rauchgranate – durch den Rauch sieht dich keiner.\n'
         '• Um Ecken lehnen statt hinaustreten: nur Kopf und Waffe zeigen sich.\n'
         '• Ein Helm rettet Leben – Scharfschützen zielen auf den Kopf.\n'
         '• Verbände immer dabei haben.\n'
@@ -1758,6 +1765,7 @@ MANUAL = {
         '• Nachts: Nachtsicht an, Waffenlicht aus.',
         '• Crouching and short bursts beat spraying from the hip – lying flat is best of all.\n'
         '• Under fire (dark screen edges) your aim shakes: go prone or find cover.\n'
+        '• Crossing open ground? Throw smoke first – nobody sees you through it.\n'
         '• Lean round corners instead of stepping out: only your head and gun show.\n'
         '• A helmet saves lives – snipers go for the head.\n'
         '• Always carry bandages.\n'

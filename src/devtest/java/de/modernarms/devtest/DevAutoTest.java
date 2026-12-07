@@ -672,6 +672,50 @@ public final class DevAutoTest {
         });
     }
 
+    /** A smoke grenade between the player and a mercenary: the canister pops, the cloud builds and hides him. */
+    private static void smokeScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getServer().setDifficulty(net.minecraft.world.Difficulty.EASY, true);
+                sp.setGameMode(GameType.CREATIVE);
+                var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                m.setRole(de.modernarms.entity.MercenaryRole.RIFLEMAN);
+                m.moveTo(0.5, -60, 14.5, 180f, 0f);
+                m.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(m.blockPosition()), net.minecraft.world.entity.MobSpawnType.COMMAND, null);
+                m.setNoAi(true);
+                m.yBodyRot = m.yHeadRot = 180f;
+                lvl.addFreshEntity(m);
+                sp.getInventory().setItem(0, new ItemStack(de.modernarms.registry.ModItems.SMOKE_GRENADE.get(), 4));
+                sp.getInventory().selected = 0;
+                sp.teleportTo(lvl, 0.5, -60, 0.5, 0f, 5f);
+            });
+        });
+        step(2, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        step(18, mc -> shot(mc, "smoke_held"));
+        step(2, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                var g = new de.modernarms.entity.GrenadeEntity(sp.serverLevel(), null, de.modernarms.entity.GrenadeEntity.Kind.SMOKE, 10);
+                g.setPos(0.5, -59.8, 8.5);
+                g.setDeltaMovement(Vec3.ZERO);
+                sp.serverLevel().addFreshEntity(g);
+            });
+        });
+        step(24, mc -> shot(mc, "smoke_pop"));
+        step(80, mc -> shot(mc, "smoke_wall"));
+        step(2, mc -> server(mc, sp -> sp.teleportTo(sp.serverLevel(), 14.5, -57, 8.5, 90f, 12f)));
+        step(30, mc -> shot(mc, "smoke_side"));
+        step(5, mc -> mc.stop());
+    }
+
     /** Mercenaries standing and keeping low, side by side. */
     private static void crouchScenes() {
         step(20, mc -> {
@@ -3851,6 +3895,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("fpv")) {
             fpvScenes();
+            return;
+        }
+        if (SCENE.equals("smoke")) {
+            smokeScenes();
             return;
         }
         if (SCENE.equals("crouch")) {

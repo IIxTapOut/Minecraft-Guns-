@@ -74,7 +74,7 @@ public final class FxParticles {
             this(level, x, y, z, vx, vy, vz, sprites, dust ? 1 : exhaust ? 2 : 0);
         }
 
-        /** kind: 0 smoke, 1 dust, 2 exhaust, 3 contrail, 4 wingtip vapour. */
+        /** kind: 0 smoke, 1 dust, 2 exhaust, 3 contrail, 4 wingtip vapour, 5 smoke screen. */
         Cloud(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites, int kind) {
             super(level, x, y, z);
             this.dust = kind == 1;
@@ -96,6 +96,17 @@ public final class FxParticles {
                 gravity = 0f;
                 float g = 0.95f + random.nextFloat() * 0.05f;
                 setColor(g, g, g);
+            } else if (kind == 5) {
+                // a smoke screen: big pale billows that hang where they are, thick enough to hide a man
+                lifetime = 110 + random.nextInt(70);
+                quadSize = 1.3f + random.nextFloat() * 0.7f;
+                grow = 2.2f;
+                maxAlpha = 0.85f;
+                fadeIn = 0.15f;
+                friction = 0.9f;
+                gravity = -0.0008f;
+                float g = 0.74f + random.nextFloat() * 0.14f;
+                setColor(g, g, g * 0.98f);
             } else if (kind == 4) {
                 lifetime = 8 + random.nextInt(6);
                 quadSize = 0.25f + random.nextFloat() * 0.1f;
@@ -273,6 +284,13 @@ public final class FxParticles {
         @Override
         public Particle createParticle(SimpleParticleType t, ClientLevel l, double x, double y, double z, double vx, double vy, double vz) {
             return new Cloud(l, x, y, z, vx, vy, vz, sprites, 3);
+        }
+    }
+
+    public record ScreenSmokeProvider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
+        @Override
+        public Particle createParticle(SimpleParticleType t, ClientLevel l, double x, double y, double z, double vx, double vy, double vz) {
+            return new Cloud(l, x, y, z, vx, vy, vz, sprites, 5);
         }
     }
 

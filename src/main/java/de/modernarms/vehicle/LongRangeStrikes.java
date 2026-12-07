@@ -102,7 +102,7 @@ public final class LongRangeStrikes {
             boolean ready = level.isPositionEntityTicking(impact) && level.isPositionEntityTicking(BlockPos.containing(start));
             if (!ready && now < s.dive() + MAX_WAIT) continue;
             it.remove();
-            dive(level, s, start);
+            dive(level, s, start, ready);
         }
     }
 
@@ -113,7 +113,7 @@ public final class LongRangeStrikes {
         return s.at().add(dir.scale(-back)).add(0, DIVE_HEIGHT, 0);
     }
 
-    private static void dive(ServerLevel level, Strike s, Vec3 start) {
+    private static void dive(ServerLevel level, Strike s, Vec3 start, boolean ready) {
         // the ground under the scattered point (it may not have been loaded when the missile was launched)
         Vec3 at = s.at();
         int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(at.x), (int) Math.floor(at.z));
@@ -123,6 +123,12 @@ public final class LongRangeStrikes {
         if (owner == null && s.owner() != null) owner = level.getServer().getPlayerList().getPlayer(s.owner());
         Vec3 vel = at.subtract(start).normalize().scale(DIVE_SPEED);
         ShellEntity warhead = new ShellEntity(level, owner instanceof LivingEntity le ? le : null, ShellEntity.Kind.BALLISTIC, start, vel);
+        if (!ready) {
+            // the land never came to life in time (a busy server): a warhead dropped into it would hang in the air
+            // for good, so it goes off on the spot instead - if the ground there is loaded at all
+            if (level.hasChunkAt(BlockPos.containing(at))) warhead.detonateNow(at);
+            return;
+        }
         level.addFreshEntity(warhead);
         // a rising howl where it is going to land, for the last seconds
         level.playSound(null, at.x, at.y + 8, at.z, ModSounds.MORTAR_WHISTLE.get(), SoundSource.NEUTRAL, 8f, 0.5f);

@@ -31,6 +31,9 @@ public final class ModParticles {
     /** Wisp of vapour pulled off a wingtip in a hard turn. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VAPOUR = reg("vapour", false);
 
+    /** Thick, pale smoke of a smoke screen or smoke grenade: big, slow, opaque enough to hide behind. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SCREEN_SMOKE = reg("screen_smoke", true);
+
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> reg(String id, boolean always) {
         return REGISTER.register(id, () -> new SimpleParticleType(always));
     }

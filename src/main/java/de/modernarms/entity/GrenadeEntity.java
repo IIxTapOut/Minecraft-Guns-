@@ -41,12 +41,18 @@ import net.neoforged.neoforge.common.Tags;
  *     protects and fragments hit whatever they reach, including the thrower.</li>
  *     <li>FLASH: blinds players depending on distance, line of sight and whether they looked at it; mobs lose their
  *     target and are stunned for a few seconds. No damage.</li>
+ *     <li>SMOKE: the canister lies there hissing for {@link #SMOKE_TICKS} ticks and builds a thick cloud nobody sees
+ *     through - mobs lose a target behind it and cannot pick one through it. No damage.</li>
  * </ul>
  */
 public class GrenadeEntity extends ThrowableItemProjectile {
-    public enum Kind { FRAG, FLASH }
+    public enum Kind { FRAG, FLASH, SMOKE }
 
-    private static final EntityDataAccessor<Boolean> FLASH = SynchedEntityData.defineId(GrenadeEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(GrenadeEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> BURNING = SynchedEntityData.defineId(GrenadeEntity.class, EntityDataSerializers.BOOLEAN);
+    /** How long a smoke canister keeps pouring out smoke, and how often it adds to the cloud. */
+    public static final int SMOKE_TICKS = 300, SMOKE_PUFF = 70;
+    private int smoking;
     public static final int FRAGMENTS = 40;
     public static final String STUN_TAG = "modernarms_stun";
 
@@ -64,12 +70,12 @@ public class GrenadeEntity extends ThrowableItemProjectile {
             setPos(thrower.getX(), thrower.getEyeY() - 0.1, thrower.getZ());
         }
         this.fuse = fuse;
-        entityData.set(FLASH, kind == Kind.FLASH);
+        entityData.set(KIND, (byte) kind.ordinal());
         setItem(new net.minecraft.world.item.ItemStack(getDefaultItem()));
     }
 
     public Kind kind() {
-        return entityData.get(FLASH) ? Kind.FLASH : Kind.FRAG;
+        return Kind.values()[Mth.clamp(entityData.get(KIND), 0, Kind.values().length - 1)];
     }
 
     public int fuse() {
@@ -79,12 +85,18 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
-        b.define(FLASH, false);
+        b.define(KIND, (byte) 0);
+        b.define(BURNING, false);
     }
 
     @Override
     protected Item getDefaultItem() {
-        return entityData != null && entityData.get(FLASH) ? ModItems.FLASHBANG.get() : ModItems.FRAG_GRENADE.get();
+        if (entityData == null) return ModItems.FRAG_GRENADE.get();
+        return switch (kind()) {
+            case FLASH -> ModItems.FLASHBANG.get();
+            case SMOKE -> ModItems.SMOKE_GRENADE.get();
+            default -> ModItems.FRAG_GRENADE.get();
+        };
     }
 
     public float spin(float partial) {
@@ -129,11 +141,16 @@ public class GrenadeEntity extends ThrowableItemProjectile {
             if (kind() == Kind.FRAG && tickCount % 3 == 0) {
                 level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.15, getZ(), 0, 0.01, 0);
             }
+            if (smokingNow()) canisterSmoke();
+            return;
+        }
+        if (kind() == Kind.SMOKE && smokingNow()) {
+            smokeTick((ServerLevel) level());
             return;
         }
         if (--fuse <= 0) {
             detonate();
-            discard();
+            if (kind() != Kind.SMOKE) discard();
         }
     }
 
@@ -147,9 +164,39 @@ public class GrenadeEntity extends ThrowableItemProjectile {
 
     public void detonate() {
         if (!(level() instanceof ServerLevel sl)) return;
+        if (kind() == Kind.SMOKE) {
+            // no bang: the canister pops and starts to hiss
+            entityData.set(BURNING, true);
+            smoking = 0;
+            sl.playSound(null, getX(), getY(), getZ(), ModSounds.SMOKE_LAUNCH.get(), SoundSource.NEUTRAL, 0.7f, 1.4f);
+            return;
+        }
         if (kind() == Kind.FLASH) flash(sl);
         else frag(sl);
         de.modernarms.gun.NoiseHandler.noise(sl, getOwner() instanceof LivingEntity le ? le : null, position(), kind() == Kind.FLASH ? 40 : 56);
+    }
+
+    /** A smoke canister going: pouring out smoke (the clouds that block sight are added every few seconds). */
+    public boolean smokingNow() {
+        return entityData.get(BURNING);
+    }
+
+    private void smokeTick(ServerLevel sl) {
+        if (smoking % SMOKE_PUFF == 0 && smoking < SMOKE_TICKS) {
+            // each new cloud starts where the canister lies and drifts off with the breeze
+            sl.addFreshEntity(new de.modernarms.vehicle.SmokeScreenEntity(sl, position().add(0, 1.0, 0)));
+        }
+        if (smoking % 20 == 0 && smoking < SMOKE_TICKS)
+            sl.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL,
+                    0.35f, 0.55f + random.nextFloat() * 0.1f);
+        if (++smoking >= SMOKE_TICKS + 40) discard();
+    }
+
+    /** Client: a thick jet of smoke from the canister. */
+    private void canisterSmoke() {
+        if (tickCount % 2 != 0) return;
+        level().addParticle(de.modernarms.registry.ModParticles.SCREEN_SMOKE.get(), getX(), getY() + 0.3, getZ(),
+                (random.nextDouble() - 0.5) * 0.12, 0.05 + random.nextDouble() * 0.05, (random.nextDouble() - 0.5) * 0.12);
     }
 
     private void frag(ServerLevel sl) {
@@ -229,13 +276,17 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Fuse", fuse);
-        tag.putBoolean("Flash", kind() == Kind.FLASH);
+        tag.putByte("Kind", (byte) kind().ordinal());
+        tag.putBoolean("Burning", smokingNow());
+        tag.putInt("Smoking", smoking);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         fuse = tag.getInt("Fuse");
-        entityData.set(FLASH, tag.getBoolean("Flash"));
+        entityData.set(KIND, tag.contains("Kind") ? tag.getByte("Kind") : (byte) (tag.getBoolean("Flash") ? 1 : 0));
+        entityData.set(BURNING, tag.getBoolean("Burning"));
+        smoking = tag.getInt("Smoking");
     }
 }

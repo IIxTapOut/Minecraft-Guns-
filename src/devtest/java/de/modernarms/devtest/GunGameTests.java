@@ -570,6 +570,36 @@ public class GunGameTests {
         });
     }
 
+    /**
+     * A smoke grenade pops after its fuse and lies there pouring smoke: a cloud forms, and a skeleton can no longer
+     * pick the villager behind it as a target. Nobody is hurt; when the canister is done, the smoke goes with it.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "smoke")
+    public static void smokeGrenadeHidesWhatIsBehindIt(GameTestHelper h) {
+        Mob skeleton = h.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(1, 2, 1));
+        Mob villager = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(7, 2, 11));
+        var g = grenade(h, de.modernarms.entity.GrenadeEntity.Kind.SMOKE, new Vec3(4.5, 2.0, 6.5), 5);
+        h.runAtTickTime(3, () -> {
+            skeleton.setTarget(villager);
+            h.assertTrue(skeleton.getTarget() == villager, "clear view before the smoke");
+            skeleton.setTarget(null);
+        });
+        h.runAtTickTime(50, () -> {
+            h.assertTrue(g.isAlive() && g.smokingNow(), "the canister lies there smoking");
+            var clouds = h.getLevel().getEntitiesOfClass(de.modernarms.vehicle.SmokeScreenEntity.class, g.getBoundingBox().inflate(6));
+            h.assertTrue(!clouds.isEmpty(), "a cloud has formed");
+            skeleton.setTarget(villager);
+            h.assertTrue(skeleton.getTarget() != villager, "cannot target through the smoke");
+            h.assertTrue(villager.getHealth() >= villager.getMaxHealth(), "smoke does no damage"); // (the skeleton burns in the sun)
+            h.assertTrue(new ItemStack(ModItems.SMOKE_GRENADE.get()).getItem() == g.getItem().getItem(), "flies as a smoke grenade");
+            g.discard();
+            clouds.forEach(e -> e.discard());
+            skeleton.discard();
+            villager.discard();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = RANGE, timeoutTicks = 20)
     public static void grenadeThrowKeepsCookedFuse(GameTestHelper h) {
         ServerPlayer p = h.makeMockServerPlayerInLevel();

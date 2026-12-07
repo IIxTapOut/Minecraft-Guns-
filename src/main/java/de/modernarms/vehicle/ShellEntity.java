@@ -612,6 +612,11 @@ public class ShellEntity extends ThrowableItemProjectile {
         }
     }
 
+    /** Goes off right here without flying there (a long-range warhead coming down where the land isn't running). */
+    public void detonateNow(Vec3 c) {
+        detonate(c);
+    }
+
     private void detonate(Vec3 c) {
         if (!(level() instanceof ServerLevel sl)) return;
         sl.explode(this, null, null, c.x, c.y, c.z, kind.blast, false, Level.ExplosionInteraction.NONE,

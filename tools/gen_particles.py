@@ -125,7 +125,7 @@ def main():
     os.makedirs(DEF, exist_ok=True)
     fire, sm, sp = fireball(), smoke(), spark()
     defs = {'fireball': fire, 'afterburner': fire[:4], 'smoke': sm, 'dust': sm, 'exhaust': sm, 'spark': sp,
-            'contrail': sm, 'vapour': sm}
+            'contrail': sm, 'vapour': sm, 'screen_smoke': sm}
     scorch()
     glow()
     for k, v in defs.items():
