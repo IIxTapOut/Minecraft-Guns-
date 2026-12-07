@@ -4261,6 +4261,23 @@ public final class DevAutoTest {
                         de.modernarms.vehicle.VehicleType.PREDATOR, de.modernarms.vehicle.VehicleType.AC130,
                         de.modernarms.vehicle.VehicleType.B21, de.modernarms.vehicle.VehicleType.OSPREY})
                     LOG.info("airfield rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, air, t) != null);
+                de.modernarms.fob.FobManager.buildNow(lvl, "airfield_2");
+            }));
+        }
+        // level 2: the mirrored flight line across the runway, filled with a second wave of aircraft
+        final boolean[] far = {false};
+        for (int k = 0; k < 90; k++) {
+            step(20, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                if (far[0] || de.modernarms.fob.FobManager.busy(lvl) || !de.modernarms.fob.FobManager.stages(lvl).contains("airfield_2")) return;
+                far[0] = true;
+                var air = de.modernarms.fob.VehicleWorkshop.facility(lvl, "air");
+                LOG.info("airfield done (level 2) at tick {}", lvl.getGameTime());
+                for (var t : new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.OSPREY,
+                        de.modernarms.vehicle.VehicleType.AC130, de.modernarms.vehicle.VehicleType.B21,
+                        de.modernarms.vehicle.VehicleType.A10, de.modernarms.vehicle.VehicleType.F35,
+                        de.modernarms.vehicle.VehicleType.EUROFIGHTER, de.modernarms.vehicle.VehicleType.PREDATOR})
+                    LOG.info("airfield rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, air, t) != null);
             }));
         }
         int[][] views3 = {
@@ -4270,8 +4287,14 @@ public final class DevAutoTest {
                 {44, 14, 128, 22, 0, 102},      // a stand for the big aircraft
                 {90, 6, 100, 103, 7, 91},       // the tower
                 {2, 12, 141, 95, 0, 141},       // down the runway
+                {95, 45, 120, 95, 0, 186},      // the far side from the air
+                {72, 6, 168, 72, 2, 187},       // a far shelter
+                {44, 14, 154, 22, 0, 180},      // a far stand
+                {70, 4, 28, 110, 0, 36},        // the cross road of concrete plates
+                {95, 3, 4, 95, 0, 30},          // the main road from the gate
         };
-        String[] names3 = {"24helipads", "25airfield", "26shelter", "27stand", "28tower", "29runway"};
+        String[] names3 = {"24helipads", "25airfield", "26shelter", "27stand", "28tower", "29runway",
+                "31far_side", "32far_shelter", "33far_stand", "34cross_road", "35main_road"};
         for (int v = 0; v < views3.length; v++) {
             int[] w = views3[v];
             String n = "fob_" + names3[v];

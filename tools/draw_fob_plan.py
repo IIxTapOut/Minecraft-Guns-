@@ -3,7 +3,7 @@ Run: cd tools && python3 draw_fob_plan.py"""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN, HELIPADS, LOT, LOT_STALLS
+from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN, HELIPADS, LOT, LOT_STALLS, MIRROR_Z
 
 S = 5                                   # pixels per block
 M = BLEND * S + 20                      # margin: the blend zone
@@ -52,7 +52,9 @@ def main():
     # airfield (built from the situation table: levelled first)
     a = AIRFIELD_PLAN
     fx0, fz0, fx1, fz1 = a['fence']
+    fz1 = MIRROR_Z - fz0                                   # level 2 moves the back fence behind the far flight line
     r(fx0, fz0, fx1, fz1, outline=(40, 40, 40), width=2)
+    r(fx0, a['fence'][3], fx1, a['fence'][3], outline=(150, 150, 150))    # where level 1 ends
     for x in (FENCE['x0'] - 4, FENCE['x1'] + 4):
         r(x, FENCE['z1'] + 1, x, fz0, fill=(40, 40, 40))
     r(*a['taxiway'], fill=(95, 95, 95))
@@ -71,18 +73,32 @@ def main():
     label(rw[0], rw[1], rw[2], rw[3], 'Start- und Landebahn  %d x %d' % (rw[2] - rw[0] + 1, rw[3] - rw[1] + 1),
           fill=(240, 240, 240))
     label(a['taxiway'][0], a['taxiway'][1], a['taxiway'][2], a['taxiway'][3], 'Rollweg', fill=(235, 235, 235))
-    r(*a['apron'], fill=(185, 185, 180))
-    label(a['apron'][0], a['hangars'][0][3] + 1, a['apron'][2], a['apron'][3], 'Vorfeld')
-    for (x0, z0, x1, z1) in a['stands']:
-        r(x0, z0, x1, z1, fill=(185, 185, 180), outline=(200, 170, 40), width=2)
-        label(x0, z0, x1, z1, 'Abstellfläche', 'AC-130, B-21, V-22')
-    for i, (x0, z0, x1, z1) in enumerate(a['hangars']):
-        r(x0, z0, x1, z1, fill=(130, 140, 120), outline=(60, 60, 60), width=2)
-        r(x0 + 1, z1, x1 - 1, z1, fill=(80, 80, 80))
-        label(x0, z0, x1, z1 - 2, 'Hangar %d' % (i + 1), 'Jets')
+    def mz(box):                                          # the far flight line: mirrored across the runway
+        x0, z0, x1, z1 = box
+        return x0, MIRROR_Z - z1, x1, MIRROR_Z - z0
+
+    tw = a['taxiway']
+    r(*mz(tw), fill=(95, 95, 95))
+    for x0 in (rw[0], rw[2] - 6):
+        r(x0, rw[3] + 1, x0 + 6, MIRROR_Z - tw[3] - 1, fill=(95, 95, 95))
+    label(*mz(tw), 'Rollweg (Stufe 2)', fill=(235, 235, 235))
+    for far in (False, True):
+        t = mz if far else (lambda b: b)
+        ap = t(a['apron'])
+        r(*ap, fill=(185, 185, 180))
+        label(ap[0], ap[1], ap[2], ap[3], 'Vorfeld' + (' (Stufe 2)' if far else ''))
+        for (x0, z0, x1, z1) in map(t, a['stands']):
+            r(x0, z0, x1, z1, fill=(185, 185, 180), outline=(200, 170, 40), width=2)
+            label(x0, z0, x1, z1, 'Abstellfläche', 'AC-130, B-21, V-22')
+        for i, box in enumerate(a['hangars']):
+            x0, z0, x1, z1 = t(box)
+            r(x0, z0, x1, z1, fill=(130, 140, 120), outline=(60, 60, 60), width=2)
+            door = z0 if far else z1
+            r(x0 + 1, door, x1 - 1, door, fill=(80, 80, 80))
+            label(x0, z0 + (2 if far else 0), x1, z1 - (0 if far else 2), 'Hangar %d' % (i + 1 + 4 * far), 'Jets')
     r(*a['tower'], fill=(200, 190, 160), outline=(60, 60, 60), width=2)
     label(*a['tower'], 'Tower')
-    d.text((M + 2 * S, M + (fz1 + 2) * S), 'FLUGFELD (Ausbau am Lagetisch: wird erst planiert, dann gebaut)', font=fb,
+    d.text((M + 2 * S, M + (fz1 + 2) * S), 'FLUGFELD (Ausbau am Lagetisch in 2 Stufen: wird erst planiert, dann gebaut)', font=fb,
            fill=(70, 70, 70))
     # road from the back gate to the apron
     r(GATE_X - 3, FENCE['z1'], GATE_X + 3, a['apron'][1] - 1, fill=(70, 70, 70))
@@ -92,9 +108,11 @@ def main():
     fe = FENCE
     road_end = fe['z1'] - 6
     for x in (fe['x0'] + 6, fe['x1'] - 7):
-        r(x, fe['z0'] + 6, x + 1, road_end, fill=(170, 160, 140))
-    r(fe['x0'] + 6, road_end - 1, fe['x1'] - 6, road_end, fill=(170, 160, 140))
-    r(35, 33, 155, 37, fill=(170, 160, 140))
+        r(x, fe['z0'] + 6, x + 1, road_end, fill=(160, 160, 155))
+    r(fe['x0'] + 6, road_end - 1, fe['x1'] - 6, road_end, fill=(160, 160, 155))
+    r(35, 32, 155, 38, fill=(160, 160, 155))
+    r(35, 32, 155, 32, fill=(125, 125, 120))
+    r(35, 38, 155, 38, fill=(125, 125, 120))
     r(GATE_X - 3, 0, GATE_X + 3, road_end, fill=(70, 70, 70))
     for z in range(1, road_end - 6, 4):
         r(GATE_X, z, GATE_X, z + 1, fill=(240, 240, 240))
@@ -143,7 +161,7 @@ def main():
     y = D * S + 2 * M + 8
     d.text((M - BLEND * S + 8, y), 'Masterplan Stützpunkt', font=ft, fill=(30, 30, 30))
     items = [((120, 85, 50), 'Wachturm'), ((190, 170, 120), 'HESCO-Wall'), ((120, 90, 60), 'Stacheldraht (Linie)'),
-             ((40, 40, 40), 'Maschendrahtzaun'), ((170, 160, 140), 'Schotterweg / Streife'),
+             ((40, 40, 40), 'Maschendrahtzaun'), ((160, 160, 155), 'Betonplatten'), ((125, 125, 120), 'Pflaster'),
              ((70, 70, 70), 'Asphalt')]
     x = M - BLEND * S + 8
     for col, t in items:

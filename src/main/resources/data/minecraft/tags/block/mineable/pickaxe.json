@@ -22,6 +22,8 @@
     "modernarms:t_wall",
     "modernarms:t_wall_base",
     "modernarms:chain_link_gate",
-    "modernarms:vehicle_terminal"
+    "modernarms:vehicle_terminal",
+    "modernarms:concrete_plate",
+    "modernarms:paving_stones"
   ]
 }

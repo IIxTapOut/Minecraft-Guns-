@@ -23,9 +23,10 @@ MOD = 'modernarms'
 M = lambda n: f'{MOD}:{n}'
 
 # ------------------------------------------------------------------ master plan
-W, D = 190, 165                       # whole plan, airfield included
+W, D = 190, 200                       # whole plan, both sides of the airfield included
 CORE = (25, 0, 165, 84)               # x0, z0, x1, z1 (end exclusive): the part levelled when the base is founded
 AIRFIELD = (0, 84, 190, 165)          # reserved, levelled when the airfield is built
+AIRFIELD2 = (0, 165, 190, 200)        # beyond the runway, levelled when the airfield is extended
 GATE_X = 95                           # centre of the main gate / main road
 BLEND = 25                            # blocks over which the levelled ground runs out into the terrain
 # perimeter lines (core): concertina at the edge, the fence, a patrol road inside
@@ -182,6 +183,8 @@ ASPHALT = M('asphalt')
 PLY = M('plywood')
 POST = 'stripped_spruce_log'
 GRAVEL = [('gravel', 5), ('coarse_dirt', 2), ('dirt_path', 1)]
+PLATE = M('concrete_plate')            # precast concrete plates: cross road, patrol track, yards
+PAVE = M('paving_stones')              # paving stones: footpaths, road edges
 CONC = 'light_gray_concrete'           # walls of the permanent buildings
 CONC_D = 'gray_concrete'               # plinth, bands, roof decks
 FLOOR = 'polished_andesite'            # concrete floors inside
@@ -271,8 +274,9 @@ def fighting_position(p, x0, z0, x1, z1, out):
 
 # ------------------------------------------------------------------ pieces
 def core_ground():
-    """Roads: the asphalt main road from the gate to the flight line, the gravel cross road between the rows of
-    plots, the patrol track inside the fence; the plot corners marked with stakes."""
+    """Roads: the asphalt main road from the gate to the flight line with paved edges, the cross road of concrete
+    plates between the rows of plots with paved kerbs, the concrete patrol track inside the fence; the plot corners
+    marked with stakes."""
     p = Piece('core_ground', 3)
     x0, z0, x1, z1 = CORE
     road_end = FENCE['z1'] - 6                            # T-junction with the back patrol track, inside the wire
@@ -280,39 +284,29 @@ def core_ground():
         for x in range(GATE_X - 3, GATE_X + 4):
             p.set(x, -1, z, ASPHALT)
         for x in (GATE_X - 4, GATE_X + 4):
-            p.set(x, -1, z, p.pick(GRAVEL[:2]))
+            p.set(x, -1, z, PAVE)
     # through the back gate and on to the edge of the levelled ground (later the road to the airfield)
     for z in range(road_end + 1, z1):
         for x in range(GATE_X - 3, GATE_X + 4):
             p.set(x, -1, z, ASPHALT)
         for x in (GATE_X - 4, GATE_X + 4):
-            p.set(x, -1, z, p.pick(GRAVEL[:2]))
+            p.set(x, -1, z, PAVE)
     # centre line, dashed
     for z in range(z0 + 1, road_end - 6, 4):
         p.set(GATE_X, -1, z, M('asphalt_line'))
         p.set(GATE_X, -1, z + 1, M('asphalt_line'))
-    for z in range(33, 38):
+    for z in range(32, 39):
         for x in range(35, 156):
             if abs(x - GATE_X) > 4:
-                p.set(x, -1, z, p.pick(GRAVEL))
+                p.set(x, -1, z, PAVE if z in (32, 38) else PLATE)
     f = FENCE
     for z in range(f['z0'] + 6, f['z1'] - 5):          # patrol track along the sides and the back
         for x in (f['x0'] + 6, f['x0'] + 7, f['x1'] - 7, f['x1'] - 6):
-            p.set(x, -1, z, p.pick(GRAVEL))
+            p.set(x, -1, z, PLATE)
     for x in range(f['x0'] + 6, f['x1'] - 5):
         for z in (f['z1'] - 7, f['z1'] - 6):
             if abs(x - GATE_X) > 4:
-                p.set(x, -1, z, p.pick(GRAVEL))
-    # worn ground: tracks and bare patches where vehicles turn and men walk
-    fx0, fz0, fx1, fz1 = FENCE['x0'] + 1, FENCE['z0'] + 1, FENCE['x1'] - 1, FENCE['z1'] - 1
-    for x in range(fx0, fx1 + 1):
-        for z in range(fz0, fz1 + 1):
-            if (x, -1, z) in p.blocks:
-                continue
-            n = value_noise(x / 7.0, z / 7.0, 5) * 0.7 + value_noise(x / 2.5, z / 2.5, 6) * 0.3
-            near_road = abs(x - GATE_X) <= 7 or 31 <= z <= 39
-            if n > (0.58 if near_road else 0.7):
-                p.set(x, -1, z, 'coarse_dirt' if n < 0.75 else 'gravel')
+                p.set(x, -1, z, PLATE)
     # lamp posts along the main road
     for z in range(16, 72, 14):
         for x in (GATE_X - 5, GATE_X + 5):
@@ -561,13 +555,13 @@ def hq(level=1):
     the drone terminal, a generator with fuel drums, antenna masts, air conditioners on the roof, a flag pole."""
     p = Piece('hq_%d' % level, 7)
     X0, Z0, X1, Z1 = PLOTS['hq']
-    # yard: gravel inside the HESCO, a path to the road
+    # yard: concrete plates inside the HESCO, a paved path to the road
     for x in range(X0 + 1, X1):
         for z in range(Z0 + 1, Z1):
-            p.set(x, -1, z, p.pick(GRAVEL))
+            p.set(x, -1, z, PLATE)
     for x in range(X0 - 1, X0 + 3):
         for z in range(Z0 + 8, Z0 + 12):
-            p.set(x, -1, z, 'dirt_path')
+            p.set(x, -1, z, PAVE)
     hesco_ring(p, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, gaps=(lambda x, z: x == X0 + 1 and Z0 + 8 <= z <= Z0 + 11,))
     # the building: 16 x 11, door in the west wall facing the road
     hx0, hz0, hx1, hz1 = X0 + 5, Z0 + 4, X0 + 20, Z0 + 14
@@ -634,7 +628,7 @@ def motor_pool(level=1):
     for x in range(X0, X1 + 1):
         for z in range(Z0, Z1 + 1):
             p.set(x, 0, z, 'air')
-            p.set(x, -1, z, p.pick(GRAVEL))
+            p.set(x, -1, z, PLATE)
     nb = 3 if level == 1 else 5                             # level 2: five bays over the whole plot
     hx0, hz0, hx1, hz1 = X0, Z0, X0 + 10 * nb, Z0 + 13      # hall, doors in the south wall (towards the cross road)
     H = 7
@@ -826,7 +820,7 @@ def barracks(level=1):
             p.set(x, y, bz1 + 3, 'iron_bars')
     for x in range(ex - 1, ex + 3):
         for z in range(bz1 + 4, Z1 + 2):
-            p.set(x, -1, z, 'dirt_path' if z < Z1 + 1 else 'gravel')
+            p.set(x, -1, z, PAVE)
     sign_wall(p, ex - 1, 2, bz1 + 1, 'south', ['UNTERKUNFT', '', 'KASERNE'])
     # ground floor: partition walls
     wa, wb = bx0 + 11, bx1 - 11                                   # office | stair hall | day room
@@ -1017,6 +1011,53 @@ def asphalt(line=False):
                 c = (96 + j, 94 + j, 92 + j)
             if line and 6 <= x <= 9:
                 c = (204 + j, 196 + j, 150 + j)
+            px[x, y] = c + (255,)
+    return img
+
+
+def concrete_plate():
+    """Precast concrete road plate: a light, fine-grained slab with a faint joint along two edges, so a road of
+    them reads as a row of plates."""
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    r = tex(61)
+    for y in range(16):
+        for x in range(16):
+            j = r.randint(-5, 5)
+            c = (168 + j, 166 + j, 160 + j)
+            q = r.random()
+            if q < 0.06:
+                c = (148 + j, 146 + j, 141 + j)
+            elif q < 0.09:
+                c = (186 + j, 184 + j, 178 + j)
+            if x == 15 or y == 15:
+                c = (132 + j, 130 + j, 126 + j)
+            elif x == 0 or y == 0:
+                c = (178 + j, 176 + j, 170 + j)
+            px[x, y] = c + (255,)
+    return img
+
+
+def paving_stones():
+    """Grey paving stones in a running bond, a dark sand joint between them, each stone a touch different."""
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    r = tex(62)
+    tones = {}
+    for y in range(16):
+        row = y // 4
+        for x in range(16):
+            off = 4 if row % 2 else 0
+            sx = ((x + off) % 16) // 8
+            key = (row, sx)
+            if key not in tones:
+                tones[key] = r.randint(-12, 10)
+            t = tones[key]
+            j = r.randint(-4, 4)
+            gap = y % 4 == 3 or (x + off) % 8 == 7
+            c = (96 + j, 94 + j, 90 + j) if gap else (150 + t + j, 149 + t + j, 145 + t + j)
+            if not gap and ((x + off) % 8 == 0 or y % 4 == 0):
+                c = tuple(min(255, v + 10) for v in c)
             px[x, y] = c + (255,)
     return img
 
@@ -1243,6 +1284,10 @@ def blocks():
     gi.save_block_tex('asphalt_line', asphalt(True))
     block_cube('asphalt', all_tex=f'{MOD}:block/asphalt')
     block_cube('asphalt_line', all_tex=f'{MOD}:block/asphalt_line')
+    gi.save_block_tex('concrete_plate', concrete_plate())
+    gi.save_block_tex('paving_stones', paving_stones())
+    block_cube('concrete_plate', all_tex=f'{MOD}:block/concrete_plate')
+    block_cube('paving_stones', all_tex=f'{MOD}:block/paving_stones')
     gi.save_block_tex('plywood', plywood())
     block_cube('plywood', all_tex=f'{MOD}:block/plywood')
     # situation board: a thin plate on the wall, facing out
@@ -1371,7 +1416,8 @@ def helipads(level=1):
     X0, Z0, X1, Z1 = PLOTS['helipads']
     for x in range(X0, X1 + 1):
         for z in range(Z0, Z1 + 1):
-            p.set(x, -1, z, p.pick(GRAVEL[:2]))
+            walk = x == X0 + 4 or z == 55
+            p.set(x, -1, z, PAVE if walk else 'grass_block')
             for y in range(0, 6):
                 p.set(x, y, z, 'air')
     for (a, b, c, d) in HELIPADS:
@@ -1477,19 +1523,83 @@ def control_tower(p, x0, z0, x1, z1):
     p.set(x0 + 1, H + 5, z0 + 1, 'sea_lantern')                # beacon
 
 
+MIRROR_Z = AIRFIELD_PLAN['runway'][1] + AIRFIELD_PLAN['runway'][3]      # z -> MIRROR_Z - z: the far side of the runway
+FLIP = {'north': 'south', 'south': 'north'}
+
+
+def mirrored(src, dst):
+    """Copies every block of src into dst mirrored across the runway's centre line (north and south swap)."""
+    for (x, y, z), (name, props) in src.blocks.items():
+        pr = dict(props)
+        if pr.get('facing') in FLIP:
+            pr['facing'] = FLIP[pr['facing']]
+        if 'hinge' in pr:
+            pr['hinge'] = 'right' if pr['hinge'] == 'left' else 'left'
+        dst.set(x, y, MIRROR_Z - z, name, pr, src.nbt.get((x, y, z)))
+
+
+def flight_line(p, first_hangar=1):
+    """One side of the runway: the taxiway with its links to both runway ends, the apron lane, the two stands for
+    the big aircraft and the four shelters."""
+    a = AIRFIELD_PLAN
+    rx0, rz0, rx1, rz1 = a['runway']
+    tx0, tz0, tx1, tz1 = a['taxiway']
+    for x in range(tx0, tx1 + 1):
+        for z in range(tz0, tz1 + 1):
+            p.set(x, -1, z, ASPHALT)
+        p.set(x, -1, (tz0 + tz1) // 2, 'yellow_concrete')
+    for xa_ in (rx0, rx1 - 6):
+        for x in range(xa_, xa_ + 7):
+            for z in range(tz1 + 1, rz0):
+                p.set(x, -1, z, ASPHALT)
+        for z in range(tz1 + 1, rz0):
+            p.set(xa_ + 3, -1, z, 'yellow_concrete')
+    for x in range(tx0, tx1 + 1, 6):
+        p.set(x, -1, tz1, 'light_blue_concrete')
+    ax0, az0, ax1, az1 = a['apron']
+    for x in range(ax0, ax1 + 1):
+        for z in range(az0, az1 + 1):
+            p.set(x, -1, z, CONC)
+    for (sx0, sz0, sx1, sz1) in a['stands']:
+        for x in range(sx0, sx1 + 1):
+            for z in range(sz0, sz1 + 1):
+                edge = x in (sx0, sx1) or z == sz0
+                p.set(x, -1, z, 'yellow_concrete' if edge else CONC)
+        mid = (sx0 + sx1) // 2
+        for z in range(sz0 + 2, sz1 + 1):
+            p.set(mid, -1, z, 'yellow_concrete')
+        for x in range(mid - 3, mid + 4):
+            p.set(x, -1, sz0 + 3, 'white_concrete')          # stop bar for the nose wheel
+    for i, (x0, z0, x1, z1) in enumerate(a['hangars']):
+        hangar(p, x0, z0, x1, z1, first_hangar + i)
+
+
 def airfield(level=1):
     """Flugfeld: runway, taxiway, apron lane and two stands for the big aircraft, four concrete shelters, the
     control tower, the road from the back gate, a fence of its own joined to the camp, guard towers at the far
-    corners, edge lights."""
+    corners, edge lights. Level 2 mirrors the flight line onto the far side of the runway (four more shelters,
+    two more stands, a second taxiway) and moves the back fence out behind it."""
     p = Piece('airfield_%d' % level, 31)
     a = AIRFIELD_PLAN
     fx0, fz0, fx1, fz1 = a['fence']
+    if level >= 2:
+        fz1 = MIRROR_Z - fz0
+        # the old back fence and its two towers come down
+        old = a['fence'][3]
+        for x in range(fx0, fx1 + 1):
+            for y in range(0, 3):
+                p.set(x, y, old, 'air')
+        for tx in (fx0, fx1 - 6):
+            for x in range(tx, tx + 7):
+                for z in range(old - 6, old + 1):
+                    for y in range(0, 10):
+                        p.set(x, y, z, 'air')
     # road from the back gate of the camp down to the apron
     for z in range(CORE[3], a['apron'][1]):
         for x in range(GATE_X - 3, GATE_X + 4):
             p.set(x, -1, z, ASPHALT)
         for x in (GATE_X - 4, GATE_X + 4):
-            p.set(x, -1, z, p.pick(GRAVEL[:2]))
+            p.set(x, -1, z, PAVE)
     # runway: asphalt, threshold bars at both ends, a dashed centre line, edge lights
     rx0, rz0, rx1, rz1 = a['runway']
     zc = (rz0 + rz1) // 2
@@ -1509,38 +1619,11 @@ def airfield(level=1):
     for z in range(rz0, rz1 + 1, 2):
         p.set(rx0, -1, z, 'lime_concrete')
         p.set(rx1, -1, z, 'red_concrete')
-    # taxiway with a yellow centre line, and the links from it down to both runway ends
-    tx0, tz0, tx1, tz1 = a['taxiway']
-    for x in range(tx0, tx1 + 1):
-        for z in range(tz0, tz1 + 1):
-            p.set(x, -1, z, ASPHALT)
-        p.set(x, -1, (tz0 + tz1) // 2, 'yellow_concrete')
-    for xa_ in (rx0, rx1 - 6):
-        for x in range(xa_, xa_ + 7):
-            for z in range(tz1 + 1, rz0):
-                p.set(x, -1, z, ASPHALT)
-        for z in range(tz1 + 1, rz0):
-            p.set(xa_ + 3, -1, z, 'yellow_concrete')
-    for x in range(tx0, tx1 + 1, 6):
-        p.set(x, -1, tz1, 'light_blue_concrete')
-    # apron lane in front of the shelters and the two stands for the big aircraft
-    ax0, az0, ax1, az1 = a['apron']
-    for x in range(ax0, ax1 + 1):
-        for z in range(az0, az1 + 1):
-            p.set(x, -1, z, CONC)
-    for (sx0, sz0, sx1, sz1) in a['stands']:
-        for x in range(sx0, sx1 + 1):
-            for z in range(sz0, sz1 + 1):
-                edge = x in (sx0, sx1) or z == sz0
-                p.set(x, -1, z, 'yellow_concrete' if edge else CONC)
-        mid = (sx0 + sx1) // 2
-        for z in range(sz0 + 2, sz1 + 1):
-            p.set(mid, -1, z, 'yellow_concrete')
-        for x in range(mid - 3, mid + 4):
-            p.set(x, -1, sz0 + 3, 'white_concrete')          # stop bar for the nose wheel
-    # shelters and tower
-    for i, (x0, z0, x1, z1) in enumerate(a['hangars']):
-        hangar(p, x0, z0, x1, z1, i + 1)
+    flight_line(p)
+    if level >= 2:
+        far = Piece('far_side')
+        flight_line(far, len(a['hangars']) + 1)
+        mirrored(far, p)
     control_tower(p, *a['tower'])
     windsock(p, a['tower'][2] + 2, a['tower'][1], (1, 0), 7)
     # the fence: chain-link with barbed wire round the airfield, open to the camp at the road; short links join it
@@ -1599,6 +1682,10 @@ BUILDINGS[4:4] = [
     {'id': 'airfield_1', 'name': 'airfield', 'requires': ['found'], 'level': 'airfield',
      'cost': {'minecraft:cobblestone': 768, 'minecraft:iron_ingot': 96, 'minecraft:coal': 64, 'minecraft:glass': 48,
               'minecraft:glowstone_dust': 32, 'minecraft:redstone': 16, 'minecraft:white_dye': 16}},
+    # level 2: the flight line mirrored beyond the runway (more ground to level)
+    {'id': 'airfield_2', 'name': 'airfield_2', 'requires': ['airfield_1'], 'level': 'airfield2',
+     'cost': {'minecraft:cobblestone': 640, 'minecraft:iron_ingot': 80, 'minecraft:coal': 48, 'minecraft:glass': 16,
+              'minecraft:glowstone_dust': 16, 'minecraft:yellow_dye': 16}},
 ]
 
 
@@ -1611,6 +1698,7 @@ def plan():
         'barracks_2': ['barracks_2'],
         'helipads_1': ['helipads_1'],
         'airfield_1': ['airfield_1'],
+        'airfield_2': ['airfield_2'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -1624,15 +1712,20 @@ def plan():
     af = AIRFIELD_PLAN
     spots['airfield_1'] = [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 40, 3] for (x0, z0, x1, z1) in af['hangars']] + \
                           [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 0, 4] for (x0, z0, x1, z1) in af['stands']]
+    # level 2: the same again beyond the runway, noses pointing back towards it; near side first
+    mz = MIRROR_Z
+    spots['airfield_2'] = spots['airfield_1'] + [[s[0], mz - s[3], s[2], mz - s[1], 0, -1, s[6], s[7]]
+                                                for s in spots['airfield_1']]
     # which terminal serves what: the one standing in the area of a facility builds its kind of vehicle there
     facilities = {
         'motor': {'stages': ['motor_pool_1', 'motor_pool_2'], 'kind': 'ground',
                   'area': [PLOTS['motor_pool'][0], PLOTS['motor_pool'][1], LOT[2], LOT[3]]},
         'heli': {'stages': ['helipads_1'], 'kind': 'rotor', 'area': list(PLOTS['helipads'])},
-        'air': {'stages': ['airfield_1'], 'kind': 'fixed', 'area': [AIRFIELD[0], AIRFIELD[1], AIRFIELD[2] - 1, AIRFIELD[3] - 1]},
+        'air': {'stages': ['airfield_1', 'airfield_2'], 'kind': 'fixed',
+                'area': [AIRFIELD[0], AIRFIELD[1], AIRFIELD2[2] - 1, AIRFIELD2[3] - 1]},
     }
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
-           'zones': {'core': list(CORE), 'airfield': list(AIRFIELD)},
+           'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots}
     os.makedirs(DATA, exist_ok=True)
@@ -1643,6 +1736,6 @@ def plan():
 if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
-                  helipads(), airfield()):
+                  helipads(), airfield(), airfield(2)):
         print(piece.name, piece.save(), 'blocks')
     plan()

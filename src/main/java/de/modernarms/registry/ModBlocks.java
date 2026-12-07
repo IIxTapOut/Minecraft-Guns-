@@ -60,6 +60,12 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<net.minecraft.world.level.block.Block> ASPHALT_LINE = REGISTER.registerSimpleBlock("asphalt_line",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    /** Precast concrete road plates for the roads and yards of the base. */
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> CONCRETE_PLATE = REGISTER.registerSimpleBlock("concrete_plate",
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.8f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    /** Paving stones for footpaths and road edges. */
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> PAVING_STONES = REGISTER.registerSimpleBlock("paving_stones",
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<net.minecraft.world.level.block.Block> PLYWOOD = REGISTER.registerSimpleBlock("plywood",
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f)
                     .sound(SoundType.WOOD).ignitedByLava());

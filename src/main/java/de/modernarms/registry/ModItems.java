@@ -150,7 +150,8 @@ public final class ModItems {
             REGISTER.registerSimpleBlockItem(ModBlocks.CORRUGATED_METAL_SLAB), REGISTER.registerSimpleBlockItem(ModBlocks.CORRUGATED_METAL_STAIRS),
             REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL), REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL_SLAB),
             REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL_STAIRS), REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT),
-            REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT_LINE), REGISTER.registerSimpleBlockItem(ModBlocks.PLYWOOD),
+            REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT_LINE), REGISTER.registerSimpleBlockItem(ModBlocks.CONCRETE_PLATE),
+            REGISTER.registerSimpleBlockItem(ModBlocks.PAVING_STONES), REGISTER.registerSimpleBlockItem(ModBlocks.PLYWOOD),
             REGISTER.registerSimpleBlockItem(ModBlocks.SITUATION_BOARD), REGISTER.registerSimpleBlockItem(ModBlocks.FOB_COMMAND),
             REGISTER.registerSimpleBlockItem(ModBlocks.T_WALL), REGISTER.registerSimpleBlockItem(ModBlocks.T_WALL_BASE),
             REGISTER.registerSimpleBlockItem(ModBlocks.CHAIN_LINK_GATE), REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_TERMINAL));

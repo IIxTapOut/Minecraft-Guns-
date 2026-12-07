@@ -431,7 +431,8 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Sandsäcken mit Schießscharte und Deckung.
   * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen aus Beton mit Sandsäcken, Schranke, Schilder, Lampen.
   * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zum hinteren Tor (Richtung Flugfeld),
-    Querstraße aus Schotter, Laternen.
+    Querstraße aus **Betonplatten** mit gepflasterten Bordsteinen, Gehwege aus **Pflastersteinen**, Laternen,
+    Streifenweg innen aus Betonplatten.
   * **Gefechtsstand (TOC)** in der Mitte der Basis: Betonbau mit Flachdach und Klimageräten in einem HESCO-Ring,
     Stahltür (Knopf außen, Trittplatte innen) hinter einer Reihe T-Walls. Innen der **Lagetisch**, Arbeitsplätze mit
     Bildschirmen, Lagekarten an der Wand und das **Drohnen-Terminal**. Draußen Stromaggregat mit Treibstofffässern,
@@ -465,6 +466,10 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Beton-Hangars** (Bogendach wie echte Flugzeugschutzbauten, innen 16 × 16), **zwei große Abstellflächen**
     (38 × 29) für AC-130, B-21 und V-22, Vorfeld, **Tower** mit Glaskanzel, Leiter und Terminal, Windsack, eigener
     Zaun mit Wachtürmen, der an den Zaun der Basis anschließt, und die Straße vom hinteren Tor.
+  * **Flugfeld Stufe 2** (640 Bruchstein, 80 Eisen, 48 Kohle, 16 Glas, 16 Glowstonestaub, 16 gelber Farbstoff):
+    Das Gelände jenseits der Bahn wird planiert, dann entsteht dort die **gespiegelte Flugzeile**: noch einmal
+    **vier Hangars** (Hangar 5–8), **zwei große Abstellflächen**, Vorfeld und ein zweiter Rollweg mit Zufahrten zur
+    Bahn. Der Zaun wird nach hinten versetzt. Damit hat das Flugfeld Platz für 8 Jets und 4 große Maschinen.
   * **Fahrzeug-Terminals** (Rechtsklick) – was ein Terminal baut, hängt davon ab, wo es steht:
     * in der **Fahrzeughalle**: Bodenfahrzeuge (schwere erst mit Stufe 2),
     * in der Hütte an den **Landeplätzen**: Hubschrauber (Kampfhubschrauber, Little Bird, UH-60),
@@ -482,7 +487,8 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
 * **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
   **T-Wall** (Betonschutzwand wie an US-Basen, mit und ohne Fuß; dünn, steht quer zur Blickrichtung), Wellblech und
   olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch,
-  **Maschendrahttor** (2 Eisen + 2 Maschendrahtzaun-Spalten → 2) und **Fahrzeug-Terminal**.
+  **Maschendrahttor** (2 Eisen + 2 Maschendrahtzaun-Spalten → 2), **Fahrzeug-Terminal**, **Betonplatte**
+  (2 Glatter Stein + 2 Kies → 4) und **Pflastersteine** (4 Steinziegel im Quadrat → 4).
 * **Masterplan** ([Lageplan](docs/fob_masterplan.png)), angelehnt an echte US-Feldlager: Fahrzeughalle direkt am
   Tor (Fahrzeuge fahren raus, ohne durchs Lager zu müssen), Unterkunft mit Kantine abseits, Gefechtsstand in der
   Mitte, Munitionslager allein in der hinteren Ecke hinter einem Erdwall, Hubschrauberlandeplätze hinten neben der
