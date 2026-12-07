@@ -47,6 +47,43 @@ public final class BulletHoles {
 
     private static final ArrayDeque<Hole> HOLES = new ArrayDeque<>();
 
+    /** Blast marks: one tile per block top under the mark, all cut from the same picture. */
+    private static final ResourceLocation SCORCH_TEX = ModernArms.id("textures/misc/scorch.png");
+    private static final int SCORCH_MAX = 800;
+    private static final long SCORCH_LIFE_MS = 180_000, SCORCH_FADE_MS = 30_000;
+
+    /** One block top of a blast mark: centre and radius of the whole mark, how the picture is turned (0..7). */
+    private record Scorch(BlockPos block, BlockState state, double cx, double cz, double r, int turn, float shade, long born) {}
+
+    private static final ArrayDeque<Scorch> SCORCH = new ArrayDeque<>();
+
+    /** Blackens the ground around a detonation: radius grows with the blast, only on block tops near its height. */
+    public static void scorch(double x, double y, double z, float size) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || size < 0.6f) return;
+        double r = Math.min(5.0, 0.9 + size * 0.8);
+        int turn = level.random.nextInt(8);
+        float shade = 0.8f + level.random.nextFloat() * 0.2f;
+        long now = System.currentTimeMillis();
+        int y0 = (int) Math.floor(y + 0.5);
+        for (int bx = (int) Math.floor(x - r); bx <= (int) Math.floor(x + r); bx++)
+            for (int bz = (int) Math.floor(z - r); bz <= (int) Math.floor(z + r); bz++) {
+                // nearest point of this column to the centre: skip columns the circle doesn't reach
+                double nx = Math.clamp(x, bx, bx + 1), nz = Math.clamp(z, bz, bz + 1);
+                if ((nx - x) * (nx - x) + (nz - z) * (nz - z) > r * r) continue;
+                for (int by = y0 + 1; by >= y0 - 3; by--) {
+                    BlockPos bp = new BlockPos(bx, by, bz);
+                    BlockState st = level.getBlockState(bp);
+                    if (st.isAir() || !st.getFluidState().isEmpty()) continue;
+                    if (!st.isFaceSturdy(level, bp, Direction.UP)) break;
+                    if (level.getBlockState(bp.above()).isFaceSturdy(level, bp.above(), Direction.DOWN)) break;
+                    if (SCORCH.size() >= SCORCH_MAX) SCORCH.pollFirst();
+                    SCORCH.addLast(new Scorch(bp, st, x, z, r, turn, shade, now));
+                    break;
+                }
+            }
+    }
+
     private BulletHoles() {}
 
     public static void add(ImpactPayload p) {
@@ -61,11 +98,12 @@ public final class BulletHoles {
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut e) {
         HOLES.clear();
+        SCORCH.clear();
     }
 
     @SubscribeEvent
     public static void render(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || HOLES.isEmpty()) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || (HOLES.isEmpty() && SCORCH.isEmpty())) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null) return;
@@ -94,7 +132,46 @@ public final class BulletHoles {
             }
             if (vc != null) buffers.endBatch(RenderType.entityTranslucentCull(TEX[t]));
         }
+        if (!SCORCH.isEmpty()) {
+            VertexConsumer vc = null;
+            for (Iterator<Scorch> it = SCORCH.iterator(); it.hasNext(); ) {
+                Scorch sc = it.next();
+                long age = now - sc.born();
+                if (age > SCORCH_LIFE_MS || level.getBlockState(sc.block()) != sc.state()) {
+                    it.remove();
+                    continue;
+                }
+                if (sc.block().distToCenterSqr(cam) > 96 * 96) continue;
+                if (vc == null) vc = buffers.getBuffer(RenderType.entityTranslucentCull(SCORCH_TEX));
+                float alpha = age > SCORCH_LIFE_MS - SCORCH_FADE_MS ? (SCORCH_LIFE_MS - age) / (float) SCORCH_FADE_MS : 1f;
+                scorchTile(vc, m, pose, sc, alpha, LevelRenderer.getLightColor(level, sc.block().above()));
+            }
+            if (vc != null) buffers.endBatch(RenderType.entityTranslucentCull(SCORCH_TEX));
+        }
         ps.popPose();
+    }
+
+    /** The part of the mark that lies on this block top: clipped to the mark's square so the picture never repeats. */
+    private static void scorchTile(VertexConsumer vc, Matrix4f m, PoseStack.Pose pose, Scorch sc, float alpha, int light) {
+        BlockPos b = sc.block();
+        double x0 = Math.max(b.getX(), sc.cx() - sc.r()), x1 = Math.min(b.getX() + 1, sc.cx() + sc.r());
+        double z0 = Math.max(b.getZ(), sc.cz() - sc.r()), z1 = Math.min(b.getZ() + 1, sc.cz() + sc.r());
+        if (x1 <= x0 || z1 <= z0) return;
+        float y = b.getY() + 1.004f;
+        double[][] pts = {{x0, z1}, {x1, z1}, {x1, z0}, {x0, z0}};
+        for (double[] p : pts) {
+            float u = (float) ((p[0] - sc.cx()) / (2 * sc.r()) + 0.5), v = (float) ((p[1] - sc.cz()) / (2 * sc.r()) + 0.5);
+            // eight ways to lay the picture down, so neighbouring marks don't look alike
+            if ((sc.turn() & 1) != 0) u = 1 - u;
+            if ((sc.turn() & 2) != 0) v = 1 - v;
+            if ((sc.turn() & 4) != 0) { float t = u; u = v; v = t; }
+            vc.addVertex(m, (float) p[0], y, (float) p[1])
+                    .setColor(sc.shade(), sc.shade(), sc.shade(), alpha)
+                    .setUv(u, v)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light)
+                    .setNormal(pose, 0, 1, 0);
+        }
     }
 
     private static void quad(VertexConsumer vc, Matrix4f m, PoseStack.Pose pose, Hole h, float alpha, int light) {

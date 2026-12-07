@@ -105,4 +105,33 @@ public class MapGameTests {
         h.getLevel().addFreshEntity(m);
         return m;
     }
+
+    /** The field manual: crafted from a book, handed out once per player, every chapter written in both languages. */
+    @GameTest(template = "range")
+    public static void fieldManualIsHandedOutOnceAndComplete(GameTestHelper h) {
+        var level = h.getLevel();
+        var r = level.getRecipeManager().byKey(ModernArms.id("field_manual"));
+        h.assertTrue(r.isPresent() && r.get().value().getResultItem(level.registryAccess()).is(ModItems.FIELD_MANUAL.get()), "recipe");
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        // a mock player joins like a real one, so it may already have had its copy at login
+        p.getInventory().clearContent();
+        p.getPersistentData().remove(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        h.assertTrue(de.modernarms.item.FieldManualItem.giveOnce(p), "first time: handed out");
+        h.assertTrue(p.getInventory().countItem(ModItems.FIELD_MANUAL.get()) == 1, "in the inventory");
+        h.assertTrue(!de.modernarms.item.FieldManualItem.giveOnce(p), "only once");
+        h.assertTrue(p.getInventory().countItem(ModItems.FIELD_MANUAL.get()) == 1, "still one");
+        for (String lang : new String[]{"de_de", "en_us"}) {
+            try (var in = ModernArms.class.getResourceAsStream("/assets/modernarms/lang/" + lang + ".json")) {
+                var json = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                for (String c : de.modernarms.item.FieldManualItem.CHAPTERS) {
+                    h.assertTrue(json.has("manual.modernarms.ch." + c), lang + ": title of " + c);
+                    h.assertTrue(json.has("manual.modernarms.ch." + c + ".text")
+                            && json.get("manual.modernarms.ch." + c + ".text").getAsString().length() > 100, lang + ": text of " + c);
+                }
+            } catch (java.io.IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        h.succeed();
+    }
 }

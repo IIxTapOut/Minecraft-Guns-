@@ -26,6 +26,11 @@ public final class ModParticles {
     /** Afterburner flame behind the nozzle. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AFTERBURNER = reg("afterburner", false);
 
+    /** Condensation trail behind a jet flying high: hangs in the sky and slowly spreads out. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CONTRAIL = reg("contrail", true);
+    /** Wisp of vapour pulled off a wingtip in a hard turn. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VAPOUR = reg("vapour", false);
+
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> reg(String id, boolean always) {
         return REGISTER.register(id, () -> new SimpleParticleType(always));
     }

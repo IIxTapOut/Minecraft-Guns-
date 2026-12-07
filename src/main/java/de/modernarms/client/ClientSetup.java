@@ -53,6 +53,8 @@ public final class ClientSetup {
         e.registerSpriteSet(de.modernarms.registry.ModParticles.SMOKE.get(), de.modernarms.client.fx.FxParticles.SmokeProvider::new);
         e.registerSpriteSet(de.modernarms.registry.ModParticles.DUST.get(), de.modernarms.client.fx.FxParticles.DustProvider::new);
         e.registerSpriteSet(de.modernarms.registry.ModParticles.EXHAUST.get(), de.modernarms.client.fx.FxParticles.ExhaustProvider::new);
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.CONTRAIL.get(), de.modernarms.client.fx.FxParticles.ContrailProvider::new);
+        e.registerSpriteSet(de.modernarms.registry.ModParticles.VAPOUR.get(), de.modernarms.client.fx.FxParticles.VapourProvider::new);
         e.registerSpriteSet(de.modernarms.registry.ModParticles.SPARK.get(), de.modernarms.client.fx.FxParticles.SparkProvider::new);
         e.registerSpriteSet(de.modernarms.registry.ModParticles.AFTERBURNER.get(), de.modernarms.client.fx.FxParticles.FlameProvider::new);
     }

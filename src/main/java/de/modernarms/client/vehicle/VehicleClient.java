@@ -461,6 +461,9 @@ public final class VehicleClient {
 
     // ------------------------------------------------------------------ engine sound
 
+    /** The speed of sound in blocks per tick (343 m/s). */
+    static final double SOUND_SPEED = 343.0 / 20.0;
+
     private static final class EngineSound extends AbstractTickableSoundInstance {
         private final VehicleEntity v;
 
@@ -476,8 +479,42 @@ public final class VehicleClient {
             this.z = v.getZ();
         }
 
+        /** Engine pitch before the Doppler shift. */
+        private float base = 1f;
+        /** Doppler factor, eased so it sweeps smoothly as the vehicle passes. */
+        private float doppler = 1f;
+        private Vec3 lastSource, lastListener;
+
         @Override
         public void tick() {
+            tickEngine();
+            if (isStopped()) return;
+            doppler += (dopplerTarget() - doppler) * 0.35f;
+            pitch = base * doppler;
+        }
+
+        /**
+         * Pitch rises while the vehicle closes in and drops as it moves away: speed of sound over the speed of sound
+         * minus the closing speed. Your own vehicle doesn't shift, it moves with you.
+         */
+        private float dopplerTarget() {
+            Minecraft mc = Minecraft.getInstance();
+            Vec3 src = v.position();
+            Vec3 lis = mc.gameRenderer.getMainCamera().getPosition();
+            Vec3 ps = lastSource, pl = lastListener;
+            lastSource = src;
+            lastListener = lis;
+            if (ps == null || mc.player == null || mc.player.getVehicle() == v) return 1f;
+            Vec3 toListener = lis.subtract(src);
+            double d = toListener.length();
+            if (d < 1.0) return 1f;
+            Vec3 dir = toListener.scale(1 / d);
+            double closing = src.subtract(ps).dot(dir) - lis.subtract(pl).dot(dir);
+            if (Math.abs(closing) > 8) return 1f; // a teleport or a chunk reload, not motion
+            return (float) Mth.clamp(SOUND_SPEED / (SOUND_SPEED - closing), 0.6, 1.6);
+        }
+
+        private void tickEngine() {
             if (v.isRemoved() || (v.type.aircraft ? v.rotor <= 0.02f : !v.engineRunning())) {
                 stop();
                 return;
@@ -489,14 +526,14 @@ public final class VehicleClient {
                 // the turbines spool up with the throttle; the afterburner adds a deep roar
                 float r = v.rotor;
                 float target = (0.55f + 0.5f * v.throttle) * v.type.enginePitch * (0.5f + 0.5f * r) - (v.afterburning() ? 0.08f : 0f);
-                pitch += (target - pitch) * 0.08f;
+                base += (target - base) * 0.08f;
                 volume += ((0.25f + 0.55f * r * (0.4f + 0.6f * v.throttle) + (v.afterburning() ? 0.4f : 0f)) - volume) * 0.15f;
                 return;
             }
             if (v.type.fixedWing) {
                 // a propeller buzzing higher with the throttle
                 float r = v.rotor;
-                pitch += (((0.7f + 0.45f * v.throttle) * v.type.enginePitch * (0.4f + 0.6f * r)) - pitch) * 0.1f;
+                base += (((0.7f + 0.45f * v.throttle) * v.type.enginePitch * (0.4f + 0.6f * r)) - base) * 0.1f;
                 volume += ((0.1f + 0.5f * r) - volume) * 0.2f;
                 return;
             }
@@ -504,7 +541,7 @@ public final class VehicleClient {
                 // four little motors: the buzz rises with speed and with climbing
                 boolean pull = v.isControlledByLocalInstance() || v.measuredSpeed > 0.05;
                 float r = v.rotor, load = (float) Mth.clamp(v.measuredSpeed / v.maxSpeed(), 0, 1);
-                pitch += ((0.75f + 0.25f * r + 0.3f * load + (pull ? 0.03f : 0f)) - pitch) * 0.2f;
+                base += ((0.75f + 0.25f * r + 0.3f * load + (pull ? 0.03f : 0f)) - base) * 0.2f;
                 volume += ((0.1f + 0.6f * r) - volume) * 0.25f;
                 return;
             }
@@ -512,14 +549,14 @@ public final class VehicleClient {
                 // turbine whine and blade slap rise with the rotor speed; climbing loads the rotor
                 boolean pull = v.isControlledByLocalInstance() && (v.inputBrake || v.inputForward != 0);
                 float r = v.rotor;
-                pitch += ((0.55f + 0.45f * r + (pull ? 0.05f : 0f)) - pitch) * 0.15f;
+                base += ((0.55f + 0.45f * r + (pull ? 0.05f : 0f)) - base) * 0.15f;
                 volume += ((0.15f + 0.95f * r * r) - volume) * 0.2f;
                 return;
             }
             float load = (float) Mth.clamp(v.measuredSpeed / v.maxSpeed(), 0, 1.2);
             boolean throttle = v.isControlledByLocalInstance() && v.inputForward != 0;
             float target = (0.62f + load * 0.75f + (throttle ? 0.1f : 0f)) * v.type.enginePitch;
-            pitch += (target - pitch) * 0.15f;
+            base += (target - base) * 0.15f;
             volume += ((0.55f + load * 0.45f) - volume) * 0.2f;
         }
 

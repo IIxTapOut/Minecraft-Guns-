@@ -85,11 +85,49 @@ def spark():
     return ['modernarms:spark']
 
 
+def scorch(size=64):
+    """Blast mark on the ground: black soot in the middle, burnt streaks flung outwards, a ragged edge fading out."""
+    yy, xx = np.mgrid[0:size, 0:size]
+    dx, dy = xx - size / 2 + 0.5, yy - size / 2 + 0.5
+    r = np.hypot(dx, dy) / (size / 2)
+    ang = np.arctan2(dy, dx)
+    n = noise(71, size, 5)
+    rng = np.random.default_rng(72)
+    # radial streaks: a ragged outline whose reach varies around the circle
+    k = np.arange(1, 13)
+    amp, ph = rng.random(12) * 0.5 / k ** 0.6, rng.random(12) * 6.283
+    reach = 0.86 + sum(amp[i] * np.cos(k[i] * ang + ph[i]) for i in range(12)) * 0.16
+    grain = rng.random((size, size))
+    edge = np.clip((reach - r) / 0.2 + (n - 0.5) * 0.8, 0, 1)
+    # thrown soot speckles just beyond the edge
+    edge = np.maximum(edge, (grain > 0.93) * (r < reach + 0.12) * 0.6)
+    core = np.clip(1.3 - r * 1.4 + (n - 0.5) * 0.5, 0, 1)
+    alpha = np.clip(edge * (0.5 + 0.45 * core) * (0.85 + 0.15 * grain), 0, 0.93) * (r < 0.98)
+    shade = 12 + 40 * (1 - core) * n + 10 * grain
+    rgb = np.dstack([shade * 1.05, shade * 0.95, shade * 0.85])
+    a = np.clip(alpha, 0, 1)
+    img = np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8)
+    Image.fromarray(img, 'RGBA').save(os.path.join(RES, 'textures', 'misc', 'scorch.png'))
+
+
+def glow(size=16):
+    """Soft white dot for navigation lights: a bright core and a halo (drawn additively, tinted per light)."""
+    yy, xx = np.mgrid[0:size, 0:size]
+    r = np.hypot(xx - size / 2 + 0.5, yy - size / 2 + 0.5) / (size / 2)
+    a = np.clip(np.exp(-(r / 0.22) ** 2) + 0.45 * np.exp(-(r / 0.6) ** 2), 0, 1) * (r < 1)
+    rgb = np.dstack([a * 255] * 3)
+    img = np.dstack([rgb, a * 255]).astype(np.uint8)
+    Image.fromarray(img, 'RGBA').save(os.path.join(RES, 'textures', 'misc', 'nav_glow.png'))
+
+
 def main():
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(DEF, exist_ok=True)
     fire, sm, sp = fireball(), smoke(), spark()
-    defs = {'fireball': fire, 'afterburner': fire[:4], 'smoke': sm, 'dust': sm, 'exhaust': sm, 'spark': sp}
+    defs = {'fireball': fire, 'afterburner': fire[:4], 'smoke': sm, 'dust': sm, 'exhaust': sm, 'spark': sp,
+            'contrail': sm, 'vapour': sm}
+    scorch()
+    glow()
     for k, v in defs.items():
         with open(os.path.join(DEF, k + '.json'), 'w') as fh:
             json.dump({'textures': v}, fh, indent=2)

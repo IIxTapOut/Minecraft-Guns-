@@ -238,11 +238,28 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         }
 
         int overlay = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(hurt > 4));
+        light = cockpitLight(v, light);
         root.render(pose, buffers.getBuffer(RenderType.entityCutout(texture)), light, overlay);
         if (burner != null && burner.visible)
             burner.render(pose, buffers.getBuffer(RenderType.eyes(texture)), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay);
         pose.popPose();
+        if (NavLights.has(type)) {
+            pose.pushPose();
+            if (Math.abs(vy - y) < 2.5) pose.translate(0, vy - y, 0);
+            NavLights.render(v, yaw, pitch, roll, pt, pose, buffers);
+            pose.popPose();
+        }
         super.render(v, entityYaw, pt, pose, buffers, light);
+    }
+
+    /** Dim interior lighting: seen from a seat inside, the cockpit and the instruments never go fully dark. */
+    static final int COCKPIT_LIGHT = 8;
+
+    private static int cockpitLight(VehicleEntity v, int light) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null || mc.player.getVehicle() != v || !mc.options.getCameraType().isFirstPerson() || !v.engineRunning()) return light;
+        int block = net.minecraft.client.renderer.LightTexture.block(light), sky = net.minecraft.client.renderer.LightTexture.sky(light);
+        return block >= COCKPIT_LIGHT ? light : net.minecraft.client.renderer.LightTexture.pack(COCKPIT_LIGHT, sky);
     }
 
     @Override

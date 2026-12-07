@@ -110,7 +110,16 @@ Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
   glühende Splitter, aufgeworfene Erde aus dem Boden darunter, eine Staubwalze und eine dunkle Rauchsäule,
   die noch ein paar Sekunden weiter aufsteigt. Je größer die Ladung, desto größer alles.
 * **Triebwerke:** Jets ziehen einen feinen Abgasschleier hinter sich her, mit Nachbrenner leuchten die Düsen
-  und eine Flamme schlägt heraus.
+  und eine Flamme schlägt heraus. Ab **Höhe 150** ziehen schnelle Jets weiße **Kondensstreifen**, die lange am
+  Himmel stehen bleiben und langsam breiter werden; in engen Kurven reißt **Dampf von den Flügelspitzen**.
+* **Doppler-Effekt:** Motoren, Rotoren und Triebwerke anderer Fahrzeuge klingen höher, während sie auf dich
+  zukommen, und tiefer, sobald sie vorbei sind (mit echter Schallgeschwindigkeit gerechnet).
+* **Brandspuren:** Explosionen schwärzen den Boden um den Einschlag, je nach Ladung bis gut 4 Blöcke weit. Die
+  Spuren bleiben drei Minuten und verblassen dann (auch wenn Geländeschaden ausgeschaltet ist).
+* **Positionslichter:** Flugzeuge und Hubschrauber mit laufendem Triebwerk tragen links rot, rechts grün, hinten
+  weiß, dazu ein rot blinkendes Leuchtfeuer und weiße Blitzer an den Flügelspitzen. Bei Tag sind sie nur schwach.
+* **Cockpitlicht:** Aus der Ego-Sicht in einem laufenden Fahrzeug bleiben Cockpit und Instrumente nachts
+  schwach beleuchtet.
 * Jede Waffe hat einen Nah- und einen Fern-Sound: Weiter weg hört man ein dumpfes Echo aus der
   Richtung des Schützen – Pistolen bis ca. 140, Gewehre 240 und die .50 BMG bis 320 Blöcke.
 * Schalldämpfer klingen wirklich gedämpft, vorbeifliegende Kugeln zischen.
@@ -294,6 +303,14 @@ nicht entfernt.
   **Artilleriefahrzeug**, wird das Ziel sofort an die Feuerleitung übergeben (bis 400 Blöcke, beim schweren
   Raketenwerfer bis 2000 Blöcke).
 * Bedienung: Ziehen verschiebt, Mausrad zoomt (1/8 bis 8 Pixel pro Block), Leertaste springt zu dir zurück.
+
+## Feldhandbuch
+Jeder Spieler bekommt beim **ersten Betreten einer Welt** ein **Feldhandbuch** ins Inventar (nur einmal, auch
+nach dem Tod nicht erneut). Nachbauen: Buch + Eisenklumpen + grüner Farbstoff (formlos). Rechtsklick öffnet ein
+olivgrünes Buch mit zwei Seiten pro Aufschlag und **17 Kapiteln** als Reiter links: Einstieg, Steuerung, Waffen,
+Werkbank, Munition, Granaten, Ausrüstung, Sanität, Soldaten, Fahrzeuge, Luftfahrzeuge, Drohnen, Artillerie,
+Feinde, Stützpunkte, Flaggenpunkte und Tipps. Blättern mit den Pfeilen, dem Mausrad oder den Pfeiltasten; das Buch
+merkt sich die zuletzt offene Seite. Alle Texte gibt es auf Deutsch und Englisch.
 
 ## Söldner und Beute
 * **Söldner** spawnen selten unter freiem Himmel in der Oberwelt, bei Tag und Nacht (Gruppen von 1–3).
@@ -927,7 +944,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 149 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 150 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -937,6 +954,8 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
+  `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
+  `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,
   `-Pscene=crew` ein Soldat fährt den Jeep und fliegt den Hubschrauber, du als Schütze mit G-Befehlen und Platztausch,
   `-Pscene=groundvehicles` MRAP, Fennek, Stryker und Gepard mit Umbauten, Radar und Flak,

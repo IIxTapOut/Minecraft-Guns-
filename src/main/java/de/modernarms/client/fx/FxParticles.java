@@ -63,15 +63,49 @@ public final class FxParticles {
     public static final class Cloud extends TextureSheetParticle {
         private final float grow, maxAlpha;
         private final boolean dust;
+        /** How long it takes to fade in, as a share of its life. */
+        private float fadeIn = 0.1f;
+        /** Swells steadily over its life instead of puffing up at once. */
+        private boolean linear;
+        /** Thins out close to the camera, so a trail doesn't fog the chase view of the jet laying it. */
+        private boolean nearFade;
 
         Cloud(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites, boolean dust, boolean exhaust) {
+            this(level, x, y, z, vx, vy, vz, sprites, dust ? 1 : exhaust ? 2 : 0);
+        }
+
+        /** kind: 0 smoke, 1 dust, 2 exhaust, 3 contrail, 4 wingtip vapour. */
+        Cloud(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites, int kind) {
             super(level, x, y, z);
-            this.dust = dust;
+            this.dust = kind == 1;
+            boolean exhaust = kind == 2;
             xd = vx; yd = vy; zd = vz;
             pickSprite(sprites);
             roll = oRoll = random.nextFloat() * Mth.TWO_PI;
             hasPhysics = false;
-            if (exhaust) {
+            if (kind == 3) {
+                // starts as a tight white line right behind the nozzle, then spreads into a soft band and thins away
+                lifetime = 220 + random.nextInt(80);
+                quadSize = 0.22f + random.nextFloat() * 0.06f;
+                grow = 6f;
+                linear = true;
+                nearFade = true;
+                maxAlpha = 0.55f;
+                fadeIn = 0.01f;
+                friction = 0.99f;
+                gravity = 0f;
+                float g = 0.95f + random.nextFloat() * 0.05f;
+                setColor(g, g, g);
+            } else if (kind == 4) {
+                lifetime = 8 + random.nextInt(6);
+                quadSize = 0.25f + random.nextFloat() * 0.1f;
+                grow = 2.5f;
+                maxAlpha = 0.3f;
+                fadeIn = 0.05f;
+                friction = 0.9f;
+                gravity = 0f;
+                setColor(1f, 1f, 1f);
+            } else if (exhaust) {
                 // a short plume of hot haze that keeps up with the jet, not a cloud hanging in front of the chase camera
                 lifetime = 7 + random.nextInt(5);
                 quadSize = 0.3f + random.nextFloat() * 0.15f;
@@ -107,7 +141,11 @@ public final class FxParticles {
         public void tick() {
             super.tick();
             float t = (float) age / lifetime;
-            alpha = maxAlpha * Math.min(1f, t * 10f) * (t > 0.6f ? (1f - t) / 0.4f : 1f);
+            alpha = maxAlpha * Math.min(1f, t / fadeIn) * (t > 0.6f ? (1f - t) / 0.4f : 1f);
+            if (nearFade) {
+                double d = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
+                alpha *= (float) Mth.clamp((d - 4.0) / 10.0, 0.0, 1.0);
+            }
             if (!dust && yd > 0.08) yd *= 0.9;
             // a breath of wind
             xd += 0.0006;
@@ -119,7 +157,7 @@ public final class FxParticles {
         @Override
         public float getQuadSize(float pt) {
             float t = Mth.clamp((age + pt) / lifetime, 0f, 1f);
-            return quadSize * (1f + (grow - 1f) * (float) Math.sqrt(t));
+            return quadSize * (1f + (grow - 1f) * (linear ? t : (float) Math.sqrt(t)));
         }
 
         @Override
@@ -228,6 +266,20 @@ public final class FxParticles {
         @Override
         public Particle createParticle(SimpleParticleType t, ClientLevel l, double x, double y, double z, double vx, double vy, double vz) {
             return new Cloud(l, x, y, z, vx, vy, vz, sprites, false, true);
+        }
+    }
+
+    public record ContrailProvider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
+        @Override
+        public Particle createParticle(SimpleParticleType t, ClientLevel l, double x, double y, double z, double vx, double vy, double vz) {
+            return new Cloud(l, x, y, z, vx, vy, vz, sprites, 3);
+        }
+    }
+
+    public record VapourProvider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
+        @Override
+        public Particle createParticle(SimpleParticleType t, ClientLevel l, double x, double y, double z, double vx, double vy, double vz) {
+            return new Cloud(l, x, y, z, vx, vy, vz, sprites, 4);
         }
     }
 

@@ -56,6 +56,7 @@ public final class ExplosionFx {
             }
         }
 
+        if (ground != null) de.modernarms.client.BulletHoles.scorch(x, gy - 1, z, s);
         add(pe, ParticleTypes.FLASH, x, y + 0.3, z, 0, 0, 0, 1f);
         // fire: a cluster of balls pushed outwards and upwards
         int fire = Math.round(3 + s * s * 1.4f);

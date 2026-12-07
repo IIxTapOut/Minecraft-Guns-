@@ -35,6 +35,7 @@ public final class ModTabs {
                 out.accept(ModItems.NIGHT_VISION_GOGGLES);
                 out.accept(ModItems.BINOCULARS);
                 out.accept(ModItems.MILITARY_MAP);
+                out.accept(ModItems.FIELD_MANUAL);
                 out.accept(ModItems.GHILLIE_SUIT);
                 out.accept(ModItems.BACKPACK);
                 out.accept(ModItems.BANDAGE);

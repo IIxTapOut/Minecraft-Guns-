@@ -1541,3 +1541,227 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in ROLES2.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- field manual (chapter titles and text)
+shapeless('field_manual', ['minecraft:book', 'minecraft:iron_nugget', 'minecraft:green_dye'], M('field_manual'))
+MANUAL = {
+    'item.modernarms.field_manual': ('Feldhandbuch', 'Field Manual'),
+    'tooltip.modernarms.field_manual': ('Rechtsklick: aufschlagen', 'Right-click to open'),
+    'screen.modernarms.manual': ('Feldhandbuch', 'Field Manual'),
+    'screen.modernarms.manual.page': ('Seite %s / %s', 'Page %s / %s'),
+    'message.modernarms.manual.given': ('Du hast ein Feldhandbuch bekommen – Rechtsklick zum Lesen.', 'You received a field manual – right-click to read it.'),
+    'manual.modernarms.ch.intro': ('Einführung', 'Introduction'),
+    'manual.modernarms.ch.intro.text': (
+        'Willkommen, Soldat.\n'
+        'Dieses Handbuch fasst zusammen, was Modern Arms bietet: Waffen bauen und umbauen, Ausrüstung, eigene Soldaten, '
+        'Fahrzeuge, Flugzeuge und Drohnen – und die Söldner, die dir das Leben schwer machen.\n'
+        'Links wählst du ein Kapitel, blättern geht mit den Pfeilen, den Pfeiltasten oder dem Mausrad.\n'
+        'Alle Tasten lassen sich unter Optionen → Steuerung → Modern Arms ändern.',
+        'Welcome, soldier.\n'
+        'This manual sums up what Modern Arms has to offer: building and customising guns, gear, your own soldiers, '
+        'vehicles, aircraft and drones – and the mercenaries who will make your life hard.\n'
+        'Pick a chapter on the left; turn pages with the arrows, the arrow keys or the mouse wheel.\n'
+        'All keys can be changed under Options → Controls → Modern Arms.'),
+    'manual.modernarms.ch.controls': ('Steuerung', 'Controls'),
+    'manual.modernarms.ch.controls.text': (
+        '• Linksklick: schießen (halten = Dauerfeuer)\n• Rechtsklick halten: zielen\n• R: nachladen\n• V: Feuermodus\n'
+        '• B: Munitionsart\n• J: Waffenlicht (im Fahrzeug Scheinwerfer/Wärmebild)\n• G: Aufsätze abnehmen\n'
+        '• K: Arm-Ansicht\n• N: Nachtsichtgerät\n• M: Militärkarte\n• H: Fahrzeug-Fähigkeit\n'
+        '• F5 im Fahrzeug: Cockpit ↔ Verfolgerkamera\n• Alt halten: im Jet frei umsehen\n'
+        '• Mausrad beim Zielen: Zoom des variablen Zielfernrohrs',
+        '• Left click: fire (hold for full auto)\n• Hold right click: aim\n• R: reload\n• V: fire mode\n'
+        '• B: ammo type\n• J: weapon light (in a vehicle: headlights/thermal)\n• G: strip attachments\n'
+        '• K: arms view\n• N: night vision\n• M: military map\n• H: vehicle ability\n'
+        '• F5 in a vehicle: cockpit ↔ chase camera\n• Hold Alt: free look in a jet\n'
+        '• Mouse wheel while aiming: variable scope zoom'),
+    'manual.modernarms.ch.weapons': ('Waffen', 'Weapons'),
+    'manual.modernarms.ch.weapons.text': (
+        'Über 30 Waffen vom Revolver bis zur Barrett. Gebaut werden sie aus Teilen: Läufe, Gehäuse, Abzugsgruppe, '
+        'Schaft und bei Automaten ein Gasdrucklader-System.\n'
+        'Stärkere Waffen brauchen einen Bauplan, der im Rezept liegt und erhalten bleibt (MP, Sturmgewehr, Präzision, '
+        'MG, Werfer, Panzerfahrzeuge). Baupläne findest du in Kisten von Militärstrukturen, beim Büchsenmacher und bei Söldnern.\n'
+        'Jede Kugel fliegt mit Geschossabfall – weite Schüsse musst du vorhalten. Kopftreffer zählen 1,5-fach, beim '
+        'Scharfschützengewehr doppelt. Zielen, Hocken und Stillstehen machen dich genauer, Laufen und Springen ungenauer.',
+        'Over 30 guns from the revolver to the Barrett. They are built from parts: barrels, receiver, trigger group, '
+        'stock and, for automatics, a gas system.\n'
+        'Stronger guns need a blueprint, which sits in the recipe and is kept (SMG, assault rifle, precision, MG, '
+        'launcher, armoured vehicles). Find blueprints in chests of military structures, at the gunsmith and on mercenaries.\n'
+        'Every bullet drops over distance – lead long shots. Headshots count 1.5×, twice with a sniper rifle. '
+        'Aiming, crouching and standing still make you more accurate; running and jumping less.'),
+    'manual.modernarms.ch.workshop': ('Werkbank & Aufsätze', 'Workbench & Attachments'),
+    'manual.modernarms.ch.workshop.text': (
+        'Die Waffenwerkbank (Eisen, Bretter, Werkbank) zeigt live, wie ein Aufsatz Schaden, Rückstoß, Streuung, Zoom '
+        'und Nachladezeit ändert – grün besser, rot schlechter.\n'
+        'Plätze: Optik, Mündung, Unterlauf, Magazin, Seite.\n'
+        '• Rotpunkt, ACOG 4×, variables Zielfernrohr 2–8×\n• Schalldämpfer: leise, kein Mündungsfeuer\n'
+        '• Vordergriff, Zweibein (geduckt und still: kaum Rückstoß)\n• Erweitertes Magazin\n'
+        '• Waffenlicht, Laser-Zielmodul\n'
+        'Mit G nimmst du alle Aufsätze wieder ab.',
+        'The gun workbench (iron, planks, crafting table) shows live how an attachment changes damage, recoil, spread, '
+        'zoom and reload time – green is better, red worse.\n'
+        'Slots: optic, muzzle, underbarrel, magazine, side.\n'
+        '• Red dot, ACOG 4×, variable scope 2–8×\n• Suppressor: quiet, no muzzle flash\n'
+        '• Foregrip, bipod (crouched and still: hardly any recoil)\n• Extended magazine\n'
+        '• Weapon light, laser module\n'
+        'G strips all attachments again.'),
+    'manual.modernarms.ch.ammo': ('Munition', 'Ammunition'),
+    'manual.modernarms.ch.ammo.text': (
+        'Patronen entstehen formlos aus Kupfer (Hülse), Schwarzpulver und Eisennuggets – pro Herstellung reichlich.\n'
+        'Mit B wechselst du die Munitionsart:\n• AP: durchschlägt Rüstung besser\n• Leuchtspur: sichtbare Flugbahn, kann entzünden\n'
+        '• Slug: ein schweres Geschoss für die Flinte\n'
+        'Leere Hülsen sammeln und an der Wiederladepresse neu befüllen spart Kupfer.\n'
+        'Fahrzeuge lädst du, indem du mit der Munition in der Hand auf sie rechtsklickst.',
+        'Cartridges are shapeless recipes of copper (case), gunpowder and iron nuggets – plenty per craft.\n'
+        'B switches the ammo type:\n• AP: better armour penetration\n• Tracer: visible path, can set things alight\n'
+        '• Slug: one heavy projectile for shotguns\n'
+        'Collect spent cases and refill them at the reloading press to save copper.\n'
+        'Load vehicles by right-clicking them with the ammunition in hand.'),
+    'manual.modernarms.ch.grenades': ('Granaten & Werfer', 'Grenades & Launchers'),
+    'manual.modernarms.ch.grenades.text': (
+        'Rechtsklick halten zieht den Stift – der Zünder läuft ab dann. Länger halten wirft weiter, geduckt wird gerollt.\n'
+        '• Splittergranate: Explosion und Splitter, Deckung schützt\n• Blendgranate: blendet und betäubt\n'
+        'Gegen Fahrzeuge helfen Gewehre kaum. Dafür gibt es RPG-7, M72 LAW, M320 und M32.\n'
+        'Achtung Rückstrahl: Hinter RPG und LAW wird jeder bis 6,5 Blöcke verletzt – und eine Wand direkt hinter dir '
+        'wirft den Strahl auf dich zurück.',
+        'Holding right click pulls the pin – the fuse runs from then on. Hold longer to throw further; crouch to roll it.\n'
+        '• Frag grenade: blast and fragments, cover protects\n• Flashbang: blinds and stuns\n'
+        'Rifles barely scratch vehicles. That is what the RPG-7, M72 LAW, M320 and M32 are for.\n'
+        'Mind the backblast: anyone up to 6.5 blocks behind an RPG or LAW gets hurt – and a wall right behind you '
+        'throws it back at you.'),
+    'manual.modernarms.ch.gear': ('Ausrüstung', 'Gear'),
+    'manual.modernarms.ch.gear.text': (
+        '• Ballistischer Helm: hält die Hälfte von Kopftreffern ab\n• Plattenträger: schützt den Körper, etwas langsamer\n'
+        '• Nachtsichtgerät (N)\n• Fernglas: 6× Zoom, Entfernungsmesser, Linksklick markiert Ziele\n'
+        '• Ghillie-Anzug: Mobs bemerken dich viel später\n• Magazintaschen: schneller nachladen\n'
+        '• Rucksack: 27 Plätze\n• Militärkarte (M): Gelände, Lage, Ziele\n'
+        '• Sandsäcke, Stacheldraht und Claymores für die Verteidigung',
+        '• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n'
+        '• Night vision goggles (N)\n• Binoculars: 6× zoom, rangefinder, left click marks targets\n'
+        '• Ghillie suit: mobs notice you much later\n• Magazine pouches: faster reloads\n'
+        '• Backpack: 27 slots\n• Military map (M): terrain, situation, targets\n'
+        '• Sandbags, barbed wire and claymores for defence'),
+    'manual.modernarms.ch.medical': ('Sanität', 'Medical'),
+    'manual.modernarms.ch.medical.text': (
+        'Kugeln und Splitter können Blutungen verursachen: ein halbes Herz alle 2 Sekunden, Rüstung hilft nicht.\n'
+        '• Verband (1,5 s): stoppt die Blutung, heilt 2 Herzen\n'
+        '• Sanitätskasten (4 s): stoppt Blutung und Gift, heilt 6 Herzen und gibt Regeneration\n'
+        'Ein Plattenträger senkt die Gefahr zu bluten stark. Sanitäter unter deinen Soldaten verbinden dich von selbst.',
+        'Bullets and fragments can cause bleeding: half a heart every 2 seconds, armour does not help.\n'
+        '• Bandage (1.5 s): stops bleeding, heals 2 hearts\n'
+        '• Medical kit (4 s): stops bleeding and poison, heals 6 hearts and gives regeneration\n'
+        'A plate carrier greatly lowers the risk of bleeding. Medics among your soldiers patch you up on their own.'),
+    'manual.modernarms.ch.soldiers': ('Soldaten', 'Soldiers'),
+    'manual.modernarms.ch.soldiers.text': (
+        'In der Kaserne wirbst du Soldaten für Smaragde an:\n'
+        '• Schütze – der Allrounder\n• MG-Schütze – hält Gegner nieder\n• Scharfschütze – trifft auf große Entfernung\n'
+        '• Sanitäter – verbindet Verwundete\n• Panzerabwehr – RPG gegen besetzte Feindfahrzeuge\n'
+        '• Pionier – repariert Fahrzeuge und Geschütze\n• Funker – fordert Mörserfeuer auf ferne Gegner an\n'
+        'Mit dem Funkgerät befiehlst du: folgen, halten, vorrücken, angreifen, aufsitzen, absitzen. '
+        'Rechtsklick auf einen Soldaten wechselt zwischen folgen und halten. Soldaten fahren und fliegen auch Fahrzeuge '
+        'und bedienen deren Waffen.',
+        'Recruit soldiers for emeralds at the barracks:\n'
+        '• Rifleman – the all-rounder\n• Machine gunner – pins enemies down\n• Marksman – hits from far away\n'
+        '• Medic – patches up the wounded\n• Anti-tank – RPG for crewed enemy vehicles\n'
+        '• Engineer – repairs vehicles and guns\n• Radio operator – calls mortar fire on distant enemies\n'
+        'Give orders with the field radio: follow, hold, advance, attack, mount up, dismount. '
+        'Right-click a soldier to switch between follow and hold. Soldiers drive and fly vehicles too and man their guns.'),
+    'manual.modernarms.ch.vehicles': ('Fahrzeuge', 'Vehicles'),
+    'manual.modernarms.ch.vehicles.text': (
+        'Vom Geländewagen über MRAP, Schützen- und Kampfpanzer bis zu Booten. Rechtsklick steigt ein, WASD fährt, die '
+        'Maus richtet den Turm, Linksklick schießt, V wechselt die Waffe, R wirft Nebel.\n'
+        'Fahrzeuge brauchen Diesel aus der Diesel-Destille, abgefüllt im Kanister. Repariert wird mit dem Werkzeugkasten oder vom Pionier.\n'
+        'Umbauten (Panzerung, Nebelwerfer, Tarnnetz …) setzt du per Rechtsklick ein – sie sind am Modell zu sehen.\n'
+        'Geduckt und Rechtsklick mit leerer Hand hebt ein leeres, kaum beschädigtes Fahrzeug wieder auf.',
+        'From the jeep through MRAP, infantry fighting vehicle and main battle tank to boats. Right-click to get in, WASD '
+        'drives, the mouse lays the turret, left click fires, V switches weapons, R fires smoke.\n'
+        'Vehicles run on diesel from the diesel still, carried in a jerry can. Repair them with the toolkit or an engineer.\n'
+        'Upgrades (armour, smoke launchers, camo net …) go on with a right click – and show on the model.\n'
+        'Crouch and right-click with an empty hand to pick up an empty, barely damaged vehicle.'),
+    'manual.modernarms.ch.aircraft': ('Luftfahrzeuge', 'Aircraft'),
+    'manual.modernarms.ch.aircraft.text': (
+        'Hubschrauber: Leertaste steigen, Strg sinken, W/S neigen, A/D drehen. Die Rotoren brauchen ein paar Sekunden.\n'
+        'Jets: W/S stellen den Schub, das Flugzeug folgt deinem Blick. Unter der Mindestgeschwindigkeit reißt die '
+        'Strömung ab. Nachbrenner mit H, Täuschkörper mit R.\n'
+        'V-22 Osprey: startet wie ein Hubschrauber; ab 8 m Höhe schwenkt H die Gondeln nach vorn – dann fliegt sie wie '
+        'ein Flugzeug. Vor der Landung die Gondeln wieder hoch!\n'
+        'Am Boden setzt H bei Transportern die Truppen über die Rampe ab.',
+        'Helicopters: Space climbs, Ctrl sinks, W/S pitch, A/D turn. The rotors take a few seconds to spin up.\n'
+        'Jets: W/S set the throttle, the aircraft follows your view. Below its minimum speed it stalls. '
+        'Afterburner on H, flares on R.\n'
+        'V-22 Osprey: takes off like a helicopter; from 8 m up, H swings the nacelles forward – then it flies like an '
+        'aeroplane. Swing them back up before landing!\n'
+        'On the ground, H on a transport unloads the troops over the ramp.'),
+    'manual.modernarms.ch.drones': ('Drohnen', 'Drones'),
+    'manual.modernarms.ch.drones.text': (
+        'Predator: von der Bodenstation aus gesteuert, mit Kamera, Wärmebild und Zoom. Ihre Flüge füllen auch die Militärkarte.\n'
+        'FPV-Aufklärungsdrohne: abstellen, die Fernsteuerung in die Hand nehmen und rechtsklicken. Sie ist unbewaffnet: '
+        'Linksklick markiert das Ziel auf der Karte, der Gebietsscan zeigt Söldner und Fahrzeuge in Sicht. '
+        'Der Akku wird mit Redstone geladen; zu weit weg reißt die Verbindung ab.',
+        'Predator: flown from the ground station, with camera, thermal and zoom. Its flights fill in the military map too.\n'
+        'FPV recon drone: set it down, take the controller in hand and right-click. It is unarmed: left click marks the '
+        'target on the map, the area scan reveals mercenaries and vehicles in sight. '
+        'Charge the battery with redstone; too far away and the link drops.'),
+    'manual.modernarms.ch.artillery': ('Artillerie', 'Artillery'),
+    'manual.modernarms.ch.artillery.text': (
+        'Mörser, Raketenwerfer, Panzerhaubitze und M270 schießen indirekt. H wechselt zwischen Artilleriesicht und Direktsicht.\n'
+        'In der Artilleriesicht zeigst du auf den Boden: Der Kreis zeigt die Streuung, die Linie die Flugbahn. '
+        'Grün heißt gerichtet.\n'
+        'Ziele kannst du auch auf der Militärkarte setzen – sitzt du als Richtschütze, übernimmt die Feuerleitung sie sofort.',
+        'Mortar, rocket launcher, self-propelled howitzer and M270 fire indirectly. H switches between artillery and direct view.\n'
+        'In artillery view, point at the ground: the circle shows the spread, the line the trajectory. '
+        'Green means laid on.\n'
+        'You can set targets on the military map too – sitting as the gunner, fire control takes them over at once.'),
+    'manual.modernarms.ch.enemies': ('Söldner', 'Mercenaries'),
+    'manual.modernarms.ch.enemies.text': (
+        'Söldner sind bewaffnet und gehen in Trupps vor: Schützen, Scharfschützen (das Zielfernrohr blitzt vor dem Schuss), '
+        'schwere MG-Schützen, Sanitäter und Offiziere, die ihr Ziel an alle in der Nähe funken.\n'
+        'Sie suchen Deckung, werfen Granaten und überfallen Dörfer. Schüsse locken sie und Monster an – ein Schalldämpfer hilft.\n'
+        'Gefallene Söldner lassen Munition, Waffenteile und manchmal Baupläne fallen.',
+        'Mercenaries are armed and move in squads: riflemen, snipers (their scope glints before they fire), heavy gunners, '
+        'medics and officers who radio their target to everyone nearby.\n'
+        'They take cover, throw grenades and raid villages. Gunfire draws them and monsters in – a suppressor helps.\n'
+        'Fallen mercenaries drop ammunition, gun parts and sometimes blueprints.'),
+    'manual.modernarms.ch.bases': ('Stützpunkte', 'Bases'),
+    'manual.modernarms.ch.bases.text': (
+        'Lager, Checkpoints, Bunker und – selten – ummauerte Söldnerstützpunkte mit MGs, Mörser, Fahrzeugen und Patrouillen.\n'
+        'Je weiter vom Weltspawn, desto stärker: ab 2000 Blöcken mit Kampfpanzer und Hubschrauber.\n'
+        'Fällt der letzte Verteidiger, ist der Stützpunkt eingenommen: Beute am Funkgerät, und die Fahrzeuge gehören dir.\n'
+        'Tipp: Aufklären mit Drohne oder Fernglas, dann Artillerie, Panzerabwehr und Funker einsetzen.',
+        'Camps, checkpoints, bunkers and – rarely – walled mercenary bases with MGs, a mortar, vehicles and patrols.\n'
+        'The further from world spawn, the stronger: beyond 2000 blocks with a tank and a helicopter.\n'
+        'When the last defender falls, the base is taken: loot at the radio, and the vehicles are yours.\n'
+        'Tip: scout with a drone or binoculars, then bring artillery, anti-tank soldiers and a radio operator.'),
+    'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
+    'manual.modernarms.ch.flags.text': (
+        'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
+        'stehen beide Seiten dort, ist der Punkt umkämpft.\n'
+        'Ein gehaltener Punkt dient nach Rechtsklick als Wiedereinstieg nach dem Tod.\n'
+        'Aber Vorsicht: Söldner kommen in Wellen, um ihn zurückzuholen.',
+        'Put up a flagpole. Whoever stands alone within 8 blocks raises their flag – more people go faster; '
+        'with both sides there the point is contested.\n'
+        'Right-click a point you hold to respawn there after death.\n'
+        'But beware: mercenaries come back in waves to retake it.'),
+    'manual.modernarms.ch.tips': ('Tipps', 'Tips'),
+    'manual.modernarms.ch.tips.text': (
+        '• Hocken und kurze Feuerstöße schlagen Dauerfeuer aus der Hüfte.\n'
+        '• Ein Helm rettet Leben – Scharfschützen zielen auf den Kopf.\n'
+        '• Verbände immer dabei haben.\n'
+        '• Leer im Feindfahrzeug? Rein damit – du erbeutest es.\n'
+        '• Ein Pionier hinter den Panzern hält sie im Gefecht.\n'
+        '• Den Funker mit Abstand zum Ziel aufstellen: Er ruft nie Feuer auf die eigenen Leute.\n'
+        '• Nachts: Nachtsicht an, Waffenlicht aus.',
+        '• Crouching and short bursts beat spraying from the hip.\n'
+        '• A helmet saves lives – snipers go for the head.\n'
+        '• Always carry bandages.\n'
+        '• Enemy vehicle empty? Get in – you capture it.\n'
+        '• An engineer behind the tanks keeps them in the fight.\n'
+        '• Keep the radio operator well away from the target: he never calls fire on his own side.\n'
+        '• At night: night vision on, weapon light off.'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in MANUAL.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)

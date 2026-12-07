@@ -590,6 +590,100 @@ public final class DevAutoTest {
         });
     }
 
+    private static void atmosphereScenes() {
+        var E = de.modernarms.vehicle.VehicleType.EUROFIGHTER;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getServer().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
+                sp.setGameMode(GameType.SURVIVAL);
+                var f = spawnVehicle(lvl, E, 3.5, -40.5, 0f);
+                f.setPos(3.5, 175, -40.5);
+                sp.startRiding(f, true);
+            });
+        });
+        // high up and fast: condensation trails behind the engines
+        step(3, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            var v = jet(mc);
+            v.setPos(3.5, 175, -40.5);
+            v.launch(1.8, 1f);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(0f);
+        });
+        step(50, mc -> {
+            LOG.info("AUTOTEST atmosphere jet y={} contrail particles around", Math.round(jet(mc).getY()));
+            shot(mc, "atmo_contrail");
+        });
+        step(2, mc -> mc.player.setYRot(-50f));
+        step(14, mc -> shot(mc, "atmo_vapour"));
+        step(30, mc -> shot(mc, "atmo_contrail_turn"));
+        // at night: position lights, beacon and strobes; the cockpit stays dimly lit
+        step(2, mc -> server(mc, sp -> sp.serverLevel().setDayTime(18000)));
+        step(20, mc -> shot(mc, "atmo_nav_night"));
+        step(2, mc -> mc.player.setYRot(-130f));
+        step(16, mc -> shot(mc, "atmo_nav_night_turn"));
+        step(2, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        step(8, mc -> shot(mc, "atmo_cockpit_night"));
+        // blast marks on the ground after a few detonations
+        step(5, mc -> server(mc, sp -> {
+            var old = sp.getVehicle();
+            sp.stopRiding();
+            if (old != null) old.discard();
+            sp.serverLevel().setDayTime(6000);
+            sp.setGameMode(GameType.CREATIVE);
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
+            look(sp, 0.5, -52.0, -2.0, 0.5, -60.0, 8.0);
+        }));
+        step(20, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            de.modernarms.client.fx.ExplosionFx.spawn(-3.0, -59.9, 7.0, 1.2f);
+            de.modernarms.client.fx.ExplosionFx.spawn(3.5, -59.9, 9.5, 3.0f);
+            de.modernarms.client.fx.ExplosionFx.spawn(0.5, -59.9, 15.0, 4.5f);
+        });
+        step(10, mc -> shot(mc, "atmo_blast"));
+        step(200, mc -> shot(mc, "atmo_scorch"));
+        step(5, mc -> {
+            LOG.info("AUTOTEST atmosphere done");
+            mc.stop();
+        });
+    }
+
+    private static void manualScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                sp.serverLevel().setDayTime(6000);
+                sp.serverLevel().getServer().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
+                sp.setGameMode(GameType.SURVIVAL);
+            });
+        });
+        // a fresh world hands the manual out at login: it should be in the hotbar
+        step(20, mc -> {
+            LOG.info("AUTOTEST manual in inventory: {}", mc.player.getInventory().countItem(de.modernarms.registry.ModItems.FIELD_MANUAL.get()));
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        step(10, mc -> shot(mc, "manual_inventory"));
+        step(5, mc -> de.modernarms.client.ManualScreen.open());
+        String[] at = {"intro", "controls", "vehicles", "soldiers", "tips"};
+        for (String c : at) {
+            int idx = java.util.Arrays.asList(de.modernarms.item.FieldManualItem.CHAPTERS).indexOf(c);
+            step(8, mc -> ((de.modernarms.client.ManualScreen) mc.screen).openChapter(idx));
+            step(8, mc -> shot(mc, "manual_" + c));
+        }
+        step(5, mc -> {
+            mc.setScreen(null);
+            LOG.info("AUTOTEST manual done");
+            mc.stop();
+        });
+    }
+
     private static void roleScenes() {
         var J = de.modernarms.vehicle.VehicleType.JEEP;
         step(20, mc -> {
@@ -3642,6 +3736,14 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("fpv")) {
             fpvScenes();
+            return;
+        }
+        if (SCENE.equals("atmosphere")) {
+            atmosphereScenes();
+            return;
+        }
+        if (SCENE.equals("manual")) {
+            manualScenes();
             return;
         }
         if (SCENE.equals("roles")) {

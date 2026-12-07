@@ -1548,6 +1548,7 @@ public class VehicleEntity extends Entity {
                     }
                 }
             }
+            contrails(fwdSpeed);
         } else if (engineRunning() && tickCount % 4 == 0) {
             Vec3 ex = exhaust();
             ex = worldPoint(ex);
@@ -1557,6 +1558,45 @@ public class VehicleEntity extends Entity {
         if (hp < 0.5f && random.nextFloat() < (0.6f - hp)) {
             Vec3 eng = worldPoint(new Vec3(0, type.height * 0.6, -type.length * 0.3));
             level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.04, 0);
+        }
+    }
+
+    /** Above this height a fast jet draws condensation trails behind its engines. */
+    public static final double CONTRAIL_Y = 150;
+    /** Bank angle beyond which a fast jet pulls vapour off its wingtips. */
+    public static final float VAPOUR_BANK = 40f;
+    /** Where each engine's (and each wingtip's) trail ended last tick, so the trail is drawn without gaps. */
+    private final Vec3[] lastTrail = new Vec3[4];
+
+    /**
+     * Jets: white condensation trails behind the engines high up, laid out evenly along the path flown so they stay
+     * unbroken at any speed and hang in the sky for a while; wisps of vapour off the wingtips in hard turns.
+     */
+    private void contrails(double fwdSpeed) {
+        boolean fast = fwdSpeed > maxSpeed() * 0.45;
+        boolean high = fast && getY() >= CONTRAIL_Y && throttle > 0.3f;
+        boolean pulling = fast && Math.abs(tiltRoll) > VAPOUR_BANK;
+        Vec3 e0 = type.exhaust == null ? new Vec3(0, type.height * 0.4, -type.length / 2) : type.exhaust;
+        double tip = type.span / 2 * 0.95;
+        Vec3[] design = {new Vec3(e0.x, e0.y, e0.z), new Vec3(-e0.x, e0.y, e0.z),
+                new Vec3(tip, e0.y + 0.1, -type.length * 0.15), new Vec3(-tip, e0.y + 0.1, -type.length * 0.15)};
+        for (int k = 0; k < 4; k++) {
+            boolean on = k < 2 ? high && (k == 0 || e0.x != 0) : pulling;
+            if (!on) {
+                lastTrail[k] = null;
+                continue;
+            }
+            Vec3 now = worldPoint(pitchAndRoll(design[k], tiltPitch, tiltRoll));
+            Vec3 from = lastTrail[k];
+            lastTrail[k] = now;
+            if (from == null || from.distanceToSqr(now) > 100) continue;
+            var kind = k < 2 ? de.modernarms.registry.ModParticles.CONTRAIL.get() : de.modernarms.registry.ModParticles.VAPOUR.get();
+            double step = k < 2 ? 0.45 : 1.2;
+            int n = Math.max(1, (int) Math.ceil(from.distanceTo(now) / step));
+            for (int i = 0; i < n; i++) {
+                Vec3 p = from.lerp(now, (i + 1.0) / n);
+                level().addParticle(kind, p.x, p.y, p.z, 0, 0, 0);
+            }
         }
     }
 
@@ -3062,7 +3102,7 @@ public class VehicleEntity extends Entity {
      * A point of the airframe as the renderer tilts it (nose up or down, banked): the seats go with the cockpit, or
      * on a long aircraft the pilot's eye would end up in the roof or the floor as the nose pitches.
      */
-    static Vec3 pitchAndRoll(Vec3 p, float pitch, float roll) {
+    public static Vec3 pitchAndRoll(Vec3 p, float pitch, float roll) {
         double r = roll * Mth.DEG_TO_RAD, cr = Math.cos(r), sr = Math.sin(r);
         // design x runs the other way to the renderer's (its mesh is mirrored): the roll turns it the other way round
         double x = p.x * cr + p.y * sr, y = -p.x * sr + p.y * cr, z = p.z;

@@ -102,6 +102,8 @@ public final class ModItems {
             de.modernarms.gear.BinocularsItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<de.modernarms.map.MilitaryMapItem> MILITARY_MAP = REGISTER.registerItem("military_map",
             de.modernarms.map.MilitaryMapItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<de.modernarms.item.FieldManualItem> FIELD_MANUAL = REGISTER.registerItem("field_manual",
+            de.modernarms.item.FieldManualItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<de.modernarms.gear.GhillieSuitItem> GHILLIE_SUIT = REGISTER.registerItem("ghillie_suit",
             p -> new de.modernarms.gear.GhillieSuitItem(ModGear.GHILLIE, p),
             new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.LEGGINGS.getDurability(8)));
