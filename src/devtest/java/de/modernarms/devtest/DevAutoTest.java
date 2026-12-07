@@ -4234,6 +4234,66 @@ public final class DevAutoTest {
         step(40, mc -> shot(mc, "fob_21workshop"));
         step(5, mc -> de.modernarms.client.WorkshopScreen.showTab(1));
         step(20, mc -> shot(mc, "fob_22upgrade"));
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            server(mc, sp -> sp.setGameMode(GameType.SPECTATOR));
+        });
+        // the helipads (instant) and the airfield (levelled first, then laid), with aircraft out of their terminals
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            de.modernarms.fob.FobManager.buildNow(lvl, "helipads_1");
+            var heli = de.modernarms.fob.VehicleWorkshop.facility(lvl, "heli");
+            for (var t : new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.TRANSPORT_HELICOPTER,
+                    de.modernarms.vehicle.VehicleType.HELICOPTER, de.modernarms.vehicle.VehicleType.LITTLE_BIRD})
+                LOG.info("helipads rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, heli, t) != null);
+            de.modernarms.fob.FobManager.buildNow(lvl, "airfield_1");
+        }));
+        for (int k = 0; k < 90; k++) {
+            step(20, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                if (de.modernarms.fob.FobManager.busy(lvl) || !de.modernarms.fob.FobManager.stages(lvl).contains("airfield_1")) return;
+                var air = de.modernarms.fob.VehicleWorkshop.facility(lvl, "air");
+                if (!de.modernarms.fob.VehicleWorkshop.vehiclesAt(lvl, air).isEmpty()) return;
+                LOG.info("airfield done at tick {}", lvl.getGameTime());
+                for (var t : new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.A10,
+                        de.modernarms.vehicle.VehicleType.F35, de.modernarms.vehicle.VehicleType.EUROFIGHTER,
+                        de.modernarms.vehicle.VehicleType.PREDATOR, de.modernarms.vehicle.VehicleType.AC130,
+                        de.modernarms.vehicle.VehicleType.B21, de.modernarms.vehicle.VehicleType.OSPREY})
+                    LOG.info("airfield rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, air, t) != null);
+            }));
+        }
+        int[][] views3 = {
+                {124, 14, 34, 142, 0, 55},      // the helipads
+                {95, 70, 40, 95, 0, 125},       // the airfield from the air
+                {72, 6, 114, 72, 2, 95},        // a shelter with its jet
+                {44, 14, 128, 22, 0, 102},      // a stand for the big aircraft
+                {90, 6, 100, 103, 7, 91},       // the tower
+                {2, 12, 141, 95, 0, 141},       // down the runway
+        };
+        String[] names3 = {"24helipads", "25airfield", "26shelter", "27stand", "28tower", "29runway"};
+        for (int v = 0; v < views3.length; v++) {
+            int[] w = views3[v];
+            String n = "fob_" + names3[v];
+            step(10, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                BlockPos c = de.modernarms.fob.FobManager.world(lvl, w[0], w[1], w[2]);
+                BlockPos t = de.modernarms.fob.FobManager.world(lvl, w[3], w[4], w[5]);
+                look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+            }));
+            step(90, mc -> shot(mc, n));
+        }
+        // the terminal in the tower
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.setGameMode(GameType.SURVIVAL);
+            BlockPos term = de.modernarms.fob.FobManager.world(lvl, 101, 0, 93);
+            BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 103, 0, 93);
+            look(sp, stand.getX() + 0.5, stand.getY() + 1.6, stand.getZ() + 0.5, term.getX() + 0.5, term.getY() + 0.5, term.getZ() + 0.5);
+            de.modernarms.fob.VehicleWorkshop.open(sp, term);
+        }));
+        step(5, mc -> mc.options.hideGui = false);
+        step(40, mc -> shot(mc, "fob_30air_terminal"));
         step(10, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();

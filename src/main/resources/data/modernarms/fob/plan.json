@@ -8,6 +8,45 @@
   95,
   0
  ],
+ "facilities": {
+  "motor": {
+   "stages": [
+    "motor_pool_1",
+    "motor_pool_2"
+   ],
+   "kind": "ground",
+   "area": [
+    38,
+    15,
+    63,
+    45
+   ]
+  },
+  "heli": {
+   "stages": [
+    "helipads_1"
+   ],
+   "kind": "rotor",
+   "area": [
+    130,
+    40,
+    152,
+    70
+   ]
+  },
+  "air": {
+   "stages": [
+    "airfield_1"
+   ],
+   "kind": "fixed",
+   "area": [
+    0,
+    84,
+    189,
+    164
+   ]
+  }
+ },
  "zones": {
   "core": [
    25,
@@ -84,76 +123,84 @@
   ],
   "barracks_2": [
    "barracks_2"
+  ],
+  "helipads_1": [
+   "helipads_1"
+  ],
+  "airfield_1": [
+   "airfield_1"
   ]
  },
  "airfield_plan": {
   "hangars": [
    [
-    20,
+    44,
     87,
-    37,
+    61,
     103
    ],
    [
-    42,
+    63,
     87,
-    59,
+    80,
     103
    ],
    [
-    64,
+    110,
     87,
-    81,
+    127,
     103
    ],
    [
-    116,
+    129,
     87,
-    133,
-    103
-   ],
-   [
-    138,
-    87,
-    155,
-    103
-   ],
-   [
-    160,
-    87,
-    177,
+    146,
     103
    ]
   ],
+  "stands": [
+   [
+    4,
+    88,
+    41,
+    116
+   ],
+   [
+    148,
+    88,
+    185,
+    116
+   ]
+  ],
   "tower": [
-   103,
+   100,
    87,
-   111,
-   96
+   107,
+   95
   ],
   "apron": [
-   15,
+   42,
    104,
-   175,
-   113
+   147,
+   116
   ],
   "taxiway": [
-   12,
+   4,
    117,
-   178,
-   122
+   185,
+   123
   ],
   "runway": [
-   10,
-   132,
-   180,
-   146
+   8,
+   134,
+   182,
+   148
   ],
   "fence": [
-   3,
+   2,
    85,
-   186,
-   158
+   187,
+   160
   ],
   "back_gate": [
    90,
@@ -221,6 +268,38 @@
    }
   },
   {
+   "id": "helipads_1",
+   "name": "helipads",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 160,
+    "minecraft:iron_ingot": 16,
+    "minecraft:white_dye": 8,
+    "minecraft:yellow_dye": 8,
+    "minecraft:glowstone_dust": 16,
+    "minecraft:glass": 8
+   }
+  },
+  {
+   "id": "airfield_1",
+   "name": "airfield",
+   "requires": [
+    "found"
+   ],
+   "level": "airfield",
+   "cost": {
+    "minecraft:cobblestone": 768,
+    "minecraft:iron_ingot": 96,
+    "minecraft:coal": 64,
+    "minecraft:glass": 48,
+    "minecraft:glowstone_dust": 32,
+    "minecraft:redstone": 16,
+    "minecraft:white_dye": 16
+   }
+  },
+  {
    "id": "depot_1",
    "name": "depot",
    "requires": [
@@ -239,26 +318,8 @@
    "planned": true
   },
   {
-   "id": "helipads_1",
-   "name": "helipads",
-   "requires": [
-    "found"
-   ],
-   "cost": {},
-   "planned": true
-  },
-  {
    "id": "ammo_1",
    "name": "ammo",
-   "requires": [
-    "found"
-   ],
-   "cost": {},
-   "planned": true
-  },
-  {
-   "id": "airfield_1",
-   "name": "airfield",
    "requires": [
     "found"
    ],
@@ -389,6 +450,90 @@
     0,
     0,
     0
+   ]
+  ],
+  "helipads_1": [
+   [
+    135,
+    40,
+    149,
+    54,
+    0,
+    1,
+    0,
+    2
+   ],
+   [
+    135,
+    56,
+    149,
+    70,
+    0,
+    1,
+    0,
+    2
+   ]
+  ],
+  "airfield_1": [
+   [
+    45,
+    88,
+    60,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    64,
+    88,
+    79,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    111,
+    88,
+    126,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    130,
+    88,
+    145,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    5,
+    89,
+    40,
+    116,
+    0,
+    1,
+    0,
+    4
+   ],
+   [
+    149,
+    89,
+    184,
+    116,
+    0,
+    1,
+    0,
+    4
    ]
   ]
  }

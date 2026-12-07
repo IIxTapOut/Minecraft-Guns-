@@ -3,7 +3,7 @@ Run: cd tools && python3 draw_fob_plan.py"""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN
+from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN, HELIPADS, LOT, LOT_STALLS
 
 S = 5                                   # pixels per block
 M = BLEND * S + 20                      # margin: the blend zone
@@ -12,11 +12,11 @@ FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 NAMES = {
-    'motor_pool': ('Fahrzeughalle', 'Panzer, LKW, Werkstatt'),
+    'motor_pool': ('Fahrzeughalle', 'Terminal: Bodenfahrzeuge'),
     'barracks': ('Unterkunft', 'Kaserne, Rekrutierung, Kantine'),
     'depot': ('Nachschub', 'Lager + Tankstelle'),
     'ammo': ('Munition', 'hinter Erdwall'),
-    'hq': ('Gefechtsstand', 'TOC - Phase 1'),
+    'hq': ('Gefechtsstand', 'TOC, Lagetisch'),
     'medical': ('Sanität', 'MEDEVAC'),
     'helipads': ('Hubschrauber', '2 Landeplätze'),
 }
@@ -49,43 +49,44 @@ def main():
     r(CORE[0], CORE[1], CORE[2] - 1, CORE[3] - 1, fill=(176, 196, 145))
     d.text((M - BLEND * S + 8, M - BLEND * S + 6), 'Übergang ins Gelände (25 Blöcke)', font=fs, fill=(90, 100, 80))
 
-    # airfield (later stage)
+    # airfield (built from the situation table: levelled first)
     a = AIRFIELD_PLAN
     fx0, fz0, fx1, fz1 = a['fence']
-    r(fx0, fz0, fx1, fz1, outline=(110, 110, 110), width=2)
-    r(*a['apron'], fill=(185, 185, 180))
+    r(fx0, fz0, fx1, fz1, outline=(40, 40, 40), width=2)
+    for x in (FENCE['x0'] - 4, FENCE['x1'] + 4):
+        r(x, FENCE['z1'] + 1, x, fz0, fill=(40, 40, 40))
     r(*a['taxiway'], fill=(95, 95, 95))
-    for x in (30, 95, 160):
-        r(x - 2, a['apron'][3] + 1, x + 2, a['taxiway'][1] - 1, fill=(95, 95, 95))
     rw = a['runway']
-    r(rw[0], a['taxiway'][1], rw[0] + 5, rw[3], fill=(95, 95, 95))
-    r(rw[2] - 5, a['taxiway'][1], rw[2], rw[3], fill=(95, 95, 95))
+    for x0 in (rw[0], rw[2] - 6):
+        r(x0, a['taxiway'][3] + 1, x0 + 6, rw[1] - 1, fill=(95, 95, 95))
     r(*rw, fill=(60, 60, 60))
     zc = (rw[1] + rw[3]) // 2
-    for x in range(rw[0] + 14, rw[2] - 14, 8):
+    for x in range(rw[0] + 12, rw[2] - 12, 8):
         if abs(x - (rw[0] + rw[2]) // 2) < 36:
             continue
         r(x, zc, x + 3, zc, fill=(240, 240, 240))
-    for x0 in (rw[0] + 2, rw[2] - 6):
-        for z in range(rw[1] + 2, rw[3] - 1, 2):
-            r(x0, z, x0 + 4, z, fill=(240, 240, 240))
-    label(rw[0], rw[1], rw[2], rw[3], 'Start- und Landebahn  171 x 15', fill=(240, 240, 240))
+    for x0 in (rw[0] + 2, rw[2] - 7):
+        for z in range(rw[1] + 1, rw[3], 2):
+            r(x0, z, x0 + 5, z, fill=(240, 240, 240))
+    label(rw[0], rw[1], rw[2], rw[3], 'Start- und Landebahn  %d x %d' % (rw[2] - rw[0] + 1, rw[3] - rw[1] + 1),
+          fill=(240, 240, 240))
     label(a['taxiway'][0], a['taxiway'][1], a['taxiway'][2], a['taxiway'][3], 'Rollweg', fill=(235, 235, 235))
-    label(*a['apron'], 'Vorfeld (Parkplätze, große Flugzeuge)')
+    r(*a['apron'], fill=(185, 185, 180))
+    label(a['apron'][0], a['hangars'][0][3] + 1, a['apron'][2], a['apron'][3], 'Vorfeld')
+    for (x0, z0, x1, z1) in a['stands']:
+        r(x0, z0, x1, z1, fill=(185, 185, 180), outline=(200, 170, 40), width=2)
+        label(x0, z0, x1, z1, 'Abstellfläche', 'AC-130, B-21, V-22')
     for i, (x0, z0, x1, z1) in enumerate(a['hangars']):
-        later = i in (0, 5)
-        r(x0, z0, x1, z1, fill=(175, 175, 165) if later else (130, 140, 120), outline=(60, 60, 60),
-          width=1 if later else 2)
-        r(x0 + 2, z1 - 1, x1 - 2, z1, fill=(80, 80, 80))
-        label(x0, z0, x1, z1, 'Hangar', 'Ausbau' if later else '16 breit')
+        r(x0, z0, x1, z1, fill=(130, 140, 120), outline=(60, 60, 60), width=2)
+        r(x0 + 1, z1, x1 - 1, z1, fill=(80, 80, 80))
+        label(x0, z0, x1, z1 - 2, 'Hangar %d' % (i + 1), 'Jets')
     r(*a['tower'], fill=(200, 190, 160), outline=(60, 60, 60), width=2)
     label(*a['tower'], 'Tower')
-    d.text((M + 2 * S, M + (fz1 + 2) * S), 'FLUGFELD (spätere Ausbaustufe, wird erst dann planiert)', font=fb,
+    d.text((M + 2 * S, M + (fz1 + 2) * S), 'FLUGFELD (Ausbau am Lagetisch: wird erst planiert, dann gebaut)', font=fb,
            fill=(70, 70, 70))
     # road from the back gate to the apron
-    bg = a['back_gate']
-    r(GATE_X - 3, FENCE['z1'], GATE_X + 3, a['apron'][1] - 1, fill=(120, 120, 120))
-    d.text((M + (GATE_X + 5) * S, M + (FENCE['z1'] + 1) * S), 'Flugfeld-Tor (später)', font=fs, fill=(60, 60, 60))
+    r(GATE_X - 3, FENCE['z1'], GATE_X + 3, a['apron'][1] - 1, fill=(70, 70, 70))
+    d.text((M + (GATE_X + 5) * S, M + (FENCE['z1'] + 1) * S), 'hinteres Tor', font=fs, fill=(60, 60, 60))
 
     # core: roads
     fe = FENCE
@@ -98,18 +99,21 @@ def main():
     for z in range(1, road_end - 6, 4):
         r(GATE_X, z, GATE_X, z + 1, fill=(240, 240, 240))
 
+    # vehicle lot of the motor pool
+    r(*LOT, fill=(70, 70, 70))
+    for (a0, b0) in LOT_STALLS:
+        r(a0, LOT[1] + 1, b0, LOT[3], outline=(220, 190, 40), width=1)
+    d.text((M + (LOT[0] + LOT[2] + 1) * S / 2, M + (LOT[1] + LOT[3] + 1) * S / 2), 'Abstellplatz', font=fs,
+           fill=(235, 235, 235), anchor='mm')
     # plots
     for k, (x0, z0, x1, z1) in PLOTS.items():
-        built = k == 'hq'
+        built = k in ('hq', 'motor_pool', 'barracks', 'helipads')
         r(x0, z0, x1, z1, fill=COLORS[k], outline=(40, 40, 40), width=3 if built else 1)
         if k == 'helipads':
-            for pz in (z0 + 1, z1 - 14):
-                cx = (x0 + x1) // 2
-                d.ellipse([M + (cx - 7) * S, M + pz * S, M + (cx + 7) * S, M + (pz + 14) * S],
-                          outline=(240, 240, 240), width=2)
-                d.text((M + cx * S, M + (pz + 7) * S), 'H', font=ft, fill=(240, 240, 240), anchor='mm')
-            d.text((M + (x0 + x1 + 1) * S / 2, M + (z0 + z1 + 1) * S / 2), NAMES[k][0], font=fs,
-                   fill=(20, 20, 20), anchor='mm')
+            for (a0, b0, c0, d0) in HELIPADS:
+                d.ellipse([M + a0 * S, M + b0 * S, M + (c0 + 1) * S, M + (d0 + 1) * S], outline=(240, 240, 240), width=2)
+                d.text((M + (a0 + c0 + 1) * S / 2, M + (b0 + d0 + 1) * S / 2), 'H', font=ft, fill=(240, 240, 240), anchor='mm')
+            d.text((M + (x0 + 2) * S, M + (z0 + z1) * S / 2), 'Ops', font=fs, fill=(20, 20, 20), anchor='mm')
             continue
         if k == 'ammo':
             r(x0 + 2, z0 + 2, x1 - 2, z1 - 2, outline=(110, 70, 50), width=3)
@@ -147,7 +151,7 @@ def main():
         d.text((x + 22, y + 39), t, font=f, fill=(30, 30, 30))
         x += 34 + d.textlength(t, font=f)
     d.text((M - BLEND * S + 8, y + 64), f'Kern {CORE[2] - CORE[0]} x {CORE[3] - CORE[1]} Blöcke, gesamt {W} x {D}; '
-           'dick umrandet = schon gebaut, sonst reservierte Bauplätze', font=fs, fill=(60, 60, 60))
+           'dick umrandet = am Lagetisch baubar, sonst reservierte Bauplätze', font=fs, fill=(60, 60, 60))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     img.save(OUT)
     print('wrote', os.path.normpath(OUT), img.size)

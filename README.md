@@ -455,15 +455,30 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
       PzH 2000, Gepard, M270, Stryker, Raketen-LKW …).
     * **Unterkunft Stufe 1/2:** Jede Stufe erlaubt **4 Soldaten mehr** (Grundwert aus der Config, Standard 8 → 12 → 16).
       Stufe 2 (wie Stufe 1 plus 8 Smaragde) setzt ein drittes Stockwerk mit einem weiteren Schlafsaal drauf.
-  * **Fahrzeug-Terminal** in der Fahrzeughalle (Rechtsklick): Reiter **Bauen** – alle Bodenfahrzeuge mit denselben
-    Teilen wie im Rezept, das fertige Fahrzeug steht sofort in einer freien Halle, in die es passt (Nase zum Tor).
-    Sind alle Hallen belegt, kommt es auf den **Abstellplatz** an der Querstraße (zwei markierte Stellplätze à 12
-    Blöcke, Nase zur Hauptstraße); ist auch der voll, wird nichts gebaut und nichts bezahlt. Reiter **Aufrüsten** –
-    die Fahrzeuge in den Hallen und auf dem Abstellplatz mit allen passenden Upgrades: eingebaut wird der Bausatz aus
-    dem Inventar oder, falls keiner dabei ist, direkt dessen Teile. Die Stellplätze stehen im Plan mit Größe und
-    Ausrichtung – so kommen später beim Flugfeld Jets und Hubschrauber in die Hangars und große Maschinen aufs Vorfeld.
+  * **Hubschrauberlandeplätze** (160 Bruchstein, 16 Eisen, je 8 weißer und gelber Farbstoff, 16 Glowstonestaub,
+    8 Glas): zwei Landeplätze 15 × 15 mit H, Aufsetzring und eingelassener Befeuerung, eine Flugbetriebs-Hütte aus
+    Beton mit Terminal, Windsack, Funkmast, Tankstelle mit Fässern und Löschposten.
+  * **Flugfeld** (768 Bruchstein, 96 Eisen, 64 Kohle, 48 Glas, 32 Glowstonestaub, 16 Redstone, 16 weißer Farbstoff):
+    Das Gelände hinter der Basis wird erst **vermessen und planiert** (wie beim Gründen, gut eine halbe Minute;
+    die Basis selbst bleibt dabei unangetastet), dann entsteht alles auf einmal: **Start- und Landebahn 175 × 15**
+    mit Schwellenmarkierung, Mittellinie und Randbefeuerung, Rollweg mit Zufahrten zu beiden Bahnenden, **vier
+    Beton-Hangars** (Bogendach wie echte Flugzeugschutzbauten, innen 16 × 16), **zwei große Abstellflächen**
+    (38 × 29) für AC-130, B-21 und V-22, Vorfeld, **Tower** mit Glaskanzel, Leiter und Terminal, Windsack, eigener
+    Zaun mit Wachtürmen, der an den Zaun der Basis anschließt, und die Straße vom hinteren Tor.
+  * **Fahrzeug-Terminals** (Rechtsklick) – was ein Terminal baut, hängt davon ab, wo es steht:
+    * in der **Fahrzeughalle**: Bodenfahrzeuge (schwere erst mit Stufe 2),
+    * in der Hütte an den **Landeplätzen**: Hubschrauber (Kampfhubschrauber, Little Bird, UH-60),
+    * im **Tower**: Flugzeuge (A-10, F-35, Eurofighter, B-21, AC-130, Predator) und die V-22.
+
+    Reiter **Bauen**: dieselben Teile wie im Rezept, das Fahrzeug steht sofort auf dem **ersten freien Platz, auf den
+    es passt** – gerechnet wird mit der echten Größe samt Rotor und Spannweite. Bodenfahrzeuge kommen in eine Halle
+    (Nase zum Tor), sonst auf den **Abstellplatz** an der Querstraße. Hubschrauber kommen auf die Landeplätze. Jets
+    und die Predator kommen in die Hangars (Nase zum Vorfeld). AC-130, B-21 und V-22 passen in keinen Hangar und
+    kommen auf die großen Abstellflächen. Ist kein passender Platz frei, wird nichts gebaut und nichts bezahlt.
+    Reiter **Aufrüsten**: die Fahrzeuge auf den Plätzen dieses Terminals mit allen passenden Upgrades – eingebaut
+    wird der Bausatz aus dem Inventar oder, falls keiner dabei ist, direkt dessen Teile.
 * **Hinteres Tor:** Die Hauptstraße läuft durch ein Doppeltor aus Maschendraht in der hinteren Umzäunung weiter
-  (später zum Flugfeld). Ein Rechtsklick öffnet bzw. schließt beide Flügel zusammen.
+  zum Flugfeld. Ein Rechtsklick öffnet bzw. schließt beide Flügel zusammen.
 * **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
   **T-Wall** (Betonschutzwand wie an US-Basen, mit und ohne Fuß; dünn, steht quer zur Blickrichtung), Wellblech und
   olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch,
@@ -471,9 +486,9 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
 * **Masterplan** ([Lageplan](docs/fob_masterplan.png)), angelehnt an echte US-Feldlager: Fahrzeughalle direkt am
   Tor (Fahrzeuge fahren raus, ohne durchs Lager zu müssen), Unterkunft mit Kantine abseits, Gefechtsstand in der
   Mitte, Munitionslager allein in der hinteren Ecke hinter einem Erdwall, Hubschrauberlandeplätze hinten neben der
-  Sanitätsstation (MEDEVAC). Das **Flugfeld** liegt quer hinter der Basis und wird erst in einer späteren Stufe
-  planiert: Hangars (16 Blöcke breit, da passt jeder Jet rein) mit Toren zur Bahn, Vorfeld, Rollweg und eine
-  **Start- und Landebahn von 171 × 15 Blöcken** (die längste Startstrecke im Mod sind etwa 26 Blöcke).
+  Sanitätsstation (MEDEVAC). Das **Flugfeld** liegt quer hinter der Basis: Hangars und Abstellflächen zur Bahn hin,
+  davor Vorfeld und Rollweg, dahinter die **Start- und Landebahn von 175 × 15 Blöcken** (die längste Startstrecke
+  im Mod sind etwa 26 Blöcke).
   Der Lageplan wird mit `cd tools && python3 draw_fob_plan.py` aus denselben Koordinaten gezeichnet wie die Basis.
 
 ## Militärstrukturen

@@ -122,6 +122,8 @@ public final class FobManager {
         byte[] water = new byte[0];
         /** A building bought on the situation table: laid in one go. */
         boolean instant;
+        /** A later stage that levels more ground (the airfield): the base keeps its height. */
+        boolean extend;
         int cursor;
         int piece, block;
         long expires;
@@ -152,6 +154,7 @@ public final class FobManager {
             t.putInt("piece", piece);
             t.putInt("block", block);
             t.putBoolean("instant", instant);
+            t.putBoolean("extend", extend);
             return t;
         }
 
@@ -181,6 +184,7 @@ public final class FobManager {
             j.piece = t.getInt("piece");
             j.block = t.getInt("block");
             j.instant = t.getBoolean("instant");
+            j.extend = t.getBoolean("extend");
             return j;
         }
 
@@ -365,6 +369,7 @@ public final class FobManager {
 
     private static int progress(net.minecraft.server.MinecraftServer server, FobPlan plan, Job j) {
         if (j.phase == Phase.TERRAFORM) return j.cursor * 100 / Math.max(1, j.columns());
+        if (j.phase == Phase.SURVEY) return 0;
         if (j.phase != Phase.BUILD) return 0;
         List<String> pieces = plan.stages.getOrDefault(j.stage, List.of());
         int total = 0, done = 0;
@@ -413,7 +418,7 @@ public final class FobManager {
             if (j.water[i] != 0) wet++;
         }
         Collections.sort(hs);
-        j.baseY = hs.isEmpty() ? level.getSeaLevel() : Math.max(level.getSeaLevel(), hs.get(hs.size() / 2));
+        if (!j.extend) j.baseY = hs.isEmpty() ? level.getSeaLevel() : Math.max(level.getSeaLevel(), hs.get(hs.size() / 2));
         j.waterShare = hs.isEmpty() ? 0 : wet / (double) hs.size();
         j.cut = j.fill = 0;
         j.maxDiff = 0;
@@ -425,7 +430,7 @@ public final class FobManager {
             j.maxDiff = Math.max(j.maxDiff, Math.abs(j.ground[i] - t));
         }
         j.cursor = 0;
-        j.phase = j.found ? Phase.TERRAFORM : Phase.PREVIEW;
+        j.phase = j.found || j.extend ? Phase.TERRAFORM : Phase.PREVIEW;
         j.expires = level.getGameTime() + PREVIEW_TICKS;
     }
 
@@ -458,6 +463,11 @@ public final class FobManager {
     /** Height the ground of column i is to have, or MIN_VALUE where it stays as it is. */
     private static int target(FobPlan plan, Job j, int i) {
         int px = j.gx0 + i % j.gw, pz = j.gz0 + i / j.gw;
+        // ground levelled before (the camp, when the airfield is added) stays exactly as it is, buildings and all
+        for (String name : j.keep) {
+            int[] r = plan.zones.get(name);
+            if (r != null && px >= r[0] && px < r[2] && pz >= r[1] && pz < r[3]) return Integer.MIN_VALUE;
+        }
         double d = distance(plan, j, px, pz);
         if (d <= 0) return j.baseY;
         if (d >= plan.blend || j.water[i] != 0) return Integer.MIN_VALUE;
@@ -751,9 +761,46 @@ public final class FobManager {
             }
             for (var c : b.cost().entrySet()) take(p, BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey())), c.getValue());
         }
-        startBuilding(level, p, b.id());
+        if (!b.level().isEmpty()) startLevelling(level, p, b.id(), b.level());
+        else startBuilding(level, p, b.id());
         level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);
         openMenu(p, table);
+    }
+
+    /**
+     * A building on ground not levelled yet (the airfield): survey, level and blend that zone - the camp stays as it
+     * is - then lay the building. Takes a while, like the founding; the base keeps its height.
+     */
+    private static void startLevelling(ServerLevel level, @Nullable ServerPlayer p, String stage, String zone) {
+        Data d = data(level);
+        FobPlan plan = FobPlan.get(level.getServer());
+        int[] c = plan.zones.get(zone);
+        if (c == null) return;
+        Job j = new Job();
+        j.owner = p == null ? null : p.getUUID();
+        j.origin = d.origin;
+        j.rot = d.rot;
+        j.baseY = d.baseY;
+        j.stage = stage;
+        j.extend = true;
+        j.level.add(zone);
+        j.keep.addAll(d.levelled);
+        j.gx0 = c[0] - plan.blend;
+        j.gz0 = c[1] - plan.blend;
+        j.gw = c[2] - c[0] + 2 * plan.blend;
+        j.gh = c[3] - c[1] + 2 * plan.blend;
+        int n = j.columns();
+        j.ground = new int[n];
+        j.clear = new int[n];
+        j.top = new int[n];
+        j.sub = new int[n];
+        j.deep = new int[n];
+        j.water = new byte[n];
+        j.phase = Phase.SURVEY;
+        d.job = j;
+        d.setDirty();
+        if (p != null) p.displayClientMessage(Component.translatable("message.modernarms.fob.levelling",
+                Component.translatable("fob.modernarms.building." + plan.building(stage).name())).withStyle(ChatFormatting.GREEN), false);
     }
 
     private static void startBuilding(ServerLevel level, @Nullable ServerPlayer p, String stage) {
@@ -796,9 +843,21 @@ public final class FobManager {
         return de.modernarms.Config.SOLDIER_LIMIT.get() + 4 * lv;
     }
 
-    /** For tests: put up a building of the plan right away, without paying. */
+    /** For tests: put up a building of the plan right away, without paying (levelling first where it needs to). */
     public static void buildNow(ServerLevel level, String stage) {
-        startBuilding(level, null, stage);
+        FobPlan.Building b = FobPlan.get(level.getServer()).building(stage);
+        if (b != null && !b.level().isEmpty()) startLevelling(level, null, stage, b.level());
+        else startBuilding(level, null, stage);
+    }
+
+    /** Plan coordinates (x, z) of a world position, the inverse of {@link #world}. */
+    public static int[] toPlan(ServerLevel level, BlockPos pos) {
+        Data d = data(level);
+        int ox = wx(d.origin, d.rot, 0, 0), oz = wz(d.origin, d.rot, 0, 0);
+        int ax = wx(d.origin, d.rot, 1, 0) - ox, az = wz(d.origin, d.rot, 1, 0) - oz;
+        int bx = wx(d.origin, d.rot, 0, 1) - ox, bz = wz(d.origin, d.rot, 0, 1) - oz;
+        int rx = pos.getX() - ox, rz = pos.getZ() - oz;
+        return new int[]{rx * ax + rz * az, rx * bx + rz * bz};
     }
 
     /** For tests: the stages finished so far. */

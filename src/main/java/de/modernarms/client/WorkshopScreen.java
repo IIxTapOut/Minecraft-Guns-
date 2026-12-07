@@ -116,11 +116,12 @@ public class WorkshopScreen extends Screen {
             CompoundTag r = rows.get(i);
             Button b;
             if (tab == 0) {
-                boolean locked = r.getInt("need") > level;
-                b = Button.builder(Component.translatable(locked ? "screen.modernarms.workshop.needs_hall2" : "screen.modernarms.workshop.build"),
+                boolean locked = r.getInt("need") > level, big = !r.getBoolean("fits");
+                b = Button.builder(Component.translatable(locked ? "screen.modernarms.workshop.needs_hall2"
+                                        : big ? "screen.modernarms.workshop.too_big" : "screen.modernarms.workshop.build"),
                                 btn -> PacketDistributor.sendToServer(new VehicleWorkshop.Action(pos, 0, r.getString("type"), 0, 0)))
                         .bounds(left + W - 84, top + k * ROW + 8, 80, 20).build();
-                b.active = !locked && affordable(r.getList("cost", Tag.TAG_COMPOUND));
+                b.active = !locked && !big && affordable(r.getList("cost", Tag.TAG_COMPOUND));
             } else {
                 boolean has = r.getBoolean("has");
                 int eid = veh.get(sel).getInt("eid");
@@ -193,15 +194,15 @@ public class WorkshopScreen extends Screen {
         int left = left(), top = top();
         long tick = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime();
         g.drawCenteredString(font, title, width / 2, top - 62, 0xFFE8C547);
-        g.drawCenteredString(font, Component.translatable("screen.modernarms.workshop.level" + data.getInt("level")),
+        g.drawCenteredString(font, Component.translatable("screen.modernarms.workshop." + data.getString("fac") + data.getInt("level")),
                 width / 2, top - 52, 0xFF9FCF9F);
         if (tab == 1) {
             if (veh.isEmpty()) {
                 g.drawCenteredString(font, Component.translatable("screen.modernarms.workshop.empty"), width / 2, top + 20, 0xFFAAAAAA);
             } else {
                 CompoundTag v = veh.get(sel);
-                Component name = Component.translatable(v.getBoolean("hall") ? "screen.modernarms.workshop.vehicle"
-                                : "screen.modernarms.workshop.vehicle_lot", v.getInt("bay"),
+                Component name = Component.translatable("screen.modernarms.workshop.vehicle",
+                        Component.translatable("screen.modernarms.workshop.spot" + v.getInt("kind"), v.getInt("bay")),
                         new ItemStack(item(v.getString("item"))).getHoverName(), sel + 1, veh.size());
                 g.drawCenteredString(font, name, width / 2, top - 14, 0xFFFFFFFF);
             }
@@ -213,7 +214,7 @@ public class WorkshopScreen extends Screen {
             CompoundTag r = rows.get(i);
             int y = top + k * ROW;
             boolean done = tab == 1 && r.getBoolean("has");
-            boolean locked = tab == 0 && r.getInt("need") > data.getInt("level");
+            boolean locked = tab == 0 && (r.getInt("need") > data.getInt("level") || !r.getBoolean("fits"));
             g.fill(left - 4, y - 2, left + W, y + ROW - 4, done ? 0x80203820 : 0x80000000);
             ItemStack icon = new ItemStack(item(r.getString(tab == 0 ? "item" : "kit")));
             g.renderItem(icon, left, y + 2);

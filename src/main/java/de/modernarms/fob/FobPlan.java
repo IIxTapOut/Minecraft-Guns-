@@ -31,7 +31,17 @@ public final class FobPlan {
     public final List<Building> buildings = new ArrayList<>();
 
     /** A building: its stage id, its name (lang key fob.modernarms.building.NAME), what must stand first, its cost. */
-    public record Building(String id, String name, List<String> requires, Map<String, Integer> cost, boolean planned) {}
+    public record Building(String id, String name, List<String> requires, Map<String, Integer> cost, boolean planned,
+                           String level) {}
+
+    /** What a vehicle terminal builds where it stands: its stages (lowest first), the kind of vehicle, its area. */
+    public record Facility(String id, List<String> stages, String kind, int[] area) {
+        public boolean contains(int px, int pz) {
+            return px >= area[0] && px <= area[2] && pz >= area[1] && pz <= area[3];
+        }
+    }
+
+    public final Map<String, Facility> facilities = new LinkedHashMap<>();
 
     public Building building(String id) {
         for (Building b : buildings) if (b.id().equals(id)) return b;
@@ -68,7 +78,13 @@ public final class FobPlan {
                     Map<String, Integer> cost = new LinkedHashMap<>();
                     for (var c : b.getAsJsonObject("cost").entrySet()) cost.put(c.getKey(), c.getValue().getAsInt());
                     p.buildings.add(new Building(b.get("id").getAsString(), b.get("name").getAsString(), req, cost,
-                            b.has("planned") && b.get("planned").getAsBoolean()));
+                            b.has("planned") && b.get("planned").getAsBoolean(), b.has("level") ? b.get("level").getAsString() : ""));
+                }
+                if (o.has("facilities")) for (var e : o.getAsJsonObject("facilities").entrySet()) {
+                    JsonObject f = e.getValue().getAsJsonObject();
+                    List<String> st = new ArrayList<>();
+                    f.getAsJsonArray("stages").forEach(j -> st.add(j.getAsString()));
+                    p.facilities.put(e.getKey(), new Facility(e.getKey(), st, f.get("kind").getAsString(), ints(f.getAsJsonArray("area"))));
                 }
             } catch (Exception e) {
                 ModernArms.LOGGER.error("FOB plan unreadable", e);

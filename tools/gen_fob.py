@@ -48,14 +48,19 @@ PLOTS = {
 LOT = (38, 38, 63, 45)
 LOT_STALLS = ((39, 50), (52, 62))
 AIRFIELD_PLAN = {
-    'hangars': [(x, 87, x + 17, 103) for x in (20, 42, 64, 116, 138, 160)],   # 16 inside: every jet fits
-    'tower': (103, 87, 111, 96),
-    'apron': (15, 104, 175, 113),
-    'taxiway': (12, 117, 178, 122),
-    'runway': (10, 132, 180, 146),        # 171 x 15; the longest take-off roll is about 26 blocks
-    'fence': (3, 85, 186, 158),
+    # four hardened aircraft shelters (concrete arches, 16 wide and 16 deep inside: every jet fits), two stands
+    # for the big aircraft (AC-130, B-21, V-22) either side, the apron lane in front, the taxiway, the runway
+    'hangars': [(x, 87, x + 17, 103) for x in (44, 63, 110, 129)],
+    'stands': [(4, 88, 41, 116), (148, 88, 185, 116)],      # 38 x 29: the AC-130 spans 36 and is 27 long
+    'tower': (100, 87, 107, 95),
+    'apron': (42, 104, 147, 116),
+    'taxiway': (4, 117, 185, 123),
+    'runway': (8, 134, 182, 148),         # 175 x 15; the longest take-off roll is about 26 blocks
+    'fence': (2, 85, 187, 160),
     'back_gate': (90, 79, 100, 79),
 }
+# helicopter landing zone: two pads 15 x 15 (the UH-60 rotor is 15.6 across), the operations hut beside them
+HELIPADS = [(135, 40, 149, 54), (135, 56, 149, 70)]
 
 
 # ------------------------------------------------------------------ sparse piece
@@ -364,7 +369,7 @@ def core_perimeter():
     for x in gate:
         for y in (0, 1):
             p.set(x, y, zb, M('chain_link_gate'), {'facing': 'south', 'open': 'false', 'in_wall': 'false', 'powered': 'false'})
-    sign_wall(p, GATE_X - 6, 1, zb - 1, 'north', ['HINTERES TOR', '', 'Flugfeld', '(Ausbau)'])
+    sign_wall(p, GATE_X - 6, 1, zb - 1, 'north', ['HINTERES TOR', '', 'zum Flugfeld'])
     # HESCO wall along the front, two cells high, just inside the fence
     for x in range(xa + 1, xb):
         if abs(x - GATE_X) > 10:
@@ -1326,6 +1331,245 @@ def blocks():
 
 
 # buildings offered on the situation table: what they need first and what they cost (built at once when paid)
+def helipad_marking(p, x0, z0, x1, z1):
+    """A landing pad: a concrete square with a white touchdown ring and a white H, flush lights at the corners and
+    half way along the edges."""
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    r = (x1 - x0) / 2
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            d = ((x - cx) ** 2 + (z - cz) ** 2) ** 0.5
+            edge = x in (x0, x1) or z in (z0, z1)
+            blk = CONC_D if edge else CONC
+            if r - 2.2 <= d <= r - 1.2:
+                blk = 'yellow_concrete'
+            p.set(x, -1, z, blk)
+    # the H: two uprights and the bar, 5 x 7
+    ix, iz = int(cx), int(cz)
+    for dz in range(-3, 4):
+        p.set(ix - 2, -1, iz + dz, 'white_concrete')
+        p.set(ix + 2, -1, iz + dz, 'white_concrete')
+    for dx in (-1, 0, 1):
+        p.set(ix + dx, -1, iz, 'white_concrete')
+    for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1), (ix, z0), (ix, z1), (x0, iz), (x1, iz)):
+        p.set(x, -1, z, 'sea_lantern')
+
+
+def windsock(p, x, z, out=(-1, 0), h=5):
+    """A pole with an orange and white sock hanging out from the top."""
+    for y in range(0, h):
+        p.set(x, y, z, 'iron_bars')
+    p.set(x, 0, z, 'polished_andesite')
+    for i, blk in enumerate(('orange_wool', 'white_wool', 'orange_wool')):
+        p.set(x + out[0] * (i + 1), h - 1 - (1 if i == 2 else 0), z + out[1] * (i + 1), blk)
+
+
+def helipads(level=1):
+    """Hubschrauberlandeplätze: two pads with markings and flush lights, a concrete operations hut with the
+    vehicle terminal for the helicopters, a windsock, a fuel point with drums and a fire point."""
+    p = Piece('helipads_%d' % level, 21)
+    X0, Z0, X1, Z1 = PLOTS['helipads']
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            p.set(x, -1, z, p.pick(GRAVEL[:2]))
+            for y in range(0, 6):
+                p.set(x, y, z, 'air')
+    for (a, b, c, d) in HELIPADS:
+        helipad_marking(p, a, b, c, d)
+    # operations hut between the pads and the road, door towards the pads
+    hx0, hz0, hx1, hz1 = X0, 51, X0 + 3, 59
+    concrete_building(p, hx0, hz0, hx1, hz1, 3, [(hx0, 1, z) for z in (53, 57)] + [(hx1, 1, 53), (hx1, 1, 57)],
+                      [(hx0 + 1, 55), (hx0 + 2, 55)])
+    steel_door(p, hx1, 55, 'east')
+    p.set(hx0 + 1, 0, 55, M('vehicle_terminal'), {'facing': 'east'})
+    p.set(hx0 + 1, 0, 53, 'spruce_stairs', {'facing': 'east'})
+    p.set(hx0 + 2, 0, hz0 + 1, 'barrel', {'facing': 'up'})
+    p.set(hx0 + 1, 0, hz1 - 1, 'chest', {'facing': 'east'})
+    sign_wall(p, hx1 + 1, 2, 54, 'east', ['FLUGBETRIEB', 'Hubschrauber', '', 'Terminal innen'])
+    antenna_mast(p, hx0 + 1, hz0 - 2, 6)
+    windsock(p, X0 + 1, Z0 + 2, (0, 1))
+    # fuel point and fire point along the far side
+    for z in range(Z0 + 2, Z0 + 9, 2):
+        p.set(X1 - 1, 0, z, OLIVE)
+        p.set(X1 - 1, 1, z, 'iron_trapdoor', {'facing': 'north', 'half': 'bottom'})
+    p.set(X1 - 1, 0, Z1 - 3, 'red_concrete')
+    p.set(X1 - 1, 1, Z1 - 3, 'cauldron')
+    sign_wall(p, X1 - 2, 1, Z0 + 2, 'west', ['TREIBSTOFF', 'JP-8'])
+    # lights on posts at the plot corners
+    for x, z in ((X0, Z0), (X0, Z1), (X1, Z0), (X1, Z1)):
+        for y in range(0, 4):
+            p.set(x, y, z, 'iron_bars')
+        p.set(x, 4, z, 'lantern')
+    return p
+
+
+def hangar(p, x0, z0, x1, z1, number):
+    """Hardened aircraft shelter: a concrete arch over x0..x1 (open at the front, z1, towards the apron), a closed
+    back wall with a personnel door and an exhaust vent, lights along the crown, a yellow lead-in line."""
+    cx = (x0 + x1) / 2
+    R, Ri = (x1 - x0 + 1) / 2 + 0.5, (x1 - x0 + 1) / 2 - 0.5
+    for x in range(x0, x1 + 1):
+        dx = abs(x + 0.5 - (cx + 0.5))
+        yo = int((R * R - dx * dx) ** 0.5) if dx < R else 0
+        yi = int((Ri * Ri - dx * dx) ** 0.5) if dx < Ri else -1
+        for z in range(z0, z1 + 1):
+            for y in range(0, yo + 1):
+                shell = y >= max(yi, 0) or yi < 0
+                back = z == z0
+                if shell or back:
+                    p.set(x, y, z, CONC_D if (z in (z0, z1) and shell) or y == 0 and shell else CONC)
+                else:
+                    p.set(x, y, z, 'air')
+            # floor
+            p.set(x, -1, z, FLOOR if yi >= 0 else CONC_D)
+    # apron in front of the door, lead-in line, lights at the crown
+    mid = int(cx)
+    for z in range(z0 + 2, z1 + 1):
+        p.set(mid, -1, z, 'yellow_concrete')
+    for z in range(z0 + 2, z1, 4):
+        p.set(mid, int(Ri), z, 'sea_lantern')
+    # back wall: steel door, vent, workbench, tool chests, a fire extinguisher (red block)
+    steel_door(p, mid + 3, z0, 'north')
+    for x in (mid - 3, mid - 2):
+        for y in (3, 4):
+            p.set(x, y, z0, 'iron_bars')
+    p.set(x0 + 2, 0, z0 + 1, 'smithing_table')
+    p.set(x0 + 3, 0, z0 + 1, 'chest', {'facing': 'south'})
+    p.set(x1 - 2, 0, z0 + 1, 'barrel', {'facing': 'up'})
+    p.set(x1 - 2, 0, z0 + 2, 'barrel', {'facing': 'up'})
+    p.set(x0 + 2, 0, z0 + 3, 'red_concrete')
+    sign_wall(p, mid, 3, z1 + 1, 'south', ['HANGAR %d' % number])
+    p.set(mid, 3, z1, CONC_D)
+
+
+def control_tower(p, x0, z0, x1, z1):
+    """Control tower: a concrete shaft with the vehicle terminal for the aircraft at the bottom, a ladder up to
+    the glazed cab with consoles on top, an antenna and a beacon on the roof."""
+    H = 9
+    concrete_building(p, x0, z0, x1, z1, H, [(x0, 1, z) for z in range(z0 + 2, z1 - 1, 2)] +
+                      [(x, 5, z) for x in (x0, x1) for z in range(z0 + 2, z1 - 1, 3)], [(x0 + 2, z0 + 2)])
+    steel_door(p, x0, (z0 + z1) // 2, 'west')
+    p.set(x0 + 1, 0, (z0 + z1) // 2 + 2, M('vehicle_terminal'), {'facing': 'east'})
+    sign_wall(p, x0 - 1, 2, (z0 + z1) // 2 + 1, 'west', ['TOWER', 'Flugbetrieb', '', 'Terminal innen'])
+    # ladder up the inside of the back wall, a hatch into the cab
+    lx, lz = x1 - 1, z0 + 1
+    for y in range(0, H + 1):
+        p.set(lx, y, lz, 'ladder', {'facing': 'west'})
+    # cab: glass all round between concrete corner posts, consoles, a roof with antenna and beacon
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            edge = x in (x0, x1) or z in (z0, z1)
+            corner = x in (x0, x1) and z in (z0, z1)
+            for y in range(H + 1, H + 4):
+                p.set(x, y, z, (CONC if corner else 'glass_pane') if edge else 'air')
+            p.set(x, H + 4, z, ROOF)
+            if edge:
+                p.set(x, H + 5, z, COPING, {'type': 'bottom'})
+    p.set(lx, H, lz, 'iron_trapdoor', {'facing': 'south', 'half': 'top', 'open': 'true'})
+    for x in range(x0 + 1, x1):
+        if x != lx:
+            p.set(x, H + 1, z1 - 1, 'smooth_stone_slab', {'type': 'top'})
+    p.set(x0 + 2, H + 1, z0 + 2, 'spruce_stairs', {'facing': 'south'})
+    p.set(x0 + 4, H + 1, z0 + 2, 'spruce_stairs', {'facing': 'south'})
+    p.set(x0 + 3, H + 3, (z0 + z1) // 2, 'lantern', {'hanging': 'true'})
+    for y in range(H + 5, H + 9):
+        p.set(x1 - 1, y, z1 - 1, 'iron_bars')
+    p.set(x1 - 1, H + 9, z1 - 1, 'lightning_rod', {'facing': 'up'})
+    p.set(x0 + 1, H + 5, z0 + 1, 'sea_lantern')                # beacon
+
+
+def airfield(level=1):
+    """Flugfeld: runway, taxiway, apron lane and two stands for the big aircraft, four concrete shelters, the
+    control tower, the road from the back gate, a fence of its own joined to the camp, guard towers at the far
+    corners, edge lights."""
+    p = Piece('airfield_%d' % level, 31)
+    a = AIRFIELD_PLAN
+    fx0, fz0, fx1, fz1 = a['fence']
+    # road from the back gate of the camp down to the apron
+    for z in range(CORE[3], a['apron'][1]):
+        for x in range(GATE_X - 3, GATE_X + 4):
+            p.set(x, -1, z, ASPHALT)
+        for x in (GATE_X - 4, GATE_X + 4):
+            p.set(x, -1, z, p.pick(GRAVEL[:2]))
+    # runway: asphalt, threshold bars at both ends, a dashed centre line, edge lights
+    rx0, rz0, rx1, rz1 = a['runway']
+    zc = (rz0 + rz1) // 2
+    for x in range(rx0, rx1 + 1):
+        for z in range(rz0, rz1 + 1):
+            p.set(x, -1, z, ASPHALT)
+    for x0 in (rx0 + 2, rx1 - 7):
+        for z in range(rz0 + 1, rz1, 2):
+            for x in range(x0, x0 + 6):
+                p.set(x, -1, z, 'white_concrete')
+    for x in range(rx0 + 12, rx1 - 12, 8):
+        for k in range(4):
+            p.set(x + k, -1, zc, 'white_concrete')
+    for x in range(rx0, rx1 + 1, 8):
+        p.set(x, -1, rz0, 'sea_lantern')
+        p.set(x, -1, rz1, 'sea_lantern')
+    for z in range(rz0, rz1 + 1, 2):
+        p.set(rx0, -1, z, 'lime_concrete')
+        p.set(rx1, -1, z, 'red_concrete')
+    # taxiway with a yellow centre line, and the links from it down to both runway ends
+    tx0, tz0, tx1, tz1 = a['taxiway']
+    for x in range(tx0, tx1 + 1):
+        for z in range(tz0, tz1 + 1):
+            p.set(x, -1, z, ASPHALT)
+        p.set(x, -1, (tz0 + tz1) // 2, 'yellow_concrete')
+    for xa_ in (rx0, rx1 - 6):
+        for x in range(xa_, xa_ + 7):
+            for z in range(tz1 + 1, rz0):
+                p.set(x, -1, z, ASPHALT)
+        for z in range(tz1 + 1, rz0):
+            p.set(xa_ + 3, -1, z, 'yellow_concrete')
+    for x in range(tx0, tx1 + 1, 6):
+        p.set(x, -1, tz1, 'light_blue_concrete')
+    # apron lane in front of the shelters and the two stands for the big aircraft
+    ax0, az0, ax1, az1 = a['apron']
+    for x in range(ax0, ax1 + 1):
+        for z in range(az0, az1 + 1):
+            p.set(x, -1, z, CONC)
+    for (sx0, sz0, sx1, sz1) in a['stands']:
+        for x in range(sx0, sx1 + 1):
+            for z in range(sz0, sz1 + 1):
+                edge = x in (sx0, sx1) or z == sz0
+                p.set(x, -1, z, 'yellow_concrete' if edge else CONC)
+        mid = (sx0 + sx1) // 2
+        for z in range(sz0 + 2, sz1 + 1):
+            p.set(mid, -1, z, 'yellow_concrete')
+        for x in range(mid - 3, mid + 4):
+            p.set(x, -1, sz0 + 3, 'white_concrete')          # stop bar for the nose wheel
+    # shelters and tower
+    for i, (x0, z0, x1, z1) in enumerate(a['hangars']):
+        hangar(p, x0, z0, x1, z1, i + 1)
+    control_tower(p, *a['tower'])
+    windsock(p, a['tower'][2] + 2, a['tower'][1], (1, 0), 7)
+    # the fence: chain-link with barbed wire round the airfield, open to the camp at the road; short links join it
+    # to the camp's wire either side so the strip between the two is closed too
+    def fence_at(x, z):
+        p.set(x, 0, z, CHAIN)
+        p.set(x, 1, z, CHAIN)
+        p.set(x, 2, z, CHAIN_TOP)
+    for x in range(fx0, fx1 + 1):
+        if abs(x - GATE_X) > 4:
+            fence_at(x, fz0)
+        fence_at(x, fz1)
+    for z in range(fz0, fz1 + 1):
+        fence_at(fx0, z)
+        fence_at(fx1, z)
+    for z in range(FENCE['z1'] + 1, fz0):
+        fence_at(FENCE['x0'] - 4, z)
+        fence_at(FENCE['x1'] + 4, z)
+    for x in (GATE_X - 5, GATE_X + 5):
+        for y in range(0, 3):
+            p.set(x, y, fz0, 'smooth_stone')
+        p.set(x, 3, fz0, 'lantern')
+    guard_tower(p, fx0 + 1, fz1 - 5, 'north')
+    guard_tower(p, fx1 - 5, fz1 - 5, 'north')
+    sign_wall(p, GATE_X - 5, 1, fz0 - 1, 'north', ['FLUGFELD', '', 'Rollverkehr', 'hat Vorrang'])
+    return p
+
+
 BUILDINGS = [
     {'id': 'motor_pool_1', 'name': 'motor_pool', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 256, 'minecraft:iron_ingot': 48, 'minecraft:glass': 16, 'minecraft:redstone': 8}},
@@ -1341,9 +1585,16 @@ BUILDINGS = [
     # planned: shown in the menu, not buildable yet
     {'id': 'depot_1', 'name': 'depot', 'requires': ['found'], 'cost': {}, 'planned': True},
     {'id': 'medical_1', 'name': 'medical', 'requires': ['found'], 'cost': {}, 'planned': True},
-    {'id': 'helipads_1', 'name': 'helipads', 'requires': ['found'], 'cost': {}, 'planned': True},
     {'id': 'ammo_1', 'name': 'ammo', 'requires': ['found'], 'cost': {}, 'planned': True},
-    {'id': 'airfield_1', 'name': 'airfield', 'requires': ['found'], 'cost': {}, 'planned': True},
+]
+BUILDINGS[4:4] = [
+    {'id': 'helipads_1', 'name': 'helipads', 'requires': ['found'],
+     'cost': {'minecraft:cobblestone': 160, 'minecraft:iron_ingot': 16, 'minecraft:white_dye': 8,
+              'minecraft:yellow_dye': 8, 'minecraft:glowstone_dust': 16, 'minecraft:glass': 8}},
+    # the airfield is levelled first (it takes a while), then laid
+    {'id': 'airfield_1', 'name': 'airfield', 'requires': ['found'], 'level': 'airfield',
+     'cost': {'minecraft:cobblestone': 768, 'minecraft:iron_ingot': 96, 'minecraft:coal': 64, 'minecraft:glass': 48,
+              'minecraft:glowstone_dust': 32, 'minecraft:redstone': 16, 'minecraft:white_dye': 16}},
 ]
 
 
@@ -1354,6 +1605,8 @@ def plan():
         'barracks_1': ['barracks_1'],
         'motor_pool_2': ['motor_pool_2'],
         'barracks_2': ['barracks_2'],
+        'helipads_1': ['helipads_1'],
+        'airfield_1': ['airfield_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -1362,7 +1615,19 @@ def plan():
     lot = [[a, LOT[1] + 1, b, LOT[3], 1, 0, 0, 0] for (a, b) in LOT_STALLS]
     spots = {f'motor_pool_{lv}': [[X0 + 1 + 10 * i, Z0 + 1, X0 + 9 + 10 * i, Z0 + 12, 0, 1, 39, 1] for i in range(n)] + lot
              for lv, n in ((1, 3), (2, 5))}
-    out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0],
+    # kinds: 0 lot, 1 hall bay, 2 landing pad, 3 aircraft shelter, 4 stand for the big aircraft
+    spots['helipads_1'] = [[a, b, c, d, 0, 1, 0, 2] for (a, b, c, d) in HELIPADS]
+    af = AIRFIELD_PLAN
+    spots['airfield_1'] = [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 40, 3] for (x0, z0, x1, z1) in af['hangars']] + \
+                          [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 0, 4] for (x0, z0, x1, z1) in af['stands']]
+    # which terminal serves what: the one standing in the area of a facility builds its kind of vehicle there
+    facilities = {
+        'motor': {'stages': ['motor_pool_1', 'motor_pool_2'], 'kind': 'ground',
+                  'area': [PLOTS['motor_pool'][0], PLOTS['motor_pool'][1], LOT[2], LOT[3]]},
+        'heli': {'stages': ['helipads_1'], 'kind': 'rotor', 'area': list(PLOTS['helipads'])},
+        'air': {'stages': ['airfield_1'], 'kind': 'fixed', 'area': [AIRFIELD[0], AIRFIELD[1], AIRFIELD[2] - 1, AIRFIELD[3] - 1]},
+    }
+    out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots}
@@ -1373,6 +1638,7 @@ def plan():
 
 if __name__ == '__main__':
     blocks()
-    for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2)):
+    for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
+                  helipads(), airfield()):
         print(piece.name, piece.save(), 'blocks')
     plan()

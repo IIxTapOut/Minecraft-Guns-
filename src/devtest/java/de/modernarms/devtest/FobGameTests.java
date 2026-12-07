@@ -61,4 +61,27 @@ public class FobGameTests {
         h.assertTrue(kits > 0, "upgrade kits with a recipe");
         h.succeed();
     }
+
+    /** Every vehicle a terminal builds fits on at least one place of its facility (fully built): rotors, wings and all. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void workshopPlacesFit(GameTestHelper h) {
+        var plan = FobPlan.get(h.getLevel().getServer());
+        h.assertTrue(plan.facilities.keySet().containsAll(java.util.List.of("motor", "heli", "air")), "facilities in the plan");
+        for (var f : plan.facilities.values()) {
+            var places = plan.spots.getOrDefault(f.stages().get(f.stages().size() - 1), java.util.List.of());
+            h.assertTrue(!places.isEmpty(), f.id() + " has places");
+            for (var t : de.modernarms.vehicle.VehicleType.values()) {
+                if (!de.modernarms.fob.VehicleWorkshop.builds(f.kind(), t)) continue;
+                boolean any = false;
+                for (int[] s : places) {
+                    int sx = s[2] - s[0] + 1, sz = s[3] - s[1] + 1;
+                    var spot = new de.modernarms.fob.VehicleWorkshop.Spot(new net.minecraft.world.phys.AABB(0, 0, 0, 1, 1, 1), 0f,
+                            s[5] != 0 ? sz : sx, s[5] != 0 ? sx : sz, s[6] / 10.0, s[7], 1);
+                    any |= spot.fits(t);
+                }
+                h.assertTrue(any, t.id + " fits somewhere at " + f.id());
+            }
+        }
+        h.succeed();
+    }
 }
