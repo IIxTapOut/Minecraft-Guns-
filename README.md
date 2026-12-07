@@ -441,7 +441,7 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Antennenmasten und Flaggenmast.
 * **Bau-Menü am Lagetisch** (Rechtsklick): alle Gebäude des Masterplans mit Beschreibung und Materialkosten –
   was du dabeihast grün, was fehlt rot. Bezahlt wird aus dem Inventar (im Kreativmodus kostenlos), das Gebäude steht
-  **sofort** auf seinem Bauplatz. Gebaute Gebäude sind markiert, kommende stehen als „In Planung“ drin.
+  **sofort** auf seinem Bauplatz. Gebaute Gebäude sind markiert.
   * **Fahrzeughalle** (256 Bruchstein, 48 Eisen, 16 Glas, 8 Redstone): Betonhalle mit drei Durchfahrten
     (9 × 12 × 7 innen, Tore 7 breit – Panzer, PzH 2000 und der lange Raketen-LKW passen rein), hochgerollte Rolltore,
     Warnstreifen, Prüfgrube, Werkbänke (Werkbank, Amboss, Schmiedetisch, Schleifstein, Waffenwerkbank, Kisten),
@@ -450,8 +450,9 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Unten das **Rekrutierungsbüro** mit dem Kasernen-Tisch (Soldaten anwerben wie gewohnt), Aufenthaltsraum und
     Treppenhaus, oben der Schlafsaal mit Betten und Spinden. Vordach, Fahnenmast und ein Schutzbunker aus Beton
     und Sandsäcken nebenan.
-  * **Ausbaustufen** – jede sieht anders aus und bringt etwas (beim Ausbau wird das Gebäude neu errichtet,
-    Kisteninhalte darin gehen dabei verloren):
+  * **Ausbaustufen** – jede sieht anders aus und bringt etwas. Beim Ausbau wird das Gebäude neu errichtet;
+    was in Kisten und Fässern lag, kommt in die Kisten des neuen Gebäudes (was nicht passt, liegt danach am Platz
+    der ersten Kiste auf dem Boden und verschwindet nicht):
     * **Fahrzeughalle Stufe 2** (320 Bruchstein, 64 Eisen, 4 Eisenblöcke, 16 Glas, 16 Redstone, 4 gelber Farbstoff):
       fünf statt drei Hallen über den ganzen Bauplatz, ein **Brückenkran** auf Laufschienen unter dem Dach.
       Erst damit baut das Fahrzeug-Terminal auch Kettenfahrzeuge und schwere Fahrzeuge (Panzer, Schützenpanzer,
@@ -468,6 +469,19 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Beton-Hangars** (Bogendach wie echte Flugzeugschutzbauten, innen 16 × 16), **zwei große Abstellflächen**
     (38 × 29) für AC-130, B-21 und V-22, Vorfeld, **Tower** mit Glaskanzel, Leiter und Terminal, Windsack, eigener
     Zaun mit Wachtürmen, der an den Zaun der Basis anschließt, und die Straße vom hinteren Tor.
+  * **Nachschublager** (224 Bruchstein, 40 Eisen, 6 Kisten, 8 Fässer, 8 Glas): Lagerhalle mit Rolltor zur
+    Querstraße, Regalen aus Fässern und Kisten und Paletten mit Versorgungskisten; an der Hauptstraße eine
+    **Tankstelle** mit zwei Dieseltanks und zwei Zapfsäulen (Raffinerien, füllen Kanister) unter einem Dach;
+    zwei Schiffscontainer im Hof.
+  * **Munitionslager** (160 Bruchstein, 128 Erde, 24 Eisen, 16 Schwarzpulver): ein Erdwall rundherum, offen zum
+    Abstellplatz, zwei Bunker unter Erde mit Stahltür und **Munitionskisten** (voll, zum Nachladen wie gewohnt),
+    davor ein markierter Platz zum Aufmunitionieren, Warnschilder und Löschposten.
+  * **Sanitätsstation** (128 Bruchstein, 12 weiße Wolle, 8 roter Farbstoff, 12 Glas, 2 glitzernde Melonen):
+    Krankenstation mit rotem Kreuz auf dem Dach, Betten an beiden Wänden, Behandlungsecke mit Braustand,
+    Türen zur Hauptstraße und zu den Landeplätzen (MEDEVAC) mit Pflasterweg.
+  * **Basis nachrüsten** (8 Eisen, 2 roter Farbstoff, 32 Steinziegel): für eine Basis, die mit einer älteren
+    Version gegründet wurde – legt die Straßen neu in Betonplatten und Pflaster, setzt die Torflügel ins Haupttor
+    und tauscht die alte Schranke aus Endstäben gegen die funktionierende. Neu gegründete Basen haben das schon.
   * **Fahrzeugpark** (256 Bruchstein, 64 Kies, 48 Eisen, 8 gelber Farbstoff, 16 Kohle; nach der Fahrzeughalle):
     ein Anbau **westlich neben dem Lager**, direkt bei der Fahrzeughalle. Das Gelände wird erst planiert, dann
     entsteht ein eigenes umzäuntes Gelände mit Stacheldraht und **12 überdachten Stellplätzen** (12 × 5, Carport
@@ -490,6 +504,8 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     (Nase zum Tor), sonst auf den **Abstellplatz** an der Querstraße und dann in den **Fahrzeugpark**. Hubschrauber kommen auf die Landeplätze. Jets
     und die Predator kommen in die Hangars (Nase zum Vorfeld). AC-130, B-21 und V-22 passen in keinen Hangar und
     kommen auf die großen Abstellflächen. Ist kein passender Platz frei, wird nichts gebaut und nichts bezahlt.
+    **Boote** (Patrouillenboot, Landungsboot) baut das Terminal der Fahrzeughalle auch – sie werden **verladen** und
+    landen im Inventar, damit die Basis nicht am Wasser liegen muss. Rechtsklick auf Wasser setzt sie ab.
     Reiter **Aufrüsten**: die Fahrzeuge auf den Plätzen dieses Terminals mit allen passenden Upgrades – eingebaut
     wird der Bausatz aus dem Inventar oder, falls keiner dabei ist, direkt dessen Teile.
 * **Tore** – alle aus Maschendraht-Torflügeln, ein Rechtsklick auf einen Flügel öffnet bzw. schließt das ganze Tor:

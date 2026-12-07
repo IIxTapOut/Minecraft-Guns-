@@ -139,13 +139,14 @@ def main():
            fill=(235, 235, 235), anchor='mm')
     # plots
     for k, (x0, z0, x1, z1) in PLOTS.items():
-        built = k in ('hq', 'motor_pool', 'barracks', 'helipads')
+        built = True
         r(x0, z0, x1, z1, fill=COLORS[k], outline=(40, 40, 40), width=3 if built else 1)
         if k == 'helipads':
             for (a0, b0, c0, d0) in HELIPADS:
                 d.ellipse([M + a0 * S, M + b0 * S, M + (c0 + 1) * S, M + (d0 + 1) * S], outline=(240, 240, 240), width=2)
                 d.text((M + (a0 + c0 + 1) * S / 2, M + (b0 + d0 + 1) * S / 2), 'H', font=ft, fill=(240, 240, 240), anchor='mm')
-            d.text((M + (x0 + 2) * S, M + (z0 + z1) * S / 2), 'Ops', font=fs, fill=(20, 20, 20), anchor='mm')
+            r(x0, 51, x0 + 3, 59, fill=(200, 190, 160), outline=(60, 60, 60))
+            d.text((M + (x0 + 2) * S, M + 55.5 * S), 'Ops', font=ImageFont.truetype(FONT, 9), fill=(20, 20, 20), anchor='mm')
             continue
         if k == 'ammo':
             r(x0 + 2, z0 + 2, x1 - 2, z1 - 2, outline=(110, 70, 50), width=3)

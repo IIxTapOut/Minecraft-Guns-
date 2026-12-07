@@ -4187,8 +4187,28 @@ public final class DevAutoTest {
         // level 2: the extended motor pool with its crane and the third storey of the barracks; vehicles out of the terminal
         step(5, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
+            // a diamond in every chest and barrel of the hall and the barracks: the rebuild must keep them all
+            int put = 0;
+            BlockPos a0 = de.modernarms.fob.FobManager.world(lvl, 36, 0, 13), a1 = de.modernarms.fob.FobManager.world(lvl, 154, 0, 33);
+            for (BlockPos q : BlockPos.betweenClosed(Math.min(a0.getX(), a1.getX()), a0.getY() - 1, Math.min(a0.getZ(), a1.getZ()),
+                    Math.max(a0.getX(), a1.getX()), a0.getY() + 12, Math.max(a0.getZ(), a1.getZ())))
+                if (lvl.getBlockEntity(q) instanceof net.minecraft.world.Container c && !(lvl.getBlockEntity(q) instanceof
+                        net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity)) {
+                    c.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND));
+                    put++;
+                }
             de.modernarms.fob.FobManager.buildNow(lvl, "motor_pool_2");
             de.modernarms.fob.FobManager.buildNow(lvl, "barracks_2");
+            int kept = 0;
+            for (BlockPos q : BlockPos.betweenClosed(Math.min(a0.getX(), a1.getX()), a0.getY() - 1, Math.min(a0.getZ(), a1.getZ()),
+                    Math.max(a0.getX(), a1.getX()), a0.getY() + 12, Math.max(a0.getZ(), a1.getZ())))
+                if (lvl.getBlockEntity(q) instanceof net.minecraft.world.Container c)
+                    for (int k = 0; k < c.getContainerSize(); k++)
+                        if (c.getItem(k).is(net.minecraft.world.item.Items.DIAMOND)) kept += c.getItem(k).getCount();
+            int loose = 0;
+            for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(a0).minmax(new net.minecraft.world.phys.AABB(a1)).inflate(4, 14, 4)))
+                if (e.getItem().is(net.minecraft.world.item.Items.DIAMOND)) loose += e.getItem().getCount();
+            LOG.info("chest contents over the rebuild: put {}, in chests {}, set down {}", put, kept, loose);
             // five bays and two stalls on the lot: the last two come out onto the lot
             for (var t : new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.TANK,
                     de.modernarms.vehicle.VehicleType.MRAP, de.modernarms.vehicle.VehicleType.JEEP,
@@ -4296,6 +4316,9 @@ public final class DevAutoTest {
                         de.modernarms.vehicle.VehicleType.TANK, de.modernarms.vehicle.VehicleType.PZH2000,
                         de.modernarms.vehicle.VehicleType.JEEP})
                     LOG.info("park rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, t) != null);
+                for (String b : new String[]{"depot_1", "ammo_1", "medical_1", "retrofit_1"})
+                    de.modernarms.fob.FobManager.buildNow(lvl, b);
+                LOG.info("stages now {}", de.modernarms.fob.FobManager.stages(lvl));
             }));
         }
         int[][] views3 = {
@@ -4313,10 +4336,15 @@ public final class DevAutoTest {
                 {34, 18, 0, 12, 0, 42},         // the vehicle park from above
                 {21, 3, 26, 6, 1, 40},          // under the carport
                 {44, 4, 35, 18, 1, 35},         // through the gate from the cross road
+                {92, 16, 36, 74, 0, 56},        // supply depot and fuel point
+                {90, 3, 72, 84, 1, 64},         // the fuel point
+                {49, 12, 40, 49, 0, 60},        // ammunition point
+                {98, 9, 58, 113, 0, 66},        // aid station
         };
         String[] names3 = {"24helipads", "25airfield", "26shelter", "27stand", "28tower", "29runway",
                 "31far_side", "32far_shelter", "33far_stand", "34cross_road", "35main_road",
-                "36park", "37carport", "38park_gate"};
+                "36park", "37carport", "38park_gate",
+                "41depot", "42fuel", "43ammo", "44medical"};
         for (int v = 0; v < views3.length; v++) {
             int[] w = views3[v];
             String n = "fob_" + names3[v];

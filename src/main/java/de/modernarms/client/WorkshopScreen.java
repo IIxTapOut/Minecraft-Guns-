@@ -118,7 +118,8 @@ public class WorkshopScreen extends Screen {
             if (tab == 0) {
                 boolean locked = r.getInt("need") > level, big = !r.getBoolean("fits");
                 b = Button.builder(Component.translatable(locked ? "screen.modernarms.workshop.needs_hall2"
-                                        : big ? "screen.modernarms.workshop.too_big" : "screen.modernarms.workshop.build"),
+                                        : big ? "screen.modernarms.workshop.too_big"
+                                        : r.getBoolean("crate") ? "screen.modernarms.workshop.crate" : "screen.modernarms.workshop.build"),
                                 btn -> PacketDistributor.sendToServer(new VehicleWorkshop.Action(pos, 0, r.getString("type"), 0, 0)))
                         .bounds(left + W - 84, top + k * ROW + 8, 80, 20).build();
                 b.active = !locked && !big && affordable(r.getList("cost", Tag.TAG_COMPOUND));

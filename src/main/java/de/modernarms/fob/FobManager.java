@@ -126,6 +126,10 @@ public final class FobManager {
         boolean extend;
         int cursor;
         int piece, block;
+        /** What was in the chests a rebuilt building replaced, and the containers it put up (not saved: a rebuild is instant). */
+        final List<net.minecraft.world.item.ItemStack> salvage = new ArrayList<>();
+        final List<BlockPos> containers = new ArrayList<>();
+        BlockPos salvageAt;
         long expires;
         // report
         long cut, fill;
@@ -356,6 +360,8 @@ public final class FobManager {
         d.baseY = j.baseY;
         d.levelled.addAll(j.level);
         d.stages.add(j.stage);
+        if (j.found) d.stages.addAll(plan.withFound);
+        restoreSalvage(level, j);
         ServerPlayer p = j.owner == null ? null : level.getServer().getPlayerList().getPlayer(j.owner);
         if (p != null) {
             FobPlan.Building b = plan.building(j.stage);
@@ -660,7 +666,22 @@ public final class FobManager {
                 int px = piece.blocks[b], py = piece.blocks[b + 1], pz = piece.blocks[b + 2];
                 BlockState s = piece.palette[piece.blocks[b + 3]].rotate(j.rot);
                 m.set(wx(j.origin, j.rot, px, pz), j.baseY + 1 + py, wz(j.origin, j.rot, px, pz));
+                // a chest, barrel or the like being built over: keep what is in it (it would spill and despawn)
+                List<ItemStack> kept = null;
+                if (!j.found && level.getBlockEntity(m) instanceof net.minecraft.world.Container c && !c.isEmpty()) {
+                    kept = new ArrayList<>();
+                    for (int k = 0; k < c.getContainerSize(); k++) {
+                        ItemStack st = c.removeItemNoUpdate(k);
+                        if (!st.isEmpty()) kept.add(st);
+                    }
+                    if (j.salvageAt == null) j.salvageAt = m.immutable();
+                }
                 level.setBlock(m, s, FLAGS);
+                if (!j.found && level.getBlockEntity(m) instanceof net.minecraft.world.Container c) {
+                    j.containers.add(m.immutable());
+                    if (kept != null) kept = putInto(c, kept);
+                }
+                if (kept != null) j.salvage.addAll(kept);
                 CompoundTag tag = piece.nbt.get(j.block);
                 if (tag != null) {
                     var be = level.getBlockEntity(m);
@@ -677,6 +698,48 @@ public final class FobManager {
             }
         }
         if (j.piece >= pieces.size()) j.phase = Phase.DONE;
+    }
+
+    /** Puts what it can into the container; returns what did not fit. */
+    private static List<ItemStack> putInto(net.minecraft.world.Container c, List<ItemStack> items) {
+        List<ItemStack> left = new ArrayList<>();
+        for (ItemStack st : items) {
+            for (int k = 0; k < c.getContainerSize() && !st.isEmpty(); k++) {
+                if (!c.canPlaceItem(k, st)) continue;
+                ItemStack in = c.getItem(k);
+                if (in.isEmpty()) {
+                    c.setItem(k, st.copy());
+                    st.setCount(0);
+                } else if (ItemStack.isSameItemSameComponents(in, st) && in.getCount() < in.getMaxStackSize()) {
+                    int n = Math.min(st.getCount(), in.getMaxStackSize() - in.getCount());
+                    in.grow(n);
+                    st.shrink(n);
+                }
+            }
+            if (!st.isEmpty()) left.add(st);
+        }
+        c.setChanged();
+        return left;
+    }
+
+    /**
+     * After a rebuild: what the old chests held and the new ones at the same places could not take goes into the
+     * building's other containers; anything still left is set down where the first chest stood and does not despawn.
+     */
+    private static void restoreSalvage(ServerLevel level, Job j) {
+        List<ItemStack> left = new ArrayList<>(j.salvage);
+        j.salvage.clear();
+        for (BlockPos pos : j.containers) {
+            if (left.isEmpty()) break;
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container c) left = putInto(c, left);
+        }
+        if (left.isEmpty() || j.salvageAt == null) return;
+        for (ItemStack st : left) {
+            var e = new net.minecraft.world.entity.item.ItemEntity(level, j.salvageAt.getX() + 0.5, j.salvageAt.getY() + 0.5,
+                    j.salvageAt.getZ() + 0.5, st);
+            e.setUnlimitedLifetime();
+            level.addFreshEntity(e);
+        }
     }
 
     // ------------------------------------------------------------------ status

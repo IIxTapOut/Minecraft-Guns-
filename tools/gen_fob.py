@@ -1796,6 +1796,210 @@ def vehicle_park(level=1):
     return p
 
 
+def depot(level=1):
+    """Nachschublager: a concrete warehouse with the door to the cross road, racks of barrels and chests, pallets of
+    supply crates; a fuel point beside the main road with two diesel tanks and pumps under a canopy; two shipping
+    containers in the yard."""
+    p = Piece('depot_%d' % level, 51)
+    X0, Z0, X1, Z1 = PLOTS['depot']
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            p.set(x, -1, z, PLATE)
+            for y in range(0, 8):
+                p.set(x, y, z, 'air')
+    # warehouse
+    wx0, wz0, wx1, wz1 = X0 + 2, Z0 + 2, X0 + 16, Z0 + 14
+    concrete_building(p, wx0, wz0, wx1, wz1, 6, [(x, 4, z) for x in (wx0 + 3, wx0 + 7, wx0 + 11) for z in (wz1,)]
+                      + [(wx0, 4, z) for z in (wz0 + 4, wz0 + 8)] + [(wx1, 4, z) for z in (wz0 + 4, wz0 + 8)],
+                      [(x, z) for x in (wx0 + 4, wx1 - 4) for z in (wz0 + 4, wz1 - 4)])
+    door = range(wx0 + 5, wx0 + 10)
+    for x in door:
+        for y in range(0, 4):
+            p.set(x, y, wz0, 'air')
+        p.set(x, 4, wz0, OLIVE)
+    for x in (door[0] - 1, door[-1] + 1):
+        for y in range(0, 4):
+            p.set(x, y, wz0, 'yellow_concrete' if y % 2 == 0 else 'black_concrete')
+    for x in door:
+        p.set(x, -1, wz0, PLATE)
+    # racks along the side walls, pallets of crates in the middle
+    for z in range(wz0 + 2, wz1 - 1):
+        p.set(wx0 + 1, 0, z, 'barrel', {'facing': 'east'})
+        p.set(wx0 + 1, 1, z, 'barrel', {'facing': 'east'})
+        p.set(wx0 + 1, 2, z, 'spruce_slab', {'type': 'bottom'})
+        p.set(wx1 - 1, 0, z, 'chest' if z % 2 == 0 else 'barrel', {'facing': 'west', 'type': 'single'} if z % 2 == 0 else {'facing': 'west'})
+        p.set(wx1 - 1, 1, z, 'barrel', {'facing': 'west'})
+    for x in range(wx0 + 5, wx0 + 10, 2):
+        for z in range(wz0 + 6, wz1 - 2, 3):
+            p.set(x, 0, z, M('supply_crate'))
+            if (x + z) % 2 == 0:
+                p.set(x, 1, z, M('supply_crate'))
+    sign_wall(p, wx0 + 4, 3, wz0 - 1, 'north', ['NACHSCHUB', 'LAGER'])
+    # fuel point by the main road: two diesel tanks, pumps under a canopy, a lane marked out
+    tx0 = X1 - 2
+    for (za, zb) in ((Z0 + 3, Z0 + 10), (Z0 + 13, Z0 + 20)):
+        for z in range(za, zb + 1):
+            for x in range(tx0, tx0 + 3):
+                for y in range(0, 3):
+                    corner = x in (tx0, tx0 + 2) and y in (0, 2)
+                    p.set(x, y, z, 'air' if corner and z not in (za, zb) else (CONC if z in (za, zb) else OLIVE))
+            p.set(tx0 + 1, -1, z, 'smooth_stone')
+        p.set(tx0 + 1, 3, za + 2, 'iron_bars')
+        sign_wall(p, tx0 - 1, 1, (za + zb) // 2, 'west', ['DIESEL', '', 'brennbar'], 'red')
+    cx0, cz0, cx1, cz1 = X1 - 7, Z0 + 22, X1 - 2, Z1 - 1
+    for x in range(cx0 - 1, cx1 + 1):
+        for z in range(cz0, cz1 + 1):
+            p.set(x, 5, z, OLIVE_SLAB, {'type': 'bottom'})
+    for x, z in ((cx0 - 1, cz0), (cx1, cz0), (cx0 - 1, cz1), (cx1, cz1)):
+        for y in range(0, 5):
+            p.set(x, y, z, 'iron_bars')
+    for z in (cz0 + 2, cz0 + 5):
+        p.set(cx1 - 1, 0, z, M('refinery'), {'facing': 'west', 'level': '0', 'lit': 'false'})
+        p.set(cx1 - 1, 0, z + 1, 'smooth_stone_slab', {'type': 'bottom'})
+    for z in range(cz0, cz1 + 1):
+        p.set(cx0 - 2, -1, z, 'yellow_concrete')
+    p.set(cx1, 0, cz0 + 4, 'red_concrete')
+    p.set(cx1, 1, cz0 + 4, 'cauldron')
+    sign_wall(p, cx0 - 1, 3, cz0 - 1, 'north', ['TANKSTELLE', 'Diesel'])
+    # shipping containers in the yard
+    for (z0, col) in ((Z0 + 18, 'green_terracotta'), (Z0 + 23, 'brown_terracotta')):
+        for x in range(X0 + 2, X0 + 10):
+            for z in range(z0, z0 + 3):
+                for y in range(0, 3):
+                    p.set(x, y, z, 'iron_block' if x == X0 + 9 else col)
+    # lamps
+    for x, z in ((X0, Z1), (X1 - 8, Z0), (X0, Z0 + 16)):
+        for y in range(0, 5):
+            p.set(x, y, z, 'iron_bars')
+        p.set(x, 5, z, 'lantern')
+    return p
+
+
+def ammo(level=1):
+    """Munitionslager: an earth berm round the plot open to the vehicle lot, two concrete bunkers under earth with
+    ammunition crates inside, a rearming pad in front, warning signs and a fire point."""
+    p = Piece('ammo_%d' % level, 61)
+    X0, Z0, X1, Z1 = PLOTS['ammo']
+    gate = range(X0 + 9, X0 + 13)
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            for y in range(0, 7):
+                p.set(x, y, z, 'air')
+            ring = min(x - X0, X1 - x, z - Z0, Z1 - z)
+            if ring <= 1 and not (x in gate and z - Z0 <= 1):
+                p.set(x, -1, z, 'dirt')
+                p.set(x, 0, z, 'dirt' if ring == 0 else 'grass_block')
+                if ring == 0:
+                    p.set(x, 1, z, 'grass_block')
+            else:
+                p.set(x, -1, z, PLATE)
+    for x in gate:
+        for z in (Z0 - 1, Z0, Z0 + 1):
+            p.set(x, -1, z, PLATE)
+    # bunkers: concrete under an earth cover, doors to the pad
+    for bx0 in (X0 + 3, X0 + 12):
+        bx1, bz0, bz1 = bx0 + 6, Z0 + 10, Z1 - 3
+        top = concrete_building(p, bx0, bz0, bx1, bz1, 4, [], [((bx0 + bx1) // 2, (bz0 + bz1) // 2)])
+        for x in range(bx0 - 1, bx1 + 2):
+            for z in range(bz0, bz1 + 2):
+                p.set(x, top + 1, z, 'grass_block')
+                if x in (bx0 - 1, bx1 + 1) or z == bz1 + 1:
+                    for y in range(0, top + 1):
+                        p.set(x, y, z, 'dirt' if y < top else 'grass_block')
+        dx = (bx0 + bx1) // 2
+        steel_door(p, dx, bz0, 'north')
+        for z in range(bz0 + 2, bz1, 2):
+            p.set(bx0 + 1, 0, z, M('ammo_crate'), {'facing': 'east'})
+            p.set(bx1 - 1, 0, z, M('ammo_crate'), {'facing': 'west'})
+        p.set(bx0 + 1, 0, bz1 - 1, M('supply_crate'))
+        sign_wall(p, dx + 1, 2, bz0 - 1, 'north', ['MUNITION', '', 'Rauchen', 'verboten'], 'red')
+    # rearming pad, marked
+    for x in range(X0 + 3, X1 - 2):
+        p.set(x, -1, Z0 + 8, 'yellow_concrete')
+    sign_wall(p, gate[0] - 1, 1, Z0 + 2, 'east', ['AUFMUNITIO-', 'NIEREN', 'hier halten'])
+    p.set(X1 - 3, 0, Z0 + 3, 'red_concrete')
+    p.set(X1 - 3, 1, Z0 + 3, 'cauldron')
+    for x, z in ((X0 + 2, Z0 + 2), (X1 - 2, Z0 + 2)):
+        for y in range(0, 4):
+            p.set(x, y, z, 'iron_bars')
+        p.set(x, 4, z, 'lantern')
+    return p
+
+
+def medical(level=1):
+    """Sanitätsstation: a concrete aid station with a red cross on the roof, a ward of beds, a treatment corner,
+    doors to the main road and towards the helipads (MEDEVAC) with paved paths."""
+    p = Piece('medical_%d' % level, 71)
+    X0, Z0, X1, Z1 = PLOTS['medical']
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            p.set(x, -1, z, 'grass_block')
+            for y in range(0, 7):
+                p.set(x, y, z, 'air')
+    hx0, hz0, hx1, hz1 = X0 + 2, Z0 + 1, X1 - 4, Z1 - 1
+    mz = (hz0 + hz1) // 2
+    top = concrete_building(p, hx0, hz0, hx1, hz1, 4, [(x, 1, z) for x in range(hx0 + 3, hx1 - 2, 3) for z in (hz0, hz1)],
+                            [(x, mz) for x in range(hx0 + 3, hx1, 4)])
+    steel_door(p, hx0, mz, 'west')
+    steel_door(p, hx1, mz, 'east')
+    # red cross on a white field on the roof
+    cx = (hx0 + hx1) // 2
+    for x in range(cx - 4, cx + 5):
+        for z in range(hz0, hz1 + 1):
+            p.set(x, top, z, 'white_concrete')
+    for k in range(-3, 4):
+        if hz0 < mz + k < hz1 + 1:
+            p.set(cx, top, mz + k, 'red_concrete')
+            p.set(cx + 1, top, mz + k, 'red_concrete')
+        p.set(cx + k, top, mz, 'red_concrete')
+        p.set(cx + k, top, mz + 1, 'red_concrete')
+    # the ward: beds along both long walls
+    for x in range(hx0 + 2, hx1 - 5, 2):
+        p.set(x, 0, hz0 + 1, 'white_bed', {'facing': 'north', 'part': 'head'})
+        p.set(x, 0, hz0 + 2, 'white_bed', {'facing': 'north', 'part': 'foot'})
+        p.set(x, 0, hz1 - 1, 'white_bed', {'facing': 'south', 'part': 'head'})
+        p.set(x, 0, hz1 - 2, 'white_bed', {'facing': 'south', 'part': 'foot'})
+    # treatment corner: counter, cabinets, a brewing stand, water
+    for z in range(hz0 + 1, hz1):
+        if z in (mz, mz + 1):
+            continue
+        p.set(hx1 - 2, 0, z, 'white_concrete')
+    p.set(hx1 - 2, 1, hz0 + 1, 'brewing_stand')
+    p.set(hx1 - 1, 0, hz0 + 1, 'chest', {'facing': 'west', 'type': 'single'})
+    p.set(hx1 - 1, 0, hz1 - 1, 'cauldron')
+    p.set(hx1 - 1, 0, hz1 - 2, 'barrel', {'facing': 'up'})
+    # paths: to the main road and over to the helipads
+    for x in range(X0 - 2, hx0):
+        for z in (mz, mz + 1):
+            p.set(x, -1, z, PAVE)
+    for x in range(hx1 + 1, X1 + 5):
+        for z in (mz, mz + 1):
+            p.set(x, -1, z, PAVE)
+    sign_wall(p, hx0 - 1, 2, mz - 1, 'west', ['SANITÄT', '', 'MEDEVAC'], 'red')
+    p.set(hx0 - 1, 2, mz + 2, 'white_wall_banner', {'facing': 'west'})
+    return p
+
+
+def retrofit(level=1):
+    """Nachrüstung for a base founded with an older version: the roads re-laid in concrete plates and paving, the
+    working drop arm at the gate post (the old arm of end rods comes away), the main gate's leaves."""
+    p = Piece('retrofit_%d' % level, 81)
+    for (x, y, z), b in core_ground().blocks.items():
+        if y == -1:
+            p.blocks[(x, y, z)] = b
+    za = FENCE['z0']
+    zb = za + 7
+    for x in range(GATE_X - 4, GATE_X + 4):
+        p.set(x, 1, zb, 'air')
+    for (x, y, z), b in core_ecp().blocks.items():
+        if (x == GATE_X + 4 and z == zb) or b[0] == M('boom_barrier'):
+            p.blocks[(x, y, z)] = b
+    for (x, y, z), b in core_perimeter().blocks.items():
+        if b[0] == M('chain_link_gate') and z == za:
+            p.blocks[(x, y, z)] = b
+    return p
+
+
 BUILDINGS = [
     {'id': 'motor_pool_1', 'name': 'motor_pool', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 256, 'minecraft:iron_ingot': 48, 'minecraft:glass': 16, 'minecraft:redstone': 8}},
@@ -1813,9 +2017,17 @@ BUILDINGS = [
      'cost': {'minecraft:cobblestone': 256, 'minecraft:gravel': 64, 'minecraft:iron_ingot': 48,
               'minecraft:yellow_dye': 8, 'minecraft:coal': 16}},
     # planned: shown in the menu, not buildable yet
-    {'id': 'depot_1', 'name': 'depot', 'requires': ['found'], 'cost': {}, 'planned': True},
-    {'id': 'medical_1', 'name': 'medical', 'requires': ['found'], 'cost': {}, 'planned': True},
-    {'id': 'ammo_1', 'name': 'ammo', 'requires': ['found'], 'cost': {}, 'planned': True},
+    {'id': 'depot_1', 'name': 'depot', 'requires': ['found'],
+     'cost': {'minecraft:cobblestone': 224, 'minecraft:iron_ingot': 40, 'minecraft:chest': 6, 'minecraft:barrel': 8,
+              'minecraft:glass': 8}},
+    {'id': 'medical_1', 'name': 'medical', 'requires': ['found'],
+     'cost': {'minecraft:cobblestone': 128, 'minecraft:white_wool': 12, 'minecraft:red_dye': 8, 'minecraft:glass': 12,
+              'minecraft:glistering_melon_slice': 2}},
+    {'id': 'ammo_1', 'name': 'ammo', 'requires': ['found'],
+     'cost': {'minecraft:cobblestone': 160, 'minecraft:dirt': 128, 'minecraft:iron_ingot': 24, 'minecraft:gunpowder': 16}},
+    # for a base founded with an older version: the new roads, gate leaves and drop arm (new bases have them)
+    {'id': 'retrofit_1', 'name': 'retrofit', 'requires': ['found'],
+     'cost': {'minecraft:iron_ingot': 8, 'minecraft:red_dye': 2, 'minecraft:stone_bricks': 32}},
 ]
 BUILDINGS[4:4] = [
     {'id': 'helipads_1', 'name': 'helipads', 'requires': ['found'],
@@ -1843,6 +2055,8 @@ def plan():
         'airfield_1': ['airfield_1'],
         'airfield_2': ['airfield_2'],
         'vehicle_park_1': ['vehicle_park_1'],
+        'depot_1': ['depot_1'], 'ammo_1': ['ammo_1'], 'medical_1': ['medical_1'],
+        'retrofit_1': ['retrofit_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -1871,11 +2085,33 @@ def plan():
         'air': {'stages': ['airfield_1', 'airfield_2'], 'kind': 'fixed',
                 'area': [AIRFIELD[0], AIRFIELD[1], AIRFIELD2[2] - 1, AIRFIELD2[3] - 1]},
     }
+    # what the places do for what stands in them (FobServices): repair in the bays of the hall, fuel at the fuel
+    # points, arms at the ammunition point; the helipads and the airfield do all of it for the aircraft (a FARP);
+    # the aid station heals
+    bays = lambda i0, i1: [v for i in range(i0, i1) for v in (X0 + 1 + 10 * i, Z0 + 1, X0 + 9 + 10 * i, Z0 + 12)]
+    flat = lambda rects: [v for r in rects for v in r]
+    dX0, dZ0, dX1, dZ1 = PLOTS['depot']
+    aX0, aZ0, aX1, aZ1 = PLOTS['ammo']
+    mX0, mZ0, mX1, mZ1 = PLOTS['medical']
+    services = [
+        {'stage': 'motor_pool_1', 'does': ['repair'], 'area': bays(0, 3)},
+        {'stage': 'motor_pool_2', 'does': ['repair'], 'area': bays(3, 5)},
+        {'stage': 'depot_1', 'does': ['fuel'], 'area': [dX1 - 9, dZ0 + 22, dX1 - 1, dZ1 - 1]},
+        {'stage': 'vehicle_park_1', 'does': ['fuel'], 'area': [PARK_LANE[0], 57, FENCE['x0'] - 1, 70]},
+        {'stage': 'ammo_1', 'does': ['arm'], 'area': [aX0 + 2, aZ0 + 2, aX1 - 2, aZ0 + 9]},
+        {'stage': 'helipads_1', 'does': ['fuel', 'arm'], 'area': flat(HELIPADS)},
+        {'stage': 'airfield_1', 'does': ['repair', 'fuel', 'arm'], 'area': flat(s[:4] for s in spots['airfield_1'])},
+        {'stage': 'airfield_2', 'does': ['repair', 'fuel', 'arm'],
+         'area': flat(s[:4] for s in spots['airfield_2'][len(spots['airfield_1']):])},
+        {'stage': 'medical_1', 'does': ['heal'], 'area': [mX0 + 2, mZ0 + 1, mX1 - 4, mZ1 - 1]},
+    ]
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2),
                      'park': list(PARK)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
-           'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots}
+           'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots,
+           # stages a base founded now has from the start (they bring older bases up to date)
+           'with_found': ['retrofit_1'], 'services': services}
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, 'plan.json'), 'w') as f:
         json.dump(out, f, indent=1)
@@ -1884,6 +2120,7 @@ def plan():
 if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
-                  helipads(), airfield(), airfield(2), vehicle_park()):
+                  helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
+                  retrofit()):
         print(piece.name, piece.save(), 'blocks')
     plan()

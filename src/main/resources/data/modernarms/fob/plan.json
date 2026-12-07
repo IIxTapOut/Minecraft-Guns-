@@ -155,6 +155,18 @@
   ],
   "vehicle_park_1": [
    "vehicle_park_1"
+  ],
+  "depot_1": [
+   "depot_1"
+  ],
+  "ammo_1": [
+   "ammo_1"
+  ],
+  "medical_1": [
+   "medical_1"
+  ],
+  "retrofit_1": [
+   "retrofit_1"
   ]
  },
  "airfield_plan": {
@@ -362,8 +374,13 @@
    "requires": [
     "found"
    ],
-   "cost": {},
-   "planned": true
+   "cost": {
+    "minecraft:cobblestone": 224,
+    "minecraft:iron_ingot": 40,
+    "minecraft:chest": 6,
+    "minecraft:barrel": 8,
+    "minecraft:glass": 8
+   }
   },
   {
    "id": "medical_1",
@@ -371,8 +388,13 @@
    "requires": [
     "found"
    ],
-   "cost": {},
-   "planned": true
+   "cost": {
+    "minecraft:cobblestone": 128,
+    "minecraft:white_wool": 12,
+    "minecraft:red_dye": 8,
+    "minecraft:glass": 12,
+    "minecraft:glistering_melon_slice": 2
+   }
   },
   {
    "id": "ammo_1",
@@ -380,8 +402,24 @@
    "requires": [
     "found"
    ],
-   "cost": {},
-   "planned": true
+   "cost": {
+    "minecraft:cobblestone": 160,
+    "minecraft:dirt": 128,
+    "minecraft:iron_ingot": 24,
+    "minecraft:gunpowder": 16
+   }
+  },
+  {
+   "id": "retrofit_1",
+   "name": "retrofit",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 8,
+    "minecraft:red_dye": 2,
+    "minecraft:stone_bricks": 32
+   }
   }
  ],
  "spots": {
@@ -837,5 +875,179 @@
     4
    ]
   ]
- }
+ },
+ "with_found": [
+  "retrofit_1"
+ ],
+ "services": [
+  {
+   "stage": "motor_pool_1",
+   "does": [
+    "repair"
+   ],
+   "area": [
+    39,
+    16,
+    47,
+    27,
+    49,
+    16,
+    57,
+    27,
+    59,
+    16,
+    67,
+    27
+   ]
+  },
+  {
+   "stage": "motor_pool_2",
+   "does": [
+    "repair"
+   ],
+   "area": [
+    69,
+    16,
+    77,
+    27,
+    79,
+    16,
+    87,
+    27
+   ]
+  },
+  {
+   "stage": "depot_1",
+   "does": [
+    "fuel"
+   ],
+   "area": [
+    79,
+    62,
+    87,
+    69
+   ]
+  },
+  {
+   "stage": "vehicle_park_1",
+   "does": [
+    "fuel"
+   ],
+   "area": [
+    16,
+    57,
+    28,
+    70
+   ]
+  },
+  {
+   "stage": "ammo_1",
+   "does": [
+    "arm"
+   ],
+   "area": [
+    40,
+    48,
+    57,
+    55
+   ]
+  },
+  {
+   "stage": "helipads_1",
+   "does": [
+    "fuel",
+    "arm"
+   ],
+   "area": [
+    135,
+    40,
+    149,
+    54,
+    135,
+    56,
+    149,
+    70
+   ]
+  },
+  {
+   "stage": "airfield_1",
+   "does": [
+    "repair",
+    "fuel",
+    "arm"
+   ],
+   "area": [
+    45,
+    88,
+    60,
+    103,
+    64,
+    88,
+    79,
+    103,
+    111,
+    88,
+    126,
+    103,
+    130,
+    88,
+    145,
+    103,
+    5,
+    89,
+    40,
+    116,
+    149,
+    89,
+    184,
+    116
+   ]
+  },
+  {
+   "stage": "airfield_2",
+   "does": [
+    "repair",
+    "fuel",
+    "arm"
+   ],
+   "area": [
+    45,
+    179,
+    60,
+    194,
+    64,
+    179,
+    79,
+    194,
+    111,
+    179,
+    126,
+    194,
+    130,
+    179,
+    145,
+    194,
+    5,
+    166,
+    40,
+    193,
+    149,
+    166,
+    184,
+    193
+   ]
+  },
+  {
+   "stage": "medical_1",
+   "does": [
+    "heal"
+   ],
+   "area": [
+    103,
+    62,
+    121,
+    69
+   ]
+  }
+ ]
 }

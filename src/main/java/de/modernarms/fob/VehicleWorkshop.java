@@ -113,10 +113,18 @@ public final class VehicleWorkshop {
         return !t.aircraft && !t.emplacement && !t.handheld && !(t.draft > 0 && !t.tracked);
     }
 
+    /**
+     * Boats: the motor pool builds them too, but hands them over loaded up (as the item) to be put on any water -
+     * a base need not lie by the water.
+     */
+    public static boolean crated(VehicleType t) {
+        return t.draft > 0 && !t.tracked && !t.aircraft && !t.handheld && !t.emplacement;
+    }
+
     /** Whether a facility of this kind builds the vehicle: ground vehicles, helicopters or aeroplanes (and the V-22). */
     public static boolean builds(String kind, VehicleType t) {
         return switch (kind) {
-            case "ground" -> buildsHere(t);
+            case "ground" -> buildsHere(t) || crated(t);
             case "rotor" -> t.aircraft && !t.fixedWing && !t.tiltrotor && !t.remote && !t.handheld;
             case "fixed" -> (t.fixedWing || t.tiltrotor) && !t.handheld;
             default -> false;
@@ -323,7 +331,8 @@ public final class VehicleWorkshop {
             e.putString("type", type.id);
             e.putString("item", BuiltInRegistries.ITEM.getKey(item).toString());
             e.putInt("need", f.kind().equals("ground") ? levelFor(type) : 1);
-            e.putBoolean("fits", everFits(level, f, type));
+            e.putBoolean("fits", crated(type) || everFits(level, f, type));
+            e.putBoolean("crate", crated(type));
             e.put("cost", costTag(cost));
             build.add(e);
         }
@@ -370,6 +379,19 @@ public final class VehicleWorkshop {
                 return;
             }
             List<Cost> cost = costOf(level, ModItems.VEHICLES.get(type).get());
+            if (crated(type) && !cost.isEmpty()) {
+                if (!pay(p, cost)) {
+                    p.displayClientMessage(Component.translatable("message.modernarms.fob.too_poor").withStyle(ChatFormatting.RED), true);
+                    return;
+                }
+                ItemStack boat = new ItemStack(ModItems.VEHICLES.get(type).get());
+                if (!p.getInventory().add(boat)) p.drop(boat, false);
+                level.playSound(null, a.pos(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 0.7f);
+                p.displayClientMessage(Component.translatable("message.modernarms.workshop.crated",
+                        Component.translatable(ModItems.VEHICLES.get(type).get().getDescriptionId())).withStyle(ChatFormatting.GREEN), true);
+                open(p, a.pos());
+                return;
+            }
             if (cost.isEmpty() || !roomFor(level, f, type)) {
                 p.displayClientMessage(Component.translatable(everFits(level, f, type) ? "message.modernarms.workshop.full"
                         : "message.modernarms.workshop.too_big").withStyle(ChatFormatting.RED), true);

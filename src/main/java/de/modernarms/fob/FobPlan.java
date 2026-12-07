@@ -47,6 +47,13 @@ public final class FobPlan {
     }
 
     public final Map<String, Facility> facilities = new LinkedHashMap<>();
+    /** What a place of the base does for what stands in it (repair, fuel, arm, heal), once its stage is built. */
+    public record Service(String stage, List<String> does, int[] area) {}
+
+    public final List<Service> services = new ArrayList<>();
+
+    /** Stages a base founded now has from the start (retrofits that bring older bases up to date). */
+    public final List<String> withFound = new ArrayList<>();
 
     public Building building(String id) {
         for (Building b : buildings) if (b.id().equals(id)) return b;
@@ -76,6 +83,13 @@ public final class FobPlan {
                     e.getValue().getAsJsonArray().forEach(j -> l.add(ints(j.getAsJsonArray())));
                     p.spots.put(e.getKey(), l);
                 }
+                if (o.has("services")) for (var el : o.getAsJsonArray("services")) {
+                    JsonObject sv = el.getAsJsonObject();
+                    List<String> does = new ArrayList<>();
+                    sv.getAsJsonArray("does").forEach(j -> does.add(j.getAsString()));
+                    p.services.add(new Service(sv.get("stage").getAsString(), does, ints(sv.getAsJsonArray("area"))));
+                }
+                if (o.has("with_found")) o.getAsJsonArray("with_found").forEach(j -> p.withFound.add(j.getAsString()));
                 if (o.has("buildings")) for (var el : o.getAsJsonArray("buildings")) {
                     JsonObject b = el.getAsJsonObject();
                     List<String> req = new ArrayList<>();
