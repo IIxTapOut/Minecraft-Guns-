@@ -58,6 +58,8 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Integer> HURT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LIGHT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SMOKE = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** Ticks the fast-ropes stay hanging out of the doors. */
+    private static final EntityDataAccessor<Integer> ROPES = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> RELOAD = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     /** Muzzle flash gives a camouflaged vehicle away for a few seconds. */
     private static final EntityDataAccessor<Boolean> REVEALED = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
@@ -233,6 +235,7 @@ public class VehicleEntity extends Entity {
         b.define(HURT, 0);
         b.define(LIGHT, false);
         b.define(SMOKE, 0);
+        b.define(ROPES, 0);
         b.define(RELOAD, 0);
         b.define(REVEALED, false);
         b.define(POD_FIRED, 0);
@@ -419,6 +422,9 @@ public class VehicleEntity extends Entity {
     public boolean hidden() { return hasCamo() && measuredSpeed < 0.08 && !entityData.get(REVEALED); }
 
     public int smokeSalvos() { return entityData.get(SMOKE); }
+
+    /** Fast-ropes hanging out of both doors. */
+    public boolean ropesOut() { return entityData.get(ROPES) > 0; }
 
     /** One more smoke (or flare) salvo, up to the launcher's capacity. */
     public void addSmokeSalvo() { entityData.set(SMOKE, Math.min(smokeCapacity(), smokeSalvos() + 1)); }
@@ -668,6 +674,7 @@ public class VehicleEntity extends Entity {
 
     @Override
     public void tick() {
+        if (!level().isClientSide && entityData.get(ROPES) > 0) entityData.set(ROPES, entityData.get(ROPES) - 1);
         Vec3 now = position();
         prevMeasuredSpeed = measuredSpeed;
         measuredSpeed = lastPos == null ? 0 : Math.sqrt(Mth.square(now.x - lastPos.x) + Mth.square(now.z - lastPos.z));
@@ -2304,12 +2311,61 @@ public class VehicleEntity extends Entity {
         p.displayClientMessage(Component.translatable(type.bowRamp || type.rearRamp ? "message.modernarms.vehicle.dismount.ramp" : "message.modernarms.vehicle.dismount", n), true);
     }
 
+    /** Highest hover (blocks above ground) the troops rope down from; above it they jump with parachutes. */
+    public static final double ROPE_MAX = 24;
+    /** Fastest the helicopter may drift (blocks per tick) for the troops to rope down. */
+    public static final double ROPE_SPEED = 0.2;
+    /** Where the ropes hang from, in model units: outboard of the cabin doors, from the bar above each door. */
+    public static final double ROPE_X = 1.08, ROPE_TOP = 1.85, ROPE_Z = 0.22;
+    /** Ticks between two men on the same rope. */
+    private static final int ROPE_GAP = 8;
+
+    /** Top of the rope on one side (+1 right, -1 left), in the world. */
+    public Vec3 ropeTop(int side) {
+        return worldPoint(new Vec3(side * ROPE_X, ROPE_TOP, ROPE_Z).scale(type.scale));
+    }
+
+    /** The troops go out on both sides, one after another on each rope, and slide down. */
+    private void fastRope(Player p, List<Entity> back) {
+        int n = 0;
+        for (Entity e : back) {
+            if (!(e instanceof LivingEntity le)) continue;
+            int side = n % 2 == 0 ? 1 : -1;
+            int delay = (n / 2) * ROPE_GAP;
+            n++;
+            Runnable go = () -> {
+                if (le.getVehicle() != this || !le.isAlive()) return;
+                Vec3 top = ropeTop(side);
+                le.stopRiding();
+                le.dismountTo(top.x, top.y - le.getBbHeight() - 0.1, top.z);
+                le.setDeltaMovement(0, -FastRope.SPEED, 0);
+                le.setYRot(getYRot() + side * 90f);
+                FastRope.start(le, top);
+            };
+            if (delay == 0) go.run();
+            else if (getServer() != null) getServer().tell(new net.minecraft.server.TickTask(getServer().getTickCount() + delay, go));
+        }
+        entityData.set(ROPES, ((n + 1) / 2) * ROPE_GAP + 120);
+        Vec3 door = worldPoint(new Vec3(0, 1, 0));
+        level().playSound(null, door.x, door.y, door.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1f, 0.8f);
+        p.displayClientMessage(Component.translatable("message.modernarms.vehicle.dismount.rope", n), true);
+    }
+
     /**
      * Troops out through both side doors: on the ground they step out beside the cabin; in the air they jump (soldiers
      * open their parachutes on the way down, a player only goes if he carries one).
      */
     private void dismountSideDoors(Player p, List<Entity> back) {
         boolean air = !landed();
+        if (air && groundClearance() <= ROPE_MAX) {
+            // low over the ground: down the ropes, no parachutes needed - but only from a hover
+            if (measuredSpeed > ROPE_SPEED) {
+                p.displayClientMessage(Component.translatable("message.modernarms.vehicle.rope_too_fast"), true);
+                return;
+            }
+            fastRope(p, back);
+            return;
+        }
         int n = 0, stay = 0;
         for (Entity e : back) {
             if (air && e instanceof Player pl && de.modernarms.gear.Parachute.carried(pl).isEmpty()) {

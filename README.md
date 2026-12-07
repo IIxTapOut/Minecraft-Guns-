@@ -581,7 +581,7 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 | **Schützenpanzer** (Fahrer oder Schütze) | **Absitzen**: alle hinten im Kampfraum steigen über die Heckklappe aus und stehen in zwei Reihen hinter dem Fahrzeug. |
 | **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
 | **V-22 Osprey** (Pilot) | In der Luft: **Gondeln schwenken** (Hubschrauber ↔ Flugzeug). Am Boden: **Heckrampe** auf, die Kabine sitzt ab. |
-| **UH-60** (Pilot oder Schütze) | **Absitzen** durch die Seitentüren. Am Boden stellen sich alle links und rechts neben die Kabine; in der Luft **springen** die Soldaten mit Fallschirm ab, Spieler ohne Fallschirm bleiben an Bord. |
+| **UH-60** (Pilot oder Schütze) | **Absitzen** durch die Seitentüren. Am Boden stellen sich alle links und rechts neben die Kabine. Im **Schwebeflug bis 24 Blöcke** über Grund **seilen** sich alle an zwei Seilen ab; höher oben **springen** die Soldaten mit Fallschirm ab, Spieler ohne Fallschirm bleiben an Bord. |
 | **MRAP** / **Amphibienpanzer** | **Absitzen** wie beim Schützenpanzer (über die Hecktür bzw. -rampe). |
 | **Landungsboot** | **Rampe runter**: die Bugrampe klappt auf den Strand, die Soldaten stürmen nach vorn hinaus. Nach 5 s geht sie wieder hoch. |
 | **Raketenwerfer**, **Panzerhaubitze 2000**, **M270**, **Mörser** | Wechsel zwischen **Artilleriesicht** und **Direktsicht** (siehe oben). |
@@ -863,8 +863,13 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   von schräg vorn bis schräg hinten, quer über die Nase oder das Heck geht es nicht. Kein Visier – gezielt wird
   über das MG, Leuchtspur hilft.
 * **Absetzen (H):** Am Boden steigt die Kabine durch beide Seitentüren aus und steht links und rechts neben dem
-  Hubschrauber. **In der Luft** springen alle mit Fallschirm (Soldaten haben immer einen) aus der Tür und öffnen
-  ihn nach kurzem Fall; Spieler ohne **Fallschirm** im Inventar bleiben sitzen.
+  Hubschrauber.
+  * **Abseilen:** Im **Schwebeflug** bis **24 Blöcke** über Grund fallen links und rechts zwei Seile bis zum Boden,
+    und die Kabine rutscht daran hinunter – immer einer pro Seil, der nächste folgt kurz danach. Unten kommen alle
+    unverletzt an, auch Spieler, einen Fallschirm braucht es nicht. Ist der Hubschrauber dafür zu schnell, kommt
+    ein Hinweis: erst schweben. Ideal für Dächer, Wälder und enge Stellen, wo man nicht landen kann.
+  * **Fallschirmsprung:** Höher oben springen alle mit Fallschirm (Soldaten haben immer einen) aus der Tür und
+    öffnen ihn nach kurzem Fall; Spieler ohne **Fallschirm** im Inventar bleiben sitzen.
 * Munition: **7,62×51-Patronen** (800 an Bord). Bau: `Rotorblatt ×3` / `Motor Eisenblock Motor` /
   `Glasscheibe Eisenbarren Glasscheibe`.
 * Umbau: **Täuschkörperwerfer** am Heck.
@@ -1111,7 +1116,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=groundvehicles2` Panzerhaubitze, M270 und der Amphibienpanzer auf einem See,
   `-Pscene=osprey` die V-22: Rampe mit absitzenden Soldaten, Steigflug, Gondeln schwenken, Flugzeugmodus und Cockpit,
   `-Pscene=littlebird` der AH-6 mit Soldaten auf den Bänken, Minigun- und Raketenfeuer und Cockpit,
-  `-Pscene=transportheli` der UH-60: du als Türschütze links und rechts, Feuer, Blick nach vorn und ein zweiter, der seine Soldaten am Fallschirm absetzt,
+  `-Pscene=transportheli` der UH-60: du als Türschütze links und rechts, Feuer, Blick nach vorn, ein zweiter, der seine Soldaten abseilt, und ein dritter, der sie am Fallschirm absetzt,
   `-Pscene=missile` der schwere Raketenwerfer: Behälter aufrichten, Start und Einschlag 300 Blöcke weiter,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,
   `-Pscene=fpv` die FPV-Drohne: Startplatz, Flug, Markieren, Gebietsscan über einem Söldnerposten, Wärmebild,

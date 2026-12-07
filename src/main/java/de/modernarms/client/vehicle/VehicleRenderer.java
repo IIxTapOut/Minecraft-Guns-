@@ -57,7 +57,9 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
     /** A tilt-rotor's engine nacelles, swinging from straight up to forward. */
     private ModelPart nacelleL, nacelleR;
     /** Transport helicopter: a gun in each side door. */
-    private ModelPart doorGunR, doorGunL;
+    private ModelPart doorGunR, doorGunL, ropeR, ropeL;
+    /** Length of the rope stub in the model, model units (the renderer stretches it to the ground). */
+    private static final double ROPE_STUB = 0.1;
     private static final float RAMP_ANGLE = 104f, REAR_RAMP_ANGLE = 24f;
     /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
     private final float bipodCollar;
@@ -119,6 +121,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         nacelleR = byName.get("nacelle_r");
         doorGunR = byName.get("door_gun_r");
         doorGunL = byName.get("door_gun_l");
+        ropeR = byName.get("rope_r");
+        ropeL = byName.get("rope_l");
         // drone missiles under the wings: as many as are loaded
         for (int i = 0; i < 2; i++) {
             ModelPart m = byName.get("msl_" + i);
@@ -202,6 +206,15 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             used.xRot = gunPitch;
             idle.yRot = (right ? -1 : 1) * (VehicleEntity.DOOR_MIN + 10f) * Mth.DEG_TO_RAD;
             idle.xRot = 0f;
+        }
+        if (ropeR != null && ropeL != null) {
+            // fast-ropes: from the bar over each door down to the ground (the model's rope is a stub ROPE_STUB long)
+            boolean out = v.ropesOut();
+            ropeR.visible = ropeL.visible = out;
+            if (out) {
+                float len = (float) ((v.altitude + VehicleEntity.ROPE_TOP * type.scale) / (ROPE_STUB * type.scale));
+                ropeR.yScale = ropeL.yScale = Math.max(1f, len);
+            }
         }
         if (bipod != null) {
             // the bipod stands upright under its collar and its legs reach down to the ground at any elevation

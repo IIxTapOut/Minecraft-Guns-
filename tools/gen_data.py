@@ -1537,6 +1537,9 @@ TRANSPORT = {
     'message.modernarms.vehicle.dismount.doors': ('%s durch die Seitentüren abgesessen', '%s dismounted through the side doors'),
     'message.modernarms.vehicle.dismount.jump': ('%1$s abgesprungen – Fallschirme auf! (%2$s ohne Fallschirm bleiben an Bord)',
                                                  '%1$s jumped – chutes open! (%2$s without a parachute stay aboard)'),
+    'message.modernarms.vehicle.dismount.rope': ('%s seilen sich ab', '%s fast-roping down'),
+    'message.modernarms.vehicle.rope_too_fast': ('Zu schnell zum Abseilen – erst in den Schwebeflug',
+                                                 'Too fast to fast-rope – come to a hover first'),
 }
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
@@ -1741,7 +1744,8 @@ MANUAL = {
         'ein Flugzeug. Vor der Landung die Gondeln wieder hoch!\n'
         'Am Boden setzt H bei Transportern die Truppen über die Rampe ab.\n'
         'UH-60: der Türschütze bedient das MG der Tür, zu der er schaut. H setzt die acht Soldaten durch die '
-        'Seitentüren ab – in der Luft springen sie mit Fallschirm.',
+        'Seitentüren ab. Im Schwebeflug bis 24 Blöcke über Grund seilen sich alle ab (auch ohne Fallschirm), '
+        'höher oben springen sie mit Fallschirm.',
         'Helicopters: Space climbs, Ctrl sinks, W/S pitch, A/D turn. The rotors take a few seconds to spin up.\n'
         'Jets: W/S set the throttle, the aircraft follows your view. Below its minimum speed it stalls. '
         'Afterburner on H, flares on R.\n'
@@ -1749,7 +1753,8 @@ MANUAL = {
         'aeroplane. Swing them back up before landing!\n'
         'On the ground, H on a transport unloads the troops over the ramp.\n'
         'UH-60: the door gunner works the gun in whichever door he looks to. H puts the eight troops out through the '
-        'side doors – in the air they jump with parachutes.'),
+        'side doors. Hovering up to 24 blocks above the ground they fast-rope down (no parachute needed), '
+        'higher up they jump with parachutes.'),
     'manual.modernarms.ch.drones': ('Drohnen', 'Drones'),
     'manual.modernarms.ch.drones.text': (
         'Predator: von der Bodenstation aus gesteuert, mit Kamera, Wärmebild und Zoom. Ihre Flüge füllen auch die Militärkarte.\n'

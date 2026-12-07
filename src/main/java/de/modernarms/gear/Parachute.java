@@ -146,6 +146,11 @@ public final class Parachute {
         else glide(m, GLIDE_MOB);
     }
 
+    /** This mob leaves on a rope, not under a canopy. */
+    public static void disarm(Mob m) {
+        m.getPersistentData().remove(READY);
+    }
+
     /** Soldiers and mercenaries that leave an aircraft in flight pull their ripcord after a short drop. */
     @SubscribeEvent
     public static void dismount(EntityMountEvent e) {

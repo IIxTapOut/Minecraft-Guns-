@@ -800,11 +800,47 @@ public final class DevAutoTest {
             mc.player.setXRot(0f);
         });
         step(15, mc -> shot(mc, "uh60_gun_ahead"));
+        // one hovering low ropes its troops down on both sides
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.stopRiding();
+            var v = de.modernarms.registry.ModEntities.VEHICLES.get(UH).get().create(lvl);
+            v.moveTo(20.5, -50, 40.5, 0f, 0f);
+            v.initNew();
+            v.rotor = v.prevRotor = 1f;
+            v.setNoGravity(true);
+            lvl.addFreshEntity(v);
+            for (int i = 0; i < 9; i++) {
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                s.moveTo(v.getX(), v.getY(), v.getZ());
+                if (i < 3) s.setNoAi(true);
+                lvl.addFreshEntity(s);
+                s.startRiding(v, true);
+            }
+            look(sp, 30.0, -58.4, 63.0, 20.5, -53.0, 40.5);
+        }));
+        step(20, mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, sp -> {
+                var v = find(sp, e -> e.type == UH && e.getZ() > 35);
+                v.ability(sp, false);
+                log.add("rope: ropes out " + v.ropesOut() + " aboard " + v.getPassengers().size());
+            });
+        });
+        step(8, mc -> shot(mc, "uh60_rope"));
+        step(14, mc -> shot(mc, "uh60_rope2"));
+        step(40, mc -> server(mc, sp -> {
+            var soldiers = sp.serverLevel().getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, new net.minecraft.world.phys.AABB(10, -62, 30, 31, -40, 51));
+            log.add("rope: soldiers " + soldiers.size() + " on ground " + soldiers.stream().filter(e -> e.onGround()).count()
+                    + " hurt " + soldiers.stream().filter(e -> e.getHealth() < e.getMaxHealth()).count()
+                    + " chutes " + soldiers.stream().filter(de.modernarms.gear.Parachute::isOpen).count());
+        }));
+        step(2, mc -> shot(mc, "uh60_rope3"));
         // a second one hovering high up sends its troops out: they fall away and open their parachutes
         step(5, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
             var v = de.modernarms.registry.ModEntities.VEHICLES.get(UH).get().create(lvl);
-            v.moveTo(-14.5, -38, 14.5, 0f, 0f);
+            v.moveTo(-14.5, -28, 14.5, 0f, 0f);
             v.initNew();
             v.rotor = v.prevRotor = 1f;
             v.setNoGravity(true);
@@ -818,7 +854,7 @@ public final class DevAutoTest {
             }
         }));
         step(20, mc -> server(mc, sp -> {
-            var v = find(sp, e -> e.type == UH && e.getY() > -45);
+            var v = find(sp, e -> e.type == UH && e.getY() > -40);
             log.add("landed before jump " + v.landed());
             v.ability(sp, false);
             log.add("aboard after jump " + v.getPassengers().size());
@@ -826,12 +862,12 @@ public final class DevAutoTest {
         // watch from the ground beside the parked one
         step(2, mc -> server(mc, sp -> {
             sp.stopRiding();
-            sp.teleportTo(sp.serverLevel(), 10.5, -60, 22.5, 108f, -38f);
+            sp.teleportTo(sp.serverLevel(), 10.5, -60, 22.5, 108f, -45f);
         }));
         step(28, mc -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.player.setYRot(108f);
-            mc.player.setXRot(-30f);
+            mc.player.setXRot(-42f);
         });
         step(5, mc -> shot(mc, "uh60_jump"));
         step(25, mc -> {

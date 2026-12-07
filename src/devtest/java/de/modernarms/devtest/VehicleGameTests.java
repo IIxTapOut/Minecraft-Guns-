@@ -1205,17 +1205,67 @@ public class VehicleGameTests {
             level.addFreshEntity(troops[4]);
             troops[4].startRiding(v, true);
             stowaway.startRiding(v, true);
-            v.setPos(v.getX(), v.getY() + 12, v.getZ());
+            // high up (above the rope limit): parachutes
+            v.setPos(v.getX(), v.getY() + VehicleEntity.ROPE_MAX + 16, v.getZ());
             v.setOnGround(false);
-            h.assertTrue(!v.landed(), "airborne");
+            h.assertTrue(!v.landed() && v.groundClearance() > VehicleEntity.ROPE_MAX, "airborne, high: " + v.groundClearance());
+            String before = "clearance " + v.groundClearance() + " aboard " + v.getPassengers();
             v.ability(pilot, false);
-            h.assertTrue(!troops[4].isPassenger() && stowaway.isPassenger(), "the troop jumped, the player without a chute did not");
+            h.assertTrue(!troops[4].isPassenger() && stowaway.isPassenger(), "the troop jumped, the player without a chute did not: "
+                    + before + " -> " + v.getPassengers());
             h.assertTrue(troops[4].getY() > v.getY() - 1, "jumped from the door, high up");
             stowaway.getInventory().add(new ItemStack(ModItems.PARACHUTE.get()));
             v.ability(pilot, false);
             h.assertTrue(!stowaway.isPassenger(), "with a parachute he jumps");
             h.succeed();
         });
+    }
+
+    /**
+     * UH-60 hovering low: the troops slide down the ropes on both sides, one after the other on each rope, a player
+     * without a parachute included, and land unhurt.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 300, batch = "transport_heli")
+    public static void transportHelicopterFastRope(GameTestHelper h) {
+        var level = h.getLevel();
+        VehicleEntity v = spawn(h, VehicleType.TRANSPORT_HELICOPTER, new Vec3(4.5, 2, 5.5), 90f);
+        ServerPlayer pilot = player(h), rider = player(h);
+        Mob[] aboard = new Mob[5];
+        h.runAfterDelay(5, () -> {
+            pilot.startRiding(v, true);
+            for (int i = 0; i < aboard.length; i++) {
+                aboard[i] = EntityType.VILLAGER.create(level);
+                aboard[i].moveTo(v.position());
+                level.addFreshEntity(aboard[i]);
+                aboard[i].startRiding(v, true);
+            }
+            rider.startRiding(v, true);
+            h.assertTrue(v.getPassengers().size() == 7, "pilot, gunner, co-pilot, three troops and a player");
+            v.setPos(v.getX(), v.getY() + 10, v.getZ());
+            v.setNoGravity(true);
+            v.setOnGround(false);
+            h.assertTrue(!v.landed() && v.groundClearance() < VehicleEntity.ROPE_MAX, "hovering low");
+            v.ability(pilot, false);
+            h.assertTrue(v.ropesOut(), "ropes out");
+            // two go at once, one on each rope; the next waits for the rope to clear
+            h.assertTrue(!aboard[2].isPassenger() && !aboard[3].isPassenger() && aboard[4].isPassenger(), "first pair on the ropes");
+            h.assertTrue(rider.getVehicle() == v, "the player waits his turn");
+            h.assertTrue(aboard[0].isPassenger() && aboard[1].isPassenger() && pilot.isPassenger(), "crew stays");
+            double side = (aboard[2].getZ() - v.getZ()) * (aboard[3].getZ() - v.getZ());
+            h.assertTrue(side < 0, "one rope on each side");
+        });
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(!aboard[4].isPassenger() && !rider.isPassenger(), "everyone out, the player too (no parachute needed)");
+            h.assertTrue(!de.modernarms.gear.Parachute.isOpen(rider), "on the rope, not under a canopy");
+        });
+        h.runAfterDelay(26, () -> h.succeedWhen(() -> {
+            for (int i = 2; i < 5; i++) {
+                h.assertTrue(aboard[i].onGround(), "troop " + i + " down");
+                h.assertTrue(aboard[i].getHealth() == aboard[i].getMaxHealth(), "landed unhurt: " + aboard[i].getHealth());
+                h.assertTrue(!de.modernarms.vehicle.FastRope.onRope(aboard[i]), "let go of the rope");
+            }
+            h.assertTrue(rider.getHealth() == rider.getMaxHealth(), "the player unhurt");
+        }));
     }
 
     @GameTest(template = RANGE, timeoutTicks = 60)

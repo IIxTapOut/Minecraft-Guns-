@@ -1955,6 +1955,14 @@ def transport_helicopter():
         # pintle for the door gun: an arm out of the gunner's window frame
         body.b(min(x, x + sg * 0.06), max(x, x + sg * 0.06), 0.86, 0.92, 1.4, 1.5, 'dark')
         body.b(sg * 0.8 - 0.025, sg * 0.8 + 0.025, 0.9, 1.06, 1.42, 1.48, 'steel')
+    # ---- fast-rope bars over the cabin doors, each with its rope (a short stub: the game stretches it down to
+    # the ground while the ropes are out, VehicleEntity.ROPE_X/ROPE_TOP/ROPE_Z)
+    RX, RT, RZ = 1.08, 1.85, 0.22
+    for sg, nm in ((1, 'r'), (-1, 'l')):
+        x0, x1 = sorted((sg * (W - 0.02), sg * (RX + 0.05)))
+        body.b(x0, x1, RT - 0.02, RT + 0.04, RZ - 0.04, RZ + 0.04, 'steel')
+        rp = root.child(f'rope_{nm}', (sg * RX, RT, RZ))
+        rp.b(sg * RX - 0.025, sg * RX + 0.025, RT - 0.1, RT, RZ - 0.025, RZ + 0.025, 'black')
     # ---- cockpit: windscreen, chin windows, nose, the panel, two seats
     can.beam('windscreen', -W + 0.05, W - 0.05, (2.45, RF - 0.06), (3.05, 1.06), 0.03, 'glass')
     body.beam('centre_post', -0.025, 0.025, (2.44, RF - 0.05), (3.04, 1.05), 0.05, 'dark')   # centre post along the screen
