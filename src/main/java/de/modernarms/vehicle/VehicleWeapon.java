@@ -55,13 +55,17 @@ public enum VehicleWeapon {
     /** Gunship's 105 mm howitzer: one big shell every few seconds, the heaviest punch of the three. */
     HOWITZER_105("howitzer_105", "howitzer_shell_105", 20, 10, 0f, 0f, 6.0f, 0.12f, 0f, ShellEntity.Kind.HE_105),
     MORTAR_FLARE("mortar_flare", "mortar_flare", 16, 20, 0f, 0f, (float) Artillery.MORTAR_SPEED, 0.8f, 0f, ShellEntity.Kind.MORTAR_FLARE),
+    /** M134 six-barrel minigun pair on the Little Bird's weapon bar: a stream of 7.62 mm along the nose, left and right in turn. */
+    MINIGUN("minigun", "ammo_762x51", 1500, 1200, 9f, 0.5f, 840f, 1.3f, 110f, null),
+    /** FPV drone: marks what the camera looks at (also as the map target). Needs no ammunition. */
+    MARKER("marker", "", 1, 60, 0f, 0f, 0f, 0f, 0f, null),
+    /** FPV drone: scans the area round the point the camera looks at for hostiles in its view. Needs no ammunition. */
+    SCAN("scan", "", 1, 20, 0f, 0f, 0f, 0f, 0f, null),
     /**
      * Heavy tactical missile from the 8x8 launcher's container: launched upright, it flies a fixed ballistic path to
      * the map coordinates it was given before launch (no seeker, no guidance) and lands somewhere inside a scatter
      * circle that grows with the distance. Conventional high-explosive warhead.
      */
-    /** M134 six-barrel minigun pair on the Little Bird's weapon bar: a stream of 7.62 mm along the nose, left and right in turn. */
-    MINIGUN("minigun", "ammo_762x51", 1500, 1200, 9f, 0.5f, 840f, 1.3f, 110f, null),
     TACTICAL("tactical_missile", "tactical_missile", 4, 10, 0f, 0f, 0.6f, 0f, 0f, ShellEntity.Kind.BALLISTIC);
 
     /** Shortest and longest distance the tactical missile can be sent (blocks). */
@@ -95,7 +99,13 @@ public enum VehicleWeapon {
         return 1200f / rpm;
     }
 
+    /** Reconnaissance tools of the FPV drone: no rounds, no projectile. */
+    public boolean recon() {
+        return this == MARKER || this == SCAN;
+    }
+
     /** Slow weapons are loaded by hand: one shot per trigger pull, the HUD shows the reload. */
+
     public boolean singleShot() {
         return rpm <= 60;
     }

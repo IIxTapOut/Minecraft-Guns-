@@ -251,7 +251,8 @@ public class VehicleEntity extends Entity {
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
     public void initNew() {
         setHealth(maxHealth());
-        setFuel(Math.min(type.fuelCapacity, 10f));
+        // a quadcopter comes with its battery charged, anything else with a splash of fuel
+        setFuel(type.handheld ? type.fuelCapacity : Math.min(type.fuelCapacity, 10f));
     }
 
     // ------------------------------------------------------------------ state
@@ -365,7 +366,7 @@ public class VehicleEntity extends Entity {
 
     public boolean lightOn() { return entityData.get(LIGHT); }
 
-    public int getAmmo(VehicleWeapon w) { return entityData.get(AMMO).getInt(w.ammoItem); }
+    public int getAmmo(VehicleWeapon w) { return w.recon() ? 1 : entityData.get(AMMO).getInt(w.ammoItem); }
 
     public void setAmmo(VehicleWeapon w, int n) {
         CompoundTag t = entityData.get(AMMO).copy();
@@ -761,7 +762,7 @@ public class VehicleEntity extends Entity {
     private void tickRotor() {
         prevRotor = rotor;
         prevRotorAngle = rotorAngle;
-        if (engineRunning()) rotor = Math.min(1f, rotor + (type.fixedWing ? 0.04f : 0.01f));
+        if (engineRunning()) rotor = Math.min(1f, rotor + (type.fixedWing ? 0.04f : type.handheld ? 0.08f : 0.01f));
         else rotor = Math.max(0f, rotor - (onGround() ? 0.006f : 0.0015f));
         rotorAngle += rotor * 37f;
         if (rotorAngle > 360f) {
@@ -773,8 +774,11 @@ public class VehicleEntity extends Entity {
     /** Aircraft movement (see {@link Flight}): run by whoever simulates the vehicle, like {@link #drive()}. */
     private void fly() {
         boolean power = engineRunning();
-        Flight.Input in = getControllingPassenger() == null ? Flight.Input.NONE
-                : new Flight.Input(inputForward, inputSteer, inputBrake, inputDown);
+        LivingEntity flyer = type.remote ? operator() : getControllingPassenger();
+        Flight.Input in = flyer == null ? Flight.Input.NONE
+                : new Flight.Input(inputForward, type.handheld ? 0f : inputSteer, inputBrake, inputDown);
+        // a quadcopter left without its pilot comes down gently and lands
+        if (type.handheld && flyer == null && !onGround()) in = new Flight.Input(0, 0, false, true);
         // flaring an autorotation costs rotor speed
         if (!power && in.up() && !onGround() && rotor > 0.3f) rotor = Math.max(0.3f, rotor - 0.012f);
         setYRot(getYRot() + Flight.turnRate(type.turnRate, in, power, rotor, onGround(), measuredSpeed / maxSpeed()));
@@ -786,7 +790,23 @@ public class VehicleEntity extends Entity {
             float max = type.turnRate * 0.7f;
             setYRot(getYRot() + Mth.clamp(diff * 0.2f, -max, max));
         }
+        if (type.handheld && flyer instanceof Player pilot && Flight.lift(power, rotor) && !onGround()) {
+            // a quadcopter points where its pilot looks
+            float diff = Mth.wrapDegrees(pilot.getYRot() - getYRot());
+            setYRot(getYRot() + Mth.clamp(diff * 0.35f, -type.turnRate, type.turnRate));
+        }
         Vec3 vel = Flight.step(getDeltaMovement(), getYRot(), in, power, rotor, maxSpeed(), accel(), onGround());
+        if (type.handheld && flyer != null && Flight.lift(power, rotor) && !onGround()) {
+            // the flight controller brakes by itself: let go of the keys and it stops and hovers
+            Vec3 f = forward(getYRot());
+            double vf = vel.x * f.x + vel.z * f.z;
+            if (inputForward == 0) vel = vel.subtract(f.scale(vf * 0.12));
+        }
+        if (type.handheld && flyer != null && inputSteer != 0 && Flight.lift(power, rotor) && !onGround()) {
+            // A/D slide it sideways
+            Vec3 f = forward(getYRot());
+            vel = vel.add(new Vec3(-f.z, 0, f.x).scale(-inputSteer * accel() * 1.2));
+        }
         if (isInWater()) vel = new Vec3(vel.x * 0.9, Math.max(vel.y, -0.05) + 0.01, vel.z * 0.9);
         speed = vel.dot(forward(getYRot()));
         airMove(vel);
@@ -917,6 +937,13 @@ public class VehicleEntity extends Entity {
 
     /** Beyond this distance from its terminal the drone turns back by itself; beyond {@link #LINK_LOST} the link breaks. */
     public static final double LINK_RANGE = 1500, LINK_LOST = 1600;
+    /** The same for a quadcopter flown with a handheld controller (counted from where its pilot stands). */
+    public static final double FPV_RANGE = 450, FPV_LOST = 500;
+
+    public double linkRange() {
+        return type.handheld ? FPV_RANGE : LINK_RANGE;
+    }
+
     /** How far the operator may stand from the terminal. */
     public static final double TERMINAL_REACH = 4.5;
     /** The terminal the drone is linked to. */
@@ -947,11 +974,11 @@ public class VehicleEntity extends Entity {
         return getEyePosition();
     }
 
-    /** Server: the player at the terminal takes over the drone. */
-    public void connect(ServerPlayer p, BlockPos term) {
+    /** Server: the player at the terminal (or, with no terminal, holding the controller) takes over the drone. */
+    public void connect(ServerPlayer p, @Nullable BlockPos term) {
         VehicleEntity old = droneOf(p);
         if (old != null && old != this) old.disconnect("exit");
-        terminal = term.immutable();
+        terminal = term == null ? null : term.immutable();
         standing = p.position();
         entityData.set(OPERATOR, p.getId());
         OPERATED.put(p, this);
@@ -959,7 +986,8 @@ public class VehicleEntity extends Entity {
         inputBrake = inputDown = false;
         de.modernarms.network.ModNetwork.sendTo(p, new de.modernarms.network.DroneLinkPayload(getId()));
         p.displayClientMessage(Component.translatable("message.modernarms.drone.connected"), true);
-        level().playSound(null, term, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.4f, 1.8f);
+        if (term != null) level().playSound(null, term, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.4f, 1.8f);
+        else p.level().playSound(null, p.getX(), p.getEyeY(), p.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.5f, 1.6f);
     }
 
     /** Server: the link breaks (reason: a message key suffix); the drone flies on by itself. */
@@ -1001,6 +1029,11 @@ public class VehicleEntity extends Entity {
             p.fallDistance = 0;
             String broken = null;
             if (p.level() != level()) broken = "lost";
+            else if (type.handheld) {
+                if (!FpvControllerItem.holds(p)) broken = "controller";
+                else if (p.hurtTime > 0) broken = "hurt";
+                else if (standing != null && Math.hypot(standing.x - getX(), standing.z - getZ()) > FPV_LOST) broken = "fpv_range";
+            }
             else if (terminal == null || !level().getBlockState(terminal).is(de.modernarms.registry.ModBlocks.DRONE_TERMINAL.get())) broken = "terminal";
             else if (p.distanceToSqr(Vec3.atCenterOf(terminal)) > TERMINAL_REACH * TERMINAL_REACH) broken = "left";
             else if (p.hurtTime > 0) broken = "hurt";
@@ -1019,6 +1052,84 @@ public class VehicleEntity extends Entity {
             ((de.modernarms.mixin.ChunkMapAccessor) sl.getChunkSource().chunkMap).modernarms$updateChunkTracking(sp);
             if (tickCount % 10 == 0) sl.getChunkSource().move(sp);
         }
+    }
+
+    // ------------------------------------------------------------------ FPV reconnaissance
+
+    /** The player a quadcopter is paired with (their controller flies it). */
+    public java.util.UUID fpvPilot;
+    /** How far the FPV camera marks and scans, and the radius of a scan round the point it looks at. */
+    public static final double FPV_SIGHT = 320, SCAN_RADIUS = 32;
+
+    /** What the FPV camera looks at: the operator's view from the drone. */
+    private net.minecraft.world.phys.BlockHitResult reconHit(ServerPlayer sp) {
+        Vec3 eye = cameraPos();
+        return level().clip(new ClipContext(eye, eye.add(sp.getLookAngle().scale(FPV_SIGHT)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+    }
+
+    /** Marks what the camera looks at (like binoculars) and makes it the operator's map target. */
+    private void markFromDrone(ServerPlayer sp) {
+        Vec3 point = de.modernarms.gear.GearEvents.markFrom(sp, cameraPos(), sp.getLookAngle(), FPV_SIGHT);
+        if (point == null) return;
+        BlockPos at = BlockPos.containing(point);
+        de.modernarms.map.MapIntel.setTarget(sp, at);
+        sp.displayClientMessage(Component.translatable("message.modernarms.fpv.map_target", at.getX(), at.getZ()), false);
+    }
+
+    /**
+     * Scans the ground round the point the camera looks at: every hostile the drone can see from where it is lights
+     * up for 30 s (and so shows on the map), and the operator gets a count. A base nearby reports its garrison.
+     */
+    private void scanArea(ServerPlayer sp) {
+        var hit = reconHit(sp);
+        if (hit.getType() == HitResult.Type.MISS) {
+            sp.displayClientMessage(Component.translatable("message.modernarms.fpv.scan_nothing"), true);
+            return;
+        }
+        Vec3 c = hit.getLocation(), eye = cameraPos();
+        int troops = 0, monsters = 0, vehicles = 0, guns = 0;
+        for (Entity e : level().getEntities(this, new AABB(c, c).inflate(SCAN_RADIUS, 24, SCAN_RADIUS), Entity::isAlive)) {
+            if (Math.hypot(e.getX() - c.x, e.getZ() - c.z) > SCAN_RADIUS) continue;
+            boolean merc = e instanceof de.modernarms.entity.MercenaryEntity;
+            boolean monster = !merc && e instanceof net.minecraft.world.entity.monster.Enemy && e instanceof LivingEntity;
+            boolean enemyVehicle = e instanceof VehicleEntity v && (v.hostile() || v.enemyCrewAboard()) && !v.hidden();
+            if (!merc && !monster && !enemyVehicle) continue;
+            if (!inSight(eye, e)) continue;
+            if (e instanceof VehicleEntity v) {
+                v.spot(de.modernarms.gear.GearEvents.MARK_TICKS);
+                if (v.type.emplacement) guns++;
+                else vehicles++;
+            } else {
+                ((LivingEntity) e).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING,
+                        de.modernarms.gear.GearEvents.MARK_TICKS, 0, false, false, false));
+                if (merc) troops++;
+                else monsters++;
+            }
+        }
+        lastScan = new int[]{troops, vehicles, guns, monsters};
+        sp.displayClientMessage(Component.translatable("message.modernarms.fpv.scan", troops, vehicles, guns, monsters,
+                Math.round(c.distanceTo(eye))), false);
+        if (level() instanceof ServerLevel sl) {
+            for (BlockPos base : de.modernarms.map.MapIntel.basesNear(sl, BlockPos.containing(c), 64)) {
+                if (sl.isLoaded(base) && sl.getBlockEntity(base) instanceof de.modernarms.base.BaseCommandBlockEntity be)
+                    sp.displayClientMessage(Component.translatable("message.modernarms.fpv.scan_base",
+                            Math.round(Math.hypot(base.getX() - c.x, base.getZ() - c.z)), be.status(sl)), false);
+            }
+        }
+        sp.playNotifySound(SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.6f, 2f);
+    }
+
+    /** Result of the last scan (troops, vehicles, emplacements, monsters), for tests. */
+    public int[] lastScan;
+
+    /** The drone's camera sees some part of the entity (head or middle) past the blocks in between. */
+    private boolean inSight(Vec3 eye, Entity e) {
+        for (Vec3 to : new Vec3[]{e.getEyePosition(), e.getBoundingBox().getCenter()}) {
+            if (level().clip(new ClipContext(eye, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS)
+                return true;
+        }
+        return false;
     }
 
     /** After the link ends: the operator's view goes back to where they stand. */
@@ -1397,14 +1508,22 @@ public class VehicleEntity extends Entity {
         Vec3 c = position();
         HitResult hit = level().clip(new ClipContext(c.add(0, 0.5, 0), c.add(0, -256, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         altitude = hit.getType() == HitResult.Type.MISS ? 256 : Math.max(0, c.y - hit.getLocation().y);
-        if (engineRunning() && tickCount % 3 == 0) {
+        if (engineRunning() && tickCount % 3 == 0 && !type.handheld) {
             for (int sg = -1; sg <= 1; sg += 2) {
                 Vec3 ex = worldPoint(type.at(sg * 0.72, 2.02, -1.66));
                 level().addParticle(ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.02, 0);
             }
         }
         // downwash: dust (or spray) blown out from under the rotor
-        if (rotor > 0.6f && altitude < 9 * type.scale && hit.getType() != HitResult.Type.MISS) {
+        if (type.handheld) {
+            // a quadcopter only stirs a little dust right over the ground
+            if (rotor > 0.6f && altitude < 1.2 && hit.getType() != HitResult.Type.MISS && tickCount % 4 == 0) {
+                Vec3 g = hit.getLocation();
+                double a = random.nextDouble() * Math.PI * 2;
+                level().addParticle(ParticleTypes.WHITE_ASH, g.x + Math.cos(a) * 0.5, g.y + 0.05, g.z + Math.sin(a) * 0.5,
+                        Math.cos(a) * 0.08, 0.01, Math.sin(a) * 0.08);
+            }
+        } else if (rotor > 0.6f && altitude < 9 * type.scale && hit.getType() != HitResult.Type.MISS) {
             Vec3 g = hit.getLocation();
             boolean water = level().getFluidState(BlockPos.containing(g.x, g.y - 0.1, g.z)).is(net.minecraft.tags.FluidTags.WATER);
             int n = (int) (rotor * (9 - altitude / type.scale) * 0.5) + 1;
@@ -1417,7 +1536,7 @@ public class VehicleEntity extends Entity {
         }
         float hp = getHealth() / maxHealth();
         if (hp < 0.5f && random.nextFloat() < (0.6f - hp)) {
-            Vec3 eng = worldPoint(type.at(random.nextBoolean() ? 0.72 : -0.72, 2.2, -0.6));
+            Vec3 eng = type.handheld ? worldPoint(new Vec3(0, 0.2, 0)) : worldPoint(type.at(random.nextBoolean() ? 0.72 : -0.72, 2.2, -0.6));
             level().addParticle(hp < 0.25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, eng.x, eng.y, eng.z, 0, 0.06, 0);
             if (hp < 0.2f && random.nextFloat() < 0.2f) level().addParticle(ParticleTypes.FLAME, eng.x, eng.y, eng.z, 0, 0.02, 0);
         }
@@ -1521,7 +1640,7 @@ public class VehicleEntity extends Entity {
                 }
             }
         }
-        if (rotor > 0.4f && tickCount % 4 == 0 && !type.fixedWing) rotorStrike();
+        if (rotor > 0.4f && tickCount % 4 == 0 && !type.fixedWing && !type.handheld) rotorStrike();
         if (pilot instanceof ServerPlayer sp && has(VehicleUpgrade.HELI_SIGHT) && tickCount % 10 == 0) thermalSight(sp, 96);
     }
 
@@ -2040,6 +2159,15 @@ public class VehicleEntity extends Entity {
         VehicleWeapon w = currentWeapon();
         shotTimer -= 1f;
         if (shotTimer > 0) return;
+        if (w.recon()) {
+            if (gunner() instanceof ServerPlayer sp) {
+                if (w == VehicleWeapon.MARKER) markFromDrone(sp);
+                else scanArea(sp);
+            }
+            shotTimer += w.ticksPerShot();
+            firing = false;
+            return;
+        }
         if (getAmmo(w) <= 0) {
             level().playSound(null, getX(), getY() + 1, getZ(), ModSounds.DRY_FIRE.get(), SoundSource.PLAYERS, 1f, 0.8f);
             firing = false;
@@ -2474,6 +2602,14 @@ public class VehicleEntity extends Entity {
             player.displayClientMessage(Component.translatable("message.modernarms.vehicle.captured",
                     Component.translatable("item.modernarms." + type.itemId())), true);
         }
+        if (type.handheld && st.is(net.minecraft.world.item.Items.REDSTONE)) {
+            if (!client) charge(player, st);
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (st.getItem() instanceof JerryCanItem && type.handheld) {
+            if (!client) player.displayClientMessage(Component.translatable("message.modernarms.fpv.battery"), true);
+            return InteractionResult.sidedSuccess(client);
+        }
         if (st.getItem() instanceof JerryCanItem) {
             if (!client) refuel(player, st);
             return InteractionResult.sidedSuccess(client);
@@ -2532,6 +2668,23 @@ public class VehicleEntity extends Entity {
         if (!BuiltInRegistries.ITEM.getKey(st.getItem()).getNamespace().equals(ModernArms.MODID)) return null;
         for (VehicleWeapon w : weapons()) if (path.equals(w.ammoItem) || path.startsWith(w.ammoItem + "_")) return w;
         return null;
+    }
+
+    /** Battery charge per redstone dust (percent). */
+    public static final float CHARGE_PER_DUST = 25f;
+
+    /** A quadcopter's battery is charged with redstone dust. */
+    private void charge(Player player, ItemStack dust) {
+        float room = fuelCapacity() - getFuel();
+        if (room < 1f) {
+            player.displayClientMessage(Component.translatable("message.modernarms.fpv.charged"), true);
+            return;
+        }
+        int n = (int) Math.min(dust.getCount(), Math.ceil(room / CHARGE_PER_DUST));
+        setFuel(Math.min(fuelCapacity(), getFuel() + n * CHARGE_PER_DUST));
+        if (!player.getAbilities().instabuild) dust.shrink(n);
+        playSound(SoundEvents.BEACON_POWER_SELECT, 0.4f, 2f);
+        player.displayClientMessage(Component.translatable("message.modernarms.fpv.charging", Math.round(getFuel() / fuelCapacity() * 100)), true);
     }
 
     private void refuel(Player player, ItemStack can) {
@@ -2963,6 +3116,7 @@ public class VehicleEntity extends Entity {
         if (type.remote) {
             tag.putBoolean("Orbit", orbiting());
             if (terminal != null) tag.putLong("Terminal", terminal.asLong());
+            if (fpvPilot != null) tag.putUUID("FpvPilot", fpvPilot);
         }
         if (towerId != null) tag.putUUID("TowedBy", towerId);
         if (!faction.isEmpty()) tag.putString("Faction", faction);
@@ -2979,6 +3133,7 @@ public class VehicleEntity extends Entity {
         entityData.set(AFTERBURNER, tag.getBoolean("Afterburner"));
         entityData.set(ORBIT, tag.getBoolean("Orbit"));
         terminal = tag.contains("Terminal") ? BlockPos.of(tag.getLong("Terminal")) : null;
+        fpvPilot = tag.hasUUID("FpvPilot") ? tag.getUUID("FpvPilot") : null;
         towerId = tag.hasUUID("TowedBy") ? tag.getUUID("TowedBy") : null;
     }
 }

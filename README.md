@@ -422,6 +422,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Patrouillenboot** | 4 (Steuermann, Schütze am Bug, 2 hinten), offen | Doppellafette: .50 BMG und 40-mm-Granatwerfer | 110 (140 mit Bootspanzerung) | keine (Bausatz: leicht) | 100 % (85 %) | 120 l |
 | **Landungsboot** | 8 (Steuermann, MG-Schütze am Heck, 6 Soldaten), offen | .50 BMG am Heck | 160 (200 mit Bootspanzerung) | leicht | 80 % (68 %) | 150 l |
 | **Drohne MQ-1 Predator** | keiner – ferngesteuert von der Bodenstation | 2 Hellfire-Lenkraketen | 60 | keine | 100 % | 80 l |
+| **FPV-Aufklärungsdrohne** | keiner – Handsender | unbewaffnet: Zielmarkierer und Gebietsscan | 6 | keine | 100 % | Akku (3–5 min) |
 | **Erdkampfflugzeug A-10** | 1 (Pilot, gepanzerte Wanne) | GAU-8 30 mm, 70-mm-Raketen, Bomben | 240 | mittel | 70 % | 300 l |
 | **Kampfjet F-35** | 1 (Pilot) | Bordkanone 25 mm, Luft-Luft-Raketen, Bomben | 160 | leicht | 90 % | 260 l |
 | **Eurofighter Typhoon** | 1 (Pilot) | Bordkanone, Luft-Luft-Raketen, Bomben | 150 | leicht | 90 % | 280 l |
@@ -670,6 +671,28 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 * Bau: Drohne `Phantomhaut Fernrohr Phantomhaut` / `Eisen Motor Eisen` / `– Komparator –`,
   Bodenstation `Glasscheibe ×3` / `Redstone Komparator Redstone` / `Eisen Eisenblock Eisen`.
 
+**FPV-Aufklärungsdrohne** (Quadrocopter, unbewaffnet)
+* **Handsender:** Drohne abstellen, die **FPV-Fernsteuerung** in die Hand nehmen und rechtsklicken: Die
+  nächste freie Drohne in 16 Blöcken wird mit dir gekoppelt, die Sicht springt in ihre Kamera. Später findet der
+  Sender „deine“ Drohne überall in Funkreichweite. Keine Bodenstation nötig – dafür stehst du still im Gelände.
+* **Verbindung trennt sich** bei **Schleichen**, wenn du getroffen wirst, den Sender weglegst oder die Drohne
+  weiter als **500 Blöcke** weg ist (ab 450 warnt das HUD). Ohne Verbindung **landet** sie dort, wo sie ist.
+* **Fliegen:** Die Motoren laufen in einer halben Sekunde hoch. **Leertaste** steigen, **Strg** sinken, nichts =
+  Höhe halten. Die Drohne **dreht sich in Blickrichtung** (Maus), **W/S** vor/zurück (bis ~115 km/h), **A/D**
+  seitwärts. **J** Wärmebild, **Rechtsklick** halten zoomt.
+* **Zielmarkierer** (Linksklick): markiert, was die Kamera anschaut (bis 320 Blöcke) – Gegner leuchten 30 s und
+  erscheinen auf der Militärkarte. Der Punkt wird außerdem dein **Kartenziel**: Artillerie und der schwere
+  Raketenwerfer können ihn direkt übernehmen.
+* **Gebiet aufklären** (**V** wechselt, dann Linksklick, alle 3 s): alle Söldner, Monster, feindlichen Fahrzeuge
+  und Stellungen in **32 Blöcken** um den angeschauten Punkt, die die Drohne **sehen kann**, leuchten 30 s (auch auf
+  der Karte). Du bekommst eine Meldung mit der Anzahl; liegt ein **Söldnerstützpunkt** in der Nähe, meldet sie
+  auch dessen Besatzung und Stufe. Getarnte, stehende Fahrzeuge (Tarnnetz) bleiben unentdeckt.
+* **Akku:** reicht für 3–5 Minuten (mehr im Schwebeflug, weniger mit Vollgas). Neue Drohnen sind voll geladen;
+  **Redstone** rechtsklicken lädt 25 % pro Staub. Aufheben: Schleichen + Rechtsklick mit leerer Hand.
+* Sehr leicht und leise, aber zerbrechlich: **6 Lebenspunkte**, ein Treffer holt sie herunter.
+* Bau: Drohne `Eisennugget – Eisennugget` / `Glasscheibe Komparator Redstoneblock` / `Eisennugget – Eisennugget`,
+  Fernsteuerung `Eisennugget – Eisennugget` / `Eisen Glasscheibe Eisen` / `Redstone Komparator Redstone`.
+
 **Kampfhubschrauber** (eigenes Design, angelehnt an Apache und Tiger)
 * **Fliegen:** Nach dem Einsteigen läuft der Rotor etwa 4,5 s hoch (Anzeige im HUD), erst dann hebt er ab.
   **Leertaste** steigen, **Sprinten** (Strg) sinken, nichts gedrückt = Höhe halten. **W/S** neigen nach vorn
@@ -881,7 +904,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 144 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 145 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -897,6 +920,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=littlebird` der AH-6 mit Soldaten auf den Bänken, Minigun- und Raketenfeuer und Cockpit,
   `-Pscene=missile` der schwere Raketenwerfer: Behälter aufrichten, Start und Einschlag 300 Blöcke weiter,
   `-Pscene=boats` Patrouillenboot in voller Fahrt und Landungsboot mit Bugrampe am Strand,
+  `-Pscene=fpv` die FPV-Drohne: Startplatz, Flug, Markieren, Gebietsscan über einem Söldnerposten, Wärmebild,
   `-Pscene=drone` Bodenstation, Drohnenkamera mit HUD, Zoom, Wärmebild und Hellfire-Angriff,
   `-Pscene=jets` Startbahn, F-35 im Flug mit Nachbrenner und Raketenabschuss, A-10 mit Bombenvisier und GAU-8,
   `-Pscene=jets2` Eurofighter und B-21 (am Boden, im Flug, Bombenteppich), `-Pscene=explosions` Explosionen

@@ -2667,6 +2667,44 @@ def predator():
     return scale_vehicle(root, PREDATOR_K), Painter('predator', 'drone')
 
 
+def fpv_drone():
+    """Small FPV quadcopter: a carbon X frame with the battery strapped on top, four motors with two-blade props,
+    the camera tilted up in the nose cage, an antenna at the back and short landing legs."""
+    root = Part('root')
+    body = root.child('body')
+    body.b(-0.1, 0.1, 0.09, 0.12, -0.16, 0.16, 'black')               # bottom plate
+    body.b(-0.08, 0.08, 0.17, 0.19, -0.13, 0.13, 'black')             # top plate
+    for x in (-0.07, 0.07):
+        for z in (-0.11, 0.11):
+            body.b(x - 0.008, x + 0.008, 0.12, 0.17, z - 0.008, z + 0.008, 'steel')   # standoffs
+    body.b(-0.05, 0.05, 0.12, 0.165, -0.09, 0.07, 'dark')             # flight controller stack
+    body.b(-0.055, 0.055, 0.19, 0.26, -0.1, 0.08, 'paint')            # battery
+    body.b(-0.058, 0.058, 0.205, 0.215, -0.04, -0.02, 'black')        # strap
+    body.b(-0.02, 0.02, 0.26, 0.27, -0.06, 0.02, 'amber')             # battery label
+    # camera in its cage at the nose, tilted up for fast forward flight
+    cam = body.child('camera', (0, 0.145, 0.15), (-20, 0, 0))
+    cam.b(-0.035, 0.035, 0.11, 0.18, 0.12, 0.18, 'dark')
+    cam.b(-0.022, 0.022, 0.123, 0.167, 0.18, 0.2, 'black')
+    cam.b(-0.014, 0.014, 0.131, 0.159, 0.2, 0.203, 'glass')
+    body.sym(0.04, 0.05, 0.11, 0.19, 0.14, 0.18, 'black')             # cage sides
+    # antenna and status lights
+    body.strut('antenna', (0, 0.2, -0.12), (0, 0.33, -0.2), 0.012, 'black')
+    body.b(-0.012, 0.012, 0.33, 0.345, -0.212, -0.188, 'redlight')
+    body.b(-0.03, 0.03, 0.1, 0.11, -0.17, -0.16, 'green')
+    # arms out to the motors, motors and props (lift_0..3 turn with the rotor)
+    for i, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        mx, mz = sx * 0.29, sz * 0.27
+        body.strut('arm_%d' % i, (sx * 0.06, 0.105, sz * 0.08), (mx, 0.105, mz), 0.035, 'black')
+        body.b(mx - 0.035, mx + 0.035, 0.12, 0.17, mz - 0.035, mz + 0.035, 'dark')
+        body.b(mx - 0.028, mx + 0.028, 0.17, 0.18, mz - 0.028, mz + 0.028, 'steel')
+        body.strut('leg_%d' % i, (mx - sx * 0.03, 0.09, mz - sz * 0.03), (mx - sx * 0.03, 0.0, mz - sz * 0.03), 0.02, 'black')
+        lift = root.child('lift_%d' % i, (mx, 0.19, mz))
+        lift.b(mx - 0.012, mx + 0.012, 0.18, 0.2, mz - 0.012, mz + 0.012, 'steel')
+        blade = 'amber' if i < 2 else 'dark'                           # bright props at the front for orientation
+        lift.b(mx - 0.17, mx + 0.17, 0.188, 0.196, mz - 0.022, mz + 0.022, blade)
+    return root, Painter('fpv_drone', 'olive')
+
+
 def hollow_section(body, z0, z1, w, y0, rail, ch, hw, floor, mat='paint'):
     """Fuselage section around an open cockpit: the belly up to the floor and the sills either side up to the canopy
     rail, so that the pilot looks down into the tub instead of onto the fuselage's top."""
@@ -3192,7 +3230,7 @@ VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck
             'attack_helicopter': helicopter, 'little_bird': little_bird, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
-            'predator': predator, 'a10': a10, 'f35': f35,
+            'predator': predator, 'fpv_drone': fpv_drone, 'a10': a10, 'f35': f35,
             'eurofighter': eurofighter, 'b21': b21, 'ac130': ac130}
 
 if __name__ == '__main__':

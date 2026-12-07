@@ -251,6 +251,153 @@ public final class DevAutoTest {
     }
 
     /** AH-6 Little Bird: on the ground, then in the air with troops on the benches, miniguns and rockets. */
+    /** FPV drone: on the pad beside its pilot, then through its camera over a small enemy post - mark, scan, thermal. */
+    private static void fpvScenes() {
+        var FPV = de.modernarms.vehicle.VehicleType.FPV_DRONE;
+        Vec3 post = new Vec3(0.5, -60, -45.5);
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                for (int x = -3; x <= 3; x++)
+                    for (int z = -2; z <= 4; z++) lvl.setBlock(new BlockPos(x, -61, z), Blocks.GRAY_CONCRETE.defaultBlockState(), 2);
+                spawnVehicle(lvl, FPV, 0.5, 2.5, 160f);
+                var guy = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                guy.moveTo(1.6, -60, 3.4, 140f, 0f);
+                guy.setYHeadRot(140f);
+                guy.setYBodyRot(140f);
+                guy.setNoAi(true);
+                guy.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.FPV_CONTROLLER.get()));
+                lvl.addFreshEntity(guy);
+                look(sp, -1.6, -59.0, 0.3, 0.6, -59.85, 2.6);
+                // the enemy post down the field: sandbag ring, a jeep, mercenaries
+                BlockPos c = BlockPos.containing(post);
+                for (int x = -5; x <= 5; x++)
+                    for (int z = -5; z <= 5; z++) {
+                        if ((Math.abs(x) == 5 || Math.abs(z) == 5) && (x + z) % 3 != 0) lvl.setBlock(c.offset(x, 0, z), Blocks.SANDSTONE_WALL.defaultBlockState(), 2);
+                        lvl.setBlock(c.offset(x, -1, z), Blocks.COARSE_DIRT.defaultBlockState(), 2);
+                    }
+                var jeep = spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.JEEP, c.getX() + 2.5, c.getZ() + 1.5, 30f);
+                jeep.setFaction(de.modernarms.vehicle.VehicleEntity.MERCENARY);
+                for (int i = 0; i < 5; i++) {
+                    var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                    m.moveTo(c.getX() - 2.5 + i * 1.2, -60, c.getZ() - 2.0 + (i % 2) * 1.8, 180f + i * 40f, 0f);
+                    m.setNoAi(true);
+                    m.setPersistenceRequired();
+                    lvl.addFreshEntity(m);
+                }
+            });
+        });
+        step(40, mc -> shot(mc, "fpv_pad"));
+        // the pilot takes the controller: the view goes to the drone, which lifts off
+        step(5, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.teleportTo(sp.serverLevel(), 0.5, -60, 0.5, 180f, 0f);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.FPV_CONTROLLER.get()));
+            boolean ok = de.modernarms.vehicle.FpvControllerItem.connect(sp);
+            LOG.info("AUTOTEST fpv linked={}", ok);
+        }));
+        step(10, mc -> {
+            mc.options.hideGui = false;
+            mc.player.setYRot(180f);
+            mc.player.setXRot(0f);
+        });
+        step(6, mc -> shot(mc, "fpv_takeoff"));
+        step(1, mc -> key(mc.options.keyJump, true));
+        for (int i = 0; i < 6; i++) step(5, mc -> {
+            var d = de.modernarms.client.vehicle.DroneClient.drone();
+            LOG.info("AUTOTEST fpv climb jump={} y={} rotor={}", mc.options.keyJump.isDown(), d == null ? 0 : d.getY(), d == null ? 0 : d.rotor);
+        });
+        step(5, mc -> {
+            key(mc.options.keyJump, false);
+            key(mc.options.keyUp, true);
+            mc.player.setYRot(180f);
+            mc.player.setXRot(0f);
+        });
+        step(30, mc -> {
+            key(mc.options.keyUp, false);
+            mc.player.setYRot(180f);
+            mc.player.setXRot(4f);
+        });
+        step(5, mc -> {
+            key(mc.options.keyUp, false);
+            mc.player.setYRot(180f);
+            mc.player.setXRot(4f);
+            shot(mc, "fpv_flight");
+        });
+        step(30, mc -> aimDrone(mc, post.add(0, 0.5, 0)));
+        step(2, mc -> {
+            aimDrone(mc, post.add(0, 0.5, 0));
+            var d = de.modernarms.client.vehicle.DroneClient.drone();
+            LOG.info("AUTOTEST fpv drone at {} rotor {}", d == null ? null : d.position(), d == null ? 0 : d.rotor);
+            shot(mc, "fpv_hud");
+        });
+        // mark one mercenary, then scan the post
+        step(2, mc -> server(mc, sp -> {
+            var m = sp.serverLevel().getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, new net.minecraft.world.phys.AABB(BlockPos.containing(post)).inflate(8))
+                    .stream().findFirst().orElse(null);
+            if (m == null) return;
+            var d = find(sp, e -> e.type == FPV);
+            Vec3 to = m.getBoundingBox().getCenter().subtract(d.cameraPos());
+            sp.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+            sp.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+            mc.execute(() -> {
+                mc.player.setYRot(sp.getYRot());
+                mc.player.setXRot(sp.getXRot());
+            });
+            d.setFiring(sp, true);
+        }));
+        step(10, mc -> {});
+        step(2, mc -> {
+            key(mc.options.keyUse, true);
+            shot(mc, "fpv_marked");
+        });
+        step(2, mc -> {
+            key(mc.options.keyUse, false);
+            server(mc, sp -> {
+                var d = find(sp, e -> e.type == FPV);
+                d.cycleWeapon(sp);
+            });
+            aimDrone(mc, post.add(0, 0.5, 0));
+        });
+        step(25, mc -> {
+            aimDrone(mc, post.add(0, 0.5, 0));
+            server(mc, sp -> find(sp, e -> e.type == FPV).setFiring(sp, true));
+        });
+        step(10, mc -> aimDrone(mc, post.add(0, 0.5, 0)));
+        step(2, mc -> shot(mc, "fpv_scan"));
+        step(2, mc -> server(mc, sp -> find(sp, e -> e.type == FPV).toggleLight(sp)));
+        step(16, mc -> aimDrone(mc, post.add(0, 0.5, 0)));
+        step(2, mc -> shot(mc, "fpv_thermal"));
+        step(2, mc -> server(mc, sp -> find(sp, e -> e.type == FPV).toggleLight(sp)));
+        // from outside: the drone hovering over the field
+        step(5, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                var d = find(sp, e -> e.type == FPV);
+                LOG.info("AUTOTEST fpv hover at {}", d.position());
+            });
+        });
+        step(5, mc -> {
+            var d = de.modernarms.client.vehicle.DroneClient.drone();
+            if (d != null) {
+                mc.setCameraEntity(mc.player);
+            }
+        });
+        step(2, mc -> server(mc, sp -> {
+            var d = find(sp, e -> e.type == FPV);
+            d.disconnect("exit");
+            sp.setGameMode(GameType.SPECTATOR);
+            look(sp, d.getX() + 2.2, d.getY() + 0.6, d.getZ() + 2.4, d.getX(), d.getY() + 0.1, d.getZ());
+        }));
+        step(6, mc -> shot(mc, "fpv_hover"));
+    }
+
     private static void littleBirdScenes() {
         var LB = de.modernarms.vehicle.VehicleType.LITTLE_BIRD;
         step(20, mc -> {
@@ -3297,6 +3444,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("missile")) {
             missileScenes();
+            return;
+        }
+        if (SCENE.equals("fpv")) {
+            fpvScenes();
             return;
         }
         if (SCENE.equals("littlebird")) {

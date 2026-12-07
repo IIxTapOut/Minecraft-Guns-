@@ -55,6 +55,16 @@ public class MapIntel extends SavedData {
         if (m.sites.remove(pos) != null) m.setDirty();
     }
 
+    /** Known mercenary bases (held or taken) within r blocks of pos. */
+    public static List<BlockPos> basesNear(ServerLevel sl, BlockPos pos, double r) {
+        List<BlockPos> out = new ArrayList<>();
+        get(sl).sites.forEach((at, kind) -> {
+            if ((kind == MapMarker.Kind.BASE || kind == MapMarker.Kind.BASE_TAKEN)
+                    && Math.hypot(at.getX() - pos.getX(), at.getZ() - pos.getZ()) <= r) out.add(at);
+        });
+        return out;
+    }
+
     public static MapMarker.Kind flagKind(int owner) {
         return owner == FlagBlockEntity.PLAYERS ? MapMarker.Kind.FLAG_PLAYERS
                 : owner == FlagBlockEntity.MERCENARIES ? MapMarker.Kind.FLAG_MERCENARIES : MapMarker.Kind.FLAG_NEUTRAL;

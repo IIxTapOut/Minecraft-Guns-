@@ -121,6 +121,8 @@ public final class ModItems {
             de.modernarms.supply.SignalFlareItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.RARE));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARRACKS =
             REGISTER.registerSimpleBlockItem(ModBlocks.BARRACKS);
+    public static final DeferredItem<de.modernarms.vehicle.FpvControllerItem> FPV_CONTROLLER = REGISTER.registerItem("fpv_controller",
+            de.modernarms.vehicle.FpvControllerItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> DRONE_TERMINAL =
             REGISTER.registerSimpleBlockItem(ModBlocks.DRONE_TERMINAL);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BASE_COMMAND =

@@ -486,6 +486,67 @@ public class GroundVehicleGameTests {
     }
 
     /**
+     * FPV drone: comes charged and is topped up with redstone; the controller pairs and flies it; it lifts off on
+     * the climb key, marks a mercenary (and sets the map target there) and scans the area round it. Putting the
+     * controller away cuts the link, and the drone comes down by itself.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 220, batch = "fpv")
+    public static void fpvDroneScoutsMarksAndLands(GameTestHelper h) {
+        VehicleEntity d = spawn(h, VehicleType.FPV_DRONE, new Vec3(4.5, 2, 3.5), 0f);
+        h.assertTrue(d.getFuel() == d.fuelCapacity(), "comes charged: " + d.getFuel());
+        ServerPlayer p = player(h);
+        Vec3 at = h.absoluteVec(new Vec3(4.5, 2, 1.5));
+        p.moveTo(at.x, at.y, at.z, 0f, 0f);
+        d.setFuel(50f);
+        ItemStack dust = new ItemStack(net.minecraft.world.item.Items.REDSTONE, 4);
+        p.setItemInHand(InteractionHand.MAIN_HAND, dust);
+        d.interact(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(d.getFuel() == d.fuelCapacity() && dust.getCount() == 2, "two dust charge it: " + d.getFuel() + " " + dust.getCount());
+        var merc = still(h, ModEntities.MERCENARY.get(), new Vec3(4.5, 2, 10.5));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.FPV_CONTROLLER.get()));
+        h.assertTrue(de.modernarms.vehicle.FpvControllerItem.connect(p), "paired and linked");
+        h.assertTrue(d.operator() == p && VehicleEntity.droneOf(p) == d && p.getUUID().equals(d.fpvPilot) && d.terminal == null,
+                "flown with the controller");
+        h.assertTrue(d.weaponOf(p) == VehicleWeapon.MARKER, "starts on the marker");
+        double y0 = d.getY();
+        int[] t = {0};
+        h.onEachTick(() -> {
+            if (t[0]++ < 24 && d.operator() != null) d.remoteInput(0f, 0f, true, false);
+            else if (d.operator() != null) d.remoteInput(0f, 0f, false, false);
+        });
+        h.runAfterDelay(45, () -> {
+            h.assertTrue(d.getY() > y0 + 2.5 && !d.onGround(), "lifted off: " + (d.getY() - y0));
+            double hover = d.getY();
+            // look at the mercenary through the drone's camera and mark it
+            Vec3 eye = d.cameraPos(), to = merc.getBoundingBox().getCenter().subtract(eye);
+            p.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+            p.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+            d.setFiring(true);
+            h.runAfterDelay(4, () -> {
+                h.assertTrue(merc.hasEffect(MobEffects.GLOWING), "marked");
+                BlockPos tgt = de.modernarms.map.MapIntel.target(p);
+                h.assertTrue(tgt != null && Math.hypot(tgt.getX() - merc.getX(), tgt.getZ() - merc.getZ()) < 2, "map target there: " + tgt);
+                h.assertTrue(Math.abs(d.getY() - hover) < 0.6, "hovers: " + (d.getY() - hover));
+                merc.removeEffect(MobEffects.GLOWING);
+                d.cycleWeapon(p);
+                h.assertTrue(d.currentWeapon() == VehicleWeapon.SCAN, "scan mode");
+                d.setFiring(true);
+            });
+            h.runAfterDelay(28, () -> {
+                h.assertTrue(d.lastScan != null && d.lastScan[0] == 1, "scan counts the mercenary: " + java.util.Arrays.toString(d.lastScan));
+                h.assertTrue(merc.hasEffect(MobEffects.GLOWING), "and marks it");
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            });
+            h.runAfterDelay(32, () -> h.assertTrue(d.operator() == null && VehicleEntity.droneOf(p) == null, "controller away: link cut"));
+            h.runAfterDelay(100, () -> {
+                h.assertTrue(d.onGround() && !d.isRemoved(), "landed by itself at " + (d.getY() - y0));
+                merc.discard();
+                h.succeed();
+            });
+        });
+    }
+
+    /**
      * Far out (beyond any view distance), the operator is sent the land round the drone: their chunk view follows it,
      * and comes back home when the link ends.
      */

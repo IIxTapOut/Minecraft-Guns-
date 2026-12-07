@@ -20,6 +20,7 @@ public final class ModTabs {
                 out.accept(ModItems.SANDBAGS);
                 out.accept(ModItems.BARRACKS);
                 out.accept(ModItems.DRONE_TERMINAL);
+                out.accept(ModItems.FPV_CONTROLLER);
                 out.accept(ModItems.BASE_COMMAND);
                 out.accept(ModItems.FLAG);
                 out.accept(ModItems.RADIO);

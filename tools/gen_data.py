@@ -724,6 +724,7 @@ for s_ in sounds['mortar_whistle']['sounds']: s_['attenuation_distance'] = 64
 sounds['heli_rotor'] = {'subtitle': f'subtitles.{MOD}.heli_rotor', 'sounds': [{'name': f'{MOD}:vehicle/heli_rotor', 'attenuation_distance': 128}]}
 sounds['heli_start'] = {'subtitle': f'subtitles.{MOD}.heli_start', 'sounds': [{'name': f'{MOD}:vehicle/heli_start', 'attenuation_distance': 64}]}
 sounds['engine_jet'] = {'subtitle': f'subtitles.{MOD}.engine_jet', 'sounds': [{'name': f'{MOD}:vehicle/engine_jet', 'attenuation_distance': 160}]}
+sounds['fpv_buzz'] = {'subtitle': f'subtitles.{MOD}.fpv_buzz', 'sounds': [{'name': f'{MOD}:vehicle/fpv_buzz', 'attenuation_distance': 32}]}
 snd('gau8', [f'vehicle/gau8_{i}' for i in range(1, 4)], 'gau8')
 for s_ in sounds['gau8']['sounds']: s_['attenuation_distance'] = 160
 snd('shell_impact', ['vehicle/shell_impact_1', 'vehicle/shell_impact_2'], 'shell_impact')
@@ -1441,5 +1442,52 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in LITTLE.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- FPV reconnaissance drone
+shaped('fpv_drone', ['N N', 'GCR', 'N N'], {'N': N, 'G': 'minecraft:glass_pane', 'C': 'minecraft:comparator',
+                                           'R': 'minecraft:redstone_block'}, M('fpv_drone'))
+shaped('fpv_controller', ['N N', 'IGI', 'RCR'], {'N': N, 'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
+                                                'C': 'minecraft:comparator'}, M('fpv_controller'))
+FPV = {
+    'item.modernarms.fpv_drone': ('FPV-Aufklärungsdrohne', 'FPV Recon Drone'),
+    'subtitles.modernarms.fpv_buzz': ('Drohne surrt', 'Drone buzzes'),
+    'entity.modernarms.fpv_drone': ('FPV-Aufklärungsdrohne', 'FPV Recon Drone'),
+    'item.modernarms.fpv_controller': ('FPV-Fernsteuerung', 'FPV Controller'),
+    'tooltip.modernarms.fpv_controller': ('Rechtsklick: deine FPV-Drohne fliegen (eine neue in bis zu 16 Blöcken wird gekoppelt). '
+                                          'Reichweite 450 Blöcke', 'Right-click: fly your FPV drone (a new one within 16 blocks is paired). '
+                                          'Range 450 blocks'),
+    'vehicle_weapon.modernarms.marker': ('Zielmarkierer', 'Target marker'),
+    'vehicle_weapon.modernarms.scan': ('Gebiet aufklären', 'Area scan'),
+    'hud.modernarms.fpv.battery': ('AKKU %s %%', 'BATTERY %s %%'),
+    'hud.modernarms.fpv.empty': ('AKKU LEER', 'BATTERY EMPTY'),
+    'hud.modernarms.fpv.low': ('AKKU SCHWACH', 'BATTERY LOW'),
+    'hud.modernarms.fpv.takeoff': ('Leertaste: abheben', 'Space: take off'),
+    'hud.modernarms.fpv.help': ('Maus Richtung · W/S vor/zurück · A/D seitwärts · Leertaste/Strg Höhe · Linksklick markieren/scannen · '
+                                'V Modus · J Wärmebild · Rechtsklick Zoom · Schleichen beenden',
+                                'Mouse heading · W/S fwd/back · A/D sideways · Space/Ctrl altitude · left click mark/scan · '
+                                'V mode · J thermal · right click zoom · sneak to exit'),
+    'message.modernarms.drone.controller': ('Fernsteuerung weggesteckt – Verbindung getrennt, die Drohne landet',
+                                            'Controller put away – link cut, the drone lands'),
+    'message.modernarms.drone.fpv_range': ('Außer Funkreichweite – die Drohne landet, wo sie ist',
+                                           'Out of radio range – the drone lands where it is'),
+    'message.modernarms.fpv.none': ('Keine FPV-Drohne in %s Blöcken – stell eine in deine Nähe', 'No FPV drone within %s blocks – put one down near you'),
+    'message.modernarms.fpv.dismount': ('Erst absteigen', 'Get off first'),
+    'message.modernarms.fpv.empty': ('Akku leer – mit Redstone aufladen', 'Battery flat – charge it with redstone'),
+    'message.modernarms.fpv.battery': ('Die Drohne fliegt mit Akku: mit Redstone aufladen', 'The drone runs on a battery: charge it with redstone'),
+    'message.modernarms.fpv.charged': ('Akku ist voll', 'Battery is full'),
+    'message.modernarms.fpv.charging': ('Akku geladen: %s %%', 'Battery charged: %s %%'),
+    'message.modernarms.fpv.map_target': ('Kartenziel gesetzt: X %s  Z %s', 'Map target set: X %s  Z %s'),
+    'message.modernarms.fpv.scan_nothing': ('Kein Boden im Blick', 'No ground in view'),
+    'message.modernarms.fpv.scan': ('Aufklärung (%5$s m): %1$s Söldner, %2$s Fahrzeuge, %3$s Stellungen, %4$s Monster – 30 s markiert',
+                                    'Recon (%5$s m): %1$s mercenaries, %2$s vehicles, %3$s emplacements, %4$s monsters – marked for 30 s'),
+    'message.modernarms.fpv.scan_base': ('Söldnerstützpunkt %s m vom Punkt: %s', 'Mercenary base %s m from the point: %s'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in FPV.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

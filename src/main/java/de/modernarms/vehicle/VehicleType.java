@@ -227,6 +227,18 @@ public enum VehicleType {
             .camera(10f).wheels(2.4, 1.2, 0.3).engine(0.9f).ability(Ability.DISMOUNT).boat(0.5).bowRamp()
             .exhaust(new Vec3(1.2, 2.0, -3.3))),
     /**
+     * Small FPV quadcopter for reconnaissance, flown with a handheld controller: the pilot stands still and sees
+     * through the drone's camera. Unarmed: it marks targets (also as the map target for the artillery) and scans
+     * an area for hostiles. Quick and nimble, but a battery lasts only a few minutes and one hit brings it down.
+     */
+    FPV_DRONE(new Builder("fpv_drone").size(0.8f, 0.3f, 0.8f).health(6f).armor(0f, 1.0f)
+            .drive(1.6, 0.06, 0.06, 9f, 0.6f).fuel(100f, 0.02f, 0.008f)
+            .seats()
+            .weapons(VehicleWeapon.MARKER, VehicleWeapon.SCAN)
+            .turretRing(new Vec3(0, 0.14, 0.3))
+            .turret(new Vec3(0, 0.12, 0.32), 30f, 30f, 30f, 90f, 0.1)
+            .span(0.9).camera(2.5f).wheels(0.3, 0.3, 0.05).aircraft().remote().handheld().engine(2.2f)),
+    /**
      * MALE reconnaissance drone, flown from a drone terminal: the operator stays at the screen, the drone circles
      * high over the area. A gimballed camera with a thermal mode under the nose and two laser-guided Hellfire
      * missiles under the wings. Slow and fragile, but hard to hear and to see from the ground.
@@ -348,6 +360,8 @@ public enum VehicleType {
     public final boolean fixedWing;
     /** Unmanned: flown from a drone terminal, nobody rides it. */
     public final boolean remote;
+    /** Unmanned and flown with a handheld controller instead of a terminal (short range, the pilot stands still). */
+    public final boolean handheld;
 
     /** A piloted aeroplane (flown from its own cockpit, with an ejection seat). */
     public boolean jet() {
@@ -456,7 +470,7 @@ public enum VehicleType {
     VehicleType(Builder b) {
         b.applyScale();
         scale = b.scale; span = Math.max(b.span, Math.max(b.width, b.length));
-        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; sight = b.sight != null ? b.sight : deriveSight(b); sightPoint = sight == Sight.NONE ? null : b.sightPoint != null ? b.sightPoint : defaultSightPoint(b, sight); width = b.width; height = b.height; length = b.length; maxHealth = b.health;
+        id = b.id; tracked = b.tracked; aircraft = b.aircraft; fixedWing = b.fixedWing; remote = b.remote; handheld = b.handheld; traverseLimit = b.traverseLimit; sideGuns = b.sideGuns; props = b.props; sight = b.sight != null ? b.sight : deriveSight(b); sightPoint = sight == Sight.NONE ? null : b.sightPoint != null ? b.sightPoint : defaultSightPoint(b, sight); width = b.width; height = b.height; length = b.length; maxHealth = b.health;
         armorClass = b.armorClass; explosionFactor = b.explosionFactor; maxSpeed = b.maxSpeed; accel = b.accel;
         brake = b.brake; turnRate = b.turnRate; stepHeight = b.step; fuelCapacity = b.fuelCap; fuelPerTick = b.fuelUse;
         idleFuel = b.idle; seats = b.seats; enclosedSeats = b.enclosed; weapons = b.weapons; gunnerSeat = b.gunner;
@@ -530,7 +544,7 @@ public enum VehicleType {
 
     private static final class Builder {
         final String id;
-        boolean tracked, lampOnTurret, aircraft, emplacement, fixedWing, remote;
+        boolean tracked, lampOnTurret, aircraft, emplacement, fixedWing, remote, handheld;
         float traverseLimit;
         float width, height, length, health, armorClass, explosionFactor, turnRate, step, fuelCap, fuelUse, idle;
         double maxSpeed, accel, brake, muzzle, axle, halfTrack, wheelR;
@@ -621,6 +635,7 @@ public enum VehicleType {
         Builder aircraft() { aircraft = true; return this; }
         Builder fixedWing() { aircraft = true; fixedWing = true; return this; }
         Builder remote() { remote = true; return this; }
+        Builder handheld() { handheld = true; return this; }
         /** A piloted aeroplane. */
         Builder jet() { return fixedWing(); }
         Builder traverseLimit(float deg) { traverseLimit = deg; return this; }

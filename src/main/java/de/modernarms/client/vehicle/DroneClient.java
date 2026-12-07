@@ -131,6 +131,10 @@ public final class DroneClient {
             PacketDistributor.sendToServer(new VehicleActionPayload(Action.FIRE, fire));
             fireSent = fire;
         }
+        // the controller stays in hand: no switching hotbar slots while flying
+        for (var k : o.keyHotbarSlots) while (k.consumeClick()) ;
+        while (o.keySwapOffhand.consumeClick()) ;
+        while (o.keyDrop.consumeClick()) ;
         while (ModKeys.ABILITY.consumeClick()) PacketDistributor.sendToServer(new VehicleActionPayload(Action.ABILITY, true));
         while (ModKeys.FLASHLIGHT.consumeClick()) PacketDistributor.sendToServer(new VehicleActionPayload(Action.LIGHT, true));
         while (ModKeys.FIRE_MODE.consumeClick()) PacketDistributor.sendToServer(new VehicleActionPayload(Action.SWITCH_WEAPON, true));
@@ -154,6 +158,11 @@ public final class DroneClient {
         e.setYaw(mc.player.getViewYRot(pt));
         e.setPitch(mc.player.getViewXRot(pt));
         e.setRoll(0f);
+    }
+
+    @SubscribeEvent
+    public static void onScroll(InputEvent.MouseScrollingEvent e) {
+        if (active()) e.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -228,18 +237,21 @@ public final class DroneClient {
         double stall = d.stallSpeed();
         int kmh = Math.round((float) d.measuredSpeed * 20f * 3.6f);
         int heading = Math.floorMod(Math.round(d.getYRot() + 180f), 360);
-        int link = d.terminal == null ? -1 : (int) Math.hypot(d.terminal.getX() + 0.5 - d.getX(), d.terminal.getZ() + 0.5 - d.getZ());
+        boolean fpv = d.type.handheld;
+        int link = fpv ? (int) Math.hypot(mc.player.getX() - d.getX(), mc.player.getZ() - d.getZ())
+                : d.terminal == null ? -1 : (int) Math.hypot(d.terminal.getX() + 0.5 - d.getX(), d.terminal.getZ() + 0.5 - d.getZ());
+        double range = d.linkRange();
         line(g, font, x, y, Component.translatable("item.modernarms." + d.type.itemId()).getString().toUpperCase(java.util.Locale.ROOT), GREEN);
         line(g, font, x, y += 12, Component.translatable("hud.modernarms.drone.alt", Math.round(d.altitude)).getString(), GREEN);
-        line(g, font, x, y += 10, Component.translatable("hud.modernarms.drone.speed", kmh).getString(),
-                !d.onGround() && d.measuredSpeed < stall ? RED : GREEN);
+        boolean stalling = !fpv && !d.onGround() && d.measuredSpeed < stall;
+        line(g, font, x, y += 10, Component.translatable("hud.modernarms.drone.speed", kmh).getString(), stalling ? RED : GREEN);
         line(g, font, x, y += 10, Component.translatable("hud.modernarms.drone.heading", heading).getString(), GREEN);
-        line(g, font, x, y += 10, Component.translatable("hud.modernarms.drone.throttle", Math.round(d.throttle * 100)).getString(), GREEN);
+        if (!fpv) line(g, font, x, y += 10, Component.translatable("hud.modernarms.drone.throttle", Math.round(d.throttle * 100)).getString(), GREEN);
         float fuel = d.getFuel() / d.fuelCapacity();
-        line(g, font, x, y += 10, Component.translatable("hud.modernarms.drone.fuel", Math.round(d.getFuel())).getString(),
-                fuel > 0.15f ? GREEN : RED);
+        line(g, font, x, y += 10, fpv ? Component.translatable("hud.modernarms.fpv.battery", Math.round(fuel * 100)).getString()
+                : Component.translatable("hud.modernarms.drone.fuel", Math.round(d.getFuel())).getString(), fuel > 0.15f ? GREEN : RED);
         if (link >= 0) line(g, font, x, y += 10, Component.translatable("hud.modernarms.drone.link", link).getString(),
-                link > VehicleEntity.LINK_RANGE ? RED : link > VehicleEntity.LINK_RANGE * 0.8 ? AMBER : GREEN);
+                link > range ? RED : link > range * 0.8 ? AMBER : GREEN);
         float hp = d.getHealth() / d.maxHealth();
         line(g, font, x, y += 10, Component.translatable("hud.modernarms.drone.hull", Math.round(hp * 100)).getString(),
                 hp > 0.5f ? GREEN : hp > 0.25f ? AMBER : RED);
@@ -254,7 +266,7 @@ public final class DroneClient {
         VehicleWeapon wpn = d.currentWeapon();
         int ammo = d.getAmmo(wpn);
         String ws = Component.translatable("vehicle_weapon.modernarms." + wpn.id).getString().toUpperCase(java.util.Locale.ROOT)
-                + "  " + ammo + " / " + wpn.capacity;
+                + (wpn.recon() ? "" : "  " + ammo + " / " + wpn.capacity);
         g.drawCenteredString(font, ws, cx, h - 46, ammo > 0 ? GREEN : RED);
         int reload = d.reloadTicks();
         if (reload > 0) {
@@ -265,17 +277,18 @@ public final class DroneClient {
         // warnings, centre
         int wy = cy - 56;
         boolean blink = (d.tickCount / 6) % 2 == 0;
-        if (!d.onGround() && d.measuredSpeed < stall * 0.95 && blink)
+        if (!fpv && !d.onGround() && d.measuredSpeed < stall * 0.95 && blink)
             g.drawCenteredString(font, Component.translatable("hud.modernarms.drone.stall"), cx, wy -= 12, RED);
-        if (link > VehicleEntity.LINK_RANGE && blink)
+        if (link > range && blink)
             g.drawCenteredString(font, Component.translatable("hud.modernarms.drone.range"), cx, wy -= 12, RED);
-        if (d.getFuel() <= 0) g.drawCenteredString(font, Component.translatable("hud.modernarms.vehicle.no_fuel"), cx, wy -= 12, RED);
-        if (d.onGround() && d.throttle < 0.05f && linkedTicks < 400)
-            g.drawCenteredString(font, Component.translatable("hud.modernarms.drone.takeoff"), cx, cy + 56, AMBER);
+        if (d.getFuel() <= 0) g.drawCenteredString(font, Component.translatable(fpv ? "hud.modernarms.fpv.empty" : "hud.modernarms.vehicle.no_fuel"), cx, wy -= 12, RED);
+        else if (fpv && fuel < 0.15f && blink) g.drawCenteredString(font, Component.translatable("hud.modernarms.fpv.low"), cx, wy -= 12, RED);
+        if (d.onGround() && (fpv ? d.rotor < 0.95f || linkedTicks < 100 : d.throttle < 0.05f) && linkedTicks < 400)
+            g.drawCenteredString(font, Component.translatable(fpv ? "hud.modernarms.fpv.takeoff" : "hud.modernarms.drone.takeoff"), cx, cy + 56, AMBER);
         // controls, fading after a while
         if (linkedTicks < 300) {
             int a = Mth.clamp((300 - linkedTicks) * 4, 0, 255);
-            g.drawCenteredString(font, Component.translatable("hud.modernarms.drone.help"), cx, h - 20, (a << 24) | 0xBBBBBB);
+            g.drawCenteredString(font, Component.translatable(fpv ? "hud.modernarms.fpv.help" : "hud.modernarms.drone.help"), cx, h - 20, (a << 24) | 0xBBBBBB);
         }
     }
 

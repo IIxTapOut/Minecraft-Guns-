@@ -82,8 +82,12 @@ public final class GearEvents {
 
     /** Marks what the player looks at (binoculars, a helicopter gunner's sight). */
     public static void markFrom(ServerPlayer sp, double range) {
-        Vec3 eye = sp.getEyePosition();
-        Vec3 end = eye.add(sp.getLookAngle().scale(range));
+        markFrom(sp, sp.getEyePosition(), sp.getLookAngle(), range);
+    }
+
+    /** Marks what is seen from eye along look (a drone's camera); returns the marked point, or null. */
+    public static Vec3 markFrom(ServerPlayer sp, Vec3 eye, Vec3 look, double range) {
+        Vec3 end = eye.add(look.scale(range));
         var block = sp.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, sp));
         if (block.getType() != HitResult.Type.MISS) end = block.getLocation();
         LivingEntity target = null;
@@ -100,7 +104,7 @@ public final class GearEvents {
         Vec3 point = target != null ? target.position() : block.getType() != HitResult.Type.MISS ? block.getLocation() : null;
         if (point == null) {
             sp.displayClientMessage(Component.translatable("message.modernarms.mark.nothing"), true);
-            return;
+            return null;
         }
         int dist = (int) Math.round(eye.distanceTo(point));
         CompoundTag t = new CompoundTag();
@@ -116,5 +120,6 @@ public final class GearEvents {
             sp.displayClientMessage(Component.translatable("message.modernarms.mark.point", dist), true);
         }
         sp.level().playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4f, 1.8f);
+        return point;
     }
 }

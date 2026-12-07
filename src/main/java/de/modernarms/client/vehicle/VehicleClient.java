@@ -447,7 +447,7 @@ public final class VehicleClient {
         private final VehicleEntity v;
 
         EngineSound(VehicleEntity v) {
-            super(v.type.jet() ? ModSounds.ENGINE_JET.get() : v.type.fixedWing ? ModSounds.ENGINE_JEEP.get() : v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
+            super(v.type.handheld ? ModSounds.FPV_BUZZ.get() : v.type.jet() ? ModSounds.ENGINE_JET.get() : v.type.fixedWing ? ModSounds.ENGINE_JEEP.get() : v.type.aircraft ? ModSounds.HELI_ROTOR.get() : v.type.tracked ? ModSounds.ENGINE_TANK.get() : ModSounds.ENGINE_JEEP.get(),
                     SoundSource.NEUTRAL, v.getRandom());
             this.v = v;
             this.looping = true;
@@ -480,6 +480,14 @@ public final class VehicleClient {
                 float r = v.rotor;
                 pitch += (((0.7f + 0.45f * v.throttle) * v.type.enginePitch * (0.4f + 0.6f * r)) - pitch) * 0.1f;
                 volume += ((0.1f + 0.5f * r) - volume) * 0.2f;
+                return;
+            }
+            if (v.type.handheld) {
+                // four little motors: the buzz rises with speed and with climbing
+                boolean pull = v.isControlledByLocalInstance() || v.measuredSpeed > 0.05;
+                float r = v.rotor, load = (float) Mth.clamp(v.measuredSpeed / v.maxSpeed(), 0, 1);
+                pitch += ((0.75f + 0.25f * r + 0.3f * load + (pull ? 0.03f : 0f)) - pitch) * 0.2f;
+                volume += ((0.1f + 0.6f * r) - volume) * 0.25f;
                 return;
             }
             if (v.type.aircraft) {

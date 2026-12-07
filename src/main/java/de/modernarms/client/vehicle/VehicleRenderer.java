@@ -52,6 +52,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
     private final ModelPart prop;
     /** A turboprop's propellers (prop_0, prop_1, ...). */
     private final java.util.List<ModelPart> props = new java.util.ArrayList<>();
+    /** A quadcopter's lifting propellers (lift_0, lift_1, ...), turning about the vertical. */
+    private final java.util.List<ModelPart> lifts = new java.util.ArrayList<>();
     private static final float RAMP_ANGLE = 104f;
     /** Mortar bipod: distance of its collar along the tube (blocks); modelled for this elevation (tools/gen_vehicles.py). */
     private final float bipodCollar;
@@ -108,6 +110,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         ramp = byName.get("ramp");
         prop = byName.get("prop");
         for (int i = 0; byName.get("prop_" + i) != null; i++) props.add(byName.get("prop_" + i));
+        for (int i = 0; byName.get("lift_" + i) != null; i++) lifts.add(byName.get("lift_" + i));
         // drone missiles under the wings: as many as are loaded
         for (int i = 0; i < 2; i++) {
             ModelPart m = byName.get("msl_" + i);
@@ -217,6 +220,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         if (prop != null) prop.zRot = Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * Mth.DEG_TO_RAD * 3f;
         for (int i = 0; i < props.size(); i++)
             props.get(i).zRot = (Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * 3f + i * 23f) * Mth.DEG_TO_RAD * (i % 2 == 0 ? 1 : -1);
+        for (int i = 0; i < lifts.size(); i++)
+            lifts.get(i).yRot = (Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * 4f + i * 37f) * Mth.DEG_TO_RAD * (i % 2 == 0 ? 1 : -1);
         if (ramp != null) {
             float r = Mth.lerp(pt, v.prevRamp, v.ramp);
             ramp.xRot = -r * r * (3 - 2 * r) * RAMP_ANGLE * Mth.DEG_TO_RAD;

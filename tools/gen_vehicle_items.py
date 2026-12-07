@@ -16,6 +16,24 @@ RED, RD = (168, 40, 30), (112, 26, 20)
 BR, YL = (150, 104, 48), (230, 196, 70)
 
 ICONS = {
+    'fpv_controller': ([
+        "................",
+        "...A........A...",
+        "...A........A...",
+        "...A........A...",
+        "..#A########A#..",
+        ".#KKKKKKKKKKKK#.",
+        "#KKMMMMMMMMMMKK#",
+        "#KSKKMggggMKKSK#",
+        "#SWSKMggggMKSWS#",
+        "#KSKKMMMMMMKKSK#",
+        "#KKKKKKKKKKKKKK#",
+        "#KKRKKKKKKKKGKK#",
+        ".#KKK######KKK#.",
+        "..####....####..",
+        "................",
+        "................"], {'#': (20, 20, 20), 'K': (54, 56, 54), 'M': (30, 32, 30), 'g': (90, 200, 120), 'S': (90, 92, 90),
+                             'W': (150, 152, 150), 'A': (30, 30, 30), 'R': (200, 40, 30), 'G': (60, 190, 70)}),
     'jerry_can': ([
         "................",
         "....##.###......",
@@ -1031,9 +1049,10 @@ def main():
     for name, (rows, pal) in ICONS.items():
         gi.save_tex(name, gi.icon(rows, pal, seed=len(name)))
     for vid in ('jeep', 'tank', 'ifv', 'rocket_truck', 'missile_truck', 'little_bird', 'attack_helicopter', 'hmg_tripod', 'mortar',
-                'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav', 'patrol_boat', 'landing_craft', 'predator', 'a10', 'f35',
+                'mrap', 'fennek', 'stryker_mgs', 'gepard', 'pzh2000', 'm270', 'aav', 'patrol_boat', 'landing_craft', 'predator', 'fpv_drone', 'a10', 'f35',
                 'eurofighter', 'b21', 'ac130'):
         gi.wjson(f'models/item/{vid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'modernarms:item/{vid}'}})
+    gi.wjson('models/item/fpv_controller.json', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': 'modernarms:item/fpv_controller'}})
     gi.save_block_tex('refinery_brick', brick_tex())
     gi.save_block_tex('refinery_front', front_tex(False))
     gi.save_block_tex('refinery_front_on', front_tex(True))

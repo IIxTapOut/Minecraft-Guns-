@@ -67,7 +67,7 @@ public class DroneTerminalBlock extends HorizontalDirectionalBlock {
         if (drone == null) {
             double best = PAIR_RANGE * PAIR_RANGE;
             for (VehicleEntity v : p.level().getEntitiesOfClass(VehicleEntity.class, new AABB(pos).inflate(PAIR_RANGE),
-                    v -> v.type.remote && !v.isRemoved() && (v.terminal == null || !(v.level().getBlockState(v.terminal).getBlock() instanceof DroneTerminalBlock)))) {
+                    v -> v.type.remote && !v.type.handheld && !v.isRemoved() && (v.terminal == null || !(v.level().getBlockState(v.terminal).getBlock() instanceof DroneTerminalBlock)))) {
                 double d = v.distanceToSqr(pos.getCenter());
                 if (d < best) {
                     best = d;

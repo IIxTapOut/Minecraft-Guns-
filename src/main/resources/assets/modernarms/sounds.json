@@ -1067,6 +1067,15 @@
       }
     ]
   },
+  "fpv_buzz": {
+    "subtitle": "subtitles.modernarms.fpv_buzz",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/fpv_buzz",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "gau8": {
     "subtitle": "subtitles.modernarms.gau8",
     "sounds": [
