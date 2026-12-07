@@ -508,6 +508,15 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     landen im Inventar, damit die Basis nicht am Wasser liegen muss. Rechtsklick auf Wasser setzt sie ab.
     Reiter **Aufrüsten**: die Fahrzeuge auf den Plätzen dieses Terminals mit allen passenden Upgrades – eingebaut
     wird der Bausatz aus dem Inventar oder, falls keiner dabei ist, direkt dessen Teile.
+* **Versorgung in der Basis** – ein Fahrzeug, das **stillsteht** (Motor darf laufen), wird an diesen Plätzen alle
+  2 Sekunden versorgt; wer drinsitzt, sieht in der Statuszeile, was gerade passiert, mit Hülle und Tank in Prozent:
+  * **Fahrzeughalle** (Hallenplätze): **Reparieren** (5 % pro Takt),
+  * **Tankstelle** am Nachschublager und **Tankfässer** im Fahrzeugpark: **Tanken** (10 % pro Takt),
+  * markierter Platz im **Munitionslager**: **Aufmunitionieren** (15 % pro Takt, auch Nebel- und Täuschkörper),
+  * **Landeplätze**: Tanken und Aufmunitionieren (wie ein vorgeschobener Versorgungspunkt),
+  * **Flugfeld** (Hangars und Abstellflächen): Reparieren, Tanken und Aufmunitionieren,
+  * **Sanitätsstation**: wer drinnen steht oder liegt – du und deine Soldaten – bekommt Regeneration.
+
 * **Tore** – alle aus Maschendraht-Torflügeln, ein Rechtsklick auf einen Flügel öffnet bzw. schließt das ganze Tor:
   * **Haupttor** vorne an der Torwache (11 breit, steht offen; nachts zumachen hält Monster draußen),
   * **hinteres Tor** zum Flugfeld (11 breit, geschlossen) – die Hauptstraße läuft durch bis zum Vorfeld,
