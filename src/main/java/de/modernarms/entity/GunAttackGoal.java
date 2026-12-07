@@ -228,12 +228,12 @@ public class GunAttackGoal extends Goal {
     private void move(double dist, boolean sees, float[] band) {
         Vec3 post = armed.post();
         if (post != null) {
-            if (mob.position().distanceToSqr(post) > POST_RADIUS * POST_RADIUS) {
+            if (mob.position().distanceToSqr(post) > armed.postRadius() * armed.postRadius()) {
                 mob.getMoveControl().strafe(0, 0);
                 mob.getNavigation().moveTo(post.x, post.y, post.z, 1.1);
                 return;
             }
-            if (!sees || dist > band[1]) {
+            if (!sees || dist > band[1] || armed.postRadius() < 2) {
                 mob.getNavigation().stop();
                 mob.getMoveControl().strafe(0, 0);
                 return;
@@ -250,7 +250,7 @@ public class GunAttackGoal extends Goal {
         } else if (dist < band[0]) {
             mob.getNavigation().stop();
             Vec3 away = DefaultRandomPos.getPosAway(mob, 8, 4, target.position());
-            if (away != null && (post == null || away.distanceToSqr(post) < POST_RADIUS * POST_RADIUS))
+            if (away != null && (post == null || away.distanceToSqr(post) < armed.postRadius() * armed.postRadius()))
                 mob.getNavigation().moveTo(away.x, away.y, away.z, 1.1);
         } else {
             mob.getNavigation().stop();
@@ -389,7 +389,7 @@ public class GunAttackGoal extends Goal {
         for (int i = 0; i < 14; i++) {
             Vec3 p = DefaultRandomPos.getPosAway(mob, 7, 3, target.position());
             if (p == null) continue;
-            if (post != null && p.distanceToSqr(post) > POST_RADIUS * POST_RADIUS) continue;
+            if (post != null && p.distanceToSqr(post) > armed.postRadius() * armed.postRadius()) continue;
             Vec3 head = p.add(0, mob.getEyeHeight(), 0);
             var hit = mob.level().clip(new ClipContext(eye, head, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target));
             if (hit.getType() == HitResult.Type.MISS) continue;

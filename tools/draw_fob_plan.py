@@ -4,7 +4,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN, HELIPADS, LOT, LOT_STALLS, MIRROR_Z, \
-    PARK_STALLS, PARK_LANE, PARK_GATE
+    PARK_STALLS, PARK_LANE, PARK_GATE, POWER_YARD, MASTS
 
 S = 5                                   # pixels per block
 M = BLEND * S + 20                      # margin: the blend zone
@@ -172,6 +172,12 @@ def main():
     r(GATE_X - 5, fe['z1'], GATE_X + 5, fe['z1'], fill=GATE)
     r(fe['x0'], PARK_GATE[0], fe['x0'], PARK_GATE[1], fill=GATE)
     r(GATE_X - 3, fe['z0'] + 7, GATE_X + 4, fe['z0'] + 7, fill=(200, 40, 40))
+    # power supply: the generator yard behind the aid station, the floodlight masts
+    r(*POWER_YARD, fill=(110, 120, 80), outline=(40, 40, 40), width=2)
+    d.text((M + (POWER_YARD[0] + POWER_YARD[2] + 1) * S / 2, M + (POWER_YARD[1] + POWER_YARD[3] + 1) * S / 2), 'Strom',
+           font=fs, fill=(240, 240, 220), anchor='mm')
+    for (x, z, _, _) in MASTS:
+        d.ellipse([M + x * S - 3, M + z * S - 3, M + x * S + 8, M + z * S + 8], fill=(250, 220, 60), outline=(40, 40, 40))
     # the player's stand
     px, pz = M + GATE_X * S, M - 4 * S
     d.polygon([(px, pz + 12), (px - 7, pz - 4), (px + 7, pz - 4)], fill=(200, 40, 40))
@@ -183,7 +189,8 @@ def main():
     d.text((M - BLEND * S + 8, y), 'Masterplan Stützpunkt', font=ft, fill=(30, 30, 30))
     items = [((120, 85, 50), 'Wachturm'), ((190, 170, 120), 'HESCO-Wall'), ((120, 90, 60), 'Stacheldraht (Linie)'),
              ((40, 40, 40), 'Maschendrahtzaun'), ((160, 160, 155), 'Betonplatten'), ((125, 125, 120), 'Pflaster'),
-             ((70, 70, 70), 'Asphalt'), ((245, 245, 245), 'Tor'), ((200, 40, 40), 'Schranke')]
+             ((70, 70, 70), 'Asphalt'), ((245, 245, 245), 'Tor'), ((200, 40, 40), 'Schranke'),
+             ((250, 220, 60), 'Flutlicht')]
     x = M - BLEND * S + 8
     for col, t in items:
         d.rectangle([x, y + 40, x + 16, y + 54], fill=col)

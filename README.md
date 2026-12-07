@@ -517,6 +517,29 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   * **Flugfeld** (Hangars und Abstellflächen): Reparieren, Tanken und Aufmunitionieren,
   * **Sanitätsstation**: wer drinnen steht oder liegt – du und deine Soldaten – bekommt Regeneration.
 
+* **Wachen** – am Lagetisch schickt **„Wachen aufstellen“** deine freien Soldaten in der Nähe auf die Posten:
+  zuerst in die **Torwache**, dann auf die Plattformen der **8 Wachtürme** der Basis (und der Türme am Flugfeld,
+  sobald es steht). Wer die Leiter nicht hinaufkommt, klettert eben hoch. Eine Wache bleibt auf ihrem Posten und
+  schießt von dort, statt dem Feind nachzulaufen. **„Abziehen“** holt alle Wachen zurück, sie folgen dir dann wieder;
+  ein Funkbefehl an einen einzelnen Soldaten zieht auch nur ihn ab. Das Menü zeigt, wie viele Posten besetzt sind.
+  * Die **Torwache** bedient die **Schranke**: hoch für dich, deine Soldaten und Fahrzeuge mit ihnen an Bord, wieder
+    runter, wenn ihr durch seid. Kommen Feinde (Monster, Söldner, feindliche Fahrzeuge) auf 32 Blöcke ans Haupttor,
+    **schließt sie das Tor** und meldet es; für ein eigenes Fahrzeug macht sie kurz auf. Ist es 30 Sekunden ruhig,
+    öffnet sie es wieder. Nachts bleibt das Tor so meist zu.
+* **Angriffe auf die Basis** – alle paar Tage (Standard: im Schnitt 3, frühestens einen Tag nach der Gründung) greifen
+  Söldner die Basis an, aber **nur, während du dort bist**. Per Funk kommt die Meldung, aus welcher Richtung und mit
+  wie vielen Leuten und Fahrzeugen. Ein Trupp zu Fuß marschiert aufs Haupttor zu; je weiter die Basis ausgebaut ist,
+  desto größer der Trupp, und dazu kommen Fahrzeuge, die vor dem Tor kreisen und kämpfen: ab 4 Gebäuden ein Jeep,
+  ab 8 ein MRAP (ab „Normal“), ab 11 ein Schützenpanzer bzw. auf „Schwer“ ein Kampfpanzer. Eine Leiste oben zählt die
+  Angreifer; sind alle erledigt, ist der Angriff abgewehrt. In den Einstellungen abschaltbar („Angriffe auf die Basis“)
+  und die Tage dazwischen einstellbar.
+* **Stromversorgung** (96 Bruchstein, 40 Eisen, 16 Redstone, 16 Glowstone, 32 Kohle, 2 Kolben): ein Generatorhof
+  hinter der Sanitätsstation mit zwei **Stromaggregaten**, Tank und Warnschild. Damit gehen **Flutlichtmasten** hoch:
+  an Haupttor und hinterem Tor, an den Kreuzungen und am Abstellplatz, im Fahrzeugpark, an den Landeplätzen und am
+  Vorfeld (beide Seiten der Bahn). Masten für Park, Landeplätze und Flugfeld kommen dazu, sobald das jeweilige Gebäude
+  steht. **Nachts** und bei Gewitter laufen die Aggregate (Abgas, Brummen) und die Flutlichter leuchten den Boden aus,
+  dort spawnen keine Monster mehr. Werden beide Aggregate zerstört, ist die Basis dunkel. Flutlicht und Aggregat gibt es
+  auch als Block zum selbst Bauen (Flutlicht: `IGI`/` I ` mit Eisen und Glowstone).
 * **Tore** – alle aus Maschendraht-Torflügeln, ein Rechtsklick auf einen Flügel öffnet bzw. schließt das ganze Tor:
   * **Haupttor** vorne an der Torwache (11 breit, steht offen; nachts zumachen hält Monster draußen),
   * **hinteres Tor** zum Flugfeld (11 breit, geschlossen) – die Hauptstraße läuft durch bis zum Vorfeld,

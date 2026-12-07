@@ -167,6 +167,9 @@
   ],
   "retrofit_1": [
    "retrofit_1"
+  ],
+  "power_1": [
+   "power_1"
   ]
  },
  "airfield_plan": {
@@ -407,6 +410,21 @@
     "minecraft:dirt": 128,
     "minecraft:iron_ingot": 24,
     "minecraft:gunpowder": 16
+   }
+  },
+  {
+   "id": "power_1",
+   "name": "power",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 96,
+    "minecraft:iron_ingot": 40,
+    "minecraft:redstone": 16,
+    "minecraft:glowstone": 16,
+    "minecraft:coal": 32,
+    "minecraft:piston": 2
    }
   },
   {
@@ -1049,5 +1067,365 @@
     69
    ]
   }
- ]
+ ],
+ "posts": [
+  {
+   "id": "ecp",
+   "stage": "found",
+   "kind": "ecp",
+   "pos": [
+    102,
+    0,
+    11
+   ]
+  },
+  {
+   "id": "tower1",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    32,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "tower2",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    157,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "tower3",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    32,
+    6,
+    76
+   ]
+  },
+  {
+   "id": "tower4",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    157,
+    6,
+    76
+   ]
+  },
+  {
+   "id": "tower5",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    32,
+    6,
+    42
+   ]
+  },
+  {
+   "id": "tower6",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    157,
+    6,
+    42
+   ]
+  },
+  {
+   "id": "tower7",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    86,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "tower8",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    104,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "airfield1_1",
+   "stage": "airfield_1",
+   "kind": "tower",
+   "pos": [
+    5,
+    6,
+    157
+   ]
+  },
+  {
+   "id": "airfield1_2",
+   "stage": "airfield_1",
+   "kind": "tower",
+   "pos": [
+    184,
+    6,
+    157
+   ]
+  },
+  {
+   "id": "airfield2_1",
+   "stage": "airfield_2",
+   "kind": "tower",
+   "pos": [
+    5,
+    6,
+    194
+   ]
+  },
+  {
+   "id": "airfield2_2",
+   "stage": "airfield_2",
+   "kind": "tower",
+   "pos": [
+    184,
+    6,
+    194
+   ]
+  }
+ ],
+ "ecp": {
+  "barrier": [
+   99,
+   1,
+   11
+  ],
+  "gate": [
+   95,
+   0,
+   4
+  ],
+  "watch": 32
+ },
+ "power": {
+  "stage": "power_1",
+  "generators": [
+   [
+    106,
+    0,
+    75
+   ],
+   [
+    109,
+    0,
+    75
+   ]
+  ],
+  "masts": [
+   {
+    "id": "mast1",
+    "stage": "found",
+    "pos": [
+     90,
+     12
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast2",
+    "stage": "found",
+    "pos": [
+     100,
+     14
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast3",
+    "stage": "found",
+    "pos": [
+     89,
+     39
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast4",
+    "stage": "found",
+    "pos": [
+     101,
+     39
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast5",
+    "stage": "found",
+    "pos": [
+     37,
+     39
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast6",
+    "stage": "found",
+    "pos": [
+     126,
+     39
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast7",
+    "stage": "found",
+    "pos": [
+     88,
+     75
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast8",
+    "stage": "found",
+    "pos": [
+     102,
+     75
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast9",
+    "stage": "power_1",
+    "pos": [
+     111,
+     77
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast10",
+    "stage": "vehicle_park_1",
+    "pos": [
+     25,
+     14
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast11",
+    "stage": "vehicle_park_1",
+    "pos": [
+     25,
+     40
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast12",
+    "stage": "vehicle_park_1",
+    "pos": [
+     25,
+     66
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast13",
+    "stage": "helipads_1",
+    "pos": [
+     151,
+     47
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast14",
+    "stage": "helipads_1",
+    "pos": [
+     151,
+     63
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast15",
+    "stage": "airfield_1",
+    "pos": [
+     62,
+     103
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast16",
+    "stage": "airfield_1",
+    "pos": [
+     84,
+     103
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast17",
+    "stage": "airfield_1",
+    "pos": [
+     106,
+     103
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast18",
+    "stage": "airfield_1",
+    "pos": [
+     128,
+     103
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast19",
+    "stage": "airfield_2",
+    "pos": [
+     62,
+     179
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast20",
+    "stage": "airfield_2",
+    "pos": [
+     84,
+     179
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast21",
+    "stage": "airfield_2",
+    "pos": [
+     106,
+     179
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast22",
+    "stage": "airfield_2",
+    "pos": [
+     128,
+     179
+    ],
+    "facing": "north"
+   }
+  ]
+ }
 }

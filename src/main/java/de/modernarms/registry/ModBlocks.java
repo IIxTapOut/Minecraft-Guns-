@@ -80,6 +80,16 @@ public final class ModBlocks {
     public static final DeferredBlock<de.modernarms.fob.BoomBarrierBlock> BOOM_BARRIER = REGISTER.registerBlock("boom_barrier",
             de.modernarms.fob.BoomBarrierBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0f, 6.0f)
                     .sound(SoundType.METAL).requiresCorrectToolForDrops());
+    /** Floodlight head for the masts of the base: lit at night while the generator runs. */
+    public static final DeferredBlock<de.modernarms.fob.FloodlightBlock> FLOODLIGHT = REGISTER.registerBlock("floodlight",
+            de.modernarms.fob.FloodlightBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 4.0f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
+                    .lightLevel(s -> s.getValue(de.modernarms.fob.FloodlightBlock.LIT) ? 15 : 0));
+    /** Diesel generator set: the power supply of the base, feeding the floodlights. */
+    public static final DeferredBlock<de.modernarms.fob.GeneratorBlock> GENERATOR = REGISTER.registerBlock("generator",
+            de.modernarms.fob.GeneratorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops()
+                    .lightLevel(s -> s.getValue(de.modernarms.fob.GeneratorBlock.LIT) ? 4 : 0));
     /** Vehicle terminal of the motor pool: builds vehicles into the bays and fits upgrades. */
     public static final DeferredBlock<de.modernarms.fob.VehicleTerminalBlock> VEHICLE_TERMINAL = REGISTER.registerBlock("vehicle_terminal",
             de.modernarms.fob.VehicleTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)

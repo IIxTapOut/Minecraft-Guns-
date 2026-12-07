@@ -81,6 +81,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     /** Vehicle the soldier was told to get into. */
     @Nullable
     private VehicleEntity boardTarget;
+    /** The guard post of the base it stands on (null: not on guard). */
+    @Nullable
+    private String guardPost;
     /** A helicopter it flies sets down at its post instead of hovering over it. */
     private boolean landAtPost;
     private int ammo, grenades = 1;
@@ -259,6 +262,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     public void orderFollow() {
         entityData.set(ORDER, Order.FOLLOW.ordinal());
+        guardPost = null;
         post = null;
         landAtPost = false;
         boardTarget = null;
@@ -267,10 +271,27 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     /** Hold a position (where it stands, or a point it was sent to). */
     public void orderHold(Vec3 at) {
         entityData.set(ORDER, Order.HOLD.ordinal());
+        guardPost = null;
         post = at;
         landAtPost = false;
         boardTarget = null;
         if (!isPassenger() && position().distanceToSqr(at) > 1.5) getNavigation().moveTo(at.x, at.y, at.z, 1.15);
+    }
+
+    /** On guard at a post of the base: holds exactly there, does not leave it to fight. */
+    public void orderGuard(String id, Vec3 at) {
+        orderHold(at);
+        guardPost = id;
+    }
+
+    @Nullable
+    public String guardPost() {
+        return order() == Order.HOLD ? guardPost : null;
+    }
+
+    @Override
+    public double postRadius() {
+        return guardPost() != null ? 1.0 : GunAttackGoal.POST_RADIUS;
     }
 
     public void orderAttack(LivingEntity target) {
@@ -752,6 +773,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         }
         if (landAtPost) tag.putBoolean("LandAtPost", true);
         tag.putInt("Ammo", ammo);
+        if (guardPost != null) tag.putString("GuardPost", guardPost);
         tag.putInt("Grenades", grenades);
         tag.putInt("Rockets", rockets);
         tag.putInt("RadioCooldown", radioCooldown);
@@ -767,6 +789,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         entityData.set(ORDER, "HOLD".equals(tag.getString("Order")) ? 1 : 0);
         post = tag.contains("PostX") ? new Vec3(tag.getDouble("PostX"), tag.getDouble("PostY"), tag.getDouble("PostZ")) : null;
         landAtPost = tag.getBoolean("LandAtPost");
+        guardPost = tag.contains("GuardPost") ? tag.getString("GuardPost") : null;
         ammo = tag.getInt("Ammo");
         grenades = tag.getInt("Grenades");
         rockets = tag.getInt("Rockets");

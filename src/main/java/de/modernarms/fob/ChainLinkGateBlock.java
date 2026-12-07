@@ -31,27 +31,39 @@ public class ChainLinkGateBlock extends FenceGateBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         boolean open = !state.getValue(OPEN);
         if (!level.isClientSide) {
-            Direction along = state.getValue(FACING).getClockWise();
-            Set<BlockPos> seen = new HashSet<>();
-            ArrayDeque<BlockPos> todo = new ArrayDeque<>();
-            todo.add(pos);
-            seen.add(pos);
-            while (!todo.isEmpty() && seen.size() <= MAX_LEAVES) {
-                BlockPos p = todo.poll();
-                BlockState s = level.getBlockState(p);
-                level.setBlock(p, s.setValue(OPEN, open), 10);
-                for (BlockPos n : new BlockPos[]{p.relative(along), p.relative(along.getOpposite()), p.above(), p.below()}) {
-                    if (!seen.contains(n) && level.getBlockState(n).is(this)
-                            && level.getBlockState(n).getValue(FACING).getAxis() == state.getValue(FACING).getAxis()) {
-                        seen.add(n);
-                        todo.add(n);
-                    }
-                }
-            }
-            level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS,
-                    1f, 0.7f + level.getRandom().nextFloat() * 0.1f);
+            setOpen(level, pos, open);
             level.gameEvent(player, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Opens or closes the whole gate the leaf at pos belongs to (nothing if there is no leaf). */
+    public static void setOpen(Level level, BlockPos pos, boolean open) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof ChainLinkGateBlock self)) return;
+        Direction along = state.getValue(FACING).getClockWise();
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> todo = new ArrayDeque<>();
+        todo.add(pos);
+        seen.add(pos);
+        while (!todo.isEmpty() && seen.size() <= MAX_LEAVES) {
+            BlockPos p = todo.poll();
+            BlockState s = level.getBlockState(p);
+            level.setBlock(p, s.setValue(OPEN, open), 10);
+            for (BlockPos n : new BlockPos[]{p.relative(along), p.relative(along.getOpposite()), p.above(), p.below()}) {
+                if (!seen.contains(n) && level.getBlockState(n).is(self)
+                        && level.getBlockState(n).getValue(FACING).getAxis() == state.getValue(FACING).getAxis()) {
+                    seen.add(n);
+                    todo.add(n);
+                }
+            }
+        }
+        level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS,
+                1f, 0.7f + level.getRandom().nextFloat() * 0.1f);
+    }
+
+    public static boolean isOpen(Level level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        return s.getBlock() instanceof ChainLinkGateBlock && s.getValue(OPEN);
     }
 }

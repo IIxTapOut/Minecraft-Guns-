@@ -66,6 +66,11 @@ public interface ArmedMob {
         return null;
     }
 
+    /** How far it may move from its post in a fight (a guard on a tower stays where it stands). */
+    default double postRadius() {
+        return GunAttackGoal.POST_RADIUS;
+    }
+
     /** Ducks behind cover while reloading. */
     default boolean takesCover() {
         return false;

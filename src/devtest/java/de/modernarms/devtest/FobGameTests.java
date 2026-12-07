@@ -179,4 +179,110 @@ public class FobGameTests {
         v.discard();
         h.succeed();
     }
+
+    /** Guards: posts in the plan; a guard holds its post; the gate guard works the drop arm and shuts the gate. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void guardsWorkTheGate(GameTestHelper h) {
+        var plan = FobPlan.get(h.getLevel().getServer());
+        h.assertTrue(plan.posts.size() >= 13 && "ecp".equals(plan.posts.get(0).kind()), "guard posts in the plan");
+        h.assertTrue(plan.ecpBarrier != null && plan.ecpGate != null, "entry control point in the plan");
+        de.modernarms.fob.FobGuards.reset();
+        var lvl = h.getLevel();
+        var boss = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var guard = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+        var gp = h.absoluteVec(new net.minecraft.world.phys.Vec3(12.5, 2, 12.5));
+        guard.moveTo(gp.x, gp.y, gp.z, 0, 0);
+        guard.setOwner(boss);
+        lvl.addFreshEntity(guard);
+        guard.orderGuard("ecp", gp);
+        h.assertTrue("ecp".equals(guard.guardPost()) && guard.postRadius() < 2, "on guard, stays put");
+        // the drop arm (raised) and a gate (open)
+        var post = new net.minecraft.core.BlockPos(6, 2, 10);
+        h.setBlock(post, de.modernarms.registry.ModBlocks.BOOM_BARRIER.get().defaultBlockState()
+                .setValue(de.modernarms.fob.BoomBarrierBlock.FACING, net.minecraft.core.Direction.WEST)
+                .setValue(de.modernarms.fob.BoomBarrierBlock.OPEN, true));
+        for (int y = 1; y <= 3; y++)
+            h.setBlock(post.above(y), net.minecraft.world.level.block.Blocks.END_ROD.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.EndRodBlock.FACING, net.minecraft.core.Direction.UP));
+        var leaf = new net.minecraft.core.BlockPos(1, 2, 1);
+        for (int i = 0; i < 4; i++)
+            h.setBlock(leaf.east(i), de.modernarms.registry.ModBlocks.CHAIN_LINK_GATE.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                    .setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, true));
+        var arm = h.absolutePos(post);
+        var gate = h.absolutePos(leaf);
+        // nobody about: the arm comes down
+        de.modernarms.fob.FobGuards.workTheGate(lvl, guard, arm, gate, 8);
+        h.assertTrue(!h.getBlockState(post).getValue(de.modernarms.fob.BoomBarrierBlock.OPEN), "arm down with nobody about");
+        h.assertTrue(h.getBlockState(leaf).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN), "gate open while quiet");
+        // a comrade walks up: the arm goes up
+        var mate = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+        var mp = h.absoluteVec(new net.minecraft.world.phys.Vec3(7.5, 2, 11.5));
+        mate.moveTo(mp.x, mp.y, mp.z, 0, 0);
+        mate.setOwner(boss);
+        lvl.addFreshEntity(mate);
+        de.modernarms.fob.FobGuards.workTheGate(lvl, guard, arm, gate, 8);
+        h.assertTrue(h.getBlockState(post).getValue(de.modernarms.fob.BoomBarrierBlock.OPEN), "arm up for a friend");
+        // an enemy at the gate: it is shut
+        var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(lvl);
+        var zp = h.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 2, 4.5));
+        z.moveTo(zp.x, zp.y, zp.z, 0, 0);
+        z.setNoAi(true);
+        lvl.addFreshEntity(z);
+        de.modernarms.fob.FobGuards.workTheGate(lvl, guard, arm, gate, 8);
+        for (int i = 0; i < 4; i++)
+            h.assertTrue(!h.getBlockState(leaf.east(i)).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN), "gate shut for the enemy");
+        // stood down: follows again, free to fight anywhere
+        guard.orderFollow();
+        h.assertTrue(guard.guardPost() == null && guard.postRadius() > 2, "stood down");
+        z.discard();
+        mate.discard();
+        guard.discard();
+        de.modernarms.fob.FobGuards.reset();
+        h.succeed();
+    }
+
+    /** Attacks on the base grow with it; an attack brings its squad and crewed enemy vehicles, tracked as a raid. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void baseAttackSquad(GameTestHelper h) {
+        var small = de.modernarms.fob.FobAttacks.strength(1, net.minecraft.world.Difficulty.NORMAL);
+        var big = de.modernarms.fob.FobAttacks.strength(14, net.minecraft.world.Difficulty.HARD);
+        h.assertTrue(small.vehicles().isEmpty() && small.infantry() >= 3, "a young base: a few men on foot");
+        h.assertTrue(big.vehicles().size() == 3 && big.infantry() <= 12 && big.infantry() > small.infantry(), "a big base: more, with vehicles");
+        var lvl = h.getLevel();
+        var r = de.modernarms.fob.FobAttacks.launch(lvl, h.absolutePos(new net.minecraft.core.BlockPos(4, 2, 4)),
+                h.absolutePos(new net.minecraft.core.BlockPos(12, 2, 12)), h.absoluteVec(new net.minecraft.world.phys.Vec3(12, 2, 4)),
+                new de.modernarms.fob.FobAttacks.Strength(3, java.util.List.of(de.modernarms.vehicle.VehicleType.JEEP)));
+        h.assertTrue(r.onBase && r.total == 5, "three on foot and a jeep crew of two: " + r.total);
+        var cars = lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(
+                net.minecraft.core.BlockPos.ZERO)).inflate(40), v -> v.hostile());
+        h.assertTrue(cars.size() == 1 && cars.get(0).getPassengers().size() == 2, "a hostile jeep with its crew");
+        for (var id : r.members) {
+            var e = lvl.getEntity(id);
+            if (e != null) e.discard();
+        }
+        cars.forEach(net.minecraft.world.entity.Entity::discard);
+        h.succeed();
+    }
+
+    /** A floodlight mast: the lamp lights and lights the ground in front of it, and goes dark again. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void floodlightSwitches(GameTestHelper h) {
+        var lvl = h.getLevel();
+        var foot = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 6));
+        de.modernarms.fob.FobLights.mast(lvl, foot, net.minecraft.core.Direction.EAST);
+        var head = foot.above(de.modernarms.fob.FobLights.MAST);
+        h.assertTrue(lvl.getBlockState(head).getBlock() instanceof de.modernarms.fob.FloodlightBlock, "lamp on the mast");
+        de.modernarms.fob.FobLights.set(lvl, head, true);
+        var glow = head.east(de.modernarms.fob.FobLights.REACH).below(de.modernarms.fob.FobLights.MAST - de.modernarms.fob.FobLights.GLOW_Y);
+        h.assertTrue(lvl.getBlockState(head).getValue(de.modernarms.fob.FloodlightBlock.LIT), "lamp lit");
+        h.assertTrue(lvl.getBlockState(head).getLightEmission(lvl, head) == 15, "lamp shines");
+        h.assertTrue(lvl.getBlockState(glow).is(net.minecraft.world.level.block.Blocks.LIGHT), "ground lit");
+        de.modernarms.fob.FobLights.set(lvl, head, false);
+        h.assertTrue(!lvl.getBlockState(head).getValue(de.modernarms.fob.FloodlightBlock.LIT), "lamp dark");
+        h.assertTrue(lvl.getBlockState(glow).isAir(), "ground dark");
+        var plan = FobPlan.get(lvl.getServer());
+        h.assertTrue(plan.masts.size() >= 18 && plan.generators.size() == 2, "masts and generators in the plan");
+        h.succeed();
+    }
 }

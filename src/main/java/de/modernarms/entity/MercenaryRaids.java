@@ -44,17 +44,30 @@ public final class MercenaryRaids {
         public final ServerLevel level;
         public final BlockPos center;
         public final List<UUID> members = new ArrayList<>();
-        public final ServerBossEvent bar = new ServerBossEvent(Component.translatable("event.modernarms.raid"),
-                BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
+        public final ServerBossEvent bar;
         public final int total;
+        /** An attack on the player's base (not a village): a wider area, no Hero of the Village. */
+        public final boolean onBase;
         public int age;
         public boolean finished, won;
 
         Raid(ServerLevel level, BlockPos center, List<MercenaryEntity> squad) {
+            this(level, center, squad, false);
+        }
+
+        public Raid(ServerLevel level, BlockPos center, List<MercenaryEntity> squad, boolean onBase) {
             this.level = level;
             this.center = center;
+            this.onBase = onBase;
+            bar = new ServerBossEvent(Component.translatable(onBase ? "event.modernarms.base_attack" : "event.modernarms.raid"),
+                    BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
             for (MercenaryEntity m : squad) members.add(m.getUUID());
             this.total = squad.size();
+        }
+
+        /** How far from the centre players see the boss bar. */
+        public int reach() {
+            return onBase ? 192 : 96;
         }
 
         public int alive() {
@@ -68,7 +81,7 @@ public final class MercenaryRaids {
 
         void tick() {
             age++;
-            AABB area = new AABB(center).inflate(96);
+            AABB area = new AABB(center).inflate(reach());
             for (ServerPlayer p : level.players()) {
                 boolean near = area.contains(p.position());
                 if (near && !bar.getPlayers().contains(p)) bar.addPlayer(p);
@@ -93,7 +106,12 @@ public final class MercenaryRaids {
         void finish(boolean victory) {
             finished = true;
             won = victory;
-            if (victory) {
+            if (victory && onBase) {
+                for (ServerPlayer p : bar.getPlayers()) {
+                    p.displayClientMessage(Component.translatable("event.modernarms.base_attack.victory").withStyle(ChatFormatting.GREEN), false);
+                    level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1f);
+                }
+            } else if (victory) {
                 for (ServerPlayer p : bar.getPlayers()) {
                     p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 48000, 0, false, false, true));
                     p.displayClientMessage(Component.translatable("event.modernarms.raid.victory").withStyle(ChatFormatting.GREEN), false);
@@ -145,29 +163,11 @@ public final class MercenaryRaids {
         var rnd = level.random;
         long days = level.getDayTime() / 24000L;
         int size = Math.min(8, 3 + level.getDifficulty().getId() + (int) Math.min(3, days / 10));
-        List<MercenaryRole> roles = new ArrayList<>();
-        roles.add(MercenaryRole.OFFICER);
-        roles.add(MercenaryRole.HEAVY);
-        if (size >= 5) roles.add(MercenaryRole.MEDIC);
-        if (size >= 6) roles.add(MercenaryRole.SNIPER);
-        while (roles.size() < size) roles.add(MercenaryRole.RIFLEMAN);
+        List<MercenaryRole> roles = roles(size);
         double angle = rnd.nextDouble() * Math.PI * 2;
         double dist = 36 + rnd.nextInt(12);
         BlockPos base = center.offset((int) (Math.cos(angle) * dist), 0, (int) (Math.sin(angle) * dist));
-        List<MercenaryEntity> squad = new ArrayList<>();
-        for (MercenaryRole role : roles) {
-            BlockPos at = base.offset(rnd.nextInt(7) - 3, 0, rnd.nextInt(7) - 3);
-            at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-            MercenaryEntity m = ModEntities.MERCENARY.get().create(level);
-            if (m == null) continue;
-            m.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
-            m.setRole(role);
-            m.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
-            m.setPersistenceRequired();
-            m.setRaidCenter(center);
-            level.addFreshEntity(m);
-            squad.add(m);
-        }
+        List<MercenaryEntity> squad = squad(level, base, roles, center);
         Raid raid = new Raid(level, center, squad);
         ACTIVE.add(raid);
         for (ServerPlayer p : level.players()) {
@@ -180,6 +180,42 @@ public final class MercenaryRaids {
             }
         }
         return raid;
+    }
+
+    /** The roles of a squad of this size: an officer and a machine gunner always, a medic and a sniper in bigger ones. */
+    public static List<MercenaryRole> roles(int size) {
+        List<MercenaryRole> roles = new ArrayList<>();
+        roles.add(MercenaryRole.OFFICER);
+        roles.add(MercenaryRole.HEAVY);
+        if (size >= 5) roles.add(MercenaryRole.MEDIC);
+        if (size >= 6) roles.add(MercenaryRole.SNIPER);
+        while (roles.size() < size) roles.add(MercenaryRole.RIFLEMAN);
+        return roles;
+    }
+
+    /** Spawns a squad around {@code at} on the ground; it moves in on {@code center}. */
+    public static List<MercenaryEntity> squad(ServerLevel level, BlockPos at0, List<MercenaryRole> roles, BlockPos center) {
+        var rnd = level.random;
+        List<MercenaryEntity> squad = new ArrayList<>();
+        for (MercenaryRole role : roles) {
+            BlockPos at = at0.offset(rnd.nextInt(7) - 3, 0, rnd.nextInt(7) - 3);
+            at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+            MercenaryEntity m = ModEntities.MERCENARY.get().create(level);
+            if (m == null) continue;
+            m.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
+            m.setRole(role);
+            m.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
+            m.setPersistenceRequired();
+            m.setRaidCenter(center);
+            level.addFreshEntity(m);
+            squad.add(m);
+        }
+        return squad;
+    }
+
+    /** Starts tracking a raid made elsewhere (an attack on the base). */
+    public static void track(Raid r) {
+        ACTIVE.add(r);
     }
 
     private MercenaryRaids() {}

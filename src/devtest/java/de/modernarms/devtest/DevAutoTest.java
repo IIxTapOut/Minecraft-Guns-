@@ -4321,6 +4321,115 @@ public final class DevAutoTest {
                 LOG.info("stages now {}", de.modernarms.fob.FobManager.stages(lvl));
             }));
         }
+        // guards: a squad sent to the posts from the situation table; then an enemy turns up at the main gate
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int i = 0; i < 14; i++) {
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                BlockPos gat = de.modernarms.fob.FobManager.world(lvl, 88 + (i % 7) * 2, 0, 30 + (i / 7) * 2);
+                s.moveTo(gat.getX() + 0.5, gat.getY(), gat.getZ() + 0.5, 0, 0);
+                s.setOwner(sp);
+                s.setRole(de.modernarms.entity.SoldierRole.values()[i % 2]);
+                lvl.addFreshEntity(s);
+            }
+            LOG.info("guards posted {} of {} posts", de.modernarms.fob.FobGuards.assign(sp), de.modernarms.fob.FobGuards.usable(lvl).size());
+        }));
+        for (int k = 0; k < 40; k++) step(20, mc -> {});
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var g : de.modernarms.fob.FobGuards.guards(lvl))
+                LOG.info("guard {} at {} off post by {}", g.guardPost(), g.blockPosition(),
+                        String.format("%.1f", g.position().distanceTo(g.holdPosition())));
+            var z = net.minecraft.world.entity.EntityType.PILLAGER.create(lvl);
+            BlockPos zat = de.modernarms.fob.FobManager.world(lvl, 95, 0, -12);
+            z.moveTo(zat.getX() + 0.5, zat.getY(), zat.getZ() + 0.5, 0, 0);
+            z.setNoAi(true);
+            z.setInvulnerable(true);
+            lvl.addFreshEntity(z);
+            LOG.info("gate before the enemy open={}", de.modernarms.fob.ChainLinkGateBlock.isOpen(lvl, de.modernarms.fob.FobManager.world(lvl, 95, 0, 4)));
+        }));
+        step(40, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            LOG.info("gate with the enemy open={}", de.modernarms.fob.ChainLinkGateBlock.isOpen(lvl, de.modernarms.fob.FobManager.world(lvl, 95, 0, 4)));
+            BlockPos c = de.modernarms.fob.FobManager.world(lvl, 95, 5, 24), t = de.modernarms.fob.FobManager.world(lvl, 100, 1, 6);
+            look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+        }));
+        step(60, mc -> shot(mc, "fob_45gate_guard"));
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.getEntitiesOfClass(net.minecraft.world.entity.monster.Pillager.class, sp.getBoundingBox().inflate(200)).forEach(e -> e.discard());
+            BlockPos c = de.modernarms.fob.FobManager.world(lvl, 40, 12, 16), t = de.modernarms.fob.FobManager.world(lvl, 32, 6, 7);
+            look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+        }));
+        step(60, mc -> shot(mc, "fob_46tower_guard"));
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos c = de.modernarms.fob.FobManager.world(lvl, 106, 3, 16), t = de.modernarms.fob.FobManager.world(lvl, 102, 1, 11);
+            look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+        }));
+        step(60, mc -> shot(mc, "fob_47booth"));
+        // power supply: the generator yard, the masts going up, the base by night
+        step(10, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "power_1")));
+        for (int k = 0; k < 30; k++) step(20, mc -> {});
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            LOG.info("power built {}", de.modernarms.fob.FobManager.stages(lvl).contains("power_1"));
+            lvl.setDayTime(18000);
+        }));
+        for (int k = 0; k < 12; k++) step(20, mc -> {});
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var plan = de.modernarms.fob.FobPlan.get(lvl.getServer());
+            int up = 0, lit = 0;
+            for (var m : plan.masts) {
+                var st = lvl.getBlockState(de.modernarms.fob.FobManager.world(lvl, m.x(), de.modernarms.fob.FobLights.MAST, m.z()));
+                if (st.getBlock() instanceof de.modernarms.fob.FloodlightBlock) {
+                    up++;
+                    if (st.getValue(de.modernarms.fob.FloodlightBlock.LIT)) lit++;
+                }
+            }
+            LOG.info("floodlights up {} lit {} of {}", up, lit, plan.masts.size());
+        }));
+        int[][] views4 = {
+                {95, 14, 50, 95, 0, 30},        // the crossroads by night
+                {111, 6, 66, 108, 0, 76},       // the generator yard
+                {95, 6, 24, 95, 0, 6},          // the main gate by night
+                {95, 20, 90, 95, 0, 110},       // the apron by night
+        };
+        String[] names4 = {"48night_cross", "49generators", "50night_gate", "51night_apron"};
+        for (int v = 0; v < views4.length; v++) {
+            int[] w = views4[v];
+            String n = "fob_" + names4[v];
+            step(10, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                BlockPos c = de.modernarms.fob.FobManager.world(lvl, w[0], w[1], w[2]);
+                BlockPos t = de.modernarms.fob.FobManager.world(lvl, w[3], w[4], w[5]);
+                look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+            }));
+            step(90, mc -> shot(mc, n));
+        }
+        // an attack on the base (by day): the squad and the vehicles come at the front, the guards fight from their posts
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            var r = de.modernarms.fob.FobAttacks.attack(lvl);
+            LOG.info("attack on the base: {} men", r.total);
+        }));
+        for (int k = 0; k < 20; k++) step(20, mc -> {});
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos c = de.modernarms.fob.FobManager.world(lvl, 95, 22, 20), t = de.modernarms.fob.FobManager.world(lvl, 95, 0, -40);
+            look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+        }));
+        step(80, mc -> shot(mc, "fob_52attack"));
+        for (int k = 0; k < 30; k++) step(20, mc -> {});
+        step(10, mc -> server(mc, sp -> {
+            for (var r : de.modernarms.entity.MercenaryRaids.active())
+                if (r.onBase) LOG.info("attack after a minute: {} of {} left", r.alive(), r.total);
+            LOG.info("gate during the attack open={}", de.modernarms.fob.ChainLinkGateBlock.isOpen(sp.serverLevel(),
+                    de.modernarms.fob.FobManager.world(sp.serverLevel(), 95, 0, 4)));
+        }));
+        step(80, mc -> shot(mc, "fob_53attack_later"));
         int[][] views3 = {
                 {124, 14, 34, 142, 0, 55},      // the helipads
                 {95, 70, 40, 95, 0, 125},       // the airfield from the air

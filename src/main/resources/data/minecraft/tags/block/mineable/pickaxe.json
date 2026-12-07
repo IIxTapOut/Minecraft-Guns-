@@ -25,6 +25,8 @@
     "modernarms:vehicle_terminal",
     "modernarms:concrete_plate",
     "modernarms:paving_stones",
-    "modernarms:boom_barrier"
+    "modernarms:boom_barrier",
+    "modernarms:floodlight",
+    "modernarms:generator"
   ]
 }

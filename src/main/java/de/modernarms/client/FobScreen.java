@@ -77,6 +77,19 @@ public class FobScreen extends Screen {
             b.active = state == 1 && affordable(r) && !data.getBoolean("busy");
             addRenderableWidget(b);
         }
+        if (data.getBoolean("founded")) {
+            int y = guardsY();
+            Button send = Button.builder(Component.translatable("screen.modernarms.fob.guards.send"),
+                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#guards")))
+                    .bounds(left + W - 84 - 124, y, 120, 20).build();
+            send.active = data.getInt("guards") < data.getInt("posts");
+            Button off = Button.builder(Component.translatable("screen.modernarms.fob.guards.recall"),
+                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#recall")))
+                    .bounds(left + W - 84, y, 80, 20).build();
+            off.active = data.getInt("guards") > 0;
+            addRenderableWidget(send);
+            addRenderableWidget(off);
+        }
         if (pages() > 1) {
             int y = top + PER_PAGE * ROW + 4;
             Button prev = Button.builder(Component.literal("<"), b -> {
@@ -92,6 +105,11 @@ public class FobScreen extends Screen {
             addRenderableWidget(prev);
             addRenderableWidget(next);
         }
+    }
+
+    /** The row of the guard buttons, under the help line. */
+    private int guardsY() {
+        return top() + PER_PAGE * ROW + (pages() > 1 ? 30 : 6) + 14;
     }
 
     private static Item item(String id) {
@@ -160,6 +178,9 @@ public class FobScreen extends Screen {
             g.drawCenteredString(font, (page + 1) + " / " + pages(), width / 2, top + PER_PAGE * ROW + 10, 0xFFCCCCCC);
         g.drawCenteredString(font, Component.translatable("screen.modernarms.fob.help"), width / 2,
                 top + PER_PAGE * ROW + (pages() > 1 ? 30 : 6), 0xFF999999);
+        if (data.getBoolean("founded"))
+            g.drawString(font, Component.translatable("screen.modernarms.fob.guards", data.getInt("guards"), data.getInt("posts")),
+                    left, guardsY() + 6, 0xFFE8C547);
     }
 
     @Override

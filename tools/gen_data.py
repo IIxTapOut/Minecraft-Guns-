@@ -1583,6 +1583,10 @@ for key, de, en, tip in [
     ('mercenaryRaids', 'Söldner-Überfälle', 'Mercenary raids', 'Söldnertrupps überfallen ab und zu das Dorf, in dem du dich aufhältst.'),
     ('raidChance', 'Überfall-Wahrscheinlichkeit', 'Raid chance',
      'Chance je 30 Sekunden im Dorf, dass ein Überfall beginnt (höchstens einer alle 3 Tage).'),
+    ('baseAttacks', 'Angriffe auf die Basis', 'Attacks on the base',
+     'Söldner greifen ab und zu deinen Stützpunkt an – nur, während du dort bist.'),
+    ('baseAttackDays', 'Tage zwischen Angriffen', 'Days between attacks',
+     'Durchschnittliche Spieltage zwischen zwei Angriffen auf die Basis (der erste frühestens einen Tag nach der Gründung).'),
     ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
     ('supplyDropDays', 'Tage zwischen Abwürfen', 'Days between drops', 'Durchschnittliche Spieltage zwischen zwei Abwürfen.'),
     ('soldierLimit', 'Soldaten pro Spieler', 'Soldiers per player', 'Wie viele angeworbene Soldaten du gleichzeitig befehligen kannst.'),
@@ -2047,12 +2051,16 @@ shaped('fob_command', ['PMP', 'S S'], {'P': 'minecraft:paper', 'M': 'minecraft:m
 shaped('t_wall_base', ['C', 'C', 'S'], {'C': 'minecraft:smooth_stone', 'S': 'minecraft:stone_slab'}, M('t_wall_base'), 2)
 shaped('t_wall', ['C', 'C'], {'C': 'minecraft:smooth_stone'}, M('t_wall'), 2)
 shaped('boom_barrier', ['RER', ' I '], {'R': 'minecraft:red_dye', 'E': 'minecraft:end_rod', 'I': I}, M('boom_barrier'))
+shaped('floodlight', ['IGI', ' I '], {'I': I, 'G': 'minecraft:glowstone'}, M('floodlight'))
+shaped('generator', ['OFO', 'OPO', 'III'], {'O': M('olive_metal'), 'F': 'minecraft:furnace', 'P': 'minecraft:piston', 'I': I},
+       M('generator'))
 shaped('chain_link_gate', ['IFI', 'IFI'], {'I': I, 'F': M('chain_link_fence')}, M('chain_link_gate'), 2)
 shaped('vehicle_terminal', ['IGI', 'IRI', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
                                                    'O': M('olive_metal')}, M('vehicle_terminal'))
 FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corrugated_metal', 'corrugated_metal_stairs',
               'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command',
-              't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier']
+              't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier',
+              'floodlight', 'generator']
 for b in FOB_SIMPLE:
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -2075,7 +2083,7 @@ def merge_tag(path, values):
 merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
     'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
     'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base',
-    'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier')])
+    'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier', 'floodlight', 'generator')])
 merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
 merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command')])
 merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
@@ -2165,6 +2173,8 @@ FOB = {
                                               'Levelled first: runway 175 × 15, 4 shelters, stands, tower – build aircraft'),
     'block.modernarms.chain_link_gate': ('Maschendrahttor', 'Chain-Link Gate'),
     'block.modernarms.boom_barrier': ('Schranke', 'Drop-Arm Barrier'),
+    'block.modernarms.floodlight': ('Flutlicht', 'Floodlight'),
+    'block.modernarms.generator': ('Stromaggregat', 'Generator Set'),
     'block.modernarms.concrete_plate': ('Betonplatte', 'Concrete Road Plate'),
     'block.modernarms.paving_stones': ('Pflastersteine', 'Paving Stones'),
     'fob.modernarms.building.airfield_2': ('Flugfeld Stufe 2', 'Airfield Level 2'),
@@ -2197,9 +2207,27 @@ FOB = {
     'message.modernarms.fob.service.repair_arm': ('Reparatur + Aufmunitionieren … Zustand %s %%, Tank %s %%', 'Repairing + re-arming … hull %s %%, tank %s %%'),
     'message.modernarms.fob.service.fuel_arm': ('Tanken + Aufmunitionieren … Zustand %s %%, Tank %s %%', 'Refuelling + re-arming … hull %s %%, tank %s %%'),
     'message.modernarms.fob.service.repair_fuel_arm': ('Reparatur + Tanken + Aufmunitionieren … Zustand %s %%, Tank %s %%', 'Repairing + refuelling + re-arming … hull %s %%, tank %s %%'),
+    'screen.modernarms.fob.guards': ('Wachen: %s von %s Posten besetzt', 'Guards: %s of %s posts manned'),
+    'screen.modernarms.fob.guards.send': ('Wachen aufstellen', 'Post guards'),
+    'screen.modernarms.fob.guards.recall': ('Abziehen', 'Stand down'),
+    'message.modernarms.fob.guard.guards': ('%s Soldaten auf Wache geschickt', '%s soldiers sent to guard posts'),
+    'message.modernarms.fob.guard.recall': ('%s Wachen abgezogen – sie folgen dir wieder', '%s guards stood down - they follow you again'),
+    'message.modernarms.fob.guard.shut': ('Torwache: Feind am Tor – Haupttor geschlossen', 'Gate guard: enemy at the gate - main gate shut'),
+    'message.modernarms.fob.guard.open': ('Torwache: Lage ruhig – Haupttor wieder offen', 'Gate guard: all quiet - main gate open again'),
+    'event.modernarms.base_attack': ('Angriff auf die Basis', 'Attack on the base'),
+    'event.modernarms.base_attack.start': ('Funk: Feindkräfte im Anmarsch aus %s – %s Mann zu Fuß, %s Fahrzeuge!',
+                                           'Radio: enemy forces approaching from the %s - %s on foot, %s vehicles!'),
+    'event.modernarms.base_attack.victory': ('Der Angriff auf die Basis wurde abgewehrt.', 'The attack on the base has been beaten off.'),
+    'fob.modernarms.dir.north': ('Norden', 'north'),
+    'fob.modernarms.dir.east': ('Osten', 'east'),
+    'fob.modernarms.dir.south': ('Süden', 'south'),
+    'fob.modernarms.dir.west': ('Westen', 'west'),
     'message.modernarms.fob.service.heal': ('Sanitätsstation: Du wirst versorgt', 'Aid station: you are being treated'),
     'message.modernarms.workshop.crated': ('%s ist verladen und liegt im Inventar – auf Wasser setzen (Rechtsklick)',
                                            '%s is loaded up and in your inventory – put it on water (right-click)'),
+    'fob.modernarms.building.power': ('Stromversorgung', 'Power Supply'),
+    'fob.modernarms.building.power.desc': ('Generatorhof hinter der Sanität, Flutlichtmasten an Toren, Kreuzungen, Park, Landeplätzen, Vorfeld',
+                                           'Generator yard behind the aid station, floodlight masts at gates, crossroads, park, helipads, apron'),
     'fob.modernarms.building.retrofit': ('Basis nachrüsten', 'Retrofit the Base'),
     'fob.modernarms.building.retrofit.desc': ('Für ältere Basen: Betonwege, Torflügel am Haupttor, funktionierende Schranke',
                                               'For older bases: concrete roads, main gate leaves, a working drop arm'),

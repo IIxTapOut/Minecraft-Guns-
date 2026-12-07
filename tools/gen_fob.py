@@ -380,10 +380,7 @@ def core_perimeter():
             p.set(x, 0, za + 2, HESCO)
             p.set(x, 1, za + 2, HESCO)
     # guard towers
-    towers = [((xa + 1, za + 1), 'south'), ((xb - 5, za + 1), 'south'), ((xa + 1, zb - 5), 'north'),
-              ((xb - 5, zb - 5), 'north'), ((xa + 1, 40), 'east'), ((xb - 5, 40), 'west'),
-              ((GATE_X - 11, za + 1), 'south'), ((GATE_X + 7, za + 1), 'south')]
-    for (x, z), side in towers:
+    for (x, z), side in core_towers():
         guard_tower(p, x, z, side)
     # fighting positions between the towers, just behind the fence
     for z in (22, 60):
@@ -392,6 +389,17 @@ def core_perimeter():
     for x in (60, 130):
         fighting_position(p, x - 2, zb - 3, x + 2, zb - 1, 'south')
     return p
+
+
+def core_towers():
+    """The guard towers of the camp fence: (x0, z0) of the 5x5 footprint and the side of the door."""
+    xa, za, xb, zb = FENCE['x0'], FENCE['z0'], FENCE['x1'], FENCE['z1']
+    return [((xa + 1, za + 1), 'south'), ((xb - 5, za + 1), 'south'), ((xa + 1, zb - 5), 'north'),
+            ((xb - 5, zb - 5), 'north'), ((xa + 1, 40), 'east'), ((xb - 5, 40), 'west'),
+            ((GATE_X - 11, za + 1), 'south'), ((GATE_X + 7, za + 1), 'south')]
+
+
+ECP_BOOTH = (GATE_X + 5, FENCE['z0'] + 6)   # x0, z0 of the guard booth at the entry control point
 
 
 def core_ecp():
@@ -405,7 +413,7 @@ def core_ecp():
     for x in range(GATE_X + 2, GATE_X + 4):
         p.set(x, 0, za + 6, 'andesite_wall')
     # guard booth: a small concrete hut with windows all round, sandbags in front, a flat roof
-    bx0, bz0 = GATE_X + 5, za + 6
+    bx0, bz0 = ECP_BOOTH
     concrete_building(p, bx0, bz0, bx0 + 3, bz0 + 3, 3)
     for z in (bz0 + 1, bz0 + 2):
         p.set(bx0, 1, z, 'glass_pane')
@@ -1200,6 +1208,48 @@ def terminal_front():
     return img
 
 
+def floodlight_tex(on):
+    """Floodlight face: a grid of LED cells behind glass in a dark bezel; lit they glow white-yellow."""
+    img = Image.new('RGBA', (16, 16), (48, 50, 52, 255))
+    px = img.load()
+    r = tex(140 + on)
+    for y in range(2, 14):
+        for x in range(2, 14):
+            cell = (x - 2) % 3 != 2 and (y - 2) % 3 != 2
+            if on:
+                c = (255, 250, 215) if cell else (230, 222, 170)
+            else:
+                c = (150, 158, 162) if cell else (96, 100, 104)
+            j = r.randint(-6, 6)
+            px[x, y] = (min(255, c[0] + j), min(255, c[1] + j), min(255, c[2] + j), 255)
+    return img
+
+
+def generator_front(on):
+    """Diesel generator set: an olive enclosure with louvres, a control panel with gauges and a running lamp."""
+    img = Image.new('RGBA', (16, 16), (84, 92, 58, 255))
+    px = img.load()
+    r = tex(150)
+    for y in range(16):
+        for x in range(16):
+            j = r.randint(-5, 5)
+            px[x, y] = (84 + j, 92 + j, 58 + j, 255)
+    for y in range(2, 14, 2):                       # louvres
+        for x in range(1, 8):
+            px[x, y] = (40, 44, 30, 255)
+    for y in range(3, 11):                          # panel
+        for x in range(9, 15):
+            px[x, y] = (30, 32, 30, 255)
+    for x, y in ((10, 5), (13, 5)):                 # gauges
+        px[x, y] = (230, 230, 220, 255)
+        px[x + 1, y] = (200, 60, 50, 255)
+    px[11, 8] = (80, 255, 90, 255) if on else (40, 70, 40, 255)
+    px[12, 8] = (80, 255, 90, 255) if on else (40, 70, 40, 255)
+    for x in range(1, 15):                          # skid at the bottom
+        px[x, 15] = (40, 40, 40, 255)
+    return img
+
+
 def t_wall_tex():
     """Precast concrete: light grey with a fine grain, darker form-tie dots, rain streaks, a joint at the edges."""
     r = tex(91)
@@ -1394,6 +1444,36 @@ def blocks():
         f'facing={f},open={o}': {'model': f'{MOD}:block/boom_barrier'}
         for f in ('north', 'east', 'south', 'west') for o in ('false', 'true')}})
     gi.wjson('models/item/boom_barrier.json', {'parent': f'{MOD}:block/boom_barrier'})
+    # floodlight: a lamp head on a bracket that sits on top of a mast; lit or dark
+    box6 = lambda a, b, t, front=None: {'from': a, 'to': b, 'faces': {d: {'texture': front if (front and d == 'north') else t}
+                                                                    for d in ('north', 'south', 'east', 'west', 'up', 'down')}}
+    for on in (False, True):
+        name = 'floodlight_on' if on else 'floodlight'
+        gi.save_block_tex(name, floodlight_tex(on))
+        gi.wjson(f'models/block/{name}.json', {
+            'parent': 'minecraft:block/block',
+            'textures': {'particle': 'minecraft:block/iron_block', 'h': 'minecraft:block/gray_concrete',
+                         'f': f'{MOD}:block/{name}', 'm': 'minecraft:block/iron_block'},
+            'elements': [box6([7, 0, 7], [9, 4, 9], '#m'),                       # stem
+                         box6([2, 4, 6], [14, 6, 10], '#m'),                      # bracket
+                         box6([1, 6, 3], [15, 15, 11], '#h', '#f'),               # head, the lamp face to the front
+                         box6([0, 14, 2], [16, 16, 12], '#h')]})                  # visor
+    gi.wjson('blockstates/floodlight.json', {'variants': {
+        f'facing={f},lit={l}': ({'model': f'{MOD}:block/floodlight' + ('_on' if l == 'true' else ''), 'y': y} if y else
+                                {'model': f'{MOD}:block/floodlight' + ('_on' if l == 'true' else '')})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in ('false', 'true')}})
+    gi.wjson('models/item/floodlight.json', {'parent': f'{MOD}:block/floodlight_on'})
+    # diesel generator set: front panel with gauges, olive sides; the running lamp shows when it runs
+    for on in (False, True):
+        name = 'generator_on' if on else 'generator'
+        gi.save_block_tex(name + '_front', generator_front(on))
+        gi.wjson(f'models/block/{name}.json', {'parent': 'minecraft:block/orientable', 'textures': {
+            'front': f'{MOD}:block/{name}_front', 'side': f'{MOD}:block/olive_metal', 'top': f'{MOD}:block/olive_metal'}})
+    gi.wjson('blockstates/generator.json', {'variants': {
+        f'facing={f},lit={l}': ({'model': f'{MOD}:block/generator' + ('_on' if l == 'true' else ''), 'y': y} if y else
+                                {'model': f'{MOD}:block/generator' + ('_on' if l == 'true' else '')})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in ('false', 'true')}})
+    gi.wjson('models/item/generator.json', {'parent': f'{MOD}:block/generator_on'})
     # vehicle terminal: an olive console with a screen on the front
     gi.save_block_tex('vehicle_terminal_front', terminal_front())
     gi.wjson('models/block/vehicle_terminal.json', {'parent': 'minecraft:block/orientable', 'textures': {
@@ -2000,6 +2080,54 @@ def retrofit(level=1):
     return p
 
 
+POWER_YARD = (104, 74, 117, 77)         # generator yard behind the aid station, between the back track and the fence
+GENERATORS = [(106, 0, 75), (109, 0, 75)]
+# floodlight masts (plan x, z, the way the lamp points, the stage whose ground they stand on); put up at run time
+# (FobLights) once the power supply stands - and for later stages as soon as those are built
+MASTS = [(90, 12, 'east', 'found'), (100, 14, 'west', 'found'),            # inside the main gate
+         (89, 39, 'east', 'found'), (101, 39, 'west', 'found'),            # the crossroads
+         (37, 39, 'east', 'found'), (126, 39, 'west', 'found'),            # the ends of the cross road, the vehicle lot
+         (88, 75, 'east', 'found'), (102, 75, 'west', 'found'),            # the back gate
+         (111, 77, 'north', 'power_1'),                                    # the generator yard
+         (25, 14, 'west', 'vehicle_park_1'), (25, 40, 'west', 'vehicle_park_1'), (25, 66, 'west', 'vehicle_park_1'),
+         (151, 47, 'west', 'helipads_1'), (151, 63, 'west', 'helipads_1'),
+         (62, 103, 'south', 'airfield_1'), (84, 103, 'south', 'airfield_1'), (106, 103, 'south', 'airfield_1'),
+         (128, 103, 'south', 'airfield_1')]
+MASTS += [(x, MIRROR_Z - z, 'north', 'airfield_2') for (x, z, f, st) in MASTS if st == 'airfield_1']
+
+
+def power(level=1):
+    """Stromversorgung: a fenced generator yard behind the aid station - two diesel generator sets with their
+    exhausts, a fuel tank, a warning sign. The floodlight masts round the base are put up with it (FobLights)."""
+    p = Piece('power_%d' % level, 91)
+    x0, z0, x1, z1 = POWER_YARD
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            p.set(x, -1, z, PLATE)
+            for y in range(0, 4):
+                p.set(x, y, z, 'air')
+    for z in range(z0, z1 + 1):
+        for x in (x0 - 1, x1 + 1):
+            p.set(x, 0, z, CHAIN)
+            p.set(x, 1, z, CHAIN)
+    for (x, y, z) in GENERATORS:
+        p.set(x, 0, z, M('generator'), {'facing': 'north', 'lit': 'false'})
+        p.set(x + 1, 0, z, M('olive_metal'))
+        p.set(x, 0, z + 1, M('olive_metal'))
+        p.set(x + 1, 0, z + 1, M('olive_metal'))
+        p.set(x + 1, 1, z + 1, 'iron_bars')                 # exhaust stack
+        p.set(x + 1, 2, z + 1, 'iron_bars')
+        p.set(x, 1, z, M('olive_metal_slab'))
+        p.set(x + 1, 1, z, M('olive_metal_slab'))
+        p.set(x, 1, z + 1, M('olive_metal_slab'))
+    for x in range(113, 116):                                  # fuel tank on its saddle
+        for z in (75, 76):
+            p.set(x, 0, z, 'polished_andesite')
+            p.set(x, 1, z, M('olive_metal'))
+    p.set(x0, 0, z0, 'spruce_sign', {'rotation': '8'}, sign_nbt(['STROM', 'Aggregate', '', 'Lebensgefahr!'], 'red'))
+    return p
+
+
 BUILDINGS = [
     {'id': 'motor_pool_1', 'name': 'motor_pool', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 256, 'minecraft:iron_ingot': 48, 'minecraft:glass': 16, 'minecraft:redstone': 8}},
@@ -2025,6 +2153,10 @@ BUILDINGS = [
               'minecraft:glistering_melon_slice': 2}},
     {'id': 'ammo_1', 'name': 'ammo', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 160, 'minecraft:dirt': 128, 'minecraft:iron_ingot': 24, 'minecraft:gunpowder': 16}},
+    # power supply: a generator yard; floodlight masts at the gates, crossroads, park, helipads and flight line
+    {'id': 'power_1', 'name': 'power', 'requires': ['found'],
+     'cost': {'minecraft:cobblestone': 96, 'minecraft:iron_ingot': 40, 'minecraft:redstone': 16,
+              'minecraft:glowstone': 16, 'minecraft:coal': 32, 'minecraft:piston': 2}},
     # for a base founded with an older version: the new roads, gate leaves and drop arm (new bases have them)
     {'id': 'retrofit_1', 'name': 'retrofit', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 8, 'minecraft:red_dye': 2, 'minecraft:stone_bricks': 32}},
@@ -2057,6 +2189,7 @@ def plan():
         'vehicle_park_1': ['vehicle_park_1'],
         'depot_1': ['depot_1'], 'ammo_1': ['ammo_1'], 'medical_1': ['medical_1'],
         'retrofit_1': ['retrofit_1'],
+        'power_1': ['power_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -2105,13 +2238,30 @@ def plan():
          'area': flat(s[:4] for s in spots['airfield_2'][len(spots['airfield_1']):])},
         {'stage': 'medical_1', 'does': ['heal'], 'area': [mX0 + 2, mZ0 + 1, mX1 - 4, mZ1 - 1]},
     ]
+    # guard posts (FobGuards): where a soldier on guard stands - in the booth at the entry control point, then on the
+    # platforms of the towers (y 6: on the platform slab at 5); a post counts only while its tower stands
+    bx0, bz0 = ECP_BOOTH
+    posts = [{'id': 'ecp', 'stage': 'found', 'kind': 'ecp', 'pos': [bx0 + 2, 0, bz0 + 1]}]
+    for i, ((x, z), _) in enumerate(core_towers()):
+        posts.append({'id': f'tower{i + 1}', 'stage': 'found', 'kind': 'tower', 'pos': [x + 2, 6, z + 2]})
+    fx0, fz0, fx1, fz1 = af['fence']
+    for lv, zt in ((1, fz1 - 5), (2, MIRROR_Z - fz0 - 5)):
+        for k, xt in enumerate((fx0 + 1, fx1 - 5)):
+            posts.append({'id': f'airfield{lv}_{k + 1}', 'stage': f'airfield_{lv}', 'kind': 'tower',
+                          'pos': [xt + 2, 6, zt + 2]})
+    # the entry control point: the post of the drop arm, a leaf of the main gate, what the guard watches
+    ecp = {'barrier': [GATE_X + 4, 1, bz0 + 1], 'gate': [GATE_X, 0, FENCE['z0']], 'watch': 32}
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2),
                      'park': list(PARK)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots,
            # stages a base founded now has from the start (they bring older bases up to date)
-           'with_found': ['retrofit_1'], 'services': services}
+           'with_found': ['retrofit_1'], 'services': services,
+           'posts': posts, 'ecp': ecp,
+           'power': {'stage': 'power_1', 'generators': [list(g) for g in GENERATORS],
+                     'masts': [{'id': f'mast{i + 1}', 'stage': st, 'pos': [x, z], 'facing': f}
+                               for i, (x, z, f, st) in enumerate(MASTS)]}}
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, 'plan.json'), 'w') as f:
         json.dump(out, f, indent=1)
@@ -2121,6 +2271,6 @@ if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
                   helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
-                  retrofit()):
+                  retrofit(), power()):
         print(piece.name, piece.save(), 'blocks')
     plan()

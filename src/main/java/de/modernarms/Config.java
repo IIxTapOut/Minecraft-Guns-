@@ -53,6 +53,13 @@ public final class Config {
             .comment("Chance per 30 seconds spent in a village that a raid starts (at most one per player every 3 days)")
             .defineInRange("raidChance", 0.04, 0.0, 1.0);
 
+    public static final ModConfigSpec.BooleanValue BASE_ATTACKS = BUILDER
+            .comment("Mercenaries now and then attack your base (only while you are there)")
+            .define("baseAttacks", true);
+    public static final ModConfigSpec.IntValue BASE_ATTACK_DAYS = BUILDER
+            .comment("Average in-game days between two attacks on the base")
+            .defineInRange("baseAttackDays", 3, 1, 30);
+
     public static final ModConfigSpec.BooleanValue SUPPLY_DROPS = BUILDER
             .comment("A supply crate is airdropped near each player every few in-game days")
             .define("supplyDrops", true);

@@ -52,6 +52,22 @@ public final class FobPlan {
 
     public final List<Service> services = new ArrayList<>();
 
+    /** A guard post: where a soldier on guard stands (plan x, y, z), once its stage is built; kind ecp or tower. */
+    public record Post(String id, String stage, String kind, int[] pos) {}
+
+    public final List<Post> posts = new ArrayList<>();
+    /** The entry control point: the post of the drop arm and a leaf of the main gate (plan x, y, z), how far it looks. */
+    public int[] ecpBarrier, ecpGate;
+    public int ecpWatch = 32;
+
+    /** A floodlight mast: plan x, z, the way its lamp points, the stage whose ground it stands on. */
+    public record Mast(String id, String stage, int x, int z, String facing) {}
+
+    /** The power supply: its stage, the generator sets (plan x, y, z), the floodlight masts. */
+    public String powerStage = "power_1";
+    public final List<int[]> generators = new ArrayList<>();
+    public final List<Mast> masts = new ArrayList<>();
+
     /** Stages a base founded now has from the start (retrofits that bring older bases up to date). */
     public final List<String> withFound = new ArrayList<>();
 
@@ -88,6 +104,28 @@ public final class FobPlan {
                     List<String> does = new ArrayList<>();
                     sv.getAsJsonArray("does").forEach(j -> does.add(j.getAsString()));
                     p.services.add(new Service(sv.get("stage").getAsString(), does, ints(sv.getAsJsonArray("area"))));
+                }
+                if (o.has("posts")) for (var el : o.getAsJsonArray("posts")) {
+                    JsonObject po = el.getAsJsonObject();
+                    p.posts.add(new Post(po.get("id").getAsString(), po.get("stage").getAsString(),
+                            po.get("kind").getAsString(), ints(po.getAsJsonArray("pos"))));
+                }
+                if (o.has("ecp")) {
+                    JsonObject e = o.getAsJsonObject("ecp");
+                    p.ecpBarrier = ints(e.getAsJsonArray("barrier"));
+                    p.ecpGate = ints(e.getAsJsonArray("gate"));
+                    p.ecpWatch = e.get("watch").getAsInt();
+                }
+                if (o.has("power")) {
+                    JsonObject pw = o.getAsJsonObject("power");
+                    p.powerStage = pw.get("stage").getAsString();
+                    pw.getAsJsonArray("generators").forEach(j -> p.generators.add(ints(j.getAsJsonArray())));
+                    for (var el : pw.getAsJsonArray("masts")) {
+                        JsonObject m = el.getAsJsonObject();
+                        int[] xz = ints(m.getAsJsonArray("pos"));
+                        p.masts.add(new Mast(m.get("id").getAsString(), m.get("stage").getAsString(), xz[0], xz[1],
+                                m.get("facing").getAsString()));
+                    }
                 }
                 if (o.has("with_found")) o.getAsJsonArray("with_found").forEach(j -> p.withFound.add(j.getAsString()));
                 if (o.has("buildings")) for (var el : o.getAsJsonArray("buildings")) {

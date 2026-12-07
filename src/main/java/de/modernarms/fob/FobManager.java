@@ -68,6 +68,10 @@ public final class FobManager {
         final Set<String> stages = new LinkedHashSet<>();
         final Set<String> levelled = new LinkedHashSet<>();
         @Nullable Job job;
+        /** Game time from which the next attack on the base may come (0: not set yet). */
+        long nextAttack;
+        /** Floodlight masts put up so far (FobLights): a mast taken down is not put up again. */
+        final Set<String> masts = new LinkedHashSet<>();
 
         static Data load(CompoundTag t, HolderLookup.Provider reg) {
             Data d = new Data();
@@ -78,6 +82,8 @@ public final class FobManager {
             t.getList("stages", Tag.TAG_STRING).forEach(s -> d.stages.add(s.getAsString()));
             t.getList("levelled", Tag.TAG_STRING).forEach(s -> d.levelled.add(s.getAsString()));
             if (t.contains("job")) d.job = Job.load(t.getCompound("job"));
+            d.nextAttack = t.getLong("nextAttack");
+            t.getList("masts", Tag.TAG_STRING).forEach(x -> d.masts.add(x.getAsString()));
             return d;
         }
 
@@ -94,6 +100,10 @@ public final class FobManager {
             levelled.forEach(x -> l.add(StringTag.valueOf(x)));
             t.put("levelled", l);
             if (job != null) t.put("job", job.save());
+            t.putLong("nextAttack", nextAttack);
+            ListTag m = new ListTag();
+            masts.forEach(x -> m.add(StringTag.valueOf(x)));
+            t.put("masts", m);
             return t;
         }
     }
@@ -772,6 +782,12 @@ public final class FobManager {
         t.putBoolean("founded", d.founded);
         t.putBoolean("busy", d.job != null);
         t.putInt("baseY", d.baseY);
+        if (d.founded) {
+            int mine = 0;
+            for (var g : FobGuards.guards(level)) if (g.commandedBy(p)) mine++;
+            t.putInt("guards", mine);
+            t.putInt("posts", FobGuards.usable(level).size());
+        }
         ListTag list = new ListTag();
         for (FobPlan.Building b : plan.buildings) {
             CompoundTag e = new CompoundTag();
@@ -805,6 +821,13 @@ public final class FobManager {
         if (!level.getBlockState(table).is(de.modernarms.registry.ModBlocks.FOB_COMMAND.get())
                 || p.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(table)) > TABLE_REACH * TABLE_REACH) return;
         Data d = data(level);
+        if (id.startsWith("#")) {
+            if (!d.founded) return;
+            int n = "#guards".equals(id) ? FobGuards.assign(p) : FobGuards.recall(p);
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.guard." + id.substring(1), n), true);
+            openMenu(p, table);
+            return;
+        }
         FobPlan plan = FobPlan.get(level.getServer());
         FobPlan.Building b = plan.building(id);
         if (b == null) return;
