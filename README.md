@@ -856,7 +856,8 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   Die großen Schiebetüren der Kabine stehen offen.
 * **Plätze:** 2 Piloten im geschützten Cockpit, ein **Türschütze** hinter dem Cockpit, 8 Soldaten auf den
   Sitzen der Kabine. Neben einem Soldaten als Pilot steigst du mit **Schleichen + Rechtsklick** (leere Hand)
-  direkt als Schütze ein.
+  direkt als Schütze ein. Fliegst du selbst, setzt sich der erste Soldat, der zusteigt, an die Tür-MGs (vor den
+  Copilotensitz) und schießt selbstständig auf eure Gegner – mal aus der linken, mal aus der rechten Tür.
 * **Tür-MGs:** In jedem Schützenfenster hängt ein **M240 (7,62 mm)** an einer Lafette. Der Schütze schaut einfach
   zur Seite: nach rechts schießt das rechte MG, nach links das linke (der Schütze wechselt mit). Jedes MG schwenkt
   von schräg vorn bis schräg hinten, quer über die Nase oder das Heck geht es nicht. Kein Visier – gezielt wird

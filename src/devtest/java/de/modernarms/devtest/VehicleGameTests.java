@@ -1137,7 +1137,7 @@ public class VehicleGameTests {
         var r = level.getRecipeManager().byKey(ModernArms.id("transport_helicopter"));
         VehicleType t = VehicleType.TRANSPORT_HELICOPTER;
         h.assertTrue(r.isPresent() && r.get().value().getResultItem(level.registryAccess()).is(ModItems.VEHICLES.get(t).get()), "recipe");
-        h.assertTrue(t.aircraft && t.doorGuns && t.seats.size() == 11 && t.gunnerSeat == 2, "two pilots, a door gunner, eight troops");
+        h.assertTrue(t.aircraft && t.doorGuns && t.seats.size() == 11 && t.gunnerSeat == 1 && t.crewSeats == 3, "two pilots, a door gunner, eight troops");
         // nose to the west: the left door looks at the backstop
         VehicleEntity v = spawn(h, t, new Vec3(4.5, 2, 4.5), 90f);
         v.setFuel(100f);
@@ -1148,11 +1148,11 @@ public class VehicleGameTests {
         Mob[] troops = new Mob[5];
         h.runAfterDelay(10, () -> {
             pilot.startRiding(v, true);
+            gunner.startRiding(v, true);
             Mob copilot = EntityType.VILLAGER.create(level);
             copilot.moveTo(v.position());
             level.addFreshEntity(copilot);
             copilot.startRiding(v, true);
-            gunner.startRiding(v, true);
             for (int i = 0; i < 4; i++) {
                 troops[i] = EntityType.VILLAGER.create(level);
                 troops[i].moveTo(v.position());

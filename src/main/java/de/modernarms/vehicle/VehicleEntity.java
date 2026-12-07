@@ -2273,8 +2273,7 @@ public class VehicleEntity extends Entity {
     private void dismountTroops(Player p) {
         List<Entity> back = new java.util.ArrayList<>();
         List<Entity> all = getPassengers();
-        int crew = type.gunnerSeat >= 0 ? type.gunnerSeat + 1 : 1;
-        for (int i = crew; i < all.size(); i++) back.add(all.get(i));
+        for (int i = type.crewSeats; i < all.size(); i++) back.add(all.get(i));
         if (back.isEmpty()) {
             p.displayClientMessage(Component.translatable("message.modernarms.vehicle.dismount.none"), true);
             return;
@@ -2887,7 +2886,7 @@ public class VehicleEntity extends Entity {
     /** Chance that a bullet aimed at this rider is stopped by the vehicle (door plates, gun shield, hull). */
     public float crewCover(LivingEntity rider) {
         int seat = getPassengers().indexOf(rider);
-        if (seat >= 0 && seat < type.enclosedSeats) return 1f;
+        if (seat >= 0 && seat < type.enclosedSeats && seat != type.openSeat) return 1f;
         if (type.tracked) return 0.2f; // riding on the deck: the hull shields from below, not much else
         if (!has(VehicleUpgrade.JEEP_ARMOR)) return 0f;
         return seat <= 1 ? 0.6f : 0.4f;
@@ -2896,7 +2895,7 @@ public class VehicleEntity extends Entity {
     /** Whether this rider sits inside the hull (not drawn, cannot be hit). */
     public boolean enclosed(Entity rider) {
         int seat = getPassengers().indexOf(rider);
-        return seat >= 0 && seat < type.enclosedSeats;
+        return seat >= 0 && seat < type.enclosedSeats && seat != type.openSeat;
     }
 
     /**

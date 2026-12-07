@@ -167,6 +167,52 @@ public class SoldierGameTests {
         }));
     }
 
+    /**
+     * UH-60 with the commander at the controls: the soldier who climbs in after him takes the door guns (not the
+     * co-pilot's seat) and works them on his own - the left gun at a husk to the south, then the right one at a husk
+     * to the north.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 400)
+    public static void soldierWorksTheDoorGuns(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity v = ModEntities.VEHICLES.get(VehicleType.TRANSPORT_HELICOPTER).get().create(h.getLevel());
+        Vec3 vp = h.absoluteVec(new Vec3(4.5, 2, 5.5));
+        v.moveTo(vp.x, vp.y, vp.z, 90f, 0f);   // nose to the west: left door faces south
+        v.initNew();
+        h.getLevel().addFreshEntity(v);
+        ServerPlayer p = commander(h, new Vec3(2.5, 2, 1.5));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.AMMO.get(de.modernarms.gun.Caliber.C762X51).get(), 64));
+        v.interact(p, InteractionHand.MAIN_HAND);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        int ammo = v.getAmmo(VehicleWeapon.DOOR_GUN);
+        h.assertTrue(ammo > 0, "door gun ammo loaded");
+        p.startRiding(v, true);
+        SoldierEntity s = soldier(h, p, SoldierRole.RIFLEMAN, new Vec3(4.5, 2, 8.5));
+        s.startRiding(v, true);
+        h.assertTrue(v.getControllingPassenger() == p && v.gunner() == s && v.weaponOf(s) == VehicleWeapon.DOOR_GUN,
+                "commander flies, the soldier is on the door guns: " + v.getPassengers());
+        h.assertTrue(!v.enclosed(s), "the door gunner sits at his open window");
+        Mob south = husk(h, new Vec3(4.5, 2, 10.5));
+        s.orderAttack(south);
+        int[] phase = {0};
+        int[] left = {0};
+        h.succeedWhen(() -> {
+            if (phase[0] == 0) {
+                h.assertTrue(!south.isAlive(), "south husk down");
+                h.assertTrue(v.doorSide() == -1, "with the left gun");
+                left[0] = v.getAmmo(VehicleWeapon.DOOR_GUN);
+                h.assertTrue(left[0] < ammo, "fired");
+                Mob north = husk(h, new Vec3(4.5, 2, 0.5));
+                s.orderAttack(north);
+                phase[0] = 1;
+            }
+            h.assertTrue(v.doorSide() == 1, "turned to the right gun");
+            h.assertTrue(v.getAmmo(VehicleWeapon.DOOR_GUN) < left[0], "the right gun fired");
+            h.assertTrue(h.getLevel().getEntitiesOfClass(Mob.class, v.getBoundingBox().inflate(12),
+                    e -> e.getType() == EntityType.HUSK && e.isAlive()).isEmpty(), "north husk down");
+        });
+    }
+
     /** The medic patches up its wounded commander and stops the bleeding. */
     @GameTest(template = RANGE, timeoutTicks = 200)
     public static void medicTreatsTheCommander(GameTestHelper h) {
