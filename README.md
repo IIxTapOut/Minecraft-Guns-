@@ -121,6 +121,12 @@ Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
   Ziel, etwas ruhigere Hand), feuern nur noch kurze Stöße mit längeren Pausen und rennen bei stärkerem Beschuss in
   die nächste Deckung. Wer auf sie schießt, wird zu ihrem Ziel – auch hinter einer Mauer, solange sie nicht gerade
   einen sichtbaren Gegner bekämpfen. Kreativ-Spieler und Verbündete lassen sie in Ruhe.
+* **Treffer im Gefecht:** Wer angeschossen wird und schon etwas abbekommen hat (unter 70 % Leben), springt
+  erst aus der Schusslinie in die nächste Deckung und kämpft dann weiter.
+* **Flankieren:** Geht ein Gegner hinter Deckung in Stellung, während mindestens zwei auf ihn angesetzt sind,
+  arbeitet sich **einer** seitlich um ihn herum zu einer Stelle mit freier Sicht. Die anderen bleiben vorn in
+  Stellung, gehen in die Hocke und warten, bis der Gegner sich zeigt, statt alle zugleich hinzurennen.
+  Das machen Söldner genauso – Vorsicht, wenn mehrere dich hinter einer Mauer festnageln.
 
 ### Ego-Ansicht und Nachladen
 * Beide Arme halten die Waffe (mit deinem eigenen Skin): Schusshand am Griff, Stützhand am
@@ -377,6 +383,13 @@ Eigene Truppen statt Söldner: In der **Kaserne** wirbst du Soldaten für Smarag
 * Soldaten greifen Monster und alles an, was dich oder sie angreift, laden nach, gehen beim Nachladen in
   Deckung und werfen Granaten. Beim Halten bleiben sie in der Nähe ihres Postens. Sie treffen weder dich noch
   einander (Querschläger und Splitter ausgenommen) und heilen sich außerhalb des Gefechts langsam.
+* **Verwundete:** Fällt ein Soldat im Gefecht unter 30 % seiner Lebenspunkte, geht er **verwundet zu Boden**
+  (liegt flach, kleineres Ziel, kann weder kämpfen noch laufen; du bekommst einen Hinweis). Der nächste Kamerad
+  in bis zu 24 Blöcken (gern auch der Sanitäter) rennt hin, **zieht ihn
+  rückwärts aus der Schusslinie** (weg von dem, der ihn getroffen hat, wenn möglich hinter Deckung), kniet sich
+  hin und verbindet ihn: Blutung gestillt, zurück auf die Hälfte seiner Lebenspunkte (der **Sanitäter** bringt
+  ihn auf 80 %). Dann steht er auf und macht weiter. Kommt niemand, verbindet er sich nach 20 ruhigen Sekunden
+  selbst.
 * **Fahrzeuge:** aufgesessene Soldaten bedienen Waffenstationen (Geschütz, MG, Bordkanone) und schießen aus
   offenen Sitzen. Steigst du in ein Fahrzeug, in dem nur Soldaten sitzen, übernimmst du mit Rechtsklick das
   Steuer und sie verteilen sich auf die übrigen Plätze.
@@ -1107,7 +1120,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=stage3` MP5SD (neben der MP5) und M110 in Hand, Visier und beim Nachladen, `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=parachute` Absprung mit Fallschirm und Söldner, die aus einem Hubschrauber springen, `-Pscene=explosives` Panzerminen, C4 an Mauer und Panzer, Funkzünder und eine Mine unter dem Panzer, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
+  `-Pscene=stage3` MP5SD (neben der MP5) und M110 in Hand, Visier und beim Nachladen, `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=parachute` Absprung mit Fallschirm und Söldner, die aus einem Hubschrauber springen, `-Pscene=explosives` Panzerminen, C4 an Mauer und Panzer, Funkzünder und eine Mine unter dem Panzer, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden, `-Pscene=soldierai` ein verwundeter Soldat wird vom Sanitäter aus der Schusslinie gezogen und verbunden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,

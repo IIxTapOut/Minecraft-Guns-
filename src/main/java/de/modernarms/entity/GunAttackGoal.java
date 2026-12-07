@@ -34,6 +34,18 @@ public class GunAttackGoal extends Goal {
     /** Ticks a pinned-down mob keeps low after the last round cracked past. */
     public static final int KEEP_LOW = 40;
     private boolean strafeLeft, strafeBack;
+    /** Flanking: where it is heading to get a shot at a target that hides from the rest, ticks left, and when it may try again. */
+    @org.jetbrains.annotations.Nullable
+    private Vec3 flankTo;
+    private int flankTime, flankCooldown;
+    /** When it was last hurt (to dive for cover after a hit). */
+    private int lastHurt;
+    /** Out of sight this long (ticks) while a friend fights the same target: one of them works round its flank. */
+    public static final int FLANK_AFTER = 12;
+    /** While a friend flanks, the others hold the front this long (ticks of not seeing the target) before closing in. */
+    public static final int HOLD_FRONT = 140;
+    /** One flanker per target at a time. */
+    private static final java.util.Map<LivingEntity, PathfinderMob> FLANKERS = new java.util.WeakHashMap<>();
 
     public GunAttackGoal(ArmedMob armed) {
         this.armed = armed;
@@ -70,6 +82,7 @@ public class GunAttackGoal extends Goal {
 
     @Override
     public void stop() {
+        endFlank();
         crouch(false);
         keepLow = coverRun = 0;
         mob.setAggressive(false);
@@ -124,7 +137,19 @@ public class GunAttackGoal extends Goal {
                 cooldown = Math.max(cooldown, 15);
             }
         }
-        if (!mob.isPassenger() && reload <= 0 && coverRun <= 0) move(dist, sees, band);
+        // hit while fighting in the open: off the line of fire first, then fight on
+        if (mob.getLastHurtByMobTimestamp() != lastHurt) {
+            lastHurt = mob.getLastHurtByMobTimestamp();
+            if (mob.tickCount - lastHurt < 2 && coverCooldown <= 0 && coverRun <= 0 && flankTo == null && !mob.isPassenger()
+                    && armed.takesCover() && mob.getHealth() < mob.getMaxHealth() * 0.7f) {
+                coverCooldown = 100 + mob.getRandom().nextInt(60);
+                if (seekCover()) coverRun = 30;
+            }
+        }
+        if (flankCooldown > 0) flankCooldown--;
+        if (flank(sees, dist)) {
+            // working round the side: no shooting from the hip on the run, it fires once it has the target in view
+        } else if (!mob.isPassenger() && reload <= 0 && coverRun <= 0) move(dist, sees, band);
         if (coverRun > 0 && mob.getNavigation().isDone()) coverRun = 0;
 
         // grenade: flush out a target hiding behind cover, or now and then at a group
@@ -214,7 +239,12 @@ public class GunAttackGoal extends Goal {
                 return;
             }
         }
-        if (!sees || dist > band[1]) {
+        if (!sees && unseenTime < HOLD_FRONT && friendFlanking()) {
+            // a friend is working round the side: hold the front, keep low and wait for the target to show
+            mob.getNavigation().stop();
+            mob.getMoveControl().strafe(0, 0);
+            crouch(true);
+        } else if (!sees || dist > band[1]) {
             mob.getMoveControl().strafe(0, 0);
             mob.getNavigation().moveTo(target, 1.0);
         } else if (dist < band[0]) {
@@ -231,6 +261,112 @@ public class GunAttackGoal extends Goal {
             }
             mob.getMoveControl().strafe(strafeBack ? -0.3f : 0.1f, strafeLeft ? 0.45f : -0.45f);
         }
+    }
+
+    /**
+     * The target has gone to ground and a friend is still on it: one of them (only one per target) works round to
+     * the side, to a spot from which it can see the target, while the others keep it busy from the front.
+     * @return whether it is flanking right now (then it moves itself)
+     */
+    private boolean flank(boolean sees, double dist) {
+        if (flankTo != null) {
+            if (sees || --flankTime <= 0 || mob.position().distanceToSqr(flankTo) < 2.0 * 2.0 || mob.isPassenger()) {
+                endFlank();
+                flankCooldown = 160 + mob.getRandom().nextInt(80);
+                return false;
+            }
+            if (mob.getNavigation().isDone() && !mob.getNavigation().moveTo(flankTo.x, flankTo.y, flankTo.z, 1.2)) {
+                endFlank();
+                flankCooldown = 100;
+                return false;
+            }
+            return true;
+        }
+        if (sees || unseenTime < FLANK_AFTER || flankCooldown > 0 || reload > 0 || coverRun > 0 || mob.isPassenger()
+                || armed.post() != null || armed.sniper() || dist > 40) return false;
+        PathfinderMob other = FLANKERS.get(target);
+        if (other != null && other != mob && other.isAlive() && other.getTarget() == target) return false;
+        if (!friendOnTarget()) return false;
+        Vec3 to = flankPoint(dist);
+        flankCooldown = 60;
+        if (to == null || !mob.getNavigation().moveTo(to.x, to.y, to.z, 1.2)) return false;
+        mob.getMoveControl().strafe(0, 0);
+        crouch(false);
+        flankTo = to;
+        flankTime = 200;
+        FLANKERS.put(target, mob);
+        return true;
+    }
+
+    private void endFlank() {
+        if (target != null && FLANKERS.get(target) == mob) FLANKERS.remove(target);
+        if (flankTo != null) mob.getNavigation().stop();
+        flankTo = null;
+    }
+
+    private boolean friendFlanking() {
+        PathfinderMob f = FLANKERS.get(target);
+        return f != null && f != mob && f.isAlive() && f.getTarget() == target;
+    }
+
+    /** Ticks the target has been out of sight (for tests). */
+    public int unseen() {
+        return unseenTime;
+    }
+
+    /** Heading round a target's flank right now (for tests). */
+    public boolean flanking() {
+        return flankTo != null;
+    }
+
+    /** Another fighter of its own kind is engaging the same target. */
+    private boolean friendOnTarget() {
+        for (PathfinderMob m : mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(32),
+                m -> m != mob && m.getClass() == mob.getClass() && m.isAlive() && m.getTarget() == target))
+            return true;
+        return false;
+    }
+
+    /** A spot off to one side of the target, at fighting distance, on open ground, with a clear view of it. */
+    private Vec3 flankPoint(double dist) {
+        Vec3 t = target.position();
+        Vec3 dir = mob.position().subtract(t).multiply(1, 0, 1);
+        if (dir.lengthSqr() < 1e-4) return null;
+        dir = dir.normalize();
+        double r = net.minecraft.util.Mth.clamp(dist, 5, 16);
+        int first = mob.getRandom().nextBoolean() ? 1 : -1;
+        Vec3 eye = target.getEyePosition();
+        for (double rr : new double[] {r, r * 0.65}) {
+            for (int side : new int[] {first, -first}) {
+                for (double deg : new double[] {75, 100, 50}) {
+                    double a = Math.toRadians(deg * side);
+                    Vec3 d = new Vec3(dir.x * Math.cos(a) - dir.z * Math.sin(a), 0, dir.x * Math.sin(a) + dir.z * Math.cos(a));
+                    Vec3 spot = ground(t.add(d.scale(rr)));
+                    if (spot == null) continue;
+                    var hit = mob.level().clip(new ClipContext(spot.add(0, mob.getEyeHeight(), 0), eye, ClipContext.Block.COLLIDER,
+                            ClipContext.Fluid.NONE, mob));
+                    if (hit.getType() == HitResult.Type.MISS) return spot;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Somewhere to stand at this spot, not far above or below the mob: solid ground with room for it to stand. */
+    @org.jetbrains.annotations.Nullable
+    private Vec3 ground(Vec3 at) {
+        var level = mob.level();
+        int x = net.minecraft.util.Mth.floor(at.x), z = net.minecraft.util.Mth.floor(at.z), y0 = net.minecraft.util.Mth.floor(mob.getY());
+        for (int dy = 3; dy >= -5; dy--) {
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(x, y0 + dy, z);
+            if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) continue;
+            if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+            net.minecraft.core.BlockPos below = p.below();
+            var floor = level.getBlockState(below);
+            if (floor.isFaceSturdy(level, below, net.minecraft.core.Direction.UP) && !floor.is(net.minecraft.world.level.block.Blocks.BARRIER))
+                return new Vec3(x + 0.5, p.getY(), z + 0.5);
+        }
+        return null;
     }
 
     /** Keeps low (crouched: a smaller target, a steadier aim) or stands up again. */

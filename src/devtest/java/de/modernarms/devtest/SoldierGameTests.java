@@ -213,6 +213,94 @@ public class SoldierGameTests {
         });
     }
 
+    /**
+     * Shot down to a third of his health in a fight, a soldier goes down wounded and lies still; a comrade runs over,
+     * drags him away from the husk that hit him and patches him up, and he gets back on his feet.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 500)
+    public static void woundedSoldierIsDraggedOutAndPatchedUp(GameTestHelper h) {
+        ServerPlayer p = commander(h, new Vec3(1.5, 2, 1.5));
+        Mob husk = husk(h, new Vec3(4.5, 2, 10.5));
+        husk.setInvulnerable(true);
+        SoldierEntity casualty = soldier(h, p, SoldierRole.RIFLEMAN, new Vec3(4.5, 2, 7.5));
+        SoldierEntity buddy = soldier(h, p, SoldierRole.RIFLEMAN, new Vec3(2.5, 2, 2.5));
+        casualty.setHealth(10f);
+        casualty.hurt(h.getLevel().damageSources().mobAttack(husk), 3f);
+        casualty.setDeltaMovement(Vec3.ZERO); // (no knock-back slide: the test watches him lie still)
+        h.assertTrue(casualty.wounded() && casualty.getPose() == net.minecraft.world.entity.Pose.SWIMMING, "down wounded: " + casualty.getHealth());
+        h.assertTrue(casualty.getBbHeight() < 1f, "lying flat");
+        double startGap = casualty.distanceTo(husk);
+        Vec3 start = casualty.position();
+        boolean[] dragged = {false};
+        h.onEachTick(() -> {
+            if (casualty.wounded() && casualty.position().distanceTo(start) > 1.5) dragged[0] = true;
+        });
+        h.runAfterDelay(4, () -> h.assertTrue(casualty.wounded() && casualty.position().distanceTo(start) < 0.5,
+                "lies still where he fell until someone gets to him"));
+        h.runAfterDelay(5, () -> h.succeedWhen(() -> {
+            h.assertTrue(dragged[0], "dragged out");
+            h.assertTrue(!casualty.wounded() && casualty.getPose() != net.minecraft.world.entity.Pose.SWIMMING, "back on his feet");
+            h.assertTrue(casualty.getHealth() >= casualty.getMaxHealth() * SoldierEntity.RECOVERED_AT - 0.01f, "patched up: " + casualty.getHealth());
+            h.assertTrue(casualty.distanceTo(husk) > startGap + 1.5, "further from the husk: " + casualty.distanceTo(husk) + " vs " + startGap);
+        }));
+    }
+
+    /** Down with nobody to fetch him: once it has been quiet for a while he bandages himself and gets up. */
+    @GameTest(template = RANGE, timeoutTicks = SoldierEntity.SELF_AID + 60)
+    public static void woundedSoldierAloneBandagesHimself(GameTestHelper h) {
+        ServerPlayer p = commander(h, new Vec3(1.5, 2, 1.5));
+        Mob husk = husk(h, new Vec3(4.5, 2, 10.5));
+        SoldierEntity s = soldier(h, p, SoldierRole.RIFLEMAN, new Vec3(4.5, 2, 5.5));
+        husk.discard();
+        s.setHealth(8f);
+        s.hurt(h.getLevel().damageSources().mobAttack(husk), 1f);
+        h.assertTrue(s.wounded(), "down");
+        h.runAfterDelay(SoldierEntity.SELF_AID - 20, () -> h.assertTrue(s.wounded(), "still down before"));
+        h.runAfterDelay(SoldierEntity.SELF_AID - 19, () -> h.succeedWhen(() -> {
+            h.assertTrue(!s.wounded(), "up again");
+            h.assertTrue(s.getHealth() >= s.getMaxHealth() * SoldierEntity.RECOVERED_AT - 0.01f, "bandaged");
+        }));
+    }
+
+    /**
+     * A husk behind a wall: of two soldiers on it, one (only one) works round the side of the wall to get a shot,
+     * the other stays on the front.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 300)
+    public static void soldiersFlankATargetBehindCover(GameTestHelper h) {
+        for (int x = 1; x < 8; x++)
+            for (int y = 2; y < 5; y++) h.setBlock(new BlockPos(x, y, 8), net.minecraft.world.level.block.Blocks.OBSIDIAN);
+        ServerPlayer p = commander(h, new Vec3(0.5, 2, 0.5));
+        Mob husk = husk(h, new Vec3(4.5, 2, 9.5));
+        husk.setInvulnerable(true);
+        SoldierEntity a = soldier(h, p, SoldierRole.RIFLEMAN, new Vec3(3.5, 2, 3.5));
+        SoldierEntity b = soldier(h, p, SoldierRole.RIFLEMAN, new Vec3(5.5, 2, 3.5));
+        a.orderAttack(husk);
+        b.orderAttack(husk);
+        boolean[] seen = {false};
+        Vec3 startA = a.position(), startB = b.position();
+        double[] frontMoved = {0};
+        int[] maxUnseen = {0};
+        long[] firstUnseen = {-1};
+        h.onEachTick(() -> {
+            boolean fa = a.attackGoal().flanking(), fb = b.attackGoal().flanking();
+            h.assertTrue(!(fa && fb), "never both at once");
+            if (fa || fb) seen[0] = true;
+            maxUnseen[0] = Math.max(maxUnseen[0], Math.max(a.attackGoal().unseen(), b.attackGoal().unseen()));
+            if (maxUnseen[0] >= 12 && firstUnseen[0] < 0) firstUnseen[0] = h.getTick();
+            // the one not flanking holds the front meanwhile
+            if (fa) frontMoved[0] = Math.max(frontMoved[0], b.position().distanceTo(startB));
+            if (fb) frontMoved[0] = Math.max(frontMoved[0], a.position().distanceTo(startA));
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(frontMoved[0] < 2.5, "the other one held the front: moved " + frontMoved[0]);
+            h.assertTrue(seen[0], "one of them goes round the flank: a " + a.position() + " sees " + a.getSensing().hasLineOfSight(husk)
+                    + " target " + (a.getTarget() == husk) + ", b " + b.position() + " sees " + b.getSensing().hasLineOfSight(husk) + " t" + h.getTick() + " max unseen " + maxUnseen[0] + " at " + firstUnseen[0]);
+            SoldierEntity f = a.getZ() > b.getZ() ? a : b;
+            h.assertTrue(Math.abs(f.getX() - 4.5) > 3 || f.getZ() > 8, "round the end of the wall: " + f.position());
+        });
+    }
+
     /** The medic patches up its wounded commander and stops the bleeding. */
     @GameTest(template = RANGE, timeoutTicks = 200)
     public static void medicTreatsTheCommander(GameTestHelper h) {

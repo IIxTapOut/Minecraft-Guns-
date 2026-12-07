@@ -1551,6 +1551,18 @@ for code in ('de_de', 'en_us'):
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
 
+# ---------------------------------------------------------------- soldier AI: wounded, rescue, flanking
+SOLDIER_AI = {
+    'message.modernarms.soldier.wounded': ('%s ist verwundet!', '%s is down!'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in SOLDIER_AI.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
 # ---------------------------------------------------------------- soldier roles: anti-tank, engineer, radio operator
 sounds['radio_call'] = {'subtitle': f'subtitles.{MOD}.radio_call', 'sounds': [{'name': f'{MOD}:soldier/radio_call', 'attenuation_distance': 24}]}
 write(f'assets/{MOD}/sounds.json', sounds)
@@ -1714,13 +1726,17 @@ MANUAL = {
         '• Pionier – repariert Fahrzeuge und Geschütze\n• Funker – fordert Mörserfeuer auf ferne Gegner an\n'
         'Mit dem Funkgerät befiehlst du: folgen, halten, vorrücken, angreifen, aufsitzen, absitzen. '
         'Rechtsklick auf einen Soldaten wechselt zwischen folgen und halten. Soldaten fahren und fliegen auch Fahrzeuge '
-        'und bedienen deren Waffen.',
+        'und bedienen deren Waffen.\n'
+        'Schwer getroffene Soldaten gehen verwundet zu Boden: ein Kamerad zieht sie aus der Schusslinie und verbindet sie. '
+        'Hält sich ein Gegner hinter Deckung, geht einer seitlich herum, die anderen bleiben vorn.',
         'Recruit soldiers for emeralds at the barracks:\n'
         '• Rifleman – the all-rounder\n• Machine gunner – pins enemies down\n• Marksman – hits from far away\n'
         '• Medic – patches up the wounded\n• Anti-tank – RPG for crewed enemy vehicles\n'
         '• Engineer – repairs vehicles and guns\n• Radio operator – calls mortar fire on distant enemies\n'
         'Give orders with the field radio: follow, hold, advance, attack, mount up, dismount. '
-        'Right-click a soldier to switch between follow and hold. Soldiers drive and fly vehicles too and man their guns.'),
+        'Right-click a soldier to switch between follow and hold. Soldiers drive and fly vehicles too and man their guns.\n'
+        'Badly hit soldiers go down wounded: a comrade drags them out of the line of fire and patches them up. '
+        'When an enemy holds out behind cover, one of them works round the flank while the others hold the front.'),
     'manual.modernarms.ch.vehicles': ('Fahrzeuge', 'Vehicles'),
     'manual.modernarms.ch.vehicles.text': (
         'Vom Geländewagen über MRAP, Schützen- und Kampfpanzer bis zu Booten. Rechtsklick steigt ein, WASD fährt, die '

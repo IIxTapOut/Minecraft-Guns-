@@ -32,6 +32,16 @@ public class SoldierRenderer extends HumanoidMobRenderer<SoldierEntity, SoldierR
         return e.isCrouching() ? new net.minecraft.world.phys.Vec3(0, -0.125, 0) : super.getRenderOffset(e, pt);
     }
 
+    /** Down wounded: lying on his back on the ground. */
+    @Override
+    protected void setupRotations(SoldierEntity e, com.mojang.blaze3d.vertex.PoseStack pose, float bob, float bodyYaw, float pt, float scale) {
+        super.setupRotations(e, pose, bob, bodyYaw, pt, scale);
+        if (e.wounded() && e.deathTime <= 0) {
+            pose.translate(0f, 0.15f, 0f);
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90f));
+        }
+    }
+
     @Override
     public ResourceLocation getTextureLocation(SoldierEntity e) {
         return TEX[e.role().ordinal()];
@@ -49,6 +59,11 @@ public class SoldierRenderer extends HumanoidMobRenderer<SoldierEntity, SoldierR
             if (e.gun() != null) rightArmPose = e.isAggressive() ? ArmPose.CROSSBOW_HOLD : ArmPose.ITEM;
             crouching = e.isCrouching();
             super.prepareMobModel(e, limbSwing, limbSwingAmount, partial);
+            if (e.wounded()) {
+                // lying still on his back, not crawling
+                swimAmount = 0f;
+                rightArmPose = ArmPose.EMPTY;
+            }
         }
     }
 }

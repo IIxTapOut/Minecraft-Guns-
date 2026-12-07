@@ -107,6 +107,27 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     /** Ticks from the call to the first impact, and between impacts; no shell lands this close to a friend. */
     public static final int STRIKE_DELAY = 60, STRIKE_INTERVAL = 8;
     public static final double DANGER_CLOSE = 12;
+    /** Below this share of its health a soldier hit in a fight goes down wounded; at this share it is back on its feet. */
+    public static final float WOUNDED_AT = 0.3f, RECOVERED_AT = 0.5f;
+    /** Left alone this long (ticks) without being hit again, a wounded soldier patches himself up. */
+    public static final int SELF_AID = 400;
+    /** How far a soldier goes to fetch a wounded comrade, and how far it drags him away from the threat. */
+    public static final double RESCUE_RADIUS = 24, DRAG_DISTANCE = 10;
+
+    /** The gunfight goal (for tests: flanking, cover). */
+    private GunAttackGoal attackGoal;
+
+    public GunAttackGoal attackGoal() {
+        return attackGoal;
+    }
+
+    /** Down wounded: lies on the ground, cannot fight or move until a comrade drags him out and patches him up. */
+    private boolean wounded;
+    /** Ticks since the wounded soldier was last hit. */
+    private int woundedQuiet;
+    /** The comrade on the way to drag him out (only one at a time). */
+    @Nullable
+    SoldierEntity rescuer;
 
     public SoldierEntity(EntityType<? extends SoldierEntity> type, Level level) {
         super(type, level);
@@ -327,18 +348,21 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     @Override
     protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
         var d = super.getDefaultDimensions(pose);
+        if (pose == net.minecraft.world.entity.Pose.SWIMMING) return d.scale(1f, 0.3f); // down wounded, lying flat
         return pose == net.minecraft.world.entity.Pose.CROUCHING ? d.scale(1f, 0.82f) : d;
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new WoundedGoal(this));
+        goalSelector.addGoal(1, new RescueGoal(this));
         goalSelector.addGoal(1, new MedicGoal(this));
         goalSelector.addGoal(1, new RepairGoal(this));
         goalSelector.addGoal(2, new AntiTankGoal(this));
         goalSelector.addGoal(2, new CrewGunGoal(this, false, (m, e) -> allied(m, e)));
         goalSelector.addGoal(2, new BoardGoal(this));
-        goalSelector.addGoal(3, new GunAttackGoal(this));
+        goalSelector.addGoal(3, attackGoal = new GunAttackGoal(this));
         goalSelector.addGoal(5, new HoldGoal(this));
         goalSelector.addGoal(6, new FollowGoal(this));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10f));
@@ -359,12 +383,67 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         super.aiStep();
         if (level().isClientSide) return;
         if (medicCooldown > 0) medicCooldown--;
+        if (wounded) tickWounded();
         // patches itself up between fights
         if (getTarget() == null && tickCount % 50 == 0 && getHealth() < getMaxHealth()) heal(1f);
         if (getTarget() != null && (!getTarget().isAlive() || allied(this, getTarget()))) setTarget(null);
         if (rocketCooldown > 0) rocketCooldown--;
         if (role() == SoldierRole.ANTI_TANK && rockets < MAX_ROCKETS && getTarget() == null && tickCount % ROCKET_RESUPPLY == 0) rockets++;
         if (role() == SoldierRole.RADIO) tickRadio();
+    }
+
+    // ------------------------------------------------------------------ wounded
+
+    /** Down wounded (on every side: the pose is synced). */
+    public boolean wounded() {
+        return level().isClientSide ? getPose() == net.minecraft.world.entity.Pose.SWIMMING && !isInWaterOrBubble() : wounded;
+    }
+
+    public void setWounded(boolean on) {
+        if (wounded == on) return;
+        wounded = on;
+        woundedQuiet = 0;
+        setPose(on ? net.minecraft.world.entity.Pose.SWIMMING : net.minecraft.world.entity.Pose.STANDING);
+        getNavigation().stop();
+        if (!on) rescuer = null;
+        else if (owner() instanceof ServerPlayer sp && sp.distanceToSqr(this) < 64 * 64)
+            sp.displayClientMessage(Component.translatable("message.modernarms.soldier.wounded", getDisplayName()), true);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hit = super.hurt(source, amount);
+        if (hit && !level().isClientSide) {
+            if (wounded) woundedQuiet = 0;
+            else if (isAlive() && !isPassenger() && source.getEntity() != null && getHealth() < getMaxHealth() * WOUNDED_AT)
+                setWounded(true);
+        }
+        return hit;
+    }
+
+    private void tickWounded() {
+        if (isPassenger() || getHealth() >= getMaxHealth() * RECOVERED_AT) {
+            setWounded(false);
+            return;
+        }
+        if (getPose() != net.minecraft.world.entity.Pose.SWIMMING) setPose(net.minecraft.world.entity.Pose.SWIMMING);
+        if (rescuer != null && (!rescuer.isAlive() || rescuer.wounded)) rescuer = null;
+        // nobody came: once it has been quiet a while he patches himself up and gets back up
+        if (++woundedQuiet >= SELF_AID && rescuer == null) {
+            firstAid(this, this);
+        }
+    }
+
+    /** Bandages and a quick patch-up: bleeding stopped, back on his feet (a medic does more). */
+    static void firstAid(SoldierEntity by, LivingEntity patient) {
+        float want = patient.getMaxHealth() * (by.role() == SoldierRole.MEDIC ? 0.8f : RECOVERED_AT);
+        if (patient.getHealth() < want) patient.setHealth(want);
+        patient.removeEffect(de.modernarms.registry.ModGear.BLEEDING);
+        if (patient instanceof SoldierEntity w) w.setWounded(false);
+        by.swing(InteractionHand.OFF_HAND);
+        by.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1f, 1.1f);
+        if (by.level() instanceof ServerLevel sl)
+            sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
     }
 
     // ------------------------------------------------------------------ anti-tank
@@ -662,6 +741,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (ownerId != null) tag.putUUID("Owner", ownerId);
+        if (wounded) tag.putBoolean("Wounded", true);
         tag.putString("Role", role().id());
         tag.putString("Order", order().name());
         if (post != null) {
@@ -680,6 +760,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        if (tag.getBoolean("Wounded")) setWounded(true);
         entityData.set(OWNER, java.util.Optional.ofNullable(ownerId));
         for (SoldierRole r : SoldierRole.values()) if (r.id().equals(tag.getString("Role"))) entityData.set(ROLE, r.ordinal());
         entityData.set(ORDER, "HOLD".equals(tag.getString("Order")) ? 1 : 0);
@@ -849,7 +930,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             patient = null;
             double best = Double.MAX_VALUE;
             for (LivingEntity e : s.level().getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(16),
-                    e -> e.isAlive() && (e == s || allied(s, e)) && !e.isPassenger())) {
+                    e -> e.isAlive() && (e == s || allied(s, e)) && !e.isPassenger() && !(e instanceof SoldierEntity w && w.wounded))) {
                 boolean bleeding = e.hasEffect(de.modernarms.registry.ModGear.BLEEDING);
                 if (e.getHealth() > e.getMaxHealth() * 0.6f && !bleeding) continue;
                 double d = e.distanceToSqr(s);
@@ -905,6 +986,149 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                     sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
                 patient = null;
             }
+        }
+    }
+
+    /** Down wounded: no moving, no fighting - the goal holds the legs and the eyes so nothing else runs. */
+    static class WoundedGoal extends Goal {
+        private final SoldierEntity s;
+
+        WoundedGoal(SoldierEntity s) {
+            this.s = s;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return s.wounded;
+        }
+
+        @Override
+        public void start() {
+            s.getNavigation().stop();
+            s.setAggressive(false);
+        }
+
+        @Override
+        public void tick() {
+            s.getNavigation().stop();
+        }
+    }
+
+    /**
+     * A comrade is down: the nearest soldier of the same side runs over, drags him away from whoever shot him (behind
+     * cover if there is any), then patches him up - a medic more thoroughly than the others.
+     */
+    static class RescueGoal extends Goal {
+        private final SoldierEntity s;
+        private SoldierEntity casualty;
+        @Nullable
+        private Vec3 safe;
+        private boolean dragging;
+        private int time, work;
+
+        RescueGoal(SoldierEntity s) {
+            this.s = s;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (s.wounded || s.isPassenger() || (s.tickCount + s.getId()) % 10 != 0) return false;
+            casualty = null;
+            double best = RESCUE_RADIUS * RESCUE_RADIUS;
+            for (SoldierEntity w : s.level().getEntitiesOfClass(SoldierEntity.class, s.getBoundingBox().inflate(RESCUE_RADIUS),
+                    w -> w != s && w.wounded && w.isAlive() && w.rescuer == null && allied(s, w))) {
+                double d = w.distanceToSqr(s);
+                if (d < best) {
+                    best = d;
+                    casualty = w;
+                }
+            }
+            return casualty != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return casualty != null && casualty.isAlive() && casualty.wounded && casualty.rescuer == s && !s.wounded && time < 600;
+        }
+
+        @Override
+        public void start() {
+            casualty.rescuer = s;
+            safe = null;
+            dragging = false;
+            time = work = 0;
+        }
+
+        @Override
+        public void stop() {
+            if (casualty != null && casualty.rescuer == s) casualty.rescuer = null;
+            casualty = null;
+            s.getNavigation().stop();
+            if (s.getPose() == net.minecraft.world.entity.Pose.CROUCHING) s.setPose(net.minecraft.world.entity.Pose.STANDING);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        /** Who put him down, if still around: the threat to drag him away from. */
+        @Nullable
+        private LivingEntity threat() {
+            LivingEntity t = casualty.getLastHurtByMob();
+            if (t == null || !t.isAlive() || allied(s, t)) t = s.getTarget();
+            return t != null && t.isAlive() && t.distanceToSqr(casualty) < 64 * 64 ? t : null;
+        }
+
+        @Override
+        public void tick() {
+            if (casualty == null || !casualty.isAlive()) return;
+            time++;
+            s.getLookControl().setLookAt(casualty, 30f, 30f);
+            if (!dragging) {
+                if (s.distanceToSqr(casualty) > 1.8 * 1.8) {
+                    s.getNavigation().moveTo(casualty, 1.3);
+                    return;
+                }
+                dragging = true;
+                safe = safeSpot();
+            }
+            if (safe != null && s.position().distanceToSqr(safe) > 1.5 * 1.5 && time < 400) {
+                // walking backwards to the safe spot, dragging him along behind
+                if (s.getNavigation().isDone() && !s.getNavigation().moveTo(safe.x, safe.y, safe.z, 0.7)) safe = null;
+                Vec3 back = casualty.position().subtract(s.position()).multiply(1, 0, 1);
+                Vec3 at = s.position().add(back.lengthSqr() < 1e-4 ? Vec3.ZERO : back.normalize().scale(1.1));
+                casualty.moveTo(at.x, s.getY(), at.z, casualty.getYRot(), 0f);
+                casualty.setDeltaMovement(Vec3.ZERO);
+                return;
+            }
+            // in cover (or nowhere better to go): kneel down and patch him up
+            s.getNavigation().stop();
+            if (s.getPose() == net.minecraft.world.entity.Pose.STANDING) s.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            if (++work >= (s.role() == SoldierRole.MEDIC ? 30 : 50)) {
+                firstAid(s, casualty);
+                if (s.role() == SoldierRole.MEDIC) s.medicCooldown = 160;
+                casualty = null;
+            }
+        }
+
+        /** Away from the threat, out of its sight if anywhere nearby is; null: no threat, treat him where he lies. */
+        @Nullable
+        private Vec3 safeSpot() {
+            LivingEntity t = threat();
+            if (t == null) return null;
+            Vec3 eye = t.getEyePosition();
+            Vec3 fallback = null;
+            for (int i = 0; i < 16; i++) {
+                Vec3 p = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(s, (int) DRAG_DISTANCE, 4, t.position());
+                if (p == null) continue;
+                if (fallback == null) fallback = p;
+                var hit = s.level().clip(new ClipContext(eye, p.add(0, 1.0, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, t));
+                if (hit.getType() != HitResult.Type.MISS) return p;
+            }
+            return fallback;
         }
     }
 

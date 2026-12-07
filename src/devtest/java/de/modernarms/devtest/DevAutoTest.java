@@ -701,6 +701,57 @@ public final class DevAutoTest {
     }
 
     /** The player drops from 60 blocks up and opens a parachute with the jump key; mercenaries jump from a helicopter. */
+    /** A soldier goes down wounded, a comrade drags him away from the husk that shot him and patches him up. */
+    private static void soldierAiScenes() {
+        java.util.List<String> log = new java.util.ArrayList<>();
+        de.modernarms.entity.SoldierEntity[] w = new de.modernarms.entity.SoldierEntity[2];
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                var husk = EntityType.HUSK.create(lvl);
+                husk.moveTo(0.5, -60, 26.5, 180f, 0f);
+                husk.setNoAi(true);
+                husk.setInvulnerable(true);
+                lvl.addFreshEntity(husk);
+                w[0] = de.modernarms.entity.SoldierEntity.recruit(sp, de.modernarms.entity.SoldierRole.RIFLEMAN, new Vec3(0.5, -60, 13.5));
+                w[1] = de.modernarms.entity.SoldierEntity.recruit(sp, de.modernarms.entity.SoldierRole.MEDIC, new Vec3(-6.5, -60, 5.5));
+                w[1].orderHold(new Vec3(-6.5, -60, 5.5));
+                w[0].orderHold(new Vec3(0.5, -60, 13.5));
+                look(sp, 7.5, -58.0, 9.5, 0.0, -59.6, 12.0);
+            });
+        });
+        step(5, mc -> server(mc, sp -> {
+            var husk = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(40)).get(0);
+            var c = (de.modernarms.entity.SoldierEntity) sp.serverLevel().getEntity(w[0].getId());
+            c.setHealth(10f);
+            c.hurt(sp.serverLevel().damageSources().mobAttack(husk), 3f);
+            c.setDeltaMovement(Vec3.ZERO);
+            log.add("wounded " + c.wounded() + " health " + c.getHealth());
+        }));
+        step(12, mc -> shot(mc, "wounded"));
+        step(13, mc -> shot(mc, "rescuer_arrives"));
+        step(20, mc -> shot(mc, "dragged"));
+        step(20, mc -> shot(mc, "dragged2"));
+        step(40, mc -> shot(mc, "treating"));
+        step(100, mc -> {
+            shot(mc, "patched");
+            server(mc, sp -> {
+                var c = (de.modernarms.entity.SoldierEntity) sp.serverLevel().getEntity(w[0].getId());
+                log.add(String.format("after: wounded %s health %.1f moved %.1f", c.wounded(), c.getHealth(), c.position().distanceTo(new Vec3(0.5, -60, 13.5))));
+            });
+        });
+        step(5, mc -> {
+            for (String l : log) LOG.info("AUTOTEST soldierai {}", l);
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** UH-60 from outside, the door gunner's view out of either door, then troops jumping from a hover. */
     private static void transportHeliScenes() {
         var UH = de.modernarms.vehicle.VehicleType.TRANSPORT_HELICOPTER;
@@ -4410,6 +4461,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("transportheli")) {
             transportHeliScenes();
+            return;
+        }
+        if (SCENE.equals("soldierai")) {
+            soldierAiScenes();
             return;
         }
         if (SCENE.equals("parachute")) {
