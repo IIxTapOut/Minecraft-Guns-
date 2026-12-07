@@ -532,8 +532,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     public void shoot(LivingEntity target, boolean moving) {
         GunStats st = gun();
         if (st == null) return;
-        float spread = (Math.max(st.adsSpread(), 0.4f) * 1.5f + 1.8f) * role().spread + (moving ? 0.8f : 0f)
-                + (BulletEntity.suppressed(this) ? 2.0f : 0f);
+        float spread = (Math.max(st.adsSpread(), 0.4f) * 1.5f + 1.8f) * role().spread + (moving ? 0.8f : 0f);
+        spread *= de.modernarms.infantry.Infantry.spreadFactor(this, false);
         if (ArmedMob.fire(this, target, spread, Config.SOLDIER_DAMAGE.get().floatValue(), role() == SoldierRole.MACHINE_GUNNER)) ammo--;
     }
 

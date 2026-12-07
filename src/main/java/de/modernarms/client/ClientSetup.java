@@ -71,6 +71,8 @@ public final class ClientSetup {
         e.register(ModKeys.NVG);
         e.register(ModKeys.ABILITY);
         e.register(ModKeys.FREE_LOOK);
+        e.register(ModKeys.LEAN);
+        e.register(ModKeys.PRONE);
         e.register(ModKeys.MAP);
     }
 
@@ -125,6 +127,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void layers(RegisterGuiLayersEvent e) {
         e.registerBelowAll(ModernArms.id("night_vision"), GearClient::renderNightVision);
+        e.registerBelowAll(ModernArms.id("suppression"), InfantryClient::renderSuppression);
         e.registerBelowAll(ModernArms.id("thermal_sight"), GearClient::renderThermal);
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("binoculars"), GearClient::renderBinoculars);
         e.registerBelow(VanillaGuiLayers.CROSSHAIR, ModernArms.id("artillery_map"), de.modernarms.client.vehicle.ArtilleryView::render);

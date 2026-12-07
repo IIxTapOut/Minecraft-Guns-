@@ -590,6 +590,88 @@ public final class DevAutoTest {
         });
     }
 
+    private static void infantryScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getServer().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
+                sp.setGameMode(GameType.SURVIVAL);
+                // a wall in front, its corner just to the right of the head; a target beyond it
+                for (int x = 0; x <= 6; x++)
+                    for (int y = -60; y <= -58; y++) lvl.setBlock(new BlockPos(x, y, 4), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+                var husk = EntityType.HUSK.create(lvl);
+                husk.moveTo(-1.5, -60, 12.5, 180f, 0f);
+                husk.setNoAi(true);
+                lvl.addFreshEntity(husk);
+                sp.getInventory().setItem(0, ModItems.GUNS.get("m4a1").get().createFull());
+                sp.getInventory().selected = 0;
+                sp.teleportTo(lvl, 0.6, -60, 2.5, 0f, 0f);
+            });
+        });
+        step(20, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.player.setXRot(4f);
+            shot(mc, "inf_cover");
+        });
+        // hold the lean key with D: head and muzzle slide out past the corner
+        step(2, mc -> {
+            de.modernarms.client.ModKeys.LEAN.setDown(true);
+            mc.options.keyRight.setDown(true);
+        });
+        step(15, mc -> {
+            LOG.info("AUTOTEST infantry lean={} pos={}", de.modernarms.infantry.Infantry.lean(mc.player), mc.player.position());
+            shot(mc, "inf_lean_right");
+        });
+        step(2, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        step(10, mc -> shot(mc, "inf_lean_3p"));
+        step(2, mc -> {
+            de.modernarms.client.ModKeys.LEAN.setDown(false);
+            mc.options.keyRight.setDown(false);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(mc, sp -> sp.teleportTo(sp.serverLevel(), 14.5, -60, -3.5, 0f, 0f));
+        });
+        // lie down
+        step(10, mc -> net.minecraft.client.KeyMapping.click(de.modernarms.client.ModKeys.PRONE.getKey()));
+        step(20, mc -> {
+            LOG.info("AUTOTEST infantry prone pose={} height={}", mc.player.getPose(), mc.player.getBbHeight());
+            shot(mc, "inf_prone");
+        });
+        step(2, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(60f);
+            mc.player.setXRot(25f);
+        });
+        step(10, mc -> shot(mc, "inf_prone_3p"));
+        // get up, then rounds crack past: the screen edges close in
+        step(2, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.player.setYRot(0f);
+            mc.player.setXRot(0f);
+            net.minecraft.client.KeyMapping.click(de.modernarms.client.ModKeys.PRONE.getKey());
+        });
+        for (int i = 0; i < 4; i++)
+            step(4, mc -> server(mc, sp -> {
+                Vec3 from = sp.getEyePosition().add(1.0, 0.1, 30), to = sp.getEyePosition().add(1.0, 0.1, -20);
+                var b = new de.modernarms.entity.BulletEntity(sp.serverLevel(), null, 4f, 0f, 1f, 100f, 0f);
+                b.launch(from, to.subtract(from), 800f);
+                sp.serverLevel().addFreshEntity(b);
+            }));
+        step(6, mc -> {
+            LOG.info("AUTOTEST infantry suppression={} up={}", de.modernarms.infantry.Infantry.suppression(mc.player), mc.player.getPose());
+            mc.options.hideGui = false;
+            shot(mc, "inf_suppressed");
+        });
+        step(5, mc -> {
+            LOG.info("AUTOTEST infantry done");
+            mc.stop();
+        });
+    }
+
     private static void atmosphereScenes() {
         var E = de.modernarms.vehicle.VehicleType.EUROFIGHTER;
         step(20, mc -> {
@@ -3736,6 +3818,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("fpv")) {
             fpvScenes();
+            return;
+        }
+        if (SCENE.equals("infantry")) {
+            infantryScenes();
             return;
         }
         if (SCENE.equals("atmosphere")) {

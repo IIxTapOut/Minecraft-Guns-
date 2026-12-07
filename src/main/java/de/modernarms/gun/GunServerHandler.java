@@ -235,10 +235,11 @@ public final class GunServerHandler {
         RandomSource rnd = sp.getRandom();
         int aimMax = GunHelper.aimTicks(st, d);
         float aim = aimMax <= 0 ? 1f : (float) s.aimTicks / aimMax;
-        float spread = GunHelper.spread(st, d, aim, moving, sp.isSprinting(), !sp.onGround(), sp.isCrouching());
+        float spread = GunHelper.spread(st, d, aim, moving, sp.isSprinting(), !sp.onGround(), sp.isCrouching())
+                * de.modernarms.infantry.Infantry.spreadFactor(sp, st.gunClass() == GunClass.LMG);
         boolean suppressed = d.has(AttachmentType.SUPPRESSOR);
 
-        Vec3 eye = sp.getEyePosition();
+        Vec3 eye = de.modernarms.infantry.Infantry.eye(sp);
         Vec3 look = sp.getLookAngle();
         AmmoKind kind = d.ammoKind();
         boolean slug = kind == AmmoKind.SLUG;
@@ -295,7 +296,9 @@ public final class GunServerHandler {
         }
 
         // recoil
-        float recoilMult = GunHelper.recoilMultiplier(d, GunHelper.braced(d, sp.isCrouching() && sp.onGround(), moving));
+        boolean flat = de.modernarms.infantry.Infantry.prone(sp);
+        float recoilMult = GunHelper.recoilMultiplier(d, GunHelper.braced(d, (sp.isCrouching() || flat) && sp.onGround(), moving));
+        recoilMult *= de.modernarms.infantry.Infantry.recoilFactor(sp);
         if (sp.isCrouching()) recoilMult *= 0.8f;
         recoilMult *= 1f - 0.2f * aim;
         float pitch = st.recoilVertical() * recoilMult * (0.85f + rnd.nextFloat() * 0.3f);
@@ -320,8 +323,9 @@ public final class GunServerHandler {
         RandomSource rnd = sp.getRandom();
         int aimMax = GunHelper.aimTicks(st, d);
         float aim = aimMax <= 0 ? 1f : (float) s.aimTicks / aimMax;
-        float spread = GunHelper.spread(st, d, aim, moving, sp.isSprinting(), !sp.onGround(), sp.isCrouching());
-        Vec3 eye = sp.getEyePosition();
+        float spread = GunHelper.spread(st, d, aim, moving, sp.isSprinting(), !sp.onGround(), sp.isCrouching())
+                * de.modernarms.infantry.Infantry.spreadFactor(sp, st.gunClass() == GunClass.LMG);
+        Vec3 eye = de.modernarms.infantry.Infantry.eye(sp);
         Vec3 look = sp.getLookAngle();
         Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
         de.modernarms.vehicle.ShellEntity.Kind kind = switch (st.caliber()) {
@@ -341,7 +345,8 @@ public final class GunServerHandler {
         level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 4, 0.05, 0.05, 0.05, 0.02);
         level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.08, 0.08, 0.08, 0.02);
         if (kind != de.modernarms.vehicle.ShellEntity.Kind.HE_40MM) backblast(level, sp, eye.add(right.scale(0.12)), look);
-        float pitch = st.recoilVertical() * (sp.isCrouching() ? 0.8f : 1f) * (0.85f + rnd.nextFloat() * 0.3f);
+        float pitch = st.recoilVertical() * (sp.isCrouching() ? 0.8f : 1f) * de.modernarms.infantry.Infantry.recoilFactor(sp)
+                * (0.85f + rnd.nextFloat() * 0.3f);
         float yaw = st.recoilHorizontal() * (rnd.nextFloat() * 2f - 1f);
         de.modernarms.network.ModNetwork.sendTo(sp, new RecoilPayload(pitch, yaw));
         sp.setSprinting(false);

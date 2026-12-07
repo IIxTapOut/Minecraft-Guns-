@@ -101,7 +101,9 @@ public class BulletEntity extends Projectile {
 
     /** Heavy machine gun fire: whatever it passes close to is pinned down (slowed, weakened). */
     private boolean suppressive;
-    public static final double SUPPRESS_RADIUS = 2.5;
+    public static final double SUPPRESS_RADIUS = 2.5, SUPPRESS_RADIUS_LIGHT = 2.0;
+    /** Each round pins somebody down once, however many ticks it takes to pass them. */
+    private final java.util.Set<Integer> suppressedBy = new java.util.HashSet<>();
     public static final int SUPPRESS_TICKS = 50;
 
     public void setSuppressive() {
@@ -110,7 +112,7 @@ public class BulletEntity extends Projectile {
 
     /** Pinned down by heavy fire: shoots wide (see MercenaryEntity). */
     public static boolean suppressed(LivingEntity e) {
-        return e.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) && e.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
+        return de.modernarms.infantry.Infantry.suppression(e) >= 0;
     }
 
     public void launch(Vec3 from, Vec3 direction, float muzzleVelocity) {
@@ -191,7 +193,7 @@ public class BulletEntity extends Projectile {
 
             EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level(), this, start, blockEnd,
                     new AABB(start, blockEnd).inflate(1.0), this::canHitEntity, 0.15f);
-            if (suppressive) suppress(start, entityHit != null ? entityHit.getLocation() : blockEnd);
+            suppress(start, entityHit != null ? entityHit.getLocation() : blockEnd);
             if (entityHit != null) {
                 hitEntity(entityHit.getEntity(), start, blockEnd);
                 discard();
@@ -231,24 +233,26 @@ public class BulletEntity extends Projectile {
     }
 
     /**
-     * Suppression: anything alive within a couple of blocks of the round's path keeps its head down for a moment -
-     * slower and weaker, even when the round misses. The shooter's own side (riders of the same vehicle) is spared.
+     * Suppression: anything alive within a couple of blocks of the round's path is pinned down for a moment, even when
+     * the round misses (see {@link de.modernarms.infantry.Infantry#suppress}). Machine gun bursts reach further and
+     * pin harder. The shooter's own side (riders of the same vehicle, allies) is spared.
      */
     private void suppress(Vec3 a, Vec3 b) {
         Entity owner = getOwner();
         Vec3 ab = b.subtract(a);
         double len2 = ab.lengthSqr();
         if (len2 < 1e-6) return;
-        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(SUPPRESS_RADIUS),
-                e -> e.isAlive() && e != owner && (owner == null || e.getRootVehicle() != owner.getRootVehicle())
+        double radius = suppressive ? SUPPRESS_RADIUS : SUPPRESS_RADIUS_LIGHT;
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(radius),
+                e -> e.isAlive() && e != owner && (owner == null || (e.getRootVehicle() != owner.getRootVehicle()
+                        && !owner.isAlliedTo(e) && !e.isAlliedTo(owner)))
                         && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
             Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0);
             double t = Math.max(0, Math.min(1, c.subtract(a).dot(ab) / len2));
-            if (a.add(ab.scale(t)).distanceToSqr(c) > SUPPRESS_RADIUS * SUPPRESS_RADIUS) continue;
-            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,
-                    SUPPRESS_TICKS, 1, false, false, true), owner);
-            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS,
-                    SUPPRESS_TICKS, 0, false, false, true), owner);
+            double miss = Math.sqrt(a.add(ab.scale(t)).distanceToSqr(c));
+            if (miss > radius || !suppressedBy.add(e.getId())) continue;
+            // a heavy burst counts as close anywhere inside its reach
+            de.modernarms.infantry.Infantry.suppress(e, suppressive ? Math.min(miss, 1.0) : miss, owner);
         }
     }
 

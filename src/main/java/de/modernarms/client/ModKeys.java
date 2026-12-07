@@ -39,8 +39,15 @@ public final class ModKeys {
     /** Held while flying a jet: look around without the jet turning after the view. */
     public static final KeyMapping MAP = new KeyMapping("key.modernarms.map", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY);
-    public static final KeyMapping FREE_LOOK = new KeyMapping("key.modernarms.free_look", KeyConflictContext.IN_GAME,
+    public static final KeyMapping FREE_LOOK = new KeyMapping("key.modernarms.free_look", Context.IN_VEHICLE,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
+
+    /** On foot: held together with left/right to lean round a corner (shares its key with free look). */
+    public static final KeyMapping LEAN = new KeyMapping("key.modernarms.lean", Context.ON_FOOT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
+    /** Lie down / get up. */
+    public static final KeyMapping PRONE = new KeyMapping("key.modernarms.prone", Context.ON_FOOT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
 
     /** Keys that share a key between walking about and riding in a vehicle. */
     public enum Context implements IKeyConflictContext {

@@ -789,7 +789,7 @@
   "manual.modernarms.ch.intro": "Introduction",
   "manual.modernarms.ch.intro.text": "Welcome, soldier.\nThis manual sums up what Modern Arms has to offer: building and customising guns, gear, your own soldiers, vehicles, aircraft and drones – and the mercenaries who will make your life hard.\nPick a chapter on the left; turn pages with the arrows, the arrow keys or the mouse wheel.\nAll keys can be changed under Options → Controls → Modern Arms.",
   "manual.modernarms.ch.controls": "Controls",
-  "manual.modernarms.ch.controls.text": "• Left click: fire (hold for full auto)\n• Hold right click: aim\n• R: reload\n• V: fire mode\n• B: ammo type\n• J: weapon light (in a vehicle: headlights/thermal)\n• G: strip attachments\n• K: arms view\n• N: night vision\n• M: military map\n• H: vehicle ability\n• F5 in a vehicle: cockpit ↔ chase camera\n• Hold Alt: free look in a jet\n• Mouse wheel while aiming: variable scope zoom",
+  "manual.modernarms.ch.controls.text": "• Left click: fire (hold for full auto)\n• Hold right click: aim\n• R: reload\n• V: fire mode\n• B: ammo type\n• J: weapon light (in a vehicle: headlights/thermal)\n• G: strip attachments\n• K: arms view\n• N: night vision\n• M: military map\n• H: vehicle ability\n• Z: go prone / get up (jumping gets up too)\n• Alt + A/D: lean left/right\n• F5 in a vehicle: cockpit ↔ chase camera\n• Hold Alt: free look in a jet\n• Mouse wheel while aiming: variable scope zoom",
   "manual.modernarms.ch.weapons": "Weapons",
   "manual.modernarms.ch.weapons.text": "Over 30 guns from the revolver to the Barrett. They are built from parts: barrels, receiver, trigger group, stock and, for automatics, a gas system.\nStronger guns need a blueprint, which sits in the recipe and is kept (SMG, assault rifle, precision, MG, launcher, armoured vehicles). Find blueprints in chests of military structures, at the gunsmith and on mercenaries.\nEvery bullet drops over distance – lead long shots. Headshots count 1.5×, twice with a sniper rifle. Aiming, crouching and standing still make you more accurate; running and jumping less.",
   "manual.modernarms.ch.workshop": "Workbench & Attachments",
@@ -819,5 +819,8 @@
   "manual.modernarms.ch.flags": "Flag Points",
   "manual.modernarms.ch.flags.text": "Put up a flagpole. Whoever stands alone within 8 blocks raises their flag – more people go faster; with both sides there the point is contested.\nRight-click a point you hold to respawn there after death.\nBut beware: mercenaries come back in waves to retake it.",
   "manual.modernarms.ch.tips": "Tips",
-  "manual.modernarms.ch.tips.text": "• Crouching and short bursts beat spraying from the hip.\n• A helmet saves lives – snipers go for the head.\n• Always carry bandages.\n• Enemy vehicle empty? Get in – you capture it.\n• An engineer behind the tanks keeps them in the fight.\n• Keep the radio operator well away from the target: he never calls fire on his own side.\n• At night: night vision on, weapon light off."
+  "manual.modernarms.ch.tips.text": "• Crouching and short bursts beat spraying from the hip – lying flat is best of all.\n• Under fire (dark screen edges) your aim shakes: go prone or find cover.\n• Lean round corners instead of stepping out: only your head and gun show.\n• A helmet saves lives – snipers go for the head.\n• Always carry bandages.\n• Enemy vehicle empty? Get in – you capture it.\n• An engineer behind the tanks keeps them in the fight.\n• Keep the radio operator well away from the target: he never calls fire on his own side.\n• At night: night vision on, weapon light off.",
+  "key.modernarms.prone": "Go prone / get up",
+  "key.modernarms.lean": "Lean (with left/right)",
+  "effect.modernarms.suppressed": "Suppressed"
 }

@@ -122,7 +122,8 @@ public final class ClientGunHandler {
         if (st != null) {
             boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.001;
             float target = GunHelper.spread(st, data, ClientGunState.aim, moving, player.isSprinting(),
-                    !player.onGround(), player.isCrouching());
+                    !player.onGround(), player.isCrouching())
+                    * de.modernarms.infantry.Infantry.spreadFactor(player, st.gunClass() == de.modernarms.gun.GunClass.LMG);
             ClientGunState.spreadVisual += (target + ClientGunState.kick * 2f - ClientGunState.spreadVisual) * 0.4f;
         }
     }

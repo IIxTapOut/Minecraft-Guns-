@@ -31,7 +31,8 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | Rechtsklick halten (Granate) | Granate „kochen“, Loslassen wirft; geduckt = rollen |
 | **N** | Nachtsichtgerät herunter-/hochklappen |
 | **H** | Fahrzeug-Fähigkeit (Artilleriesicht ↔ Direktsicht, Drohnen-Autopilot, Nachbrenner …) |
-| **Alt** (halten) | Im Jet frei umsehen |
+| **Alt** (halten) | Im Jet frei umsehen; zu Fuß mit **A/D**: nach links/rechts lehnen |
+| **Z** | Hinlegen / aufstehen (Springen steht auch auf) |
 | **F5** (im Fahrzeug) | Cockpit-/Ego-Sicht ↔ Verfolgerkamera; die Wahl wird gemerkt |
 | Linksklick (durchs Fernglas) | Ziel markieren |
 | **M** | Militärkarte öffnen (wenn eine im Inventar ist) |
@@ -93,6 +94,19 @@ Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
 * Ungedämpfte Schüsse sind für Sculk-Sensoren und Wärter hörbar.
 * Trefferanzeige (weiß), Kopftreffer (gelb), Kill (rot).
 * Einschusslöcher an Blöcken und Funken/Splitter je nach Material.
+
+### Infanterie: Hinlegen, Lehnen, Niederhalten
+* **Hinlegen (Z):** Du liegst flach (nur 0,6 Blöcke hoch, ein kleines Ziel) und kriechst langsam. Die Streuung
+  sinkt auf gut die Hälfte (MGs auf ein Drittel), der Rückstoß um 40 %, ein **Zweibein** greift auch im Liegen.
+  Springen, Wasser, ein Sturz oder ein Fahrzeug bringen dich wieder auf die Beine.
+* **Lehnen (Alt + A/D):** Kopf und Waffe schieben sich einen halben Block zur Seite, das Bild kippt mit. So schaust
+  und schießt du um eine Ecke, während die Deckung den Körper schützt. Durch Wände lehnt man sich nicht – der
+  Kopf hält vorher an. Andere Spieler sehen dich lehnen.
+* **Niedergehalten:** Kugeln, die dicht vorbeipfeifen (bis 2 Blöcke, MG-Garben 2,5), halten nieder – auch wenn sie
+  nicht treffen. Jeder Beinahetreffer unter 1,5 m steigert den Effekt (bis Stufe 4): langsamere Schritte und
+  **30 % mehr Streuung je Stufe**. Das gilt für dich genauso wie für Söldner und Soldaten – Sperrfeuer lohnt sich.
+  Am Bildschirm rücken die Ränder dunkel zusammen und das Bild zittert. Wer liegt, steckt fast alles weg;
+  Verbündete halten sich nicht gegenseitig nieder.
 
 ### Ego-Ansicht und Nachladen
 * Beide Arme halten die Waffe (mit deinem eigenen Skin): Schusshand am Griff, Stützhand am
@@ -944,7 +958,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 150 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 153 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -954,6 +968,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
+  `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,

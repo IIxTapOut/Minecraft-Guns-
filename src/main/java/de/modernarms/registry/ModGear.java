@@ -44,6 +44,9 @@ public final class ModGear {
             List.of(new ArmorMaterial.Layer(ModernArms.id("ghillie"))), 0f, 0f));
 
     public static final DeferredHolder<MobEffect, BleedingEffect> BLEEDING = EFFECTS.register("bleeding", BleedingEffect::new);
+    /** Pinned down by close fire (see de.modernarms.infantry.Infantry). */
+    public static final DeferredHolder<MobEffect, de.modernarms.infantry.SuppressedEffect> SUPPRESSED =
+            EFFECTS.register("suppressed", de.modernarms.infantry.SuppressedEffect::new);
 
     private ModGear() {}
 }

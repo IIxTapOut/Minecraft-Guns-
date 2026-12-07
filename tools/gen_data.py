@@ -1567,11 +1567,13 @@ MANUAL = {
         '• Linksklick: schießen (halten = Dauerfeuer)\n• Rechtsklick halten: zielen\n• R: nachladen\n• V: Feuermodus\n'
         '• B: Munitionsart\n• J: Waffenlicht (im Fahrzeug Scheinwerfer/Wärmebild)\n• G: Aufsätze abnehmen\n'
         '• K: Arm-Ansicht\n• N: Nachtsichtgerät\n• M: Militärkarte\n• H: Fahrzeug-Fähigkeit\n'
+        '• Z: hinlegen / aufstehen (Springen steht auch auf)\n• Alt + A/D: nach links/rechts lehnen\n'
         '• F5 im Fahrzeug: Cockpit ↔ Verfolgerkamera\n• Alt halten: im Jet frei umsehen\n'
         '• Mausrad beim Zielen: Zoom des variablen Zielfernrohrs',
         '• Left click: fire (hold for full auto)\n• Hold right click: aim\n• R: reload\n• V: fire mode\n'
         '• B: ammo type\n• J: weapon light (in a vehicle: headlights/thermal)\n• G: strip attachments\n'
         '• K: arms view\n• N: night vision\n• M: military map\n• H: vehicle ability\n'
+        '• Z: go prone / get up (jumping gets up too)\n• Alt + A/D: lean left/right\n'
         '• F5 in a vehicle: cockpit ↔ chase camera\n• Hold Alt: free look in a jet\n'
         '• Mouse wheel while aiming: variable scope zoom'),
     'manual.modernarms.ch.weapons': ('Waffen', 'Weapons'),
@@ -1743,14 +1745,18 @@ MANUAL = {
         'But beware: mercenaries come back in waves to retake it.'),
     'manual.modernarms.ch.tips': ('Tipps', 'Tips'),
     'manual.modernarms.ch.tips.text': (
-        '• Hocken und kurze Feuerstöße schlagen Dauerfeuer aus der Hüfte.\n'
+        '• Hocken und kurze Feuerstöße schlagen Dauerfeuer aus der Hüfte – liegend trifft man am besten.\n'
+        '• Unter Beschuss (dunkler Bildrand) streut die Waffe: hinlegen oder Deckung suchen.\n'
+        '• Um Ecken lehnen statt hinaustreten: nur Kopf und Waffe zeigen sich.\n'
         '• Ein Helm rettet Leben – Scharfschützen zielen auf den Kopf.\n'
         '• Verbände immer dabei haben.\n'
         '• Leer im Feindfahrzeug? Rein damit – du erbeutest es.\n'
         '• Ein Pionier hinter den Panzern hält sie im Gefecht.\n'
         '• Den Funker mit Abstand zum Ziel aufstellen: Er ruft nie Feuer auf die eigenen Leute.\n'
         '• Nachts: Nachtsicht an, Waffenlicht aus.',
-        '• Crouching and short bursts beat spraying from the hip.\n'
+        '• Crouching and short bursts beat spraying from the hip – lying flat is best of all.\n'
+        '• Under fire (dark screen edges) your aim shakes: go prone or find cover.\n'
+        '• Lean round corners instead of stepping out: only your head and gun show.\n'
         '• A helmet saves lives – snipers go for the head.\n'
         '• Always carry bandages.\n'
         '• Enemy vehicle empty? Get in – you capture it.\n'
@@ -1763,5 +1769,20 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in MANUAL.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+
+# ---------------------------------------------------------------- infantry: prone, lean, suppression
+INFANTRY = {
+    'key.modernarms.prone': ('Hinlegen / aufstehen', 'Go prone / get up'),
+    'key.modernarms.lean': ('Lehnen (mit links/rechts)', 'Lean (with left/right)'),
+    'effect.modernarms.suppressed': ('Niedergehalten', 'Suppressed'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in INFANTRY.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
