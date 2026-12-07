@@ -801,7 +801,7 @@
   "manual.modernarms.ch.grenades": "Grenades & Launchers",
   "manual.modernarms.ch.grenades.text": "Holding right click pulls the pin – the fuse runs from then on. Hold longer to throw further; crouch to roll it.\n• Frag grenade: blast and fragments, cover protects\n• Flashbang: blinds and stuns\n• Smoke grenade: 15 s of thick smoke nobody sees through – mercenaries included\nRifles barely scratch vehicles. That is what the RPG-7, M72 LAW, M320 and M32 are for.\nMind the backblast: anyone up to 6.5 blocks behind an RPG or LAW gets hurt – and a wall right behind you throws it back at you.",
   "manual.modernarms.ch.gear": "Gear",
-  "manual.modernarms.ch.gear.text": "• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n• Night vision goggles (N)\n• Binoculars: 6× zoom, rangefinder, left click marks targets\n• Ghillie suit: mobs notice you much later\n• Magazine pouches: faster reloads\n• Backpack: 27 slots\n• Military map (M): terrain, situation, targets\n• Sandbags, barbed wire and claymores for defence\n• Anti-tank mine: only vehicles set it off, not people on foot – your own vehicle drives over it safely\n• C4: right-click sticks the charge to a block or a vehicle, the radio detonator fires all your charges within 256 blocks. Left click takes one off again\n• Ammunition crate: right-click tops up rounds for every gun, soldiers next to it take grenades and rockets. Gunpowder refills it",
+  "manual.modernarms.ch.gear.text": "• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n• Night vision goggles (N)\n• Binoculars: 6× zoom, rangefinder, left click marks targets\n• Ghillie suit: mobs notice you much later\n• Magazine pouches: faster reloads\n• Backpack: 27 slots\n• Military map (M): terrain, situation, targets\n• Sandbags, barbed wire and claymores for defence\n• Anti-tank mine: only vehicles set it off, not people on foot – your own vehicle drives over it safely\n• C4: right-click sticks the charge to a block or a vehicle, the radio detonator fires all your charges within 256 blocks. Left click takes one off again\n• Parachute: carried anywhere in your inventory, the jump key opens it in free fall. It brakes to about 5 m/s, you glide where you look (back or sneak slows you). With a parachute you may jump out of a flying helicopter\n• Ammunition crate: right-click tops up rounds for every gun, soldiers next to it take grenades and rockets. Gunpowder refills it",
   "manual.modernarms.ch.medical": "Medical",
   "manual.modernarms.ch.medical.text": "Bullets and fragments can cause bleeding: half a heart every 2 seconds, armour does not help.\n• Bandage (1.5 s): stops bleeding, heals 2 hearts\n• Medical kit (4 s): stops bleeding and poison, heals 6 hearts and gives regeneration\nA plate carrier greatly lowers the risk of bleeding. Medics among your soldiers patch you up on their own.",
   "manual.modernarms.ch.soldiers": "Soldiers",
@@ -851,5 +851,8 @@
   "message.modernarms.c4.placed": "Charge placed – the radio detonator sets it off",
   "message.modernarms.c4.aim": "Aim at the vehicle's hull",
   "message.modernarms.detonator.none": "None of your charges in range",
-  "message.modernarms.detonator.fired": "%s charge(s) fired"
+  "message.modernarms.detonator.fired": "%s charge(s) fired",
+  "item.modernarms.parachute": "Parachute",
+  "tooltip.modernarms.parachute": "In your inventory: the jump key opens it in free fall · glides where you look · lets you jump out of a helicopter",
+  "message.modernarms.parachute.jump": "Out you go – the jump key opens your parachute"
 }

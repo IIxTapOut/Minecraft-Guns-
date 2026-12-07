@@ -141,10 +141,13 @@ public class JetGameTests {
         p.setShiftKeyDown(true);
         p.stopRiding();
         h.assertTrue(!p.isPassenger(), "out of the cockpit");
-        h.assertTrue(p.hasEffect(MobEffects.SLOW_FALLING), "parachute");
         h.assertTrue(p.getY() > f.getY() + f.type.height, "above the jet: " + (p.getY() - f.getY()));
         f.discard();
-        h.succeed();
+        // the seat's parachute opens once clear of the jet
+        h.runAfterDelay(12, () -> {
+            h.assertTrue(de.modernarms.gear.Parachute.isOpen(p), "parachute");
+            h.succeed();
+        });
     }
 
     @GameTest(template = RANGE)

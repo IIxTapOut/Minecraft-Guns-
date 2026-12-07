@@ -53,13 +53,21 @@ public final class VehicleEvents {
         if (!(e.getEntityMounting() instanceof net.minecraft.world.entity.player.Player p) || !p.isAlive() || !p.isShiftKeyDown()) return;
         if (v.isRemoved() || v.getHealth() <= 0f || v.landed()) return;
         if (v.type.jet()) {
-            // ejection seat: out and up, then down under the parachute
+            // ejection seat: out and up, then down under the seat's own parachute
             if (!p.level().isClientSide) {
-                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 900, 0));
+                p.getServer().tell(new net.minecraft.server.TickTask(p.getServer().getTickCount() + 8, () -> {
+                    if (p.isAlive() && !p.onGround() && !p.isPassenger()) de.modernarms.gear.Parachute.open(p);
+                }));
                 p.level().playSound(null, v.getX(), v.getY() + 1, v.getZ(), net.minecraft.sounds.SoundEvents.FIRECHARGE_USE,
                         net.minecraft.sounds.SoundSource.PLAYERS, 2f, 0.7f);
                 p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.modernarms.jet.eject"), true);
             }
+            return;
+        }
+        if (!de.modernarms.gear.Parachute.carried(p).isEmpty()) {
+            // with a parachute on you, out you go
+            if (!p.level().isClientSide)
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.modernarms.parachute.jump"), true);
             return;
         }
         e.setCanceled(true);

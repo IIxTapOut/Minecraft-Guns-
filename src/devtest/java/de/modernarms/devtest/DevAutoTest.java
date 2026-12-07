@@ -700,6 +700,82 @@ public final class DevAutoTest {
         step(5, mc -> mc.stop());
     }
 
+    /** The player drops from 60 blocks up and opens a parachute with the jump key; mercenaries jump from a helicopter. */
+    private static void parachuteScenes() {
+        java.util.List<String> log = new java.util.ArrayList<>();
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getServer().setDifficulty(net.minecraft.world.Difficulty.EASY, true);
+                sp.getAbilities().invulnerable = true;
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getInventory().setItem(8, new ItemStack(de.modernarms.registry.ModItems.PARACHUTE.get()));
+                // a helicopter hovering to one side, two mercenaries jump from it
+                var v = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.HELICOPTER).get().create(lvl);
+                v.moveTo(14.5, -20, 18.5, 0f, 0f);
+                v.initNew();
+                v.rotor = v.prevRotor = 1f;
+                v.setNoGravity(true);
+                lvl.addFreshEntity(v);
+                for (int i = 0; i < 2; i++) {
+                    var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                    m.setRole(de.modernarms.entity.MercenaryRole.RIFLEMAN);
+                    m.moveTo(v.getX(), v.getY(), v.getZ(), 0f, 0f);
+                    lvl.addFreshEntity(m);
+                    m.startRiding(v, true);
+                }
+                sp.teleportTo(lvl, 0.5, 0, 0.5, 30f, 20f);
+            });
+        });
+        step(10, mc -> server(mc, sp -> {
+            for (var v : sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80))) {
+                v.ejectPassengers();
+                v.discard();
+            }
+        }));
+        // falling: press jump after a short drop
+        step(16, mc -> key(mc.options.keyJump, true));
+        step(2, mc -> key(mc.options.keyJump, false));
+        for (int i = 0; i < 6; i++)
+            step(10, mc -> log.add(String.format("y=%.1f vy=%.3f open=%s", mc.player.getY(), mc.player.getDeltaMovement().y,
+                    de.modernarms.gear.Parachute.isOpen(mc.player))));
+        step(2, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        step(20, mc -> shot(mc, "parachute_back"));
+        step(2, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        step(20, mc -> shot(mc, "parachute_front"));
+        step(2, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            var mercs = mc.level.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, mc.player.getBoundingBox().inflate(80));
+            log.add("mercs " + mercs.size() + " open " + mercs.stream().filter(de.modernarms.gear.Parachute::isOpen).count());
+            if (!mercs.isEmpty()) {
+                Vec3 d = mercs.get(0).position().add(0, 2.5, 0).subtract(mc.player.getEyePosition());
+                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+                mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+            }
+        });
+        step(10, mc -> shot(mc, "parachute_mercs"));
+        // wait for the landing
+        step(300, mc -> {
+            log.add(String.format("landed y=%.1f open=%s health=%.1f chute damage=%d", mc.player.getY(),
+                    de.modernarms.gear.Parachute.isOpen(mc.player), mc.player.getHealth(), mc.player.getInventory().getItem(8).getDamageValue()));
+            for (String l : log) LOG.info("AUTOTEST parachute {}", l);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        step(20, mc -> shot(mc, "parachute_landed"));
+        step(5, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** An anti-tank mine, C4 on a wall and on a tank's hull; then the detonator and a tank rolling onto the mine. */
     private static void explosivesScenes() {
         de.modernarms.vehicle.VehicleEntity[] tank = {null};
@@ -4138,6 +4214,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("smoke")) {
             smokeScenes();
+            return;
+        }
+        if (SCENE.equals("parachute")) {
+            parachuteScenes();
             return;
         }
         if (SCENE.equals("explosives")) {

@@ -40,6 +40,11 @@ public final class ModNetwork {
         });
         r.playToClient(de.modernarms.infantry.StanceSyncPayload.TYPE, de.modernarms.infantry.StanceSyncPayload.CODEC,
                 (p, ctx) -> de.modernarms.client.InfantryClient.synced(p));
+        r.playToServer(de.modernarms.gear.Parachute.Request.TYPE, de.modernarms.gear.Parachute.Request.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) de.modernarms.gear.Parachute.requestOpen(sp);
+        });
+        r.playToClient(de.modernarms.gear.Parachute.Sync.TYPE, de.modernarms.gear.Parachute.Sync.CODEC,
+                (p, ctx) -> de.modernarms.client.ParachuteClient.synced(p));
         r.playToServer(CrewOrderPayload.TYPE, CrewOrderPayload.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) CrewOrderPayload.handle(sp, p);
         });

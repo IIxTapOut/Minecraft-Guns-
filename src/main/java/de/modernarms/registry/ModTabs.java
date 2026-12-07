@@ -41,6 +41,7 @@ public final class ModTabs {
                 out.accept(ModItems.MILITARY_MAP);
                 out.accept(ModItems.FIELD_MANUAL);
                 out.accept(ModItems.GHILLIE_SUIT);
+                out.accept(ModItems.PARACHUTE);
                 out.accept(ModItems.BACKPACK);
                 out.accept(ModItems.BANDAGE);
                 out.accept(ModItems.MEDKIT);

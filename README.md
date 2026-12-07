@@ -302,6 +302,7 @@ verletzt ist.
 | Ghillie-Anzug | `Faden Laub Faden` / `Laub _ Laub` / `Laub _ Laub` | Als Hose: Mobs bemerken dich nur halb so weit; ducken, stillhalten und Gras/Laub machen es noch besser. Ein Schuss verrät dich für 5 s |
 | Magazintaschen | `L _ L` / `L Faden L` (Leder) | Mit dem Plattenträger in die Werkbank: **20 % schneller nachladen** |
 | Rucksack | `Faden Leder Faden` / `Leder Truhe Leder` / `Leder ×3` | 27 Plätze, Rechtsklick öffnet ihn; solange er im Inventar ist, sitzt er sichtbar auf dem Rücken. Keine Rucksäcke oder Shulkerkisten hinein |
+| Fallschirm | `Wolle Wolle Wolle` / `Faden Leder Faden` | Irgendwo im Inventar: im freien Fall öffnet ihn die **Leertaste** (oder Rechtsklick mit ihm in der Hand). Er bremst auf etwa **5 m/s**, du gleitest in Blickrichtung (**W** schneller, **S** oder Schleichen langsamer). Er schließt sich bei der Landung, im Wasser oder beim Einsteigen und nutzt sich dabei ab (16 Sprünge). Mit Fallschirm darfst du aus einem **fliegenden Hubschrauber** springen. Mit Elytren auf dem Rücken öffnet die Leertaste die Elytren, nicht den Schirm |
 
 Nachtsichtgerät, Taschen, Ghillie und Rucksack werden am Spieler (und an Söldnern) dargestellt; das
 hochgeklappte Nachtsichtgerät sitzt oben auf dem Helm. Ein Nachtsicht-Trank wird beim Hochklappen
@@ -702,7 +703,8 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   hineinfliegt, zerlegt den Jet.
 * **Cockpit:** In der Ego-Ansicht sitzt du im Cockpit: Instrumentenbrett mit Displays, Blendschutz, HUD-Rahmen,
   Steuerknüppel, Schubhebel und Seitenkonsolen; die Haube ist von innen frei.
-* **Schleudersitz:** In der Luft **Schleichen** – du wirst herauskatapultiert und schwebst am Fallschirm herunter.
+* **Schleudersitz:** In der Luft **Schleichen** – du wirst herauskatapultiert, der Fallschirm des Sitzes öffnet sich
+  nach einem Moment von selbst (gleiten wie mit dem Fallschirm-Gegenstand).
   Der verlassene Jet nimmt das Gas weg und stürzt ab.
 * **F-35:** schnell (bis ~140 km/h, mit **Nachbrenner** – Taste **H**, nur bei Vollschub, frisst Treibstoff –
   gut 170 km/h). Bordkanone 25 mm entlang der Nase, **Luft-Luft-Raketen** mit Infrarot-Suchkopf: Das HUD zeigt
@@ -793,7 +795,8 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   Schräglage, beim Beschleunigen senkt sich die Nase. Das HUD zeigt Tempo und Höhe über Grund.
 * **Landen:** Mit Sinkflug aufsetzen, eine harte Landung beschädigt ihn. Ohne Sprit (oder Pilot) dreht der
   Rotor im **Autorotationsflug** weiter und bremst den Fall. Kurz vor dem Boden Leertaste ziehen fängt ihn weich ab.
-  **Aussteigen geht erst am Boden** („Erst landen!“).
+  **Aussteigen geht erst am Boden** („Erst landen!“) – außer du hast einen **Fallschirm** dabei: Dann springst du
+  ab und öffnest ihn mit der Leertaste. Soldaten und Söldner, die in der Luft aussteigen, öffnen ihren Schirm selbst.
 * **Rotor:** Laub wird vom Hauptrotor zerhäckselt, feste Blöcke beschädigen ihn. Im Tiefflug wirbelt der
   Abwind Staub bzw. Gischt auf.
 * **Bordkanone 30 mm:** im Kinnturm, folgt der Maus bis 110° zur Seite und 60° nach unten, kleine
@@ -1068,7 +1071,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=explosives` Panzerminen, C4 an Mauer und Panzer, Funkzünder und eine Mine unter dem Panzer, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
+  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=parachute` Absprung mit Fallschirm und Söldner, die aus einem Hubschrauber springen, `-Pscene=explosives` Panzerminen, C4 an Mauer und Panzer, Funkzünder und eine Mine unter dem Panzer, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,

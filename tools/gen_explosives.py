@@ -164,7 +164,32 @@ def at_mine_model():
                         'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}}}
 
 
+# ------------------------------------------------------------------ parachute: the packed pack with harness straps and ripcord
+def parachute_tex():
+    rnd = random.Random(12)
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(2, 14):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (2, 13)
+            px[x, y] = jit(rnd, OLIVE_D if edge else OLIVE, 4)
+    for x in range(3, 13):                          # closing flap seam
+        px[x, 6] = jit(rnd, OLIVE_D, 3)
+    for y in range(1, 16):                          # harness straps
+        for x in (5, 10):
+            if 0 <= y < 16: px[x, y] = jit(rnd, (52, 50, 40), 3)
+    for x in range(4, 12):                          # chest strap
+        px[x, 10] = jit(rnd, (52, 50, 40), 3)
+    px[7, 10] = px[8, 10] = (150, 150, 140, 255)    # buckle
+    for y in range(7, 10):                          # ripcord handle: red
+        px[12, y] = (180, 36, 30, 255)
+    px[13, 8] = (180, 36, 30, 255)
+    return img
+
+
 if __name__ == '__main__':
+    save('item', 'parachute', parachute_tex())
+    wjson('models/item/parachute.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'modernarms:item/parachute'}})
     save('item', 'c4', c4_tex())
     wjson('models/item/c4.json', c4_model())
     save('item', 'detonator', detonator_tex())

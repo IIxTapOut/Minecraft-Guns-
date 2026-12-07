@@ -1646,6 +1646,9 @@ MANUAL = {
         '• Panzermine: nur Fahrzeuge lösen sie aus, Fußgänger nicht – dein eigenes Fahrzeug fährt sicher darüber\n'
         '• C4: Rechtsklick klebt die Ladung an einen Block oder ein Fahrzeug, der Funkzünder sprengt alle deine Ladungen in 256 Blöcken. '
         'Linksklick nimmt sie wieder ab\n'
+        '• Fallschirm: irgendwo im Inventar dabei öffnet ihn die Leertaste im freien Fall. Er bremst auf etwa 5 m/s, '
+        'du gleitest in Blickrichtung (zurück oder Schleichen bremst). Mit Fallschirm darfst du aus einem fliegenden '
+        'Hubschrauber springen\n'
         '• Munitionskiste: Rechtsklick füllt Munition für jede Waffe auf, Soldaten daneben holen sich Granaten und Raketen. '
         'Schwarzpulver füllt nach',
         '• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n'
@@ -1656,6 +1659,8 @@ MANUAL = {
         '• Anti-tank mine: only vehicles set it off, not people on foot – your own vehicle drives over it safely\n'
         '• C4: right-click sticks the charge to a block or a vehicle, the radio detonator fires all your charges within 256 blocks. '
         'Left click takes one off again\n'
+        '• Parachute: carried anywhere in your inventory, the jump key opens it in free fall. It brakes to about 5 m/s, '
+        'you glide where you look (back or sneak slows you). With a parachute you may jump out of a flying helicopter\n'
         '• Ammunition crate: right-click tops up rounds for every gun, soldiers next to it take grenades and rockets. '
         'Gunpowder refills it'),
     'manual.modernarms.ch.medical': ('Sanität', 'Medical'),
@@ -1887,5 +1892,21 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in EXPLOSIVES.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- parachute
+shaped('parachute', ['WWW', 'SLS'], {'W': '#minecraft:wool', 'S': 'minecraft:string', 'L': 'minecraft:leather'}, M('parachute'))
+CHUTE = {
+    'item.modernarms.parachute': ('Fallschirm', 'Parachute'),
+    'tooltip.modernarms.parachute': ('Im Inventar: Leertaste im freien Fall öffnet ihn · gleitet in Blickrichtung · erlaubt den Sprung aus dem Hubschrauber',
+                                     'In your inventory: the jump key opens it in free fall · glides where you look · lets you jump out of a helicopter'),
+    'message.modernarms.parachute.jump': ('Abgesprungen – Leertaste öffnet den Fallschirm', 'Out you go – the jump key opens your parachute'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in CHUTE.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
