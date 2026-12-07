@@ -22,8 +22,11 @@ public final class FobPlan {
     public final Map<String, int[]> plots = new LinkedHashMap<>();
     /** stage -> pieces laid in that order. */
     public final Map<String, List<String>> stages = new LinkedHashMap<>();
-    /** hall stage -> its vehicle bays (x0, z0, x1, z1 inclusive, inside the walls). */
-    public final Map<String, List<int[]>> bays = new LinkedHashMap<>();
+    /**
+     * building stage -> where the vehicle terminal puts what it builds: x0, z0, x1, z1 (inclusive), the way the nose
+     * points (dx, dz), the most height that fits in tenths of a block (0: open sky), the kind (1 hall bay, 0 outside).
+     */
+    public final Map<String, List<int[]>> spots = new LinkedHashMap<>();
     /** The buildings offered on the situation table, in menu order. */
     public final List<Building> buildings = new ArrayList<>();
 
@@ -53,10 +56,10 @@ public final class FobPlan {
                     e.getValue().getAsJsonArray().forEach(j -> l.add(j.getAsString()));
                     p.stages.put(e.getKey(), l);
                 }
-                if (o.has("bays")) for (var e : o.getAsJsonObject("bays").entrySet()) {
+                if (o.has("spots")) for (var e : o.getAsJsonObject("spots").entrySet()) {
                     List<int[]> l = new ArrayList<>();
                     e.getValue().getAsJsonArray().forEach(j -> l.add(ints(j.getAsJsonArray())));
-                    p.bays.put(e.getKey(), l);
+                    p.spots.put(e.getKey(), l);
                 }
                 if (o.has("buildings")) for (var el : o.getAsJsonArray("buildings")) {
                     JsonObject b = el.getAsJsonObject();

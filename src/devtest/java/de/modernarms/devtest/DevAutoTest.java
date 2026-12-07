@@ -4189,8 +4189,12 @@ public final class DevAutoTest {
             ServerLevel lvl = sp.serverLevel();
             de.modernarms.fob.FobManager.buildNow(lvl, "motor_pool_2");
             de.modernarms.fob.FobManager.buildNow(lvl, "barracks_2");
+            // five bays and two stalls on the lot: the last two come out onto the lot
             for (var t : new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.TANK,
-                    de.modernarms.vehicle.VehicleType.MRAP, de.modernarms.vehicle.VehicleType.JEEP})
+                    de.modernarms.vehicle.VehicleType.MRAP, de.modernarms.vehicle.VehicleType.JEEP,
+                    de.modernarms.vehicle.VehicleType.GEPARD, de.modernarms.vehicle.VehicleType.PZH2000,
+                    de.modernarms.vehicle.VehicleType.MISSILE_TRUCK, de.modernarms.vehicle.VehicleType.IFV,
+                    de.modernarms.vehicle.VehicleType.SUPPLY_TRUCK})
                 LOG.info("workshop rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, t) != null);
             LOG.info("fob stages {} soldier limit {}", de.modernarms.fob.FobManager.stages(lvl), de.modernarms.fob.FobManager.soldierLimit(lvl));
             for (int x : new int[]{43, 63, 83})
@@ -4198,11 +4202,12 @@ public final class DevAutoTest {
         }));
         int[][] views2 = {
                 {66, 9, 46, 63, 2, 24},         // the extended motor pool
-                {42, 5, 27, 75, 2, 18},         // inside: the crane over the bays
+                {70, 4, 26, 40, 3, 17},         // inside: the crane over the bays
                 {124, 10, 46, 124, 6, 22},      // the barracks with the third storey
                 {95, 6, 62, 95, 1, 80},         // the back gate
+                {50, 9, 30, 51, 0, 42},         // the vehicle lot
         };
-        String[] names2 = {"17motor2", "18crane", "19barracks2", "20backgate"};
+        String[] names2 = {"17motor2", "18crane", "19barracks2", "20backgate", "23lot"};
         for (int v = 0; v < views2.length; v++) {
             int[] w = views2[v];
             String n = "fob_" + names2[v];

@@ -44,6 +44,9 @@ PLOTS = {
     'helipads': (130, 40, 152, 70),       # zwei Hubschrauberlandeplätze
 }
 # airfield (built later): hangars facing the runway, apron, parallel taxiway, the runway across the back
+# vehicle lot of the motor pool: between the cross road and the ammunition point, two stalls 12 long
+LOT = (38, 38, 63, 45)
+LOT_STALLS = ((39, 50), (52, 62))
 AIRFIELD_PLAN = {
     'hangars': [(x, 87, x + 17, 103) for x in (20, 42, 64, 116, 138, 160)],   # 16 inside: every jet fits
     'tower': (103, 87, 111, 96),
@@ -742,6 +745,19 @@ def motor_pool(level=1):
         for x in range(ox0 + 1, X1 + 1, 5):
             for z in range(Z0 + 10, Z0 + 16):
                 p.set(x, -1, z, 'yellow_concrete')
+    # the vehicle lot along the cross road (between the hall and the ammunition point): two long stalls for whatever
+    # the terminal builds when every bay is taken
+    lx0, lz0, lx1, lz1 = LOT
+    for x in range(lx0, lx1 + 1):
+        for z in range(lz0, lz1 + 1):
+            p.set(x, -1, z, ASPHALT)
+    for (a, b) in LOT_STALLS:
+        for z in range(lz0 + 1, lz1 + 1):
+            p.set(a - 1, -1, z, 'yellow_concrete')
+            p.set(b + 1, -1, z, 'yellow_concrete')
+    p.set(lx0, 0, lz1, 'smooth_stone')
+    p.set(lx0, 1, lz1, 'smooth_stone')
+    sign_wall(p, lx0, 1, lz1 - 1, 'north', ['ABSTELLPLATZ', 'Fahrzeuge'])
     # lamps at the apron corners
     for x in (hx0 - 1, X1):
         for y in range(0, 5):
@@ -1339,14 +1355,17 @@ def plan():
         'motor_pool_2': ['motor_pool_2'],
         'barracks_2': ['barracks_2'],
     }
-    # the bays of the vehicle hall (inside, plan coordinates): where built vehicles are rolled out
+    # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
+    # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
+    # The bays of the hall first (doors 4 high), then the lot along the cross road.
     X0, Z0 = PLOTS['motor_pool'][:2]
-    bays = {f'motor_pool_{lv}': [[X0 + 1 + 10 * i, Z0 + 1, X0 + 9 + 10 * i, Z0 + 12] for i in range(n)]
-            for lv, n in ((1, 3), (2, 5))}
+    lot = [[a, LOT[1] + 1, b, LOT[3], 1, 0, 0, 0] for (a, b) in LOT_STALLS]
+    spots = {f'motor_pool_{lv}': [[X0 + 1 + 10 * i, Z0 + 1, X0 + 9 + 10 * i, Z0 + 12, 0, 1, 39, 1] for i in range(n)] + lot
+             for lv, n in ((1, 3), (2, 5))}
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0],
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
-           'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'bays': bays}
+           'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots}
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, 'plan.json'), 'w') as f:
         json.dump(out, f, indent=1)

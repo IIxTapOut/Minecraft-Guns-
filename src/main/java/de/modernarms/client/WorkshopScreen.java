@@ -200,7 +200,8 @@ public class WorkshopScreen extends Screen {
                 g.drawCenteredString(font, Component.translatable("screen.modernarms.workshop.empty"), width / 2, top + 20, 0xFFAAAAAA);
             } else {
                 CompoundTag v = veh.get(sel);
-                Component name = Component.translatable("screen.modernarms.workshop.vehicle", v.getInt("bay"),
+                Component name = Component.translatable(v.getBoolean("hall") ? "screen.modernarms.workshop.vehicle"
+                                : "screen.modernarms.workshop.vehicle_lot", v.getInt("bay"),
                         new ItemStack(item(v.getString("item"))).getHoverName(), sel + 1, veh.size());
                 g.drawCenteredString(font, name, width / 2, top - 14, 0xFFFFFFFF);
             }

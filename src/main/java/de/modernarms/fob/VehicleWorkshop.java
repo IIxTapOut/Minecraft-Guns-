@@ -38,9 +38,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The vehicle terminal of the motor pool. Builds ground vehicles straight into a free bay of the hall - for the same
- * parts their crafting recipe asks for, heavy ones (tracked or very tough) only once the hall is extended - and fits
- * upgrade kits to the vehicles standing in the bays, for the kit or the parts of the kit.
+ * The vehicle terminal of the motor pool. Builds ground vehicles straight onto a free place - a bay of the hall if one
+ * is free and the vehicle fits, otherwise a stall of the lot outside - for the same parts their crafting recipe asks
+ * for, heavy ones (tracked or very tough) only once the hall is extended; and fits upgrade kits to the vehicles
+ * standing there, for the kit or the parts of the kit.
  */
 public final class VehicleWorkshop {
     private static final double REACH = 8.0;
@@ -136,50 +137,78 @@ public final class VehicleWorkshop {
 
     // ------------------------------------------------------------------ the hall in the world
 
-    /** The bays of the hall as built, in the world (empty without a motor pool). */
-    public static List<AABB> bays(ServerLevel level) {
+    /** A place the terminal puts vehicles: its area in the world, the way a vehicle there faces, what fits. */
+    public record Spot(AABB box, float yaw, double along, double across, double maxHeight, boolean hall, int number) {
+        /** Whether a vehicle of this type fits, nose the way the spot points. */
+        public boolean fits(VehicleType t) {
+            return t.length <= along - 0.1 && t.width <= across - 0.1 && (maxHeight <= 0 || t.height <= maxHeight);
+        }
+
+        public boolean holds(VehicleEntity v) {
+            return box.contains(v.position().add(0, 0.5, 0));
+        }
+    }
+
+    /** The places of the motor pool as built, in the world: the hall bays first, then the lot outside. */
+    public static List<Spot> spots(ServerLevel level) {
         int lv = hallLevel(level);
-        List<AABB> out = new ArrayList<>();
+        List<Spot> out = new ArrayList<>();
         if (lv == 0) return out;
-        for (int[] b : FobPlan.get(level.getServer()).bays.getOrDefault("motor_pool_" + lv, List.of())) {
-            BlockPos a = FobManager.world(level, b[0], 0, b[1]), c = FobManager.world(level, b[2], 0, b[3]);
-            out.add(new AABB(Math.min(a.getX(), c.getX()), a.getY(), Math.min(a.getZ(), c.getZ()),
-                    Math.max(a.getX(), c.getX()) + 1, a.getY() + 7, Math.max(a.getZ(), c.getZ()) + 1));
+        int halls = 0, lots = 0;
+        for (int[] s : FobPlan.get(level.getServer()).spots.getOrDefault("motor_pool_" + lv, List.of())) {
+            BlockPos a = FobManager.world(level, s[0], 0, s[1]), c = FobManager.world(level, s[2], 0, s[3]);
+            boolean hall = s[7] == 1;
+            double h = s[6] > 0 ? s[6] / 10.0 : 0;
+            AABB box = new AABB(Math.min(a.getX(), c.getX()), a.getY(), Math.min(a.getZ(), c.getZ()),
+                    Math.max(a.getX(), c.getX()) + 1, a.getY() + (h > 0 ? 7 : 12), Math.max(a.getZ(), c.getZ()) + 1);
+            // the nose direction, turned into the world the same way as the plan
+            BlockPos o = FobManager.world(level, 0, 0, 0), d = FobManager.world(level, s[4], 0, s[5]);
+            float yaw = (float) Math.toDegrees(Math.atan2(-(d.getX() - o.getX()), d.getZ() - o.getZ()));
+            int sx = s[2] - s[0] + 1, sz = s[3] - s[1] + 1;
+            double along = s[5] != 0 ? sz : sx, across = s[5] != 0 ? sx : sz;
+            out.add(new Spot(box, yaw, along, across, h, hall, hall ? ++halls : ++lots));
         }
         return out;
     }
 
-    /** The vehicles standing in the bays, bay by bay. */
+    /** The vehicles standing on the places of the motor pool, place by place. */
     public static List<VehicleEntity> vehiclesInHall(ServerLevel level) {
         List<VehicleEntity> out = new ArrayList<>();
-        for (AABB bay : bays(level))
-            for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, bay))
-                if (bay.contains(v.position().add(0, 0.5, 0)) && !out.contains(v)) out.add(v);
+        for (Spot s : spots(level))
+            for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, s.box()))
+                if (s.holds(v) && !out.contains(v)) out.add(v);
         return out;
     }
 
-    private static int bayOf(List<AABB> bays, VehicleEntity v) {
-        for (int i = 0; i < bays.size(); i++) if (bays.get(i).contains(v.position().add(0, 0.5, 0))) return i;
-        return -1;
+    @Nullable
+    private static Spot spotOf(List<Spot> spots, VehicleEntity v) {
+        for (Spot s : spots) if (s.holds(v)) return s;
+        return null;
     }
 
-    /** Rolls a new vehicle out into the first empty bay, nose to the door; false if every bay is taken. */
+    private static boolean free(ServerLevel level, Spot s) {
+        return level.getEntitiesOfClass(VehicleEntity.class, s.box()).isEmpty();
+    }
+
+    /** Whether there is a free place this vehicle fits on. */
+    public static boolean roomFor(ServerLevel level, VehicleType type) {
+        for (Spot s : spots(level)) if (s.fits(type) && free(level, s)) return true;
+        return false;
+    }
+
+    /**
+     * Rolls a new vehicle out onto the first free place it fits - a hall bay if there is one, otherwise the lot
+     * outside - nose the way the place points; null if there is none.
+     */
     @Nullable
     public static VehicleEntity rollOut(ServerLevel level, VehicleType type) {
-        FobPlan plan = FobPlan.get(level.getServer());
-        List<int[]> planBays = plan.bays.getOrDefault("motor_pool_" + hallLevel(level), List.of());
-        List<AABB> bays = bays(level);
-        for (int i = 0; i < bays.size(); i++) {
-            if (!level.getEntitiesOfClass(VehicleEntity.class, bays.get(i)).isEmpty()) continue;
-            int[] b = planBays.get(i);
-            int cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2;
-            BlockPos c = FobManager.world(level, cx, 0, cz), door = FobManager.world(level, cx, 0, b[3]);
-            double dx = door.getX() - c.getX(), dz = door.getZ() - c.getZ();
-            float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        for (Spot s : spots(level)) {
+            if (!s.fits(type) || !free(level, s)) continue;
+            Vec3 c = s.box().getBottomCenter();
             VehicleEntity v = ModEntities.VEHICLES.get(type).get().create(level);
             if (v == null) return null;
-            v.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, yaw, 0f);
-            v.turretYaw = v.prevTurretYaw = yaw;
+            v.moveTo(c.x, c.y, c.z, s.yaw(), 0f);
+            v.turretYaw = v.prevTurretYaw = s.yaw();
             if (!level.noCollision(v, v.fullBounds().deflate(0.1))) continue;
             v.initNew();
             level.addFreshEntity(v);
@@ -232,12 +261,14 @@ public final class VehicleWorkshop {
         }
         t.put("build", build);
         ListTag veh = new ListTag();
-        List<AABB> bays = bays(level);
+        List<Spot> spots = spots(level);
         for (VehicleEntity v : vehiclesInHall(level)) {
             CompoundTag e = new CompoundTag();
             e.putInt("eid", v.getId());
             e.putString("item", BuiltInRegistries.ITEM.getKey(ModItems.VEHICLES.get(v.type).get()).toString());
-            e.putInt("bay", bayOf(bays, v) + 1);
+            Spot at = spotOf(spots, v);
+            e.putInt("bay", at == null ? 0 : at.number());
+            e.putBoolean("hall", at != null && at.hall());
             ListTag ups = new ListTag();
             for (VehicleUpgrade u : VehicleUpgrade.values()) {
                 if (u.type != v.type) continue;
@@ -267,8 +298,7 @@ public final class VehicleWorkshop {
                 return;
             }
             List<Cost> cost = costOf(level, ModItems.VEHICLES.get(type).get());
-            boolean free = bays(level).stream().anyMatch(b -> level.getEntitiesOfClass(VehicleEntity.class, b).isEmpty());
-            if (cost.isEmpty() || !free) {
+            if (cost.isEmpty() || !roomFor(level, type)) {
                 p.displayClientMessage(Component.translatable("message.modernarms.workshop.full").withStyle(ChatFormatting.RED), true);
                 return;
             }
@@ -282,8 +312,10 @@ public final class VehicleWorkshop {
                 return;
             }
             level.playSound(null, v.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 0.7f);
-            p.displayClientMessage(Component.translatable("message.modernarms.workshop.built",
-                    Component.translatable(ModItems.VEHICLES.get(type).get().getDescriptionId())).withStyle(ChatFormatting.GREEN), true);
+            Spot at = spotOf(spots(level), v);
+            p.displayClientMessage(Component.translatable(at != null && !at.hall() ? "message.modernarms.workshop.built_lot"
+                            : "message.modernarms.workshop.built", Component.translatable(ModItems.VEHICLES.get(type).get().getDescriptionId()),
+                    at == null ? 0 : at.number()).withStyle(ChatFormatting.GREEN), true);
         } else if (a.action() == 1) {
             if (a.upgrade() < 0 || a.upgrade() >= VehicleUpgrade.values().length) return;
             VehicleUpgrade u = VehicleUpgrade.values()[a.upgrade()];

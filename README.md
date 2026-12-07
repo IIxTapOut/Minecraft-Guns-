@@ -456,9 +456,12 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     * **Unterkunft Stufe 1/2:** Jede Stufe erlaubt **4 Soldaten mehr** (Grundwert aus der Config, Standard 8 → 12 → 16).
       Stufe 2 (wie Stufe 1 plus 8 Smaragde) setzt ein drittes Stockwerk mit einem weiteren Schlafsaal drauf.
   * **Fahrzeug-Terminal** in der Fahrzeughalle (Rechtsklick): Reiter **Bauen** – alle Bodenfahrzeuge mit denselben
-    Teilen wie im Rezept, das fertige Fahrzeug steht sofort in einer freien Halle, Nase zum Tor. Reiter
-    **Aufrüsten** – die Fahrzeuge, die gerade in den Hallen stehen, mit allen passenden Upgrades: eingebaut wird der
-    Bausatz aus dem Inventar oder, falls keiner dabei ist, direkt dessen Teile.
+    Teilen wie im Rezept, das fertige Fahrzeug steht sofort in einer freien Halle, in die es passt (Nase zum Tor).
+    Sind alle Hallen belegt, kommt es auf den **Abstellplatz** an der Querstraße (zwei markierte Stellplätze à 12
+    Blöcke, Nase zur Hauptstraße); ist auch der voll, wird nichts gebaut und nichts bezahlt. Reiter **Aufrüsten** –
+    die Fahrzeuge in den Hallen und auf dem Abstellplatz mit allen passenden Upgrades: eingebaut wird der Bausatz aus
+    dem Inventar oder, falls keiner dabei ist, direkt dessen Teile. Die Stellplätze stehen im Plan mit Größe und
+    Ausrichtung – so kommen später beim Flugfeld Jets und Hubschrauber in die Hangars und große Maschinen aufs Vorfeld.
 * **Hinteres Tor:** Die Hauptstraße läuft durch ein Doppeltor aus Maschendraht in der hinteren Umzäunung weiter
   (später zum Flugfeld). Ein Rechtsklick öffnet bzw. schließt beide Flügel zusammen.
 * **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
