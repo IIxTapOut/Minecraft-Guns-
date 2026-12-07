@@ -700,6 +700,44 @@ public final class DevAutoTest {
         step(5, mc -> mc.stop());
     }
 
+    /** The supply truck from the front and the back, then from the driver's seat with the load open, a tank alongside. */
+    private static void supplyTruckScenes() {
+        var SU = de.modernarms.vehicle.VehicleType.SUPPLY_TRUCK;
+        de.modernarms.vehicle.VehicleEntity[] truck = {null};
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                truck[0] = spawnVehicle(lvl, SU, 0.5, 8.5, 200f);
+                truck[0].setSupplies(64);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.TANK, 7.5, 9.5, 200f);
+                look(sp, -6.0, -56.0, -2.0, 0.5, -59.0, 8.5);
+            });
+        });
+        step(40, mc -> shot(mc, "supplytruck_front"));
+        step(5, mc -> server(mc, sp -> look(sp, -5.0, -56.5, 19.0, 0.5, -59.0, 8.5)));
+        step(25, mc -> shot(mc, "supplytruck_back"));
+        step(5, mc -> server(mc, sp -> {
+            sp.startRiding(truck[0], true);
+            truck[0].ability(sp, false);
+        }));
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        step(50, mc -> shot(mc, "supplytruck_open"));
+        step(5, mc -> {
+            LOG.info("AUTOTEST supplytruck supplies={} open={}", truck[0].supplies(), truck[0].supplyOpen());
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** A smoke grenade between the player and a mercenary: the canister pops, the cloud builds and hides him. */
     private static void smokeScenes() {
         step(20, mc -> {
@@ -4026,6 +4064,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("smoke")) {
             smokeScenes();
+            return;
+        }
+        if (SCENE.equals("supplytruck")) {
+            supplyTruckScenes();
             return;
         }
         if (SCENE.equals("battle")) {

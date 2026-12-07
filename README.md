@@ -430,6 +430,8 @@ halten Abstand zu Dörfern.
 * **Soldaten** in bis zu 6 Blöcken Umkreis holen sich selbst, was ihnen fehlt: eine Granate, der Panzerabwehrschütze
   seine drei Raketen. Stell eine Kiste an den Sammelpunkt deines Trupps.
 * Mit der Axt abgebaut **behält die Kiste ihren Vorrat** (steht im Tooltip). Im Kreativmodus verschwindet sie.
+* Der **Versorgungs-LKW** (siehe Fahrzeuge) bringt 80 Punkte an die Front und versorgt auch Fahrzeuge mit
+  Munition, Diesel und Nebel.
 
 ## Eroberungsmodus: Flaggenpunkte
 
@@ -469,6 +471,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Panzerhaubitze 2000** | 5 (Fahrer, Richtschütze, 3 im Turm), geschützt | 155-mm-Haubitze, Flach- oder Steilfeuer | 300 | mittel | 40 % | 220 l |
 | **Raketenwerfer M270** (Kette) | 3 in der Panzerkabine | 2 Werferkästen mit je 6 Artillerieraketen | 240 | leicht | 60 % | 200 l |
 | **Schwerer Raketenwerfer** (8×8-LKW) | 2, geschützt in der Kabine | Startbehälter mit 4 taktischen Raketen, bis 2000 Blöcke | 220 | keine | 90 % | 260 l |
+| **Versorgungs-LKW** | 2 (Fahrer in der Kabine, Schütze am Dachring) | .50 BMG auf dem Kabinendach | 170 | keine | 90 % | 200 l |
 | **Amphibienpanzer** | 8 (Fahrer, Schütze im Turm, 6 hinten), geschützt | 40-mm-Granatwerfer und .50 BMG im Turm | 230 | leicht | 55 % | 200 l |
 | **Patrouillenboot** | 4 (Steuermann, Schütze am Bug, 2 hinten), offen | Doppellafette: .50 BMG und 40-mm-Granatwerfer | 110 (140 mit Bootspanzerung) | keine (Bausatz: leicht) | 100 % (85 %) | 120 l |
 | **Landungsboot** | 8 (Steuermann, MG-Schütze am Heck, 6 Soldaten), offen | .50 BMG am Heck | 160 (200 mit Bootspanzerung) | leicht | 80 % (68 %) | 150 l |
@@ -628,6 +631,20 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   * Alle 6 s ein Start.
   * Bau: `Werfer Eisenblock Werfer` / `Rad Motor Rad` / `Rad Bauplan Rad`.
   * Munition: **Taktische Rakete** (Eisen TNT Eisen / TNT Redstone TNT / Kupfer Schwarzpulver Kupfer → 2).
+* **Versorgungs-LKW:** eine **Munitionskiste auf Rädern** mit **80 Punkten** Vorrat (Kisten, Raketenrohre
+  und Kanister auf der Ladefläche, ein .50 BMG am Dachring). **Anhalten und H** öffnet die Ladung (in Fahrt
+  geht das nicht, wer losfährt, schließt sie wieder). Offen verteilt er alle 2 Sekunden an alles in **8 Blöcken**
+  um sich herum:
+  * **Spieler** bekommen wie an der Munitionskiste Magazine für jede Waffe und eine Splittergranate.
+  * **Soldaten** holen sich ihre Granate, der Panzerabwehrschütze seine Raketen.
+  * **Fahrzeuge** (eigene und Verbündete, keine Söldnerfahrzeuge und keine Drohnen) bekommen pro Runde bis zu
+    2 Punkte: je ein Viertel der Ladung jeder Waffe, die nicht voll ist, ein Viertel Diesel und eine Nebelsalve
+    (oder Täuschkörper). Ein Tank unter halb voll wird **zuerst** betankt. Seinen eigenen Diesel zapft der LKW
+    nicht an, sein MG lädt er aber nach.
+  * Das HUD zeigt, ob die Ladung offen ist, und den Vorrat.
+  * Nachfüllen: Rechtsklick mit **Schwarzpulver** (+2) oder einer ganzen **Munitionskiste** (ihr Vorrat geht in
+    den LKW über).
+  * Bau: `Truhe Munitionskiste Truhe` / `Eisenblock Motor Eisenblock` / `Rad Bauplan Rad`.
 * **Amphibienpanzer:** fährt einfach ins Wasser und **schwimmt** (gut 12 km/h, langsamer rückwärts). Der
   Rumpf liegt zur Hälfte über Wasser, am Bug schäumt die Bugwelle. Ans Ufer klettert er über eine
   Blockstufe wieder hinaus. Andere Fahrzeuge gehen in tiefem Wasser unter, und der Motor säuft ab.
@@ -1030,7 +1047,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=emplacements` MG-Dreibein und Mörser (inkl. Feuerauftrag), `-Pscene=mapview` Artilleriesicht als Fahrer, `-Pscene=artyview` Artilleriesicht mit Streuellipse, blockierter Flugbahn und Steilfeuer, Direktsicht, Mörser, `-Pscene=drivers` Fahrersicht mit Richtschütze an Bord,
   `-Pscene=abilities` Schleppen, Wärmebild und Leuchtgranate bei Nacht,
   `-Pscene=soldiers` Kaserne, Anwerbe-Menü, Gefecht und Soldat am Jeep-MG,
-  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
+  `-Pscene=crouch` geduckte Söldner unter Beschuss, `-Pscene=smoke` Rauchgranate verdeckt einen Söldner, `-Pscene=crate` Munitionskisten, `-Pscene=supplytruck` Versorgungs-LKW mit offener Ladung, `-Pscene=infantry` hinter Deckung, um die Ecke lehnen, liegen und niedergehalten werden,
   `-Pscene=atmosphere` Kondensstreifen und Flügelspitzendampf, Positionslichter und Cockpit bei Nacht, Brandspuren,
   `-Pscene=manual` das Feldhandbuch (im Inventar nach dem ersten Betreten, fünf Kapitel),
   `-Pscene=roles` Panzerabwehr, Pionier und Funker: RPG gegen einen Feind-Jeep, Reparatur und Mörserfeuer,
