@@ -50,8 +50,9 @@ public record RecruitPayload(BlockPos pos, int role) implements CustomPacketPayl
         BlockState state = sp.serverLevel().getBlockState(pos);
         if (!state.is(ModBlocks.BARRACKS.get()) || sp.position().distanceToSqr(Vec3.atCenterOf(pos)) > BarracksBlock.REACH * BarracksBlock.REACH)
             return null;
-        if (SoldierEntity.squad(sp).size() >= Config.SOLDIER_LIMIT.get()) {
-            sp.displayClientMessage(Component.translatable("message.modernarms.soldier.limit", Config.SOLDIER_LIMIT.get()), true);
+        int limit = de.modernarms.fob.FobManager.soldierLimit(sp.serverLevel());
+        if (SoldierEntity.squad(sp).size() >= limit) {
+            sp.displayClientMessage(Component.translatable("message.modernarms.soldier.limit", limit), true);
             return null;
         }
         boolean free = sp.getAbilities().instabuild;

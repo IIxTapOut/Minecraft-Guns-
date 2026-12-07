@@ -152,7 +152,8 @@ public final class ModItems {
             REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL_STAIRS), REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT),
             REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT_LINE), REGISTER.registerSimpleBlockItem(ModBlocks.PLYWOOD),
             REGISTER.registerSimpleBlockItem(ModBlocks.SITUATION_BOARD), REGISTER.registerSimpleBlockItem(ModBlocks.FOB_COMMAND),
-            REGISTER.registerSimpleBlockItem(ModBlocks.T_WALL), REGISTER.registerSimpleBlockItem(ModBlocks.T_WALL_BASE));
+            REGISTER.registerSimpleBlockItem(ModBlocks.T_WALL), REGISTER.registerSimpleBlockItem(ModBlocks.T_WALL_BASE),
+            REGISTER.registerSimpleBlockItem(ModBlocks.CHAIN_LINK_GATE), REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_TERMINAL));
     public static final DeferredItem<de.modernarms.fob.FobPlannerItem> FOB_PLANNER = REGISTER.registerItem("fob_planner",
             de.modernarms.fob.FobPlannerItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =

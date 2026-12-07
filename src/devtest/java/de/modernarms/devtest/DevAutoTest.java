@@ -4184,6 +4184,51 @@ public final class DevAutoTest {
             }));
             step(70, mc -> shot(mc, n));
         }
+        // level 2: the extended motor pool with its crane and the third storey of the barracks; vehicles out of the terminal
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            de.modernarms.fob.FobManager.buildNow(lvl, "motor_pool_2");
+            de.modernarms.fob.FobManager.buildNow(lvl, "barracks_2");
+            for (var t : new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.TANK,
+                    de.modernarms.vehicle.VehicleType.MRAP, de.modernarms.vehicle.VehicleType.JEEP})
+                LOG.info("workshop rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, t) != null);
+            LOG.info("fob stages {} soldier limit {}", de.modernarms.fob.FobManager.stages(lvl), de.modernarms.fob.FobManager.soldierLimit(lvl));
+            for (int x : new int[]{43, 63, 83})
+                LOG.info("motor pool roof at {}: {}", x, lvl.getBlockState(de.modernarms.fob.FobManager.world(lvl, x, 7, 20)));
+        }));
+        int[][] views2 = {
+                {66, 9, 46, 63, 2, 24},         // the extended motor pool
+                {42, 5, 27, 75, 2, 18},         // inside: the crane over the bays
+                {124, 10, 46, 124, 6, 22},      // the barracks with the third storey
+                {95, 6, 62, 95, 1, 80},         // the back gate
+        };
+        String[] names2 = {"17motor2", "18crane", "19barracks2", "20backgate"};
+        for (int v = 0; v < views2.length; v++) {
+            int[] w = views2[v];
+            String n = "fob_" + names2[v];
+            step(10, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                BlockPos c = de.modernarms.fob.FobManager.world(lvl, w[0], w[1], w[2]);
+                BlockPos t = de.modernarms.fob.FobManager.world(lvl, w[3], w[4], w[5]);
+                look(sp, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.5, t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+            }));
+            step(70, mc -> shot(mc, n));
+        }
+        // the vehicle terminal as a player uses it
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.setGameMode(GameType.SURVIVAL);
+            BlockPos term = de.modernarms.fob.FobManager.world(lvl, 40, 0, 16);
+            BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 40, 0, 19);
+            look(sp, stand.getX() + 0.5, stand.getY() + 1.6, stand.getZ() + 0.5, term.getX() + 0.5, term.getY() + 0.5, term.getZ() + 0.5);
+            sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 40));
+            sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.REDSTONE, 8));
+            de.modernarms.fob.VehicleWorkshop.open(sp, term);
+        }));
+        step(5, mc -> mc.options.hideGui = false);
+        step(40, mc -> shot(mc, "fob_21workshop"));
+        step(5, mc -> de.modernarms.client.WorkshopScreen.showTab(1));
+        step(20, mc -> shot(mc, "fob_22upgrade"));
         step(10, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();

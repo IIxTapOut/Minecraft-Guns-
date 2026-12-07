@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IFI",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "modernarms:chain_link_fence"
+    }
+  },
+  "result": {
+    "id": "modernarms:chain_link_gate",
+    "count": 2
+  }
+}

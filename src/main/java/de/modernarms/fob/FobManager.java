@@ -789,6 +789,13 @@ public final class FobManager {
         }
     }
 
+    /** Soldiers per player: the configured number, four more for each level of the barracks. */
+    public static int soldierLimit(ServerLevel level) {
+        var st = data(level).stages;
+        int lv = st.contains("barracks_2") ? 2 : st.contains("barracks_1") ? 1 : 0;
+        return de.modernarms.Config.SOLDIER_LIMIT.get() + 4 * lv;
+    }
+
     /** For tests: put up a building of the plan right away, without paying. */
     public static void buildNow(ServerLevel level, String stage) {
         startBuilding(level, null, stage);

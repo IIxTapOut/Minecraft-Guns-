@@ -2043,9 +2043,12 @@ shaped('situation_board', ['PPP', 'PMP'], {'P': 'minecraft:paper', 'M': M('plywo
 shaped('fob_command', ['PMP', 'S S'], {'P': 'minecraft:paper', 'M': 'minecraft:map', 'S': '#minecraft:wooden_slabs'}, M('fob_command'))
 shaped('t_wall_base', ['C', 'C', 'S'], {'C': 'minecraft:smooth_stone', 'S': 'minecraft:stone_slab'}, M('t_wall_base'), 2)
 shaped('t_wall', ['C', 'C'], {'C': 'minecraft:smooth_stone'}, M('t_wall'), 2)
+shaped('chain_link_gate', ['IFI', 'IFI'], {'I': I, 'F': M('chain_link_fence')}, M('chain_link_gate'), 2)
+shaped('vehicle_terminal', ['IGI', 'IRI', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
+                                                   'O': M('olive_metal')}, M('vehicle_terminal'))
 FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corrugated_metal', 'corrugated_metal_stairs',
               'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command',
-              't_wall', 't_wall_base']
+              't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal']
 for b in FOB_SIMPLE:
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -2067,7 +2070,8 @@ def merge_tag(path, values):
 
 merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
     'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
-    'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base')])
+    'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base',
+    'chain_link_gate', 'vehicle_terminal')])
 merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
 merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command')])
 merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
@@ -2135,11 +2139,11 @@ FOB = {
     'screen.modernarms.fob.help': ('Gebaut wird auf dem Bauplatz des Masterplans – sofort, sobald bezahlt',
                                    'Built on its plot of the master plan – at once, as soon as it is paid'),
     'fob.modernarms.building.motor_pool': ('Fahrzeughalle', 'Motor Pool'),
-    'fob.modernarms.building.motor_pool.desc': ('3 Hallen für Panzer und LKW, Werkstatt, Waschplatz',
-                                                '3 bays for tanks and trucks, workshop, inspection pit, wash rack'),
+    'fob.modernarms.building.motor_pool.desc': ('3 Hallen, Fahrzeug-Terminal: leichte Fahrzeuge bauen, aufrüsten',
+                                                '3 bays, vehicle terminal: build light vehicles, fit upgrades'),
     'fob.modernarms.building.barracks': ('Unterkunft', 'Barracks'),
-    'fob.modernarms.building.barracks.desc': ('Rekrutierung, Schlafsaal, Aufenthaltsraum',
-                                              'Recruiting office (hire soldiers), sleeping bay, day room'),
+    'fob.modernarms.building.barracks.desc': ('Rekrutierung, Schlafsaal, Aufenthaltsraum – +4 Soldaten',
+                                              'Recruiting office, sleeping bay, day room – +4 soldiers'),
     'fob.modernarms.building.depot': ('Nachschublager', 'Supply Depot'),
     'fob.modernarms.building.depot.desc': ('Lagerhalle und Tankstelle', 'Warehouse and fuel point'),
     'fob.modernarms.building.medical': ('Sanitätsstation', 'Aid Station'),
@@ -2151,6 +2155,34 @@ FOB = {
     'fob.modernarms.building.airfield': ('Flugfeld', 'Airfield'),
     'fob.modernarms.building.airfield.desc': ('Startbahn 171 × 15, Rollweg, Vorfeld, Beton-Hangars, Tower',
                                               'Runway 171 × 15, taxiway, apron, concrete hangars, tower'),
+    'block.modernarms.chain_link_gate': ('Maschendrahttor', 'Chain-Link Gate'),
+    'block.modernarms.vehicle_terminal': ('Fahrzeug-Terminal', 'Vehicle Terminal'),
+    'fob.modernarms.building.motor_pool_2': ('Fahrzeughalle Stufe 2', 'Motor Pool Level 2'),
+    'fob.modernarms.building.motor_pool_2.desc': ('5 Hallen, Brückenkran – baut auch Panzer und schwere Fahrzeuge',
+                                                  '5 bays, overhead crane – builds tanks and heavy vehicles too'),
+    'fob.modernarms.building.barracks_2': ('Unterkunft Stufe 2', 'Barracks Level 2'),
+    'fob.modernarms.building.barracks_2.desc': ('Drittes Stockwerk mit Schlafsaal – noch einmal +4 Soldaten',
+                                                'Third storey with a sleeping bay – another +4 soldiers'),
+    'screen.modernarms.workshop': ('Fahrzeug-Terminal', 'Vehicle Terminal'),
+    'screen.modernarms.workshop.level1': ('Fahrzeughalle Stufe 1 · leichte Fahrzeuge', 'Motor pool level 1 · light vehicles'),
+    'screen.modernarms.workshop.level2': ('Fahrzeughalle Stufe 2 · alle Bodenfahrzeuge', 'Motor pool level 2 · all ground vehicles'),
+    'screen.modernarms.workshop.tab_build': ('Bauen', 'Build'),
+    'screen.modernarms.workshop.tab_upgrade': ('Aufrüsten', 'Upgrade'),
+    'screen.modernarms.workshop.build': ('Bauen', 'Build'),
+    'screen.modernarms.workshop.needs_hall2': ('Halle Stufe 2', 'Needs level 2'),
+    'screen.modernarms.workshop.fit': ('Einbauen', 'Fit'),
+    'screen.modernarms.workshop.fitted': ('Eingebaut', 'Fitted'),
+    'screen.modernarms.workshop.kit_in_bag': ('Bausatz im Inventar – wird verwendet', 'Kit in your inventory – will be used'),
+    'screen.modernarms.workshop.empty': ('Keine Fahrzeuge in den Hallen – fahr eins hinein', 'No vehicles in the bays – drive one in'),
+    'screen.modernarms.workshop.vehicle': ('Halle %s: %s  (%s/%s)', 'Bay %s: %s  (%s/%s)'),
+    'screen.modernarms.workshop.help_build': ('Gleiche Teile wie im Rezept – das Fahrzeug steht danach in einer freien Halle',
+                                              'Same parts as the recipe – the vehicle then stands in a free bay'),
+    'screen.modernarms.workshop.help_upgrade': ('Fahrzeug in eine Halle stellen – Bausatz oder dessen Teile werden verbraucht',
+                                                'Park a vehicle in a bay – uses the kit or its parts'),
+    'message.modernarms.workshop.no_hall': ('Erst die Fahrzeughalle bauen (Lagetisch)', 'Build the motor pool first (situation table)'),
+    'message.modernarms.workshop.needs_level': ('Dafür braucht es die Fahrzeughalle Stufe 2', 'That needs the motor pool level 2'),
+    'message.modernarms.workshop.full': ('Alle Hallen belegt – fahr erst ein Fahrzeug hinaus', 'All bays taken – drive a vehicle out first'),
+    'message.modernarms.workshop.built': ('%s steht in der Halle bereit', '%s is ready in the hall'),
     'message.modernarms.fob.status': ('Stützpunkt auf Höhe Y=%s · fertige Bauabschnitte: %s · Kaserne, Fahrzeughalle und Flugfeld folgen',
                                       'Base at Y=%s · finished stages: %s · barracks, motor pool and airfield to follow'),
 }

@@ -78,6 +78,12 @@
   ],
   "barracks_1": [
    "barracks_1"
+  ],
+  "motor_pool_2": [
+   "motor_pool_2"
+  ],
+  "barracks_2": [
+   "barracks_2"
   ]
  },
  "airfield_plan": {
@@ -185,6 +191,36 @@
    }
   },
   {
+   "id": "motor_pool_2",
+   "name": "motor_pool_2",
+   "requires": [
+    "motor_pool_1"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 320,
+    "minecraft:iron_ingot": 64,
+    "minecraft:iron_block": 4,
+    "minecraft:glass": 16,
+    "minecraft:redstone": 16,
+    "minecraft:yellow_dye": 4
+   }
+  },
+  {
+   "id": "barracks_2",
+   "name": "barracks_2",
+   "requires": [
+    "barracks_1"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 192,
+    "minecraft:iron_ingot": 16,
+    "minecraft:glass": 24,
+    "minecraft:green_wool": 12,
+    "minecraft:oak_planks": 32,
+    "minecraft:emerald": 8
+   }
+  },
+  {
    "id": "depot_1",
    "name": "depot",
    "requires": [
@@ -229,5 +265,59 @@
    "cost": {},
    "planned": true
   }
- ]
+ ],
+ "bays": {
+  "motor_pool_1": [
+   [
+    39,
+    16,
+    47,
+    27
+   ],
+   [
+    49,
+    16,
+    57,
+    27
+   ],
+   [
+    59,
+    16,
+    67,
+    27
+   ]
+  ],
+  "motor_pool_2": [
+   [
+    39,
+    16,
+    47,
+    27
+   ],
+   [
+    49,
+    16,
+    57,
+    27
+   ],
+   [
+    59,
+    16,
+    67,
+    27
+   ],
+   [
+    69,
+    16,
+    77,
+    27
+   ],
+   [
+    79,
+    16,
+    87,
+    27
+   ]
+  ]
+ }
 }

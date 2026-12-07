@@ -20,6 +20,8 @@
     "modernarms:asphalt",
     "modernarms:asphalt_line",
     "modernarms:t_wall",
-    "modernarms:t_wall_base"
+    "modernarms:t_wall_base",
+    "modernarms:chain_link_gate",
+    "modernarms:vehicle_terminal"
   ]
 }

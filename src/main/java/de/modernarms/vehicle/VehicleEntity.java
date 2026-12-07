@@ -3173,6 +3173,23 @@ public class VehicleEntity extends Entity {
                 Component.translatable(u.item().getDescriptionId())), true);
     }
 
+    /** Fits an upgrade in the workshop (paid for there): false if it does not fit this vehicle or is already on. */
+    public boolean fitUpgrade(VehicleUpgrade u) {
+        if (u.type != type || has(u)) return false;
+        float hpShare = getHealth() / maxHealth();
+        VehicleWeapon before = currentWeapon();
+        entityData.set(UPGRADES, upgrades() | u.bit());
+        setHealth(hpShare * maxHealth());
+        if (currentWeapon() != before) entityData.set(WEAPON, 0);
+        playSound(SoundEvents.ANVIL_USE, 0.8f, 0.9f);
+        playSound(SoundEvents.IRON_TRAPDOOR_CLOSE, 1f, 0.8f);
+        if (level() instanceof ServerLevel sl) {
+            Vec3 c = position().add(0, type.height * 0.6, 0);
+            sl.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 16, type.width * 0.3, 0.4, type.width * 0.3, 0.2);
+        }
+        return true;
+    }
+
     /** Takes the most recently added (highest) upgrade off again and hands the kit back. */
     private void uninstall(Player player, ItemStack kit, InteractionHand hand) {
         VehicleUpgrade last = null;

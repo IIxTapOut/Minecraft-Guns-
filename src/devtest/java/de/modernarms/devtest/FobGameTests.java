@@ -40,4 +40,25 @@ public class FobGameTests {
         }
         h.succeed();
     }
+
+    /** The vehicle terminal: light and heavy ground vehicles can be built from their recipe parts, kits from theirs. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void workshopCosts(GameTestHelper h) {
+        var level = h.getLevel();
+        int light = 0, heavy = 0;
+        for (var t : de.modernarms.vehicle.VehicleType.values()) {
+            if (!de.modernarms.fob.VehicleWorkshop.buildsHere(t) || !de.modernarms.registry.ModItems.VEHICLES.containsKey(t)) continue;
+            var cost = de.modernarms.fob.VehicleWorkshop.costOf(level, de.modernarms.registry.ModItems.VEHICLES.get(t).get());
+            if (cost.isEmpty()) continue;
+            for (var c : cost) h.assertTrue(c.n() > 0 && c.ingredient().getItems().length > 0, t.id + " cost line");
+            if (de.modernarms.fob.VehicleWorkshop.levelFor(t) == 1) light++;
+            else heavy++;
+        }
+        h.assertTrue(light >= 3 && heavy >= 3, "buildable vehicles: " + light + " light, " + heavy + " heavy");
+        int kits = 0;
+        for (var u : de.modernarms.vehicle.VehicleUpgrade.values())
+            if (!de.modernarms.fob.VehicleWorkshop.costOf(level, u.item()).isEmpty()) kits++;
+        h.assertTrue(kits > 0, "upgrade kits with a recipe");
+        h.succeed();
+    }
 }

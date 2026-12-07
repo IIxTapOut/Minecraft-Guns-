@@ -430,8 +430,8 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Plattform in 5 m Höhe mit Brüstung und umlaufendem Sichtschlitz, Flachdach. Dazwischen **Kampfstände** aus
     Sandsäcken mit Schießscharte und Deckung.
   * **Torwache (ECP):** Betonsperren als Schikane, Wachhäuschen aus Beton mit Sandsäcken, Schranke, Schilder, Lampen.
-  * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zum hinteren Patrouillenweg (dort kommt später
-    das Flugfeld-Tor hin), Querstraße aus Schotter, Laternen.
+  * **Straßen:** Asphalt-Hauptstraße mit Mittellinie vom Tor bis zum hinteren Tor (Richtung Flugfeld),
+    Querstraße aus Schotter, Laternen.
   * **Gefechtsstand (TOC)** in der Mitte der Basis: Betonbau mit Flachdach und Klimageräten in einem HESCO-Ring,
     Stahltür (Knopf außen, Trittplatte innen) hinter einer Reihe T-Walls. Innen der **Lagetisch**, Arbeitsplätze mit
     Bildschirmen, Lagekarten an der Wand und das **Drohnen-Terminal**. Draußen Stromaggregat mit Treibstofffässern,
@@ -447,9 +447,24 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Unten das **Rekrutierungsbüro** mit dem Kasernen-Tisch (Soldaten anwerben wie gewohnt), Aufenthaltsraum und
     Treppenhaus, oben der Schlafsaal mit Betten und Spinden. Vordach, Fahnenmast und ein Schutzbunker aus Beton
     und Sandsäcken nebenan.
+  * **Ausbaustufen** – jede sieht anders aus und bringt etwas (beim Ausbau wird das Gebäude neu errichtet,
+    Kisteninhalte darin gehen dabei verloren):
+    * **Fahrzeughalle Stufe 2** (320 Bruchstein, 64 Eisen, 4 Eisenblöcke, 16 Glas, 16 Redstone, 4 gelber Farbstoff):
+      fünf statt drei Hallen über den ganzen Bauplatz, ein **Brückenkran** auf Laufschienen unter dem Dach.
+      Erst damit baut das Fahrzeug-Terminal auch Kettenfahrzeuge und schwere Fahrzeuge (Panzer, Schützenpanzer,
+      PzH 2000, Gepard, M270, Stryker, Raketen-LKW …).
+    * **Unterkunft Stufe 1/2:** Jede Stufe erlaubt **4 Soldaten mehr** (Grundwert aus der Config, Standard 8 → 12 → 16).
+      Stufe 2 (wie Stufe 1 plus 8 Smaragde) setzt ein drittes Stockwerk mit einem weiteren Schlafsaal drauf.
+  * **Fahrzeug-Terminal** in der Fahrzeughalle (Rechtsklick): Reiter **Bauen** – alle Bodenfahrzeuge mit denselben
+    Teilen wie im Rezept, das fertige Fahrzeug steht sofort in einer freien Halle, Nase zum Tor. Reiter
+    **Aufrüsten** – die Fahrzeuge, die gerade in den Hallen stehen, mit allen passenden Upgrades: eingebaut wird der
+    Bausatz aus dem Inventar oder, falls keiner dabei ist, direkt dessen Teile.
+* **Hinteres Tor:** Die Hauptstraße läuft durch ein Doppeltor aus Maschendraht in der hinteren Umzäunung weiter
+  (später zum Flugfeld). Ein Rechtsklick öffnet bzw. schließt beide Flügel zusammen.
 * **Neue Baublöcke** (auch einzeln craftbar): Maschendrahtzaun (mit und ohne Stacheldraht), HESCO-Barriere,
   **T-Wall** (Betonschutzwand wie an US-Basen, mit und ohne Fuß; dünn, steht quer zur Blickrichtung), Wellblech und
-  olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch.
+  olivgrünes Wellblech (mit Stufen und Treppen), Asphalt (mit Markierung), Sperrholz, Lagekarte, Lagetisch,
+  **Maschendrahttor** (2 Eisen + 2 Maschendrahtzaun-Spalten → 2) und **Fahrzeug-Terminal**.
 * **Masterplan** ([Lageplan](docs/fob_masterplan.png)), angelehnt an echte US-Feldlager: Fahrzeughalle direkt am
   Tor (Fahrzeuge fahren raus, ohne durchs Lager zu müssen), Unterkunft mit Kantine abseits, Gefechtsstand in der
   Mitte, Munitionslager allein in der hinteren Ecke hinter einem Erdwall, Hubschrauberlandeplätze hinten neben der

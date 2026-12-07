@@ -66,6 +66,14 @@ public final class ModBlocks {
     public static final DeferredBlock<de.modernarms.fob.SituationBoardBlock> SITUATION_BOARD = REGISTER.registerBlock("situation_board",
             de.modernarms.fob.SituationBoardBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f)
                     .sound(SoundType.WOOD).noOcclusion().noCollission());
+    /** Chain-link gate leaf: rows of them make the vehicle gates of the base, opening all together. */
+    public static final DeferredBlock<de.modernarms.fob.ChainLinkGateBlock> CHAIN_LINK_GATE = REGISTER.registerBlock("chain_link_gate",
+            de.modernarms.fob.ChainLinkGateBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f)
+                    .sound(SoundType.CHAIN).noOcclusion().requiresCorrectToolForDrops());
+    /** Vehicle terminal of the motor pool: builds vehicles into the bays and fits upgrades. */
+    public static final DeferredBlock<de.modernarms.fob.VehicleTerminalBlock> VEHICLE_TERMINAL = REGISTER.registerBlock("vehicle_terminal",
+            de.modernarms.fob.VehicleTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops());
     /** T-wall (Bremer wall): precast concrete blast wall panels, the base one with the foot. */
     public static final DeferredBlock<de.modernarms.fob.TWallBlock> T_WALL = REGISTER.registerBlock("t_wall",
             p -> new de.modernarms.fob.TWallBlock(p, false), BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
