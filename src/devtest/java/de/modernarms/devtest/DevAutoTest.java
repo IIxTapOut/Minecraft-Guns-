@@ -745,6 +745,71 @@ public final class DevAutoTest {
     }
 
     /** Mercenaries standing and keeping low, side by side. */
+    /** Large firefight for frame-rate and tick-time measurements: 20 mercenaries against 20 soldiers among parked vehicles. */
+    private static void battleScenes() {
+        java.util.List<double[]> samples = new java.util.ArrayList<>();
+        step(20, mc -> {
+            mc.options.hideGui = false;
+            mc.options.renderDistance().set(12);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                sp.setGameMode(GameType.CREATIVE);
+                var MR = de.modernarms.entity.MercenaryRole.values();
+                var SR = de.modernarms.entity.SoldierRole.values();
+                for (int i = 0; i < 20; i++) {
+                    var m = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                    m.setRole(MR[i % MR.length]);
+                    m.moveTo(-14 + (i % 10) * 3.0, -60, 46 + (i / 10) * 3.0, 180f, 0f);
+                    m.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(m.blockPosition()), net.minecraft.world.entity.MobSpawnType.COMMAND, null);
+                    m.setPersistenceRequired();
+                    lvl.addFreshEntity(m);
+                    de.modernarms.entity.SoldierEntity.recruit(sp, SR[i % SR.length], new net.minecraft.world.phys.Vec3(-14 + (i % 10) * 3.0, -60, 12 + (i / 10) * 3.0));
+                }
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.TANK, -20, 24, 0f);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.IFV, 20, 24, 0f);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.MRAP, -24, 34, 0f);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.JEEP, 24, 34, 0f);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.HELICOPTER, -28, 8, 0f);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.MISSILE_TRUCK, 28, 6, 0f);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.GEPARD, -20, 58, 180f);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.STRYKER_MGS, 20, 58, 180f);
+                sp.teleportTo(lvl, 0.5, -54, -6, 0f, 18f);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+            });
+        });
+        step(5, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        // let the soldiers find their targets, then sample every second for 30 seconds
+        step(100, mc -> shot(mc, "battle_start"));
+        for (int i = 0; i < 30; i++) {
+            final int n = i;
+            step(20, mc -> {
+                var srv = mc.getSingleplayerServer();
+                double mspt = srv.getAverageTickTimeNanos() / 1.0e6;
+                int ents = 0;
+                for (var e : mc.level.entitiesForRendering()) ents++;
+                samples.add(new double[]{mc.getFps(), mspt, ents});
+                LOG.info("AUTOTEST battle t={} fps={} mspt={} entities={}", n, mc.getFps(), String.format(java.util.Locale.ROOT, "%.2f", mspt), ents);
+                if (n == 10) shot(mc, "battle_mid");
+            });
+        }
+        step(5, mc -> {
+            double f = 0, t = 0, maxT = 0;
+            for (var d : samples) { f += d[0]; t += d[1]; maxT = Math.max(maxT, d[1]); }
+            LOG.info("AUTOTEST battle summary fps_avg={} mspt_avg={} mspt_max={} samples={}",
+                    String.format(java.util.Locale.ROOT, "%.1f", f / samples.size()),
+                    String.format(java.util.Locale.ROOT, "%.2f", t / samples.size()),
+                    String.format(java.util.Locale.ROOT, "%.2f", maxT), samples.size());
+            shot(mc, "battle_end");
+        });
+        step(5, mc -> mc.stop());
+    }
+
     private static void crouchScenes() {
         step(20, mc -> {
             mc.options.hideGui = true;
@@ -1389,6 +1454,8 @@ public final class DevAutoTest {
                 mc.getCameraEntity() == null ? null : mc.getCameraEntity().position(), mc.level.hasChunk(0, 49), mc.level.hasChunk(0, 0),
                 de.modernarms.client.vehicle.DroneClient.drone(), de.modernarms.client.vehicle.DroneClient.active()));
         step(200, mc -> shot(mc, "dronefar_view"));
+        // a while later the chunk builders have caught up everywhere, renderer mods included
+        step(400, mc -> shot(mc, "dronefar_view_late"));
         step(5, mc -> server(mc, sp -> drone[0].disconnect("exit")));
         step(120, mc -> {
             server(mc, sp -> LOG.info("AUTOTEST dronefar: home view {}", sp.getChunkTrackingView()));
@@ -3931,6 +3998,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("smoke")) {
             smokeScenes();
+            return;
+        }
+        if (SCENE.equals("battle")) {
+            battleScenes();
             return;
         }
         if (SCENE.equals("crouch")) {

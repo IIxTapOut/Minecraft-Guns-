@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "de.modernarms.mixin",
+  "plugin": "de.modernarms.mixin.ModernArmsMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ChunkMapAccessor",

@@ -877,6 +877,39 @@ Blöcke und alles im Block-Tag `modernarms:bulletproof` (Obsidian, Weinender Obs
 Tiefenschiefer, Netheritblock ... per Datapack erweiterbar). Feuern Mobs (Söldner) und ist `mobGriefing`
 aus, bleibt es bei leichtem Schaden. Zerstörte Blöcke droppen nur selten etwas.
 
+## Kompatibilität mit Performance-Mods
+
+Getestet mit NeoForge 21.1.268 für Minecraft 1.21.1 (alle 156 automatischen Tests plus die Bildszenen):
+
+| Mod | Ergebnis |
+|---|---|
+| Sodium 0.8.14 | läuft, alles wird gerendert |
+| Iris 1.8.14 (mit Sodium) | läuft |
+| Embeddium 1.0.15 | läuft |
+| Lithium 0.15.4 | läuft |
+| FerriteCore 7.0.3 | läuft |
+| ModernFix 5.28 | läuft |
+| EntityCulling 1.12.2 | läuft, Fahrzeuge und Flugzeuge verschwinden nicht zu früh |
+| ImmediatelyFast 1.6.15 | läuft |
+| BadOptimizations 3.0.1 | läuft |
+| Noisium 2.3.0 | läuft |
+| C2ME 0.4.0 (alpha) | läuft (Server) |
+| Clumps | läuft |
+
+Sodium, Embeddium und Rubidium übernehmen das Chunk-Rendering selbst. Bei ihnen schaltet Modern Arms seinen eigenen
+Rendering-Eingriff ab, der die Sicht auf die Gegend um eine weit entfernte Drohne ausrichtet. Diese Mods richten sich
+ohnehin nach der Kamera. Früher stürzte das Spiel mit Sodium direkt beim Start ab.
+
+Die Leistung wurde mit einem großen Gefecht gemessen (20 Söldner gegen 20 Soldaten zwischen acht Fahrzeugen, Szene
+`battle`):
+
+- Der Server brauchte im Schnitt etwa 9 ms pro Tick. Das liegt weit unter der Grenze von 50 ms, mit und ohne Mods.
+- Die Mods bringen dort keinen messbaren Unterschied.
+- Wie viel FPS Sodium bringt, ließ sich hier nicht messen: Die Testumgebung hat keine Grafikkarte und rendert in Software.
+  Auf echter Hardware gibt es keinen Grund, warum es weniger bringen sollte als sonst.
+
+Empfehlung: Sodium (oder Embeddium), Lithium, FerriteCore, ModernFix und EntityCulling können bedenkenlos mitlaufen.
+
 ## Konfiguration
 `config/modernarms-common.toml`:
 * `damageMultiplier`: globaler Schadensfaktor (Standard 1.0)

@@ -884,6 +884,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
         @Override
         public void tick() {
+            // the selector ticks this goal on in-between ticks without asking canContinueToUse first,
+            // so a patient that was just treated (or died) can already be gone here
+            if (patient == null || !patient.isAlive()) return;
             time++;
             s.getLookControl().setLookAt(patient, 30f, 30f);
             if (patient != s && s.distanceToSqr(patient) > 2.5 * 2.5) {

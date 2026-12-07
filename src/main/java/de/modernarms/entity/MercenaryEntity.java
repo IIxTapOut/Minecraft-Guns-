@@ -590,6 +590,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
 
         @Override
         public void tick() {
+            if (patient == null || !patient.isAlive()) return;
             time++;
             mob.getLookControl().setLookAt(patient, 30f, 30f);
             if (patient != mob && mob.distanceToSqr(patient) > 2.5 * 2.5) {
@@ -731,6 +732,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
         @Override
         public void tick() {
             var v = mob.post;
+            if (v == null || v.isRemoved()) return;
             time++;
             mob.getLookControl().setLookAt(v, 10f, 30f);
             double reach = v.type.length / 2 + 1.8;

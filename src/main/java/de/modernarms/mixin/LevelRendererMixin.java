@@ -12,6 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 /**
  * The block sections the client builds and draws are centred on the player; while a drone is flown from a terminal
  * they follow the drone instead, so the land under it is drawn however far it has flown.
+ * <p>
+ * Not applied next to Sodium or Embeddium (see {@link ModernArmsMixinPlugin}): they replace {@code setupRender} and
+ * centre their sections on the camera themselves - and while flying the drone, the camera is the drone.
  */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {

@@ -175,9 +175,13 @@ public class SoldierGameTests {
         p.addEffect(new MobEffectInstance(ModGear.BLEEDING, 600, 0));
         SoldierEntity m = soldier(h, p, SoldierRole.MEDIC, new Vec3(4.5, 2, 2.5));
         m.orderHold(m.position());
+        long[] healedAt = {-1};
         h.succeedWhen(() -> {
             h.assertTrue(p.getHealth() > 10f, "healed: " + p.getHealth());
             h.assertTrue(!p.hasEffect(ModGear.BLEEDING), "bleeding stopped");
+            // keep the medic ticking a while after the treatment: its goal used to run on with no patient and crash
+            if (healedAt[0] < 0) healedAt[0] = h.getTick();
+            h.assertTrue(h.getTick() >= healedAt[0] + 12 && m.isAlive(), "medic carries on after treating");
         });
     }
 
