@@ -284,6 +284,22 @@ public final class FobRepair {
         return out;
     }
 
+    /** For the tests: what is broken, what is skipped, where the engineers are and what they are after. */
+    public static String describe(ServerLevel level) {
+        StringBuilder sb = new StringBuilder();
+        FobManager.Data d = FobManager.data(level);
+        for (var en : d.damage.entrySet())
+            sb.append(en.getKey().toShortString()).append('=').append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(en.getValue().getBlock()).getPath())
+                    .append(SKIP.containsKey(en.getKey()) ? "(skip)" : "").append(' ');
+        for (SoldierEntity s : FobAlarm.soldiers(level, null)) {
+            Task t = TASKS.get(s.getUUID());
+            sb.append("| ").append(s.role()).append(" at ").append(s.blockPosition().toShortString()).append(" post ").append(s.guardPost())
+                    .append(" target ").append(s.getTarget()).append(" wounded ").append(s.wounded()).append(" order ").append(s.order())
+                    .append(" task ").append(t == null ? "-" : t.spot.toShortString()).append(" nav ").append(s.getNavigation().isDone());
+        }
+        return sb.toString();
+    }
+
     private static void short_(ServerLevel level, BlockState want) {
         Item it = want.getBlock().asItem();
         long now = level.getGameTime();

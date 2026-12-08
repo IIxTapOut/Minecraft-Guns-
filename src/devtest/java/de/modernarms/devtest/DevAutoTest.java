@@ -3164,6 +3164,52 @@ public final class DevAutoTest {
         });
     }
 
+    /** The Bundeswehr package: the Wiesel from all sides, with its kit, then the five guns. */
+    private static void bundeswehrScenes() {
+        var WI = de.modernarms.vehicle.VehicleType.WIESEL;
+        var FE = de.modernarms.vehicle.VehicleType.FENNEK;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                spawnVehicle(lvl, WI, -2.5, 6.5, 200f);
+                spawnVehicle(lvl, FE, 4.5, 6.5, 200f);
+                look(sp, -1.0, -56.5, -2.0, 0.5, -59.5, 6.5);
+            });
+        });
+        step(40, mc -> shot(mc, "bw_wiesel_front"));
+        step(5, mc -> server(mc, sp -> look(sp, -9.0, -56.0, 12.0, -2.5, -59.5, 6.5)));
+        step(25, mc -> shot(mc, "bw_wiesel_back"));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(60))) v.discard();
+            spawnVehicle(lvl, WI, -2.5, 6.5, 150f, de.modernarms.vehicle.VehicleUpgrade.WIESEL_CAMO, de.modernarms.vehicle.VehicleUpgrade.WIESEL_SMOKE);
+            look(sp, -8.0, -56.0, 1.0, -2.5, -59.5, 6.5);
+        }));
+        step(30, mc -> shot(mc, "bw_wiesel_kit"));
+        step(5, mc -> server(mc, sp -> sp.startRiding(find(sp, e -> e.type == WI), true)));
+        step(5, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        step(30, mc -> mc.options.hideGui = false);
+        step(5, mc -> shot(mc, "bw_wiesel_gunner"));
+        step(5, mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(mc, sp -> {
+                sp.stopRiding();
+                for (var v : sp.serverLevel().getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(60))) v.discard();
+            });
+        });
+        gunScenes("bw", new String[]{"p8", "g95", "g28", "mg5", "pzf3"}, new int[]{0, 0, 0, 0, 0});
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void abilityScenes() {
         var J = de.modernarms.vehicle.VehicleType.JEEP;
         var M = de.modernarms.vehicle.VehicleType.MORTAR;
@@ -4218,30 +4264,9 @@ public final class DevAutoTest {
     }
 
     /** The east annex: the shooting range, the refinery with its tank farm, the alarm with siren and lights. */
-    private static void eastScenes() {
-        step(20, mc -> {
-            mc.options.renderDistance().set(14);
-            mc.options.hideGui = true;
-            server(mc, sp -> {
-                ServerLevel lvl = sp.serverLevel();
-                lvl.setDayTime(5000);
-                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
-                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
-                sp.setGameMode(GameType.CREATIVE);
-                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
-            });
-        });
-        step(60, mc -> server(mc, sp -> {
-            ServerLevel lvl = sp.serverLevel();
-            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
-            de.modernarms.fob.FobManager.plannerUsed(sp, false);
-        }));
-        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
-        waitFob("founding", 60);
+    /** The range and the refinery with their views (left out of the quicker repair scene). */
+    private static void eastBuildings() {
         step(5, mc -> server(mc, sp -> {
-            sp.setGameMode(GameType.SPECTATOR);
             de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "range_1");
         }));
         waitFob("range", 90);
@@ -4264,6 +4289,32 @@ public final class DevAutoTest {
         planView("range_1line", new int[]{165, 3, 18}, new int[]{230, 1, 18}, 50);
         planView("range_2targets", new int[]{200, 3, 18}, new int[]{215, 1, 14}, 40);
         planView("range_3air", new int[]{150, 40, 18}, new int[]{215, 0, 18}, 40);
+    }
+
+    private static void eastScenes() {
+        step(20, mc -> {
+            mc.options.renderDistance().set(14);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        step(5, mc -> server(mc, sp -> sp.setGameMode(GameType.SPECTATOR)));
+        if (!SCENE.equals("repair")) eastBuildings();
         // engineers: a blast at the command post, mended from the depot
         step(5, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "depot_1")));
         waitFob("depot", 60);
@@ -4288,9 +4339,9 @@ public final class DevAutoTest {
         }));
         planView("repair_1blast", new int[]{100, 5, 36}, new int[]{108, 2, 44}, 30);
         for (int k = 0; k < 20; k++) step(20, mc -> {});
-        step(5, mc -> server(mc, sp -> LOG.info("east: after 20 s broken {}", de.modernarms.fob.FobRepair.broken(sp.serverLevel()))));
+        step(5, mc -> server(mc, sp -> LOG.info("east: after 20 s broken {} :: {}", de.modernarms.fob.FobRepair.broken(sp.serverLevel()), de.modernarms.fob.FobRepair.describe(sp.serverLevel()))));
         for (int k = 0; k < 40; k++) step(20, mc -> {});
-        step(5, mc -> server(mc, sp -> LOG.info("east: after 60 s broken {}", de.modernarms.fob.FobRepair.broken(sp.serverLevel()))));
+        step(5, mc -> server(mc, sp -> LOG.info("east: after 60 s broken {} :: {}", de.modernarms.fob.FobRepair.broken(sp.serverLevel()), de.modernarms.fob.FobRepair.describe(sp.serverLevel()))));
         planView("repair_2mended", new int[]{100, 5, 36}, new int[]{108, 2, 44}, 20);
         // the alarm at dusk: the gate lights turn, soldiers run to their stations
         step(10, mc -> server(mc, sp -> {
@@ -5187,7 +5238,7 @@ public final class DevAutoTest {
             gateScenes();
             return;
         }
-        if (SCENE.equals("east")) {
+        if (SCENE.equals("east") || SCENE.equals("repair")) {
             eastScenes();
             return;
         }
@@ -5205,6 +5256,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear2")) {
             kitScenes();
+            return;
+        }
+        if (SCENE.equals("bw")) {
+            bundeswehrScenes();
             return;
         }
         if (SCENE.equals("stage3")) {

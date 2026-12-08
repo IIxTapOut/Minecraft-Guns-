@@ -1920,7 +1920,12 @@ MANUAL = {
         'Die Schranke schwenkt hoch und runter.\n'
         '„Wachen aufstellen“ schickt Soldaten auf Türme und in die Torwache. Alle paar Tage greifen Söldner an, '
         'solange du da bist – an- und abschalten und die Stärke wählen kannst du am Lagetisch. '
-        'In der Basis erscheinen keine Monster.',
+        'In der Basis erscheinen keine Monster. Angriffe kommen aus allen Richtungen, oft mit Mörsertrupp, '
+        'Scharfschützen oder in der Zange.\n'
+        '„ALARM“ am Lagetisch: Sirene, Rundumleuchten, alle Soldaten auf Gefechtsstation.\n'
+        'Pioniere setzen zerstörte Blöcke wieder ein – mit Material aus dem Nachschublager.\n'
+        'Generatoren und Tankstellen brauchen Diesel aus dem Tanklager; die Raffinerie im Ostbereich macht Nachschub '
+        '(Biomasse in die Beschickungskisten = mehr). Der Schießstand zählt Ringe und Streukreis.',
         'Found a base on a fixed plan with the base planner: stand where the main gate goes, look towards the base, '
         'right-click (survey), right-click again (found).\n'
         'Everything else is built at the situation table in the command post – paid from your inventory, up at once. '
@@ -1929,7 +1934,12 @@ MANUAL = {
         'The gates are sliding gates: right-click the gate and it glides into the post and out again. '
         'The drop arm swings up and down.\n'
         '“Post guards” sends soldiers to the towers and the gate booth. Every few days mercenaries attack while you '
-        'are there – switch it on or off and pick the strength at the table. No monsters spawn inside the base.'),
+        'are there – switch it on or off and pick the strength at the table. No monsters spawn inside the base. '
+        'Attacks come from every side, often with a mortar team, snipers or as a pincer.\n'
+        '“ALARM” at the table: siren, warning lights, every soldier to his battle station.\n'
+        'Engineers put blown-out blocks back – with material from the depot.\n'
+        'Generators and fuel points need diesel from the tank farm; the refinery in the east annex makes more '
+        '(biomass in the feed chests = more). The range counts rings and the group.'),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '

@@ -567,6 +567,40 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     viele Söldner, Fahrzeuge erst bei einer großen Basis; **Stark:** anderthalbmal so viele, Fahrzeuge früher, ab 14
     Gebäuden ein zweiter Jeep; **Extrem:** doppelt so viele (bis 24), Kampfpanzer auch auf „Normal“, dazu ein zweiter
     Jeep und MRAP. Ändern dürfen das der Besitzer der Einzelspielerwelt und Operatoren.
+  * **Jeder Angriff ist anders:** Die Söldner kommen meist von vorn aufs Haupttor, oft aber auch von **Westen, Osten
+    oder von hinten** (Süden). Ab „Stark“ teilt sich ein großer Trupp gern zum **Zangenangriff** – eine zweite Gruppe
+    kommt von der anderen Seite. Bei einer größeren Basis graben sich ein **Mörsertrupp** (Mörser und zwei Mann
+    Bedeckung) gut 50 Blöcke draußen ein und beschießt die Basis, bis du ihn ausschaltest, und **Scharfschützen** legen
+    sich auf die Höhen. Nachts schießt der Mörser **Leuchtgranaten**. Auf „Extrem“ kommt bei einer großen Basis ein
+    **Kampfhubschrauber** dazu. Die Funkmeldung sagt jeweils, was anrückt.
+* **Alarm** – am Lagetisch **„ALARM auslösen“**: Die **Sirene** auf dem Gefechtsstand heult, die **Rundumleuchten**
+  an den Toren drehen sich, und **alle Soldaten der Basis** rennen auf ihre **Gefechtsstationen** – Wachtürme,
+  Torwache, Kampfstände. **„Entwarnung“** schickt sie zurück, wo sie vorher waren. Bei einem Angriff geht der Alarm
+  von selbst los und endet, wenn er abgewehrt ist. Ältere Basen bekommen Sirene und Leuchten mit
+  **„Basis nachrüsten: Alarm“** (dabei kommt auch der Asphalt vors Munitionslager).
+* **Pioniere reparieren die Basis** – was Explosionen, Panzergranaten und Beschuss aus der Basis reißen (Mauern,
+  Dächer, Straßen, Glas, Zäune), merkt sich die Basis. Soldaten mit der Rolle **Pionier** gehen hin und **setzen es
+  Block für Block wieder ein**, von unten nach oben – während des Alarms nicht, danach sofort. Das Material nehmen sie
+  aus den Kisten und Fässern im **Nachschublager**: am liebsten genau den Block, sonst Ersatz (Bruchstein für Stein
+  und Beton, Bretter für Holz, Glas, Erde/Kies/Sand, Wolle). Fehlt etwas, melden sie es. Der Lagetisch zeigt, wie
+  viele Blöcke kaputt sind und wie viele Pioniere arbeiten. Abschaltbar („Pioniere reparieren die Basis“).
+* **Diesel** – die Basis hat ein **Tanklager** (Start 600 l, fasst 1500 l). Die **Stromaggregate** verbrauchen nachts
+  Diesel, und die **Tankstellen** (Zapfsäulen am Nachschublager, Tankfässer) füllen Fahrzeuge daraus. Ist es leer,
+  stehen die Generatoren, das Flutlicht bleibt aus und an den Tankstellen gibt es nichts. Mit dem **Kanister** an
+  einer Zapfsäule: Rechtsklick füllt ihn aus dem Tanklager, Schleichen + Rechtsklick gießt ihn hinein. Der Lagetisch
+  zeigt den Stand. Wer das nicht will: Einstellung „Basis braucht Diesel“ aus.
+* **Raffinerie** (Bau-Menü; im **Ostbereich** neben dem Lager, wird erst planiert): sieht aus wie eine echte kleine
+  Raffinerie – zwei **Ölpumpen** (Pferdekopfpumpen), Rohrbrücke, Prozessanlage mit zwei **Destillationskolonnen**,
+  Stripper, Röhrenofen mit Schornstein und Wärmetauschern, **Tanklager** mit vier Tanks in einer Auffangwanne,
+  **Fackel** in der Ecke, **Verladestation** mit Zapfsäulen, Leitwarte und eigener Wachturm. Sie erweitert das
+  Tanklager um 6000 l und fördert laufend Rohöl (30 l pro Minute). **Biomasse** (Pflanzen, Setzlinge, Laub, Ernte,
+  verrottetes Fleisch …) in den **Beschickungskisten** der Leitwarte macht mehr Diesel. An der Verladestation werden
+  Fahrzeuge betankt.
+* **Schießstand** (Bau-Menü; ebenfalls im Ostbereich): fünf Bahnen von einem überdachten Schützenstand aus,
+  **Ringscheiben** auf 10, 25, 50, 75 und 100 m, Entfernungstafeln, Seitenwände und ein Kugelfang aus HESCO, rote
+  Flagge, Munitionskiste am Stand. Jeder Treffer auf einer Scheibe wird angezeigt – **Ring, Entfernung, Schuss x/5,
+  Summe** –, nach fünf Schuss kommt die **Auswertung der Serie**: Ringe von 50, **Streukreis** in cm und die Zeit.
+  Die Ringscheibe gibt es auch einzeln als Block.
 * **Keine Monster in der Basis:** Auf dem Gelände des Stützpunkts – Lager, Fahrzeugpark und Flugfeld, mit einem
   Streifen von 12 Blöcken rundherum – erscheinen **keine Monster von selbst** (auch nicht in dunklen Hallen oder
   nachts). Angreifer bei einem Angriff auf die Basis, Spawner und Spawn-Eier sind nicht betroffen. Abschaltbar in den
