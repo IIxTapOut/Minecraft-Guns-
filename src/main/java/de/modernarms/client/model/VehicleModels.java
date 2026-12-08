@@ -16,8 +16,24 @@ public final class VehicleModels {
     public static final java.util.Map<String, java.util.function.Supplier<LayerDefinition>> LAYERS = new java.util.HashMap<>();
     /** Slash-separated paths (below the mesh root) of every named part, for the renderer's animation lookup. */
     public static final java.util.Map<String, String[]> PATHS = new java.util.HashMap<>();
+    /** The paint each vehicle that can be repainted comes in (nato, olive, tan); see CamoTextures. */
+    public static final java.util.Map<String, String> PAINT = new java.util.HashMap<>();
 
     static {
+        PAINT.put("aav", "nato");
+        PAINT.put("fennek", "nato");
+        PAINT.put("gepard", "nato");
+        PAINT.put("ifv", "olive");
+        PAINT.put("jeep", "olive");
+        PAINT.put("m270", "olive");
+        PAINT.put("missile_truck", "olive");
+        PAINT.put("mrap", "tan");
+        PAINT.put("pzh2000", "nato");
+        PAINT.put("rocket_truck", "olive");
+        PAINT.put("stryker_mgs", "olive");
+        PAINT.put("supply_truck", "olive");
+        PAINT.put("tank", "nato");
+        PAINT.put("wiesel", "nato");
         LAYERS.put("jeep", VehicleModels::jeep);
         LAYERS.put("tank", VehicleModels::tank);
         LAYERS.put("ifv", VehicleModels::ifv);

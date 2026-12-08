@@ -640,6 +640,8 @@ shaped('wheel', ['KKK', 'KIK', 'KKK'], {'K': 'minecraft:dried_kelp', 'I': I}, M(
 shaped('armor_plate', ['ICI', 'IXI', 'ICI'], {'I': I, 'C': '#minecraft:coals', 'X': X}, M('armor_plate'), 2, group='vehicle_parts')
 shaped('toolkit', [' NI', ' SN', 'S  '], {'N': N, 'I': I, 'S': 'minecraft:stick'}, M('toolkit'))
 shaped('jerry_can', ['NI', 'IB'], {'N': N, 'I': I, 'B': 'minecraft:bucket'}, M('jerry_can'))
+shaped('paint_kit', ['GBK', ' U ', ' W '], {'G': 'minecraft:green_dye', 'B': 'minecraft:brown_dye', 'K': 'minecraft:black_dye',
+                                            'U': 'minecraft:bucket', 'W': 'minecraft:white_dye'}, M('paint_kit'))
 shaped('refinery', ['IBI', 'ICI', 'SFS'], {'I': I, 'B': 'minecraft:bucket', 'C': 'minecraft:cauldron', 'F': 'minecraft:furnace',
                                           'S': 'minecraft:bricks'}, M('refinery'))
 shaped('jeep', ['WIW', 'XEX', 'WIW'], {'W': M('wheel'), 'I': I, 'X': X, 'E': M('engine')}, M('jeep'))
@@ -759,6 +761,21 @@ VEH = {
     'item.modernarms.wheel': ('Geländereifen', 'Off-Road Wheel'),
     'item.modernarms.toolkit': ('Werkzeugkasten', 'Toolkit'),
     'item.modernarms.jerry_can': ('Kanister', 'Jerry Can'),
+    'item.modernarms.paint_kit': ('Lackiersatz', 'Paint Kit'),
+    'tooltip.modernarms.paint_kit': ('Schleichen + Rechtsklick: Muster wählen · Fahrzeug rechtsklicken: lackieren', 'Sneak + use: pick the scheme · right-click a vehicle: paint it'),
+    'message.modernarms.paint_kit.scheme': ('Lackiersatz: %s', 'Paint kit: %s'),
+    'message.modernarms.paint_kit.cannot': ('Dieses Fahrzeug lässt sich nicht umlackieren', 'This vehicle cannot be repainted'),
+    'message.modernarms.paint_kit.same': ('Schon in diesem Muster lackiert', 'Already painted in this scheme'),
+    'message.modernarms.vehicle.painted': ('Neu lackiert: %s', 'Repainted: %s'),
+    'camo.modernarms.standard': ('Werkslack', 'Factory'),
+    'camo.modernarms.nato': ('NATO-Flecktarn', 'NATO three-tone'),
+    'camo.modernarms.woodland': ('Waldtarn', 'Woodland'),
+    'camo.modernarms.desert': ('Wüstentarn', 'Desert'),
+    'camo.modernarms.winter': ('Wintertarn', 'Winter'),
+    'camo.modernarms.urban': ('Stadttarn (digital)', 'Urban digital'),
+    'screen.modernarms.workshop.paint_pick': ('Anstrich: %s', 'Scheme: %s'),
+    'screen.modernarms.workshop.paint': ('Lackieren (%s× %s)', 'Paint (%s× %s)'),
+    'screen.modernarms.workshop.paint_free': ('Lackieren', 'Paint'),
     'item.modernarms.armor_plate': ('Panzerstahlplatte', 'Armour Plate'),
     'item.modernarms.grenade_40mm': ('40-mm-Granate', '40 mm Grenade'),
     'block.modernarms.refinery': ('Diesel-Destille', 'Diesel Still'),
@@ -1837,6 +1854,7 @@ MANUAL = {
         'Maus richtet den Turm, Linksklick schießt, V wechselt die Waffe, R wirft Nebel.\n'
         'Fahrzeuge brauchen Diesel aus der Diesel-Destille, abgefüllt im Kanister. Repariert wird mit dem Werkzeugkasten oder vom Pionier.\n'
         'Umbauten (Panzerung, Nebelwerfer, Tarnnetz …) setzt du per Rechtsklick ein – sie sind am Modell zu sehen.\n'
+        'Tarnanstrich: am Fahrzeug-Terminal (4 Farbstoffe) oder mit dem Lackiersatz – NATO, Wald, Wüste, Winter oder Stadt digital. Reine Optik.\n'
         'Geduckt und Rechtsklick mit leerer Hand hebt ein leeres, kaum beschädigtes Fahrzeug wieder auf.\n'
         'Der Versorgungs-LKW ist eine fahrende Munitionskiste: anhalten, H öffnet die Ladung – alles in 8 Blöcken wird mit Munition, '
         'Granaten, Raketen, Diesel und Nebel versorgt. Schwarzpulver oder ganze Munitionskisten füllen ihn wieder auf.',
@@ -1844,6 +1862,7 @@ MANUAL = {
         'drives, the mouse lays the turret, left click fires, V switches weapons, R fires smoke.\n'
         'Vehicles run on diesel from the diesel still, carried in a jerry can. Repair them with the toolkit or an engineer.\n'
         'Upgrades (armour, smoke launchers, camo net …) go on with a right click – and show on the model.\n'
+        'Camo paint: at the vehicle terminal (4 dyes) or with the paint kit – NATO, woodland, desert, winter or urban digital. Looks only.\n'
         'Crouch and right-click with an empty hand to pick up an empty, barely damaged vehicle.\n'
         'The supply truck is an ammunition crate on wheels: stop, press H to open the load – everything within 8 blocks gets rounds, '
         'grenades, rockets, diesel and smoke. Gunpowder or whole ammunition crates refill it.'),

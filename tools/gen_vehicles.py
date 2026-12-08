@@ -439,14 +439,22 @@ class Painter:
         self.vid, self.scheme = vid, scheme
         self.seed = sum(ord(c) for c in vid)
 
+    def camo_fields(self, X, Y, Z):
+        """The three noise fields camouflage is drawn from, as bytes (0-255): two of the size of the NATO patches and one
+        with bigger blobs. The game repaints a vehicle in another pattern from these (see the camo map in bake)."""
+        n = fbm(X * 0.55, Y * 0.55, Z * 0.55, self.seed, 3)
+        m = fbm(X * 0.55 + 40, Y * 0.55, Z * 0.55 + 17, self.seed + 7, 3)
+        k = fbm(X * 0.3 + 11, Y * 0.3, Z * 0.3 - 5, self.seed + 19, 3)
+        q = lambda f: np.clip(np.round(f * 255), 0, 255)
+        return q(n), q(m), q(k)
+
     def paint_color(self, X, Y, Z):
         if self.scheme == 'nato':
-            n = fbm(X * 0.55, Y * 0.55, Z * 0.55, self.seed, 3)
-            m = fbm(X * 0.55 + 40, Y * 0.55, Z * 0.55 + 17, self.seed + 7, 3)
+            n, m, _ = self.camo_fields(X, Y, Z)
             col = np.empty(X.shape + (3,))
             col[:] = PAL['nato_green']
-            col[n > 0.56] = PAL['nato_brown']
-            col[(m > 0.62) & (n <= 0.56)] = PAL['nato_black']
+            col[n > 142] = PAL['nato_brown']
+            col[(m > 158) & (n <= 142)] = PAL['nato_black']
             return col
         if self.scheme == 'ghost':
             # A-10 "compass ghost": two greys in large soft-edged patches
@@ -468,25 +476,32 @@ class Painter:
         return col
 
     def face(self, mat, kind, X, Y, Z, w, h, box, rng):
-        """Colour (h, w, 4) of one face; X/Y/Z are the design-space positions of its texels."""
+        """Colour (h, w, 4) of one face; X/Y/Z are the design-space positions of its texels. A painted face also leaves
+        its camo map texels in self.camo (the noise fields and how much of the paint shows through)."""
+        self.camo = None
         alpha = np.full((h, w), 255.0)
         grain = rng.normal(0, 1, (h, w))
         if mat in ('paint', 'armor'):
             col = self.paint_color(X, Y, Z)
+            A = np.ones((h, w))
             col += (grain * 3.0)[..., None]
             col += ((fbm(X * 2, Y * 2, Z * 2, self.seed + 3, 2) - 0.5) * 14)[..., None]  # blotchy fading
             if kind == 'top' and self.scheme not in AIR:
                 dust = np.clip(fbm(X * 1.3, Y, Z * 1.3, self.seed + 11, 3) - 0.35, 0, 1) * 0.55
                 col = col * (1 - dust[..., None]) + np.array(PAL['tan']) * dust[..., None]
+                A *= 1 - dust
             if kind == 'side' and self.scheme == 'navy':
                 # boats: red anti-fouling paint below the waterline, a band of green slime and streaks above it
                 wl = getattr(self, 'waterline', 0.45)
                 below = Y < wl
                 col[below] = np.array((118, 42, 34)) + (grain[below] * 3)[..., None]
+                A[below] = 0
                 slime = np.clip(1 - np.abs(Y - wl - 0.04) / 0.07, 0, 1) * 0.6
                 col = col * (1 - slime[..., None]) + np.array((70, 84, 52)) * slime[..., None]
+                A *= 1 - slime
                 streak = np.clip(fbm(X * 9 + Z * 9, Y * 0.6, Z * 9, self.seed + 23, 2) - 0.55, 0, 1) * 0.5
                 col = col * (1 - streak[..., None]) + np.array((96, 80, 62)) * streak[..., None]
+                A *= 1 - streak
                 col += np.linspace(5, -6, h)[:, None, None]
             elif kind == 'side' and self.scheme not in AIR:
                 # mud splashed up from the ground, thinning out with height
@@ -494,21 +509,28 @@ class Painter:
                 spl = fbm(X * 3 + Z * 3, Y * 4, Z * 2, self.seed + 5, 3)
                 mud = np.clip(low * 1.2 - (1 - spl) * 0.8, 0, 0.85)
                 col = col * (1 - mud[..., None]) + np.array(MAT['mud']) * mud[..., None]
+                A *= 1 - mud
                 col += np.linspace(5, -6, h)[:, None, None]   # light from above
             # panel seams on big faces
             if w >= 40 and h >= 20:
                 for i in range(1, w // 40 + 1):
                     x = i * w // (w // 40 + 1)
                     col[:, x] *= 0.78
+                    A[:, x] *= 0.78
             if mat == 'armor' and w >= 8 and h >= 8:
                 for x in range(3, w - 2, 7):
                     for y in (2, h - 3):
                         col[y, x] = col[y, x] * 0.6 + 70
+                        A[y, x] *= 0.6
             edge = np.zeros((h, w), bool)
             edge[0, :] = edge[-1, :] = True; edge[:, 0] = edge[:, -1] = True
             wear = edge & (rng.random((h, w)) < 0.35)
             col[wear] = col[wear] * 0.8 + np.array((120, 118, 104)) * 0.2
             col[edge & ~wear] *= 0.84
+            A[wear] *= 0.8
+            A[edge & ~wear] *= 0.84
+            n, m, k = self.camo_fields(X, Y, Z)
+            self.camo = np.stack([n, m, k, np.where(A > 0, np.maximum(1, np.round(A * 255)), 0)], -1)
         elif mat in ('tire', 'rubber'):
             col = np.empty((h, w, 3)); col[:] = MAT['rubber']
             col += (grain * 4)[..., None]
@@ -644,6 +666,16 @@ class Packer:
         return p
 
 
+# vehicles that can be repainted (land vehicles in a field paint; no aircraft, boats or crew-served weapons)
+NO_CAMO = ('hmg_tripod', 'mortar', 'fpv_drone')
+CAMO = {}   # vid -> the paint it comes in, filled by bake
+
+
+def camo_scheme(vid, painter):
+    """The paint a vehicle comes in, if it can be repainted."""
+    return painter.scheme if painter.scheme in ('nato', 'olive', 'tan') and vid not in NO_CAMO else None
+
+
 def bake(vid, root, painter):
     """Packs every box's UV region and paints it. With a texture scale t (scale_vehicle) the regions are laid out
     in a t times larger "virtual" texture (one texel per model unit, as the boxes expect) and painted at 1/t of
@@ -670,6 +702,7 @@ def bake(vid, root, painter):
     while height < pk.y + pk.row:
         height *= 2
     img = np.zeros((height // t, width // t, 4))
+    camo = np.zeros_like(img)
     rng = np.random.default_rng(painter.seed)
     for p, bx in boxes:
         u, v = uv[id(bx)]
@@ -701,9 +734,20 @@ def bake(vid, root, painter):
                 X = np.tile(gx[None, :], (rfh, 1)); Y = np.tile(gy[:, None], (1, rfw))
                 Z = np.full((rfh, rfw), z0 if axis == 'z0' else z1)
             img[rv0:rv0 + rfh, ru0:ru0 + rfw] = painter.face(bx.mat, kind, X, Y, Z, rfw, rfh, bx, rng)
+            if painter.camo is not None:
+                camo[rv0:rv0 + rfh, ru0:ru0 + rfw] = painter.camo
     out = os.path.join(RES, 'textures', 'entity', 'vehicle', vid + '.png')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     Image.fromarray(img.astype(np.uint8), 'RGBA').save(out, optimize=True)
+    cm = os.path.join(RES, 'textures', 'entity', 'vehicle', 'camo', vid + '.png')
+    if camo_scheme(vid, painter):
+        CAMO[vid] = camo_scheme(vid, painter)
+        # the camo map: noise fields in RGB, in alpha how much of the paint shows (0 = not paint); the game repaints
+        # the vehicle from it in another pattern (de.modernarms.client.vehicle.CamoTextures)
+        os.makedirs(os.path.dirname(cm), exist_ok=True)
+        Image.fromarray(camo.astype(np.uint8), 'RGBA').save(cm, optimize=True)
+    elif os.path.exists(cm):
+        os.remove(cm)
     return uv, width // t, height // t
 
 
@@ -781,8 +825,11 @@ public final class VehicleModels {{
     public static final java.util.Map<String, java.util.function.Supplier<LayerDefinition>> LAYERS = new java.util.HashMap<>();
     /** Slash-separated paths (below the mesh root) of every named part, for the renderer's animation lookup. */
     public static final java.util.Map<String, String[]> PATHS = new java.util.HashMap<>();
+    /** The paint each vehicle that can be repainted comes in (nato, olive, tan); see CamoTextures. */
+    public static final java.util.Map<String, String> PAINT = new java.util.HashMap<>();
 
     static {{
+{chr(10).join(f'        PAINT.put("{k}", "{v}");' for k, v in sorted(CAMO.items()))}
 {chr(10).join(f'        LAYERS.put("{v[0]}", VehicleModels::{v[0]});' for v in vehicles)}
 {chr(10).join(paths)}
     }}

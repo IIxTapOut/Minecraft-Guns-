@@ -54,6 +54,8 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Float> FUEL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<CompoundTag> AMMO = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> UPGRADES = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** The paint scheme (Camo ordinal). */
+    private static final EntityDataAccessor<Integer> PAINT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WEAPON = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> HURT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LIGHT = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
@@ -231,6 +233,7 @@ public class VehicleEntity extends Entity {
         b.define(FUEL, 0f);
         b.define(AMMO, new CompoundTag());
         b.define(UPGRADES, 0);
+        b.define(PAINT, 0);
         b.define(WEAPON, 0);
         b.define(HURT, 0);
         b.define(LIGHT, false);
@@ -452,6 +455,14 @@ public class VehicleEntity extends Entity {
     }
 
     public int upgrades() { return entityData.get(UPGRADES); }
+
+    /** The paint scheme it wears. */
+    public Camo camo() { return Camo.of(entityData.get(PAINT)); }
+
+    /** Whether it can be repainted at all (land vehicles in a field paint). */
+    public boolean paintable() { return type.paintable; }
+
+    public void setCamo(Camo c) { entityData.set(PAINT, paintable() ? c.ordinal() : 0); }
 
     public List<VehicleWeapon> weapons() {
         if (has(VehicleUpgrade.JEEP_GRENADE_LAUNCHER)) return List.of(VehicleWeapon.GL40);
@@ -726,6 +737,9 @@ public class VehicleEntity extends Entity {
 
     public void setFaction(String f) {
         faction = f == null ? "" : f;
+        // mercenaries paint their vehicles to suit the land they hold; a captured one keeps the paint
+        if (MERCENARY.equals(faction) && !level().isClientSide && camo() == Camo.STANDARD && paintable())
+            setCamo(Camo.forBiome(level(), blockPosition()));
     }
 
     /** Someone other than a player sits aboard a hostile vehicle. */
@@ -3046,6 +3060,10 @@ public class VehicleEntity extends Entity {
             if (!client) install(player, st, VehicleUpgrade.forItem(type, up.kitId));
             return InteractionResult.sidedSuccess(client);
         }
+        if (st.getItem() instanceof PaintKitItem) {
+            if (!client) PaintKitItem.paint(this, player, st, hand);
+            return InteractionResult.sidedSuccess(client);
+        }
         if (st.is(ModItems.TOOLKIT.get())) {
             if (!client) {
                 if (player.isSecondaryUseActive()) uninstall(player, st, hand);
@@ -3550,6 +3568,7 @@ public class VehicleEntity extends Entity {
         tag.putFloat("Fuel", getFuel());
         tag.put("Ammo", entityData.get(AMMO).copy());
         tag.putInt("Upgrades", upgrades());
+        if (camo() != Camo.STANDARD) tag.putString("Camo", camo().name());
         tag.putInt("Weapon", entityData.get(WEAPON));
         tag.putBoolean("Light", lightOn());
         tag.putInt("Smoke", smokeSalvos());
@@ -3562,6 +3581,7 @@ public class VehicleEntity extends Entity {
 
     public void loadState(CompoundTag tag) {
         entityData.set(UPGRADES, tag.getInt("Upgrades"));
+        setCamo(Camo.of(tag.getString("Camo")));
         setHealth(tag.contains("Health") ? tag.getFloat("Health") : maxHealth());
         setFuel(tag.getFloat("Fuel"));
         entityData.set(AMMO, tag.getCompound("Ammo").copy());

@@ -61,6 +61,7 @@ public final class ModTabs {
                 out.accept(ModItems.JERRY_CAN);
                 out.accept(de.modernarms.vehicle.JerryCanItem.full());
                 out.accept(ModItems.TOOLKIT);
+                out.accept(ModItems.PAINT_KIT);
                 out.accept(ModItems.ENGINE);
                 out.accept(ModItems.WHEEL);
                 out.accept(ModItems.ARMOR_PLATE);

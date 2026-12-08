@@ -78,6 +78,13 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void reloadListeners(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) {
+        // repainted vehicle textures are drawn from the resources: draw them again after a resource reload
+        e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm ->
+                de.modernarms.client.vehicle.CamoTextures.clear());
+    }
+
+    @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
         e.registerEntityRenderer(ModEntities.GRENADE.get(), GrenadeRenderer::new);

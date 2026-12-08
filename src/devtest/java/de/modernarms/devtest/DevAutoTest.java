@@ -3199,6 +3199,49 @@ public final class DevAutoTest {
         });
     }
 
+    /** Paint schemes: four vehicles in each scheme, then a row of tanks in all of them. */
+    private static void camoScenes() {
+        de.modernarms.vehicle.VehicleType[] four = {de.modernarms.vehicle.VehicleType.FENNEK, de.modernarms.vehicle.VehicleType.TANK,
+                de.modernarms.vehicle.VehicleType.IFV, de.modernarms.vehicle.VehicleType.JEEP};
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SPECTATOR);
+            });
+        });
+        for (var c : de.modernarms.vehicle.Camo.values()) {
+            step(5, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80))) v.discard();
+                double x = -9;
+                for (var t : four) {
+                    spawnVehicle(lvl, t, x + t.width / 2, 8.5, 160f).setCamo(c);
+                    x += t.width + 2.0;
+                }
+                look(sp, -4.0, -55.0, -4.5, 1.0, -59.5, 8.5);
+            }));
+            step(40, mc -> shot(mc, "camo_" + c.name().toLowerCase()));
+        }
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80))) v.discard();
+            int i = 0;
+            for (var c : de.modernarms.vehicle.Camo.values())
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.TANK, -16 + 6.5 * i++, 10.5, 150f).setCamo(c);
+            look(sp, -14.0, -54.0, -6.0, 0.0, -59.5, 10.5);
+        }));
+        step(40, mc -> shot(mc, "camo_row"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** The Bundeswehr package: the Wiesel from all sides, with its kit, then the five guns. */
     private static void bundeswehrScenes() {
         var WI = de.modernarms.vehicle.VehicleType.WIESEL;
@@ -5291,6 +5334,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear2")) {
             kitScenes();
+            return;
+        }
+        if (SCENE.equals("camo")) {
+            camoScenes();
             return;
         }
         if (SCENE.equals("fronts")) {

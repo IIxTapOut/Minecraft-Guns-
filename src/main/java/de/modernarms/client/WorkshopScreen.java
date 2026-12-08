@@ -29,6 +29,8 @@ public class WorkshopScreen extends Screen {
     private final CompoundTag data;
     private final List<CompoundTag> build = new ArrayList<>(), veh = new ArrayList<>();
     private int tab, page, sel;
+    /** The paint scheme picked for the selected vehicle (upgrade tab), -1 = the one it wears. */
+    private int paintSel = -1;
 
     public WorkshopScreen(BlockPos pos, CompoundTag data, int tab, int page, int sel) {
         super(Component.translatable("screen.modernarms.workshop"));
@@ -100,11 +102,13 @@ public class WorkshopScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("<"), b -> {
                 sel = (sel + veh.size() - 1) % veh.size();
                 page = 0;
+                paintSel = -1;
                 rebuildWidgets();
             }).bounds(left, top - 16, 14, 12).build());
             addRenderableWidget(Button.builder(Component.literal(">"), b -> {
                 sel = (sel + 1) % veh.size();
                 page = 0;
+                paintSel = -1;
                 rebuildWidgets();
             }).bounds(left + W - 18, top - 16, 14, 12).build());
         }
@@ -132,6 +136,24 @@ public class WorkshopScreen extends Screen {
                 b.active = !has && (have(item(r.getString("kit"))) > 0 || affordable(r.getList("cost", Tag.TAG_COMPOUND)));
             }
             addRenderableWidget(b);
+        }
+        if (tab == 1 && !veh.isEmpty() && veh.get(sel).getBoolean("paintable")) {
+            // paint: pick a scheme, then paint it on (dye from the bag)
+            CompoundTag v = veh.get(sel);
+            int eid = v.getInt("eid"), wears = v.getInt("camo");
+            de.modernarms.vehicle.Camo pick = de.modernarms.vehicle.Camo.of(paintSel < 0 ? wears : paintSel);
+            int y = top + PER_PAGE * ROW + (pages() > 1 ? 44 : 20);
+            addRenderableWidget(Button.builder(Component.translatable("screen.modernarms.workshop.paint_pick", Component.translatable(pick.key())), b -> {
+                paintSel = pick.next().ordinal();
+                rebuildWidgets();
+            }).bounds(left + 4, y, 200, 20).build());
+            Button paint = Button.builder(pick.dye == null ? Component.translatable("screen.modernarms.workshop.paint_free")
+                            : Component.translatable("screen.modernarms.workshop.paint", de.modernarms.vehicle.Camo.DYES,
+                            Component.translatable(pick.dye.getDescriptionId())),
+                    b -> PacketDistributor.sendToServer(new VehicleWorkshop.Action(pos, 2, "", eid, pick.ordinal())))
+                    .bounds(left + 208, y, W - 212, 20).build();
+            paint.active = pick.ordinal() != wears && (pick.dye == null || creative() || have(pick.dye) >= de.modernarms.vehicle.Camo.DYES);
+            addRenderableWidget(paint);
         }
         if (pages() > 1) {
             int y = top + PER_PAGE * ROW + 4;

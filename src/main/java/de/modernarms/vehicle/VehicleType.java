@@ -499,6 +499,8 @@ public enum VehicleType {
     public final double draft;
     /** A boat: fast on the water, stranded on land (needs draft). */
     public final boolean boat;
+    /** Land vehicles in a field paint can be repainted (Camo); aircraft, boats and crew-served weapons cannot. */
+    public final boolean paintable;
     /** Troops dismount over a ramp at the bow instead of at the back. */
     public final boolean bowRamp;
 
@@ -557,7 +559,7 @@ public enum VehicleType {
         cameraDistance = b.camera; axle = b.axle; halfTrack = b.halfTrack; wheelRadius = b.wheelR; enginePitch = b.enginePitch;
         emplacement = b.emplacement;
         ability = b.ability; recoilLength = b.recoil; exhaust = b.exhaust; cabClearance = b.cab; podGap = b.podGap; draft = b.draft;
-        boat = b.boat; bowRamp = b.bowRamp;
+        boat = b.boat; paintable = !b.aircraft && !b.boat && !b.handheld && !b.remote && !b.emplacement; bowRamp = b.bowRamp;
     }
 
     /**

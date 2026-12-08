@@ -858,6 +858,18 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
   Luft-Luft-Raketen 4, Fliegerbomben 4, Mörsergranaten 8, Täuschkörper 8 – lieber etwas zu viel als stundenlanges Sammeln.
 * **Reparatur:** Rechtsklick mit dem **Werkzeugkasten** (+20 %); geduckt entfernt er den zuletzt eingebauten Umbau.
 
+**Tarnanstriche** (nur Optik, kein Einfluss aufs Spiel): Alle Landfahrzeuge lassen sich umlackieren – **NATO-Flecktarn**,
+**Waldtarn**, **Wüstentarn**, **Wintertarn** und **Stadttarn (digital)**, oder zurück zum **Werkslack**. Staub, Schlamm,
+Abrieb und Nieten bleiben dabei erhalten, nur der Lack darunter wechselt.
+* Am **Fahrzeug-Terminal** im Reiter *Upgrades*: Muster wählen, „Lackieren“ – kostet 4 Farbstoffe
+  (NATO grün, Wald braun, Wüste gelb, Winter weiß, Stadt grau; Werkslack kostenlos).
+* Im Feld mit dem **Lackiersatz** (grüner, brauner, schwarzer, weißer Farbstoff + Eimer): geduckt Rechtsklick wählt
+  das Muster, Rechtsklick aufs Fahrzeug lackiert es (6 Anstriche pro Satz).
+* **Söldner** tarnen ihre Fahrzeuge passend zur Gegend: Wüste, Tafelberge und Savanne sandfarben, Schnee weiß,
+  Wald und Dschungel im Waldtarn. Ein erobertes Fahrzeug behält seinen Anstrich.
+
+![Tarnanstriche](docs/img/camo.png)
+
 **Panzerung:** Entscheidend ist der Durchschlag des Geschosses gegen die Panzerungsklasse:
 * **keine:** Kugeln wirken normal.
 * **leicht** (Geländewagen mit Panzerungssatz, Kampfhubschrauber, MRAP, Fennek, M270, Amphibienpanzer, Landungsboot, Patrouillenboot mit Panzerung): hält Gewehrfeuer, AP-Munition und .50 BMG gehen durch.

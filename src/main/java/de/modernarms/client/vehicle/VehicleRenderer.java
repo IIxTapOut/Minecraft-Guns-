@@ -266,9 +266,10 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
 
         int overlay = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(hurt > 4));
         light = cockpitLight(v, light);
-        root.render(pose, buffers.getBuffer(RenderType.entityCutout(texture)), light, overlay);
+        ResourceLocation tex = getTextureLocation(v);
+        root.render(pose, buffers.getBuffer(RenderType.entityCutout(tex)), light, overlay);
         if (burner != null && burner.visible)
-            burner.render(pose, buffers.getBuffer(RenderType.eyes(texture)), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay);
+            burner.render(pose, buffers.getBuffer(RenderType.eyes(tex)), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay);
         pose.popPose();
         if (NavLights.has(type)) {
             pose.pushPose();
@@ -291,6 +292,6 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(VehicleEntity v) {
-        return texture;
+        return v.camo() == de.modernarms.vehicle.Camo.STANDARD ? texture : CamoTextures.get(type.id, v.camo(), texture);
     }
 }

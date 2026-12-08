@@ -358,6 +358,8 @@ public final class VehicleWorkshop {
                 ups.add(ut);
             }
             e.put("upg", ups);
+            e.putBoolean("paintable", v.paintable());
+            e.putInt("camo", v.camo().ordinal());
             veh.add(e);
         }
         t.put("veh", veh);
@@ -436,6 +438,22 @@ public final class VehicleWorkshop {
             v.fitUpgrade(u);
             p.displayClientMessage(Component.translatable("message.modernarms.vehicle.upgrade_installed",
                     Component.translatable(u.item().getDescriptionId())).withStyle(ChatFormatting.GREEN), true);
+        } else if (a.action() == 2) {
+            de.modernarms.vehicle.Camo c = de.modernarms.vehicle.Camo.of(a.upgrade());
+            VehicleEntity v = null;
+            for (VehicleEntity x : vehiclesAt(level, f)) if (x.getId() == a.entity()) v = x;
+            if (v == null || !v.paintable() || v.camo() == c) return;
+            if (c.dye != null && !p.getAbilities().instabuild) {
+                if (p.getInventory().countItem(c.dye) < de.modernarms.vehicle.Camo.DYES) {
+                    p.displayClientMessage(Component.translatable("message.modernarms.fob.too_poor").withStyle(ChatFormatting.RED), true);
+                    return;
+                }
+                net.minecraft.world.ContainerHelper.clearOrCountMatchingItems(p.getInventory(), st -> st.is(c.dye), de.modernarms.vehicle.Camo.DYES, false);
+            }
+            v.setCamo(c);
+            level.playSound(null, v.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.8f, 1.2f);
+            p.displayClientMessage(Component.translatable("message.modernarms.vehicle.painted", Component.translatable(c.key()))
+                    .withStyle(ChatFormatting.GREEN), true);
         }
         open(p, a.pos());
     }

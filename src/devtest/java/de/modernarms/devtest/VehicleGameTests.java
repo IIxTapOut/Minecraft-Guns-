@@ -68,6 +68,32 @@ public class VehicleGameTests {
     }
 
     @GameTest(template = RANGE)
+    public static void paintKitRepaintsLandVehiclesAndThePaintIsSaved(GameTestHelper h) {
+        VehicleEntity tank = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);
+        ServerPlayer p = player(h);
+        h.assertTrue(tank.camo() == de.modernarms.vehicle.Camo.STANDARD && tank.paintable(), "a new tank wears factory paint");
+        ItemStack kit = new ItemStack(ModItems.PAINT_KIT.get());
+        de.modernarms.vehicle.PaintKitItem.setScheme(kit, de.modernarms.vehicle.Camo.DESERT);
+        use(tank, p, kit);
+        h.assertTrue(tank.camo() == de.modernarms.vehicle.Camo.DESERT && kit.getDamageValue() == 1, "painted desert, one use spent");
+        use(tank, p, kit);
+        h.assertTrue(kit.getDamageValue() == 1, "same scheme again costs nothing");
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tank.saveWithoutId(tag);
+        VehicleEntity copy = ModEntities.VEHICLES.get(VehicleType.TANK).get().create(h.getLevel());
+        copy.load(tag);
+        h.assertTrue(copy.camo() == de.modernarms.vehicle.Camo.DESERT, "paint survives save and load: " + copy.camo());
+        VehicleEntity heli = spawn(h, VehicleType.HELICOPTER, new Vec3(4.5, 2, 2.5), 0f);
+        use(heli, p, kit);
+        h.assertTrue(heli.camo() == de.modernarms.vehicle.Camo.STANDARD && kit.getDamageValue() == 1, "aircraft keep their paint");
+        VehicleEntity merc = spawn(h, VehicleType.IFV, new Vec3(1.5, 2, 9.5), 0f);
+        merc.setFaction(VehicleEntity.MERCENARY);
+        h.assertTrue(merc.camo() == de.modernarms.vehicle.Camo.forBiome(h.getLevel(), merc.blockPosition())
+                && merc.camo() != de.modernarms.vehicle.Camo.STANDARD, "mercenaries paint to suit the land: " + merc.camo());
+        h.succeed();
+    }
+
+    @GameTest(template = RANGE)
     public static void jeepRefuelsLoadsUpgradesAndPacksUp(GameTestHelper h) {
         VehicleEntity v = jeep(h, new Vec3(4.5, 2, 6.5), 0f);
         ServerPlayer p = player(h);

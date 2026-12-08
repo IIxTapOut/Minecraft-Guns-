@@ -179,6 +179,8 @@ public final class ModItems {
     public static final DeferredItem<Item> ENGINE = REGISTER.registerSimpleItem("engine", new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> WHEEL = REGISTER.registerSimpleItem("wheel", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> TOOLKIT = REGISTER.registerSimpleItem("toolkit", new Item.Properties().durability(40));
+    public static final DeferredItem<de.modernarms.vehicle.PaintKitItem> PAINT_KIT = REGISTER.register("paint_kit",
+            () -> new de.modernarms.vehicle.PaintKitItem(new Item.Properties().durability(6)));
     public static final DeferredItem<de.modernarms.vehicle.JerryCanItem> JERRY_CAN = REGISTER.register("jerry_can",
             () -> new de.modernarms.vehicle.JerryCanItem(new Item.Properties().stacksTo(1).component(ModComponents.FUEL.get(), 0)));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> REFINERY = REGISTER.registerSimpleBlockItem(ModBlocks.REFINERY);
