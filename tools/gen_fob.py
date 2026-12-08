@@ -23,11 +23,12 @@ MOD = 'modernarms'
 M = lambda n: f'{MOD}:{n}'
 
 # ------------------------------------------------------------------ master plan
-W, D = 190, 200                       # whole plan, both sides of the airfield included
+W, D = 288, 200                       # whole plan, both sides of the airfield and the east annex included
 CORE = (25, 0, 165, 84)               # x0, z0, x1, z1 (end exclusive): the part levelled when the base is founded
 AIRFIELD = (0, 84, 190, 165)          # reserved, levelled when the airfield is built
 AIRFIELD2 = (0, 165, 190, 200)        # beyond the runway, levelled when the airfield is extended
 PARK = (0, 0, 25, 84)                 # vehicle park west of the camp, beside the motor pool: levelled when built
+EAST = (165, 0, 288, 84)              # east annex beyond the helipads: shooting range and refinery, levelled when the first is built
 GATE_X = 95                           # centre of the main gate / main road
 BLEND = 25                            # blocks over which the levelled ground runs out into the terrain
 # perimeter lines (core): concertina at the edge, the fence, a patrol road inside
@@ -156,8 +157,10 @@ class Piece:
                 nbts[str(len(flat) // 4)] = self.nbt[(x, y, z)]
             flat += [x, y, z, index[s]]
         os.makedirs(DATA, exist_ok=True)
-        with gzip.open(os.path.join(DATA, self.name + '.json.gz'), 'wt', encoding='utf-8') as f:
-            json.dump({'palette': palette, 'blocks': flat, 'nbt': nbts}, f, separators=(',', ':'))
+        # a fixed time stamp in the gzip header: a piece that did not change gives the same file
+        raw = json.dumps({'palette': palette, 'blocks': flat, 'nbt': nbts}, separators=(',', ':')).encode('utf-8')
+        with open(os.path.join(DATA, self.name + '.json.gz'), 'wb') as f:
+            f.write(gzip.compress(raw, mtime=0))
         return len(flat) // 4
 
 
@@ -387,7 +390,7 @@ def sliding_gate(p, x, z, facing, open_, posts=(), along='x'):
     p.set(x, 0, z, M('sliding_gate'), {'facing': facing, 'open': open_, 'powered': 'false'})
     p.set(x, 1, z, M('gate_housing'), {'facing': facing})
     p.set(x, 2, z, 'smooth_stone')
-    p.set(x, 3, z, 'lantern')
+    p.set(x, 3, z, M('warning_light'), {'lit': 'false'})       # turns while the base is on alarm
     for o in posts:
         px, pz = (o, z) if along == 'x' else (x, o)
         for y in range(0, 3):
@@ -626,6 +629,7 @@ def hq(level=1):
         p.set(gx, 0, z, 'barrel', {'facing': 'up'})
     p.set(gx + 1, 0, gz + 5, 'barrel', {'facing': 'up'})
     # antenna masts: a tall one in the yard corner, a whip on the roof
+    p.set(hx1 - 2, top + 1, hz0 + 2, M('siren'), {'facing': 'north'})      # the alarm siren
     antenna_mast(p, X1 - 3, Z1 - 3, 12)
     antenna_mast(p, X1 - 3, Z0 + 3, 9)
     p.set(hx0 + 2, top + 1, hz0 + 3, 'lightning_rod', {'facing': 'up'})
@@ -1253,6 +1257,106 @@ def generator_front(on):
     return img
 
 
+def fuel_pump_front():
+    """Diesel pump: red housing, a lit display with the litres, a yellow DIESEL band, the nozzle holster."""
+    img = Image.new('RGBA', (16, 16), (160, 30, 28, 255))
+    px = img.load()
+    r = tex(171)
+    for y in range(16):
+        for x in range(16):
+            j = r.randint(-6, 6)
+            px[x, y] = (160 + j, 30 + j // 2, 28 + j // 2, 255)
+    for y in range(2, 6):                           # display
+        for x in range(3, 13):
+            px[x, y] = (20, 30, 24, 255)
+    for x in range(4, 12, 2):
+        px[x, 3] = (90, 240, 120, 255)
+        px[x, 4] = (90, 240, 120, 255)
+    for y in range(7, 9):                           # DIESEL band
+        for x in range(2, 14):
+            px[x, y] = (235, 190, 40, 255)
+    for x in range(3, 13, 2):
+        px[x, 8] = (40, 30, 10, 255)
+    for y in range(10, 14):                         # holster with the nozzle
+        for x in range(5, 11):
+            px[x, y] = (40, 40, 40, 255)
+    for y in range(10, 13):
+        px[7, y] = (25, 25, 25, 255)
+        px[8, y] = (25, 25, 25, 255)
+    for x in range(16):                             # plinth
+        px[x, 15] = (70, 70, 70, 255)
+    return img
+
+
+def range_target_face():
+    """Ring target, 64 px: a white board with ten rings, the black aiming mark (rings 4 to 10) with white lines, a
+    white ten in the middle."""
+    n = 64
+    img = Image.new('RGBA', (n, n), (236, 232, 220, 255))
+    px = img.load()
+    c = (n - 1) / 2.0
+    for y in range(n):
+        for x in range(n):
+            d = math.hypot(x - c, y - c)
+            ring = 10 - int(d / 3.2)                # 3.2 px per ring
+            if d > 32:
+                px[x, y] = (196, 170, 120, 255)     # the plywood round the paper
+                continue
+            black = ring >= 4
+            edge = abs(d / 3.2 - round(d / 3.2)) < 0.17 and d > 1
+            if black:
+                px[x, y] = (236, 232, 220, 255) if edge else (24, 24, 24, 255)
+            else:
+                px[x, y] = (24, 24, 24, 255) if edge else (236, 232, 220, 255)
+            if ring >= 10:
+                px[x, y] = (236, 232, 220, 255) if d > 1.6 else (24, 24, 24, 255)
+    return img
+
+
+def pipe_tex():
+    """Steel pipe: light grey, a darker seam, painted bands near the flanges."""
+    img = Image.new('RGBA', (16, 16), (170, 172, 168, 255))
+    px = img.load()
+    r = tex(173)
+    for y in range(16):
+        for x in range(16):
+            j = r.randint(-5, 5)
+            shade = 182 - abs(x - 7) * 6
+            px[x, y] = (shade + j, shade + 2 + j, shade - 2 + j, 255)
+    for y in (0, 1, 14, 15):
+        for x in range(16):
+            px[x, y] = (110, 112, 110, 255)
+    return img
+
+
+def warning_light_tex(on, frame=0, frames=8):
+    """Amber dome of a rotating warning light: dull when off; on, a bright band of the reflector sweeps round."""
+    img = Image.new('RGBA', (16, 16), (150, 90, 20, 255))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            base = (170, 100, 20) if not on else (200, 120, 25)
+            if on:
+                d = (x - frame * 16 / frames) % 16
+                glow = max(0.0, 1 - min(d, 16 - d) / 3.5)
+                base = tuple(min(255, int(c + glow * (255 - c))) for c in (230, 140, 30))
+            shade = -18 if y < 2 else 0
+            px[x, y] = (max(0, base[0] + shade), max(0, base[1] + shade), max(0, base[2] + shade), 255)
+    return img
+
+
+def siren_front():
+    """Horn of the motor siren: a dark grille of rings in a grey rim."""
+    img = Image.new('RGBA', (16, 16), (120, 122, 120, 255))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 6.5:
+                px[x, y] = (40, 40, 42, 255) if int(d) % 2 == 0 else (90, 92, 90, 255)
+    return img
+
+
 def gate_slot(drive):
     """Front of a sliding gate housing: olive steel with the dark slot the gate slides into, hazard stripes at the
     edge of the slot; the drive also has a warning lamp and a key switch."""
@@ -1554,6 +1658,77 @@ def blocks():
                                 {'model': f'{MOD}:block/generator' + ('_on' if l == 'true' else '')})
         for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in ('false', 'true')}})
     gi.wjson('models/item/generator.json', {'parent': f'{MOD}:block/generator_on'})
+    # diesel pump of the tank farm: a red column on a plinth with the hose
+    gi.save_block_tex('fuel_pump_front', fuel_pump_front())
+    gi.wjson('models/block/fuel_pump.json', {
+        'parent': 'minecraft:block/block',
+        'textures': {'particle': f'{MOD}:block/fuel_pump_front', 'f': f'{MOD}:block/fuel_pump_front',
+                     'r': 'minecraft:block/red_concrete', 'g': 'minecraft:block/gray_concrete',
+                     'b': 'minecraft:block/black_concrete'},
+        'elements': [box6([2, 0, 2], [14, 2, 14], '#g'),                                  # plinth
+                     box6([4, 2, 4], [12, 15, 12], '#r', '#f'),                           # column, the display front
+                     box6([3, 15, 3], [13, 16, 13], '#g'),                                # cap
+                     box6([12, 4, 7], [13, 12, 9], '#b'),                                 # hose down the side
+                     box6([12, 3, 6], [14, 4, 10], '#b')]})
+    gi.wjson('blockstates/fuel_pump.json', {'variants': {
+        f'facing={f}': ({'model': f'{MOD}:block/fuel_pump', 'y': y} if y else {'model': f'{MOD}:block/fuel_pump'})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    gi.wjson('models/item/fuel_pump.json', {'parent': f'{MOD}:block/fuel_pump'})
+    # ring target: the board, faces front and back, plywood edges
+    gi.save_block_tex('range_target', range_target_face())
+    gi.wjson('models/block/range_target.json', {
+        'parent': 'minecraft:block/block',
+        'textures': {'particle': f'{MOD}:block/range_target', 't': f'{MOD}:block/range_target',
+                     'w': f'{MOD}:block/plywood'},
+        'elements': [{'from': [0, 0, 7], 'to': [16, 16, 9], 'faces': {
+            'north': {'texture': '#t'}, 'south': {'texture': '#t'},
+            'east': {'texture': '#w', 'uv': [0, 0, 2, 16]}, 'west': {'texture': '#w', 'uv': [0, 0, 2, 16]},
+            'up': {'texture': '#w', 'uv': [0, 0, 16, 2]}, 'down': {'texture': '#w', 'uv': [0, 0, 16, 2]}}}]})
+    gi.wjson('blockstates/range_target.json', {'variants': {
+        f'facing={f}': ({'model': f'{MOD}:block/range_target', 'y': y} if y else {'model': f'{MOD}:block/range_target'})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    gi.wjson('models/item/range_target.json', {'parent': f'{MOD}:block/range_target'})
+    # steel pipe along its axis, flanges at both ends
+    gi.save_block_tex('pipe', pipe_tex())
+    gi.wjson('models/block/pipe.json', {
+        'parent': 'minecraft:block/block',
+        'textures': {'particle': f'{MOD}:block/pipe', 'p': f'{MOD}:block/pipe', 'e': 'minecraft:block/iron_block'},
+        'elements': [box6([5, 0, 5], [11, 16, 11], '#p'),
+                     box6([4, 0, 4], [12, 1, 12], '#e'), box6([4, 15, 4], [12, 16, 12], '#e')]})
+    gi.wjson('blockstates/pipe.json', {'variants': {
+        'axis=y': {'model': f'{MOD}:block/pipe'}, 'axis=z': {'model': f'{MOD}:block/pipe', 'x': 90},
+        'axis=x': {'model': f'{MOD}:block/pipe', 'x': 90, 'y': 90}}})
+    gi.wjson('models/item/pipe.json', {'parent': f'{MOD}:block/pipe'})
+    # rotating warning light on the gate posts: a grey base, the amber dome; the beam sweeps round while lit
+    gi.save_block_tex('warning_light', warning_light_tex(False))
+    strip = Image.new('RGBA', (16, 16 * 8))
+    for k in range(8):
+        strip.paste(warning_light_tex(True, k), (0, 16 * k))
+    gi.save_block_tex('warning_light_on', strip)
+    with open(os.path.join(gi.RES, 'textures', 'block', 'warning_light_on.png.mcmeta'), 'w') as f:
+        json.dump({'animation': {'frametime': 2}}, f)
+    for on in (False, True):
+        name = 'warning_light' + ('_on' if on else '')
+        gi.wjson(f'models/block/{name}.json', {
+            'parent': 'minecraft:block/block',
+            'textures': {'particle': f'{MOD}:block/{name}', 'd': f'{MOD}:block/{name}', 'b': 'minecraft:block/gray_concrete'},
+            'elements': [box6([4, 0, 4], [12, 2, 12], '#b'), box6([5, 2, 5], [11, 8, 11], '#d'),
+                         box6([6, 8, 6], [10, 9, 10], '#d')]})
+    gi.wjson('blockstates/warning_light.json', {'variants': {
+        'lit=false': {'model': f'{MOD}:block/warning_light'}, 'lit=true': {'model': f'{MOD}:block/warning_light_on'}}})
+    gi.wjson('models/item/warning_light.json', {'parent': f'{MOD}:block/warning_light_on'})
+    # motor siren: a drum on a bracket, the horn to the front
+    gi.save_block_tex('siren_front', siren_front())
+    gi.wjson('models/block/siren.json', {
+        'parent': 'minecraft:block/block',
+        'textures': {'particle': 'minecraft:block/iron_block', 'f': f'{MOD}:block/siren_front',
+                     'm': 'minecraft:block/light_gray_concrete', 'b': 'minecraft:block/gray_concrete'},
+        'elements': [box6([6, 0, 6], [10, 3, 10], '#b'), box6([3, 3, 3], [13, 11, 13], '#m', '#f'),
+                     box6([4, 11, 4], [12, 12, 12], '#b')]})
+    gi.wjson('blockstates/siren.json', {'variants': {
+        f'facing={f}': ({'model': f'{MOD}:block/siren', 'y': y} if y else {'model': f'{MOD}:block/siren'})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    gi.wjson('models/item/siren.json', {'parent': f'{MOD}:block/siren'})
     # vehicle terminal: an olive console with a screen on the front
     gi.save_block_tex('vehicle_terminal_front', terminal_front())
     gi.wjson('models/block/vehicle_terminal.json', {'parent': 'minecraft:block/orientable', 'textures': {
@@ -2018,6 +2193,7 @@ def depot(level=1):
     p.set(cx1, 0, cz0 + 4, 'red_concrete')
     p.set(cx1, 1, cz0 + 4, 'cauldron')
     sign_wall(p, cx0 - 1, 3, cz0 - 1, 'north', ['TANKSTELLE', 'Diesel'])
+    p.set(cx1 - 1, 0, cz0 + 1, M('fuel_pump'), {'facing': 'west'})            # jerry cans from the tank farm
     # shipping containers in the yard
     for (z0, col) in ((Z0 + 18, 'green_terracotta'), (Z0 + 23, 'brown_terracotta')):
         for x in range(X0 + 2, X0 + 10):
@@ -2044,8 +2220,10 @@ def ammo(level=1):
             p.set(x, -1, z, PLATE)
             for y in range(0, 7):
                 p.set(x, y, z, 'air')
+    # the drive in: the asphalt of the vehicle lot runs on through the gap up to the rearming pad
     for x in gate:
-        p.set(x, -1, Z0 - 1, PLATE)
+        for z in range(Z0 - 1, Z0 + 8):
+            p.set(x, -1, z, ASPHALT)
     # the HESCO ring, two baskets high, the gap of the gate towards the lot
     hesco_ring(p, X0, Z0, X1, Z1, gaps=(lambda x, z: x in gate and z == Z0,), h=2)
     # bunkers: flat concrete with a double roof deck, steel doors to the pad
@@ -2180,6 +2358,32 @@ def retrofit2(level=2):
     return p
 
 
+def retrofit3(part=''):
+    """Nachrüstung 3 for a base founded with an older version, in parts that apply only where their building stands:
+    the rotating lights on the gates and the siren on the command post; the asphalt drive into the ammunition store;
+    the diesel pumps at the fuel point and in the generator yard; the light on the gate of the vehicle park."""
+    p = Piece('retrofit_3' + ('_' + part if part else ''), 83)
+    if part == '':
+        for z in (FENCE['z0'], FENCE['z1']):
+            p.set(GATE_X + 6, 3, z, M('warning_light'), {'lit': 'false'})
+        for (x, y, z), b in hq().blocks.items():
+            if b[0] == M('siren'):
+                p.blocks[(x, y, z)] = b
+    elif part == 'ammo':
+        src = ammo()
+        X0, Z0 = PLOTS['ammo'][:2]
+        for x in range(X0 + 9, X0 + 13):
+            for z in range(Z0 - 1, Z0 + 8):
+                p.blocks[(x, -1, z)] = src.blocks[(x, -1, z)]
+    elif part in ('depot', 'power'):
+        for k, b in (depot() if part == 'depot' else power()).blocks.items():
+            if b[0] == M('fuel_pump'):
+                p.blocks[k] = b
+    elif part == 'park':
+        p.set(FENCE['x0'], 3, PARK_GATE[1] + 1, M('warning_light'), {'lit': 'false'})
+    return p
+
+
 POWER_YARD = (104, 74, 117, 77)         # generator yard behind the aid station, between the back track and the fence
 GENERATORS = [(106, 0, 75), (109, 0, 75)]
 # floodlight masts (plan x, z, the way the lamp points, the stage whose ground they stand on); put up at run time
@@ -2194,6 +2398,7 @@ MASTS = [(90, 12, 'east', 'found'), (100, 14, 'west', 'found'),            # ins
          (62, 103, 'south', 'airfield_1'), (84, 103, 'south', 'airfield_1'), (106, 103, 'south', 'airfield_1'),
          (128, 103, 'south', 'airfield_1')]
 MASTS += [(x, MIRROR_Z - z, 'north', 'airfield_2') for (x, z, f, st) in MASTS if st == 'airfield_1']
+MASTS += [(174, 39, 'east', 'refinery_1'), (217, 48, 'south', 'refinery_1'), (166, 32, 'north', 'range_1')]
 
 
 def power(level=1):
@@ -2225,6 +2430,339 @@ def power(level=1):
             p.set(x, 0, z, 'polished_andesite')
             p.set(x, 1, z, M('olive_metal'))
     p.set(x0, 0, z0, 'spruce_sign', {'rotation': '8'}, sign_nbt(['STROM', 'Aggregate', '', 'Lebensgefahr!'], 'red'))
+    p.set(116, 0, 77, M('fuel_pump'), {'facing': 'north'})                    # diesel in and out of the tank farm
+    return p
+
+# ------------------------------------------------------------------ east annex: shooting range and refinery
+EAST_GATE = (33, 37)                   # the cross road runs out through the camp's east fence here
+# battle stations on alarm (FobAlarm), after the guard posts: inside the fighting positions on the sides and at the back,
+# a line behind the main gate either side of the chicane
+STATIONS = [[FENCE['x0'] + 2, 0, z] for z in (22, 60)] + [[FENCE['x1'] - 2, 0, z] for z in (22, 60)] + \
+           [[x, 0, FENCE['z1'] - 2] for x in (60, 130)] + \
+           [[GATE_X + dx, 0, FENCE['z0'] + 10] for dx in (-9, -6, 9, 12)]
+EAST_FENCE_X = 283
+RANGE_LINE = 167                       # x where the shooters stand (at the benches); targets at this + distance
+RANGE_LANES = [(10, 10), (14, 25), (18, 50), (22, 75), (26, 100)]     # (z of the lane, distance)
+RANGE_BERM = 274
+RACK_Z = (44, 46)                      # the refinery's main pipe rack along x
+LOADING = (175, 39, 187, 47)           # the loading rack: vehicles fill up here
+FEEDS = [(164, 0, 51), (166, 0, 51), (168, 0, 51)]
+FLARE = (268, 74)
+FLARE_H = 28
+TANKS = [(227, 56), (243, 56), (227, 70), (243, 70)]
+TANK_R, TANK_H = 5.4, 9
+
+
+def east_common(p):
+    """What the range and the refinery share (laid by whichever comes first): the camp's east wire taken up, a gate in
+    the camp's east fence where the cross road comes out, the road on into the annex, the annex's own fence and wire."""
+    xb, za, zb = FENCE['x1'], FENCE['z0'], FENCE['z1']
+    for x in (xb + 2, xb + 3):
+        for z in range(za - 1, zb + 2):
+            p.set(x, 0, z, 'air')
+    g0, g1 = EAST_GATE
+    for x in range(156, 213):
+        for z in range(g0 - 1, g1 + 2):
+            p.set(x, -1, z, PAVE if z in (g0 - 1, g1 + 1) else PLATE)
+            if x != xb:
+                for y in range(0, 4):
+                    p.set(x, y, z, 'air')
+    sliding_gate(p, xb, g1 + 1, 'north', 'true', posts=(g0 - 1,), along='z')
+    for z in range(g0, g1 + 1):
+        for y in (0, 1, 2):
+            p.set(xb, y, z, 'air')
+    sign_wall(p, xb + 1, 2, g0 - 1, 'east', ['OSTBEREICH', 'Schießstand', 'Raffinerie'])
+    def fence_at(x, z):
+        p.set(x, 0, z, CHAIN)
+        p.set(x, 1, z, CHAIN)
+        p.set(x, 2, z, CHAIN_TOP)
+    for z in range(za, zb + 1):
+        fence_at(EAST_FENCE_X, z)
+    for x in range(xb + 1, EAST_FENCE_X):
+        fence_at(x, za)
+        fence_at(x, zb)
+    for z in range(za - 3, zb + 4):
+        p.set(EAST_FENCE_X + 3, 0, z, WIRE)
+    for x in range(xb + 4, EAST_FENCE_X + 3):
+        for z in (za - 3, za - 2, zb + 2, zb + 3):
+            p.set(x, 0, z, WIRE)
+
+
+def range_(level=1):
+    """Schießstand: five lanes from a roofed firing point eastwards, targets at 10 (pistol), 25, 50, 75 and 100 blocks,
+    distance boards, side walls and a backstop of HESCO baskets, a red flag while the range is open, an ammunition
+    crate at the firing point."""
+    p = Piece('range_%d' % level, 101)
+    za = FENCE['z0']
+    for x in range(FENCE['x1'] + 1, EAST_FENCE_X):
+        for z in range(za + 1, 32):
+            p.set(x, -1, z, 'grass_block')
+            for y in range(0, 7):
+                p.set(x, y, z, 'air')
+    east_common(p)
+    # the way from the road to the firing point
+    for x in range(162, 166):
+        for z in range(30, 32):
+            p.set(x, -1, z, PAVE)
+    # firing point: concrete floor, a roof on posts, closed at the back, benches at the line
+    fx0, fx1, fz0, fz1 = 162, RANGE_LINE + 2, 7, 29
+    for x in range(fx0, fx1 + 1):
+        for z in range(fz0, fz1 + 1):
+            p.set(x, -1, z, PLATE)
+    for z in range(fz0, fz1 + 1):
+        p.set(RANGE_LINE + 2, -1, z, 'yellow_concrete')                  # the firing line
+        for y in range(0, 3):
+            p.set(fx0, y, z, CONC if y else CONC_D)
+    for z in range(fz0, fz1 + 1, 4):
+        for x in (fx0, fx1):
+            for y in range(0, 4):
+                p.set(x, y, z, 'smooth_stone')
+    for x in range(fx0, fx1 + 2):
+        for z in range(fz0, fz1 + 1):
+            p.set(x, 4, z, OLIVE_SLAB, {'type': 'bottom'})
+    for z in range(fz0 + 2, fz1, 6):
+        p.set(fx0 + 3, 3, z, 'lantern', {'hanging': 'true'})
+    for i, (zl, dist) in enumerate(RANGE_LANES):
+        for z in (zl - 1, zl, zl + 1):
+            p.set(RANGE_LINE + 1, 0, z, 'spruce_slab', {'type': 'top'})     # the bench to rest on
+        sign_wall(p, fx0 + 1, 2, zl, 'east', ['BAHN %d' % (i + 1), '%d m' % dist])
+        # the target on its frame, sandbags in front of the foot
+        tx = RANGE_LINE + dist
+        p.set(tx, 0, zl, 'spruce_fence')
+        p.set(tx, 1, zl, M('range_target'), {'facing': 'west'})
+        p.set(tx - 1, 0, zl, SANDBAGS)
+        # lane boards along the edges every 25 blocks
+        for d in range(25, dist + 1, 25):
+            if d < dist:
+                p.set(RANGE_LINE + d, 0, zl, 'spruce_fence')
+    for d in (25, 50, 75, 100):
+        p.set(RANGE_LINE + d, 0, 6, 'spruce_fence')
+        p.set(RANGE_LINE + d, 1, 6, 'spruce_sign', {'rotation': '12'}, sign_nbt(['', '%d m' % d]))
+    p.set(fx0 + 2, 0, fz1 - 1, M('ammo_crate'), {'facing': 'east'})
+    p.set(fx0 + 2, 0, fz0 + 1, 'chest', {'facing': 'east'})
+    sign_wall(p, fx0 + 1, 2, fz1 - 2, 'east', ['SCHIESSSTAND', 'Nur auf Kommando', 'Waffe nach vorn!'], 'red')
+    # side walls and the backstop: HESCO baskets
+    for x in range(fx1 + 2, RANGE_BERM):
+        for y in range(0, 2):
+            p.set(x, y, 5, HESCO)
+            p.set(x, y, 31, HESCO)
+    for x in (RANGE_BERM, RANGE_BERM + 1, RANGE_BERM + 2):
+        for z in range(5, 32):
+            for y in range(0, 6 if x < RANGE_BERM + 2 else 4):
+                p.set(x, y, z, HESCO)
+    # the red flag: the range is open
+    for y in range(0, 6):
+        p.set(163, y, 31, 'spruce_fence')
+    p.set(163, 6, 31, 'red_wool')
+    p.set(164, 6, 31, 'red_wool')
+    p.set(164, 5, 31, 'red_wool')
+    return p
+
+
+def cylinder(p, cx, cz, r, y0, y1, wall, cap=None, hollow=True):
+    """An upright cylinder of radius r round (cx + .5, cz + .5) from y0 to y1, a cap on top (None: open)."""
+    n = int(math.ceil(r))
+    for x in range(cx - n, cx + n + 1):
+        for z in range(cz - n, cz + n + 1):
+            d = math.hypot(x - cx, z - cz)
+            if d > r:
+                continue
+            for y in range(y0, y1 + 1):
+                if not hollow or d > r - 1.2 or y == y1:
+                    p.set(x, y, z, cap if (y == y1 and cap) else wall)
+
+
+def platform_ring(p, cx, cz, r_in, r_out, y):
+    """A grating round a column at y with a railing at its edge."""
+    n = int(math.ceil(r_out))
+    for x in range(cx - n, cx + n + 1):
+        for z in range(cz - n, cz + n + 1):
+            d = math.hypot(x - cx, z - cz)
+            if r_in < d <= r_out:
+                if p.get(x, y, z) in (None, 'minecraft:air'):
+                    p.set(x, y, z, 'iron_trapdoor', {'half': 'top', 'facing': 'north', 'open': 'false'})
+                if d > r_out - 1 and p.get(x, y + 1, z) in (None, 'minecraft:air'):
+                    p.set(x, y + 1, z, 'iron_bars')
+
+
+def column(p, cx, cz, r, h, ladder_z):
+    """A distillation column: a grey steel shell, insulation bands, gratings with railings every six blocks, a ladder
+    up the north side, a cap with a vent."""
+    cylinder(p, cx, cz, r, 0, h, 'light_gray_concrete', 'smooth_stone', hollow=False)
+    for y in range(4, h, 6):
+        cylinder(p, cx, cz, r, y, y, 'iron_block', hollow=False)
+    for y in range(6, h, 6):
+        platform_ring(p, cx, cz, r, r + 1.3, y)
+    for y in range(0, h + 1):
+        p.set(cx, y, ladder_z, 'ladder', {'facing': 'north'})
+    p.set(cx, h + 1, cz, M('pipe'), {'axis': 'y'})
+    p.set(cx, h + 2, cz, M('pipe'), {'axis': 'y'})
+
+
+def pumpjack(p, x0, z):
+    """An oil well with its pumpjack along x: the skid, the samson post, the walking beam with the horse head over the
+    wellhead at the east end, the crank with its red counterweights at the west end."""
+    for x in range(x0, x0 + 10):
+        p.set(x, 0, z, 'smooth_stone_slab', {'type': 'bottom'})
+    for y in range(0, 4):                                        # samson post (an A-frame seen from the side)
+        p.set(x0 + 5, y, z - 1, 'iron_bars')
+        p.set(x0 + 5, y, z + 1, 'iron_bars')
+    p.set(x0 + 5, 4, z, 'iron_block')
+    for x in range(x0 + 2, x0 + 9):                              # walking beam
+        p.set(x, 5, z, 'black_concrete')
+    p.set(x0 + 9, 5, z, 'black_concrete')                       # horse head
+    p.set(x0 + 9, 4, z, 'black_concrete')
+    p.set(x0 + 9, 3, z, 'black_concrete')
+    for y in range(1, 3):                                        # polished rod down to the wellhead
+        p.set(x0 + 9, y, z, 'chain')
+    p.set(x0 + 9, 0, z, M('pipe'), {'axis': 'y'})
+    p.set(x0 + 1, 1, z, 'gray_concrete')                        # gearbox and crank
+    p.set(x0 + 2, 1, z, 'gray_concrete')
+    p.set(x0 + 2, 2, z, 'iron_bars')
+    p.set(x0 + 2, 3, z, 'iron_bars')
+    p.set(x0 + 2, 4, z, 'iron_bars')
+    p.set(x0 + 1, 2, z - 1, 'red_concrete')                    # counterweights either side
+    p.set(x0 + 1, 2, z + 1, 'red_concrete')
+    p.set(x0 + 1, 1, z - 1, 'red_concrete')
+    p.set(x0 + 1, 1, z + 1, 'red_concrete')
+
+
+def refinery(level=1):
+    """Raffinerie: a small refinery as it really looks - the loading rack where tankers and vehicles fill up, the
+    control room with the feed chests for biomass, the main pipe rack, the process unit with two distillation columns,
+    a stripper, the fired heater with its chimney and the heat exchangers, the tank farm of four storage tanks inside a
+    bund wall, two oil wells with pumpjacks, the flare stack in the far corner; a guard tower over it all."""
+    p = Piece('refinery_%d' % level, 111)
+    zb = FENCE['z1']
+    for x in range(FENCE['x1'] + 1, EAST_FENCE_X):
+        for z in range(39, zb):
+            p.set(x, -1, z, 'grass_block')
+            for y in range(0, 8):
+                p.set(x, y, z, 'air')
+    east_common(p)
+    # the plant stands on concrete plates, the road through it on asphalt
+    for x in range(161, 262):
+        for z in range(39, zb):
+            p.set(x, -1, z, PLATE)
+    for x in range(188, 192):
+        for z in range(39, zb - 1):
+            p.set(x, -1, z, ASPHALT)
+    # loading rack: a roof over two lanes, pumps between them, the pipes overhead
+    lx0, lz0, lx1, lz1 = LOADING
+    for x in range(lx0, lx1 + 1):
+        for z in range(lz0, lz1 + 1):
+            p.set(x, -1, z, ASPHALT)
+            p.set(x, 6, z, OLIVE_SLAB, {'type': 'bottom'})
+    for x in range(lx0, lx1 + 1):
+        p.set(x, -1, lz1 + 1, 'yellow_concrete')
+    for x, z in ((lx0, lz0), (lx1, lz0), (lx0, lz1), (lx1, lz1), ((lx0 + lx1) // 2, lz0), ((lx0 + lx1) // 2, lz1)):
+        for y in range(0, 6):
+            p.set(x, y, z, 'iron_bars')
+    for x in range(lx0, lx1 + 1):
+        p.set(x, 5, (lz0 + lz1) // 2, M('pipe'), {'axis': 'x'})
+    for x in (lx0 + 3, lx0 + 6, lx0 + 9):
+        p.set(x, 0, (lz0 + lz1) // 2, M('fuel_pump'), {'facing': 'south'})
+        p.set(x, 0, (lz0 + lz1) // 2 - 1, M('fuel_pump'), {'facing': 'north'})
+    sign_wall(p, lx0 + 1, 4, lz0, 'north', ['VERLADESTATION', 'Diesel', 'Motor aus!'], 'red')
+    p.set(lx1 + 1, 0, lz0, 'red_concrete')
+    p.set(lx1 + 1, 1, lz0, 'cauldron')
+    # control room with the feed chests behind it
+    cx0, cz0, cx1, cz1 = 162, 40, 172, 48
+    concrete_building(p, cx0, cz0, cx1, cz1, 4, [(x, 1, cz0) for x in (cx0 + 2, cx0 + 8)] +
+                      [(cx1, 1, z) for z in (cz0 + 3, cz0 + 5)], [(cx0 + 5, cz0 + 4)])
+    steel_door(p, cx0 + 5, cz0, 'north')
+    for x in range(cx0 + 2, cx1 - 1):
+        p.set(x, 0, cz1 - 1, 'smooth_stone_slab', {'type': 'top'})               # the desk
+        p.set(x, 1, cz1 - 1, 'black_stained_glass_pane')                          # screens
+    p.set(cx0 + 1, 0, cz1 - 1, M('fuel_pump'), {'facing': 'north'})
+    sign_wall(p, cx0 + 3, 3, cz0 - 1, 'north', ['RAFFINERIE', 'Leitstand'])
+    for x in range(162, 171):
+        for z in (50, 51, 52):
+            p.set(x, -1, z, CONC_D)
+    for (x, y, z) in FEEDS:
+        p.set(x, y, z, 'chest', {'facing': 'north', 'type': 'single'})
+        p.set(x, 1, z + 1, 'hopper', {'facing': 'down'})
+    sign_wall(p, 170, 1, 51, 'east', ['BESCHICKUNG', 'Biomasse', 'in die Kisten'])
+    # main pipe rack along x: pillars, a cross beam, three pipes on top, lamps
+    rz0, rz1 = RACK_Z
+    for x in range(192, 262):
+        if (x - 192) % 6 == 0:
+            for z in (rz0, rz1):
+                for y in range(0, 4):
+                    p.set(x, y, z, 'polished_andesite')
+            for z in range(rz0, rz1 + 1):
+                p.set(x, 4, z, 'smooth_stone_slab', {'type': 'bottom'})
+            if (x - 192) % 18 == 0:
+                p.set(x + 3, 3, rz0 + 1, 'lantern', {'hanging': 'true'})
+        for z in range(rz0, rz1 + 1):
+            p.set(x, 5, z, M('pipe'), {'axis': 'x'})
+    # process unit: two columns, a stripper, the fired heater, exchangers, pipes down from the rack
+    column(p, 196, 56, 2.4, 26, 53)
+    column(p, 205, 56, 3.0, 18, 52)
+    column(p, 200, 66, 1.4, 15, 64)
+    hx0, hz0, hx1, hz1 = 206, 63, 213, 70
+    for x in range(hx0, hx1 + 1):
+        for z in range(hz0, hz1 + 1):
+            for y in range(0, 6):
+                edge = x in (hx0, hx1) or z in (hz0, hz1)
+                p.set(x, y, z, ('bricks' if y < 5 else 'gray_concrete') if edge else 'air')
+            p.set(x, 6, z, 'gray_concrete')
+    for z in (hz0 + 2, hz0 + 5):
+        p.set(hx0, 1, z, 'blast_furnace', {'facing': 'west', 'lit': 'true'})
+    for x in (hx1 - 2, hx1 - 1):
+        for z in (hz1 - 2, hz1 - 1):
+            for y in range(7, 25):
+                p.set(x, y, z, 'bricks' if y < 23 else 'gray_concrete')
+    for zz in (72, 75):
+        for x in range(193, 201):
+            p.set(x, 0, zz, 'polished_andesite' if x in (194, 199) else 'air')
+            p.set(x, 1, zz, 'iron_block')
+        p.set(201, 1, zz, M('pipe'), {'axis': 'x'})
+    for x in (198, 205):
+        for z in range(rz1 + 1, 56 - 3):
+            if p.get(x, 5, z) in (None, 'minecraft:air'):
+                p.set(x, 5, z, M('pipe'), {'axis': 'z'})
+    # tank farm: four storage tanks inside a bund wall, a pipe to each from the rack
+    for x in range(219, 252):
+        for z in range(49, 78):
+            if x in (219, 251) or z in (49, 77):
+                p.set(x, 0, z, CONC_D)
+    for i, (tx, tz) in enumerate(TANKS):
+        cylinder(p, tx, tz, TANK_R, 0, TANK_H, 'white_concrete', 'smooth_stone')
+        cylinder(p, tx, tz, TANK_R - 1.5, TANK_H + 1, TANK_H + 1, 'smooth_stone_slab', hollow=False)
+        for y in (2, 6):
+            cylinder(p, tx, tz, TANK_R, y, y, 'light_gray_concrete')
+        for y in range(0, TANK_H + 1):
+            p.set(tx, y, tz - int(TANK_R) - 1, 'ladder', {'facing': 'north'})
+        name = 'DIESEL' if i < 2 else 'ROHÖL'
+        sign_wall(p, tx + 2, 4, tz - int(TANK_R) - 1, 'north', ['TANK %d' % (i + 1), name, 'brennbar'], 'red')
+    for tx in (227, 243):
+        for z in range(rz1 + 1, 49):
+            p.set(tx + 3, 5, z, M('pipe'), {'axis': 'z'})
+        for y in range(1, 5):
+            p.set(tx + 3, y, 48, M('pipe'), {'axis': 'y'})
+    # oil wells east of the tanks, a pipe to the tank farm
+    pumpjack(p, 256, 54)
+    pumpjack(p, 256, 64)
+    for x in range(252, 256):
+        p.set(x, 0, 59, M('pipe'), {'axis': 'x'})
+    # flare stack in the far corner, well away from the tanks
+    fx, fz = FLARE
+    for x in range(fx - 1, fx + 2):
+        for z in range(fz - 1, fz + 2):
+            p.set(x, 0, z, 'polished_andesite')
+    for y in range(1, FLARE_H - 1):
+        p.set(fx, y, fz, M('pipe'), {'axis': 'y'})
+    p.set(fx, FLARE_H - 1, fz, 'iron_block')
+    p.set(fx, FLARE_H, fz, 'campfire', {'lit': 'true', 'facing': 'north', 'signal_fire': 'false'})
+    for y in (8, 16):                                            # guy wires
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p.set(fx + dx, y, fz + dz, 'iron_bars')
+    # warning signs, a hydrant, the guard tower in the corner
+    sign_wall(p, 218, 1, 50, 'west', ['Explosions-', 'gefahr', 'Rauchen', 'verboten'], 'red')
+    p.set(217, 0, 62, 'red_concrete')
+    p.set(217, 1, 62, 'lightning_rod', {'facing': 'up'})
+    guard_tower(p, 277, 73, 'north')
     return p
 
 
@@ -2257,12 +2795,23 @@ BUILDINGS = [
     {'id': 'power_1', 'name': 'power', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 96, 'minecraft:iron_ingot': 40, 'minecraft:redstone': 16,
               'minecraft:glowstone': 16, 'minecraft:coal': 32, 'minecraft:piston': 2}},
+    # the east annex beyond the helipads, levelled by whichever of the two comes first
+    {'id': 'range_1', 'name': 'range', 'requires': ['found'], 'level': 'east',
+     'cost': {'minecraft:cobblestone': 160, 'minecraft:sand': 96, 'minecraft:oak_planks': 48, 'minecraft:iron_ingot': 16,
+              'minecraft:white_wool': 8, 'minecraft:red_dye': 4}},
+    {'id': 'refinery_1', 'name': 'refinery', 'requires': ['found'], 'level': 'east',
+     'cost': {'minecraft:cobblestone': 384, 'minecraft:iron_ingot': 96, 'minecraft:iron_block': 8,
+              'minecraft:copper_ingot': 32, 'minecraft:bricks': 48, 'minecraft:white_dye': 16, 'minecraft:bucket': 4,
+              'minecraft:redstone': 16}},
     # for a base founded with an older version: the new roads, gate leaves and drop arm (new bases have them)
     {'id': 'retrofit_1', 'name': 'retrofit', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 8, 'minecraft:red_dye': 2, 'minecraft:stone_bricks': 32}},
     # the same for the sliding gates and the swinging drop arm
     {'id': 'retrofit_2', 'name': 'retrofit_2', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 16, 'minecraft:redstone': 4, 'minecraft:piston': 2}},
+    # alarm lights and siren, the drive into the ammunition store, diesel pumps
+    {'id': 'retrofit_3', 'name': 'retrofit_3', 'requires': ['found'],
+     'cost': {'minecraft:iron_ingot': 8, 'minecraft:redstone': 4, 'minecraft:glowstone_dust': 4}},
 ]
 BUILDINGS[4:4] = [
     {'id': 'helipads_1', 'name': 'helipads', 'requires': ['found'],
@@ -2292,7 +2841,10 @@ def plan():
         'vehicle_park_1': ['vehicle_park_1'],
         'depot_1': ['depot_1'], 'ammo_1': ['ammo_1'], 'medical_1': ['medical_1'],
         'retrofit_1': ['retrofit_1'], 'retrofit_2': ['retrofit_2'],
+        'retrofit_3': ['retrofit_3', 'retrofit_3_ammo@ammo_1', 'retrofit_3_depot@depot_1', 'retrofit_3_power@power_1',
+                       'retrofit_3_park@vehicle_park_1'],
         'power_1': ['power_1'],
+        'range_1': ['range_1'], 'refinery_1': ['refinery_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -2340,6 +2892,7 @@ def plan():
         {'stage': 'airfield_2', 'does': ['repair', 'fuel', 'arm'],
          'area': flat(s[:4] for s in spots['airfield_2'][len(spots['airfield_1']):])},
         {'stage': 'medical_1', 'does': ['heal'], 'area': [mX0 + 2, mZ0 + 1, mX1 - 4, mZ1 - 1]},
+        {'stage': 'refinery_1', 'does': ['fuel'], 'area': list(LOADING)},
     ]
     # guard posts (FobGuards): where a soldier on guard stands - in the booth at the entry control point, then on the
     # platforms of the towers (y 6: on the platform slab at 5); a post counts only while its tower stands
@@ -2357,16 +2910,26 @@ def plan():
             dx, dz = stand['north']
             posts.append({'id': f'airfield{lv}_{k + 1}', 'stage': f'airfield_{lv}', 'kind': 'tower',
                           'pos': [xt + dx, 6, zt + dz]})
+    # the guard at the back gate (FobGuards works it), beside the drive inside the fence
+    posts.append({'id': 'back', 'stage': 'found', 'kind': 'gate', 'pos': [GATE_X + 7, 0, FENCE['z1'] - 2]})
+    dx, dz = stand['north']
+    posts.append({'id': 'east1', 'stage': 'refinery_1', 'kind': 'tower', 'pos': [277 + dx, 6, 73 + dz]})
     # the entry control point: the post of the drop arm, the drive of the main gate, what the guard watches
     ecp = {'barrier': [GATE_X + 4, 1, bz0 + 1], 'gate': [GATE_X + 6, 0, FENCE['z0']], 'watch': 32}
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2),
-                     'park': list(PARK)},
+                     'park': list(PARK), 'east': list(EAST)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots,
            # stages a base founded now has from the start (they bring older bases up to date)
-           'with_found': ['retrofit_1', 'retrofit_2'], 'services': services,
+           'with_found': ['retrofit_1', 'retrofit_2', 'retrofit_3'], 'services': services,
            'posts': posts, 'ecp': ecp,
+           'back_gate': [GATE_X + 6, 0, FENCE['z1']],
+           'alarm': {'siren': [x for (x, y, z), b in hq().blocks.items() if b[0] == M('siren') for x in (x, y, z)],
+                     'lights': [[GATE_X + 6, 3, FENCE['z0']], [GATE_X + 6, 3, FENCE['z1']],
+                                [FENCE['x0'], 3, PARK_GATE[1] + 1], [FENCE['x1'], 3, EAST_GATE[1] + 1]],
+                     'stations': STATIONS},
+           'fuel': {'stage': 'refinery_1', 'feeds': [list(f) for f in FEEDS], 'flares': [[FLARE[0], FLARE_H, FLARE[1]]]},
            'power': {'stage': 'power_1', 'generators': [list(g) for g in GENERATORS],
                      'masts': [{'id': f'mast{i + 1}', 'stage': st, 'pos': [x, z], 'facing': f}
                                for i, (x, z, f, st) in enumerate(MASTS)]}}
@@ -2379,6 +2942,7 @@ if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
                   helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
-                  retrofit(), retrofit2(), power()):
+                  retrofit(), retrofit2(), power(), range_(), refinery(), retrofit3(), retrofit3('ammo'),
+                  retrofit3('depot'), retrofit3('power'), retrofit3('park')):
         print(piece.name, piece.save(), 'blocks')
     plan()

@@ -306,6 +306,7 @@ public class BulletEntity extends Projectile {
                 || state.getBlock() instanceof TransparentBlock && !(state.getBlock() instanceof TintedGlassBlock);
         if (state.is(BlockTags.ICE) || state.is(Blocks.GLOWSTONE)) glass = true;
         if (glass && !state.is(Blocks.TINTED_GLASS) && state.getDestroySpeed(level(), pos) >= 0) {
+            if (level() instanceof net.minecraft.server.level.ServerLevel sl) de.modernarms.fob.FobRepair.lost(sl, pos, state);
             level().destroyBlock(pos, false, getOwner());
             return true;
         }
@@ -318,6 +319,8 @@ public class BulletEntity extends Projectile {
         BlockState state = sl.getBlockState(pos);
         Vec3 p = hit.getLocation();
         Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
+        if (!fragment && state.getBlock() instanceof de.modernarms.fob.RangeTargetBlock)
+            de.modernarms.fob.RangeTargetBlock.hit(sl, pos, state, p, origin, getOwner());
         ImpactPayload.Surface surface = ImpactPayload.Surface.of(state);
         double speed = getDeltaMovement().length();
         int debris = surface == ImpactPayload.Surface.SOFT ? 12 : 8;

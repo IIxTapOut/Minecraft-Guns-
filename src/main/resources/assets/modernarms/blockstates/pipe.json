@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "modernarms:block/pipe"
+    },
+    "axis=z": {
+      "model": "modernarms:block/pipe",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "modernarms:block/pipe",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

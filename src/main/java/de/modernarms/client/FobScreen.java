@@ -52,8 +52,8 @@ public class FobScreen extends Screen {
     }
 
     private int top() {
-        // the rows, the page line, the help line, the guard row and the attack row below them
-        return Math.max(36, (height - (PER_PAGE * ROW + 30 + 14 + 24 + 20)) / 2 + 12);
+        // the rows, the page line, the help line, the guard row, the attack row and the alarm row below them
+        return Math.max(36, (height - (PER_PAGE * ROW + 30 + 14 + 24 + 24 + 20 + 26)) / 2 + 12);
     }
 
     private int left() {
@@ -111,6 +111,13 @@ public class FobScreen extends Screen {
             att.active = str.active = data.getBoolean("mayset");
             addRenderableWidget(att);
             addRenderableWidget(str);
+            // alarm: everyone to their battle stations, the siren; again: all clear
+            boolean alarm = data.getBoolean("alarm");
+            Button al = Button.builder(Component.translatable(alarm ? "screen.modernarms.fob.alarm.off" : "screen.modernarms.fob.alarm.on"),
+                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#alarm")))
+                    .bounds(left + W - 84 - 124, ay + 24, 204, 20)
+                    .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.modernarms.fob.alarm.tip"))).build();
+            addRenderableWidget(al);
         }
         if (pages() > 1) {
             int y = top + PER_PAGE * ROW + 4;
@@ -208,6 +215,14 @@ public class FobScreen extends Screen {
                     : days < 0 ? Component.translatable("screen.modernarms.fob.attacks.soon")
                     : Component.translatable("screen.modernarms.fob.attacks.next", String.format(java.util.Locale.ROOT, "%.1f", days));
             g.drawString(font, next, left, guardsY() + 30, 0xFFE07B5F);
+            Component fuel = !data.getBoolean("dieselOn") ? Component.translatable("screen.modernarms.fob.diesel.off")
+                    : Component.translatable(data.getBoolean("refinery") ? "screen.modernarms.fob.diesel.refinery" : "screen.modernarms.fob.diesel",
+                    data.getInt("diesel"), data.getInt("dieselCap"));
+            int lowFuel = data.getInt("diesel") < 100 && data.getBoolean("dieselOn") ? 0xFFFF6B6B : 0xFFD9B44A;
+            g.drawString(font, fuel, left, guardsY() + 74, lowFuel);
+            if (data.getInt("damage") > 0)
+                g.drawString(font, Component.translatable("screen.modernarms.fob.damage", data.getInt("damage"), data.getInt("engineers")),
+                        left, guardsY() + 86, 0xFFFF9F43);
         }
     }
 

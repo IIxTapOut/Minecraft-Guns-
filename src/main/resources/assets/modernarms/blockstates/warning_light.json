@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "modernarms:block/warning_light"
+    },
+    "lit=true": {
+      "model": "modernarms:block/warning_light_on"
+    }
+  }
+}

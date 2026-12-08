@@ -117,6 +117,27 @@ public final class ModBlocks {
     public static final DeferredBlock<de.modernarms.fob.TWallBlock> T_WALL_BASE = REGISTER.registerBlock("t_wall_base",
             p -> new de.modernarms.fob.TWallBlock(p, true), BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                     .strength(4.0f, 12.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
+    /** Diesel pump of the base: fills jerry cans from the tank farm, or takes them in. */
+    public static final DeferredBlock<de.modernarms.fob.FuelPumpBlock> FUEL_PUMP = REGISTER.registerBlock("fuel_pump",
+            de.modernarms.fob.FuelPumpBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    /** Ring target of the shooting range: scores the hits on it. */
+    public static final DeferredBlock<de.modernarms.fob.RangeTargetBlock> RANGE_TARGET = REGISTER.registerBlock("range_target",
+            de.modernarms.fob.RangeTargetBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f)
+                    .sound(SoundType.WOOD).noOcclusion());
+    /** Steel pipe of the refinery's pipe racks. */
+    public static final DeferredBlock<de.modernarms.fob.PipeBlock> PIPE = REGISTER.registerBlock("pipe",
+            de.modernarms.fob.PipeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    /** Rotating warning light on the gate posts: turns while the base is on alarm. */
+    public static final DeferredBlock<de.modernarms.fob.WarningLightBlock> WARNING_LIGHT = REGISTER.registerBlock("warning_light",
+            de.modernarms.fob.WarningLightBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.5f, 4.0f)
+                    .sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(s -> s.getValue(de.modernarms.fob.WarningLightBlock.LIT) ? 12 : 0));
+    /** Alarm siren on the command post. */
+    public static final DeferredBlock<de.modernarms.fob.SirenBlock> SIREN = REGISTER.registerBlock("siren",
+            de.modernarms.fob.SirenBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<de.modernarms.fob.FobCommandBlock> FOB_COMMAND = REGISTER.registerBlock("fob_command",
             de.modernarms.fob.FobCommandBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(2.5f)
                     .sound(SoundType.WOOD).noOcclusion());

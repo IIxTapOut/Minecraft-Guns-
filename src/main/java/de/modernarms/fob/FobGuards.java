@@ -63,7 +63,7 @@ public final class FobGuards {
     /** One look at all posts: guards back on their posts, the entry control point worked. Public for the tests. */
     public static void watch(ServerLevel level) {
         List<SoldierEntity> guards = guards(level);
-        SoldierEntity ecp = null;
+        SoldierEntity ecp = null, back = null;
         for (SoldierEntity s : guards) {
             Vec3 post = s.holdPosition();
             if (post == null || s.isPassenger() || s.wounded()) continue;
@@ -81,9 +81,42 @@ public final class FobGuards {
             } else {
                 STUCK.remove(s.getUUID());
                 if ("ecp".equals(s.guardPost())) ecp = s;
+                if ("back".equals(s.guardPost())) back = s;
             }
         }
         if (ecp != null) workTheGate(level, ecp);
+        if (back != null) {
+            FobPlan plan = FobPlan.get(level.getServer());
+            if (plan.backGate != null)
+                workTheBackGate(level, back, FobManager.world(level, plan.backGate[0], plan.backGate[1], plan.backGate[2]), plan.ecpWatch);
+        }
+    }
+
+    private static long backFriendUntil;
+    private static boolean backOpenedByGuard;
+
+    /**
+     * The guard at the back gate: the gate stays shut, he opens it for a friendly vehicle coming up and shuts it behind
+     * it; with enemies about it stays shut (unless a friend is right at it). Public for the tests.
+     */
+    public static void workTheBackGate(ServerLevel level, SoldierEntity guard, BlockPos gate, double w) {
+        if (!(level.getBlockState(gate).getBlock() instanceof SlidingGateBlock)) return;
+        long now = level.getGameTime();
+        Vec3 c = Vec3.atCenterOf(gate);
+        boolean friendCar = !level.getEntitiesOfClass(VehicleEntity.class, new AABB(c, c).inflate(GATE_FRIEND, 6, GATE_FRIEND),
+                v -> friendly(guard, v)).isEmpty();
+        boolean enemy = !level.getEntitiesOfClass(Entity.class, new AABB(c, c).inflate(w, 12, w),
+                e -> hostile(e) && e.distanceToSqr(c) < w * w).isEmpty();
+        boolean open = SlidingGateBlock.isOpen(level, gate);
+        if (friendCar) backFriendUntil = now + ARM_HOLD * 2;
+        if (friendCar && !open) {
+            SlidingGateBlock.setOpen(level, gate, true);
+            backOpenedByGuard = true;
+        } else if (open && !friendCar && (enemy || (backOpenedByGuard && now > backFriendUntil))) {
+            SlidingGateBlock.setOpen(level, gate, false);
+            backOpenedByGuard = false;
+            if (enemy) tell(level, guard, "message.modernarms.fob.guard.shut_back", ChatFormatting.RED);
+        }
     }
 
     /** Every soldier on guard at this base. */
@@ -232,6 +265,8 @@ public final class FobGuards {
         armUntil = 0;
         quietSince = 0;
         gateShutByGuard = false;
+        backFriendUntil = 0;
+        backOpenedByGuard = false;
         STUCK.clear();
     }
 }

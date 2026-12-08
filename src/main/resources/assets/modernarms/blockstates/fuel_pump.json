@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/fuel_pump"
+    },
+    "facing=east": {
+      "model": "modernarms:block/fuel_pump",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/fuel_pump",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/fuel_pump",
+      "y": 270
+    }
+  }
+}

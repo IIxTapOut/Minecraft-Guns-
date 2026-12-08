@@ -31,6 +31,10 @@
     "modernarms:sliding_gate",
     "modernarms:gate_housing",
     "modernarms:gate_leaf",
-    "modernarms:boom_arm"
+    "modernarms:boom_arm",
+    "modernarms:fuel_pump",
+    "modernarms:pipe",
+    "modernarms:warning_light",
+    "modernarms:siren"
   ]
 }

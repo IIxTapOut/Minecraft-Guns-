@@ -66,6 +66,13 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue BASE_NO_MONSTERS = BUILDER
             .comment("No monsters spawn on their own inside your base (zombies, skeletons, creepers and the like)")
             .define("noMonstersInBase", true);
+    public static final ModConfigSpec.BooleanValue BASE_DIESEL = BUILDER
+            .comment("The base runs on diesel from its tank farm: the generators burn it at night and the fuel points",
+                    "fill vehicles from it (the refinery and jerry cans refill it); off = generators and fuel points need none")
+            .define("baseDiesel", true);
+    public static final ModConfigSpec.BooleanValue BASE_REPAIR = BUILDER
+            .comment("Engineers of the base put back what blasts and shots broke inside it, with material from the depot")
+            .define("baseRepair", true);
 
     public static final ModConfigSpec.BooleanValue SUPPLY_DROPS = BUILDER
             .comment("A supply crate is airdropped near each player every few in-game days")

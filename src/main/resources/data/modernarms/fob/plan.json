@@ -1,6 +1,6 @@
 {
  "size": [
-  190,
+  288,
   200
  ],
  "blend": 25,
@@ -78,6 +78,12 @@
    0,
    0,
    25,
+   84
+  ],
+  "east": [
+   165,
+   0,
+   288,
    84
   ]
  },
@@ -171,8 +177,21 @@
   "retrofit_2": [
    "retrofit_2"
   ],
+  "retrofit_3": [
+   "retrofit_3",
+   "retrofit_3_ammo@ammo_1",
+   "retrofit_3_depot@depot_1",
+   "retrofit_3_power@power_1",
+   "retrofit_3_park@vehicle_park_1"
+  ],
   "power_1": [
    "power_1"
+  ],
+  "range_1": [
+   "range_1"
+  ],
+  "refinery_1": [
+   "refinery_1"
   ]
  },
  "airfield_plan": {
@@ -431,6 +450,40 @@
    }
   },
   {
+   "id": "range_1",
+   "name": "range",
+   "requires": [
+    "found"
+   ],
+   "level": "east",
+   "cost": {
+    "minecraft:cobblestone": 160,
+    "minecraft:sand": 96,
+    "minecraft:oak_planks": 48,
+    "minecraft:iron_ingot": 16,
+    "minecraft:white_wool": 8,
+    "minecraft:red_dye": 4
+   }
+  },
+  {
+   "id": "refinery_1",
+   "name": "refinery",
+   "requires": [
+    "found"
+   ],
+   "level": "east",
+   "cost": {
+    "minecraft:cobblestone": 384,
+    "minecraft:iron_ingot": 96,
+    "minecraft:iron_block": 8,
+    "minecraft:copper_ingot": 32,
+    "minecraft:bricks": 48,
+    "minecraft:white_dye": 16,
+    "minecraft:bucket": 4,
+    "minecraft:redstone": 16
+   }
+  },
+  {
    "id": "retrofit_1",
    "name": "retrofit",
    "requires": [
@@ -452,6 +505,18 @@
     "minecraft:iron_ingot": 16,
     "minecraft:redstone": 4,
     "minecraft:piston": 2
+   }
+  },
+  {
+   "id": "retrofit_3",
+   "name": "retrofit_3",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 8,
+    "minecraft:redstone": 4,
+    "minecraft:glowstone_dust": 4
    }
   }
  ],
@@ -911,7 +976,8 @@
  },
  "with_found": [
   "retrofit_1",
-  "retrofit_2"
+  "retrofit_2",
+  "retrofit_3"
  ],
  "services": [
   {
@@ -1082,6 +1148,18 @@
     121,
     69
    ]
+  },
+  {
+   "stage": "refinery_1",
+   "does": [
+    "fuel"
+   ],
+   "area": [
+    175,
+    39,
+    187,
+    47
+   ]
   }
  ],
  "posts": [
@@ -1214,6 +1292,26 @@
     6,
     195
    ]
+  },
+  {
+   "id": "back",
+   "stage": "found",
+   "kind": "gate",
+   "pos": [
+    102,
+    0,
+    77
+   ]
+  },
+  {
+   "id": "east1",
+   "stage": "refinery_1",
+   "kind": "tower",
+   "pos": [
+    280,
+    6,
+    76
+   ]
   }
  ],
  "ecp": {
@@ -1228,6 +1326,119 @@
    4
   ],
   "watch": 32
+ },
+ "back_gate": [
+  101,
+  0,
+  79
+ ],
+ "alarm": {
+  "siren": [
+   119,
+   5,
+   46
+  ],
+  "lights": [
+   [
+    101,
+    3,
+    4
+   ],
+   [
+    101,
+    3,
+    79
+   ],
+   [
+    29,
+    3,
+    38
+   ],
+   [
+    160,
+    3,
+    38
+   ]
+  ],
+  "stations": [
+   [
+    31,
+    0,
+    22
+   ],
+   [
+    31,
+    0,
+    60
+   ],
+   [
+    158,
+    0,
+    22
+   ],
+   [
+    158,
+    0,
+    60
+   ],
+   [
+    60,
+    0,
+    77
+   ],
+   [
+    130,
+    0,
+    77
+   ],
+   [
+    86,
+    0,
+    14
+   ],
+   [
+    89,
+    0,
+    14
+   ],
+   [
+    104,
+    0,
+    14
+   ],
+   [
+    107,
+    0,
+    14
+   ]
+  ]
+ },
+ "fuel": {
+  "stage": "refinery_1",
+  "feeds": [
+   [
+    164,
+    0,
+    51
+   ],
+   [
+    166,
+    0,
+    51
+   ],
+   [
+    168,
+    0,
+    51
+   ]
+  ],
+  "flares": [
+   [
+    268,
+    28,
+    74
+   ]
+  ]
  },
  "power": {
   "stage": "power_1",
@@ -1439,6 +1650,33 @@
     "pos": [
      128,
      179
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast23",
+    "stage": "refinery_1",
+    "pos": [
+     174,
+     39
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast24",
+    "stage": "refinery_1",
+    "pos": [
+     217,
+     48
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast25",
+    "stage": "range_1",
+    "pos": [
+     166,
+     32
     ],
     "facing": "north"
    }

@@ -4204,6 +4204,158 @@ public final class DevAutoTest {
         }));
     }
 
+
+    /** Waits (up to n seconds) until the base has finished levelling and building. */
+    private static void waitFob(String what, int n) {
+        for (int k = 0; k < n; k++)
+            step(20, mc -> server(mc, sp -> {
+                if (!de.modernarms.fob.FobManager.busy(sp.serverLevel()) && !sp.getTags().contains("idle")) {
+                    LOG.info("east: {} done at tick {}", what, sp.serverLevel().getGameTime());
+                    sp.addTag("idle");
+                }
+            }));
+        step(2, mc -> server(mc, sp -> sp.removeTag("idle")));
+    }
+
+    /** The east annex: the shooting range, the refinery with its tank farm, the alarm with siren and lights. */
+    private static void eastScenes() {
+        step(20, mc -> {
+            mc.options.renderDistance().set(14);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        step(5, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SPECTATOR);
+            de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "range_1");
+        }));
+        waitFob("range", 90);
+        step(5, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "refinery_1")));
+        waitFob("refinery", 150);
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            LOG.info("east: stages {}", de.modernarms.fob.FobManager.stages(lvl));
+            de.modernarms.fob.FobFuel.set(lvl, 200);
+            double made = de.modernarms.fob.FobFuel.refine(lvl);
+            LOG.info("east: refinery {} made {} stock {} cap {}", de.modernarms.fob.FobFuel.refinery(lvl), made,
+                    de.modernarms.fob.FobFuel.stock(lvl), de.modernarms.fob.FobFuel.capacity(lvl));
+        }));
+        planView("east_1air", new int[]{190, 45, -20}, new int[]{225, 0, 45}, 80);
+        planView("east_2refinery", new int[]{185, 6, 30}, new int[]{205, 8, 60}, 50);
+        planView("east_3tanks", new int[]{235, 12, 40}, new int[]{235, 3, 63}, 40);
+        planView("east_4wells", new int[]{245, 6, 48}, new int[]{256, 3, 59}, 40);
+        planView("east_5flare", new int[]{255, 8, 60}, new int[]{268, 20, 74}, 40);
+        planView("east_6loading", new int[]{170, 4, 32}, new int[]{181, 1, 43}, 40);
+        planView("range_1line", new int[]{165, 3, 18}, new int[]{230, 1, 18}, 50);
+        planView("range_2targets", new int[]{200, 3, 18}, new int[]{215, 1, 14}, 40);
+        planView("range_3air", new int[]{150, 40, 18}, new int[]{215, 0, 18}, 40);
+        // engineers: a blast at the command post, mended from the depot
+        step(5, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "depot_1")));
+        waitFob("depot", 60);
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var c : de.modernarms.fob.FobRepair.depot(lvl)) {
+                c.setItem(0, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64));
+                c.setItem(1, new ItemStack(net.minecraft.world.item.Items.GLASS, 16));
+            }
+            BlockPos hit = de.modernarms.fob.FobManager.world(lvl, 108, 2, 44);
+            int gone = de.modernarms.world.TerrainDamage.crater(lvl, net.minecraft.world.phys.Vec3.atCenterOf(hit), 2.5, 30, null,
+                    de.modernarms.world.TerrainDamage.Mode.FULL);
+            BlockPos at = de.modernarms.fob.FobManager.world(lvl, 104, 0, 40);
+            var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+            s.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            s.setOwner(sp);
+            s.setRole(de.modernarms.entity.SoldierRole.ENGINEER);
+            s.orderHold(s.position());
+            lvl.addFreshEntity(s);
+            LOG.info("east: blast took {} blocks, broken {}, depot {}", gone, de.modernarms.fob.FobRepair.broken(lvl),
+                    de.modernarms.fob.FobRepair.depot(lvl).size());
+        }));
+        planView("repair_1blast", new int[]{100, 5, 36}, new int[]{108, 2, 44}, 30);
+        for (int k = 0; k < 20; k++) step(20, mc -> {});
+        step(5, mc -> server(mc, sp -> LOG.info("east: after 20 s broken {}", de.modernarms.fob.FobRepair.broken(sp.serverLevel()))));
+        for (int k = 0; k < 40; k++) step(20, mc -> {});
+        step(5, mc -> server(mc, sp -> LOG.info("east: after 60 s broken {}", de.modernarms.fob.FobRepair.broken(sp.serverLevel()))));
+        planView("repair_2mended", new int[]{100, 5, 36}, new int[]{108, 2, 44}, 20);
+        // the alarm at dusk: the gate lights turn, soldiers run to their stations
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(13000);
+            for (int i = 0; i < 4; i++) {
+                BlockPos at = de.modernarms.fob.FobManager.world(lvl, 100 + i * 2, 0, 30);
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                if (s == null) continue;
+                s.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                s.setOwner(sp);
+                lvl.addFreshEntity(s);
+            }
+            de.modernarms.fob.FobAlarm.start(lvl, false, null);
+            LOG.info("east: alarm on {}", de.modernarms.fob.FobAlarm.on(lvl));
+        }));
+        planView("alarm_1gate", new int[]{95, 4, -10}, new int[]{101, 3, 4}, 60);
+        planView("alarm_2east", new int[]{150, 4, 38}, new int[]{160, 3, 38}, 40);
+        step(100, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var s : lvl.getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, sp.getBoundingBox().inflate(300)))
+                LOG.info("east: soldier at {} post {} hold {}", s.blockPosition(), s.guardPost(), s.holdPosition());
+        }));
+        // an attack at night from the west with a pincer from the south: mortar, snipers, flares, a helicopter
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            de.modernarms.fob.FobAlarm.stop(lvl, false);
+            lvl.setDayTime(18000);
+            lvl.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            de.modernarms.fob.FobAttacks.allExtras = true;
+            var r = de.modernarms.fob.FobAttacks.attack(lvl, de.modernarms.fob.FobAttacks.Side.WEST, de.modernarms.fob.FobAttacks.Side.SOUTH);
+            de.modernarms.fob.FobAttacks.allExtras = false;
+            LOG.info("east: attack with {} members, alarm {}", r.members.size(), de.modernarms.fob.FobAlarm.on(lvl));
+            BlockPos mid = de.modernarms.fob.FobManager.world(lvl, 40, 45, 42);
+            BlockPos tgt = de.modernarms.fob.FobManager.world(lvl, -40, 0, 42);
+            look(sp, mid.getX() + 0.5, mid.getY(), mid.getZ() + 0.5, tgt.getX() + 0.5, tgt.getY(), tgt.getZ() + 0.5);
+        }));
+        for (int k = 0; k < 20; k++) step(20, mc -> {});
+        step(5, mc -> shot(mc, "attack_1west"));
+        for (int k = 0; k < 15; k++) step(20, mc -> {});
+        step(5, mc -> shot(mc, "attack_2flare"));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            LOG.info("east: after 35 s broken {} mercs {}", de.modernarms.fob.FobRepair.broken(lvl),
+                    lvl.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, sp.getBoundingBox().inflate(300)).size());
+            for (var m : lvl.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, sp.getBoundingBox().inflate(300))) m.discard();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(300))) v.discard();
+        }));
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(5000);
+            sp.setGameMode(GameType.SURVIVAL);
+            BlockPos table = de.modernarms.fob.FobManager.world(lvl, 113, 0, 49);
+            BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 110, 0, 49);
+            look(sp, stand.getX() + 0.5, stand.getY() + 1.6, stand.getZ() + 0.5, table.getX() + 0.5, table.getY() + 0.5, table.getZ() + 0.5);
+            de.modernarms.fob.FobManager.openMenu(sp, table);
+        }));
+        step(5, mc -> mc.options.hideGui = false);
+        step(40, mc -> shot(mc, "alarm_3table"));
+        step(5, mc -> {
+            mc.setScreen(null);
+            server(mc, sp -> de.modernarms.fob.FobAlarm.stop(sp.serverLevel(), true));
+        });
+    }
+
     private static void fobScenes() {
         double[] at = {0, 0};
         if (SCENE.length() > 4) {
@@ -5033,6 +5185,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gates")) {
             gateScenes();
+            return;
+        }
+        if (SCENE.equals("east")) {
+            eastScenes();
             return;
         }
         if (SCENE.startsWith("fob")) {

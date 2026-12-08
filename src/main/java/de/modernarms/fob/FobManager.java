@@ -72,6 +72,12 @@ public final class FobManager {
         long nextAttack;
         /** Floodlight masts put up so far (FobLights): a mast taken down is not put up again. */
         final Set<String> masts = new LinkedHashSet<>();
+        /** Litres of diesel in the tank farm (FobFuel); below 0: not filled yet (a base from before diesel). */
+        double diesel = -1;
+        /** Whether the generators already said that the diesel has run out (said once until there is some again). */
+        boolean dryTold;
+        /** Blocks of the base broken by blasts and shots, with what stood there (FobRepair). */
+        final java.util.Map<BlockPos, BlockState> damage = new java.util.LinkedHashMap<>();
 
         static Data load(CompoundTag t, HolderLookup.Provider reg) {
             Data d = new Data();
@@ -84,6 +90,13 @@ public final class FobManager {
             if (t.contains("job")) d.job = Job.load(t.getCompound("job"));
             d.nextAttack = t.getLong("nextAttack");
             t.getList("masts", Tag.TAG_STRING).forEach(x -> d.masts.add(x.getAsString()));
+            d.diesel = t.contains("diesel") ? t.getDouble("diesel") : -1;
+            d.dryTold = t.getBoolean("dryTold");
+            var blocks = reg.lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK);
+            t.getList("damage", Tag.TAG_COMPOUND).forEach(x -> {
+                CompoundTag c = (CompoundTag) x;
+                d.damage.put(BlockPos.of(c.getLong("pos")), net.minecraft.nbt.NbtUtils.readBlockState(blocks, c.getCompound("state")));
+            });
             return d;
         }
 
@@ -104,6 +117,16 @@ public final class FobManager {
             ListTag m = new ListTag();
             masts.forEach(x -> m.add(StringTag.valueOf(x)));
             t.put("masts", m);
+            t.putDouble("diesel", diesel);
+            t.putBoolean("dryTold", dryTold);
+            ListTag dm = new ListTag();
+            damage.forEach((pos, st) -> {
+                CompoundTag c = new CompoundTag();
+                c.putLong("pos", pos.asLong());
+                c.put("state", net.minecraft.nbt.NbtUtils.writeBlockState(st));
+                dm.add(c);
+            });
+            t.put("damage", dm);
             return t;
         }
     }
@@ -390,7 +413,8 @@ public final class FobManager {
         List<String> pieces = plan.stages.getOrDefault(j.stage, List.of());
         int total = 0, done = 0;
         for (int i = 0; i < pieces.size(); i++) {
-            int s = FobPiece.get(server, pieces.get(i)).size();
+            String name = pieceFor(server.overworld(), pieces.get(i));
+            int s = name == null ? 0 : FobPiece.get(server, name).size();
             total += s;
             if (i < j.piece) done += s;
             else if (i == j.piece) done += j.block;
@@ -664,12 +688,29 @@ public final class FobManager {
 
     // ------------------------------------------------------------------ building
 
+    /**
+     * The piece an entry of a stage lays: "name", or "name@stage" for a part of a retrofit that only applies where that
+     * building stands (null then).
+     */
+    @Nullable
+    static String pieceFor(ServerLevel level, String entry) {
+        int at = entry.indexOf('@');
+        if (at < 0) return entry;
+        return data(level).stages.contains(entry.substring(at + 1)) ? entry.substring(0, at) : null;
+    }
+
     private static void build(ServerLevel level, FobPlan plan, Job j) {
         List<String> pieces = plan.stages.getOrDefault(j.stage, List.of());
         int budget = j.instant ? Integer.MAX_VALUE : BLOCKS_PER_TICK;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         while (budget > 0 && j.piece < pieces.size()) {
-            FobPiece piece = FobPiece.get(level.getServer(), pieces.get(j.piece));
+            String name = pieceFor(level, pieces.get(j.piece));
+            if (name == null) {
+                j.piece++;
+                j.block = 0;
+                continue;
+            }
+            FobPiece piece = FobPiece.get(level.getServer(), name);
             int n = piece.size();
             for (; budget > 0 && j.block < n; j.block++, budget--) {
                 int b = j.block * 4;
@@ -792,6 +833,13 @@ public final class FobManager {
             t.putBoolean("mayset", maySet(p));
             long left = d.nextAttack - level.getGameTime();
             t.putFloat("nextDays", d.nextAttack == 0 ? -1 : Math.max(0, left / 24000f));
+            t.putBoolean("dieselOn", FobFuel.needed());
+            t.putBoolean("refinery", FobFuel.refinery(level));
+            t.putInt("diesel", (int) Math.round(FobFuel.stock(level)));
+            t.putInt("dieselCap", (int) Math.round(FobFuel.capacity(level)));
+            t.putBoolean("alarm", FobAlarm.on(level));
+            t.putInt("damage", FobRepair.broken(level));
+            t.putInt("engineers", FobRepair.engineers(level).size());
         }
         ListTag list = new ListTag();
         for (FobPlan.Building b : plan.buildings) {
@@ -911,6 +959,11 @@ public final class FobManager {
                 openMenu(p, table);
                 return;
             }
+            if ("#alarm".equals(id)) {
+                FobAlarm.toggle(level);
+                openMenu(p, table);
+                return;
+            }
             if (!"#guards".equals(id) && !"#recall".equals(id)) return;
             int n = "#guards".equals(id) ? FobGuards.assign(p) : FobGuards.recall(p);
             p.displayClientMessage(Component.translatable("message.modernarms.fob.guard." + id.substring(1), n), true);
@@ -926,7 +979,7 @@ public final class FobManager {
         }
         if (state(d, b) != 1) return;
         if (!pay(p, b.cost())) return;
-        if (!b.level().isEmpty()) startLevelling(level, p, b.id(), b.level());
+        if (!b.level().isEmpty() && !d.levelled.contains(b.level())) startLevelling(level, p, b.id(), b.level());
         else startBuilding(level, p, b.id());
         level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);
         openMenu(p, table);
@@ -1011,7 +1064,7 @@ public final class FobManager {
     /** For tests: put up a building of the plan right away, without paying (levelling first where it needs to). */
     public static void buildNow(ServerLevel level, String stage) {
         FobPlan.Building b = FobPlan.get(level.getServer()).building(stage);
-        if (b != null && !b.level().isEmpty()) startLevelling(level, null, stage, b.level());
+        if (b != null && !b.level().isEmpty() && !data(level).levelled.contains(b.level())) startLevelling(level, null, stage, b.level());
         else startBuilding(level, null, stage);
     }
 

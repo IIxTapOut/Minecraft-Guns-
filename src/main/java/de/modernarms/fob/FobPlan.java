@@ -68,6 +68,18 @@ public final class FobPlan {
     public final List<int[]> generators = new ArrayList<>();
     public final List<Mast> masts = new ArrayList<>();
 
+    /** The refinery: its stage, its feed chests and the tops of its flare stacks (plan x, y, z). */
+    public String fuelStage = "refinery_1";
+    public final List<int[]> fuelFeeds = new ArrayList<>();
+    public final List<int[]> fuelFlares = new ArrayList<>();
+
+    /** The alarm: the siren (plan x, y, z), the rotating lights on the gates, the battle stations beyond the guard posts. */
+    public int[] siren;
+    public final List<int[]> alarmLights = new ArrayList<>();
+    public final List<int[]> stations = new ArrayList<>();
+    /** The back gate: the drive of the gate the guard on the back post works. */
+    public int[] backGate;
+
     /** Stages a base founded now has from the start (retrofits that bring older bases up to date). */
     public final List<String> withFound = new ArrayList<>();
 
@@ -127,6 +139,19 @@ public final class FobPlan {
                                 m.get("facing").getAsString()));
                     }
                 }
+                if (o.has("fuel")) {
+                    JsonObject fu = o.getAsJsonObject("fuel");
+                    p.fuelStage = fu.get("stage").getAsString();
+                    fu.getAsJsonArray("feeds").forEach(j -> p.fuelFeeds.add(ints(j.getAsJsonArray())));
+                    fu.getAsJsonArray("flares").forEach(j -> p.fuelFlares.add(ints(j.getAsJsonArray())));
+                }
+                if (o.has("alarm")) {
+                    JsonObject al = o.getAsJsonObject("alarm");
+                    p.siren = ints(al.getAsJsonArray("siren"));
+                    al.getAsJsonArray("lights").forEach(j -> p.alarmLights.add(ints(j.getAsJsonArray())));
+                    al.getAsJsonArray("stations").forEach(j -> p.stations.add(ints(j.getAsJsonArray())));
+                }
+                if (o.has("back_gate")) p.backGate = ints(o.getAsJsonArray("back_gate"));
                 if (o.has("with_found")) o.getAsJsonArray("with_found").forEach(j -> p.withFound.add(j.getAsString()));
                 if (o.has("buildings")) for (var el : o.getAsJsonArray("buildings")) {
                     JsonObject b = el.getAsJsonObject();

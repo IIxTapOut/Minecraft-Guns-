@@ -90,6 +90,7 @@ public final class TerrainDamage {
     }
 
     private static void remove(ServerLevel l, BlockPos pos, BlockState s, @Nullable Entity source, boolean drop, boolean loud) {
+        de.modernarms.fob.FobRepair.lost(l, pos, s);
         if (loud) l.levelEvent(2001, pos, Block.getId(s));
         if (drop) Block.dropResources(s, l, pos, null, source, ItemStack.EMPTY);
         l.setBlock(pos, s.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);

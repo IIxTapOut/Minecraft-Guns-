@@ -7,6 +7,7 @@
     "modernarms:ammo_crate",
     "modernarms:plywood",
     "modernarms:situation_board",
-    "modernarms:fob_command"
+    "modernarms:fob_command",
+    "modernarms:range_target"
   ]
 }

@@ -47,15 +47,37 @@ public final class FobLights {
         return (t >= 12500 && t <= 23500) || level.isThundering();
     }
 
-    /** Switches the generators and floodlights: on only if wanted and a generator still stands. Returns whether on. */
+    /** Litres a running generator burns per look (every five seconds): about 25 a night for each. */
+    public static final double BURN = 0.25;
+
+    /**
+     * Switches the generators and floodlights: on only if wanted, a generator still stands and there is diesel in the
+     * tank farm (each running generator burns some). Returns whether on.
+     */
     public static boolean update(ServerLevel level, boolean wanted) {
         FobPlan plan = FobPlan.get(level.getServer());
-        boolean running = false;
+        int sets = 0;
         for (int[] g : plan.generators) {
             BlockPos at = FobManager.world(level, g[0], g[1], g[2]);
-            if (level.isLoaded(at) && level.getBlockState(at).getBlock() instanceof GeneratorBlock) running = true;
+            if (level.isLoaded(at) && level.getBlockState(at).getBlock() instanceof GeneratorBlock) sets++;
         }
-        boolean on = wanted && running;
+        boolean on = wanted && sets > 0;
+        if (on && FobFuel.needed()) {
+            double want = BURN * sets;
+            double got = FobFuel.take(level, want);
+            if (got < want * 0.5) {
+                on = false;
+                FobManager.Data d = FobManager.data(level);
+                if (!d.dryTold) {
+                    d.dryTold = true;
+                    d.setDirty();
+                    for (var p : level.players())
+                        if (FobPeace.inBase(level, p.blockPosition()))
+                            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.modernarms.fob.fuel.dry")
+                                    .withStyle(net.minecraft.ChatFormatting.RED), false);
+                }
+            }
+        }
         for (int[] g : plan.generators) {
             BlockPos at = FobManager.world(level, g[0], g[1], g[2]);
             if (!level.isLoaded(at)) continue;

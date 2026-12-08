@@ -1591,6 +1591,10 @@ for key, de, en, tip in [
      'LIGHT = wenige Söldner, Fahrzeuge erst bei großer Basis; NORMAL; HEAVY = mehr Söldner, früher Fahrzeuge; EXTREME = viel von beidem. Sie wachsen weiter mit der Basis.'),
     ('noMonstersInBase', 'Keine Monster in der Basis', 'No monsters in the base',
      'Auf dem Gelände des Stützpunkts (mit einem Streifen rundherum) erscheinen keine Monster von selbst.'),
+    ('baseDiesel', 'Basis braucht Diesel', 'Base needs diesel',
+     'Die Generatoren verbrauchen nachts Diesel aus dem Tanklager, die Tankstellen füllen Fahrzeuge daraus. Nachschub: Raffinerie und Kanister. Aus = alles ohne Diesel.'),
+    ('baseRepair', 'Pioniere reparieren die Basis', 'Engineers mend the base',
+     'Pioniere im Stützpunkt bauen wieder auf, was Explosionen und Beschuss zerstört haben – mit Material aus dem Depot.'),
     ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
     ('supplyDropDays', 'Tage zwischen Abwürfen', 'Days between drops', 'Durchschnittliche Spieltage zwischen zwei Abwürfen.'),
     ('soldierLimit', 'Soldaten pro Spieler', 'Soldiers per player', 'Wie viele angeworbene Soldaten du gleichzeitig befehligen kannst.'),
@@ -1648,6 +1652,7 @@ ROLES2 = {
                                            'Rifle and radio: calls mortar fire down on enemies further off.'),
     'message.modernarms.soldier.radio_strike': ('%s: Feuerauftrag Mörser, %s m – Einschlag in Kürze', '%s: fire mission, mortars, %s m – rounds on the way'),
     'subtitles.modernarms.radio_call': ('Funkspruch', 'Radio call'),
+    'subtitles.modernarms.siren': ('Alarmsirene heult', 'Alarm siren wails'),
 }
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
@@ -2084,13 +2089,22 @@ shaped('generator', ['OFO', 'OPO', 'III'], {'O': M('olive_metal'), 'F': 'minecra
 shaped('sliding_gate', ['OPO', 'FRF', 'OIO'], {'O': M('olive_metal'), 'P': 'minecraft:piston', 'F': M('chain_link_fence'),
                                                'R': 'minecraft:redstone', 'I': I}, M('sliding_gate'))
 shaped('gate_housing', ['OFO', 'O O', 'OIO'], {'O': M('olive_metal'), 'F': M('chain_link_fence'), 'I': I}, M('gate_housing'))
+shaped('fuel_pump', ['RGR', 'RBR', 'III'], {'R': 'minecraft:red_dye', 'G': 'minecraft:glass_pane', 'B': 'minecraft:bucket',
+                                         'I': I}, M('fuel_pump'))
+shaped('range_target', ['PWP', 'WBW', 'PWP'], {'P': 'minecraft:paper', 'W': 'minecraft:white_wool', 'B': 'minecraft:black_dye'},
+       M('range_target'), 2)
+shaped('pipe', ['I', 'I', 'I'], {'I': I}, M('pipe'), 6)
+shaped('warning_light', [' G ', 'ODO'], {'G': 'minecraft:glowstone_dust', 'O': 'minecraft:orange_stained_glass',
+                                         'D': 'minecraft:redstone'}, M('warning_light'))
+shaped('siren', ['III', 'NRN', ' I '], {'I': I, 'N': 'minecraft:note_block', 'R': 'minecraft:redstone'}, M('siren'))
 shaped('chain_link_gate', ['IFI', 'IFI'], {'I': I, 'F': M('chain_link_fence')}, M('chain_link_gate'), 2)
 shaped('vehicle_terminal', ['IGI', 'IRI', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
                                                    'O': M('olive_metal')}, M('vehicle_terminal'))
 FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corrugated_metal', 'corrugated_metal_stairs',
               'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command',
               't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier',
-              'floodlight', 'generator', 'sliding_gate', 'gate_housing']
+              'floodlight', 'generator', 'sliding_gate', 'gate_housing', 'fuel_pump', 'range_target', 'pipe', 'warning_light',
+              'siren']
 for b in FOB_SIMPLE:
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -2114,9 +2128,9 @@ merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
     'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
     'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base',
     'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier', 'floodlight', 'generator',
-    'sliding_gate', 'gate_housing', 'gate_leaf', 'boom_arm')])
+    'sliding_gate', 'gate_housing', 'gate_leaf', 'boom_arm', 'fuel_pump', 'pipe', 'warning_light', 'siren')])
 merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
-merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command')])
+merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command'), M('range_target')])
 merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
 merge_tag('data/minecraft/tags/block/stairs.json', [M('corrugated_metal_stairs'), M('olive_metal_stairs')])
 merge_tag('data/minecraft/tags/item/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
@@ -2249,6 +2263,11 @@ FOB = {
     'message.modernarms.fob.guard.shut': ('Torwache: Feind am Tor – Haupttor geschlossen', 'Gate guard: enemy at the gate - main gate shut'),
     'message.modernarms.fob.guard.open': ('Torwache: Lage ruhig – Haupttor wieder offen', 'Gate guard: all quiet - main gate open again'),
     'event.modernarms.base_attack': ('Angriff auf die Basis', 'Attack on the base'),
+    'event.modernarms.base_attack.pincer': ('Zangenangriff! Eine zweite Gruppe kommt von %s.', 'Pincer attack! A second group is coming from the %s.'),
+    'event.modernarms.base_attack.mortar': ('Mörserfeuer! Ein Mörsertrupp hat sich im %s eingegraben – schalte ihn aus.',
+                                            'Mortar fire! A mortar team has dug in to the %s – take it out.'),
+    'event.modernarms.base_attack.snipers': ('Achtung, Scharfschützen auf den Höhen im %s!', 'Watch out, snipers on the high ground to the %s!'),
+    'event.modernarms.base_attack.heli': ('Feindlicher Kampfhubschrauber im Anflug! Flugabwehr besetzen!', 'Enemy attack helicopter inbound! Man the air defence!'),
     'event.modernarms.base_attack.start': ('Funk: Feindkräfte im Anmarsch aus %s – %s Mann zu Fuß, %s Fahrzeuge!',
                                            'Radio: enemy forces approaching from the %s - %s on foot, %s vehicles!'),
     'event.modernarms.base_attack.victory': ('Der Angriff auf die Basis wurde abgewehrt.', 'The attack on the base has been beaten off.'),
@@ -2272,6 +2291,52 @@ FOB = {
     'block.modernarms.gate_housing': ('Schiebetor-Gehäuse', 'Sliding Gate Housing'),
     'block.modernarms.gate_leaf': ('Schiebetor', 'Sliding Gate'),
     'block.modernarms.boom_arm': ('Schlagbaum', 'Barrier Arm'),
+    'block.modernarms.fuel_pump': ('Zapfsäule', 'Diesel Pump'),
+    'block.modernarms.range_target': ('Ringscheibe', 'Ring Target'),
+    'block.modernarms.pipe': ('Stahlrohr', 'Steel Pipe'),
+    'block.modernarms.warning_light': ('Rundumleuchte', 'Rotating Warning Light'),
+    'block.modernarms.siren': ('Alarmsirene', 'Alarm Siren'),
+    'fob.modernarms.building.retrofit_3': ('Basis nachrüsten: Alarm', 'Retrofit the Base: Alarm'),
+    'fob.modernarms.building.retrofit_3.desc': ('Für ältere Basen: Sirene, Rundumleuchten an den Toren, Zapfsäulen, Asphalt vors Munitionslager',
+                                                'For older bases: siren, warning lights on the gates, diesel pumps, asphalt into the ammo store'),
+    'fob.modernarms.building.range': ('Schießstand', 'Shooting Range'),
+    'fob.modernarms.building.range.desc': ('Wird planiert (Ostbereich): 5 Bahnen mit Ringscheiben auf 10, 25, 50, 75 und 100 m, Trefferanzeige',
+                                           'Levelled first (east annex): 5 lanes with ring targets at 10, 25, 50, 75 and 100 m, hit display'),
+    'fob.modernarms.building.refinery': ('Raffinerie', 'Refinery'),
+    'fob.modernarms.building.refinery.desc': ('Wird planiert (Ostbereich): Ölpumpen, Kolonnen, Tanklager, Fackel, Verladestation – macht Diesel für Basis und Fahrzeuge',
+                                              'Levelled first (east annex): oil wells, columns, tank farm, flare, loading rack – makes diesel for the base and vehicles'),
+    'message.modernarms.fob.fuel.empty': ('Tanklager leer – Raffinerie bauen oder Kanister einfüllen', 'Tank farm empty – build the refinery or pour in jerry cans'),
+    'message.modernarms.fob.fuel.filled': ('Kanister: +%s L (%s/%s L) · Tanklager: %s L', 'Jerry can: +%s L (%s/%s L) · tank farm: %s L'),
+    'message.modernarms.fob.fuel.can_empty': ('Der Kanister ist leer', 'The jerry can is empty'),
+    'message.modernarms.fob.fuel.full': ('Das Tanklager ist voll', 'The tank farm is full'),
+    'message.modernarms.fob.fuel.poured': ('%s L ins Tanklager gefüllt · jetzt %s / %s L', '%s L poured into the tank farm · now %s / %s L'),
+    'message.modernarms.fob.fuel.no_base': ('Keine Basis – kein Tanklager', 'No base – no tank farm'),
+    'message.modernarms.fob.fuel.off': ('Diesel ist in den Einstellungen ausgeschaltet – alles läuft ohne', 'Diesel is off in the settings – everything runs without'),
+    'message.modernarms.fob.fuel.status': ('Tanklager: %s / %s L Diesel (Kanister: Rechtsklick füllen, Schleichen + Rechtsklick einfüllen)',
+                                           'Tank farm: %s / %s L diesel (jerry can: right-click to fill, sneak + right-click to pour in)'),
+    'message.modernarms.fob.fuel.status_refinery': ('Tanklager: %s / %s L Diesel · Raffinerie läuft (Biomasse in die Beschickungskisten = mehr)',
+                                                    'Tank farm: %s / %s L diesel · refinery running (biomass in the feed chests = more)'),
+    'message.modernarms.fob.fuel.dry': ('Stromversorgung: Diesel alle – die Generatoren stehen, das Flutlicht bleibt aus!',
+                                        'Power supply: out of diesel – the generators stop, the floodlights stay off!'),
+    'message.modernarms.fob.repair.done': ('Pioniere: Schäden behoben (%s Blöcke wieder aufgebaut).',
+                                           'Engineers: damage mended (%s blocks put back).'),
+    'message.modernarms.fob.repair.short': ('Pioniere: Im Depot fehlt Material – %s (oder Ersatz: Bruchstein, Bretter, Glas).',
+                                            'Engineers: the depot is short of material – %s (or stock: cobblestone, planks, glass).'),
+    'message.modernarms.fob.repair.no_depot': ('Pioniere: Ohne Depot kein Material für die Reparatur (%s).',
+                                               'Engineers: no depot, no material for repairs (%s).'),
+    'screen.modernarms.fob.damage': ('Schäden: %s Blöcke · Pioniere: %s', 'Damage: %s blocks · engineers: %s'),
+    'screen.modernarms.fob.diesel': ('Diesel: %s / %s L', 'Diesel: %s / %s L'),
+    'screen.modernarms.fob.diesel.refinery': ('Diesel: %s / %s L · Raffinerie läuft', 'Diesel: %s / %s L · refinery running'),
+    'screen.modernarms.fob.diesel.off': ('Diesel: aus (Einstellungen)', 'Diesel: off (settings)'),
+    'screen.modernarms.fob.alarm.on': ('ALARM auslösen', 'Sound the ALARM'),
+    'screen.modernarms.fob.alarm.off': ('Entwarnung', 'All clear'),
+    'screen.modernarms.fob.alarm.tip': ('Sirene, Rundumleuchten und alle Soldaten der Basis auf ihre Gefechtsstationen (Türme, Torwache, Kampfstände). Bei einem Angriff geht der Alarm von selbst los und endet danach.',
+                                        'Siren, warning lights and every soldier of the base to the battle stations (towers, gates, fighting positions). An attack sounds it by itself and it ends afterwards.'),
+    'message.modernarms.fob.alarm.on': ('ALARM! Alle Mann auf Gefechtsstation!', 'ALARM! All hands to battle stations!'),
+    'message.modernarms.fob.alarm.off': ('Entwarnung – die Soldaten kehren zurück.', 'All clear – the soldiers return.'),
+    'message.modernarms.fob.guard.shut_back': ('Wache hinteres Tor: Feind in Sicht – Tor bleibt zu', 'Back gate guard: enemy in sight – the gate stays shut'),
+    'message.modernarms.range.hit': ('Treffer: %s · %s m · Schuss %s/%s · %s Ringe', 'Hit: %s · %s m · shot %s/%s · %s rings'),
+    'message.modernarms.range.series': ('Serie: %s von %s Ringen · Streukreis %s cm · %s s · %s m', 'Series: %s of %s rings · group %s cm · %s s · %s m'),
     'screen.modernarms.fob.attacks.on': ('Angriffe: An', 'Attacks: On'),
     'screen.modernarms.fob.attacks.off': ('Angriffe: Aus', 'Attacks: Off'),
     'screen.modernarms.fob.attacks.tip': ('Ob Söldner ab und zu deine Basis angreifen – nur, während du dort bist (sonst wartet der Angriff, bis du kommst). Gilt für die ganze Welt, wie in den Einstellungen.',

@@ -92,10 +92,18 @@ public final class FobServices {
                 sl.playSound(null, v.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.3f, 1.4f);
             }
         }
+        boolean dry = false;
         if (does.contains("fuel") && !v.type.handheld && v.getFuel() < v.fuelCapacity() - 0.5f) {
-            v.setFuel(v.getFuel() + v.fuelCapacity() * FUEL);
-            done.add("fuel");
-            v.level().playSound(null, v.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.4f, 0.7f);
+            // out of the tank farm of the base
+            float want = Math.min(v.fuelCapacity() * FUEL, v.fuelCapacity() - v.getFuel());
+            float got = v.level() instanceof ServerLevel sl ? (float) FobFuel.take(sl, want) : want;
+            if (got > 0) {
+                v.setFuel(v.getFuel() + got);
+                done.add("fuel");
+                v.level().playSound(null, v.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.4f, 0.7f);
+            } else {
+                dry = true;
+            }
         }
         if (does.contains("arm")) {
             boolean armed = false;
@@ -115,7 +123,12 @@ public final class FobServices {
                 v.level().playSound(null, v.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 0.5f, 0.9f);
             }
         }
-        if (done.isEmpty()) return;
+        if (done.isEmpty()) {
+            if (dry) for (var pass : v.getPassengers())
+                if (pass instanceof Player p) p.displayClientMessage(Component.translatable("message.modernarms.fob.fuel.empty")
+                        .withStyle(ChatFormatting.RED), true);
+            return;
+        }
         // tell whoever sits in it how far along it is
         Component what = Component.translatable("message.modernarms.fob.service." + String.join("_", done),
                 Math.round(100 * v.getHealth() / v.maxHealth()), Math.round(100 * v.getFuel() / Math.max(1f, v.fuelCapacity())));

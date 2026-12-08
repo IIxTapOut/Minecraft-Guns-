@@ -20,7 +20,10 @@ public class FobGameTests {
         h.assertTrue(plan.zones.containsKey("core") && plan.zones.containsKey("airfield"), "zones in the plan");
         h.assertTrue(plan.stages.containsKey("found") && !plan.stages.get("found").isEmpty(), "founding stage");
         for (var stage : plan.stages.values()) {
-            for (String name : stage) {
+            for (String entry : stage) {
+                String name = entry.contains("@") ? entry.substring(0, entry.indexOf('@')) : entry;
+                if (entry.contains("@")) h.assertTrue(plan.stages.containsKey(entry.substring(entry.indexOf('@') + 1)),
+                        entry + " depends on a known stage");
                 FobPiece p = FobPiece.get(server, name);
                 h.assertTrue(p.size() > 0, name + " has blocks");
                 h.assertTrue(p.bad == 0, name + " has " + p.bad + " unknown block states");
@@ -58,7 +61,18 @@ public class FobGameTests {
             if (st.is(de.modernarms.registry.ModBlocks.SLIDING_GATE.get())) drives = true;
         }
         h.assertTrue(drives, "sliding gate drives in the perimeter");
-        h.assertTrue(plan.withFound.contains("retrofit_2"), "new bases come with the gate retrofit");
+        h.assertTrue(plan.withFound.contains("retrofit_2") && plan.withFound.contains("retrofit_3"), "new bases come with the retrofits");
+        // the east annex: range and refinery level the same ground; the refinery feeds, flares, a fuel service
+        h.assertTrue(plan.zones.containsKey("east") && "east".equals(plan.building("range_1").level())
+                && "east".equals(plan.building("refinery_1").level()), "east annex levelled for range and refinery");
+        h.assertTrue(!plan.fuelFeeds.isEmpty() && !plan.fuelFlares.isEmpty() && "refinery_1".equals(plan.fuelStage), "refinery in the plan");
+        h.assertTrue(plan.services.stream().anyMatch(s -> s.stage().equals("refinery_1") && s.does().contains("fuel")), "loading rack fuels");
+        // the alarm: a siren, lights on the gates, battle stations; a guard post at the back gate
+        h.assertTrue(plan.siren != null && plan.alarmLights.size() >= 4 && plan.stations.size() >= 8, "alarm in the plan");
+        h.assertTrue(plan.backGate != null && plan.posts.stream().anyMatch(p -> p.id().equals("back")), "back gate guarded");
+        int targets = 0;
+        for (var st : FobPiece.get(server, "range_1").palette) if (st.is(de.modernarms.registry.ModBlocks.RANGE_TARGET.get())) targets++;
+        h.assertTrue(targets == 1, "ring targets on the range");
         h.succeed();
     }
 
@@ -260,6 +274,7 @@ public class FobGameTests {
     /** The places of the base serve what stands in them: repair, fuel and arms come back step by step. */
     @GameTest(template = "range", timeoutTicks = 20)
     public static void baseServicesTopUp(GameTestHelper h) {
+        de.modernarms.fob.FobFuel.set(h.getLevel(), 1000);
         var v = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.TANK).get().create(h.getLevel());
         var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(4, 2, 6));
         v.moveTo(at.x, at.y, at.z, 0, 0);
@@ -284,6 +299,106 @@ public class FobGameTests {
         var plan = FobPlan.get(h.getLevel().getServer());
         h.assertTrue(plan.services.size() >= 9, "services in the plan");
         v.discard();
+        h.succeed();
+    }
+
+    /** The tank farm: the fuel point fills from it and stops when it is dry; jerry cans fill from it and pour into it. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void dieselTankFarm(GameTestHelper h) {
+        var lvl = h.getLevel();
+        de.modernarms.fob.FobFuel.set(lvl, 12);
+        var v = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.TANK).get().create(lvl);
+        var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(4, 2, 6));
+        v.moveTo(at.x, at.y, at.z, 0, 0);
+        lvl.addFreshEntity(v);
+        v.setFuel(0);
+        de.modernarms.fob.FobServices.service(v, java.util.List.of("fuel"));
+        h.assertTrue(Math.abs(v.getFuel() - 12) < 0.01f && de.modernarms.fob.FobFuel.stock(lvl) < 0.01, "took the last 12 L: " + v.getFuel());
+        de.modernarms.fob.FobServices.service(v, java.util.List.of("fuel"));
+        h.assertTrue(Math.abs(v.getFuel() - 12) < 0.01f, "nothing more from a dry tank farm");
+        // a full jerry can poured in, then drawn again
+        var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var can = de.modernarms.vehicle.JerryCanItem.full();
+        de.modernarms.fob.FobFuel.pourCan(lvl, p, can);
+        h.assertTrue(de.modernarms.vehicle.JerryCanItem.fuel(can) == 0 && Math.abs(de.modernarms.fob.FobFuel.stock(lvl) - 20) < 0.01,
+                "can poured in: " + de.modernarms.fob.FobFuel.stock(lvl));
+        de.modernarms.fob.FobFuel.fillCan(lvl, p, can);
+        h.assertTrue(de.modernarms.vehicle.JerryCanItem.fuel(can) == 20 && de.modernarms.fob.FobFuel.stock(lvl) < 0.01, "can filled again");
+        h.assertTrue(de.modernarms.fob.FobFuel.put(lvl, 1e6) <= de.modernarms.fob.FobFuel.capacity(lvl), "no more than the tanks hold");
+        de.modernarms.fob.FobFuel.set(lvl, 600);
+        v.discard();
+        h.succeed();
+    }
+
+    /** The ring target scores where a bullet hits it: the middle is a ten, the edge a one, off the board nothing. */
+    @GameTest(template = "range", timeoutTicks = 60)
+    public static void rangeTargetScores(GameTestHelper h) {
+        h.assertTrue(de.modernarms.fob.RangeTargetBlock.ring(0) == 10 && de.modernarms.fob.RangeTargetBlock.ring(0.06) == 9
+                && de.modernarms.fob.RangeTargetBlock.ring(0.49) == 1 && de.modernarms.fob.RangeTargetBlock.ring(0.6) == 0, "rings");
+        var t = new net.minecraft.core.BlockPos(4, 2, 9);
+        h.setBlock(t, de.modernarms.registry.ModBlocks.RANGE_TARGET.get().defaultBlockState()
+                .setValue(de.modernarms.fob.RangeTargetBlock.FACING, net.minecraft.core.Direction.NORTH));
+        // straight from the north side wall: a hit off-centre by 0.3 (the fourth ring) scored by the block itself
+        var st = h.getBlockState(t);
+        var c = net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(t));
+        int r = de.modernarms.fob.RangeTargetBlock.hit(h.getLevel(), h.absolutePos(t), st, c.add(0.32, 0, -0.06),
+                c.add(0, 0, -25), null);
+        h.assertTrue(r == 4, "0.32 off the middle is a four: " + r);
+        // a real round dead centre
+        de.modernarms.fob.RangeTargetBlock.lastRing = -1;
+        var from = h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 2.5, 1.5));
+        var to = h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 2.5, 9.5));
+        var b = new de.modernarms.entity.BulletEntity(h.getLevel(), null, 4f, 0f, 1f, 100f, 0f);
+        b.launch(from, to.subtract(from), 800f);
+        h.getLevel().addFreshEntity(b);
+        h.succeedWhen(() -> h.assertTrue(de.modernarms.fob.RangeTargetBlock.lastRing == 10, "bullseye: " + de.modernarms.fob.RangeTargetBlock.lastRing));
+    }
+
+    /** The back gate guard: opens for a friendly vehicle, shuts behind it, keeps it shut with an enemy about. */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void backGateGuard(GameTestHelper h) {
+        de.modernarms.fob.FobGuards.reset();
+        var lvl = h.getLevel();
+        var boss = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var guard = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+        var gp = h.absoluteVec(new net.minecraft.world.phys.Vec3(12.5, 2, 12.5));
+        guard.moveTo(gp.x, gp.y, gp.z, 0, 0);
+        guard.setOwner(boss);
+        lvl.addFreshEntity(guard);
+        guard.orderGuard("back", gp);
+        var drive = new net.minecraft.core.BlockPos(1, 2, 1);
+        h.setBlock(drive, de.modernarms.registry.ModBlocks.SLIDING_GATE.get().defaultBlockState()
+                .setValue(de.modernarms.fob.SlidingGateBlock.FACING, net.minecraft.core.Direction.EAST)
+                .setValue(de.modernarms.fob.SlidingGateBlock.OPEN, false));
+        var gate = h.absolutePos(drive);
+        de.modernarms.fob.FobGuards.workTheBackGate(lvl, guard, gate, 8);
+        h.assertTrue(!de.modernarms.fob.SlidingGateBlock.isOpen(lvl, gate), "stays shut with nobody about");
+        // a jeep of ours with a comrade at the wheel comes up
+        var jeep = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.JEEP).get().create(lvl);
+        var jp = h.absoluteVec(new net.minecraft.world.phys.Vec3(6, 2, 4));
+        jeep.moveTo(jp.x, jp.y, jp.z, 0, 0);
+        lvl.addFreshEntity(jeep);
+        var mate = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+        mate.moveTo(jp.x, jp.y, jp.z, 0, 0);
+        mate.setOwner(boss);
+        lvl.addFreshEntity(mate);
+        mate.startRiding(jeep, true);
+        de.modernarms.fob.FobGuards.workTheBackGate(lvl, guard, gate, 8);
+        h.assertTrue(de.modernarms.fob.SlidingGateBlock.isOpen(lvl, gate), "opened for a friend");
+        // it has gone through: an enemy shows up, the gate is shut
+        mate.stopRiding();
+        mate.discard();
+        jeep.discard();
+        var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(lvl);
+        var zp = h.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 2, 4.5));
+        z.moveTo(zp.x, zp.y, zp.z, 0, 0);
+        z.setNoAi(true);
+        lvl.addFreshEntity(z);
+        de.modernarms.fob.FobGuards.workTheBackGate(lvl, guard, gate, 8);
+        h.assertTrue(!de.modernarms.fob.SlidingGateBlock.isOpen(lvl, gate), "shut with an enemy about");
+        z.discard();
+        guard.discard();
+        de.modernarms.fob.FobGuards.reset();
         h.succeed();
     }
 

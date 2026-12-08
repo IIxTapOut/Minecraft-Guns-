@@ -4,7 +4,8 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN, HELIPADS, LOT, LOT_STALLS, MIRROR_Z, \
-    PARK_STALLS, PARK_LANE, PARK_GATE, POWER_YARD, MASTS
+    PARK_STALLS, PARK_LANE, PARK_GATE, POWER_YARD, MASTS, EAST, EAST_GATE, EAST_FENCE_X, RANGE_LINE, RANGE_LANES, \
+    RANGE_BERM, RACK_Z, LOADING, FEEDS, FLARE, TANKS, TANK_R
 
 S = 5                                   # pixels per block
 M = BLEND * S + 20                      # margin: the blend zone
@@ -45,8 +46,10 @@ def main():
             d.text((cx, cy + 11), sub, font=fs, fill=fill, anchor='mm')
 
     # blend zone and the levelled areas
-    r(-BLEND, -BLEND, W - 1 + BLEND, D - 1 + BLEND, fill=(205, 215, 185))
-    r(0, 0, W - 1, D - 1, fill=(186, 204, 160), outline=(150, 160, 130))
+    r(-BLEND, -BLEND, 189 + BLEND, D - 1 + BLEND, fill=(205, 215, 185))
+    r(EAST[0], -BLEND, EAST[2] - 1 + BLEND, EAST[3] - 1 + BLEND, fill=(205, 215, 185))
+    r(0, 0, 189, D - 1, fill=(186, 204, 160), outline=(150, 160, 130))
+    r(EAST[0], EAST[1], EAST[2] - 1, EAST[3] - 1, fill=(186, 204, 160), outline=(150, 160, 130))
     r(CORE[0], CORE[1], CORE[2] - 1, CORE[3] - 1, fill=(176, 196, 145))
     d.text((M - BLEND * S + 8, M - BLEND * S + 6), 'Übergang ins Gelände (25 Blöcke)', font=fs, fill=(90, 100, 80))
 
@@ -130,6 +133,44 @@ def main():
     cx = M + (PARK_STALLS[0][0] + PARK_STALLS[0][2] + 1) * S / 2
     for i, ch in enumerate('FAHRZEUGPARK'):
         d.text((cx, M + (14 + i * 4.5) * S), ch, font=fb, fill=(30, 30, 30), anchor='mm')
+
+    # east annex: shooting range and refinery (built later, levelled first)
+    r(fe['x1'], fe['z0'], EAST_FENCE_X, fe['z1'], outline=(40, 40, 40), width=2)
+    r(fe['x1'] - 4, EAST_GATE[0] - 1, 212, EAST_GATE[1] + 1, fill=(160, 160, 155))
+    r(fe['x1'], EAST_GATE[0], fe['x1'], EAST_GATE[1], fill=(245, 245, 245))
+    r(162, 7, RANGE_LINE + 2, 29, fill=(150, 150, 140), outline=(60, 60, 60))
+    for zl, dist in RANGE_LANES:
+        r(RANGE_LINE + 3, zl, RANGE_LINE + dist - 1, zl, fill=(200, 210, 175))
+        r(RANGE_LINE + dist - 1, zl - 1, RANGE_LINE + dist, zl + 1, fill=(240, 240, 240), outline=(30, 30, 30))
+        d.text((M + (RANGE_LINE + dist + 2) * S, M + zl * S - 4), '%d m' % dist, font=fs, fill=(30, 30, 30))
+    r(RANGE_LINE + 4, 5, RANGE_BERM - 1, 5, fill=(190, 170, 120))
+    r(RANGE_LINE + 4, 31, RANGE_BERM - 1, 31, fill=(190, 170, 120))
+    r(RANGE_BERM, 5, RANGE_BERM + 2, 31, fill=(190, 170, 120))
+    d.text((M + 200 * S, M + 18 * S), 'Schießstand', font=fb, fill=(30, 30, 30), anchor='mm')
+    r(161, 39, 261, fe['z1'] - 1, fill=(165, 165, 158))
+    r(188, 39, 191, fe['z1'] - 2, fill=(70, 70, 70))
+    r(*LOADING, fill=(70, 70, 70), outline=(220, 190, 40), width=2)
+    d.text((M + (LOADING[0] + LOADING[2] + 1) * S / 2, M + (LOADING[1] + LOADING[3] + 1) * S / 2), 'Verladung', font=fs,
+           fill=(235, 235, 235), anchor='mm')
+    r(162, 40, 172, 48, fill=(200, 200, 190), outline=(60, 60, 60), width=2)
+    d.text((M + 167.5 * S, M + 44.5 * S), 'Leitstand', font=ImageFont.truetype(FONT, 10), fill=(20, 20, 20), anchor='mm')
+    for (x, _, z) in FEEDS:
+        r(x, z, x, z, fill=(140, 100, 50))
+    r(192, RACK_Z[0], 261, RACK_Z[1], fill=(120, 120, 125))
+    for (cx, cz, rr) in ((196, 56, 2.4), (205, 56, 3.0), (200, 66, 1.4)):
+        d.ellipse([M + (cx - rr) * S, M + (cz - rr) * S, M + (cx + rr + 1) * S, M + (cz + rr + 1) * S], fill=(200, 200, 200), outline=(40, 40, 40))
+    r(206, 63, 213, 70, fill=(160, 80, 60), outline=(40, 40, 40))
+    r(219, 49, 251, 77, outline=(90, 90, 90), width=2)
+    for (cx, cz) in TANKS:
+        d.ellipse([M + (cx - TANK_R) * S, M + (cz - TANK_R) * S, M + (cx + TANK_R + 1) * S, M + (cz + TANK_R + 1) * S],
+                  fill=(245, 245, 240), outline=(40, 40, 40), width=2)
+    for z in (54, 64):
+        r(256, z, 265, z, fill=(30, 30, 30))
+    d.ellipse([M + (FLARE[0] - 1) * S, M + (FLARE[1] - 1) * S, M + (FLARE[0] + 2) * S, M + (FLARE[1] + 2) * S], fill=(230, 120, 30))
+    r(277, 73, 281, 77, fill=(120, 85, 50), outline=(30, 30, 30))
+    d.text((M + 235 * S, M + 63 * S), 'Raffinerie', font=fb, fill=(30, 30, 30), anchor='mm')
+    d.text((M + 202 * S, M + 76 * S), 'Kolonnen', font=fs, fill=(30, 30, 30), anchor='mm')
+    d.text((M + 261 * S, M + 70 * S), 'Ölpumpen', font=fs, fill=(30, 30, 30), anchor='mm')
 
     # vehicle lot of the motor pool
     r(*LOT, fill=(70, 70, 70))
