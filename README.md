@@ -601,6 +601,9 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   Flagge, Munitionskiste am Stand. Jeder Treffer auf einer Scheibe wird angezeigt – **Ring, Entfernung, Schuss x/5,
   Summe** –, nach fünf Schuss kommt die **Auswertung der Serie**: Ringe von 50, **Streukreis** in cm und die Zeit.
   Die Ringscheibe gibt es auch einzeln als Block.
+
+  ![Raffinerie](docs/img/fob_refinery.png) ![Schießstand](docs/img/fob_range.png)
+  ![Alarm am Haupttor](docs/img/fob_alarm.png) ![Von Pionieren repariert](docs/img/fob_repaired.png)
 * **Keine Monster in der Basis:** Auf dem Gelände des Stützpunkts – Lager, Fahrzeugpark und Flugfeld, mit einem
   Streifen von 12 Blöcken rundherum – erscheinen **keine Monster von selbst** (auch nicht in dunklen Hallen oder
   nachts). Angreifer bei einem Angriff auf die Basis, Spawner und Spawn-Eier sind nicht betroffen. Abschaltbar in den
@@ -883,6 +886,7 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
 * **Waffenträger Wiesel 1:** der kleinste Kettenpanzer der Bundeswehr – passt in jede Halle (auch Stufe 1),
   ist flink, wendig und sparsam, aber nur leicht gepanzert. Die Maschinenkanone sitzt erhöht über dem Heck.
   Bau: `Panzerplatte schwerer Lauf Panzerplatte` / `Kette Motor Kette` / ` Bauplan `.
+  ![Wiesel 1 neben dem Fennek](docs/img/wiesel.png)
 * **Stryker MGS:** 8×8-Radpanzer, die vorderen zwei Achsen lenken. Er verschießt dieselben AP- und HE-Granaten
   wie der Kampfpanzer, ist auf der Straße deutlich schneller, aber nur mittel gepanzert.
   Bau: `Panzerplatte Kanonenrohr Panzerplatte` / `Rad Motor Rad` / `Rad Bauplan Rad`.

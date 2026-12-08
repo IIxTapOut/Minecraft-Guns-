@@ -158,7 +158,7 @@ public final class FobRepair {
         double reach = REACH, dist = Math.sqrt(s.distanceToSqr(Vec3.atCenterOf(t.spot)));
         if (dist > REACH) {
             // stuck short of it (a wall, a ring of HESCO in the way): close enough is good enough, he climbs or leans over
-            if (s.getNavigation().isDone() && dist < FAR_REACH && now - t.asked > 40) reach = dist + 1.5;
+            if (dist < FAR_REACH && (s.getNavigation().isDone() && now - t.asked > 40 || now - t.asked > 60)) reach = dist + 1.5;
             else {
                 if (now - t.since > GIVE_UP) {
                     SKIP.put(t.spot, now + GIVE_UP * 4L);
@@ -168,8 +168,10 @@ public final class FobRepair {
             }
         }
         // in reach: put back what is near, lowest first (walls stand on something)
+        int done = 0;
         for (int k = 0; k < PER_ROUND; k++) {
             BlockPos p = nearestNear(d, s.blockPosition(), reach);
+            if (p == null && d.damage.containsKey(t.spot) && !SKIP.containsKey(t.spot)) p = t.spot;
             if (p == null) break;
             BlockState want = d.damage.get(p);
             Item stock = take(level, want);
@@ -187,8 +189,23 @@ public final class FobRepair {
             level.playSound(null, p, want.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.8f, 0.9f);
             if (level.random.nextInt(3) == 0) level.playSound(null, p, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.25f, 1.6f);
             level.sendParticles(ParticleTypes.CRIT, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.05);
+            done++;
         }
-        t.since = now;
+        if (done > 0) {
+            t.since = now;
+            return;
+        }
+        // nothing left within reach of where he stands: on to the next broken block (the spot itself may be mended)
+        BlockPos next = nearest(d, s.position(), p -> !SKIP.containsKey(p) && !taken(p, s.getUUID()));
+        if (next == null) return;
+        if (!next.equals(t.spot)) {
+            t.spot = next;
+            t.asked = now;
+            s.orderHold(standAt(level, next));
+        } else if (now - t.since > GIVE_UP) {
+            SKIP.put(t.spot, now + GIVE_UP * 4L);
+            t.spot = BlockPos.ZERO;
+        }
     }
 
     /** Where to stand to mend a spot: on the ground beside it, below it if it is high up. */
