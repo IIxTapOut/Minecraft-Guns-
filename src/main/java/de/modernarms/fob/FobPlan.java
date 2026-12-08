@@ -73,6 +73,11 @@ public final class FobPlan {
     public final List<int[]> fuelFeeds = new ArrayList<>();
     public final List<int[]> fuelFlares = new ArrayList<>();
 
+    /** The ammunition factory: its stage, its raw material chests and the top of its chimney (plan x, y, z). */
+    public String factoryStage = "factory_1";
+    public final List<int[]> factoryFeeds = new ArrayList<>();
+    public int[] factoryStack;
+
     /** The alarm: the siren (plan x, y, z), the rotating lights on the gates, the battle stations beyond the guard posts. */
     public int[] siren;
     public final List<int[]> alarmLights = new ArrayList<>();
@@ -144,6 +149,12 @@ public final class FobPlan {
                     p.fuelStage = fu.get("stage").getAsString();
                     fu.getAsJsonArray("feeds").forEach(j -> p.fuelFeeds.add(ints(j.getAsJsonArray())));
                     fu.getAsJsonArray("flares").forEach(j -> p.fuelFlares.add(ints(j.getAsJsonArray())));
+                }
+                if (o.has("factory")) {
+                    JsonObject fa = o.getAsJsonObject("factory");
+                    p.factoryStage = fa.get("stage").getAsString();
+                    fa.getAsJsonArray("feeds").forEach(j -> p.factoryFeeds.add(ints(j.getAsJsonArray())));
+                    p.factoryStack = ints(fa.getAsJsonArray("stack"));
                 }
                 if (o.has("alarm")) {
                     JsonObject al = o.getAsJsonObject("alarm");

@@ -618,6 +618,21 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   Tanklager um 6000 l und fördert laufend Rohöl (30 l pro Minute). **Biomasse** (Pflanzen, Setzlinge, Laub, Ernte,
   verrottetes Fleisch …) in den **Beschickungskisten** der Leitwarte macht mehr Diesel. An der Verladestation werden
   Fahrzeuge betankt.
+* **Munitionsfabrik** (Bau-Menü, braucht das Munitionslager; im Ostbereich neben der Raffinerie): Betonhalle mit
+  Schornstein, **Rohstoffannahme** (drei Kisten mit Trichtern an der Westwand), zwei **Fertigungsstraßen**
+  (Schmelzofen, Förderband, Schneider, Presse, Zündhütchen, Verpackung), Regal mit fertigen Munitionskisten,
+  großes Tor zur Straße. Sie arbeitet **über Zeit** wie die Raffinerie: alle 10 Sekunden wird aus
+  **1 Schwarzpulver + 1 Metall** (Eisen-/Kupferbarren, Blöcke zählen 9, Rohmetall ½, leere Hülsen ¼) ein Satz von
+  **4 Versorgungspunkten**; dafür braucht sie 2 l Diesel aus dem Tanklager. Was fertig ist, wird **von selbst
+  eingelagert**: erst in den Vorrat des Munitionslagers (300, mit Fabrik 900 Punkte), von dort werden die
+  **Munitionskisten** im Lager und in der Fabrik automatisch nachgefüllt. **Aufmunitionieren** von Fahrzeugen an
+  Munitionspunkt, Hubschrauberlandeplatz und Flugfeld nimmt aus dem Vorrat (eine Viertelladung = 1 Punkt). Ohne
+  Fabrik kommt etwas Nachschub von daheim, aber nur bis 120 Punkte. Der Lagetisch zeigt Vorrat, Kisteninhalt und was
+  der Fabrik fehlt (Pulver, Metall, Diesel, Lager voll). Einstellung „Basis zählt Munition“ aus = Aufmunitionieren
+  kostenlos.
+
+  ![Munitionsfabrik](docs/img/fob_factory.png) ![Fertigungsstraßen](docs/img/fob_factory_inside.png)
+  ![Munition am Lagetisch](docs/img/fob_factory_table.png)
 * **Schießstand** (Bau-Menü; ebenfalls im Ostbereich): fünf Bahnen von einem überdachten Schützenstand aus,
   **Ringscheiben** auf 10, 25, 50, 75 und 100 m, Entfernungstafeln, Seitenwände und ein Kugelfang aus HESCO, rote
   Flagge, Munitionskiste am Stand. Jeder Treffer auf einer Scheibe wird angezeigt – **Ring, Entfernung, Schuss x/5,

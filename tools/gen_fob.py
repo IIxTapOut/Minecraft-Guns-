@@ -2398,7 +2398,8 @@ MASTS = [(90, 12, 'east', 'found'), (100, 14, 'west', 'found'),            # ins
          (62, 103, 'south', 'airfield_1'), (84, 103, 'south', 'airfield_1'), (106, 103, 'south', 'airfield_1'),
          (128, 103, 'south', 'airfield_1')]
 MASTS += [(x, MIRROR_Z - z, 'north', 'airfield_2') for (x, z, f, st) in MASTS if st == 'airfield_1']
-MASTS += [(174, 39, 'east', 'refinery_1'), (217, 48, 'south', 'refinery_1'), (166, 32, 'north', 'range_1')]
+MASTS += [(174, 39, 'east', 'refinery_1'), (217, 48, 'south', 'refinery_1'), (166, 32, 'north', 'range_1'),
+          (186, 56, 'west', 'factory_1')]
 
 
 def power(level=1):
@@ -2451,6 +2452,9 @@ FLARE = (268, 74)
 FLARE_H = 28
 TANKS = [(227, 56), (243, 56), (227, 70), (243, 70)]
 TANK_R, TANK_H = 5.4, 9
+FACTORY = (162, 54, 186, 77)           # the ammunition factory, west of the road through the refinery
+FACTORY_FEEDS = [(165, 0, 62), (165, 0, 65), (165, 0, 68)]
+FACTORY_STACK = (166, 15, 59)
 
 
 def east_common(p):
@@ -2763,6 +2767,98 @@ def refinery(level=1):
     p.set(217, 0, 62, 'red_concrete')
     p.set(217, 1, 62, 'lightning_rod', {'facing': 'up'})
     guard_tower(p, 277, 73, 'north')
+    # the factory's plot is the factory's: whichever stands first, the other does not touch it
+    fx0, fz0, fx1, fz1 = FACTORY
+    for k in [k for k in p.blocks if fx0 <= k[0] <= fx1 and fz0 <= k[2] <= fz1]:
+        del p.blocks[k]
+        p.nbt.pop(k, None)
+    return p
+
+
+def factory(level=1):
+    """Munitionsfabrik: a concrete hall beside the road through the refinery - the raw material intake (chests with
+    hoppers over them) along the west wall, two production lines (smelter, cutter, press, primer station, packing)
+    ending in ammunition crates, a shelf of crates by the big door for what is finished, a brick chimney, a loading
+    apron on asphalt to the road."""
+    p = Piece('factory_%d' % level, 121)
+    X0, Z0, X1, Z1 = FACTORY
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            p.set(x, -1, z, PLATE)
+            for y in range(0, 10):
+                p.set(x, y, z, 'air')
+    east_common(p)
+    hx0, hz0, hx1, hz1 = X0 + 2, Z0 + 3, X1 - 6, Z1 - 2
+    h = concrete_building(p, hx0, hz0, hx1, hz1, 6,
+                          [(hx0, 3, z) for z in range(hz0 + 3, hz1 - 1, 3) if z not in (62, 65, 68)] +
+                          [(x, 3, z) for x in range(hx0 + 3, hx1 - 1, 3) for z in (hz0, hz1)],
+                          [(x, z) for x in (hx0 + 4, hx1 - 4) for z in range(hz0 + 3, hz1 - 1, 4)])
+    # the big door to the road, hazard posts either side, the apron in front
+    door = range(64, 69)
+    for z in door:
+        for y in range(0, 4):
+            p.set(hx1, y, z, 'air')
+        p.set(hx1, 4, z, OLIVE)
+        p.set(hx1, -1, z, ASPHALT)
+    for z in (door[0] - 1, door[-1] + 1):
+        for y in range(0, 4):
+            p.set(hx1, y, z, 'yellow_concrete' if y % 2 == 0 else 'black_concrete')
+    for x in range(hx1 + 1, X1 + 1):
+        for z in range(door[0] - 2, door[-1] + 3):
+            p.set(x, -1, z, ASPHALT)
+    for z in range(door[0] - 2, door[-1] + 3):
+        p.set(hx1 + 1, -1, z, 'yellow_concrete')
+    sign_wall(p, hx1 + 1, 4, door[0] - 2, 'east', ['MUNITIONS-', 'FABRIK'])
+    sign_wall(p, hx1 + 1, 2, door[-1] + 2, 'east', ['Rauchen', 'verboten'], 'red')
+    # raw material intake along the west wall: chests, a hopper over each, the sign
+    for (x, y, z) in FACTORY_FEEDS:
+        p.set(x, y, z, 'chest', {'facing': 'east', 'type': 'single'})
+        p.set(x, 1, z, 'hopper', {'facing': 'down'})
+        for y in range(2, 6):
+            p.set(x, y, z, M('pipe'), {'axis': 'y'})
+    for z in range(FACTORY_FEEDS[0][2] - 1, FACTORY_FEEDS[-1][2] + 2):
+        p.set(hx0 + 2, -1, z, 'yellow_concrete')
+    sign_wall(p, hx0 + 1, 3, 64, 'east', ['ROHSTOFFE', 'Schwarzpulver', 'Eisen / Kupfer'])
+    sign_wall(p, hx0 + 1, 3, 67, 'east', ['', 'je 1 Pulver +', '1 Metall', '= 1 Kiste'])
+    # two production lines running south: smelter, conveyor, cutter, press, primers, packing, finished crates
+    line = [('blast_furnace', {'facing': 'east', 'lit': 'true'}), 'conv', ('stonecutter', {'facing': 'east'}), 'conv',
+            ('piston', {'facing': 'up', 'extended': 'false'}), 'conv', ('smithing_table', {}), 'conv',
+            ('grindstone', {'face': 'floor', 'facing': 'east'}), 'conv', ('barrel', {'facing': 'up', 'open': 'false'}),
+            ('crate', None), ('crate', None)]
+    for lx in (170, 175):
+        for i, step in enumerate(line):
+            z = hz0 + 2 + i
+            if step == 'conv':
+                p.set(lx, 0, z, 'smooth_stone_slab', {'type': 'top'})
+                p.set(lx, 1, z, 'rail', {'shape': 'north_south'})
+            elif step[0] == 'crate':
+                p.set(lx, 0, z, M('ammo_crate'), {'facing': 'east'})
+            else:
+                p.set(lx, 0, z, step[0], step[1])
+                if step[0] == 'piston':
+                    p.set(lx, 1, z, 'anvil', {'facing': 'east'})
+        for z in range(hz0 + 2, hz0 + 2 + len(line)):
+            p.set(lx + 1, -1, z, 'yellow_concrete')
+        for z in (hz0 + 3, hz0 + 9):
+            p.set(lx, 5, z, 'lantern', {'hanging': 'true'})
+    # finished goods: a shelf of ammunition crates by the door, a forklift pallet
+    for z in (hz0 + 2, hz0 + 3, hz0 + 4):
+        p.set(hx1 - 1, 0, z, M('ammo_crate'), {'facing': 'west'})
+        p.set(hx1 - 1, 1, z, 'spruce_slab', {'type': 'bottom'})
+    for z in (hz1 - 2, hz1 - 3):
+        p.set(hx1 - 1, 0, z, M('supply_crate'))
+    # the chimney in the north-west corner, through the roof
+    sx, sy, sz = FACTORY_STACK
+    for x in (sx, sx + 1):
+        for z in (sz, sz + 1):
+            for y in range(0, sy):
+                p.set(x, y, z, 'bricks' if y < sy - 2 else 'gray_concrete')
+    p.set(sx + 2, 0, sz, 'blast_furnace', {'facing': 'east', 'lit': 'true'})
+    # lamps on the plot
+    for x, z in ((X0, Z0), (X0, Z1), (X1, Z1)):
+        for y in range(0, 5):
+            p.set(x, y, z, 'iron_bars')
+        p.set(x, 5, z, 'lantern')
     return p
 
 
@@ -2803,6 +2899,10 @@ BUILDINGS = [
      'cost': {'minecraft:cobblestone': 384, 'minecraft:iron_ingot': 96, 'minecraft:iron_block': 8,
               'minecraft:copper_ingot': 32, 'minecraft:bricks': 48, 'minecraft:white_dye': 16, 'minecraft:bucket': 4,
               'minecraft:redstone': 16}},
+    # the ammunition factory beside the refinery: makes supplies out of gunpowder and metal over time
+    {'id': 'factory_1', 'name': 'factory', 'requires': ['ammo_1'], 'level': 'east',
+     'cost': {'minecraft:cobblestone': 320, 'minecraft:iron_ingot': 64, 'minecraft:copper_ingot': 24,
+              'minecraft:bricks': 32, 'minecraft:piston': 4, 'minecraft:redstone': 16, 'minecraft:glass': 12}},
     # for a base founded with an older version: the new roads, gate leaves and drop arm (new bases have them)
     {'id': 'retrofit_1', 'name': 'retrofit', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 8, 'minecraft:red_dye': 2, 'minecraft:stone_bricks': 32}},
@@ -2844,7 +2944,7 @@ def plan():
         'retrofit_3': ['retrofit_3', 'retrofit_3_ammo@ammo_1', 'retrofit_3_depot@depot_1', 'retrofit_3_power@power_1',
                        'retrofit_3_park@vehicle_park_1'],
         'power_1': ['power_1'],
-        'range_1': ['range_1'], 'refinery_1': ['refinery_1'],
+        'range_1': ['range_1'], 'refinery_1': ['refinery_1'], 'factory_1': ['factory_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -2930,6 +3030,7 @@ def plan():
                                 [FENCE['x0'], 3, PARK_GATE[1] + 1], [FENCE['x1'], 3, EAST_GATE[1] + 1]],
                      'stations': STATIONS},
            'fuel': {'stage': 'refinery_1', 'feeds': [list(f) for f in FEEDS], 'flares': [[FLARE[0], FLARE_H, FLARE[1]]]},
+           'factory': {'stage': 'factory_1', 'feeds': [list(f) for f in FACTORY_FEEDS], 'stack': list(FACTORY_STACK)},
            'power': {'stage': 'power_1', 'generators': [list(g) for g in GENERATORS],
                      'masts': [{'id': f'mast{i + 1}', 'stage': st, 'pos': [x, z], 'facing': f}
                                for i, (x, z, f, st) in enumerate(MASTS)]}}
@@ -2942,7 +3043,7 @@ if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
                   helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
-                  retrofit(), retrofit2(), power(), range_(), refinery(), retrofit3(), retrofit3('ammo'),
+                  retrofit(), retrofit2(), power(), range_(), refinery(), factory(), retrofit3(), retrofit3('ammo'),
                   retrofit3('depot'), retrofit3('power'), retrofit3('park')):
         print(piece.name, piece.save(), 'blocks')
     plan()

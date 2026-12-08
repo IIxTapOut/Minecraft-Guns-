@@ -1639,6 +1639,8 @@ for key, de, en, tip in [
      'Auf dem Gelände des Stützpunkts (mit einem Streifen rundherum) erscheinen keine Monster von selbst.'),
     ('baseDiesel', 'Basis braucht Diesel', 'Base needs diesel',
      'Die Generatoren verbrauchen nachts Diesel aus dem Tanklager, die Tankstellen füllen Fahrzeuge daraus. Nachschub: Raffinerie und Kanister. Aus = alles ohne Diesel.'),
+    ('baseAmmo', 'Basis zählt Munition', 'Base counts ammunition',
+     'Das Munitionslager hat einen Vorrat: Aufmunitionieren nimmt daraus, die Munitionsfabrik macht Nachschub. Aus = Aufmunitionieren kostenlos.'),
     ('baseRepair', 'Pioniere reparieren die Basis', 'Engineers mend the base',
      'Pioniere im Stützpunkt bauen wieder auf, was Explosionen und Beschuss zerstört haben – mit Material aus dem Depot.'),
     ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
@@ -1968,7 +1970,11 @@ MANUAL = {
         'Ziel auf der Karte, Lohn in Smaragden (oft mit Bauplan).\n'
         'Pioniere setzen zerstörte Blöcke wieder ein – mit Material aus dem Nachschublager.\n'
         'Generatoren und Tankstellen brauchen Diesel aus dem Tanklager; die Raffinerie im Ostbereich macht Nachschub '
-        '(Biomasse in die Beschickungskisten = mehr). Der Schießstand zählt Ringe und Streukreis.',
+        '(Biomasse in die Beschickungskisten = mehr). Der Schießstand zählt Ringe und Streukreis.\n'
+        'Munition: Das Munitionslager hat einen Vorrat (Lagetisch). Aufmunitionieren von Fahrzeugen nimmt daraus, '
+        'und es füllt die Munitionskisten im Lager von selbst nach. Die Munitionsfabrik im Ostbereich macht alle '
+        '10 Sekunden Nachschub: 1 Schwarzpulver + 1 Metall (Eisen-/Kupferbarren, Rohmetall, leere Hülsen) = 4 Punkte, '
+        'etwas Diesel dazu. Die Rohstoffe kommen in die Kisten an der Westwand; fertige Munition wird selbst eingelagert.',
         'Found a base on a fixed plan with the base planner: stand where the main gate goes, look towards the base, '
         'right-click (survey), right-click again (found).\n'
         'Everything else is built at the situation table in the command post – paid from your inventory, up at once. '
@@ -1987,7 +1993,11 @@ MANUAL = {
         'paid in emeralds (often with a blueprint).\n'
         'Engineers put blown-out blocks back – with material from the depot.\n'
         'Generators and fuel points need diesel from the tank farm; the refinery in the east annex makes more '
-        '(biomass in the feed chests = more). The range counts rings and the group.'),
+        '(biomass in the feed chests = more). The range counts rings and the group.\n'
+        'Ammunition: the ammo store keeps a stock (see the table). Re-arming vehicles takes from it, and it tops up the '
+        'ammunition crates in the store by itself. The ammunition factory in the east annex makes more every 10 '
+        'seconds: 1 gunpowder + 1 metal (iron/copper ingots, raw metal, fired casings) = 4 points, with a little diesel. '
+        'The raw materials go into the chests on the west wall; what is made is stored away by itself.'),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -2384,6 +2394,19 @@ FOB = {
     'fob.modernarms.building.refinery': ('Raffinerie', 'Refinery'),
     'fob.modernarms.building.refinery.desc': ('Wird planiert (Ostbereich): Ölpumpen, Kolonnen, Tanklager, Fackel, Verladestation – macht Diesel für Basis und Fahrzeuge',
                                               'Levelled first (east annex): oil wells, columns, tank farm, flare, loading rack – makes diesel for the base and vehicles'),
+    'fob.modernarms.building.factory': ('Munitionsfabrik', 'Ammunition Factory'),
+    'fob.modernarms.building.factory.desc': ('Ostbereich: macht über Zeit Munition aus Schwarzpulver + Metall, lagert sie selbst im Munitionslager ein',
+                                             'East annex: makes ammunition over time out of gunpowder + metal and stores it in the ammo store itself'),
+    'message.modernarms.fob.ammo.empty': ('Munitionslager leer – Munitionsfabrik bauen und mit Schwarzpulver + Metall beschicken',
+                                          'Ammo store empty – build the ammunition factory and feed it gunpowder + metal'),
+    'screen.modernarms.fob.ammo': ('Munition: %s / %s (+%s in Kisten)', 'Ammo: %s / %s (+%s in crates)'),
+    'screen.modernarms.fob.ammo.off': ('Munition: frei (Einstellungen)', 'Ammo: free (settings)'),
+    'screen.modernarms.fob.factory.none': (' · Nachschub von daheim', ' · supplies from home'),
+    'screen.modernarms.fob.factory.running': (' · Fabrik läuft', ' · factory running'),
+    'screen.modernarms.fob.factory.no_powder': (' · Fabrik: Schwarzpulver fehlt', ' · factory: no gunpowder'),
+    'screen.modernarms.fob.factory.no_metal': (' · Fabrik: Metall fehlt', ' · factory: no metal'),
+    'screen.modernarms.fob.factory.no_diesel': (' · Fabrik: kein Diesel', ' · factory: no diesel'),
+    'screen.modernarms.fob.factory.full': (' · Lager voll', ' · store full'),
     'message.modernarms.fob.fuel.empty': ('Tanklager leer – Raffinerie bauen oder Kanister einfüllen', 'Tank farm empty – build the refinery or pour in jerry cans'),
     'message.modernarms.fob.fuel.filled': ('Kanister: +%s L (%s/%s L) · Tanklager: %s L', 'Jerry can: +%s L (%s/%s L) · tank farm: %s L'),
     'message.modernarms.fob.fuel.can_empty': ('Der Kanister ist leer', 'The jerry can is empty'),

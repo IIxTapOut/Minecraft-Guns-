@@ -192,6 +192,9 @@
   ],
   "refinery_1": [
    "refinery_1"
+  ],
+  "factory_1": [
+   "factory_1"
   ]
  },
  "airfield_plan": {
@@ -481,6 +484,23 @@
     "minecraft:white_dye": 16,
     "minecraft:bucket": 4,
     "minecraft:redstone": 16
+   }
+  },
+  {
+   "id": "factory_1",
+   "name": "factory",
+   "requires": [
+    "ammo_1"
+   ],
+   "level": "east",
+   "cost": {
+    "minecraft:cobblestone": 320,
+    "minecraft:iron_ingot": 64,
+    "minecraft:copper_ingot": 24,
+    "minecraft:bricks": 32,
+    "minecraft:piston": 4,
+    "minecraft:redstone": 16,
+    "minecraft:glass": 12
    }
   },
   {
@@ -1440,6 +1460,31 @@
    ]
   ]
  },
+ "factory": {
+  "stage": "factory_1",
+  "feeds": [
+   [
+    165,
+    0,
+    62
+   ],
+   [
+    165,
+    0,
+    65
+   ],
+   [
+    165,
+    0,
+    68
+   ]
+  ],
+  "stack": [
+   166,
+   15,
+   59
+  ]
+ },
  "power": {
   "stage": "power_1",
   "generators": [
@@ -1679,6 +1724,15 @@
      32
     ],
     "facing": "north"
+   },
+   {
+    "id": "mast26",
+    "stage": "factory_1",
+    "pos": [
+     186,
+     56
+    ],
+    "facing": "west"
    }
   ]
  }

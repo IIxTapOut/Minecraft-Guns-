@@ -70,6 +70,11 @@ public final class Config {
             .comment("The base runs on diesel from its tank farm: the generators burn it at night and the fuel points",
                     "fill vehicles from it (the refinery and jerry cans refill it); off = generators and fuel points need none")
             .define("baseDiesel", true);
+    public static final ModConfigSpec.BooleanValue BASE_AMMO = BUILDER
+            .comment("The base keeps a stock of ammunition in its ammunition store: rearming vehicles takes from it and it",
+                    "fills the ammunition crates of the store; the ammunition factory makes more out of gunpowder and metal;",
+                    "off = rearming is free and the factory stands idle")
+            .define("baseAmmo", true);
     public static final ModConfigSpec.BooleanValue BASE_REPAIR = BUILDER
             .comment("Engineers of the base put back what blasts and shots broke inside it, with material from the depot")
             .define("baseRepair", true);

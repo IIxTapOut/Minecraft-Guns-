@@ -4,6 +4,7 @@ import de.modernarms.ModernArms;
 import de.modernarms.entity.SoldierEntity;
 import de.modernarms.vehicle.VehicleEntity;
 import de.modernarms.vehicle.VehicleWeapon;
+import de.modernarms.logistics.Supplies;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -92,7 +93,7 @@ public final class FobServices {
                 sl.playSound(null, v.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.3f, 1.4f);
             }
         }
-        boolean dry = false;
+        boolean dry = false, noAmmo = false;
         if (does.contains("fuel") && !v.type.handheld && v.getFuel() < v.fuelCapacity() - 0.5f) {
             // out of the tank farm of the base
             float want = Math.min(v.fuelCapacity() * FUEL, v.fuelCapacity() - v.getFuel());
@@ -107,16 +108,27 @@ public final class FobServices {
         }
         if (does.contains("arm")) {
             boolean armed = false;
+            ServerLevel sl = v.level() instanceof ServerLevel s ? s : null;
             for (VehicleWeapon w : v.weapons()) {
                 if (w.recon() || w.capacity <= 0) continue;
                 int have = v.getAmmo(w);
                 if (have >= w.capacity) continue;
-                v.setAmmo(w, Math.min(w.capacity, have + Math.max(1, Math.round(w.capacity * ARM))));
+                int add = Math.min(w.capacity - have, Math.max(1, Math.round(w.capacity * ARM)));
+                // out of the ammunition store of the base: a quarter of a load is one supply point
+                if (sl != null && !FobAmmo.take(sl, add / (double) w.capacity / Supplies.VEHICLE_SHARE)) {
+                    noAmmo = true;
+                    continue;
+                }
+                v.setAmmo(w, have + add);
                 armed = true;
             }
             if ((v.hasSmoke() || v.hasFlares()) && v.smokeSalvos() < v.smokeCapacity()) {
-                v.addSmokeSalvo();
-                armed = true;
+                if (sl == null || FobAmmo.take(sl, 1)) {
+                    v.addSmokeSalvo();
+                    armed = true;
+                } else {
+                    noAmmo = true;
+                }
             }
             if (armed) {
                 done.add("arm");
@@ -124,9 +136,9 @@ public final class FobServices {
             }
         }
         if (done.isEmpty()) {
-            if (dry) for (var pass : v.getPassengers())
-                if (pass instanceof Player p) p.displayClientMessage(Component.translatable("message.modernarms.fob.fuel.empty")
-                        .withStyle(ChatFormatting.RED), true);
+            if (dry || noAmmo) for (var pass : v.getPassengers())
+                if (pass instanceof Player p) p.displayClientMessage(Component.translatable(dry ? "message.modernarms.fob.fuel.empty"
+                        : "message.modernarms.fob.ammo.empty").withStyle(ChatFormatting.RED), true);
             return;
         }
         // tell whoever sits in it how far along it is

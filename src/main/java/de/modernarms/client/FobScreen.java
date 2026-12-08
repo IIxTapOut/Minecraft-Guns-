@@ -155,6 +155,8 @@ public class FobScreen extends Screen {
     }
 
     /** The row of the guard buttons, under the help line. */
+    private static final String[] FACTORY_STATES = {"none", "running", "no_powder", "no_metal", "no_diesel", "full"};
+
     private int guardsY() {
         return top() + perPage() * ROW + (pages() > 1 ? 30 : 6) + 14;
     }
@@ -238,9 +240,16 @@ public class FobScreen extends Screen {
                     data.getInt("diesel"), data.getInt("dieselCap"));
             int lowFuel = data.getInt("diesel") < 100 && data.getBoolean("dieselOn") ? 0xFFFF6B6B : 0xFFD9B44A;
             g.drawString(font, fuel, left, guardsY() + 74, lowFuel);
+            Component ammo = !data.getBoolean("ammoOn") ? Component.translatable("screen.modernarms.fob.ammo.off")
+                    : Component.translatable("screen.modernarms.fob.ammo", data.getInt("ammo"), data.getInt("ammoCap"), data.getInt("ammoCrates"))
+                    .append(Component.translatable(data.getBoolean("factory")
+                            ? "screen.modernarms.fob.factory." + FACTORY_STATES[Math.min(FACTORY_STATES.length - 1, data.getInt("factoryState"))]
+                            : "screen.modernarms.fob.factory.none"));
+            int lowAmmo = data.getInt("ammo") + data.getInt("ammoCrates") < 30 && data.getBoolean("ammoOn") ? 0xFFFF6B6B : 0xFFC9A86A;
+            g.drawString(font, ammo, left, guardsY() + 86, lowAmmo);
             if (data.getInt("damage") > 0)
                 g.drawString(font, Component.translatable("screen.modernarms.fob.damage", data.getInt("damage"), data.getInt("engineers")),
-                        left, guardsY() + 86, 0xFFFF9F43);
+                        left, guardsY() + 98, 0xFFFF9F43);
         }
     }
 

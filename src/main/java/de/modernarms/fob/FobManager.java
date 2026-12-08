@@ -76,6 +76,12 @@ public final class FobManager {
         double diesel = -1;
         /** Whether the generators already said that the diesel has run out (said once until there is some again). */
         boolean dryTold;
+        /** Supply points in the ammunition store (FobAmmo); below 0: not filled yet (a base from before). */
+        double ammo = -1;
+        /** What the factory did last round (FobAmmo.State), for the situation table. */
+        int factoryState;
+        /** Gunpowder and metal the factory has taken out of its chests but not used up yet. */
+        double powder, metal;
         /** Blocks of the base broken by blasts and shots, with what stood there (FobRepair). */
         final java.util.Map<BlockPos, BlockState> damage = new java.util.LinkedHashMap<>();
 
@@ -92,6 +98,10 @@ public final class FobManager {
             t.getList("masts", Tag.TAG_STRING).forEach(x -> d.masts.add(x.getAsString()));
             d.diesel = t.contains("diesel") ? t.getDouble("diesel") : -1;
             d.dryTold = t.getBoolean("dryTold");
+            d.ammo = t.contains("ammo") ? t.getDouble("ammo") : -1;
+            d.factoryState = t.getInt("factoryState");
+            d.powder = t.getDouble("powder");
+            d.metal = t.getDouble("metal");
             var blocks = reg.lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK);
             t.getList("damage", Tag.TAG_COMPOUND).forEach(x -> {
                 CompoundTag c = (CompoundTag) x;
@@ -119,6 +129,10 @@ public final class FobManager {
             t.put("masts", m);
             t.putDouble("diesel", diesel);
             t.putBoolean("dryTold", dryTold);
+            t.putDouble("ammo", ammo);
+            t.putInt("factoryState", factoryState);
+            t.putDouble("powder", powder);
+            t.putDouble("metal", metal);
             ListTag dm = new ListTag();
             damage.forEach((pos, st) -> {
                 CompoundTag c = new CompoundTag();
@@ -837,6 +851,12 @@ public final class FobManager {
             t.putBoolean("refinery", FobFuel.refinery(level));
             t.putInt("diesel", (int) Math.round(FobFuel.stock(level)));
             t.putInt("dieselCap", (int) Math.round(FobFuel.capacity(level)));
+            t.putBoolean("ammoOn", FobAmmo.needed());
+            t.putBoolean("factory", FobAmmo.factory(level));
+            t.putInt("ammo", (int) Math.floor(FobAmmo.stock(level)));
+            t.putInt("ammoCap", (int) Math.round(FobAmmo.capacity(level)));
+            t.putInt("ammoCrates", FobAmmo.inCrates(level));
+            t.putInt("factoryState", d.factoryState);
             t.putBoolean("alarm", FobAlarm.on(level));
             t.putInt("damage", FobRepair.broken(level));
             t.putInt("engineers", FobRepair.engineers(level).size());

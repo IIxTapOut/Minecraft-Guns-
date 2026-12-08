@@ -275,6 +275,7 @@ public class FobGameTests {
     @GameTest(template = "range", timeoutTicks = 20)
     public static void baseServicesTopUp(GameTestHelper h) {
         de.modernarms.fob.FobFuel.set(h.getLevel(), 1000);
+        de.modernarms.fob.FobAmmo.set(h.getLevel(), 1000);
         var v = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.TANK).get().create(h.getLevel());
         var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(4, 2, 6));
         v.moveTo(at.x, at.y, at.z, 0, 0);
@@ -326,6 +327,46 @@ public class FobGameTests {
         h.assertTrue(de.modernarms.vehicle.JerryCanItem.fuel(can) == 20 && de.modernarms.fob.FobFuel.stock(lvl) < 0.01, "can filled again");
         h.assertTrue(de.modernarms.fob.FobFuel.put(lvl, 1e6) <= de.modernarms.fob.FobFuel.capacity(lvl), "no more than the tanks hold");
         de.modernarms.fob.FobFuel.set(lvl, 600);
+        v.discard();
+        h.succeed();
+    }
+
+    /**
+     * The ammunition store: re-arming takes supply points out of it (a quarter of a load per point) and stops when it
+     * is empty; the factory's raw materials are worth what they should be.
+     */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void ammoStoreFeedsRearming(GameTestHelper h) {
+        var lvl = h.getLevel();
+        var v = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.TANK).get().create(lvl);
+        var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(4, 2, 6));
+        v.moveTo(at.x, at.y, at.z, 0, 0);
+        lvl.addFreshEntity(v);
+        for (var w : v.weapons()) if (!w.recon()) v.setAmmo(w, 0);
+        de.modernarms.fob.FobAmmo.set(lvl, 0.7);
+        de.modernarms.fob.FobServices.service(v, java.util.List.of("arm"));
+        int armed = 0;
+        for (var w : v.weapons()) if (!w.recon() && w.capacity > 0 && v.getAmmo(w) > 0) armed++;
+        double left = de.modernarms.fob.FobAmmo.stock(lvl);
+        h.assertTrue(armed == 1, "only one weapon re-armed out of 0.7 points: " + armed);
+        h.assertTrue(left < 0.7 && left >= 0, "points taken: " + left);
+        de.modernarms.fob.FobAmmo.set(lvl, 0);
+        int[] before = new int[v.weapons().size()];
+        for (int i = 0; i < before.length; i++) before[i] = v.getAmmo(v.weapons().get(i));
+        de.modernarms.fob.FobServices.service(v, java.util.List.of("arm"));
+        for (int i = 0; i < before.length; i++) h.assertTrue(v.getAmmo(v.weapons().get(i)) == before[i], "nothing from an empty store");
+        // raw materials of the factory
+        h.assertTrue(de.modernarms.fob.FobAmmo.powderValue(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GUNPOWDER)) == 1, "gunpowder");
+        h.assertTrue(de.modernarms.fob.FobAmmo.metalValue(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT)) == 1, "iron");
+        h.assertTrue(de.modernarms.fob.FobAmmo.metalValue(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK)) == 9, "copper block");
+        h.assertTrue(de.modernarms.fob.FobAmmo.metalValue(new net.minecraft.world.item.ItemStack(
+                de.modernarms.registry.ModItems.CASINGS.values().iterator().next().get())) == 0.25, "fired casings");
+        h.assertTrue(de.modernarms.fob.FobAmmo.metalValue(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GUNPOWDER)) == 0, "powder is no metal");
+        h.assertTrue(de.modernarms.fob.FobAmmo.put(lvl, 1e6) <= de.modernarms.fob.FobAmmo.capacity(lvl), "no more than the store holds");
+        var plan = FobPlan.get(lvl.getServer());
+        h.assertTrue(plan.factoryFeeds.size() == 3 && plan.factoryStack != null && plan.building("factory_1") != null
+                && "east".equals(plan.building("factory_1").level()), "factory in the plan");
+        de.modernarms.fob.FobAmmo.set(lvl, 1000);
         v.discard();
         h.succeed();
     }

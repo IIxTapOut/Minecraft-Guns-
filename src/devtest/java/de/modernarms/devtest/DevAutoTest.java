@@ -4493,6 +4493,85 @@ public final class DevAutoTest {
         planView("range_3air", new int[]{150, 40, 18}, new int[]{215, 0, 18}, 40);
     }
 
+    /** The ammunition factory: built beside the refinery, fed gunpowder and metal, making and storing ammunition. */
+    private static void factoryScenes() {
+        step(20, mc -> {
+            mc.options.renderDistance().set(12);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        step(5, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.SPECTATOR);
+            de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "ammo_1");
+        }));
+        waitFob("ammo", 60);
+        step(5, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "factory_1")));
+        waitFob("factory", 150);
+        step(5, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "refinery_1")));
+        waitFob("refinery", 150);
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var plan = de.modernarms.fob.FobPlan.get(lvl.getServer());
+            int feeds = 0;
+            for (int[] f : plan.factoryFeeds) {
+                BlockPos at = de.modernarms.fob.FobManager.world(lvl, f[0], f[1], f[2]);
+                if (lvl.getBlockEntity(at) instanceof net.minecraft.world.Container c) {
+                    feeds++;
+                    c.setItem(0, new ItemStack(net.minecraft.world.item.Items.GUNPOWDER, 16));
+                    c.setItem(1, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 8));
+                    c.setItem(2, new ItemStack(de.modernarms.registry.ModItems.CASINGS.values().iterator().next().get(), 32));
+                }
+            }
+            for (var c : de.modernarms.fob.FobAmmo.storeCrates(lvl)) c.setSupplies(0);
+            de.modernarms.fob.FobAmmo.set(lvl, 0);
+            de.modernarms.fob.FobFuel.set(lvl, 500);
+            LOG.info("factory: stages {} feeds {} crates {} built {}", de.modernarms.fob.FobManager.stages(lvl), feeds,
+                    de.modernarms.fob.FobAmmo.storeCrates(lvl).size(), de.modernarms.fob.FobAmmo.factory(lvl));
+            double made = 0;
+            for (int k = 0; k < 10; k++) made += de.modernarms.fob.FobAmmo.produce(lvl);
+            LOG.info("factory: 10 rounds made {} stock {} / {} diesel {} state {}", made, de.modernarms.fob.FobAmmo.stock(lvl),
+                    de.modernarms.fob.FobAmmo.capacity(lvl), de.modernarms.fob.FobFuel.stock(lvl), de.modernarms.fob.FobAmmo.state(lvl));
+            int moved = de.modernarms.fob.FobAmmo.restock(lvl);
+            LOG.info("factory: restocked {} into crates, now in crates {} stock {}", moved, de.modernarms.fob.FobAmmo.inCrates(lvl),
+                    de.modernarms.fob.FobAmmo.stock(lvl));
+        }));
+        planView("factory_1air", new int[]{200, 30, 40}, new int[]{174, 0, 66}, 60);
+        planView("factory_2door", new int[]{196, 4, 66}, new int[]{180, 2, 66}, 40);
+        planView("factory_3inside", new int[]{178, 3, 73}, new int[]{170, 1, 60}, 40);
+        planView("factory_4intake", new int[]{172, 3, 65}, new int[]{165, 1, 65}, 30);
+        // the situation table with the ammunition line
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.setGameMode(GameType.SURVIVAL);
+            BlockPos table = de.modernarms.fob.FobManager.world(lvl, 113, 0, 49);
+            BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 110, 0, 49);
+            look(sp, stand.getX() + 0.5, stand.getY() + 1.6, stand.getZ() + 0.5, table.getX() + 0.5, table.getY() + 0.5, table.getZ() + 0.5);
+            de.modernarms.fob.FobManager.openMenu(sp, table);
+        }));
+        step(5, mc -> mc.options.hideGui = false);
+        step(40, mc -> shot(mc, "factory_5table"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void eastScenes() {
         step(20, mc -> {
             mc.options.renderDistance().set(14);
@@ -5458,6 +5537,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear2")) {
             kitScenes();
+            return;
+        }
+        if (SCENE.equals("factory")) {
+            factoryScenes();
             return;
         }
         if (SCENE.equals("missions")) {
