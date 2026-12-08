@@ -19,8 +19,8 @@ import java.util.Set;
 
 /**
  * Handing out supplies from a stock of points (an ammunition crate, a supply truck). One point buys two magazines
- * for one gun, a frag grenade, a soldier's grenade or rockets, or a quarter of a vehicle weapon's load, of its fuel,
- * or one smoke salvo.
+ * for one gun, a frag grenade, a soldier's grenade or rockets, a share of a vehicle weapon's load (a quarter of an MG
+ * belt, a twelfth of a rocket rack: {@link VehicleWeapon#loadPoints()}), a quarter of its fuel, or one smoke salvo.
  */
 public final class Supplies {
     private Supplies() {}
@@ -84,7 +84,7 @@ public final class Supplies {
     }
 
     /**
-     * A vehicle is topped up: a quarter of each weapon's load that is short, a quarter of its tank, a smoke salvo -
+     * A vehicle is topped up: a share of each weapon's load that is short, a quarter of its tank, a smoke salvo -
      * each for a point, at most {@code maxPoints} at a time; a tank under half full is filled first. Returns the points spent.
      */
     public static int vehicle(VehicleEntity v, Stock stock, int maxPoints, boolean fuel) {
@@ -101,7 +101,7 @@ public final class Supplies {
             if (w.recon() || w.capacity <= 0) continue;
             int have = v.getAmmo(w);
             if (have >= w.capacity) continue;
-            v.setAmmo(w, Math.min(w.capacity, have + Math.max(1, Math.round(w.capacity * VEHICLE_SHARE))));
+            v.setAmmo(w, Math.min(w.capacity, have + w.perPoint()));
             stock.take();
             given++;
         }

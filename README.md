@@ -632,10 +632,22 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   und gut für **6 Versorgungspunkte** – bis zu 144 Punkte pro Minute; ein Satz braucht nur 0,6 l Diesel. Was fertig ist, wird **von selbst
   eingelagert**: erst in den Vorrat des Munitionslagers (400, mit Fabrik 1200 Punkte), von dort werden die
   **Munitionskisten** im Lager und in der Fabrik automatisch nachgefüllt. **Aufmunitionieren** von Fahrzeugen an
-  Munitionspunkt, Hubschrauberlandeplatz und Flugfeld nimmt aus dem Vorrat (eine Viertelladung = 1 Punkt). Ohne
+  Munitionspunkt, Hubschrauberlandeplatz und Flugfeld nimmt aus dem Vorrat (Preise siehe **Ladungspunkte** unten). Ohne
   Fabrik kommt etwas Nachschub von daheim, bis 200 Punkte (12 pro Minute). Der Lagetisch zeigt Vorrat, Kisteninhalt und was
   der Fabrik fehlt (Pulver, Metall, Diesel, Lager voll). Einstellung „Basis zählt Munition“ aus = Aufmunitionieren
   kostenlos.
+
+  **Ladungspunkte** – was eine volle Ladung einer Fahrzeugwaffe kostet (gilt für den Basisvorrat, die Munitionskiste
+  und den Versorgungs-LKW; ein Punkt bringt den entsprechenden Bruchteil):
+
+  | Punkte | Waffen |
+  |---|---|
+  | 3 | MGs: schweres MG, Koax, Minigun, Türschütze |
+  | 4 | 40-mm-Granatwerfer, Mörser (alle Sorten), Hellfire |
+  | 6 | Maschinenkanonen (25/30/35 mm, GAU-8, C-RAM), Panzerabwehrlenkraketen, Luft-Luft- und Flugabwehrraketen |
+  | 8 | Kanone (AP/HE), 70-mm-Raketen, Bofors 40 mm, 105-mm-Haubitze, Bomben (Jet) |
+  | 12 | Raketenartillerie, 155-mm-Haubitze |
+  | 16 | Bombenschacht (B-21), taktische Raketen |
 
   ![Munitionsfabrik](docs/img/fob_factory.png) ![Fertigungsstraßen](docs/img/fob_factory_inside.png)
   ![Munition am Lagetisch](docs/img/fob_factory_table.png)
@@ -654,7 +666,7 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   * **Flugabwehr-Raketenbatterie** (2×, Reichweite 150, braucht die Stromversorgung): nur gegen **Hubschrauber der
     Söldner** in der Luft. Kosten: 32 Eisen, 48 Bruchstein, 16 Redstone, 16 Schwarzpulver, 1 Fernrohr.
 
-  Die Stellungen nehmen ihre Munition aus dem **Munitionsvorrat** der Basis (eine Viertelladung = 1 Punkt) und
+  Die Stellungen nehmen ihre Munition aus dem **Munitionsvorrat** der Basis (MG 3, die anderen 6 Punkte je volle Ladung) und
   verbrauchen im Einsatz etwas **Diesel** (0,05 l/s). Pioniere flicken sie nach dem Gefecht; eine zerstörte Stellung
   wird nach einer Minute Ruhe neu aufgebaut (ohne Pioniere nach drei). Sie sind fest verbaut und lassen sich nicht
   einpacken. Der Lagetisch zeigt, wie viele stehen.
@@ -1037,7 +1049,7 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   * **Spieler** bekommen wie an der Munitionskiste Magazine für jede Waffe und eine Splittergranate.
   * **Soldaten** holen sich ihre Granate, der Panzerabwehrschütze seine Raketen.
   * **Fahrzeuge** (eigene und Verbündete, keine Söldnerfahrzeuge und keine Drohnen) bekommen pro Runde bis zu
-    2 Punkte: je ein Viertel der Ladung jeder Waffe, die nicht voll ist, ein Viertel Diesel und eine Nebelsalve
+    2 Punkte: je einen Teil der Ladung jeder Waffe, die nicht voll ist (siehe Ladungspunkte), ein Viertel Diesel und eine Nebelsalve
     (oder Täuschkörper). Ein Tank unter halb voll wird **zuerst** betankt. Seinen eigenen Diesel zapft der LKW
     nicht an, sein MG lädt er aber nach.
   * Das HUD zeigt, ob die Ladung offen ist, und den Vorrat.

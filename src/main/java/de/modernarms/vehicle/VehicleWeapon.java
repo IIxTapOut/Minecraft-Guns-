@@ -110,6 +110,27 @@ public enum VehicleWeapon {
         return 1200f / rpm;
     }
 
+    /**
+     * Supply points a full load costs (an ammunition crate, a supply truck, the base's ammunition store): a belt of
+     * rifle rounds is cheap, a rack of artillery rockets or a bomb bay dear. One point gives 1/{@code loadPoints} of a load.
+     */
+    public int loadPoints() {
+        return switch (this) {
+            case MARKER, SCAN -> 1;
+            case HMG, COAX, MINIGUN, DOOR_GUN -> 3;
+            case GL40, MORTAR, MORTAR_SMOKE, MORTAR_FLARE, HELLFIRE -> 4;
+            case AUTOCANNON, MK30, CHAIN_GUN, FLAK, GAU8, JET_GUN, GUNSHIP_25, CRAM, ATGM, AAM, SAM -> 6;
+            case CANNON_AP, CANNON_HE, HYDRA, BOFORS_40, HOWITZER_105, BOMB -> 8;
+            case ROCKETS, HOWITZER, HOWITZER_HIGH -> 12;
+            case BOMB_BAY, TACTICAL -> 16;
+        };
+    }
+
+    /** Rounds one supply point buys (at least one). */
+    public int perPoint() {
+        return Math.max(1, Math.round(capacity / (float) loadPoints()));
+    }
+
     /** Reconnaissance tools of the FPV drone: no rounds, no projectile. */
     public boolean recon() {
         return this == MARKER || this == SCAN;

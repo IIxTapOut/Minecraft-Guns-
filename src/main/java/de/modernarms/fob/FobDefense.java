@@ -4,7 +4,6 @@ import de.modernarms.ModernArms;
 import de.modernarms.entity.BulletEntity;
 import de.modernarms.entity.MercenaryEntity;
 import de.modernarms.entity.SoldierEntity;
-import de.modernarms.logistics.Supplies;
 import de.modernarms.registry.ModEntities;
 import de.modernarms.vehicle.ShellEntity;
 import de.modernarms.vehicle.VehicleEntity;
@@ -264,7 +263,7 @@ public final class FobDefense {
         return FobFuel.take(sl, want) >= want * 0.5;
     }
 
-    /** Tops the post's ammunition up out of the base's store: a quarter load per supply point. */
+    /** Tops the post's ammunition up out of the base's store: one supply point at a time. */
     private static void resupply(ServerLevel sl, VehicleEntity v) {
         for (VehicleWeapon w : v.type.weapons) {
             int have = v.getAmmo(w);
@@ -274,7 +273,7 @@ public final class FobDefense {
                 continue;
             }
             if (!FobAmmo.take(sl, 1)) return;
-            v.setAmmo(w, Math.min(w.capacity, have + Math.max(1, (int) Math.ceil(w.capacity * Supplies.VEHICLE_SHARE))));
+            v.setAmmo(w, Math.min(w.capacity, have + w.perPoint()));
         }
     }
 

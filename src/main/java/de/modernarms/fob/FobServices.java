@@ -4,7 +4,6 @@ import de.modernarms.ModernArms;
 import de.modernarms.entity.SoldierEntity;
 import de.modernarms.vehicle.VehicleEntity;
 import de.modernarms.vehicle.VehicleWeapon;
-import de.modernarms.logistics.Supplies;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -114,8 +113,8 @@ public final class FobServices {
                 int have = v.getAmmo(w);
                 if (have >= w.capacity) continue;
                 int add = Math.min(w.capacity - have, Math.max(1, Math.round(w.capacity * ARM)));
-                // out of the ammunition store of the base: a quarter of a load is one supply point
-                if (sl != null && !FobAmmo.take(sl, add / (double) w.capacity / Supplies.VEHICLE_SHARE)) {
+                // out of the ammunition store of the base: a full load costs the weapon's load points
+                if (sl != null && !FobAmmo.take(sl, add / (double) w.capacity * w.loadPoints())) {
                     noAmmo = true;
                     continue;
                 }
