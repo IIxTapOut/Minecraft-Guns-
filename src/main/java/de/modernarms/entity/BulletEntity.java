@@ -442,6 +442,11 @@ public class BulletEntity extends Projectile {
         if (target == getOwner() && life < 5 && !fragment) return false;
         if (getOwner() instanceof MercenaryEntity && target instanceof MercenaryEntity && !fragment) return false; // no friendly fire
         if (!fragment && SoldierEntity.allied(getOwner(), target)) return false; // soldiers and their commander
+        if (!fragment && getOwner() instanceof de.modernarms.vehicle.VehicleEntity dv && dv.type.defense) {
+            // the base's own guns: only the attackers and their vehicles, never the post itself
+            Entity t = target instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent() : target;
+            if (t == dv || !de.modernarms.fob.FobDefense.enemy(t)) return false;
+        }
         // never the shooter's own vehicle (or its extra hitboxes) or the people riding along
         Entity owner = getOwner();
         if (owner != null && owner.isPassenger() && !fragment) {

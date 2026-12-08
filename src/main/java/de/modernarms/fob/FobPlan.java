@@ -76,6 +76,9 @@ public final class FobPlan {
     /** The ammunition factory: its stage, its raw material chests and the top of its chimney (plan x, y, z). */
     public String factoryStage = "factory_1";
     public final List<int[]> factoryFeeds = new ArrayList<>();
+    /** A base defence post: its pad (plan x, y, z of the gun's foot) and the side it faces (dx, dz). */
+    public record Defense(String id, String stage, String type, int[] pos, int[] out) {}
+    public final List<Defense> defenses = new ArrayList<>();
     public int[] factoryStack;
 
     /** The alarm: the siren (plan x, y, z), the rotating lights on the gates, the battle stations beyond the guard posts. */
@@ -155,6 +158,11 @@ public final class FobPlan {
                     p.factoryStage = fa.get("stage").getAsString();
                     fa.getAsJsonArray("feeds").forEach(j -> p.factoryFeeds.add(ints(j.getAsJsonArray())));
                     p.factoryStack = ints(fa.getAsJsonArray("stack"));
+                }
+                if (o.has("defenses")) for (var j : o.getAsJsonArray("defenses")) {
+                    JsonObject df = j.getAsJsonObject();
+                    p.defenses.add(new Defense(df.get("id").getAsString(), df.get("stage").getAsString(), df.get("type").getAsString(),
+                            ints(df.getAsJsonArray("pos")), ints(df.getAsJsonArray("out"))));
                 }
                 if (o.has("alarm")) {
                     JsonObject al = o.getAsJsonObject("alarm");

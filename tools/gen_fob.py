@@ -2862,6 +2862,40 @@ def factory(level=1):
     return p
 
 
+# fixed defences along the fence (FobDefense): id, building, kind, pad centre (x, z) and the side it faces (dx, dz).
+# Each stands on a concrete pad behind a low ring of sandbags open towards the inside.
+DEFENSES = [
+    ('mg1', 'defense_mg_1', 'defense_mg', (55, 10), (0, -1)), ('mg2', 'defense_mg_1', 'defense_mg', (135, 10), (0, -1)),
+    ('mg3', 'defense_mg_1', 'defense_mg', (78, 76), (0, 1)), ('mg4', 'defense_mg_1', 'defense_mg', (123, 76), (0, 1)),
+    ('cram1', 'defense_cram_1', 'defense_cram', (32, 52), (-1, 0)), ('cram2', 'defense_cram_1', 'defense_cram', (157, 52), (1, 0)),
+    ('sam1', 'defense_sam_1', 'defense_sam', (45, 76), (0, 1)), ('sam2', 'defense_sam_1', 'defense_sam', (145, 76), (0, 1)),
+    ('at1', 'defense_at_1', 'defense_at', (32, 27), (-1, 0)), ('at2', 'defense_at_1', 'defense_at', (157, 27), (1, 0)),
+]
+
+
+def defense(stage):
+    """The pads of one kind of defence post: a 3x3 concrete plate, cleared above, and a ring of sandbags one high
+    round it, open on the side towards the camp (the gunner's way in). The posts themselves are put up by the game."""
+    p = Piece(stage, 7)
+    for (_, st, _, (cx, cz), (ox, oz)) in DEFENSES:
+        if st != stage:
+            continue
+        for x in range(cx - 2, cx + 3):
+            for z in range(cz - 2, cz + 3):
+                for y in range(0, 4):
+                    p.set(x, y, z, 'air')
+                ring = abs(x - cx) == 2 or abs(z - cz) == 2
+                if not ring:
+                    p.set(x, -1, z, CONC_D)
+                    continue
+                p.set(x, -1, z, M('concrete_plate'))
+                # the inner side stays open
+                inner = (x - cx) * ox + (z - cz) * oz == -2
+                if not inner:
+                    p.set(x, 0, z, SANDBAGS)
+    return p
+
+
 BUILDINGS = [
     {'id': 'motor_pool_1', 'name': 'motor_pool', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 256, 'minecraft:iron_ingot': 48, 'minecraft:glass': 16, 'minecraft:redstone': 8}},
@@ -2903,6 +2937,17 @@ BUILDINGS = [
     {'id': 'factory_1', 'name': 'factory', 'requires': ['ammo_1'], 'level': 'east',
      'cost': {'minecraft:cobblestone': 160, 'minecraft:iron_ingot': 24, 'minecraft:copper_ingot': 12,
               'minecraft:bricks': 16, 'minecraft:piston': 2, 'minecraft:redstone': 8, 'minecraft:glass': 8}},
+    # fixed defences along the fence: worked by their own fire control while the base is on alarm
+    {'id': 'defense_mg_1', 'name': 'defense_mg', 'requires': ['found'],
+     'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 48, 'minecraft:redstone': 8, 'minecraft:sand': 16}},
+    {'id': 'defense_at_1', 'name': 'defense_at', 'requires': ['found'],
+     'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 32, 'minecraft:redstone': 8, 'minecraft:tnt': 2}},
+    {'id': 'defense_cram_1', 'name': 'defense_cram', 'requires': ['power_1'],
+     'cost': {'minecraft:iron_ingot': 32, 'minecraft:cobblestone': 48, 'minecraft:redstone': 16, 'minecraft:quartz': 8,
+              'minecraft:white_dye': 4}},
+    {'id': 'defense_sam_1', 'name': 'defense_sam', 'requires': ['power_1'],
+     'cost': {'minecraft:iron_ingot': 32, 'minecraft:cobblestone': 48, 'minecraft:redstone': 16, 'minecraft:gunpowder': 16,
+              'minecraft:spyglass': 1}},
     # for a base founded with an older version: the new roads, gate leaves and drop arm (new bases have them)
     {'id': 'retrofit_1', 'name': 'retrofit', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 8, 'minecraft:red_dye': 2, 'minecraft:stone_bricks': 32}},
@@ -2945,6 +2990,8 @@ def plan():
                        'retrofit_3_park@vehicle_park_1'],
         'power_1': ['power_1'],
         'range_1': ['range_1'], 'refinery_1': ['refinery_1'], 'factory_1': ['factory_1'],
+        'defense_mg_1': ['defense_mg_1'], 'defense_at_1': ['defense_at_1'], 'defense_cram_1': ['defense_cram_1'],
+        'defense_sam_1': ['defense_sam_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -3030,6 +3077,8 @@ def plan():
                                 [FENCE['x0'], 3, PARK_GATE[1] + 1], [FENCE['x1'], 3, EAST_GATE[1] + 1]],
                      'stations': STATIONS},
            'fuel': {'stage': 'refinery_1', 'feeds': [list(f) for f in FEEDS], 'flares': [[FLARE[0], FLARE_H, FLARE[1]]]},
+           'defenses': [{'id': i, 'stage': st, 'type': t, 'pos': [x, 0, z], 'out': [ox, oz]}
+                        for (i, st, t, (x, z), (ox, oz)) in DEFENSES],
            'factory': {'stage': 'factory_1', 'feeds': [list(f) for f in FACTORY_FEEDS], 'stack': list(FACTORY_STACK)},
            'power': {'stage': 'power_1', 'generators': [list(g) for g in GENERATORS],
                      'masts': [{'id': f'mast{i + 1}', 'stage': st, 'pos': [x, z], 'facing': f}
@@ -3044,6 +3093,7 @@ if __name__ == '__main__':
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
                   helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
                   retrofit(), retrofit2(), power(), range_(), refinery(), factory(), retrofit3(), retrofit3('ammo'),
-                  retrofit3('depot'), retrofit3('power'), retrofit3('park')):
+                  retrofit3('depot'), retrofit3('power'), retrofit3('park'),
+                  defense('defense_mg_1'), defense('defense_at_1'), defense('defense_cram_1'), defense('defense_sam_1')):
         print(piece.name, piece.save(), 'blocks')
     plan()

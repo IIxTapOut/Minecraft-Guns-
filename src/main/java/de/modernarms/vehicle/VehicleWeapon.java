@@ -66,6 +66,13 @@ public enum VehicleWeapon {
     /** FPV drone: scans the area round the point the camera looks at for hostiles in its view. Needs no ammunition. */
     SCAN("scan", "", 1, 20, 0f, 0f, 0f, 0f, 0f, null),
     /**
+     * Close-in defence gun of the base: a rotary 25 mm cannon firing a stream of rounds that burst next to incoming
+     * mortar bombs, rockets and grenades and take them out of the air. Useless against anything on the ground.
+     */
+    CRAM("cram", "autocannon_25mm", 600, 1200, 0f, 0f, 7.5f, 0.55f, 0f, ShellEntity.Kind.CRAM),
+    /** Anti-aircraft battery of the base: heat-seeking missiles against helicopters, slow to reload. */
+    SAM("sam", "aam_missile", 4, 20, 0f, 0f, 1.2f, 0f, 0f, ShellEntity.Kind.AAM),
+    /**
      * Heavy tactical missile from the 8x8 launcher's container: launched upright, it flies a fixed ballistic path to
      * the map coordinates it was given before launch (no seeker, no guidance) and lands somewhere inside a scatter
      * circle that grows with the distance. Conventional high-explosive warhead.

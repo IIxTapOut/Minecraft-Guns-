@@ -396,6 +396,7 @@ PAL = {
     'olive': (88, 96, 60), 'nato_green': (78, 90, 56), 'nato_brown': (92, 74, 50), 'nato_black': (36, 37, 33),
     'tan': (170, 150, 108), 'heli': (66, 72, 54), 'navy': (106, 112, 116), 'drone': (158, 162, 166),
     'ghost_light': (128, 134, 138), 'ghost_dark': (96, 102, 108), 'stealth': (84, 89, 94), 'ghost': (118, 124, 128),
+    'grey': (118, 122, 118),
 }
 # aircraft paint: no mud, no dust
 AIR = ('drone', 'ghost', 'stealth')
@@ -667,7 +668,7 @@ class Packer:
 
 
 # vehicles that can be repainted (land vehicles in a field paint; no aircraft, boats or crew-served weapons)
-NO_CAMO = ('hmg_tripod', 'mortar', 'fpv_drone')
+NO_CAMO = ('hmg_tripod', 'mortar', 'fpv_drone', 'defense_mg', 'defense_cram', 'defense_sam', 'defense_at')
 CAMO = {}   # vid -> the paint it comes in, filled by bake
 
 
@@ -2701,6 +2702,120 @@ def mortar():
     return root, Painter('mortar', 'olive')
 
 
+def defense_base(body, half, top, ped, ped_top):
+    """Steel skid of a base defence post bolted to its pad, and the pedestal the turntable sits on."""
+    body.b(-half, half, 0, top, -half, half, 'steel')
+    body.sym(half - 0.14, half, top, top + 0.06, -half, half, 'dark')           # edge rails
+    for z in (-half + 0.12, half - 0.12):
+        body.sym(half - 0.3, half - 0.2, top, top + 0.05, z - 0.05, z + 0.05, 'black')   # bolts
+    body.b(-ped, ped, top, ped_top, -ped, ped, 'paint')
+    body.b(-ped - 0.06, ped + 0.06, ped_top - 0.1, ped_top, -ped - 0.06, ped + 0.06, 'dark')  # collar
+
+
+def defense_mg():
+    """Remote weapon station of the base: a .50 cal in an armoured cradle on a steel pedestal, a sensor head with a
+    day and thermal camera beside it, the ammunition box on the other side; a step behind for a gunner."""
+    root = Part('root')
+    body = root.child('body')
+    defense_base(body, 0.6, 0.18, 0.22, 1.1)
+    body.b(0.22, 0.4, 0.4, 0.75, -0.15, 0.15, 'dark')                 # junction box
+    body.b(0.27, 0.35, 0.18, 0.4, -0.05, 0.05, 'black')               # cable
+    body.b(-0.35, 0.35, 0, 0.3, -1.25, -0.85, 'steel')                # gunner's step
+    tur = root.child('turret', (0, 1.15, 0))
+    tur.b(-0.32, 0.32, 1.1, 1.22, -0.32, 0.32, 'dark')                # turntable
+    tur.sym(0.17, 0.24, 1.22, 1.8, -0.2, 0.22, 'paint')               # cradle cheeks
+    tur.b(-0.52, -0.26, 1.42, 1.78, -0.14, 0.24, 'paint')             # sensor head
+    tur.b(-0.47, -0.31, 1.5, 1.7, 0.24, 0.26, 'glass')
+    tur.b(-0.5, -0.28, 1.78, 1.8, -0.1, 0.3, 'dark')                  # sun shade
+    gun = tur.child('gun', (0, 1.62, 0.0))
+    gun.b(-0.1, 0.1, 1.52, 1.72, -0.5, 0.22, 'dark')                  # receiver
+    gun.b(-0.085, 0.085, 1.72, 1.76, -0.45, 0.16, 'dark')             # top cover
+    gun.b(-0.1, 0.1, 1.54, 1.7, -0.56, -0.5, 'dark')                  # back plate
+    gun.b(0.25, 0.48, 1.42, 1.7, -0.3, 0.1, 'can')                    # ammunition box
+    gun.b(0.1, 0.25, 1.6, 1.66, -0.15, 0.0, 'brass')                  # belt
+    gun.cyl_z('jacket', 0, 1.62, 0.42, 0.075, 0.36, 'dark', n=4)
+    gun.cyl_z('barrel', 0, 1.62, 1.0, 0.036, 1.12, 'dark', n=2)
+    gun.cyl_z('flash', 0, 1.62, 1.56, 0.052, 0.08, 'black', n=2)
+    return root, Painter('defense_mg', 'olive')
+
+
+def defense_cram():
+    """Close-in defence gun of the base: a rotary 25 mm cannon on a turntable, the white radome of its search and
+    tracking radar on top of the gun, the ammunition drum behind; a cabinet with the electronics on the skid."""
+    root = Part('root')
+    body = root.child('body')
+    defense_base(body, 1.0, 0.22, 0.42, 1.15)
+    body.b(0.45, 0.88, 0.28, 0.98, -0.7, -0.15, 'dark')               # electronics cabinet
+    body.b(0.88, 0.9, 0.4, 0.86, -0.62, -0.23, 'steel')               # its door
+    body.b(-0.88, -0.5, 0.28, 0.6, 0.3, 0.75, 'dark')                 # power unit
+    tur = root.child('turret', (0, 1.2, 0))
+    tur.b(-0.56, 0.56, 1.12, 1.26, -0.56, 0.56, 'dark')               # turntable
+    tur.sym(0.38, 0.5, 1.26, 2.05, -0.38, 0.38, 'paint')              # yoke
+    gun = tur.child('gun', (0, 1.75, 0.1))
+    gun.b(-0.36, 0.36, 1.45, 2.0, -0.55, 0.38, 'paint')               # gun mount
+    gun.b(-0.3, 0.3, 1.3, 1.66, -1.0, -0.42, 'paint')                 # ammunition drum
+    gun.cyl_x('trunnion', 0, 1.75, 0.1, 0.1, 1.08, 'dark')
+    dome = gun.child('dome', (0, 2.45, -0.08), (90, 0, 0))
+    dome.cyl_z('radome', 0, 2.45, -0.08, 0.42, 0.9, 'white', n=4)
+    dome.cyl_z('radome_cap', 0, 2.45, -0.08 + 0.5, 0.3, 0.12, 'white', n=4)
+    dome.cyl_z('radome_cap2', 0, 2.45, -0.08 - 0.5, 0.3, 0.12, 'white', n=4)
+    gun.b(-0.12, 0.12, 2.0, 2.06, 0.28, 0.4, 'dark')                  # tracking antenna under the radome
+    gun.cyl_z('barrels', 0, 1.72, 1.0, 0.13, 1.3, 'dark', n=4)
+    gun.cyl_z('clamp', 0, 1.72, 1.32, 0.155, 0.07, 'black', n=4)
+    gun.cyl_z('shroud', 0, 1.72, 1.7, 0.16, 0.14, 'dark', n=4)
+    return root, Painter('defense_cram', 'grey')
+
+
+def defense_sam():
+    """Anti-aircraft missile battery of the base: two pods of four missiles either side of a sensor head with its
+    camera and seeker window, on a turntable on a steel pedestal."""
+    root = Part('root')
+    body = root.child('body')
+    defense_base(body, 0.9, 0.22, 0.4, 1.05)
+    body.b(-0.8, -0.45, 0.28, 0.8, -0.75, -0.3, 'dark')               # control box
+    tur = root.child('turret', (0, 1.1, 0))
+    tur.b(-0.52, 0.52, 1.02, 1.14, -0.52, 0.52, 'dark')               # turntable
+    tur.sym(0.3, 0.42, 1.14, 1.75, -0.25, 0.25, 'paint')              # arms
+    gun = tur.child('gun', (0, 1.55, 0.0))
+    gun.cyl_x('trunnion', 0, 1.55, 0, 0.08, 1.0, 'dark')
+    gun.b(-0.27, 0.27, 1.34, 1.82, -0.35, 0.42, 'paint')              # sensor head
+    gun.b(-0.18, 0.18, 1.46, 1.72, 0.42, 0.44, 'glass')
+    gun.sym(0.45, 1.0, 1.25, 1.85, -0.85, 0.85, 'paint')              # missile pods
+    gun.sym(0.44, 1.01, 1.23, 1.27, -0.87, 0.87, 'dark')              # pod frames
+    gun.sym(0.44, 1.01, 1.83, 1.87, -0.87, 0.87, 'dark')
+    for cx in (0.585, 0.865):
+        for cy in (1.4, 1.7):
+            gun.sym(cx - 0.1, cx + 0.1, cy - 0.1, cy + 0.1, 0.85, 0.87, 'black')   # tube covers
+            gun.sym(cx - 0.06, cx + 0.06, cy - 0.06, cy + 0.06, 0.87, 0.88, 'white')
+    gun.sym(0.45, 1.0, 1.25, 1.85, -0.88, -0.85, 'dark')              # rear covers
+    return root, Painter('defense_sam', 'olive')
+
+
+def defense_at():
+    """Anti-tank missile post of the base: the launcher on a short pedestal behind a steel shield with a sight slit,
+    the sight and thermal unit under the launch tube."""
+    root = Part('root')
+    body = root.child('body')
+    body.b(-0.6, 0.6, 0, 0.15, -0.6, 0.6, 'steel')
+    body.b(-0.16, 0.16, 0.15, 0.72, -0.16, 0.16, 'paint')            # pedestal
+    for k, (x, z) in enumerate(((-0.5, 0.45), (0.5, 0.45), (0, -0.55))):
+        body.strut(f'leg{k}', (x * 0.3, 0.5, z * 0.3), (x, 0.15, z), 0.06, 'paint')
+    body.b(-0.45, -0.15, 0.15, 0.45, -0.55, -0.25, 'can')            # spare missile case
+    tur = root.child('turret', (0, 0.75, 0))
+    tur.b(-0.19, 0.19, 0.7, 0.86, -0.19, 0.19, 'dark')               # head
+    tur.b(-0.58, 0.58, 0.5, 1.38, 0.42, 0.47, 'paint')               # shield
+    tur.sym(0.2, 0.58, 1.38, 1.42, 0.38, 0.47, 'dark')               # rolled top edge
+    tur.b(-0.12, 0.12, 0.98, 1.06, 0.47, 0.48, 'black')              # sight slit
+    tur.sym(0.06, 0.1, 0.86, 1.0, -0.1, 0.1, 'dark')                 # cradle
+    gun = tur.child('gun', (0, 1.05, 0.0))
+    gun.b(-0.13, 0.13, 0.9, 1.08, -0.35, 0.28, 'dark')               # sight and thermal unit
+    gun.b(-0.08, 0.08, 0.94, 1.04, 0.28, 0.3, 'glass')
+    gun.cyl_z('tube', 0, 1.2, 0.15, 0.1, 1.4, 'paint', n=4)          # launch tube
+    gun.cyl_z('tube_front', 0, 1.2, 0.86, 0.11, 0.04, 'dark', n=4)
+    gun.cyl_z('tube_back', 0, 1.2, -0.56, 0.11, 0.04, 'dark', n=4)
+    return root, Painter('defense_at', 'olive')
+
+
 def road_wheel(root, name, x, y, z, r, w, hub='paint'):
     """Wheel of a wheeled armoured vehicle: chunky 12-gon tyre, painted rim, dark hub. Spins as one part."""
     wh = root.child(name, (x, y, z))
@@ -4383,7 +4498,8 @@ VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck
             'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard, 'wiesel': wiesel, 'leopard2': leopard2, 'puma': puma,
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
             'predator': predator, 'fpv_drone': fpv_drone, 'v22': v22, 'a10': a10, 'f35': f35,
-            'eurofighter': eurofighter, 'b21': b21, 'ac130': ac130}
+            'eurofighter': eurofighter, 'b21': b21, 'ac130': ac130,
+            'defense_mg': defense_mg, 'defense_cram': defense_cram, 'defense_sam': defense_sam, 'defense_at': defense_at}
 
 if __name__ == '__main__':
     built = []

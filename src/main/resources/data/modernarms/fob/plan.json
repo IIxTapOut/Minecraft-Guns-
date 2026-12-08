@@ -195,6 +195,18 @@
   ],
   "factory_1": [
    "factory_1"
+  ],
+  "defense_mg_1": [
+   "defense_mg_1"
+  ],
+  "defense_at_1": [
+   "defense_at_1"
+  ],
+  "defense_cram_1": [
+   "defense_cram_1"
+  ],
+  "defense_sam_1": [
+   "defense_sam_1"
   ]
  },
  "airfield_plan": {
@@ -501,6 +513,60 @@
     "minecraft:piston": 2,
     "minecraft:redstone": 8,
     "minecraft:glass": 8
+   }
+  },
+  {
+   "id": "defense_mg_1",
+   "name": "defense_mg",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 24,
+    "minecraft:cobblestone": 48,
+    "minecraft:redstone": 8,
+    "minecraft:sand": 16
+   }
+  },
+  {
+   "id": "defense_at_1",
+   "name": "defense_at",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 24,
+    "minecraft:cobblestone": 32,
+    "minecraft:redstone": 8,
+    "minecraft:tnt": 2
+   }
+  },
+  {
+   "id": "defense_cram_1",
+   "name": "defense_cram",
+   "requires": [
+    "power_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 32,
+    "minecraft:cobblestone": 48,
+    "minecraft:redstone": 16,
+    "minecraft:quartz": 8,
+    "minecraft:white_dye": 4
+   }
+  },
+  {
+   "id": "defense_sam_1",
+   "name": "defense_sam",
+   "requires": [
+    "power_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 32,
+    "minecraft:cobblestone": 48,
+    "minecraft:redstone": 16,
+    "minecraft:gunpowder": 16,
+    "minecraft:spyglass": 1
    }
   },
   {
@@ -1460,6 +1526,148 @@
    ]
   ]
  },
+ "defenses": [
+  {
+   "id": "mg1",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    55,
+    0,
+    10
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mg2",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    135,
+    0,
+    10
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mg3",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    78,
+    0,
+    76
+   ],
+   "out": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "mg4",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    123,
+    0,
+    76
+   ],
+   "out": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "cram1",
+   "stage": "defense_cram_1",
+   "type": "defense_cram",
+   "pos": [
+    32,
+    0,
+    52
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cram2",
+   "stage": "defense_cram_1",
+   "type": "defense_cram",
+   "pos": [
+    157,
+    0,
+    52
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "sam1",
+   "stage": "defense_sam_1",
+   "type": "defense_sam",
+   "pos": [
+    45,
+    0,
+    76
+   ],
+   "out": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "sam2",
+   "stage": "defense_sam_1",
+   "type": "defense_sam",
+   "pos": [
+    145,
+    0,
+    76
+   ],
+   "out": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "at1",
+   "stage": "defense_at_1",
+   "type": "defense_at",
+   "pos": [
+    32,
+    0,
+    27
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "at2",
+   "stage": "defense_at_1",
+   "type": "defense_at",
+   "pos": [
+    157,
+    0,
+    27
+   ],
+   "out": [
+    1,
+    0
+   ]
+  }
+ ],
  "factory": {
   "stage": "factory_1",
   "feeds": [

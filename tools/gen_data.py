@@ -957,6 +957,22 @@ VEH = {
     'item.modernarms.hmg_tripod': ('Schweres MG (Dreibein)', 'Heavy MG (Tripod)'),
     'entity.modernarms.hmg_tripod': ('Schweres MG', 'Heavy MG'),
     'item.modernarms.mortar': ('81-mm-Mörser', '81 mm Mortar'),
+    'item.modernarms.defense_mg': ('Waffenstation (Basis)', 'Weapon Station (Base)'),
+    'entity.modernarms.defense_mg': ('Waffenstation', 'Weapon Station'),
+    'item.modernarms.defense_cram': ('Nahbereichsabwehr (Basis)', 'Close-in Defence Gun (Base)'),
+    'entity.modernarms.defense_cram': ('Nahbereichsabwehr', 'Close-in Defence Gun'),
+    'item.modernarms.defense_sam': ('Flugabwehr-Raketenwerfer (Basis)', 'Air Defence Launcher (Base)'),
+    'entity.modernarms.defense_sam': ('Flugabwehr-Raketenwerfer', 'Air Defence Launcher'),
+    'item.modernarms.defense_at': ('Panzerabwehrstellung (Basis)', 'Anti-tank Post (Base)'),
+    'entity.modernarms.defense_at': ('Panzerabwehrstellung', 'Anti-tank Post'),
+    'tooltip.modernarms.emplacement.defense_mg': ('Wird am Lagetisch gebaut. Schießt bei Alarm selbst; Munition aus dem Munitionslager',
+                                                  'Built at the situation table. Fires by itself on alarm; ammunition from the ammo store'),
+    'tooltip.modernarms.emplacement.defense_cram': ('Wird am Lagetisch gebaut. Schießt Mörsergranaten und Raketen ab',
+                                                    'Built at the situation table. Shoots down mortar bombs and rockets'),
+    'tooltip.modernarms.emplacement.defense_sam': ('Wird am Lagetisch gebaut. Nur gegen Hubschrauber',
+                                                   'Built at the situation table. Only against helicopters'),
+    'tooltip.modernarms.emplacement.defense_at': ('Wird am Lagetisch gebaut. Lenkflugkörper gegen Fahrzeuge',
+                                                  'Built at the situation table. Guided missiles against vehicles'),
     'entity.modernarms.mortar': ('Mörser', 'Mortar'),
     'item.modernarms.mortar_shell': ('Mörsergranate', 'Mortar Bomb'),
     'vehicle_weapon.modernarms.mortar': ('81 mm Mörser', '81 mm Mortar'),
@@ -1156,6 +1172,8 @@ VEHICLES2 = {
     'vehicle_weapon.modernarms.mk30': ('30 mm Maschinenkanone', '30 mm Autocannon'),
     'item.modernarms.autocannon_35mm': ('35-mm-Flakpatrone', '35 mm Flak Round'),
     'vehicle_weapon.modernarms.flak': ('35 mm Zwillingsflak', 'Twin 35 mm AA Guns'),
+    'vehicle_weapon.modernarms.cram': ('25 mm Abwehrkanone', '25 mm Defence Gun'),
+    'vehicle_weapon.modernarms.sam': ('Flugabwehrraketen', 'Air Defence Missiles'),
     'message.modernarms.vehicle.recon.on': ('Sensormast ausgefahren – anhalten zum Aufklären', 'Sensor mast up – stop to scout'),
     'message.modernarms.vehicle.recon.off': ('Sensormast eingefahren', 'Sensor mast down'),
     'message.modernarms.vehicle.radar.on': ('Suchradar an', 'Search radar on'),
@@ -1974,7 +1992,11 @@ MANUAL = {
         'Munition: Das Munitionslager hat einen Vorrat (Lagetisch). Aufmunitionieren von Fahrzeugen nimmt daraus, '
         'und es füllt die Munitionskisten im Lager von selbst nach. Die Munitionsfabrik im Ostbereich macht alle '
         '10 Sekunden Nachschub: je 1 Schwarzpulver + 1 Metall (Eisen-/Kupferbarren, Rohmetall, leere Hülsen) = 6 Punkte, bis 4 Sätze, '
-        'etwas Diesel dazu. Die Rohstoffe kommen in die Kisten an der Westwand; fertige Munition wird selbst eingelagert.',
+        'etwas Diesel dazu. Die Rohstoffe kommen in die Kisten an der Westwand; fertige Munition wird selbst eingelagert.\n'
+        'Feste Verteidigung (Bau-Menü): MG-Stellungen, Panzerabwehr, Nahbereichsabwehr (schießt Mörsergranaten und Raketen '
+        'ab) und Flugabwehr-Raketen (nur Hubschrauber). Bei Alarm schießen sie selbst – nur auf Söldner und ihre Fahrzeuge, '
+        'nie wenn jemand von uns im Weg ist. Munition aus dem Lager, Diesel für den Strom. Du kannst dich selbst hineinsetzen. '
+        'Zerstörte Stellungen bauen die Pioniere nach dem Kampf wieder auf.',
         'Found a base on a fixed plan with the base planner: stand where the main gate goes, look towards the base, '
         'right-click (survey), right-click again (found).\n'
         'Everything else is built at the situation table in the command post – paid from your inventory, up at once. '
@@ -1997,7 +2019,11 @@ MANUAL = {
         'Ammunition: the ammo store keeps a stock (see the table). Re-arming vehicles takes from it, and it tops up the '
         'ammunition crates in the store by itself. The ammunition factory in the east annex makes more every 10 '
         'seconds: 1 gunpowder + 1 metal (iron/copper ingots, raw metal, fired casings) = 6 points, up to 4 sets, with a little diesel. '
-        'The raw materials go into the chests on the west wall; what is made is stored away by itself.'),
+        'The raw materials go into the chests on the west wall; what is made is stored away by itself.\n'
+        'Fixed defences (build menu): MG posts, anti-tank posts, close-in defence (shoots down mortar bombs and rockets) '
+        'and air defence missiles (helicopters only). On alarm they fire by themselves – only at mercenaries and their '
+        'vehicles, never with one of ours in the way. Ammunition from the store, diesel for power. You can sit down at '
+        'one and take over. Destroyed posts are put up again by the engineers after the fight.'),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -2397,6 +2423,21 @@ FOB = {
     'fob.modernarms.building.factory': ('Munitionsfabrik', 'Ammunition Factory'),
     'fob.modernarms.building.factory.desc': ('Ostbereich: macht über Zeit Munition aus Schwarzpulver + Metall, lagert sie selbst im Munitionslager ein',
                                              'East annex: makes ammunition over time out of gunpowder + metal and stores it in the ammo store itself'),
+    'fob.modernarms.building.defense_mg': ('MG-Stellungen', 'MG Posts'),
+    'fob.modernarms.building.defense_mg.desc': ('4 Waffenstationen mit schwerem MG an Zaun und Toren – schießen bei Alarm selbst auf Söldner und leichte Fahrzeuge',
+                                                '4 remote weapon stations with a heavy MG along the fence – fire on mercenaries and light vehicles by themselves on alarm'),
+    'fob.modernarms.building.defense_cram': ('Nahbereichsabwehr', 'Close-in Defence'),
+    'fob.modernarms.building.defense_cram.desc': ('2 Abwehrkanonen mit Radar (braucht Strom): schießen anfliegende Mörsergranaten und Raketen ab',
+                                                  '2 radar-guided defence guns (needs power): shoot incoming mortar bombs and rockets out of the air'),
+    'fob.modernarms.building.defense_sam': ('Flugabwehr-Raketenbatterie', 'Air Defence Battery'),
+    'fob.modernarms.building.defense_sam.desc': ('2 Raketenwerfer an der Rückseite (braucht Strom): nur gegen feindliche Hubschrauber, langsames Nachladen',
+                                                 '2 missile launchers at the back (needs power): only against enemy helicopters, slow to reload'),
+    'fob.modernarms.building.defense_at': ('Panzerabwehrstellungen', 'Anti-tank Posts'),
+    'fob.modernarms.building.defense_at.desc': ('2 Lenkflugkörper-Stellungen an den Seiten: gegen feindliche Fahrzeuge',
+                                                '2 guided-missile posts on the flanks: against enemy vehicles'),
+    'message.modernarms.defense.fixed': ('Fest verbaut – gehört zur Basis', 'Built in – part of the base'),
+    'message.modernarms.defense.rebuilt': ('Die Pioniere haben eine Stellung wieder aufgebaut: %s', 'The engineers have put a post up again: %s'),
+    'screen.modernarms.fob.defense': ('Verteidigung: %s von %s Stellungen einsatzbereit', 'Defences: %s of %s posts ready'),
     'message.modernarms.fob.ammo.empty': ('Munitionslager leer – Munitionsfabrik bauen und mit Schwarzpulver + Metall beschicken',
                                           'Ammo store empty – build the ammunition factory and feed it gunpowder + metal'),
     'screen.modernarms.fob.ammo': ('Munition: %s / %s (+%s in Kisten)', 'Ammo: %s / %s (+%s in crates)'),

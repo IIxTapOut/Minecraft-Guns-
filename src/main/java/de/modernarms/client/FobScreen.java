@@ -247,9 +247,15 @@ public class FobScreen extends Screen {
                             : "screen.modernarms.fob.factory.none"));
             int lowAmmo = data.getInt("ammo") + data.getInt("ammoCrates") < 30 && data.getBoolean("ammoOn") ? 0xFFFF6B6B : 0xFFC9A86A;
             g.drawString(font, ammo, left, guardsY() + 86, lowAmmo);
+            int line = guardsY() + 98;
+            if (data.getInt("defAll") > 0) {
+                int up = data.getInt("defUp"), all = data.getInt("defAll");
+                g.drawString(font, Component.translatable("screen.modernarms.fob.defense", up, all), left, line, up < all ? 0xFFFF6B6B : 0xFF8FC97A);
+                line += 12;
+            }
             if (data.getInt("damage") > 0)
                 g.drawString(font, Component.translatable("screen.modernarms.fob.damage", data.getInt("damage"), data.getInt("engineers")),
-                        left, guardsY() + 98, 0xFFFF9F43);
+                        left, line, 0xFFFF9F43);
         }
     }
 

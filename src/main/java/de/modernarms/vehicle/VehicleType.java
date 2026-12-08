@@ -437,7 +437,38 @@ public enum VehicleType {
             .weapons(VehicleWeapon.MORTAR, VehicleWeapon.MORTAR_SMOKE, VehicleWeapon.MORTAR_FLARE)
             .turretRing(new Vec3(0, 0.1, -0.25))
             .turret(new Vec3(0, 0.16, -0.25), 6f, 2.5f, 85f, -45f, 1.25)
-            .camera(4.5f).emplacement());
+            .camera(4.5f).emplacement()),
+    /**
+     * Base defence: a remote weapon station with a .50 cal on a steel pedestal. Its fire control works the gun on its
+     * own while the base is under attack (mercenaries and their light vehicles); a player can take it over.
+     */
+    DEFENSE_MG(new Builder("defense_mg").size(1.4f, 2.0f, 1.4f).health(150f).armor(0.3f, 0.6f)
+            .seats(new Vec3(0, 0.45, -1.05))
+            .weapons(VehicleWeapon.HMG)
+            .turretRing(new Vec3(0, 1.15, 0))
+            .turret(new Vec3(0, 1.62, 0.0), 9f, 6f, 60f, 15f, 1.6)
+            .camera(4f).defense()),
+    /** Base defence: close-in gun with its own radar that shoots incoming mortar bombs and rockets out of the air. */
+    DEFENSE_CRAM(new Builder("defense_cram").size(2.0f, 3.0f, 2.0f).health(200f).armor(0.3f, 0.6f)
+            .seats(new Vec3(0, 0.3, -1.45))
+            .weapons(VehicleWeapon.CRAM)
+            .turretRing(new Vec3(0, 1.2, 0))
+            .turret(new Vec3(0, 1.75, 0.1), 30f, 20f, 85f, 10f, 1.75)
+            .camera(5f).defense()),
+    /** Base defence: two pods of anti-aircraft missiles on a turntable, only for helicopters. */
+    DEFENSE_SAM(new Builder("defense_sam").size(2.4f, 2.4f, 2.0f).health(170f).armor(0.3f, 0.6f)
+            .seats(new Vec3(0, 0.3, -1.5))
+            .weapons(VehicleWeapon.SAM)
+            .turretRing(new Vec3(0, 1.1, 0))
+            .turret(new Vec3(0, 1.55, 0.0), 12f, 8f, 75f, 5f, 0.95)
+            .camera(5f).defense()),
+    /** Base defence: anti-tank missile launcher behind a steel shield, against the mercenaries' vehicles. */
+    DEFENSE_AT(new Builder("defense_at").size(1.4f, 1.6f, 1.4f).health(140f).armor(0.3f, 0.6f)
+            .seats(new Vec3(0, 0.2, -1.1))
+            .weapons(VehicleWeapon.ATGM)
+            .turretRing(new Vec3(0, 0.75, 0))
+            .turret(new Vec3(0, 1.05, 0.0), 8f, 5f, 30f, 12f, 0.85)
+            .camera(4f).defense());
 
     public final String id;
     public final boolean tracked;
@@ -513,6 +544,8 @@ public enum VehicleType {
     public final double axle, halfTrack, wheelRadius;
     /** Set down on the ground and crewed, not driven: no engine, no fuel, the seat swings round with the gun. */
     public final boolean emplacement;
+    /** Fixed base defence: built into the base, cannot be carried off or towed, has its own fire control. */
+    public final boolean defense;
     /** Engine sound pitch (the tracked vehicles share one deep diesel loop). */
     public final float enginePitch;
 
@@ -589,6 +622,7 @@ public enum VehicleType {
         mounts = b.mounts; lamp = b.lamp; lampOnTurret = b.lampOnTurret;
         cameraDistance = b.camera; axle = b.axle; halfTrack = b.halfTrack; wheelRadius = b.wheelR; enginePitch = b.enginePitch;
         emplacement = b.emplacement;
+        defense = b.defense;
         ability = b.ability; recoilLength = b.recoil; exhaust = b.exhaust; cabClearance = b.cab; podGap = b.podGap; draft = b.draft;
         boat = b.boat; paintable = !b.aircraft && !b.boat && !b.handheld && !b.remote && !b.emplacement; bowRamp = b.bowRamp;
     }
@@ -655,6 +689,7 @@ public enum VehicleType {
 
     private static final class Builder {
         final String id;
+        boolean defense;
         boolean tracked, lampOnTurret, aircraft, emplacement, fixedWing, remote, handheld, tiltrotor, rearRamp, rearGun;
         float traverseLimit;
         float width, height, length, health, armorClass, explosionFactor, turnRate, step, fuelCap, fuelUse, idle;
@@ -773,6 +808,11 @@ public enum VehicleType {
         Builder sight(Sight s, Vec3 at) { sight = s; sightPoint = at; return this; }
         /** Moves the camera of the derived sight to a hand-placed point. */
         Builder sightAt(Vec3 at) { sightPoint = at; return this; }
+        /** A fixed defence post of the base: an emplacement that stays where it was built. */
+        Builder defense() {
+            defense = true;
+            return emplacement();
+        }
         /** No engine or wheels: the seats turn with the turret. */
         Builder emplacement() {
             emplacement = true;

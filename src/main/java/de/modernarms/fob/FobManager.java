@@ -72,6 +72,8 @@ public final class FobManager {
         long nextAttack;
         /** Floodlight masts put up so far (FobLights): a mast taken down is not put up again. */
         final Set<String> masts = new LinkedHashSet<>();
+        /** Defence posts put up so far (FobDefense): one gone missing after that was destroyed and is rebuilt. */
+        final Set<String> defenses = new LinkedHashSet<>();
         /** Litres of diesel in the tank farm (FobFuel); below 0: not filled yet (a base from before diesel). */
         double diesel = -1;
         /** Whether the generators already said that the diesel has run out (said once until there is some again). */
@@ -96,6 +98,7 @@ public final class FobManager {
             if (t.contains("job")) d.job = Job.load(t.getCompound("job"));
             d.nextAttack = t.getLong("nextAttack");
             t.getList("masts", Tag.TAG_STRING).forEach(x -> d.masts.add(x.getAsString()));
+            t.getList("defenses", Tag.TAG_STRING).forEach(x -> d.defenses.add(x.getAsString()));
             d.diesel = t.contains("diesel") ? t.getDouble("diesel") : -1;
             d.dryTold = t.getBoolean("dryTold");
             d.ammo = t.contains("ammo") ? t.getDouble("ammo") : -1;
@@ -127,6 +130,9 @@ public final class FobManager {
             ListTag m = new ListTag();
             masts.forEach(x -> m.add(StringTag.valueOf(x)));
             t.put("masts", m);
+            ListTag df = new ListTag();
+            defenses.forEach(x -> df.add(StringTag.valueOf(x)));
+            t.put("defenses", df);
             t.putDouble("diesel", diesel);
             t.putBoolean("dryTold", dryTold);
             t.putDouble("ammo", ammo);
@@ -857,6 +863,9 @@ public final class FobManager {
             t.putInt("ammoCap", (int) Math.round(FobAmmo.capacity(level)));
             t.putInt("ammoCrates", FobAmmo.inCrates(level));
             t.putInt("factoryState", d.factoryState);
+            int[] def = FobDefense.status(level);
+            t.putInt("defUp", def[0]);
+            t.putInt("defAll", def[1]);
             t.putBoolean("alarm", FobAlarm.on(level));
             t.putInt("damage", FobRepair.broken(level));
             t.putInt("engineers", FobRepair.engineers(level).size());

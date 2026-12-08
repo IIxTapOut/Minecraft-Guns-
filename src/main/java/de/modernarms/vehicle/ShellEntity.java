@@ -83,7 +83,9 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** 105 mm howitzer shell from a gunship: a blast almost as big as the tank's HE round. */
         HE_105(3.4f, 26, 45f, 0.012f, 0.7f, 0, () -> ModItems.HOWITZER_SHELL_105.get()),
         /** Tactical missile: a conventional warhead far heavier than any shell, and a wide shower of fragments. */
-        BALLISTIC(7.0f, 48, 180f, 0f, 1.6f, 0, () -> ModItems.TACTICAL_MISSILE.get());
+        BALLISTIC(7.0f, 48, 180f, 0f, 1.6f, 0, () -> ModItems.TACTICAL_MISSILE.get()),
+        /** Round of the base's close-in defence gun: bursts next to incoming projectiles, harmless puff otherwise. */
+        CRAM(0f, 0, 4f, 0.004f, 0.3f, 0, () -> ModItems.AUTOCANNON_25MM.get());
 
         public final float blast;
         public final int fragments;
@@ -125,6 +127,12 @@ public class ShellEntity extends ThrowableItemProjectile {
         /** Heard whistling down for the last seconds of the flight. */
         public boolean whistles() {
             return this == HE_155 || this == MORTAR_81 || this == MORTAR_SMOKE || this == BOMB;
+        }
+
+        /** What the close-in defence gun can shoot down: bombs, rockets, missiles and grenades in flight. */
+        public boolean interceptable() {
+            return mortar() || this == ARTY || this == HE_155 || this == ROCKET_70MM || this == RPG || this == LAW || this == PZF3
+                    || this == HE_40MM || this == ATGM || this == HELLFIRE || this == BOMB;
         }
 
         /** Fired from the 81 mm tube (keeps the chunks loaded, whistles on the way down). */
@@ -291,6 +299,19 @@ public class ShellEntity extends ThrowableItemProjectile {
                 return;
             }
         }
+        if (!level().isClientSide && kind == Kind.CRAM) {
+            ShellEntity threat = interceptTarget(before);
+            if (threat != null) {
+                intercept(threat);
+                return;
+            }
+            if (life > CRAM_LIFE) {
+                // self-destruct at the end of its flight: a small grey puff high up, nothing comes down
+                if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 3, 0.1, 0.1, 0.1, 0.01);
+                discard();
+                return;
+            }
+        }
         // the RPG's warhead self-destructs after ~900 m, flak rounds burst at the end of their flight time
         if (life > (kind == Kind.AAM ? 200 : kind == Kind.HELLFIRE ? 400 : kind == Kind.ATGM ? 240 : kind == Kind.RPG ? 70 : kind == Kind.ROCKET_70MM ? 120 : kind == Kind.FLAK_35 ? 70 : 400)) {
             if (!level().isClientSide && kind.blast > 0) detonate(position());
@@ -304,6 +325,41 @@ public class ShellEntity extends ThrowableItemProjectile {
         if (level().isClientSide && life > 1) trail(before);
     }
 
+    /** Flight time of a close-in defence round before it destroys itself (ticks: some 100 blocks). */
+    public static final int CRAM_LIFE = 14;
+    /** Reach of its proximity fuze against projectiles (blocks). */
+    public static final double CRAM_REACH = 2.2;
+
+    /** An incoming projectile of the other side that this close-in defence round passed close enough to. */
+    private ShellEntity interceptTarget(Vec3 before) {
+        AABB area = getBoundingBox().expandTowards(before.subtract(position())).inflate(CRAM_REACH + 1);
+        Vec3 seg = position().subtract(before);
+        for (ShellEntity s : level().getEntitiesOfClass(ShellEntity.class, area, ShellEntity::threat)) {
+            Vec3 c = s.position();
+            double t = seg.lengthSqr() < 1e-6 ? 1 : Mth.clamp(c.subtract(before).dot(seg) / seg.lengthSqr(), 0, 1);
+            if (before.add(seg.scale(t)).distanceToSqr(c) <= CRAM_REACH * CRAM_REACH) return s;
+        }
+        return null;
+    }
+
+    /** Whether this is an incoming bomb, rocket or missile of the mercenaries (the base's close-in gun shoots those). */
+    public boolean threat() {
+        return isAlive() && kind.interceptable() && de.modernarms.fob.FobDefense.enemy(getOwner());
+    }
+
+    /** The close-in defence round bursts by the incoming projectile: both are gone, a small flash high in the air. */
+    private void intercept(ShellEntity threat) {
+        if (level() instanceof ServerLevel sl) {
+            Vec3 c = threat.position();
+            sl.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+            sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.02);
+            sl.playSound(null, c.x, c.y, c.z, ModSounds.SHELL_IMPACT.get(), SoundSource.NEUTRAL, 4f, 1.3f);
+            de.modernarms.fob.FobDefense.intercepted(sl, threat);
+        }
+        threat.discard();
+        discard();
+    }
+
     /** Proximity fuze reach (blocks from the round to the target's box). */
     public static final double PROXIMITY = 2.5;
 
@@ -315,6 +371,7 @@ public class ShellEntity extends ThrowableItemProjectile {
         for (Entity found : level().getEntities(this, area)) {
             Entity e = found instanceof PartEntity<?> pe ? pe.getParent() : found;
             if (e == owner || e == ownVehicle || !airTarget(e)) continue;
+            if (owner instanceof VehicleEntity dv && dv.type.defense && !de.modernarms.fob.FobDefense.enemy(e)) continue;
             // the closest the round came to the target on its last stretch of flight
             Vec3 c = e.getBoundingBox().getCenter(), seg = position().subtract(before);
             double t = seg.lengthSqr() < 1e-6 ? 1 : Mth.clamp(c.subtract(before).dot(seg) / seg.lengthSqr(), 0, 1);
@@ -474,6 +531,21 @@ public class ShellEntity extends ThrowableItemProjectile {
             setDeltaMovement(dir.scale(speed));
             return;
         }
+        if (!(getOwner() instanceof LivingEntity) && seekerTarget != null) {
+            // fired by a base defence post: its sight stays on the target and the missile follows the sight line
+            if (seekerTarget.isRemoved()) seekerTarget = null;
+            else {
+                Vec3 want = seekerTarget.getBoundingBox().getCenter().subtract(position());
+                if (want.lengthSqr() > 1) {
+                    want = want.normalize();
+                    double angle = Math.acos(Mth.clamp(dir.dot(want), -1, 1));
+                    double max = Math.toRadians(5);
+                    dir = angle <= max ? want : slerp(dir, want, max / angle);
+                }
+            }
+            setDeltaMovement(dir.scale(speed));
+            return;
+        }
         // the sight: the gunner's own eyes, or the camera of the drone they fly from a terminal
         VehicleEntity drone = getOwner() instanceof LivingEntity op ? VehicleEntity.droneOf(op) : null;
         Vec3 sight = drone != null ? drone.cameraPos() : getOwner() != null ? getOwner().getEyePosition() : null;
@@ -505,6 +577,11 @@ public class ShellEntity extends ThrowableItemProjectile {
                 || !super.canHitEntity(target)) return false;
         if (kind.fuse > 0) return false; // smoke grenades just fly through
         Entity owner = getOwner();
+        if (owner instanceof VehicleEntity dv && dv.type.defense) {
+            // the base's own guns: they fly past friends and their own post
+            Entity t = target instanceof PartEntity<?> part ? part.getParent() : target;
+            return t != dv && kind != Kind.CRAM && de.modernarms.fob.FobDefense.enemy(t);
+        }
         if (owner instanceof LivingEntity op && VehicleEntity.droneOf(op) != null
                 && (target instanceof PartEntity<?> part ? part.getParent() : target) == VehicleEntity.droneOf(op)) return false;
         if (owner != null && owner.isPassenger()) {
@@ -536,6 +613,12 @@ public class ShellEntity extends ThrowableItemProjectile {
         }
         if (kind == Kind.MORTAR_FLARE) {
             popFlare();
+            return;
+        }
+        if (kind == Kind.CRAM) {
+            Vec3 at = result.getLocation();
+            sl.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0.01);
+            discard();
             return;
         }
         Vec3 c = result.getLocation();
@@ -585,6 +668,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     /** What the burst does to the ground and walls (see {@link de.modernarms.world.TerrainDamage}). */
     private void terrain(ServerLevel sl, Vec3 c) {
         Entity owner = getOwner();
+        if (owner instanceof VehicleEntity dv && dv.type.defense) return; // the base's own guns leave the ground alone
         Vec3 dir = getDeltaMovement();
         switch (kind) {
             case HE_25MM, HE_30MM -> de.modernarms.world.TerrainDamage.crater(sl, c, 1.1, 2.2, this, owner);

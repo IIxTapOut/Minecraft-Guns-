@@ -95,6 +95,10 @@ public class VehicleEntity extends Entity {
     /** Tilt-rotor: the nacelles are (to be) swung forward for aeroplane flight. */
     private static final EntityDataAccessor<Boolean> TILT_FWD = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<java.util.Optional<BlockPos>> TERMINAL = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    /** Base defence: its fire control lays the gun (nobody on it), and where to. */
+    private static final EntityDataAccessor<Boolean> SENTRY = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> SENTRY_YAW = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SENTRY_PITCH = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
     /** Landing craft: ticks the bow ramp stays down. */
     private static final EntityDataAccessor<Integer> RAMP = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     /** Ticks to reload all twelve tubes (halved with the loading crane). */
@@ -260,6 +264,38 @@ public class VehicleEntity extends Entity {
         b.define(SUPPLY_OPEN, false);
         b.define(TILT_FWD, false);
         b.define(TERMINAL, java.util.Optional.empty());
+        b.define(SENTRY, false);
+        b.define(SENTRY_YAW, 0f);
+        b.define(SENTRY_PITCH, 0f);
+    }
+
+    // ------------------------------------------------------------------ base defence fire control
+
+    /** What the fire control of a base defence post is engaging (a missile it launches follows it). */
+    public Entity sentryTarget;
+
+    /** The fire control of a base defence post is working the gun. */
+    public boolean sentryActive() {
+        return type.defense && entityData.get(SENTRY);
+    }
+
+    /** The fire control lays the gun: world yaw and pitch (degrees, negative pitch = up, as a player's view). */
+    public void sentryAim(float yaw, float pitch) {
+        if (!entityData.get(SENTRY)) entityData.set(SENTRY, true);
+        entityData.set(SENTRY_YAW, yaw);
+        entityData.set(SENTRY_PITCH, pitch);
+    }
+
+    /** The fire control's trigger. */
+    public void sentryFire(boolean f) {
+        firing = f && sentryActive();
+    }
+
+    /** The fire control stands down: the gun goes back to rest. */
+    public void sentryOff() {
+        if (entityData.get(SENTRY)) entityData.set(SENTRY, false);
+        sentryTarget = null;
+        if (gunner() == null) firing = false;
     }
 
     /** Fresh vehicle from the crafting table: full health, a splash of fuel, no ammunition. */
@@ -1334,15 +1370,18 @@ public class VehicleEntity extends Entity {
         prevTurretYaw = turretYaw;
         prevGunPitch = gunPitch;
         Entity d = gunner();
-        if (d == null) {
+        boolean auto = d == null && sentryActive();
+        if (d == null && !auto) {
             // unmanned: the turret settles back to the front so every client ends up showing the same thing
             turretYaw = Mth.approachDegrees(turretYaw + getYRot() - yRotO, turretRest(), type.traverse * 0.25f);
             gunPitch = (float) approach(gunPitch, restPitch(), type.elevationSpeed);
             return;
         }
-        float wantYaw = d.getYRot();
-        float target = Mth.clamp(d.getXRot(), -type.maxElevation, type.maxDepression);
-        if (currentWeapon().artillery()) {
+        float wantYaw = auto ? entityData.get(SENTRY_YAW) : d.getYRot();
+        float target = Mth.clamp(auto ? entityData.get(SENTRY_PITCH) : d.getXRot(), -type.maxElevation, type.maxDepression);
+        if (auto) {
+            // the base defence's fire control: straight onto the bearing and elevation it computed
+        } else if (currentWeapon().artillery()) {
             if (!level().isClientSide) {
                 fireControl(d);
                 entityData.set(AIM_STATE, aimState.ordinal());
@@ -1839,7 +1878,8 @@ public class VehicleEntity extends Entity {
         if (type.fixedWing) entityData.set(THROTTLE, throttle);
         if (type.remote) tickRemote();
         mainTimer = Math.max(0f, mainTimer - 1f);
-        if (!firing || gunner() == null) shotTimer = Math.max(0f, shotTimer - 1f);
+        if (type.defense) de.modernarms.fob.FobDefense.control(this);
+        if (!firing || (gunner() == null && !sentryActive())) shotTimer = Math.max(0f, shotTimer - 1f);
         else tickWeapons();
         if (!pilotFiring || !crewed()) pilotTimer = Math.max(0f, pilotTimer - 1f);
         else tickPilotWeapon();
@@ -2015,6 +2055,8 @@ public class VehicleEntity extends Entity {
 
     /** The anti-aircraft gun's two barrels sit this far either side of the turret's centre line. */
     public static final double FLAK_BARREL_X = 1.28;
+    /** Side offset of the two missile pods of the base's anti-aircraft battery. */
+    public static final double SAM_POD_X = 0.72;
 
     /** How far the helicopter gunner's sight marks targets. */
     public static final double MARK_RANGE = 320;
@@ -2065,7 +2107,7 @@ public class VehicleEntity extends Entity {
         VehicleEntity best = null;
         double bestD = 4.5 * 4.5;
         for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, new AABB(hook, hook).inflate(5),
-                v -> v.type.emplacement && !v.isVehicle() && v.tower() == null)) {
+                v -> v.type.emplacement && !v.type.defense && !v.isVehicle() && v.tower() == null)) {
             double d = v.position().distanceToSqr(hook);
             if (d < bestD) {
                 bestD = d;
@@ -2643,8 +2685,8 @@ public class VehicleEntity extends Entity {
     }
 
     private void fire(VehicleWeapon w, LivingEntity shooter) {
-        if (!(level() instanceof ServerLevel sl) || shooter == null) return;
-        if (!bears(shooter)) return;
+        if (!(level() instanceof ServerLevel sl) || (shooter == null && !type.defense)) return;
+        if (shooter != null && !bears(shooter)) return;
         LivingEntity driver = shooter;
         boolean infinite = driver instanceof ServerPlayer sp && GunServerHandler.infiniteAmmo(sp);
         if (!infinite) setAmmo(w, getAmmo(w) - 1);
@@ -2693,6 +2735,13 @@ public class VehicleEntity extends Entity {
             Vec3 right = gunDirection().cross(new Vec3(0, 1, 0)).normalize();
             muzzle = muzzle.add(right.scale(shotsFired++ % 2 == 0 ? -FLAK_BARREL_X : FLAK_BARREL_X));
         }
+        if (w == VehicleWeapon.SAM) {
+            // out of the left and the right pod in turn; a player in the seat locks on with the view
+            Vec3 right = gunDirection().cross(new Vec3(0, 1, 0)).normalize();
+            muzzle = muzzle.add(right.scale(shotsFired++ % 2 == 0 ? -SAM_POD_X : SAM_POD_X));
+            if (driver != null) lock = ShellEntity.seekerLock(sl, driver, driver.getEyePosition(), driver.getLookAngle());
+        }
+        if (driver == null && sentryTarget != null && (w == VehicleWeapon.SAM || w == VehicleWeapon.ATGM)) lock = sentryTarget;
         Vec3 dir = GunServerHandler.applySpread(aim, spread, random);
         if (w == VehicleWeapon.ROCKETS) {
             // each rocket leaves its own tube: 4 columns x 3 rows across the face of the pod
@@ -2708,6 +2757,7 @@ public class VehicleEntity extends Entity {
             // rounds leave a flying aircraft with its speed added
             Vec3 carry = type.aircraft ? motion : Vec3.ZERO;
             ShellEntity shell = new ShellEntity(sl, driver, w.shell, muzzle, dir.scale(w.velocity).add(carry));
+            if (driver == null) shell.setOwner(this); // a base defence firing on its own
             if (lock != null) shell.lockOn(lock);
             sl.addFreshEntity(shell);
             float pitch = 0.95f + random.nextFloat() * 0.1f;
@@ -2804,7 +2854,14 @@ public class VehicleEntity extends Entity {
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
                     kick = 0.1f;
                 }
-                case AAM -> {
+                case CRAM -> {
+                    if (shotsFired++ % 3 == 0) sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.GAU8.get(), SoundSource.PLAYERS, 6f,
+                            1.25f + random.nextFloat() * 0.1f);
+                    sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 1, 0.05, 0.05, 0.05, 0.01);
+                    de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
+                    kick = 0.05f;
+                }
+                case AAM, SAM -> {
                     sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ATGM_LAUNCH.get(), SoundSource.PLAYERS, 6f, pitch * 1.2f);
                     sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.2, 0.2, 0.2, 0.02);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
@@ -2842,6 +2899,7 @@ public class VehicleEntity extends Entity {
         }
         boolean coax = w == VehicleWeapon.COAX || w == VehicleWeapon.MINIGUN || w == VehicleWeapon.DOOR_GUN;
         BulletEntity b = new BulletEntity(sl, driver, w.damage, w.armorPen, 1.5f, w.range, 0.25f);
+        if (driver == null) b.setOwner(this); // a base defence firing on its own
         b.setDiameter(coax ? 7.62f : 12.7f);
         if (w == VehicleWeapon.HMG) b.setSuppressive();
         if (shotsFired++ % (coax ? 5 : 4) == 0) b.setKind(AmmoKind.TRACER);
@@ -2852,6 +2910,9 @@ public class VehicleEntity extends Entity {
             if (shotsFired % 2 == 0) sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.GAU8.get(), SoundSource.PLAYERS, 5f,
                     1.55f + random.nextFloat() * 0.1f);
             de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
+        } else if (driver == null) {
+            sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.VEHICLE_HMG.get(), SoundSource.NEUTRAL, 7f, 0.95f + random.nextFloat() * 0.1f);
+            de.modernarms.gun.NoiseHandler.noise(sl, null, muzzle, 128);
         } else if (coax) GunServerHandler.playShotSound(sl, driver, Guns.PKM, ModSounds.shot(Guns.PKM), 4f, false,
                 0.95f + random.nextFloat() * 0.1f);
         else GunServerHandler.playShotSound(sl, driver, Guns.BARRETT_M82, ModSounds.VEHICLE_HMG.get(), 7f, false,
@@ -3280,6 +3341,10 @@ public class VehicleEntity extends Entity {
 
     private void pickUp(Player player) {
         if (isVehicle()) return;
+        if (type.defense) {
+            player.displayClientMessage(Component.translatable("message.modernarms.defense.fixed"), true);
+            return;
+        }
         if (getHealth() < maxHealth() * 0.5f) {
             player.displayClientMessage(Component.translatable("message.modernarms.vehicle.too_damaged"), true);
             return;
