@@ -1051,6 +1051,146 @@ g.muzzle = (51.0, 10.0); g.under = (32.0, 8.0); g.bore_d = 1.1
 g.mag = m110_mag
 g.support = (31.0, 7.8, 0)
 
+g = gun('p8', 194, 'pistol')
+# HK P8 (USP): polymer frame with the rail moulded in, a slab-sided slide with the long hood over the barrel
+g.b(0.4, 16.2, 8.6, 11.1, 2.15, 'black_metal')               # slide
+g.stripes(0.8, 3.4, 8.9, 10.8, 2.22, 'gunmetal', 5)           # rear serrations
+g.b(7.4, 10.4, 10.6, 11.15, 1.1, 'steel', z=0.3)             # barrel hood in the ejection port
+g.b(16.2, 16.3, 9.3, 10.1, 0.8, 'rubber')                    # muzzle bore
+g.b(15.2, 15.8, 11.1, 11.5, 0.45, 'black_metal')             # front sight
+g.b(15.35, 15.65, 11.2, 11.52, 0.47, 'white')
+g.b(0.9, 2.0, 11.1, 11.65, 0.5, 'black_metal', z=0.55)       # rear sight
+g.b(0.9, 2.0, 11.1, 11.65, 0.5, 'black_metal', z=-0.55)
+g.b(9.0, 15.6, 7.5, 8.6, 2.05, 'polymer')                    # dust cover with the moulded rail
+g.stripes(10.2, 15.2, 7.35, 7.52, 1.75, 'rubber', 3)
+g.b(0.8, 9.0, 7.4, 8.6, 2.25, 'polymer')                     # frame
+g.b(6.1, 10.2, 5.5, 6.0, 1.0, 'polymer')                     # large trigger guard
+g.b(9.7, 10.4, 5.5, 7.5, 1.0, 'polymer')
+g.b(7.5, 8.1, 6.1, 7.4, 0.5, 'polymer')                      # trigger
+g.b(1.0, 5.4, 0.5, 7.5, 2.55, 'polymer', tilt=-22.5, pivot=(3.4, 7.5))   # grip
+g.stripes(1.4, 5.0, 1.5, 6.5, 2.6, 'rubber', 4, gap=0.6)     # stippling bands
+g.b(1.1, 5.3, 0.1, 0.6, 2.35, 'black_metal', tilt=-22.5, pivot=(3.4, 7.5), mag=True)   # mag base
+g.b(1.5, 4.9, 0.6, 7.3, 1.95, 'black_metal', tilt=-22.5, pivot=(3.4, 7.5), only=True)
+g.b(-0.5, 0.6, 9.4, 10.6, 0.7, 'black_metal', tilt=-22.5, pivot=(0.0, 9.4))   # hammer
+g.b(4.0, 6.5, 8.3, 8.8, 2.35, 'black_metal')                 # decocking lever / safety
+g.b(8.2, 9.4, 8.2, 8.7, 2.3, 'black_metal')                  # slide stop
+g.sight = (1.45, 11.4, 0); g.grip = (3.3, 4.4)
+g.muzzle = (16.3, 9.7); g.bore_d = 0.8
+g.mag = (1.1, 5.3, 0.1, 2.35, 0, -22.5, (3.4, 7.5))
+g.support = (4.5, 3.5, -2.2)
+g.rail = (6.5, 11.1, 0)
+
+g = gun('g95', 914, 'rifle')
+# HK G95A1 (HK416 A7): AR layout with a short-stroke piston, long slotted rail, RAL 8000 furniture
+g.b(0.0, 6.5, 6.4, 11.3, 2.0, 'tan')                         # adjustable stock
+g.b(0.0, 0.5, 6.4, 11.3, 2.1, 'rubber')
+g.b(0.8, 5.5, 5.8, 6.8, 1.6, 'tan')
+g.b(1.0, 5.6, 11.3, 11.8, 1.5, 'tan')                        # cheek piece
+g.round(4.0, 11.0, 9.9, 1.45, 'black_metal')                 # buffer tube
+g.b(10.0, 24.0, 9.5, 11.8, 2.2, 'black_metal')               # upper receiver
+g.b(10.0, 40.0, 11.8, 12.3, 1.6, 'black_metal')              # continuous top rail
+g.stripes(10.3, 39.7, 12.2, 12.32, 1.65, 'rubber', 30)
+g.b(11.0, 22.0, 7.6, 9.5, 2.1, 'tan')                        # lower receiver (coated)
+g.b(17.0, 21.0, 5.5, 7.6, 2.0, 'tan')                        # flared mag well
+g.b(12.0, 14.8, 2.0, 7.6, 2.0, 'tan', tilt=-22.5, pivot=(13.4, 7.6))   # grip
+g.b(14.5, 18.0, 6.2, 6.6, 0.8, 'black_metal')                # guard
+g.b(15.3, 15.8, 6.6, 7.6, 0.4, 'steel')
+g.b(9.5, 11.0, 11.2, 11.8, 1.6, 'black_metal')               # charging handle
+g.b(24.0, 40.0, 8.4, 11.8, 2.5, 'black_metal')               # HKey rail
+g.stripes(24.6, 39.4, 8.5, 11.6, 2.56, 'gunmetal', 8)
+g.b(24.0, 40.0, 8.0, 8.4, 1.6, 'black_metal')                # bottom rail
+g.round(40.0, 46.5, 10.0, 0.95, 'black_metal')               # barrel
+g.round(46.5, 49.0, 10.0, 1.2, 'black_metal')                # flash hider
+g.stripes(46.8, 48.8, 9.4, 10.6, 1.25, 'rubber', 3)
+g.b(10.6, 12.0, 12.3, 13.6, 1.2, 'black_metal')              # folding rear sight
+g.b(10.9, 11.7, 13.0, 13.35, 0.3, 'rubber')
+g.b(38.6, 39.8, 12.3, 13.6, 1.2, 'black_metal')              # folding front sight
+g.b(39.0, 39.4, 13.4, 14.0, 0.3, 'black_metal')
+g95_mag = g.chain(19.0, 5.6, 3.4, 1.6, [(5.6, 0), (1.2, 22.5)], 'tan', mag=True)   # slightly curved magazine
+g.b(17.4, 20.6, 5.5, 7.4, 1.5, 'tan', only=True)
+g.b(15.0, 19.0, 10.0, 10.8, 0.4, 'gunmetal', z=1.15)         # ejection port cover
+g.b(18.5, 19.5, 10.4, 11.0, 0.6, 'black_metal', z=1.3)       # forward assist
+g.b(2.0, 38.0, 8.3, 8.45, 0.3, 'od_green', z=1.3)            # sling
+g.sight = (11.3, 13.2, 0); g.grip = (13.4, 4.8); g.rail = (17.0, 12.3, 0)
+g.muzzle = (49.0, 10.0); g.under = (31.0, 8.0); g.bore_d = 1.1
+g.mag = g95_mag
+g.support = (30.0, 7.8, 0)
+
+g = gun('g28', 1082, 'sniper')
+# HK G28: the HK417 made into a marksman rifle - long rail, heavy barrel, scope in a one-piece mount, RAL 8000
+g.b(0.0, 7.0, 6.0, 11.4, 2.1, 'tan')                         # adjustable stock
+g.b(0.0, 0.5, 6.0, 11.4, 2.2, 'rubber')
+g.b(1.0, 6.0, 11.4, 12.2, 1.7, 'tan')                        # cheek riser
+g.b(0.8, 5.0, 5.4, 6.4, 1.6, 'tan')                          # monopod knob
+g.round(5.0, 11.0, 9.9, 1.5, 'black_metal')                  # buffer tube
+g.b(10.0, 25.0, 9.4, 11.9, 2.5, 'black_metal')               # upper receiver
+g.b(10.0, 42.0, 11.9, 12.4, 1.6, 'black_metal')              # top rail
+g.stripes(10.3, 41.7, 12.3, 12.42, 1.65, 'rubber', 32)
+g.b(11.0, 23.0, 7.4, 9.4, 2.3, 'tan')                        # lower receiver
+g.b(17.0, 21.5, 5.4, 7.4, 2.2, 'tan')                        # mag well
+g.b(12.0, 14.8, 1.8, 7.4, 2.0, 'tan', tilt=-22.5, pivot=(13.4, 7.4))  # grip
+g.b(14.5, 18.0, 6.0, 6.4, 0.8, 'black_metal')
+g.b(15.3, 15.8, 6.4, 7.4, 0.4, 'steel')
+g.b(9.5, 11.0, 11.3, 11.9, 1.6, 'black_metal')               # charging handle
+g.b(25.0, 42.0, 8.2, 11.9, 2.7, 'black_metal')               # long rail handguard
+g.stripes(25.6, 41.4, 8.3, 11.7, 2.76, 'gunmetal', 10)
+g.b(25.0, 42.0, 7.8, 8.2, 1.6, 'black_metal')
+g.round(42.0, 52.0, 10.0, 1.05, 'black_metal')               # heavy barrel
+g.round(52.0, 55.0, 10.0, 1.35, 'black_metal')               # muzzle brake
+g.stripes(52.3, 54.7, 9.3, 10.7, 1.4, 'rubber', 3)
+g28_mag = g.chain(19.25, 5.5, 3.6, 1.9, [(4.4, 0)], 'tan', mag=True)   # 20 round box
+g.b(15.0, 19.5, 9.9, 10.7, 0.4, 'gunmetal', z=1.35)          # ejection port
+g.b(13.5, 23.0, 12.4, 13.3, 1.6, 'black_metal')              # one-piece scope mount
+g.round(12.0, 27.0, 14.3, 1.3, 'black_metal')                # scope tube
+g.round(25.0, 30.5, 14.3, 2.1, 'black_metal')                # objective bell
+g.round(10.0, 13.5, 14.3, 1.8, 'black_metal')                # eyepiece
+g.b(17.6, 19.0, 14.9, 16.1, 1.0, 'black_metal')              # turrets
+g.b(17.6, 19.0, 13.7, 14.8, 0.9, 'black_metal', z=1.1)
+g.b(30.5, 30.58, 13.3, 15.3, 1.8, 'glass')
+g.b(9.92, 10.0, 13.6, 15.0, 1.4, 'glass')
+g.b(36.0, 42.0, 6.6, 7.8, 0.35, 'black_metal', z=0.7)        # folded bipod legs
+g.b(36.0, 42.0, 6.6, 7.8, 0.35, 'black_metal', z=-0.7)
+g.sight = (10.0, 14.3, 0); g.grip = (13.4, 4.6)
+g.muzzle = (55.0, 10.0); g.under = (33.0, 7.8); g.bore_d = 1.1
+g.mag = g28_mag
+g.support = (32.0, 7.6, 0)
+
+g = gun('mg5', 1220, 'lmg')
+# HK MG5 (HK121): belt-fed 7.62x51, polymer stock, rail on the feed cover, carry handle over the barrel, bipod
+g.b(0.0, 9.0, 5.8, 11.0, 2.1, 'polymer')                     # stock
+g.b(0.0, 0.6, 5.8, 11.0, 2.2, 'rubber')
+g.b(1.5, 7.0, 11.0, 11.6, 1.7, 'polymer')                    # cheek rest
+g.b(2.0, 7.5, 5.2, 5.8, 1.4, 'polymer')
+g.b(9.0, 27.0, 7.4, 11.6, 2.6, 'black_metal')                # receiver
+g.b(13.0, 25.0, 11.6, 12.7, 2.4, 'black_metal')              # feed cover
+g.b(13.5, 25.0, 12.7, 13.2, 1.6, 'black_metal')              # rail on the cover
+g.stripes(13.8, 24.8, 13.1, 13.22, 1.65, 'rubber', 10)
+g.b(12.5, 15.3, 2.0, 7.4, 2.1, 'polymer', tilt=-22.5, pivot=(13.9, 7.4))  # grip
+g.b(15.0, 18.4, 5.6, 6.1, 0.9, 'black_metal')
+g.b(15.8, 16.3, 6.1, 7.4, 0.4, 'steel')
+g.b(17.0, 23.0, 1.2, 7.4, 3.0, 'od_green', z=-0.4, mag=True)  # belt box (pouch)
+g.b(17.5, 22.5, 0.9, 1.3, 2.8, 'od_green', z=-0.4, mag=True)
+g.b(20.0, 22.0, 7.4, 10.6, 0.6, 'brass', z=-1.6, mag=True)   # belt going in
+g.b(27.0, 34.0, 7.6, 10.8, 2.4, 'polymer')                   # handguard
+g.stripes(27.4, 33.6, 7.7, 10.6, 2.46, 'black_metal', 5)
+g.round(27.0, 40.0, 8.2, 1.0, 'black_metal')                 # gas cylinder
+g.round(27.0, 50.0, 9.6, 1.05, 'black_metal')                # quick-change barrel
+g.b(30.0, 30.6, 10.1, 12.2, 0.45, 'black_metal')             # carry handle
+g.b(34.4, 35.0, 10.1, 12.2, 0.45, 'black_metal')
+g.b(29.6, 35.4, 12.2, 12.8, 0.6, 'black_metal')
+g.b(46.2, 47.2, 10.1, 12.6, 0.6, 'black_metal')              # front sight
+g.b(46.55, 46.85, 12.6, 13.3, 0.25, 'black_metal')
+g.b(23.2, 24.4, 13.2, 14.2, 1.2, 'black_metal')              # rear sight
+g.b(23.4, 24.2, 13.7, 14.0, 1.25, 'rubber')
+g.round(50.0, 52.5, 9.6, 1.25, 'black_metal')                # flash hider
+g.stripes(50.3, 52.2, 8.9, 10.3, 1.3, 'rubber', 3)
+g.b(38.0, 48.0, 7.2, 7.7, 0.35, 'black_metal', z=0.65)       # folded bipod
+g.b(38.0, 48.0, 7.2, 7.7, 0.35, 'black_metal', z=-0.65)
+g.b(3.0, 44.0, 7.0, 7.15, 0.3, 'od_green', z=1.4)            # sling
+g.sight = (23.8, 14.0, 0); g.grip = (13.9, 5.0); g.rail = (19.0, 13.2, 0)
+g.muzzle = (52.5, 9.6); g.bore_d = 1.2
+g.support = (30.5, 7.4, 0)
+
 g = gun('rpg7', 1300, 'launcher')
 g.round(0.0, 3.6, 10.0, 3.2, 'black_metal')                  # flared venturi
 g.round(3.6, 5.4, 10.0, 2.5, 'black_metal')
@@ -1171,6 +1311,42 @@ g.b(2.0, 36.0, 8.4, 8.55, 0.3, 'od_green', z=1.4)             # sling
 g.sight = (17.2, 15.9, 0); g.grip = (14.3, 4.6)
 g.muzzle = (38.2, 12.35); g.bore_d = 2.6
 g.support = (30.1, 6.0, 0); g.port = (21.0, 10.2, 0)
+
+g = gun('pzf3', 1200, 'launcher')
+# Panzerfaust 3: the reusable firing and sighting unit with its grips clamped on a disposable launch tube, the
+# fat 110 mm warhead (with its extended standoff probe) sticking out in front
+g.round(0.0, 30.0, 10.0, 2.9, 'od_green')                    # launch tube
+g.round(0.0, 0.6, 10.0, 3.1, 'black_metal')                  # rear cap ring
+g.round(0.0, 0.15, 10.0, 2.5, 'rubber')
+g.round(14.8, 15.4, 10.0, 3.05, 'black_metal')               # clamp bands
+g.round(25.4, 26.0, 10.0, 3.05, 'black_metal')
+g.b(14.0, 25.0, 11.4, 12.4, 2.0, 'od_green')                 # firing unit on top of the tube
+g.b(15.0, 24.0, 12.4, 13.0, 1.6, 'od_green')
+g.b(15.5, 21.0, 13.0, 15.0, 1.3, 'black_metal', z=-1.5)      # sight housing (left)
+g.round(14.5, 15.5, 14.0, 1.2, 'rubber', z=-1.5)             # eye cup
+g.b(21.0, 21.08, 13.3, 14.8, 1.1, 'glass', z=-1.5)
+g.b(16.2, 19.0, 4.2, 8.6, 1.6, 'polymer', tilt=-22.5, pivot=(17.6, 8.6))   # trigger grip
+g.b(15.6, 21.0, 8.6, 9.2, 1.4, 'od_green')                   # grip bracket
+g.b(19.0, 21.6, 6.6, 7.0, 0.8, 'od_green')                   # trigger guard
+g.b(21.2, 21.6, 6.6, 8.6, 0.8, 'od_green')
+g.b(19.6, 20.1, 7.0, 8.4, 0.45, 'steel')                     # trigger
+g.b(24.0, 26.4, 4.4, 8.6, 1.5, 'polymer')                    # front grip
+g.b(22.0, 27.0, 8.4, 8.8, 1.3, 'od_green')
+g.b(5.0, 12.0, 6.6, 8.6, 1.0, 'od_green')                    # folding shoulder support
+g.b(5.0, 5.6, 6.0, 8.6, 1.6, 'rubber')
+g.b(2.0, 28.0, 8.45, 8.6, 0.3, 'od_green', z=1.6)            # sling
+# the round: warhead in front of the tube (the "magazine": a fresh tube comes with a fresh warhead)
+g.round(30.0, 32.0, 10.0, 2.4, 'tan', mag=True)              # tail boom
+g.round(32.0, 33.2, 10.0, 3.6, 'tan', mag=True)
+g.round(33.2, 38.6, 10.0, 4.4, 'tan', mag=True)              # 110 mm warhead body
+g.round(38.6, 40.2, 10.0, 3.4, 'tan', mag=True)              # ogive
+g.round(40.2, 41.2, 10.0, 2.2, 'tan', mag=True)
+g.round(41.2, 46.4, 10.0, 0.9, 'steel', mag=True)            # extended standoff probe
+g.round(46.2, 46.8, 10.0, 1.2, 'black_metal', mag=True)      # probe tip
+g.round(35.0, 35.5, 10.0, 4.5, 'black_metal', mag=True)      # marking band
+g.sight = (14.6, 14.0, -1.5); g.grip = (17.6, 6.4)
+g.muzzle = (30.0, 10.0); g.bore_d = 2.2
+g.support = (25.2, 6.6, 0); g.mag_dir = (1.0, 0.0)
 
 # ------------------------------------------------------------------ attachment geometry (gun-space, relative)
 SUPPRESSOR_LEN = 6.0
@@ -1336,7 +1512,9 @@ GUN_SLOTS = {
     'aug': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'remington_870': ['OPTIC', 'MAGAZINE', 'SIDE'],
     'benelli_m4': ['OPTIC', 'MAGAZINE', 'SIDE'], 'svd': ['MUZZLE', 'MAGAZINE', 'UNDERBARREL'], 'm24': ['MUZZLE', 'UNDERBARREL'],
     'barrett_m82': ['UNDERBARREL'], 'sw_686': [], 'double_barrel': [], 'mosin_nagant': ['MUZZLE'], 'm249': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'], 'pkm': ['OPTIC', 'UNDERBARREL'],
-    'rpg7': [], 'm72_law': [], 'm320': [], 'm32': [],
+    'rpg7': [], 'm72_law': [], 'm320': [], 'm32': [], 'pzf3': [],
+    'p8': ['OPTIC', 'MUZZLE', 'MAGAZINE', 'SIDE'], 'g95': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
+    'g28': ['MUZZLE', 'UNDERBARREL'], 'mg5': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'SIDE'],
     'mp7': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'ak74': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
     'g36': ['MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'], 'scar_h': ['OPTIC', 'MUZZLE', 'UNDERBARREL', 'MAGAZINE', 'SIDE'],
     'spas_12': ['OPTIC', 'MAGAZINE', 'SIDE'], 'awm': ['MUZZLE', 'UNDERBARREL'],
@@ -1835,6 +2013,11 @@ def build_small():
                                Part(6.5, 10.5, 2.6, 5.4, 2.8, 'od_green', roll=True),
                                Part(10.5, 13.0, 2.8, 5.2, 2.4, 'od_green'), Part(13.0, 14.6, 3.3, 4.7, 1.4, 'od_green'),
                                Part(14.6, 15.8, 3.7, 4.3, 0.6, 'steel'), Part(7.0, 7.5, 2.25, 5.75, 3.45, 'black_metal')])
+    small_model('rocket_pzf3', [Part(0.0, 9.0, 2.6, 5.4, 2.8, 'od_green'), Part(0.01, 8.99, 2.8, 5.2, 2.4, 'od_green', roll=True),
+                                Part(0.0, 0.5, 2.5, 5.5, 2.9, 'black_metal'), Part(9.0, 10.0, 2.7, 5.3, 2.6, 'tan'),
+                                Part(10.0, 13.0, 2.2, 5.8, 3.6, 'tan'), Part(10.0, 13.0, 2.5, 5.5, 3.0, 'tan', roll=True),
+                                Part(13.0, 14.0, 2.9, 5.1, 2.2, 'tan'), Part(14.0, 15.8, 3.75, 4.25, 0.5, 'steel'),
+                                Part(11.0, 11.4, 2.15, 5.85, 3.65, 'black_metal')])
     small_model('rocket_66mm', [Part(1.0, 9.0, 3.5, 4.5, 1.0, 'gunmetal'), Part(0.6, 1.4, 2.6, 5.4, 0.2, 'steel'),
                                 Part(0.6, 1.4, 3.9, 4.1, 2.8, 'steel'), Part(9.0, 13.0, 2.8, 5.2, 2.4, 'od_green'),
                                 Part(9.0, 13.0, 3.0, 5.0, 2.0, 'od_green', roll=True), Part(13.0, 14.6, 3.3, 4.7, 1.4, 'od_green'),

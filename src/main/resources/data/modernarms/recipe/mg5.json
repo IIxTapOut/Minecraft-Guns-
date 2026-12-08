@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRH",
+    "IGX",
+    " Z "
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "H": {
+      "item": "modernarms:heavy_barrel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_lmg"
+    }
+  },
+  "result": {
+    "id": "modernarms:mg5",
+    "count": 1
+  },
+  "group": "guns"
+}

@@ -75,6 +75,11 @@ Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
 | **Stufe 3** | | | | | | |
 | HK MP5SD6 | MP, integrierter Schalldämpfer | 9×19 mm | 4,1 | 700 | 30 | 285 |
 | Knight's M110 SASS | Präzisionsgewehr (halbautomatisch) | 7,62×51 mm | 11 | 180 | 20 | 780 |
+| **Bundeswehr** | | | | | | |
+| HK P8 | Pistole | 9×19 mm | 5 | 420 (halbaut.) | 15 | 360 |
+| HK G95A1 (HK416) | Sturmgewehr | 5,56×45 mm | 6,2 | 800 | 30 | 890 |
+| HK G28 | Präzisionsgewehr (halbautomatisch) | 7,62×51 mm | 11,5 | 170 | 20 | 790 |
+| HK MG5 | MG | 7,62×51 mm | 8 | 720 | 120 (Gurt) | 820 |
 
 Die Stufe-2-Waffen haben jeweils eine eigene Nische:
 * **MP7**: kleines, schnelles 4,6-mm-Geschoss mit 50 % Rüstungsdurchschlag, kaum Rückstoß, 40-Schuss-Magazin im Griff.
@@ -91,6 +96,17 @@ Stufe 3:
   Wird mit einem Schalldämpfer als Bauteil gebaut (MP-Bauplan).
 * **M110**: halbautomatisches 7,62×51-Präzisionsgewehr mit 20-Schuss-Magazin und festem 6×-Zielfernrohr –
   schneller in der Schussfolge als die Repetierer, etwas weniger Schaden als die SWD pro Treffer (Präzisions-Bauplan).
+
+Bundeswehr (die Soldaten tragen sie auch: Schützen das G95, MG-Schützen das MG5, Scharfschützen das G28):
+* **P8**: die Dienstpistole, etwas schwächer als die Glock, 15 Schuss, ohne Bauplan
+  (`Eisen Eisen kurzer Lauf` / ` Abzug Polymerschaft`).
+* **G95A1**: das neue Sturmgewehr (HK416 mit sandfarbener Ausstattung) – alle fünf Aufsatzplätze, ruhig und
+  zuverlässig, etwas mehr Schaden als das M4 (Gewehr-Bauplan; `Polymerschaft Gehäuse Lauf` / `Gas Farbstoff Gas`).
+* **G28**: Präzisionsgewehr der Bundeswehr, festes Zielfernrohr 7×, 20 Schuss, etwas mehr Schaden als das M110
+  (Präzisions-Bauplan; `Polymerschaft Gehäuse langer Lauf` / `Fernrohr Gas Farbstoff`).
+* **MG5**: Nachfolger des MG3 – 7,62×51 aus 120er-Gurt, schwerer als M249 und PKM, trifft dafür härter
+  (LMG-Bauplan; `Polymerschaft Gehäuse schwerer Lauf` / `Eisen Gas Eisenblock`).
+* **Panzerfaust 3** – siehe Panzerabwehr.
 
 Schaden in Lebenspunkten (2 = 1 Herz). Ein voll gespannter Bogen macht ca. 6.
 
@@ -288,9 +304,10 @@ Gegen Fahrzeuge helfen Gewehre kaum (ab Panzerklasse „leicht“ prallen Kugeln
 | **RPG-7** | PG-7V Rakete (Stapel 8) | Hohlladung 85 mm, Raketenmotor beschleunigt nach dem Abschuss, PGO-7-Optik 2,7×, 4 s Nachladen | Holzschaft, langer Lauf, Visier / Abzug, Eisen |
 | **M72 LAW** | kommt geladen | 66-mm-Hohlladung, Einwegrohr: nach dem Schuss weggeworfen | Eisen, 66-mm-Rakete, Eisen / Haken |
 | **HK M320** | 40-mm-Granate (Stapel 32) | Granatwerfer im Bogen, Splitter-Sprengladung gegen Gruppen, kein Rückstrahl | Eisen, kurzer Lauf, Abzug / Polymerschaft |
+| **Panzerfaust 3** | 110-mm-Gefechtskopf (Stapel 8; `TNT Kupfer TNT` / `Eisen Schwarzpulver Eisen` / ` Eisen ` → 2) | Die Panzerabwehrwaffe der Bundeswehr: ungelenkt, schwerer als die PG-7V (schlägt tiefer durch und reißt einen größeren Krater), flache Flugbahn bis gut 300 m, Optik 3×, 5 s Nachladen (Gefechtskopf aufstecken), Rückstrahl wie beim RPG | Fernrohr, Glasscheibe, Eisen / Polymerschaft, Abzug |
 | **M32A1 MGL** | 40-mm-Granate | Trommelwerfer mit 6 Schuss: so schnell wie du abdrückst, Reflexvisier 1,4×, Trommel wird Granate für Granate nachgeladen | Polymerschaft, Uhr, kurzer Lauf / Eisen, Abzug, Eisen |
 
-* **Rückstrahl:** RPG und LAW blasen hinten einen Feuerstrahl heraus. Wer bis 6,5 Blöcke hinter dir steht,
+* **Rückstrahl:** RPG, Panzerfaust und LAW blasen hinten einen Feuerstrahl heraus. Wer bis 6,5 Blöcke hinter dir steht,
   wird verletzt und weggeschleudert. Steht eine Wand direkt hinter dir, prallt der Strahl zurück und trifft dich selbst.
 * Raketen treffen Fahrzeuge mit voller Panzerabwehr-Wirkung. Ein Kampfpanzer hält mehrere RPG-Treffer aus,
   Geländewagen und Schützenpanzer deutlich weniger. **Gitter- und Reaktivpanzerung** schwächen Raketen ab.
@@ -700,6 +717,7 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **Transporthubschrauber UH-60** | 11 (2 Piloten, Türschütze, 8 in der Kabine), Piloten geschützt | 2 Tür-MGs 7,62 mm (links und rechts) | 220 | leicht | 90 % | 360 l |
 | **MRAP** | 6 (Fahrer, Schütze an der Waffenstation, 4 hinten), alle geschützt | Waffenstation: .50 BMG und 40-mm-Granatwerfer | 170 | leicht | 40 % | 120 l |
 | **Spähwagen Fennek** | 3, geschützt | Waffenstation: 40-mm-Granatwerfer und .50 BMG | 110 | leicht | 60 % | 90 l |
+| **Waffenträger Wiesel 1** (Kette) | 2 (Fahrer, Schütze), geschützt | 20-mm-Maschinenkanone im offenen Turm | 120 | leicht | 65 % | 80 l |
 | **Radpanzer Stryker MGS** (8×8) | 3, geschützt | 105-mm-Kanone (AP oder HE), koaxiales MG | 220 (260 mit Gitter) | mittel | 50 % (40 %) | 170 l |
 | **Flakpanzer Gepard** | 3, geschützt | 35-mm-Zwillingsflak mit Annäherungszünder | 260 | mittel | 40 % | 180 l |
 | **Panzerhaubitze 2000** | 5 (Fahrer, Richtschütze, 3 im Turm), geschützt | 155-mm-Haubitze, Flach- oder Steilfeuer | 300 | mittel | 40 % | 220 l |
@@ -828,6 +846,9 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   Bau: `Panzerplatte Glasscheibe Panzerplatte` / `Rad Motor Rad` / `Panzerplatte Bauplan Panzerplatte`.
 * **Spähwagen Fennek:** klein, schnell (knapp 50 km/h) und sparsam, mit Sensormast (siehe Fähigkeiten).
   Bau: `Panzerplatte Fernrohr Panzerplatte` / `Rad Motor Rad` / ` Bauplan `.
+* **Waffenträger Wiesel 1:** der kleinste Kettenpanzer der Bundeswehr – passt in jede Halle (auch Stufe 1),
+  ist flink, wendig und sparsam, aber nur leicht gepanzert. Die Maschinenkanone sitzt erhöht über dem Heck.
+  Bau: `Panzerplatte schwerer Lauf Panzerplatte` / `Kette Motor Kette` / ` Bauplan `.
 * **Stryker MGS:** 8×8-Radpanzer, die vorderen zwei Achsen lenken. Er verschießt dieselben AP- und HE-Granaten
   wie der Kampfpanzer, ist auf der Straße deutlich schneller, aber nur mittel gepanzert.
   Bau: `Panzerplatte Kanonenrohr Panzerplatte` / `Rad Motor Rad` / `Rad Bauplan Rad`.
@@ -1123,6 +1144,7 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 | UH-60 | Täuschkörperwerfer | am Heck, wie beim Kampfhubschrauber |
 | MRAP / Fennek / Stryker / Gepard | Nebelwurfanlage | wie beim Kampfpanzer |
 | MRAP | Suchscheinwerfer | auf dem Dach |
+| Wiesel | Nebelwurfanlage / Tarnnetz | wie beim Kampfpanzer |
 | Fennek / Gepard | Tarnnetz | wie beim Kampfpanzer |
 | Stryker MGS | Gitterpanzerung | +40 Lebenspunkte, Raketen zünden am Gitter, −20 % Explosionsschaden |
 | Panzerhaubitze / M270 | Feuerleitrechner | halbe Streuung |

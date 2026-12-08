@@ -534,6 +534,29 @@ public class VehicleGameTests {
         });
     }
 
+    @GameTest(template = RANGE, timeoutTicks = 260)
+    public static void panzerfaustHitsHarderThanTheRpg(GameTestHelper h) {
+        backstop(h);
+        VehicleEntity tank = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 7.5), 90f);
+        ServerPlayer p = gunner(h, "pzf3", new Vec3(4.5, 2, 1.5), 0f);
+        p.getInventory().setItem(1, new ItemStack(ModItems.ROCKET_PZF3.get(), 2));
+        float hp = tank.getHealth();
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            tick(p);
+            if (t[0] == 12) pull(p, true);
+            if (t[0] == 13) pull(p, false);
+            if (t[0] == 30) h.assertTrue(hp - tank.getHealth() >= 120f, "the 110 mm warhead goes deeper than the PG-7V: " + (hp - tank.getHealth()));
+            if (t[0] == 32) de.modernarms.gun.GunServerHandler.handleAction(p, de.modernarms.network.GunActionPayload.Action.RELOAD, true);
+            if (t[0] == 32 + de.modernarms.gun.Guns.PZF3.reloadTicks() + 4) {
+                h.assertTrue(de.modernarms.gun.GunHelper.data(p.getMainHandItem()).ammo() == 1, "a new warhead on the tube");
+                h.assertTrue(p.getInventory().countItem(ModItems.ROCKET_PZF3.get()) == 1, "one warhead used");
+                h.succeed();
+            }
+        });
+    }
+
     @GameTest(template = RANGE, timeoutTicks = 100)
     public static void backblastHurtsWhoeverIsBehind(GameTestHelper h) {
         backstop(h);

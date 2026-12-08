@@ -263,6 +263,30 @@ def stage2():
             save(f'shot/{gid}_{i}', x)
 
 
+def stage4():
+    """Bundeswehr guns: P8, G95, G28, MG5 (the Panzerfaust 3 uses the RPG's launch)."""
+    v = [0.985, 1.0, 1.015]
+    G = {}
+    glock = shot('glock', 0, 1.1)
+    # P8: a 9 mm like the Glock, the heavier slide makes it a touch lower and rounder
+    G['p8'] = [master(shelf(pitch(glock, 0.95 * r), 180, 2), length=1.0, decay=0.22) for r in v]
+    m4 = shot('m4a1', 0, 1.6)
+    # G95: 5.56 from a 14.5 inch barrel: the M4's crack with a fuller low end and a longer tail
+    G['g95'] = [master(shelf(tail(pitch(m4, 0.95 * r), 0.6, 0.3, lp=5000, seed=110 + i), 160, 2), length=1.3, decay=0.2)
+                for i, r in enumerate(v)]
+    # G28: 7.62x51 marksman: the M110's mix, a little deeper and with more boom
+    sn = loudest_shots('sniper', 3, gap=0.5)
+    G['g28'] = [master(shelf(tail(mix((pitch(m4, 0.82 * v[i]), 0.6), (pitch(shot('sniper', o, 1.5), 0.99), 0.85)), 0.95, 0.3,
+                                  lp=3000, seed=120 + i), 140, 4), length=1.7, drive=1.35, decay=0.42) for i, o in enumerate(sn)]
+    # MG5: belt-fed 7.62x51: heavier than the M249, cleaner than the PKM
+    af = loudest_shots('auto_fire', 3, gap=0.15)
+    G['mg5'] = [master(shelf(tail(pitch(shot('auto_fire', o, 0.24), 0.9), 0.75, 0.45, seed=130 + i), 140, 3), length=0.95, decay=0.2)
+                for i, o in enumerate(af)]
+    for gid, xs in G.items():
+        for i, x in enumerate(xs, 1):
+            save(f'shot/{gid}_{i}', x)
+
+
 def stage3():
     """Third wave: the M110 marksman rifle (the MP5SD always uses the suppressed pistol sound)."""
     v = [0.985, 1.0, 1.015]
@@ -693,6 +717,9 @@ def main():
         return
     if sys.argv[1:] == ['stage2']:
         stage2()
+        return
+    if sys.argv[1:] == ['stage4']:
+        stage4()
         return
     if sys.argv[1:] == ['stage3']:
         stage3()

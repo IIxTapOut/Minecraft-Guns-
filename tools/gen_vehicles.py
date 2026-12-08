@@ -2442,6 +2442,63 @@ def fennek():
     return root, Painter('fennek', 'nato')
 
 
+def wiesel():
+    """Wiesel 1: tiny tracked weapons carrier - low boxy hull, engine front right, driver front left, 20 mm cannon
+    on a raised open mount over the rear."""
+    root = Part('root')
+    body = root.child('body')
+    running_gear(root, body, 0.6, 0.9, [-0.78, -0.12, 0.54], 0.21, 0.23,
+                 drive=(1.32, 0.47, 0.2), idler=(-1.42, 0.38, 0.19), rear_drive=False)
+    body.b(-0.6, 0.6, 0.2, 0.74, -1.62, 1.3, 'paint')                 # lower hull between the tracks
+    body.b(-0.92, 0.92, 0.72, 1.12, -1.78, 0.95, 'armor')             # upper hull over the tracks
+    body.beam('glacis', -0.92, 0.92, (0.95, 1.12), (1.62, 0.74), 0.08, 'armor')
+    body.beam('nose', -0.6, 0.6, (1.62, 0.76), (1.5, 0.26), 0.08, 'armor')
+    body.sym(0.6, 0.92, 0.72, 0.77, 0.95, 1.78, 'paint')              # front mudguards
+    body.b(-0.92, 0.92, 0.72, 1.12, -1.8, -1.78, 'armor')             # rear plate
+    # driver's hatch with periscopes front left, engine deck with grilles front right
+    body.b(-0.75, -0.15, 1.12, 1.17, 0.25, 0.85, 'paint')
+    for i in range(3):
+        x = -0.68 + i * 0.18
+        body.b(x, x + 0.12, 1.12, 1.2, 0.85, 0.9, 'glass')
+    for i in range(5):
+        z = 0.2 + i * 0.14
+        body.b(0.12, 0.82, 1.12, 1.14, z, z + 0.07, 'black')
+    body.b(0.7, 0.82, 0.8, 1.0, 0.95, 1.05, 'dark')                   # exhaust pot
+    body.sym(0.55, 0.78, 0.86, 0.98, 1.4, 1.44, 'light')              # headlights on the glacis
+    body.sym(0.6, 0.74, 0.8, 0.86, 1.43, 1.46, 'amber')
+    body.sym(0.62, 0.82, 0.95, 1.05, -1.82, -1.8, 'redlight')
+    body.b(-0.9, -0.86, 1.12, 2.3, -1.6, -1.56, 'dark')               # antenna
+    body.sym(0.92, 1.0, 0.85, 1.1, -1.5, -0.4, 'can')                 # stowage bins on the sides
+    body.b(-0.5, 0.5, 1.12, 1.26, -1.75, -1.3, 'canvas')              # tarp and kit on the rear deck
+    body.b(0.45, 0.75, 1.12, 1.32, -1.75, -1.45, 'can')               # jerry can
+    body.sym(0.35, 0.55, 0.22, 0.32, 1.45, 1.6, 'dark')               # towing eyes
+    # gun mount: a ring on the roof, a pedestal and the cannon on top, open to the sky
+    tc = (0, 1.15, -0.55)
+    tur = root.child('turret', tc)
+    tur.b(-0.42, 0.42, 1.12, 1.2, -0.95, -0.15, 'paint')              # ring
+    tur.b(-0.18, 0.18, 1.2, 1.5, -0.7, -0.35, 'armor')                # pedestal
+    tur.b(-0.4, -0.18, 1.2, 1.56, -0.75, -0.2, 'armor')               # gunner's shield, left
+    tur.b(-0.42, -0.38, 1.56, 1.7, -0.6, -0.35, 'glass')              # sight
+    gp = (0, 1.62, -0.35)
+    gun = tur.child('gun', gp)
+    gun.b(-0.13, 0.13, 1.5, 1.76, -0.85, 0.05, 'armor')               # cannon cradle and receiver
+    gun.b(0.13, 0.38, 1.48, 1.72, -0.75, -0.2, 'dark')                # ammunition box
+    gun.b(-0.08, 0.08, 1.76, 1.82, -0.7, -0.1, 'dark')
+    rec = gun.child('recoil', gp)
+    rec.cyl_z('ac_barrel', 0, 1.63, 1.05, 0.035, 2.0, 'dark', n=4)
+    rec.cyl_z('ac_jacket', 0, 1.63, 0.22, 0.06, 0.35, 'dark', n=4)
+    rec.b(-0.06, 0.06, 1.57, 1.69, 2.0, 2.12, 'dark')                 # muzzle brake
+    rec.b(-0.07, 0.07, 1.6, 1.66, 2.02, 2.1, 'black')
+    # ---- upgrades
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_deck', -0.92, 0.92, 1.26, -1.78, -1.0, 11, drape=0.3)
+    camo_net(camo, 'camo_front', -0.92, 0.92, 1.14, 0.3, 0.95, 12, drape=0.25)
+    smoke = root.child('upg_smoke')
+    smoke_dischargers(smoke, -0.8, 1.12, 0.1, -1, 'smk_l')
+    smoke_dischargers(smoke, 0.8, 1.12, -0.1, 1, 'smk_r')
+    return root, Painter('wiesel', 'nato')
+
+
 def stryker_mgs():
     """Stryker MGS: 8x8 hull with sloped nose, low unmanned turret with a 105 mm gun and autoloader bustle."""
     root = Part('root')
@@ -3809,7 +3866,7 @@ def ac130():
 VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck, 'missile_truck': missile_truck,
             'supply_truck': supply_truck,
             'attack_helicopter': helicopter, 'little_bird': little_bird, 'transport_helicopter': transport_helicopter, 'hmg_tripod': hmg_tripod, 'mortar': mortar,
-            'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard,
+            'mrap': mrap, 'fennek': fennek, 'stryker_mgs': stryker_mgs, 'gepard': gepard, 'wiesel': wiesel,
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
             'predator': predator, 'fpv_drone': fpv_drone, 'v22': v22, 'a10': a10, 'f35': f35,
             'eurofighter': eurofighter, 'b21': b21, 'ac130': ac130}

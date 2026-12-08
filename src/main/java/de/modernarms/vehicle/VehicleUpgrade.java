@@ -80,6 +80,8 @@ public enum VehicleUpgrade {
     /** Camouflage net: hard to spot while it stands still. */
     FENNEK_CAMO(VehicleType.FENNEK, 0, "camo_net", List.of("upg_camo")),
     FENNEK_SMOKE(VehicleType.FENNEK, 1, "smoke_launcher", List.of("upg_smoke")),
+    WIESEL_CAMO(VehicleType.WIESEL, 0, "camo_net", List.of("upg_camo")),
+    WIESEL_SMOKE(VehicleType.WIESEL, 1, "smoke_launcher", List.of("upg_smoke")),
     /** Slat cage: rockets and missiles burst on the bars. */
     STRYKER_SLAT(VehicleType.STRYKER_MGS, 0, "slat_armor", List.of("upg_slat"), 40f, 0f, 0.8f),
     STRYKER_SMOKE(VehicleType.STRYKER_MGS, 1, "smoke_launcher", List.of("upg_smoke")),

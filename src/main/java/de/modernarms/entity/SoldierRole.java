@@ -17,13 +17,13 @@ import java.util.List;
  * </ul>
  */
 public enum SoldierRole {
-    RIFLEMAN(8, List.of("m4a1", "g36", "aug", "scar_h"), 30, 0.30, 0.8f, AttachmentType.ACOG, AttachmentType.RED_DOT),
-    MACHINE_GUNNER(14, List.of("m249"), 40, 0.27, 1.0f, AttachmentType.BIPOD),
-    MARKSMAN(14, List.of("m24", "m110"), 26, 0.30, 0.35f, AttachmentType.VARIABLE_SCOPE),
+    RIFLEMAN(8, List.of("m4a1", "g36", "g95", "aug", "scar_h"), 30, 0.30, 0.8f, AttachmentType.ACOG, AttachmentType.RED_DOT),
+    MACHINE_GUNNER(14, List.of("m249", "mg5"), 40, 0.27, 1.0f, AttachmentType.BIPOD),
+    MARKSMAN(14, List.of("m24", "m110", "g28"), 26, 0.30, 0.35f, AttachmentType.VARIABLE_SCOPE),
     MEDIC(10, List.of("mp5", "mp7", "mp5sd"), 30, 0.32, 0.9f, AttachmentType.RED_DOT),
-    ANTI_TANK(16, List.of("m4a1", "ak74"), 32, 0.29, 0.85f, AttachmentType.RED_DOT),
+    ANTI_TANK(16, List.of("m4a1", "g95"), 32, 0.29, 0.85f, AttachmentType.RED_DOT),
     ENGINEER(12, List.of("spas_12", "remington_870", "benelli_m4"), 32, 0.30, 0.9f),
-    RADIO(15, List.of("m4a1", "g36"), 30, 0.30, 0.8f, AttachmentType.ACOG, AttachmentType.RED_DOT);
+    RADIO(15, List.of("m4a1", "g36", "g95"), 30, 0.30, 0.8f, AttachmentType.ACOG, AttachmentType.RED_DOT);
 
     /** Price in emeralds. */
     public final int cost;

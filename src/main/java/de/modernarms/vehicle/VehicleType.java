@@ -180,6 +180,18 @@ public enum VehicleType {
             .camera(10f).wheels(2.0, 1.31, 0.3).tracked().engine(0.85f).ability(Ability.RADAR)
             .exhaust(new Vec3(0.7, 1.15, -3.45))),
     /**
+     * Wiesel 1: the airborne troops' tiny tracked weapons carrier - fast and nimble, thinly armoured, a 20 mm
+     * autocannon on an open mount over the back. Driver in front, the commander works the gun.
+     */
+    WIESEL(new Builder("wiesel").size(1.9f, 1.85f, 3.6f).health(120f).armor(0.45f, 0.65f)
+            .drive(0.62, 0.016, 0.05, 4.2f, 1.1f).fuel(80f, 0.0045f, 0.0004f)
+            .seats(new Vec3(-0.38, 0.5, 0.7), new Vec3(0.0, 0.85, -0.55)).enclosed(2).gunner(1)
+            .weapons(VehicleWeapon.AUTOCANNON)
+            .turretRing(new Vec3(0, 1.15, -0.55))
+            .turret(new Vec3(0, 1.62, -0.35), 6f, 3f, 45f, 8f, 2.3)
+            .camera(6.5f).wheels(1.2, 0.76, 0.22).tracked().engine(1.15f).recoil(0.08f)
+            .exhaust(new Vec3(0.75, 0.95, 0.9))),
+    /**
      * Self-propelled 155 mm howitzer: a tracked hull with a big turret at the back. Fires low-angle (up to about 320
      * blocks) or high-angle over cover, one heavy shell every few seconds, aimed from the map view.
      */

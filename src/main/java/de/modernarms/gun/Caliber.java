@@ -23,6 +23,8 @@ public enum Caliber {
     PG7("PG-7V 85 mm", "rocket_pg7"),
     /** M72 LAW rocket: only used to build new launchers, the tube is thrown away after the shot. */
     R66("66 mm", "rocket_66mm"),
+    /** Panzerfaust 3 round: a fresh launch tube with its 110 mm tandem warhead, clamped under the reusable sight. */
+    PZF3("110 mm Panzerfaust 3", "rocket_pzf3"),
     /** Low velocity 40 mm grenade (M320, vehicle Mk 19). */
     G40("40x46 mm", "grenade_40mm");
 
@@ -43,6 +45,7 @@ public enum Caliber {
             case C50BMG -> 12.9f;
             case PG7 -> 85f;
             case R66 -> 66f;
+            case PZF3 -> 110f;
             case G40 -> 40f;
         };
     }
@@ -61,6 +64,6 @@ public enum Caliber {
 
     /** Rockets and grenades: fired as explosive projectiles, not bullets. */
     public boolean explosive() {
-        return this == PG7 || this == R66 || this == G40;
+        return this == PG7 || this == R66 || this == PZF3 || this == G40;
     }
 }

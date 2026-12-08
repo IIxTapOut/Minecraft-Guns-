@@ -24,7 +24,9 @@ import java.util.List;
  * you carry in green, what is missing in red) and a button to build it - paid from the inventory, up at once.
  */
 public class FobScreen extends Screen {
-    private static final int ROW = 40, PER_PAGE = 5, W = 380;
+    private static final int ROW = 40, W = 380;
+    /** Rows below the list: the page line, the help line, the guard, attack and alarm rows and the status lines. */
+    private static final int BELOW = 30 + 14 + 24 + 24 + 20 + 26;
     private static final String[] INTENSITY = {"light", "normal", "heavy", "extreme"};
     private final BlockPos table;
     private final CompoundTag data;
@@ -37,7 +39,7 @@ public class FobScreen extends Screen {
         this.data = data;
         ListTag l = data.getList("b", Tag.TAG_COMPOUND);
         for (int i = 0; i < l.size(); i++) rows.add(l.getCompound(i));
-        this.page = Math.max(0, Math.min(page, pages() - 1));
+        this.page = Math.max(0, page);
     }
 
     /** Opens the menu, or refreshes it in place (same page) if it is already open. */
@@ -48,12 +50,17 @@ public class FobScreen extends Screen {
     }
 
     private int pages() {
-        return Math.max(1, (rows.size() + PER_PAGE - 1) / PER_PAGE);
+        return Math.max(1, (rows.size() + perPage() - 1) / perPage());
+    }
+
+    /** Buildings on a page: five, fewer in a small window so the lines below stay on the screen. */
+    private int perPage() {
+        return Math.max(2, Math.min(5, (height - 40 - BELOW) / ROW));
     }
 
     private int top() {
         // the rows, the page line, the help line, the guard row, the attack row and the alarm row below them
-        return Math.max(36, (height - (PER_PAGE * ROW + 30 + 14 + 24 + 24 + 20 + 26)) / 2 + 12);
+        return Math.max(36, (height - (perPage() * ROW + BELOW)) / 2 + 12);
     }
 
     private int left() {
@@ -62,9 +69,10 @@ public class FobScreen extends Screen {
 
     @Override
     protected void init() {
+        page = Math.min(page, pages() - 1);
         int left = left(), top = top();
-        for (int k = 0; k < PER_PAGE; k++) {
-            int i = page * PER_PAGE + k;
+        for (int k = 0; k < perPage(); k++) {
+            int i = page * perPage() + k;
             if (i >= rows.size()) break;
             CompoundTag r = rows.get(i);
             int state = r.getInt("state");
@@ -120,7 +128,7 @@ public class FobScreen extends Screen {
             addRenderableWidget(al);
         }
         if (pages() > 1) {
-            int y = top + PER_PAGE * ROW + 4;
+            int y = top + perPage() * ROW + 4;
             Button prev = Button.builder(Component.literal("<"), b -> {
                 page--;
                 rebuildWidgets();
@@ -138,7 +146,7 @@ public class FobScreen extends Screen {
 
     /** The row of the guard buttons, under the help line. */
     private int guardsY() {
-        return top() + PER_PAGE * ROW + (pages() > 1 ? 30 : 6) + 14;
+        return top() + perPage() * ROW + (pages() > 1 ? 30 : 6) + 14;
     }
 
     private static Item item(String id) {
@@ -176,8 +184,8 @@ public class FobScreen extends Screen {
                 : data.getBoolean("busy") ? Component.translatable("screen.modernarms.fob.busy")
                 : Component.translatable("screen.modernarms.fob.state", data.getInt("baseY"));
         g.drawCenteredString(font, sub, width / 2, top - 17, 0xFF9FCF9F);
-        for (int k = 0; k < PER_PAGE; k++) {
-            int i = page * PER_PAGE + k;
+        for (int k = 0; k < perPage(); k++) {
+            int i = page * perPage() + k;
             if (i >= rows.size()) break;
             CompoundTag r = rows.get(i);
             int y = top + k * ROW, state = r.getInt("state");
@@ -204,9 +212,9 @@ public class FobScreen extends Screen {
             }
         }
         if (pages() > 1)
-            g.drawCenteredString(font, (page + 1) + " / " + pages(), width / 2, top + PER_PAGE * ROW + 10, 0xFFCCCCCC);
+            g.drawCenteredString(font, (page + 1) + " / " + pages(), width / 2, top + perPage() * ROW + 10, 0xFFCCCCCC);
         g.drawCenteredString(font, Component.translatable("screen.modernarms.fob.help"), width / 2,
-                top + PER_PAGE * ROW + (pages() > 1 ? 30 : 6), 0xFF999999);
+                top + perPage() * ROW + (pages() > 1 ? 30 : 6), 0xFF999999);
         if (data.getBoolean("founded")) {
             g.drawString(font, Component.translatable("screen.modernarms.fob.guards", data.getInt("guards"), data.getInt("posts")),
                     left, guardsY() + 6, 0xFFE8C547);

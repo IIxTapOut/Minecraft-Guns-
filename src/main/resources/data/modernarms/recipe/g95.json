@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRB",
+    "GDG",
+    " Z "
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "R": {
+      "item": "modernarms:receiver"
+    },
+    "B": {
+      "item": "modernarms:barrel"
+    },
+    "G": {
+      "item": "modernarms:gas_system"
+    },
+    "D": {
+      "item": "minecraft:black_dye"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_rifle"
+    }
+  },
+  "result": {
+    "id": "modernarms:g95",
+    "count": 1
+  },
+  "group": "guns"
+}

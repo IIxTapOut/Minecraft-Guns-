@@ -50,6 +50,8 @@ public class ShellEntity extends ThrowableItemProjectile {
         HELLFIRE(3.2f, 16, 160f, 0f, 2.6f, 0, () -> ModItems.HELLFIRE_MISSILE.get()),
         /** RPG-7 rocket: shaped charge that beats tank armour, the motor kicks in after a few metres. */
         RPG(2.2f, 8, 120f, 0.012f, 1.6f, 0, () -> ModItems.ROCKET_PG7.get()),
+        /** Panzerfaust 3: 110 mm tandem charge with a standoff probe - beats reactive armour and walls alike, no motor. */
+        PZF3(2.6f, 8, 150f, 0.010f, 1.9f, 0, () -> ModItems.ROCKET_PZF3.get()),
         /** M72 rocket: lighter shaped charge, still enough for a tank's flank. */
         LAW(1.8f, 6, 90f, 0.012f, 1.25f, 0, () -> ModItems.ROCKET_66MM.get()),
         /** Smoke grenade from a vehicle discharger: bursts into a smoke screen after a short flight. */
@@ -107,12 +109,12 @@ public class ShellEntity extends ThrowableItemProjectile {
 
         /** Rockets and missiles: what slat armour is made for. */
         public boolean rocket() {
-            return this == ATGM || this == HELLFIRE || this == RPG || this == LAW || this == ROCKET_70MM || this == AAM;
+            return this == ATGM || this == HELLFIRE || this == RPG || this == LAW || this == PZF3 || this == ROCKET_70MM || this == AAM;
         }
 
         /** Shaped charges and penetrators: what reactive armour is made for. */
         public boolean antiTank() {
-            return this == AP_120 || this == HE_120 || this == ATGM || this == HELLFIRE || this == RPG || this == LAW;
+            return this == AP_120 || this == HE_120 || this == ATGM || this == HELLFIRE || this == RPG || this == LAW || this == PZF3;
         }
 
         /** Indirect fire: flies further than the simulation distance, so it keeps the chunks along its path loaded. */
@@ -334,7 +336,7 @@ public class ShellEntity extends ThrowableItemProjectile {
     private void trail(Vec3 before) {
         Vec3 now = position();
         switch (kind()) {
-            case ATGM, RPG, LAW, ARTY, ROCKET_70MM -> {
+            case ATGM, RPG, LAW, PZF3, ARTY, ROCKET_70MM -> {
                 level().addParticle(ParticleTypes.FLAME, before.x, before.y, before.z, 0, 0, 0);
                 for (int i = 0; i < 3; i++) {
                     Vec3 p = before.lerp(now, i / 3.0);
@@ -591,6 +593,10 @@ public class ShellEntity extends ThrowableItemProjectile {
             case LAW -> {
                 de.modernarms.world.TerrainDamage.punch(sl, c, dir, 2.2, 7, this, owner);
                 de.modernarms.world.TerrainDamage.crater(sl, c, 1.0, 2.5, this, owner);
+            }
+            case PZF3 -> {
+                de.modernarms.world.TerrainDamage.punch(sl, c, dir, 3.6, 11, this, owner);
+                de.modernarms.world.TerrainDamage.crater(sl, c, 1.3, 2.8, this, owner);
             }
             case RPG -> {
                 de.modernarms.world.TerrainDamage.punch(sl, c, dir, 3.0, 9, this, owner);

@@ -44,6 +44,13 @@ public final class Guns {
             .armorPen(0.20f).zoom(1.15f).aimTicks(4).slots()
             .volume(5f).knockback(0.1f).build());
 
+    /** HK P8 (USP): the Bundeswehr's service pistol, 15 rounds of 9 mm, a light and soft-shooting polymer frame. */
+    public static final GunStats P8 = add(GunStats.builder("p8", PISTOL, C9X19)
+            .damage(5f).rpm(420).mag(15).modes(SEMI).velocity(360)
+            .recoil(1.8f, 0.5f).spread(2.3f, 0.55f).reload(30, 8).range(32)
+            .armorPen(0.10f).zoom(1.15f).aimTicks(3).slots(OPTIC, MUZZLE, MAGAZINE, SIDE)
+            .volume(3f).build());
+
     // ---------------- SMGs ----------------
     public static final GunStats MP5 = add(GunStats.builder("mp5", SMG, C9X19)
             .damage(4.5f).rpm(800).mag(30).modes(SEMI, BURST, AUTO).velocity(400)
@@ -99,6 +106,12 @@ public final class Guns {
             .armorPen(0.35f).zoom(1.3f).aimTicks(6).volume(5f).build());
 
     /** HK G36: light polymer rifle with its built-in 3x carry handle optic. */
+    /** HK G95A1 (HK416 A7): the Bundeswehr's new rifle - short-stroke piston, 14.5 inch barrel, runs clean and steady. */
+    public static final GunStats G95 = add(GunStats.builder("g95", RIFLE, C556)
+            .damage(6.2f).rpm(800).mag(30).modes(SEMI, AUTO).velocity(890)
+            .recoil(1.05f, 0.45f).spread(3.8f, 0.22f).reload(52, 12).range(85)
+            .armorPen(0.32f).zoom(1.35f).aimTicks(6).volume(5f).build());
+
     public static final GunStats G36 = add(GunStats.builder("g36", RIFLE, C556)
             .damage(6f).rpm(750).mag(30).modes(SEMI, BURST, AUTO).velocity(920)
             .recoil(1.0f, 0.4f).spread(3.0f, 0.3f).reload(48, 12).range(75)
@@ -171,6 +184,13 @@ public final class Guns {
             .headshot(2.0f).armorPen(0.85f).scope(10f).aimTicks(14).slots(UNDERBARREL)
             .movePenalty(0.25f).volume(9f).knockback(0.4f).build());
 
+    /** HK G28: the HK417 built as a designated marksman rifle, semi-automatic 7.62x51, 20 rounds, long and steady. */
+    public static final GunStats G28 = add(GunStats.builder("g28", SNIPER, C762X51)
+            .damage(11.5f).rpm(170).mag(20).modes(SEMI).velocity(790)
+            .recoil(2.8f, 0.8f).spread(5.0f, 0.07f).reload(58, 14).range(140)
+            .headshot(2.0f).armorPen(0.55f).scope(7f).aimTicks(10).slots(MUZZLE, UNDERBARREL)
+            .movePenalty(0.06f).volume(6f).knockback(0.12f).build());
+
     /** Accuracy International AWM in .338 Lapua: bolt action, flattest and longest reaching rifle short of the .50. */
     public static final GunStats AWM = add(GunStats.builder("awm", SNIPER, C338LM)
             .damage(21f).rpm(40).mag(5).modes(SEMI).velocity(936)
@@ -192,6 +212,16 @@ public final class Guns {
             .recoil(2.0f, 0.6f).spread(3.0f, 0.45f).reload(1, 0).range(250)
             .armorPen(0f).zoom(1.4f).aimTicks(8).slots()
             .movePenalty(0.04f).volume(8f).knockback(0f).disposable().build());
+
+    /**
+     * Panzerfaust 3: the sight and firing unit is kept, each round comes in its own launch tube with a 110 mm tandem
+     * warhead that is clamped on - heavier and slower to handle than the RPG, but it beats any armour.
+     */
+    public static final GunStats PZF3 = add(GunStats.builder("pzf3", LAUNCHER, Caliber.PZF3)
+            .damage(0f).rpm(20).mag(1).modes(SEMI).velocity(152)
+            .recoil(2.2f, 0.6f).spread(3.2f, 0.4f).reload(100, 0).range(320)
+            .armorPen(0f).scope(3f).aimTicks(12).slots()
+            .movePenalty(0.1f).volume(8f).knockback(0f).build());
 
     /** M320: stand-alone 40 mm grenade launcher, lobs grenades in an arc. */
     public static final GunStats M320 = add(GunStats.builder("m320", LAUNCHER, G40)
@@ -229,6 +259,13 @@ public final class Guns {
             .recoil(1.5f, 0.7f).spread(4.5f, 0.8f).reload(85, 15).range(80)
             .armorPen(0.30f).zoom(1.3f).aimTicks(8).slots(OPTIC, MUZZLE, UNDERBARREL, SIDE)
             .movePenalty(0.12f).volume(5.5f).knockback(0.08f).build());
+
+    /** HK MG5: the Bundeswehr's general purpose machine gun - belt-fed 7.62x51, steady and controllable. */
+    public static final GunStats MG5 = add(GunStats.builder("mg5", LMG, C762X51)
+            .damage(8f).rpm(720).mag(120).modes(AUTO).velocity(820)
+            .recoil(1.3f, 0.7f).spread(5.2f, 1.2f).reload(130, 0).range(100)
+            .armorPen(0.55f).zoom(1.3f).aimTicks(10).slots(OPTIC, MUZZLE, UNDERBARREL, SIDE)
+            .movePenalty(0.2f).volume(6f).knockback(0.08f).build());
 
     private Guns() {}
 

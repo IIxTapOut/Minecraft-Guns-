@@ -31,6 +31,11 @@
     "modernarms:rpk",
     "modernarms:m32",
     "modernarms:mp5sd",
-    "modernarms:m110"
+    "modernarms:m110",
+    "modernarms:p8",
+    "modernarms:g95",
+    "modernarms:g28",
+    "modernarms:mg5",
+    "modernarms:pzf3"
   ]
 }

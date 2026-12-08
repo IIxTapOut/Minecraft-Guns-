@@ -65,6 +65,16 @@
         ]
       }
     },
+    "g95": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:g95"
+          }
+        ]
+      }
+    },
     "scar_h": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -84,6 +94,7 @@
       "aug",
       "ak74",
       "g36",
+      "g95",
       "scar_h"
     ]
   ]

@@ -50,7 +50,7 @@ public final class FobRepair {
     public static final int INTERVAL = 10;
     /** Blocks an engineer puts back per interval, how close he must be, how long he tries to reach a spot. */
     public static final int PER_ROUND = 2;
-    public static final double REACH = 5.5;
+    public static final double REACH = 5.5, FAR_REACH = 11;
     public static final int GIVE_UP = 600;
     /** At most this many broken blocks are remembered. */
     public static final int MAX = 8192;
@@ -61,7 +61,8 @@ public final class FobRepair {
 
     private static final class Task {
         BlockPos spot;
-        long since;
+        /** When it last got on (or was sent to a new spot); when it was sent to this one. */
+        long since, asked;
         Before before;
     }
 
@@ -151,18 +152,24 @@ public final class FobRepair {
             }
             t.spot = spot;
             t.since = now;
+            t.asked = now;
             s.orderHold(standAt(level, spot));
         }
-        if (s.distanceToSqr(Vec3.atCenterOf(t.spot)) > REACH * REACH) {
-            if (now - t.since > GIVE_UP) {
-                SKIP.put(t.spot, now + GIVE_UP * 4L);
-                t.spot = BlockPos.ZERO;
+        double reach = REACH, dist = Math.sqrt(s.distanceToSqr(Vec3.atCenterOf(t.spot)));
+        if (dist > REACH) {
+            // stuck short of it (a wall, a ring of HESCO in the way): close enough is good enough, he climbs or leans over
+            if (s.getNavigation().isDone() && dist < FAR_REACH && now - t.asked > 40) reach = dist + 1.5;
+            else {
+                if (now - t.since > GIVE_UP) {
+                    SKIP.put(t.spot, now + GIVE_UP * 4L);
+                    t.spot = BlockPos.ZERO;
+                }
+                return;
             }
-            return;
         }
         // in reach: put back what is near, lowest first (walls stand on something)
         for (int k = 0; k < PER_ROUND; k++) {
-            BlockPos p = nearestNear(d, s.blockPosition(), REACH);
+            BlockPos p = nearestNear(d, s.blockPosition(), reach);
             if (p == null) break;
             BlockState want = d.damage.get(p);
             Item stock = take(level, want);

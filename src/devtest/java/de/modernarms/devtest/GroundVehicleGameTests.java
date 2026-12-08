@@ -62,7 +62,7 @@ public class GroundVehicleGameTests {
     @GameTest(template = RANGE)
     public static void everyVehicleGetsTheSightItsTurretCallsFor(GameTestHelper h) {
         var expected = new java.util.EnumMap<VehicleType, VehicleType.Sight>(VehicleType.class);
-        for (VehicleType t : new VehicleType[]{VehicleType.TANK, VehicleType.IFV, VehicleType.STRYKER_MGS, VehicleType.GEPARD,
+        for (VehicleType t : new VehicleType[]{VehicleType.TANK, VehicleType.IFV, VehicleType.STRYKER_MGS, VehicleType.GEPARD, VehicleType.WIESEL,
                 VehicleType.PZH2000, VehicleType.AAV}) expected.put(t, VehicleType.Sight.GUNNER);
         for (VehicleType t : new VehicleType[]{VehicleType.MRAP, VehicleType.FENNEK, VehicleType.HELICOPTER, VehicleType.AC130})
             expected.put(t, VehicleType.Sight.CAMERA);

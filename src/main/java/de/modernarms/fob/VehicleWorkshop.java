@@ -133,7 +133,7 @@ public final class VehicleWorkshop {
 
     /** Hall level a vehicle needs: tracked or heavy ones need the extended hall with its crane. */
     public static int levelFor(VehicleType t) {
-        return buildsHere(t) && (t.tracked || t.maxHealth >= 200) ? 2 : 1;
+        return buildsHere(t) && (t.tracked && t.maxHealth >= 150 || t.maxHealth >= 200) ? 2 : 1;
     }
 
     /** Room a vehicle takes: along its nose, across, and up. Rotors and wings count, not just the fuselage. */

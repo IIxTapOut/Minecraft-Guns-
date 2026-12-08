@@ -15,7 +15,8 @@ def write(path, obj):
 GUNS = ['glock_17', 'm1911', 'desert_eagle', 'mp5', 'uzi', 'p90', 'ak47', 'm4a1', 'aug',
         'remington_870', 'benelli_m4', 'svd', 'm24', 'barrett_m82', 'm249', 'pkm',
         'sw_686', 'double_barrel', 'mosin_nagant', 'rpg7', 'm72_law', 'm320',
-        'mp7', 'ak74', 'g36', 'scar_h', 'spas_12', 'awm', 'rpk', 'm32', 'mp5sd', 'm110']
+        'mp7', 'ak74', 'g36', 'scar_h', 'spas_12', 'awm', 'rpk', 'm32', 'mp5sd', 'm110',
+        'p8', 'g95', 'g28', 'mg5', 'pzf3']
 
 # ------------------------------------------------------------------ recipes
 def shaped(name, pattern, keys, result, count=1, group=None):
@@ -89,11 +90,17 @@ gun_recipes = {
     # stage 3: the MP5SD needs a suppressor for its barrel, the M110 a scope on top of the 7.62 rifle parts
     'mp5sd':         (['PRS', ' U '], {'P': PS, 'R': R, 'S': SB, 'U': M('suppressor')}),
     'm110':          (['PRL', 'SGI'], {'P': PS, 'R': R, 'L': LB, 'S': SG, 'G': GS, 'I': I}),
+    # Bundeswehr: P8 like a pistol, G95 and G28 on the AR pattern, the MG5 belt-fed, the Panzerfaust's sight unit
+    'p8':            (['IIS', ' TP'], {'I': I, 'S': SB, 'T': M('trigger_group'), 'P': PS}),
+    'g95':           (['PRB', 'GDG'], {'P': PS, 'R': R, 'B': B, 'G': GS, 'D': D}),
+    'g28':           (['PRL', 'SGD'], {'P': PS, 'R': R, 'L': LB, 'S': SG, 'G': GS, 'D': D}),
+    'mg5':           (['PRH', 'IGX'], {'P': PS, 'R': R, 'H': HB, 'I': I, 'G': GS, 'X': X}),
+    'pzf3':          (['SGI', 'PT '], {'S': SG, 'G': 'minecraft:glass_pane', 'I': I, 'P': PS, 'T': M('trigger_group')}),
 }
 # blueprints (kept when crafting) gate everything but the simple pistols and the pump shotgun
-BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'mp7', 'mp5sd', 'benelli_m4', 'spas_12'], 'rifle': ['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h'],
-              'marksman': ['svd', 'm24', 'm110', 'barrett_m82', 'awm'], 'lmg': ['m249', 'pkm', 'rpk', 'hmg_tripod'],
-              'launcher': ['rpg7', 'm72_law', 'm320', 'm32', 'mortar'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
+BLUEPRINTS = {'smg': ['mp5', 'uzi', 'p90', 'mp7', 'mp5sd', 'benelli_m4', 'spas_12'], 'rifle': ['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'g95', 'scar_h'],
+              'marksman': ['svd', 'm24', 'm110', 'g28', 'barrett_m82', 'awm'], 'lmg': ['m249', 'pkm', 'rpk', 'mg5', 'hmg_tripod'],
+              'launcher': ['rpg7', 'm72_law', 'pzf3', 'm320', 'm32', 'mortar'], 'armor': ['tank', 'ifv', 'rocket_truck', 'attack_helicopter']}
 GUN_BLUEPRINT = {g: b for b, gs in BLUEPRINTS.items() for g in gs}
 for gun, (pat, keys) in gun_recipes.items():
     if gun in GUN_BLUEPRINT:
@@ -234,7 +241,7 @@ def snd(name, files, subtitle):
                     'sounds': [{'name': f'{MOD}:{f}', 'attenuation_distance': 16} for f in files]}
 for g in GUNS:
     # the M32 shares the M320's files, the MP5SD only ever sounds suppressed
-    src_ = {'m32': 'm320', 'mp5sd': 'suppressed_pistol'}.get(g, g)
+    src_ = {'m32': 'm320', 'mp5sd': 'suppressed_pistol', 'pzf3': 'rpg7'}.get(g, g)
     snd(f'{g}_shot', [f'shot/{src_}_{i}' for i in range(1, 4)], 'shot')
 # the M32 fires the same 40 mm 'bloop' as the M320, a touch deeper from the longer barrel
 for s_ in sounds['m32_shot']['sounds']: s_['pitch'] = 0.92
@@ -270,6 +277,7 @@ names_de = {
     'rpg7': 'RPG-7', 'm72_law': 'M72 LAW', 'm320': 'HK M320', 'm32': 'Milkor M32A1 MGL',
     'mp7': 'HK MP7A1', 'ak74': 'AK-74M', 'g36': 'HK G36', 'scar_h': 'FN SCAR-H', 'spas_12': 'Franchi SPAS-12',
     'awm': 'Accuracy International AWM', 'rpk': 'RPK', 'mp5sd': 'HK MP5SD6', 'm110': 'Knight\'s M110 SASS',
+    'p8': 'HK P8', 'g95': 'HK G95A1 (HK416)', 'g28': 'HK G28', 'mg5': 'HK MG5', 'pzf3': 'Panzerfaust 3',
 }
 ammo_names = {
     'ammo_9mm': '9×19mm', 'ammo_45acp': '.45 ACP', 'ammo_357': '.357 Magnum', 'ammo_50ae': '.50 AE', 'ammo_57x28': '5,7×28mm',
@@ -374,6 +382,7 @@ def lang(de):
                         'armor': ('Panzerfahrzeuge', 'Armoured Vehicles')}.items():
         L[f'item.{MOD}.blueprint_{b}'] = t('Bauplan: ' + dn, 'Blueprint: ' + en)
     L[f'item.{MOD}.rocket_pg7'] = t('PG-7V Rakete (RPG-7)', 'PG-7V Rocket (RPG-7)')
+    L[f'item.{MOD}.rocket_pzf3'] = t('Panzerfaust-3-Patrone (Rohr mit 110-mm-Gefechtskopf)', 'Panzerfaust 3 round (tube with 110 mm warhead)')
     L[f'item.{MOD}.rocket_66mm'] = t('66-mm-Rakete (M72)', '66 mm Rocket (M72)')
     L[f'tooltip.{MOD}.warhead.pg7'] = t('Hohlladung: durchschlägt Panzer, Explosion + Splitter. Treibsatz zündet nach wenigen Metern',
                                        'Shaped charge: defeats tank armour, blast + fragments. Rocket motor ignites after a few metres')
@@ -551,8 +560,8 @@ ADV += [
      'Bewaffnet', 'Armed', 'Besorge dir eine Schusswaffe', 'Get your hands on a gun', False),
     ('blueprint', 'first_gun', 'blueprint_rifle', 'task', {'b': has(f'#{MOD}:blueprints')}, None, 0,
      'Geheime Pläne', 'Classified', 'Finde oder kaufe einen Bauplan', 'Find or buy a blueprint', False),
-    ('assault_rifle', 'blueprint', 'm4a1', 'task', {g: has(M(g)) for g in ('ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h')},
-     [['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'scar_h']], 0,
+    ('assault_rifle', 'blueprint', 'm4a1', 'task', {g: has(M(g)) for g in ('ak47', 'm4a1', 'aug', 'ak74', 'g36', 'g95', 'scar_h')},
+     [['ak47', 'm4a1', 'aug', 'ak74', 'g36', 'g95', 'scar_h']], 0,
      'Sturmgewehr', 'Assault Rifle', 'Besorge ein Sturmgewehr (AK, M4A1, AUG, G36 oder SCAR)', 'Obtain an assault rifle (AK, M4A1, AUG, G36 or SCAR)', False),
     ('heavy_hitter', 'assault_rifle', 'barrett_m82', 'challenge', {'b': has(M('barrett_m82'))}, None, 100,
      'Anti-Material', 'Anti-Materiel', 'Besorge eine Barrett M82', 'Obtain a Barrett M82', False),
@@ -636,6 +645,7 @@ shaped('refinery', ['IBI', 'ICI', 'SFS'], {'I': I, 'B': 'minecraft:bucket', 'C':
 shaped('jeep', ['WIW', 'XEX', 'WIW'], {'W': M('wheel'), 'I': I, 'X': X, 'E': M('engine')}, M('jeep'))
 shapeless('grenade_40mm', [C, 'minecraft:tnt', I], M('grenade_40mm'), 16)
 shaped('rocket_pg7', [' T ', 'CGC', ' I '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'I': I}, M('rocket_pg7'), 4, group='ammo')
+shaped('rocket_pzf3', ['TCT', 'IGI', ' I '], {'T': 'minecraft:tnt', 'C': C, 'G': G, 'I': I}, M('rocket_pzf3'), 2, group='ammo')
 shapeless('rocket_66mm', ['minecraft:tnt', C, G, I], M('rocket_66mm'), 4, group='ammo')
 P = M('armor_plate')
 shaped('jeep_armor_kit', ['PBP', 'P P'], {'P': P, 'B': 'minecraft:iron_bars'}, M('jeep_armor_kit'), group='vehicle_upgrades')
@@ -1098,6 +1108,7 @@ shaped('fennek', ['PSP', 'WEW', ' Z '], {'P': P, 'S': 'minecraft:spyglass', 'W':
 shaped('stryker_mgs', ['PCP', 'WEW', 'WZW'], {'P': P, 'C': M('cannon_barrel'), 'W': M('wheel'), 'E': M('engine'), 'Z': ZA}, M('stryker_mgs'))
 shaped('gepard', ['HOH', 'TET', 'PZP'], {'H': HB, 'O': 'minecraft:observer', 'T': M('track_segment'), 'E': M('engine'), 'P': P, 'Z': ZA},
        M('gepard'))
+shaped('wiesel', ['PHP', 'TET', ' Z '], {'P': P, 'H': HB, 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('wiesel'))
 shapeless('autocannon_35mm', [C, G, 'minecraft:tnt', N, 'minecraft:redstone'], M('autocannon_35mm'), 48)
 VEHICLES2 = {
     'item.modernarms.mrap': ('MRAP', 'MRAP'),
@@ -1108,6 +1119,8 @@ VEHICLES2 = {
     'entity.modernarms.stryker_mgs': ('Radpanzer Stryker MGS', 'Stryker MGS'),
     'item.modernarms.gepard': ('Flakpanzer Gepard', 'Gepard Anti-Aircraft Gun'),
     'entity.modernarms.gepard': ('Flakpanzer Gepard', 'Gepard Anti-Aircraft Gun'),
+    'item.modernarms.wiesel': ('Waffenträger Wiesel 1', 'Wiesel 1 Weapons Carrier'),
+    'entity.modernarms.wiesel': ('Waffenträger Wiesel 1', 'Wiesel 1 Weapons Carrier'),
     'item.modernarms.autocannon_35mm': ('35-mm-Flakpatrone', '35 mm Flak Round'),
     'vehicle_weapon.modernarms.flak': ('35 mm Zwillingsflak', 'Twin 35 mm AA Guns'),
     'message.modernarms.vehicle.recon.on': ('Sensormast ausgefahren – anhalten zum Aufklären', 'Sensor mast up – stop to scout'),
@@ -1705,7 +1718,10 @@ MANUAL = {
         'Jede Kugel fliegt mit Geschossabfall – weite Schüsse musst du vorhalten. Kopftreffer zählen 1,5-fach, beim '
         'Scharfschützengewehr doppelt. Zielen, Hocken und Stillstehen machen dich genauer, Laufen und Springen ungenauer.\n'
         'Die MP5SD hat einen eingebauten Schalldämpfer: immer leise, aber kein Mündungsaufsatz möglich. Das M110 ist ein '
-        'halbautomatisches Präzisionsgewehr mit 20 Schuss und festem 6×-Zielfernrohr.',
+        'halbautomatisches Präzisionsgewehr mit 20 Schuss und festem 6×-Zielfernrohr.\n'
+        'Bundeswehr: Pistole P8, Sturmgewehr G95A1 (HK416), Präzisionsgewehr G28 mit 7×-Optik, Maschinengewehr MG5 '
+        '(Gurt, 120 Schuss) und die Panzerfaust 3 – das Zielgerät bleibt, jede Patrone bringt ein neues Rohr mit dem '
+        '110-mm-Tandemgefechtskopf mit, der jede Panzerung durchschlägt.',
         'Over 30 guns from the revolver to the Barrett. They are built from parts: barrels, receiver, trigger group, '
         'stock and, for automatics, a gas system.\n'
         'Stronger guns need a blueprint, which sits in the recipe and is kept (SMG, assault rifle, precision, MG, '
@@ -1713,7 +1729,10 @@ MANUAL = {
         'Every bullet drops over distance – lead long shots. Headshots count 1.5×, twice with a sniper rifle. '
         'Aiming, crouching and standing still make you more accurate; running and jumping less.\n'
         'The MP5SD has a built-in suppressor: always quiet, but it takes no muzzle attachment. The M110 is a '
-        'semi-automatic precision rifle with 20 rounds and a fixed 6× scope.'),
+        'semi-automatic precision rifle with 20 rounds and a fixed 6× scope.\n'
+        'Bundeswehr: the P8 pistol, the G95A1 rifle (HK416), the G28 marksman rifle with a 7× scope, the MG5 machine gun '
+        '(belt, 120 rounds) and the Panzerfaust 3 – the sight unit is kept, each round brings a new tube with the 110 mm '
+        'tandem warhead that beats any armour.'),
     'manual.modernarms.ch.workshop': ('Werkbank & Aufsätze', 'Workbench & Attachments'),
     'manual.modernarms.ch.workshop.text': (
         'Die Waffenwerkbank (Eisen, Bretter, Werkbank) zeigt live, wie ein Aufsatz Schaden, Rückstoß, Streuung, Zoom '

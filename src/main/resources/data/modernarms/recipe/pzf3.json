@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SGI",
+    "PT ",
+    " Z "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "modernarms:polymer_stock"
+    },
+    "T": {
+      "item": "modernarms:trigger_group"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_launcher"
+    }
+  },
+  "result": {
+    "id": "modernarms:pzf3",
+    "count": 1
+  },
+  "group": "guns"
+}

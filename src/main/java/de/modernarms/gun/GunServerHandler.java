@@ -331,6 +331,7 @@ public final class GunServerHandler {
         de.modernarms.vehicle.ShellEntity.Kind kind = switch (st.caliber()) {
             case PG7 -> de.modernarms.vehicle.ShellEntity.Kind.RPG;
             case R66 -> de.modernarms.vehicle.ShellEntity.Kind.LAW;
+            case PZF3 -> de.modernarms.vehicle.ShellEntity.Kind.PZF3;
             default -> de.modernarms.vehicle.ShellEntity.Kind.HE_40MM;
         };
         Vec3 dir = applySpread(look, spread, rnd);

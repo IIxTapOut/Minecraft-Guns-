@@ -51,7 +51,7 @@ public final class ModItems {
             for (AmmoKind k : AmmoKind.values()) {
                 if (!k.availableFor(c)) continue;
                 int stack = switch (c) {
-                    case PG7 -> 8;
+                    case PG7, PZF3 -> 8;
                     case R66 -> 16;
                     case G40 -> 32;
                     default -> 64;
@@ -197,6 +197,7 @@ public final class ModItems {
     public static final DeferredItem<AmmoItem> GRENADE_40MM = AMMO.get(Caliber.G40);
     public static final DeferredItem<AmmoItem> ROCKET_PG7 = AMMO.get(Caliber.PG7);
     public static final DeferredItem<AmmoItem> ROCKET_66MM = AMMO.get(Caliber.R66);
+    public static final DeferredItem<AmmoItem> ROCKET_PZF3 = AMMO.get(Caliber.PZF3);
     public static final DeferredItem<Item> TRACK_SEGMENT = REGISTER.registerSimpleItem("track_segment", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CANNON_BARREL = REGISTER.registerSimpleItem("cannon_barrel", new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> TANK_SHELL_AP = REGISTER.registerSimpleItem("tank_shell_ap", new Item.Properties().stacksTo(16));
