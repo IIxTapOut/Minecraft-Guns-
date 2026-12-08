@@ -54,6 +54,8 @@ public final class ModTabs {
                 out.accept(ModItems.FRAG_GRENADE);
                 out.accept(ModItems.FLASHBANG);
                 out.accept(ModItems.SMOKE_GRENADE);
+                out.accept(ModItems.ILLUM_GRENADE);
+                out.accept(ModItems.INCENDIARY_GRENADE);
                 out.accept(ModItems.MERCENARY_SPAWN_EGG);
                 ModItems.PARTS.forEach(out::accept);
                 ModItems.BLUEPRINTS.values().forEach(out::accept);

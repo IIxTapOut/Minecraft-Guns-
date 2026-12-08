@@ -126,7 +126,8 @@ public final class ClientSetup {
     public static void extensions(RegisterClientExtensionsEvent e) {
         Item[] guns = ModItems.GUNS.values().stream().map(h -> (Item) h.get()).toArray(Item[]::new);
         e.registerItem(new GunItemExtensions(), guns);
-        e.registerItem(new GrenadeItemExtensions(), ModItems.FRAG_GRENADE.get(), ModItems.FLASHBANG.get(), ModItems.SMOKE_GRENADE.get());
+        e.registerItem(new GrenadeItemExtensions(), ModItems.FRAG_GRENADE.get(), ModItems.FLASHBANG.get(), ModItems.SMOKE_GRENADE.get(),
+                ModItems.ILLUM_GRENADE.get(), ModItems.INCENDIARY_GRENADE.get());
     }
 
     @SubscribeEvent

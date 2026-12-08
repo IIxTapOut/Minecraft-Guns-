@@ -3199,6 +3199,47 @@ public final class DevAutoTest {
         });
     }
 
+    /** Night: an illumination grenade lights up a few vehicles; then an incendiary burning on the ground. */
+    private static void flareScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(18000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SPECTATOR);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.LEOPARD2, -4.0, 14.5, 160f);
+                spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.PUMA, 5.0, 16.5, 200f);
+                look(sp, 0.5, -57.0, -2.0, 0.5, -59.5, 12.0);
+            });
+        });
+        step(30, mc -> shot(mc, "flare_dark"));
+        step(5, mc -> server(mc, sp -> {
+            var g = new de.modernarms.entity.GrenadeEntity(sp.serverLevel(), null, de.modernarms.entity.GrenadeEntity.Kind.ILLUM, 2);
+            g.setPos(0.5, -59.8, 9.5);
+            g.setDeltaMovement(Vec3.ZERO);
+            sp.serverLevel().addFreshEntity(g);
+        }));
+        step(60, mc -> shot(mc, "flare_lit"));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var f : lvl.getEntitiesOfClass(de.modernarms.vehicle.IllumFlareEntity.class, sp.getBoundingBox().inflate(80))) f.discard();
+            lvl.setDayTime(6000);
+            var g = new de.modernarms.entity.GrenadeEntity(lvl, null, de.modernarms.entity.GrenadeEntity.Kind.INCENDIARY, 2);
+            g.setPos(0.5, -59.8, 5.5);
+            g.setDeltaMovement(Vec3.ZERO);
+            lvl.addFreshEntity(g);
+            look(sp, 0.5, -57.5, -1.0, 0.5, -59.8, 5.5);
+        }));
+        step(40, mc -> shot(mc, "incendiary"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** Leopard 2A7 and Puma from all sides, bare and with their kit, then in desert paint. */
     private static void germanScenes() {
         var LE = de.modernarms.vehicle.VehicleType.LEOPARD2;
@@ -5375,6 +5416,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear2")) {
             kitScenes();
+            return;
+        }
+        if (SCENE.equals("flares")) {
+            flareScenes();
             return;
         }
         if (SCENE.equals("de")) {

@@ -171,6 +171,10 @@ public final class ModItems {
             p -> new de.modernarms.item.GrenadeItem(p, de.modernarms.entity.GrenadeEntity.Kind.FLASH, 40), new Item.Properties().stacksTo(8));
     public static final DeferredItem<de.modernarms.item.GrenadeItem> SMOKE_GRENADE = REGISTER.registerItem("smoke_grenade",
             p -> new de.modernarms.item.GrenadeItem(p, de.modernarms.entity.GrenadeEntity.Kind.SMOKE, 40), new Item.Properties().stacksTo(8));
+    public static final DeferredItem<de.modernarms.item.GrenadeItem> ILLUM_GRENADE = REGISTER.registerItem("illum_grenade",
+            p -> new de.modernarms.item.GrenadeItem(p, de.modernarms.entity.GrenadeEntity.Kind.ILLUM, 20), new Item.Properties().stacksTo(8));
+    public static final DeferredItem<de.modernarms.item.GrenadeItem> INCENDIARY_GRENADE = REGISTER.registerItem("incendiary_grenade",
+            p -> new de.modernarms.item.GrenadeItem(p, de.modernarms.entity.GrenadeEntity.Kind.INCENDIARY, 40), new Item.Properties().stacksTo(8));
 
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> MERCENARY_SPAWN_EGG = REGISTER.registerItem("mercenary_spawn_egg",
             p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.MERCENARY, 0x5C5A3E, 0x1E1E1E, p), new Item.Properties());

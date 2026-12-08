@@ -289,11 +289,15 @@ Alle Aufsätze werden am Waffenmodell angezeigt.
 | Splittergranate | Explosion + 40 Splitter, Deckung schützt; Zünder 4 s | `_ N _` / `I S I` / `I S I` → 4 (Nugget, Eisen, Schwarzpulver) |
 | Blendgranate | Blendet Spieler, die hinsehen (weißer Bildschirm + Pfeifen), betäubt Monster; Zünder 2 s | `_ N _` / `I S I` / `I G I` → 2 (G = Glowstonestaub) |
 | Rauchgranate | Der Kanister zischt 15 s lang und baut eine dichte Rauchwand auf, die langsam mit dem Wind treibt. Niemand sieht hindurch: Söldner verlieren ein Ziel dahinter und können keins durch den Rauch anvisieren. Kein Schaden; Zünder 2 s | `_ N _` / `I K I` / `I S I` → 2 (K = Holzkohle) |
+| Leuchtgranate | Brennt 30 s lang grell am Boden und erhellt die Umgebung bis etwa 20 Blöcke weit – ideal bei Nachtangriffen auf die Basis; Zünder 1 s | `_ N _` / `I L I` / `I S I` → 2 (L = Glowstone-Block) |
+| Brandgranate | Brennende Masse, 10 s lang: alles in etwa 3 Blöcken fängt Feuer. Bei Geländeschaden „voll“ entzündet sie auch den Boden ringsum (normales Feuer, das sich ausbreiten kann – Vorsicht bei Holz!); Wasser löscht sie; Zünder 2 s | `_ N _` / `I B I` / `I S I` → 2 (B = Lohenstaub) |
 
 Rechtsklick halten zieht den Stift, der Zünder läuft ab dann („kochen“) – zu lange halten ist keine gute Idee.
 Je länger du hältst, desto weiter fliegt sie; geduckt wird sie gerollt. Granaten prallen von Wänden ab.
 Auch Söldner und Soldaten tragen eine Rauchgranate: Wer im offenen Gelände festgenagelt ist und keine Deckung
 findet, wirft Rauch zwischen sich und den Schützen. Die Nebelwerfer der Fahrzeuge erzeugen denselben dichten Rauch.
+
+![Leuchtgranate bei Nacht, Brandgranate](docs/img/grenades_illum_fire.png)
 
 ## Panzerabwehr und Werfer
 Gegen Fahrzeuge helfen Gewehre kaum (ab Panzerklasse „leicht“ prallen Kugeln ab). Dafür gibt es Werfer

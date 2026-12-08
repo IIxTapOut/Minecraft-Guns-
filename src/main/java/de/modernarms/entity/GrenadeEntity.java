@@ -6,6 +6,7 @@ import de.modernarms.network.ModNetwork;
 import de.modernarms.registry.ModEntities;
 import de.modernarms.registry.ModItems;
 import de.modernarms.registry.ModSounds;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -43,15 +44,21 @@ import net.neoforged.neoforge.common.Tags;
  *     target and are stunned for a few seconds. No damage.</li>
  *     <li>SMOKE: the canister lies there hissing for {@link #SMOKE_TICKS} ticks and builds a thick cloud nobody sees
  *     through - mobs lose a target behind it and cannot pick one through it. No damage.</li>
+ *     <li>ILLUM: a flare that burns on the ground for half a minute and lights up a wide circle around it.</li>
+ *     <li>INCENDIARY: burning filler that lies there for {@link #FIRE_TICKS} ticks and sets everything close by alight;
+ *     with full terrain damage it also starts fires around it.</li>
  * </ul>
  */
 public class GrenadeEntity extends ThrowableItemProjectile {
-    public enum Kind { FRAG, FLASH, SMOKE }
+    public enum Kind { FRAG, FLASH, SMOKE, ILLUM, INCENDIARY }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(GrenadeEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> BURNING = SynchedEntityData.defineId(GrenadeEntity.class, EntityDataSerializers.BOOLEAN);
     /** How long a smoke canister keeps pouring out smoke, and how often it adds to the cloud. */
     public static final int SMOKE_TICKS = 300, SMOKE_PUFF = 70;
+    /** How long an incendiary keeps burning, and how far its flames reach. */
+    public static final int FIRE_TICKS = 200;
+    public static final double FIRE_RADIUS = 3.0;
     private int smoking;
     public static final int FRAGMENTS = 40;
     public static final String STUN_TAG = "modernarms_stun";
@@ -95,6 +102,8 @@ public class GrenadeEntity extends ThrowableItemProjectile {
         return switch (kind()) {
             case FLASH -> ModItems.FLASHBANG.get();
             case SMOKE -> ModItems.SMOKE_GRENADE.get();
+            case ILLUM -> ModItems.ILLUM_GRENADE.get();
+            case INCENDIARY -> ModItems.INCENDIARY_GRENADE.get();
             default -> ModItems.FRAG_GRENADE.get();
         };
     }
@@ -141,16 +150,23 @@ public class GrenadeEntity extends ThrowableItemProjectile {
             if (kind() == Kind.FRAG && tickCount % 3 == 0) {
                 level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.15, getZ(), 0, 0.01, 0);
             }
-            if (smokingNow()) canisterSmoke();
+            if (smokingNow()) {
+                if (kind() == Kind.INCENDIARY) flames();
+                else canisterSmoke();
+            }
             return;
         }
         if (kind() == Kind.SMOKE && smokingNow()) {
             smokeTick((ServerLevel) level());
             return;
         }
+        if (kind() == Kind.INCENDIARY && smokingNow()) {
+            fireTick((ServerLevel) level());
+            return;
+        }
         if (--fuse <= 0) {
             detonate();
-            if (kind() != Kind.SMOKE) discard();
+            if (kind() != Kind.SMOKE && kind() != Kind.INCENDIARY) discard();
         }
     }
 
@@ -171,9 +187,73 @@ public class GrenadeEntity extends ThrowableItemProjectile {
             sl.playSound(null, getX(), getY(), getZ(), ModSounds.SMOKE_LAUNCH.get(), SoundSource.NEUTRAL, 0.7f, 1.4f);
             return;
         }
+        if (kind() == Kind.ILLUM) {
+            // the flare pops and lies there burning: the illumination round's flare, on the ground
+            sl.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.8f, 1.3f);
+            sl.addFreshEntity(new de.modernarms.vehicle.IllumFlareEntity(sl, position().add(0, 0.2, 0), Vec3.ZERO, true));
+            return;
+        }
+        if (kind() == Kind.INCENDIARY) {
+            entityData.set(BURNING, true);
+            smoking = 0;
+            sl.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 1.2f, 0.8f);
+            sl.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.3, getZ(), 40, 1.0, 0.3, 1.0, 0.08);
+            sl.sendParticles(ParticleTypes.LAVA, getX(), getY() + 0.3, getZ(), 12, 0.6, 0.2, 0.6, 0.1);
+            if (TerrainDamage_full(sl)) ignite(sl);
+            de.modernarms.gun.NoiseHandler.noise(sl, getOwner() instanceof LivingEntity le ? le : null, position(), 24);
+            return;
+        }
         if (kind() == Kind.FLASH) flash(sl);
         else frag(sl);
         de.modernarms.gun.NoiseHandler.noise(sl, getOwner() instanceof LivingEntity le ? le : null, position(), kind() == Kind.FLASH ? 40 : 56);
+    }
+
+    private boolean TerrainDamage_full(ServerLevel sl) {
+        return de.modernarms.world.TerrainDamage.mode(sl, getOwner()) == de.modernarms.world.TerrainDamage.Mode.FULL;
+    }
+
+    /** Starts fires on the ground around it (only with full terrain damage): vanilla fire, which may spread. */
+    private void ignite(ServerLevel sl) {
+        BlockPos c = blockPosition();
+        int r = (int) Math.ceil(FIRE_RADIUS - 0.5);
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > (FIRE_RADIUS - 0.5) * (FIRE_RADIUS - 0.5) || random.nextInt(3) == 0) continue;
+                for (int dy = 2; dy >= -2; dy--) {
+                    BlockPos p = c.offset(dx, dy, dz);
+                    if (sl.getBlockState(p).isAir() && net.minecraft.world.level.block.BaseFireBlock.canBePlacedAt(sl, p, net.minecraft.core.Direction.UP)) {
+                        sl.setBlockAndUpdate(p, net.minecraft.world.level.block.BaseFireBlock.getState(sl, p));
+                        break;
+                    }
+                }
+            }
+    }
+
+    /** The incendiary burning: everything within reach catches fire, the filler hisses and crackles. */
+    private void fireTick(ServerLevel sl) {
+        if (smoking % 10 == 0 && smoking < FIRE_TICKS) {
+            AABB box = new AABB(position(), position()).inflate(FIRE_RADIUS, 1.5, FIRE_RADIUS);
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator()
+                    && e.distanceToSqr(this) <= FIRE_RADIUS * FIRE_RADIUS && !e.fireImmune())) {
+                if (e.isInWaterRainOrBubble()) continue;
+                e.igniteForSeconds(6);
+                e.hurt(sl.damageSources().inFire(), 1.5f);
+            }
+        }
+        if (smoking % 20 == 0 && smoking < FIRE_TICKS)
+            sl.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.FIRE_AMBIENT, SoundSource.NEUTRAL, 1.5f, 0.8f);
+        if (isInWater() || ++smoking >= FIRE_TICKS) discard();
+    }
+
+    /** Client: a pool of flames around the canister. */
+    private void flames() {
+        for (int i = 0; i < 3; i++) {
+            double a = random.nextDouble() * Math.PI * 2, d = Math.sqrt(random.nextDouble()) * (FIRE_RADIUS - 0.4);
+            level().addParticle(ParticleTypes.FLAME, getX() + Math.cos(a) * d, getY() + 0.1, getZ() + Math.sin(a) * d,
+                    0, 0.02 + random.nextDouble() * 0.03, 0);
+        }
+        if (tickCount % 3 == 0) level().addParticle(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.4, getZ(), 0, 0.06, 0);
+        if (tickCount % 5 == 0) level().addParticle(ParticleTypes.LAVA, getX(), getY() + 0.2, getZ(), 0, 0, 0);
     }
 
     /** A smoke canister going: pouring out smoke (the clouds that block sight are added every few seconds). */

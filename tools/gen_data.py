@@ -153,6 +153,8 @@ shaped('flashlight', ['IGP'], {'I': I, 'G': 'minecraft:glowstone_dust', 'P': 'mi
 shaped('frag_grenade', [' N ', 'IGI', 'IGI'], {'N': N, 'I': I, 'G': G}, M('frag_grenade'), 4)
 shaped('flashbang', [' N ', 'IGI', 'ILI'], {'N': N, 'I': I, 'G': G, 'L': 'minecraft:glowstone_dust'}, M('flashbang'), 2)
 shaped('smoke_grenade', [' N ', 'ICI', 'IGI'], {'N': N, 'I': I, 'G': G, 'C': 'minecraft:charcoal'}, M('smoke_grenade'), 2)
+shaped('illum_grenade', [' N ', 'ILI', 'IGI'], {'N': N, 'I': I, 'G': G, 'L': 'minecraft:glowstone'}, M('illum_grenade'), 2)
+shaped('incendiary_grenade', [' N ', 'IBI', 'IGI'], {'N': N, 'I': I, 'G': G, 'B': 'minecraft:blaze_powder'}, M('incendiary_grenade'), 2)
 shaped('gunsmith_table', ['III', 'PTP', 'P P'], {'I': I, 'T': 'minecraft:crafting_table', 'P': '#minecraft:planks'}, M('gunsmith_table'))
 shaped('ballistic_helmet', ['III', 'ILI'], {'I': I, 'L': 'minecraft:leather'}, M('ballistic_helmet'))
 shapeless('ballistic_plate', [I, I, I, 'minecraft:brick'], M('ballistic_plate'))
@@ -404,6 +406,12 @@ def lang(de):
     L[f'item.{MOD}.smoke_grenade'] = t('Rauchgranate', 'Smoke Grenade')
     L[f'tooltip.{MOD}.grenade.smoke'] = t('Qualmt 15 s lang eine dichte Wand: niemand sieht hindurch, Söldner verlieren ihr Ziel. Zünder: 2 s',
                                           'Pours out a thick wall for 15 s: nobody sees through it, mercenaries lose their target. Fuse: 2 s')
+    L[f'item.{MOD}.illum_grenade'] = t('Leuchtgranate', 'Illumination Grenade')
+    L[f'tooltip.{MOD}.grenade.illum'] = t('Brennt 30 s lang grell am Boden und erhellt die Umgebung weit (bis ~20 Blöcke). Zünder: 1 s',
+                                          'Burns brightly on the ground for 30 s and lights up the area (out to ~20 blocks). Fuse: 1 s')
+    L[f'item.{MOD}.incendiary_grenade'] = t('Brandgranate', 'Incendiary Grenade')
+    L[f'tooltip.{MOD}.grenade.incendiary'] = t('Brennende Masse, 10 s lang: setzt alles in ~3 Blöcken in Brand. Bei vollem Geländeschaden fängt auch die Umgebung Feuer. Zünder: 2 s',
+                                               'Burning filler for 10 s: sets everything within ~3 blocks alight. With full terrain damage the surroundings catch fire too. Fuse: 2 s')
     L[f'tooltip.{MOD}.grenade.use'] = t('Rechtsklick halten: Stift ziehen (Zünder läuft!) · Loslassen: werfen, länger halten = weiter · Schleichen: rollen',
                                         'Hold right-click: pull the pin (fuse is running!) · Release: throw, hold longer = farther · Sneak: underhand roll')
     L[f'death.attack.{MOD}.backblast'] = t('%1$s stand im Rückstrahl von %2$s', "%1$s stood in %2$s's backblast")
@@ -1791,12 +1799,14 @@ MANUAL = {
         'Rechtsklick halten zieht den Stift – der Zünder läuft ab dann. Länger halten wirft weiter, geduckt wird gerollt.\n'
         '• Splittergranate: Explosion und Splitter, Deckung schützt\n• Blendgranate: blendet und betäubt\n'
         '• Rauchgranate: 15 s dichter Rauch, durch den niemand sieht – auch die Söldner nicht\n'
+        '• Leuchtgranate: 30 s grelles Licht am Boden, erhellt die Nacht weit\n• Brandgranate: 10 s Feuer, alles in 3 Blöcken brennt\n'
         'Gegen Fahrzeuge helfen Gewehre kaum. Dafür gibt es RPG-7, M72 LAW, M320 und M32.\n'
         'Achtung Rückstrahl: Hinter RPG und LAW wird jeder bis 6,5 Blöcke verletzt – und eine Wand direkt hinter dir '
         'wirft den Strahl auf dich zurück.',
         'Holding right click pulls the pin – the fuse runs from then on. Hold longer to throw further; crouch to roll it.\n'
         '• Frag grenade: blast and fragments, cover protects\n• Flashbang: blinds and stuns\n'
         '• Smoke grenade: 15 s of thick smoke nobody sees through – mercenaries included\n'
+        '• Illumination grenade: 30 s of bright light on the ground, lights up the night\n• Incendiary: 10 s of fire, everything within 3 blocks burns\n'
         'Rifles barely scratch vehicles. That is what the RPG-7, M72 LAW, M320 and M32 are for.\n'
         'Mind the backblast: anyone up to 6.5 blocks behind an RPG or LAW gets hurt – and a wall right behind you '
         'throws it back at you.'),

@@ -46,6 +46,12 @@ public class IllumFlareEntity extends Entity {
         setDeltaMovement(drift);
     }
 
+    /** A hand flare thrown on the ground: it lies where it fell from the start. */
+    public IllumFlareEntity(Level level, Vec3 at, Vec3 drift, boolean onGround) {
+        this(level, at, drift);
+        landed = onGround;
+    }
+
     public boolean burning() {
         return age < LIFE;
     }

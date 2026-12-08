@@ -1989,6 +1989,18 @@ def build_small():
                                   Part(7.0, 9.0, 12.6, 13.6, 1.8, 'steel'), Part(9.0, 10.6, 13.0, 13.6, 1.2, 'steel'),
                                   Part(10.2, 10.8, 5.0, 13.6, 1.2, 'steel'), Part(4.8, 6.8, 12.8, 14.8, 0.3, 'steel', z=1.0)], hand=0.45)
 
+    # illumination grenade: a white tube with a red band; incendiary: a red canister with a black band
+    small_model('illum_grenade', [Part(5.8, 10.2, 1.0, 12.0, 4.0, 'white'), Part(6.1, 9.9, 1.0, 12.0, 4.4, 'white'),
+                                  Part(5.75, 10.25, 8.6, 9.8, 4.1, 'red'), Part(6.05, 9.95, 8.6, 9.8, 4.5, 'red'),
+                                  Part(6.2, 9.8, 12.0, 12.6, 3.6, 'gunmetal'),
+                                  Part(7.0, 9.0, 12.6, 13.6, 1.8, 'steel'), Part(9.0, 10.6, 13.0, 13.6, 1.2, 'steel'),
+                                  Part(10.0, 10.6, 5.0, 13.6, 1.2, 'steel'), Part(4.8, 6.8, 12.8, 14.8, 0.3, 'steel', z=1.0)], hand=0.45)
+    small_model('incendiary_grenade', [Part(5.6, 10.4, 1.0, 12.0, 4.4, 'red'), Part(5.9, 10.1, 1.0, 12.0, 4.8, 'red'),
+                                       Part(5.55, 10.45, 3.0, 4.0, 4.5, 'black_metal'), Part(5.85, 10.15, 3.0, 4.0, 4.9, 'black_metal'),
+                                       Part(6.0, 10.0, 12.0, 12.6, 4.0, 'gunmetal'),
+                                       Part(7.0, 9.0, 12.6, 13.6, 1.8, 'steel'), Part(9.0, 10.6, 13.0, 13.6, 1.2, 'steel'),
+                                       Part(10.2, 10.8, 5.0, 13.6, 1.2, 'steel'), Part(4.8, 6.8, 12.8, 14.8, 0.3, 'steel', z=1.0)], hand=0.45)
+
     # parts
     small_model('short_barrel', [Part(4, 12, 4.4, 5.6, 1.2, 'black_metal'), Part(4.01, 11.99, 4.5, 5.5, 0.98, 'black_metal', roll=True),
                                  Part(3, 4.5, 4.0, 6.0, 2.0, 'gunmetal')])

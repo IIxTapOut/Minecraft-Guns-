@@ -651,6 +651,38 @@ public class GunGameTests {
         });
     }
 
+    /** The incendiary burns for a while and sets a zombie standing next to it on fire; far off, a villager stays cool. */
+    @GameTest(template = RANGE, timeoutTicks = 100, batch = "incendiary")
+    public static void incendiaryGrenadeSetsThoseNearbyAlight(GameTestHelper h) {
+        Mob near = h.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(5, 2, 6));
+        Mob far = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(4, 2, 12));
+        var g = grenade(h, de.modernarms.entity.GrenadeEntity.Kind.INCENDIARY, new Vec3(4.5, 2.0, 6.5), 5);
+        h.runAtTickTime(40, () -> {
+            h.assertTrue(g.isAlive() && g.smokingNow(), "still burning");
+            h.assertTrue(near.isOnFire() && near.getHealth() < near.getMaxHealth(), "the pig next to it burns");
+            h.assertTrue(!far.isOnFire(), "six blocks away nothing burns");
+            h.assertTrue(new ItemStack(ModItems.INCENDIARY_GRENADE.get()).getItem() == g.getItem().getItem(), "flies as an incendiary");
+            g.discard();
+            near.discard();
+            far.discard();
+            h.succeed();
+        });
+    }
+
+    /** The illumination grenade leaves a burning flare on the ground that lights the area around it. */
+    @GameTest(template = RANGE, timeoutTicks = 60, batch = "illum")
+    public static void illuminationGrenadeLightsTheArea(GameTestHelper h) {
+        var g = grenade(h, de.modernarms.entity.GrenadeEntity.Kind.ILLUM, new Vec3(4.5, 2.0, 6.5), 5);
+        h.runAtTickTime(30, () -> {
+            h.assertTrue(!g.isAlive(), "the grenade is spent");
+            var flares = h.getLevel().getEntitiesOfClass(de.modernarms.vehicle.IllumFlareEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(4, 2, 6))).inflate(3));
+            h.assertTrue(flares.size() == 1 && flares.get(0).burning(), "a flare burns on the ground");
+            h.assertTrue(!flares.get(0).lights().isEmpty(), "and lights up the area");
+            flares.get(0).discard();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = RANGE, timeoutTicks = 20)
     public static void grenadeThrowKeepsCookedFuse(GameTestHelper h) {
         ServerPlayer p = h.makeMockServerPlayerInLevel();
