@@ -297,11 +297,23 @@ public class VehicleGameTests {
                 "jeep recipe");
         ItemStack P = new ItemStack(ModItems.ARMOR_PLATE.get()), C = new ItemStack(ModItems.CANNON_BARREL.get()),
                 T = new ItemStack(ModItems.TRACK_SEGMENT.get()), Z = new ItemStack(ModItems.BLUEPRINTS.get(de.modernarms.gun.Blueprint.ARMOR).get());
-        var tankIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(P, C, P, T, E, T, P, Z, P));
-        var tr = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, tankIn, level);
-        h.assertTrue(tr.isPresent() && tr.get().value().assemble(tankIn, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.TANK).get()),
-                "tank recipe");
-        h.assertTrue(tr.get().value().getRemainingItems(tankIn).get(7).is(Z.getItem()), "blueprint kept");
+        var tankIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(P, C, P, T, E, T, P, ItemStack.EMPTY, P));
+        var builder = h.makeMockServerPlayerInLevel();
+        builder.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        de.modernarms.gun.Blueprints.forget(builder);
+        try {
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(builder);
+            h.assertTrue(level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, tankIn, level)
+                    .map(x -> !x.value().assemble(tankIn, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.TANK).get())).orElse(true),
+                    "no tank before the armour blueprint is known");
+            de.modernarms.gun.Blueprints.learn(builder, de.modernarms.gun.Blueprint.ARMOR);
+            var tr = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, tankIn, level);
+            h.assertTrue(tr.isPresent() && tr.get().value().assemble(tankIn, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.TANK).get()),
+                    "tank recipe");
+        } finally {
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
+        }
+        h.assertTrue(Z.getItem() instanceof de.modernarms.item.BlueprintItem, "armour blueprint");
         h.succeed();
     }
 
@@ -978,15 +990,30 @@ public class VehicleGameTests {
                 ZL = new ItemStack(ModItems.BLUEPRINTS.get(de.modernarms.gun.Blueprint.LMG).get()),
                 ZR = new ItemStack(ModItems.BLUEPRINTS.get(de.modernarms.gun.Blueprint.LAUNCHER).get()),
                 S = new ItemStack(Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
-        var hmgIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(R, H, H, I, ZL, I, I, E, I));
+        var builder = h.makeMockServerPlayerInLevel();
+        builder.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        de.modernarms.gun.Blueprints.forget(builder);
+        net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(builder);
+        var hmgIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(R, H, H, I, E, I, I, E, I));
+        var mIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(I, H, I, E, H, E, S, E, S));
+        try {
+        h.assertTrue(level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, hmgIn, level).isEmpty()
+                && level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, mIn, level).isEmpty(),
+                "neither without its blueprint");
+        de.modernarms.gun.Blueprints.learn(builder, de.modernarms.gun.Blueprint.LMG);
+        h.assertTrue(level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, mIn, level).isEmpty(),
+                "the MG blueprint does not teach the mortar");
+        de.modernarms.gun.Blueprints.learn(builder, de.modernarms.gun.Blueprint.LAUNCHER);
         var hr = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, hmgIn, level);
         h.assertTrue(hr.isPresent() && hr.get().value().assemble(hmgIn, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.HMG_TRIPOD).get()),
                 "heavy MG recipe");
-        var mIn = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(I, H, I, E, H, E, S, ZR, S));
         var mr = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, mIn, level);
         h.assertTrue(mr.isPresent() && mr.get().value().assemble(mIn, level.registryAccess()).is(ModItems.VEHICLES.get(VehicleType.MORTAR).get()),
                 "mortar recipe");
-        h.assertTrue(mr.get().value().getRemainingItems(mIn).get(7).is(ZR.getItem()), "blueprint kept");
+        } finally {
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
+        }
+        h.assertTrue(ZL.getItem() != ZR.getItem(), "two blueprints");
         h.succeed();
     }
 

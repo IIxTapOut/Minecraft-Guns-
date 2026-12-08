@@ -1,9 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "JGJ",
-    "HZP",
+    "H P",
     "JXJ"
   ],
   "key": {
@@ -16,9 +16,6 @@
     "H": {
       "item": "modernarms:heavy_barrel"
     },
-    "Z": {
-      "item": "modernarms:blueprint_armor"
-    },
     "P": {
       "item": "modernarms:armor_plate"
     },
@@ -29,5 +26,6 @@
   "result": {
     "id": "modernarms:ac130",
     "count": 1
-  }
+  },
+  "blueprint": "armor"
 }

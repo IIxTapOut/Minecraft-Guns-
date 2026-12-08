@@ -66,6 +66,8 @@ public final class ModNetwork {
                 (p, ctx) -> de.modernarms.client.FobScreen.open(p.table(), p.data()));
         r.playToClient(MapPayloads.Intel.TYPE, MapPayloads.Intel.CODEC, (p, ctx) -> de.modernarms.client.map.MapClient.intel(p.markers()));
         r.playToClient(DroneLinkPayload.TYPE, DroneLinkPayload.CODEC, (p, ctx) -> de.modernarms.client.vehicle.DroneClient.link(p.drone()));
+        r.playToClient(de.modernarms.gun.Blueprints.Sync.TYPE, de.modernarms.gun.Blueprints.Sync.CODEC,
+                (p, ctx) -> de.modernarms.gun.Blueprints.received(p.ids()));
         r.playToClient(RecoilPayload.TYPE, RecoilPayload.CODEC, (p, ctx) -> ClientPacketHandler.recoil(p));
         r.playToClient(HitMarkerPayload.TYPE, HitMarkerPayload.CODEC, (p, ctx) -> ClientPacketHandler.hitMarker(p));
         r.playToClient(ImpactPayload.TYPE, ImpactPayload.CODEC, (p, ctx) -> ClientPacketHandler.impact(p));

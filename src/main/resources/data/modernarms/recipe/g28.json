@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "PRL",
-    "SGD",
-    " Z "
+    "SGD"
   ],
   "key": {
     "P": {
@@ -24,14 +23,12 @@
     },
     "D": {
       "item": "minecraft:black_dye"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_marksman"
     }
   },
   "result": {
     "id": "modernarms:g28",
     "count": 1
   },
+  "blueprint": "marksman",
   "group": "guns"
 }

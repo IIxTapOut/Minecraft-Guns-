@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "WRB",
-    " IG",
-    " Z "
+    " IG"
   ],
   "key": {
     "W": {
@@ -21,14 +20,12 @@
     },
     "G": {
       "item": "modernarms:gas_system"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_rifle"
     }
   },
   "result": {
     "id": "modernarms:ak47",
     "count": 1
   },
+  "blueprint": "rifle",
   "group": "guns"
 }

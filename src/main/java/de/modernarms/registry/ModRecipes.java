@@ -18,4 +18,7 @@ public final class ModRecipes {
             REGISTER.register("gear_mount", () -> new SimpleCraftingRecipeSerializer<>(de.modernarms.recipe.GearMountRecipe::new));
 
     private ModRecipes() {}
+
+    public static final DeferredHolder<RecipeSerializer<?>, de.modernarms.recipe.BlueprintRecipe.Serializer> BLUEPRINT_SHAPED =
+            REGISTER.register("blueprint_shaped", de.modernarms.recipe.BlueprintRecipe.Serializer::new);
 }

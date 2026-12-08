@@ -124,23 +124,59 @@ public class GunGameTests {
         h.succeedWhen(() -> h.assertTrue(far.distanceToSqr(shooter) < 10 * 10, "zombie should walk towards the shot, dist " + far.distanceTo(shooter)));
     }
 
-    @GameTest(template = RANGE)
+    /**
+     * A blueprint unlocks for good: before it is known the AK-47 cannot be built, once it has been in the bag it can -
+     * without the paper in the grid - and it stays known through death; a creative player needs none.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 80)
     public static void rifleNeedsBlueprintAndKeepsIt(GameTestHelper h) {
         ItemStack W = new ItemStack(de.modernarms.registry.ModItems.WOODEN_STOCK.get()), R = new ItemStack(de.modernarms.registry.ModItems.RECEIVER.get()),
                 B = new ItemStack(de.modernarms.registry.ModItems.BARREL.get()), Fe = new ItemStack(Items.IRON_INGOT),
-                G = new ItemStack(de.modernarms.registry.ModItems.GAS_SYSTEM.get()),
-                Z = new ItemStack(de.modernarms.registry.ModItems.BLUEPRINTS.get(de.modernarms.gun.Blueprint.RIFLE).get()), E = ItemStack.EMPTY;
+                G = new ItemStack(de.modernarms.registry.ModItems.GAS_SYSTEM.get()), E = ItemStack.EMPTY;
+        var Bp = de.modernarms.gun.Blueprint.RIFLE;
         var rm = h.getLevel().getRecipeManager();
-        var without = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(W, R, B, E, Fe, G, E, E, E));
-        var with = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(W, R, B, E, Fe, G, E, Z, E));
-        h.assertTrue(rm.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, without, h.getLevel())
-                .map(r -> !r.value().getResultItem(h.getLevel().registryAccess()).is(de.modernarms.registry.ModItems.GUNS.get("ak47").get())).orElse(true),
-                "AK-47 must not be craftable without blueprint");
-        var recipe = rm.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, with, h.getLevel()).orElseThrow();
-        h.assertTrue(recipe.value().getResultItem(h.getLevel().registryAccess()).is(de.modernarms.registry.ModItems.GUNS.get("ak47").get()), "AK-47 with blueprint");
-        var rest = recipe.value().getRemainingItems(with);
-        h.assertTrue(rest.stream().anyMatch(st -> st.is(Z.getItem())), "blueprint must be handed back");
-        h.succeed();
+        var in = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(W, R, B, E, Fe, G, E, E, E));
+        java.util.function.Supplier<Boolean> ak = () -> rm.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, in, h.getLevel())
+                .map(r -> r.value().getResultItem(h.getLevel().registryAccess()).is(de.modernarms.registry.ModItems.GUNS.get("ak47").get())).orElse(false);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        de.modernarms.gun.Blueprints.forget(p);
+        try {
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
+            h.assertFalse(ak.get(), "no player at the grid (a crafter block): no guarded gun");
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(p);
+            h.assertFalse(ak.get(), "AK-47 must not be craftable before the blueprint is known");
+            // carried in the bag for a moment: learned
+            p.getInventory().setItem(5, new ItemStack(de.modernarms.registry.ModItems.BLUEPRINTS.get(Bp).get()));
+        } finally {
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
+        }
+        h.onEachTick(() -> { if (!de.modernarms.gun.Blueprints.known(p, Bp)) p.doTick(); });
+        h.succeedWhen(() -> {
+            h.assertTrue(de.modernarms.gun.Blueprints.known(p, Bp), "learned from the bag");
+            h.assertFalse(de.modernarms.gun.Blueprints.known(p, de.modernarms.gun.Blueprint.MARKSMAN), "only that one");
+            p.getInventory().clearContent();
+            try {
+                net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(p);
+                h.assertTrue(ak.get(), "AK-47 without the paper once the blueprint is known");
+            } finally {
+                net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
+            }
+            // a second read of the same paper teaches nothing new; known blueprints survive death (copyOnDeath)
+            h.assertFalse(de.modernarms.gun.Blueprints.learn(p, Bp), "already known");
+            var saved = p.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+            h.assertTrue(saved.toString().contains("modernarms:blueprints") && saved.toString().contains("rifle"), "saved with the player: " + saved.getCompound("neoforge:attachments"));
+            // a creative player builds everything
+            ServerPlayer c = h.makeMockServerPlayerInLevel();
+            c.setGameMode(GameType.CREATIVE);
+            de.modernarms.gun.Blueprints.forget(c);
+            try {
+                net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(c);
+                h.assertTrue(ak.get(), "creative needs no blueprint");
+            } finally {
+                net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
+            }
+        });
     }
 
     /** The three early guns are built from simple parts without a blueprint; the double barrel fires two shots and

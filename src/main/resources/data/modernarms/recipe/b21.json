@@ -1,9 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "XGX",
-    "JZJ",
+    "J J",
     "PJP"
   ],
   "key": {
@@ -16,9 +16,6 @@
     "J": {
       "item": "modernarms:jet_engine"
     },
-    "Z": {
-      "item": "modernarms:blueprint_armor"
-    },
     "P": {
       "item": "modernarms:armor_plate"
     }
@@ -26,5 +23,6 @@
   "result": {
     "id": "modernarms:b21",
     "count": 1
-  }
+  },
+  "blueprint": "armor"
 }

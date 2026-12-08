@@ -1,10 +1,10 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "PCP",
     "TET",
-    "XZX"
+    "X X"
   ],
   "key": {
     "P": {
@@ -21,13 +21,11 @@
     },
     "X": {
       "item": "minecraft:iron_block"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_armor"
     }
   },
   "result": {
     "id": "modernarms:leopard2",
     "count": 1
-  }
+  },
+  "blueprint": "armor"
 }

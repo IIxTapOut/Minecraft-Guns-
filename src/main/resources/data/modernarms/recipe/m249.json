@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "PRB",
-    "IGX",
-    " Z "
+    "IGX"
   ],
   "key": {
     "P": {
@@ -24,14 +23,12 @@
     },
     "X": {
       "item": "minecraft:iron_block"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_lmg"
     }
   },
   "result": {
     "id": "modernarms:m249",
     "count": 1
   },
+  "blueprint": "lmg",
   "group": "guns"
 }

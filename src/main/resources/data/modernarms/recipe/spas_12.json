@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "IRL",
-    " GP",
-    " Z "
+    " GP"
   ],
   "key": {
     "I": {
@@ -21,14 +20,12 @@
     },
     "P": {
       "item": "modernarms:polymer_stock"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_smg"
     }
   },
   "result": {
     "id": "modernarms:spas_12",
     "count": 1
   },
+  "blueprint": "smg",
   "group": "guns"
 }

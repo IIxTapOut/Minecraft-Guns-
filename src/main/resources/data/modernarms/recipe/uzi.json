@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "IRS",
-    " I ",
-    " Z "
+    " I "
   ],
   "key": {
     "I": {
@@ -15,14 +14,12 @@
     },
     "S": {
       "item": "modernarms:short_barrel"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_smg"
     }
   },
   "result": {
     "id": "modernarms:uzi",
     "count": 1
   },
+  "blueprint": "smg",
   "group": "guns"
 }

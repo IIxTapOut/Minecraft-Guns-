@@ -30,6 +30,7 @@ public class ModernArms {
         de.modernarms.registry.ModVillagers.PROFESSIONS.register(modBus);
         de.modernarms.registry.ModWorldgen.POOL_ELEMENTS.register(modBus);
         ModRecipes.REGISTER.register(modBus);
+        de.modernarms.gun.Blueprints.REGISTER.register(modBus);
         ModTabs.REGISTER.register(modBus);
         modBus.addListener(ModNetwork::register);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);

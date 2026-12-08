@@ -20,11 +20,24 @@ GUNS = ['glock_17', 'm1911', 'desert_eagle', 'mp5', 'uzi', 'p90', 'ak47', 'm4a1'
 
 # ------------------------------------------------------------------ recipes
 def shaped(name, pattern, keys, result, count=1, group=None):
+    # a blueprint in the grid: the recipe is guarded by it instead (learned once, unlocked for good)
+    bp = None
+    for k, v in list(keys.items()):
+        if v.startswith(f'{MOD}:blueprint_'):
+            bp = v[len(f'{MOD}:blueprint_'):]
+            pattern = [row.replace(k, ' ') for row in pattern]
+            keys = {kk: vv for kk, vv in keys.items() if kk != k}
+    if bp:
+        pattern = [row for row in pattern if row.strip()]
+        lo = min(len(r) - len(r.lstrip()) for r in pattern)
+        hi = max(len(r.rstrip()) for r in pattern)
+        pattern = [r[lo:hi].ljust(hi - lo) for r in pattern]
     key = {}
     for k, v in keys.items():
         key[k] = {'tag': v[1:]} if v.startswith('#') else {'item': v}
-    r = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': pattern, 'key': key,
+    r = {'type': f'{MOD}:blueprint_shaped' if bp else 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': pattern, 'key': key,
          'result': {'id': result, 'count': count}}
+    if bp: r['blueprint'] = bp
     if group: r['group'] = group
     write(f'data/{MOD}/recipe/{name}.json', r)
 
@@ -395,8 +408,15 @@ def lang(de):
     L[f'tooltip.{MOD}.disposable'] = t('Einwegrohr: einmal feuern, dann weggeworfen', 'Disposable tube: fire once, then it is thrown away')
     L[f'message.{MOD}.backblast'] = t('Der Rückstrahl prallt von der Wand hinter dir ab!', 'The backblast bounces off the wall behind you!')
     L[f'tooltip.{MOD}.blueprint.for'] = t('Nötig zum Bau von:', 'Needed to build:')
-    L[f'tooltip.{MOD}.blueprint.kept'] = t('Bleibt beim Herstellen erhalten. Kopie: + 3 Papier + blauer Farbstoff',
-                                           'Kept when crafting. Copy: + 3 paper + blue dye')
+    L[f'tooltip.{MOD}.blueprint.kept'] = t('Einmal im Inventar (oder Rechtsklick): dauerhaft freigeschaltet. Kopie: + 3 Papier + blauer Farbstoff',
+                                           'Once in your bag (or right-click): unlocked for good. Copy: + 3 paper + blue dye')
+    L[f'tooltip.{MOD}.blueprint.known'] = t('✔ Freigeschaltet', '✔ Unlocked')
+    L[f'tooltip.{MOD}.blueprint.unknown'] = t('Noch nicht freigeschaltet', 'Not unlocked yet')
+    L[f'tooltip.{MOD}.needs_blueprint'] = t('Braucht Bauplan: %s', 'Needs blueprint: %s')
+    L[f'message.{MOD}.blueprint.learned'] = t('Bauplan freigeschaltet: %s – die Waffen darauf kannst du jetzt dauerhaft bauen',
+                                              'Blueprint unlocked: %s – you can now build its weapons for good')
+    L[f'message.{MOD}.blueprint.already'] = t('Diesen Bauplan kennst du schon', 'You already know this blueprint')
+    L[f'message.{MOD}.workshop.needs_blueprint'] = t('Dafür fehlt dir der %s', 'You need the %s for that')
     L[f'item.{MOD}.flashbang'] = t('Blendgranate', 'Flashbang')
     L[f'entity.{MOD}.grenade'] = t('Granate', 'Grenade')
     L[f'tooltip.{MOD}.grenade.frag'] = t('Explosion + Splitter: tödlich bis ~3 m, gefährlich bis ~8 m. Deckung schützt vor Splittern. Zünder: 4 s',
@@ -1779,8 +1799,9 @@ MANUAL = {
     'manual.modernarms.ch.weapons.text': (
         'Über 30 Waffen vom Revolver bis zur Barrett. Gebaut werden sie aus Teilen: Läufe, Gehäuse, Abzugsgruppe, '
         'Schaft und bei Automaten ein Gasdrucklader-System.\n'
-        'Stärkere Waffen brauchen einen Bauplan, der im Rezept liegt und erhalten bleibt (MP, Sturmgewehr, Präzision, '
-        'MG, Werfer, Panzerfahrzeuge). Baupläne findest du in Kisten von Militärstrukturen, beim Büchsenmacher und bei Söldnern.\n'
+        'Stärkere Waffen brauchen einen Bauplan (MP, Sturmgewehr, Präzision, MG, Werfer, Panzerfahrzeuge). Hattest du ihn '
+        'einmal im Inventar (oder Rechtsklick), ist er dauerhaft freigeschaltet – auch nach dem Tod. Das Papier selbst '
+        'kannst du weitergeben oder kopieren. Baupläne findest du in Kisten von Militärstrukturen, beim Büchsenmacher und bei Söldnern.\n'
         'Jede Kugel fliegt mit Geschossabfall – weite Schüsse musst du vorhalten. Kopftreffer zählen 1,5-fach, beim '
         'Scharfschützengewehr doppelt. Zielen, Hocken und Stillstehen machen dich genauer, Laufen und Springen ungenauer.\n'
         'Die MP5SD hat einen eingebauten Schalldämpfer: immer leise, aber kein Mündungsaufsatz möglich. Das M110 ist ein '
@@ -1790,8 +1811,8 @@ MANUAL = {
         '110-mm-Tandemgefechtskopf mit, der jede Panzerung durchschlägt.',
         'Over 30 guns from the revolver to the Barrett. They are built from parts: barrels, receiver, trigger group, '
         'stock and, for automatics, a gas system.\n'
-        'Stronger guns need a blueprint, which sits in the recipe and is kept (SMG, assault rifle, precision, MG, '
-        'launcher, armoured vehicles). Find blueprints in chests of military structures, at the gunsmith and on mercenaries.\n'
+        'Stronger guns need a blueprint (SMG, assault rifle, precision, MG, launcher, armoured vehicles). Once it has '
+        'been in your bag (or right-clicked) it is unlocked for good, even after death; pass the paper on or copy it. Find blueprints in chests of military structures, at the gunsmith and on mercenaries.\n'
         'Every bullet drops over distance – lead long shots. Headshots count 1.5×, twice with a sniper rifle. '
         'Aiming, crouching and standing still make you more accurate; running and jumping less.\n'
         'The MP5SD has a built-in suppressor: always quiet, but it takes no muzzle attachment. The M110 is a '

@@ -1,9 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "RHH",
-    "IZI",
+    "I I",
     "I I"
   ],
   "key": {
@@ -15,13 +15,11 @@
     },
     "I": {
       "item": "minecraft:iron_ingot"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_lmg"
     }
   },
   "result": {
     "id": "modernarms:hmg_tripod",
     "count": 1
-  }
+  },
+  "blueprint": "lmg"
 }

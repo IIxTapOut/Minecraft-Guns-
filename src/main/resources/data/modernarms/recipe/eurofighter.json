@@ -1,8 +1,8 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
-    "ZGI",
+    " GI",
     "JCJ",
     "IXI"
   ],
@@ -21,13 +21,11 @@
     },
     "X": {
       "item": "minecraft:iron_block"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_armor"
     }
   },
   "result": {
     "id": "modernarms:eurofighter",
     "count": 1
-  }
+  },
+  "blueprint": "armor"
 }

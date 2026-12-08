@@ -237,7 +237,13 @@ oder Netherit (Barrett). Alle Rezepte stehen im Rezeptbuch (JEI/EMI kompatibel).
 
 ## Baupläne
 Pistolen, Schrotflinte (Remington) und das Grundzubehör sind frei craftbar. Stärkere Waffen brauchen
-einen **Bauplan**, der im Rezept in der dritten Reihe in der Mitte liegt und dabei **erhalten bleibt**:
+einen **Bauplan**, und der wird **dauerhaft freigeschaltet**: Sobald er einmal im Inventar war (oder per
+Rechtsklick gelesen wurde), kennst du ihn für immer, auch nach dem Tod und nach dem Neueinloggen. Danach
+baust du die Waffen ohne das Papier im Rezept. Der Tooltip zeigt „✔ Freigeschaltet“. Das Papier selbst bleibt
+dir und kann an Mitspieler weitergegeben oder kopiert werden. Jeder Spieler muss den Bauplan selbst
+einmal gehabt haben. Im Kreativmodus ist alles frei. Werkbänke ohne Spieler (Crafter) bauen keine Waffen, die
+einen Bauplan brauchen. Das gilt auch für das Fahrzeug-Terminal: Wer den Panzer-Bauplan nicht kennt, kann dort
+keinen Panzer bauen.
 
 | Bauplan | Waffen |
 |---|---|

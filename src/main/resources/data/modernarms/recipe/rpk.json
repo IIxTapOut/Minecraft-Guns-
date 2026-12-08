@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "WRL",
-    "IGI",
-    " Z "
+    "IGI"
   ],
   "key": {
     "W": {
@@ -21,14 +20,12 @@
     },
     "G": {
       "item": "modernarms:gas_system"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_lmg"
     }
   },
   "result": {
     "id": "modernarms:rpk",
     "count": 1
   },
+  "blueprint": "lmg",
   "group": "guns"
 }

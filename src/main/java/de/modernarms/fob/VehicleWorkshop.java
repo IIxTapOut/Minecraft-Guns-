@@ -160,6 +160,15 @@ public final class VehicleWorkshop {
         return List.of();
     }
 
+    /** The blueprint an item's recipe is guarded by, if any. */
+    @javax.annotation.Nullable
+    public static de.modernarms.gun.Blueprint blueprintOf(ServerLevel level, Item result) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING))
+            if (holder.value() instanceof de.modernarms.recipe.BlueprintRecipe br && br.getResultItem(level.registryAccess()).is(result))
+                return br.blueprint();
+        return null;
+    }
+
     private static int count(ServerPlayer p, Ingredient ing) {
         int n = 0;
         for (ItemStack st : p.getInventory().items) if (ing.test(st)) n += st.getCount();
@@ -381,6 +390,12 @@ public final class VehicleWorkshop {
                 return;
             }
             List<Cost> cost = costOf(level, ModItems.VEHICLES.get(type).get());
+            de.modernarms.gun.Blueprint bp = blueprintOf(level, ModItems.VEHICLES.get(type).get());
+            if (bp != null && !p.getAbilities().instabuild && !de.modernarms.gun.Blueprints.known(p, bp)) {
+                p.displayClientMessage(Component.translatable("message.modernarms.workshop.needs_blueprint",
+                        Component.translatable("item.modernarms." + bp.itemId())).withStyle(ChatFormatting.RED), true);
+                return;
+            }
             if (crated(type) && !cost.isEmpty()) {
                 if (!pay(p, cost)) {
                     p.displayClientMessage(Component.translatable("message.modernarms.fob.too_poor").withStyle(ChatFormatting.RED), true);

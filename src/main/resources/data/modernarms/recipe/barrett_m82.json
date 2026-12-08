@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "PRH",
-    "SGN",
-    " Z "
+    "SGN"
   ],
   "key": {
     "P": {
@@ -24,14 +23,12 @@
     },
     "N": {
       "item": "minecraft:netherite_ingot"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_marksman"
     }
   },
   "result": {
     "id": "modernarms:barrett_m82",
     "count": 1
   },
+  "blueprint": "marksman",
   "group": "guns"
 }

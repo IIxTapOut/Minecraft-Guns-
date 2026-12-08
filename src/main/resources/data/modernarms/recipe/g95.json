@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "PRB",
-    "GDG",
-    " Z "
+    "GDG"
   ],
   "key": {
     "P": {
@@ -21,14 +20,12 @@
     },
     "D": {
       "item": "minecraft:black_dye"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_rifle"
     }
   },
   "result": {
     "id": "modernarms:g95",
     "count": 1
   },
+  "blueprint": "rifle",
   "group": "guns"
 }

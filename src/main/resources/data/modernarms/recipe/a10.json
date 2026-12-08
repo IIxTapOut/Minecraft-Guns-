@@ -1,10 +1,10 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "modernarms:blueprint_shaped",
   "category": "equipment",
   "pattern": [
     "PGP",
     "JHJ",
-    "PZP"
+    "P P"
   ],
   "key": {
     "P": {
@@ -18,13 +18,11 @@
     },
     "H": {
       "item": "modernarms:heavy_barrel"
-    },
-    "Z": {
-      "item": "modernarms:blueprint_armor"
     }
   },
   "result": {
     "id": "modernarms:a10",
     "count": 1
-  }
+  },
+  "blueprint": "armor"
 }
