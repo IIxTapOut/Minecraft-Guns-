@@ -247,7 +247,7 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             if (rotorTail != null) rotorTail.xRot = a * 4.7f;
         }
 
-        if (radar != null) radar.yRot = v.sensorOn() ? -(v.tickCount + pt) * 0.25f : 0f;
+        if (radar != null) radar.yRot = v.sensorOn() || type.defense ? -(v.tickCount + pt) * 0.25f : 0f;
         if (prop != null) prop.zRot = Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * Mth.DEG_TO_RAD * 3f;
         for (int i = 0; i < props.size(); i++)
             props.get(i).zRot = (Mth.lerp(pt, v.prevRotorAngle, v.rotorAngle) * 3f + i * 23f) * Mth.DEG_TO_RAD * (i % 2 == 0 ? 1 : -1);

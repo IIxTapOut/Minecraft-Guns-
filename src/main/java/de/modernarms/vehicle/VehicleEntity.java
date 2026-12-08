@@ -2855,14 +2855,17 @@ public class VehicleEntity extends Entity {
                     kick = 0.1f;
                 }
                 case CRAM -> {
-                    if (shotsFired++ % 3 == 0) sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.GAU8.get(), SoundSource.PLAYERS, 6f,
-                            1.25f + random.nextFloat() * 0.1f);
+                    // one long tearing buzz: a quarter-second burst every five rounds
+                    if (shotsFired++ % 5 == 0) sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.CRAM.get(), SoundSource.PLAYERS, 8f,
+                            0.97f + random.nextFloat() * 0.06f);
                     sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 1, 0.05, 0.05, 0.05, 0.01);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
                     kick = 0.05f;
                 }
                 case AAM, SAM -> {
-                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ATGM_LAUNCH.get(), SoundSource.PLAYERS, 6f, pitch * 1.2f);
+                    if (w == VehicleWeapon.SAM) sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.SAM_LAUNCH.get(), SoundSource.PLAYERS, 9f,
+                            0.96f + random.nextFloat() * 0.08f);
+                    else sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ATGM_LAUNCH.get(), SoundSource.PLAYERS, 6f, pitch * 1.2f);
                     sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.2, 0.2, 0.2, 0.02);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
                     if (driver instanceof Player pl) pl.displayClientMessage(Component.translatable(
@@ -2881,7 +2884,8 @@ public class VehicleEntity extends Entity {
                     kick = 0.2f;
                 }
                 case ATGM -> {
-                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.ATGM_LAUNCH.get(), SoundSource.PLAYERS, 5f, pitch);
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, (type.defense ? ModSounds.AT_LAUNCH : ModSounds.ATGM_LAUNCH).get(),
+                            SoundSource.PLAYERS, type.defense ? 7f : 5f, pitch);
                     sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 12, 0.3, 0.2, 0.3, 0.02);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 64);
                     kick = 0.3f;
@@ -2911,11 +2915,12 @@ public class VehicleEntity extends Entity {
                     1.55f + random.nextFloat() * 0.1f);
             de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 96);
         } else if (driver == null) {
-            sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.VEHICLE_HMG.get(), SoundSource.NEUTRAL, 7f, 0.95f + random.nextFloat() * 0.1f);
+            sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, (type.defense ? ModSounds.RWS_MG : ModSounds.VEHICLE_HMG).get(), SoundSource.NEUTRAL, 7f,
+                    0.95f + random.nextFloat() * 0.1f);
             de.modernarms.gun.NoiseHandler.noise(sl, null, muzzle, 128);
         } else if (coax) GunServerHandler.playShotSound(sl, driver, Guns.PKM, ModSounds.shot(Guns.PKM), 4f, false,
                 0.95f + random.nextFloat() * 0.1f);
-        else GunServerHandler.playShotSound(sl, driver, Guns.BARRETT_M82, ModSounds.VEHICLE_HMG.get(), 7f, false,
+        else GunServerHandler.playShotSound(sl, driver, Guns.BARRETT_M82, (type.defense ? ModSounds.RWS_MG : ModSounds.VEHICLE_HMG).get(), 7f, false,
                 0.95f + random.nextFloat() * 0.1f);
         sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.03, 0.03, 0.03, 0.01);
         sl.sendParticles(ParticleTypes.SMALL_FLAME, muzzle.x, muzzle.y, muzzle.z, 1, 0.02, 0.02, 0.02, 0.0);

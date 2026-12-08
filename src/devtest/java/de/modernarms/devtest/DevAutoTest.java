@@ -4622,6 +4622,11 @@ public final class DevAutoTest {
         planView("defense_3sam", new int[]{50, 4, 70}, new int[]{45, 1, 76}, 30);
         planView("defense_4at", new int[]{38, 6, 35}, new int[]{32, 1, 29}, 30);
         planView("defense_0air", new int[]{95, 45, 40}, new int[]{95, 0, 10}, 30);
+        // close up: the details of each post
+        planView("defense_c1mg", new int[]{57, 5, 12}, new int[]{55, 4, 10}, 20);
+        planView("defense_c2cram", new int[]{35, 3, 55}, new int[]{32, 1, 52}, 20);
+        planView("defense_c3sam", new int[]{48, 2, 73}, new int[]{45, 1, 76}, 20);
+        planView("defense_c4at", new int[]{34, 5, 31}, new int[]{32, 3, 29}, 20);
         // the attack: mercenaries and a jeep before the front, a helicopter over the back, mortar bombs onto the west side
         step(10, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();

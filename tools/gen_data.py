@@ -757,6 +757,15 @@ sounds['engine_jet'] = {'subtitle': f'subtitles.{MOD}.engine_jet', 'sounds': [{'
 sounds['fpv_buzz'] = {'subtitle': f'subtitles.{MOD}.fpv_buzz', 'sounds': [{'name': f'{MOD}:vehicle/fpv_buzz', 'attenuation_distance': 32}]}
 snd('gau8', [f'vehicle/gau8_{i}' for i in range(1, 4)], 'gau8')
 for s_ in sounds['gau8']['sounds']: s_['attenuation_distance'] = 160
+# the fixed defences of the base
+snd('rws_mg', [f'vehicle/rws_mg_{i}' for i in range(1, 4)], 'rws_mg')
+for s_ in sounds['rws_mg']['sounds']: s_['attenuation_distance'] = 128
+snd('cram', [f'vehicle/cram_{i}' for i in range(1, 4)], 'cram')
+for s_ in sounds['cram']['sounds']: s_['attenuation_distance'] = 160
+snd('sam_launch', [f'vehicle/sam_launch_{i}' for i in range(1, 3)], 'sam_launch')
+for s_ in sounds['sam_launch']['sounds']: s_['attenuation_distance'] = 160
+snd('at_launch', ['vehicle/at_launch'], 'at_launch')
+for s_ in sounds['at_launch']['sounds']: s_['attenuation_distance'] = 96
 snd('shell_impact', ['vehicle/shell_impact_1', 'vehicle/shell_impact_2'], 'shell_impact')
 for s_ in sounds['shell_impact']['sounds']: s_['attenuation_distance'] = 64
 write(f'assets/{MOD}/sounds.json', sounds)
@@ -1329,6 +1338,10 @@ JETS = {
     'vehicle_weapon.modernarms.bomb': ('Bomben', 'Bombs'),
     'subtitles.modernarms.engine_jet': ('Strahltriebwerk dröhnt', 'Jet engine roars'),
     'subtitles.modernarms.gau8': ('GAU-8 feuert', 'GAU-8 fires'),
+    'subtitles.modernarms.rws_mg': ('MG-Stellung feuert', 'MG post fires'),
+    'subtitles.modernarms.cram': ('Nahbereichsabwehr feuert', 'Close-in defence fires'),
+    'subtitles.modernarms.sam_launch': ('Flugabwehrrakete startet', 'Air defence missile launches'),
+    'subtitles.modernarms.at_launch': ('Panzerabwehrrakete startet', 'Anti-tank missile launches'),
     'message.modernarms.jet.afterburner.on': ('Nachbrenner an (bei Vollschub)', 'Afterburner on (at full throttle)'),
     'message.modernarms.jet.afterburner.off': ('Nachbrenner aus', 'Afterburner off'),
     'message.modernarms.jet.eject': ('Schleudersitz! Der Fallschirm öffnet sich', 'Ejected! The parachute opens'),

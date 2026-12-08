@@ -1221,6 +1221,62 @@
       }
     ]
   },
+  "rws_mg": {
+    "subtitle": "subtitles.modernarms.rws_mg",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/rws_mg_1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "modernarms:vehicle/rws_mg_2",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "modernarms:vehicle/rws_mg_3",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "cram": {
+    "subtitle": "subtitles.modernarms.cram",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/cram_1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "modernarms:vehicle/cram_2",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "modernarms:vehicle/cram_3",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "sam_launch": {
+    "subtitle": "subtitles.modernarms.sam_launch",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/sam_launch_1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "modernarms:vehicle/sam_launch_2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "at_launch": {
+    "subtitle": "subtitles.modernarms.at_launch",
+    "sounds": [
+      {
+        "name": "modernarms:vehicle/at_launch",
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "shell_impact": {
     "subtitle": "subtitles.modernarms.shell_impact",
     "sounds": [

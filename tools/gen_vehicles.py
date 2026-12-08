@@ -2703,116 +2703,286 @@ def mortar():
 
 
 def defense_base(body, half, top, ped, ped_top):
-    """Steel skid of a base defence post bolted to its pad, and the pedestal the turntable sits on."""
+    """Steel skid of a base defence post bolted to its pad, and the pedestal the turntable sits on: lifting eyes at
+    the corners, gussets round the foot of the pedestal, an access panel and a cable conduit down its side."""
     body.b(-half, half, 0, top, -half, half, 'steel')
     body.sym(half - 0.14, half, top, top + 0.06, -half, half, 'dark')           # edge rails
     for z in (-half + 0.12, half - 0.12):
         body.sym(half - 0.3, half - 0.2, top, top + 0.05, z - 0.05, z + 0.05, 'black')   # bolts
+        body.sym(half - 0.08, half - 0.02, top + 0.06, top + 0.16, z - 0.03, z + 0.03, 'dark')   # lifting eyes
     body.b(-ped, ped, top, ped_top, -ped, ped, 'paint')
     body.b(-ped - 0.06, ped + 0.06, ped_top - 0.1, ped_top, -ped - 0.06, ped + 0.06, 'dark')  # collar
+    body.b(-ped - 0.05, ped + 0.05, top, top + 0.08, -ped - 0.05, ped + 0.05, 'dark')       # foot flange
+    for k, (sx, sz) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
+        # triangular gussets: two stepped plates on each face
+        x0, z0 = sx * ped, sz * ped
+        w = 0.025
+        if sx:
+            body.b(min(x0, x0 + sx * 0.12), max(x0, x0 + sx * 0.12), top, top + 0.16, -w, w, 'paint')
+            body.b(min(x0, x0 + sx * 0.06), max(x0, x0 + sx * 0.06), top + 0.16, top + 0.28, -w, w, 'paint')
+        else:
+            body.b(-w, w, top, top + 0.16, min(z0, z0 + sz * 0.12), max(z0, z0 + sz * 0.12), 'paint')
+            body.b(-w, w, top + 0.16, top + 0.28, min(z0, z0 + sz * 0.06), max(z0, z0 + sz * 0.06), 'paint')
+    mid = (top + ped_top) / 2
+    body.b(-ped * 0.6, ped * 0.6, mid - 0.14, mid + 0.14, ped, ped + 0.015, 'dark')           # access panel
+    body.b(-0.03, 0.03, mid - 0.03, mid + 0.03, ped + 0.015, ped + 0.04, 'steel')            # its latch
+    body.b(-ped - 0.05, -ped, top + 0.08, ped_top - 0.12, -0.05, 0.05, 'black')              # cable conduit
 
 
 def defense_mg():
-    """Remote weapon station of the base: a .50 cal in an armoured cradle on a steel pedestal, a sensor head with a
-    day and thermal camera beside it, the ammunition box on the other side; a step behind for a gunner."""
+    """Remote weapon station of the base: a .50 cal in an armoured cradle on a steel pedestal, a sensor head with
+    day camera, thermal camera and laser rangefinder beside it, the ammunition box with its feed chute on the other
+    side, smoke dischargers on the turntable, a whip antenna and a junction box; a step behind for a gunner."""
     root = Part('root')
     body = root.child('body')
     defense_base(body, 0.6, 0.18, 0.22, 1.1)
     body.b(0.22, 0.4, 0.4, 0.75, -0.15, 0.15, 'dark')                 # junction box
+    body.b(0.4, 0.41, 0.45, 0.7, -0.1, 0.1, 'steel')                  # its lid
     body.b(0.27, 0.35, 0.18, 0.4, -0.05, 0.05, 'black')               # cable
     body.b(-0.35, 0.35, 0, 0.3, -1.25, -0.85, 'steel')                # gunner's step
+    for z in (-1.18, -1.08, -0.98, -0.9):
+        body.b(-0.33, 0.33, 0.3, 0.315, z - 0.02, z + 0.02, 'dark')   # tread bars
+    body.b(-0.5, -0.42, 0.18, 0.3, 0.4, 0.48, 'dark')                 # antenna foot
+    body.b(-0.475, -0.445, 0.3, 1.9, 0.425, 0.455, 'black')           # whip antenna
     tur = root.child('turret', (0, 1.15, 0))
     tur.b(-0.32, 0.32, 1.1, 1.22, -0.32, 0.32, 'dark')                # turntable
+    for k in range(8):
+        a = k * math.pi / 4
+        x, z = 0.28 * math.sin(a), 0.28 * math.cos(a)
+        tur.b(x - 0.025, x + 0.025, 1.22, 1.24, z - 0.025, z + 0.025, 'black')   # ring bolts
     tur.sym(0.17, 0.24, 1.22, 1.8, -0.2, 0.22, 'paint')               # cradle cheeks
-    tur.b(-0.52, -0.26, 1.42, 1.78, -0.14, 0.24, 'paint')             # sensor head
-    tur.b(-0.47, -0.31, 1.5, 1.7, 0.24, 0.26, 'glass')
-    tur.b(-0.5, -0.28, 1.78, 1.8, -0.1, 0.3, 'dark')                  # sun shade
+    tur.sym(0.24, 0.27, 1.28, 1.76, -0.24, 0.26, 'paint')             # armour plates on the cheeks
+    for y in (1.36, 1.68):
+        for z in (-0.16, 0.18):
+            tur.sym(0.27, 0.285, y - 0.02, y + 0.02, z - 0.02, z + 0.02, 'dark')   # their bolts
+    tur.cyl_x('elev_motor', 0.2, 1.38, -0.22, 0.07, 0.12, 'dark', n=3)   # elevation drive
+    # sensor head on its own arm: day camera, thermal camera, laser rangefinder, sun shade
+    tur.b(-0.26, -0.22, 1.24, 1.5, -0.08, 0.08, 'paint')              # arm
+    tur.b(-0.54, -0.24, 1.42, 1.78, -0.16, 0.24, 'paint')             # housing
+    tur.b(-0.56, -0.54, 1.46, 1.74, -0.12, 0.2, 'dark')               # side cover
+    tur.cyl_z('cam_day', -0.32, 1.67, 0.27, 0.05, 0.06, 'black', n=3)
+    tur.b(-0.345, -0.295, 1.645, 1.695, 0.3, 0.305, 'glass')
+    tur.cyl_z('cam_ir', -0.45, 1.6, 0.28, 0.075, 0.08, 'black', n=3)
+    tur.b(-0.49, -0.41, 1.56, 1.64, 0.32, 0.325, 'glass')
+    tur.b(-0.37, -0.29, 1.46, 1.52, 0.24, 0.28, 'dark')               # laser rangefinder
+    tur.b(-0.35, -0.31, 1.475, 1.505, 0.28, 0.285, 'redlight')
+    tur.b(-0.56, -0.22, 1.78, 1.8, -0.12, 0.34, 'dark')               # sun shade
+    tur.b(-0.44, -0.36, 1.8, 1.86, -0.06, 0.02, 'amber')              # warning lamp
+    # smoke dischargers: four tubes either side at the back of the turntable, angled up and out
+    for s in (1, -1):
+        sm = tur.child(f'smoke_{"r" if s > 0 else "l"}', (s * 0.3, 1.3, -0.26), (-25, s * 20, 0))
+        sm.b(s * 0.3 - 0.11, s * 0.3 + 0.11, 1.22, 1.3, -0.32, -0.2, 'dark')      # bracket
+        for i, (dx, dy) in enumerate(((-0.055, 0.04), (0.055, 0.04), (-0.055, 0.13), (0.055, 0.13))):
+            sm.b(s * 0.3 + dx - 0.04, s * 0.3 + dx + 0.04, 1.26 + dy, 1.34 + dy, -0.3, -0.14, 'paint')
+            sm.b(s * 0.3 + dx - 0.03, s * 0.3 + dx + 0.03, 1.27 + dy, 1.33 + dy, -0.14, -0.135, 'black')
     gun = tur.child('gun', (0, 1.62, 0.0))
     gun.b(-0.1, 0.1, 1.52, 1.72, -0.5, 0.22, 'dark')                  # receiver
+    gun.b(-0.105, 0.105, 1.56, 1.68, -0.36, -0.1, 'steel')            # side plates
     gun.b(-0.085, 0.085, 1.72, 1.76, -0.45, 0.16, 'dark')             # top cover
+    gun.b(-0.09, 0.09, 1.755, 1.775, -0.44, -0.4, 'black')            # cover latch
     gun.b(-0.1, 0.1, 1.54, 1.7, -0.56, -0.5, 'dark')                  # back plate
-    gun.b(0.25, 0.48, 1.42, 1.7, -0.3, 0.1, 'can')                    # ammunition box
-    gun.b(0.1, 0.25, 1.6, 1.66, -0.15, 0.0, 'brass')                  # belt
+    gun.cyl_z('buffer', 0, 1.62, -0.62, 0.05, 0.12, 'dark', n=3)      # buffer tube
+    gun.b(-0.15, -0.1, 1.6, 1.64, -0.3, -0.18, 'steel')               # charging handle
+    gun.b(-0.13, -0.1, 1.58, 1.66, -0.33, -0.3, 'black')
+    gun.b(0.1, 0.13, 1.5, 1.6, -0.2, 0.1, 'dark')                     # spent link chute
+    gun.b(0.1, 0.16, 1.38, 1.5, -0.12, 0.04, 'dark')
+    # ammunition box with lid and latches, the belt running up a curved chute into the feed tray
+    gun.b(0.25, 0.48, 1.42, 1.7, -0.3, 0.1, 'can')
+    gun.b(0.24, 0.49, 1.7, 1.73, -0.31, 0.11, 'can')                  # lid
+    gun.b(0.33, 0.4, 1.72, 1.75, -0.26, -0.18, 'dark')                # handle
+    gun.b(0.48, 0.49, 1.58, 1.66, -0.2, -0.12, 'dark')                # latch
+    gun.b(0.18, 0.26, 1.66, 1.76, -0.14, 0.0, 'dark')                 # feed chute
+    gun.b(0.1, 0.19, 1.63, 1.7, -0.13, -0.01, 'brass')                # belt
+    for z in (-0.12, -0.08, -0.04):
+        gun.b(0.1, 0.19, 1.7, 1.71, z - 0.01, z + 0.01, 'brass')
+    # barrel: perforated jacket, carrying handle, the barrel, the flash hider
     gun.cyl_z('jacket', 0, 1.62, 0.42, 0.075, 0.36, 'dark', n=4)
+    for z in (0.29, 0.37, 0.45, 0.53):
+        gun.b(-0.078, 0.078, 1.6, 1.64, z - 0.02, z + 0.02, 'black')  # cooling holes
+    gun.b(-0.02, 0.02, 1.69, 1.79, 0.3, 0.34, 'steel')                # handle posts
+    gun.b(-0.02, 0.02, 1.69, 1.79, 0.48, 0.52, 'steel')
+    gun.b(-0.025, 0.025, 1.79, 1.82, 0.28, 0.54, 'steel')             # handle grip
     gun.cyl_z('barrel', 0, 1.62, 1.0, 0.036, 1.12, 'dark', n=2)
     gun.cyl_z('flash', 0, 1.62, 1.56, 0.052, 0.08, 'black', n=2)
+    gun.cyl_z('flash_tip', 0, 1.62, 1.61, 0.042, 0.03, 'dark', n=2)
     return root, Painter('defense_mg', 'olive')
 
 
 def defense_cram():
-    """Close-in defence gun of the base: a rotary 25 mm cannon on a turntable, the white radome of its search and
-    tracking radar on top of the gun, the ammunition drum behind; a cabinet with the electronics on the skid."""
+    """Close-in defence gun of the base: a six-barrel 20 mm rotary cannon on a turntable, the tall white radome above
+    it with the search antenna turning on top and the tracking radar in its face, an infrared camera at the side, the
+    magazine drum and feed chute behind; an electronics cabinet with louvres, a power unit with cooling fins and
+    cable runs on the skid."""
     root = Part('root')
     body = root.child('body')
     defense_base(body, 1.0, 0.22, 0.42, 1.15)
     body.b(0.45, 0.88, 0.28, 0.98, -0.7, -0.15, 'dark')               # electronics cabinet
     body.b(0.88, 0.9, 0.4, 0.86, -0.62, -0.23, 'steel')               # its door
+    body.b(0.9, 0.92, 0.6, 0.66, -0.3, -0.26, 'black')                # handle
+    for y in (0.46, 0.56, 0.66, 0.76):
+        body.b(0.6, 0.8, y - 0.02, y + 0.02, -0.71, -0.7, 'black')    # louvres
+    body.b(0.5, 0.84, 0.98, 1.02, -0.68, -0.18, 'steel')              # rain cap
     body.b(-0.88, -0.5, 0.28, 0.6, 0.3, 0.75, 'dark')                 # power unit
+    for z in (0.36, 0.44, 0.52, 0.6, 0.68):
+        body.b(-0.9, -0.88, 0.32, 0.56, z - 0.015, z + 0.015, 'steel')   # cooling fins
+    body.b(-0.8, -0.72, 0.6, 0.72, 0.62, 0.7, 'black')                # exhaust stub
+    body.b(-0.5, -0.42, 0.22, 0.28, 0.35, 0.45, 'black')              # cable to the pedestal
+    body.b(0.42, 0.5, 0.22, 0.28, -0.5, -0.4, 'black')
     tur = root.child('turret', (0, 1.2, 0))
     tur.b(-0.56, 0.56, 1.12, 1.26, -0.56, 0.56, 'dark')               # turntable
+    tur.b(-0.5, 0.5, 1.26, 1.32, -0.5, 0.5, 'paint')                  # deck
     tur.sym(0.38, 0.5, 1.26, 2.05, -0.38, 0.38, 'paint')              # yoke
+    tur.sym(0.5, 0.52, 1.4, 1.9, -0.3, 0.3, 'dark')                   # yoke covers
+    tur.cyl_x('trav_motor', -0.3, 1.42, -0.42, 0.08, 0.14, 'dark', n=3)   # training drive
+    tur.cyl_x('elev_box', 0.56, 1.75, 0.1, 0.12, 0.08, 'dark', n=3)   # elevation gearbox
     gun = tur.child('gun', (0, 1.75, 0.1))
-    gun.b(-0.36, 0.36, 1.45, 2.0, -0.55, 0.38, 'paint')               # gun mount
-    gun.b(-0.3, 0.3, 1.3, 1.66, -1.0, -0.42, 'paint')                 # ammunition drum
     gun.cyl_x('trunnion', 0, 1.75, 0.1, 0.1, 1.08, 'dark')
+    gun.b(-0.36, 0.36, 1.45, 2.0, -0.55, 0.38, 'paint')               # gun mount
+    gun.b(-0.37, 0.37, 1.55, 1.6, -0.5, 0.33, 'dark')                 # seam
+    # magazine drum behind the gun, its feed and return chutes
+    gun.cyl_z('drum', 0, 1.48, -0.78, 0.26, 0.52, 'paint', n=4)
+    gun.cyl_z('drum_back', 0, 1.48, -1.05, 0.2, 0.04, 'dark', n=4)
+    gun.cyl_z('drum_front', 0, 1.48, -0.51, 0.2, 0.04, 'dark', n=4)
+    gun.b(0.2, 0.3, 1.5, 1.66, -0.55, -0.2, 'dark')                   # feed chute
+    gun.b(-0.3, -0.2, 1.5, 1.66, -0.55, -0.2, 'dark')                 # return chute
+    # breech housing and the barrel cluster: six barrels round a centre spindle, a mid clamp, the muzzle clamp
+    gun.b(-0.2, 0.2, 1.52, 1.92, 0.38, 0.6, 'dark')
+    gun.cyl_z('spindle', 0, 1.72, 1.05, 0.03, 1.2, 'black', n=2)
+    for k in range(6):
+        a = k * math.pi / 3
+        gun.cyl_z(f'bbl{k}', 0.085 * math.cos(a), 1.72 + 0.085 * math.sin(a), 1.05, 0.026, 1.25, 'dark', n=2)
+    gun.cyl_z('clamp_mid', 0, 1.72, 1.08, 0.13, 0.06, 'black', n=4)
+    gun.cyl_z('clamp_front', 0, 1.72, 1.6, 0.13, 0.08, 'dark', n=4)
+    gun.cyl_z('clamp_rear', 0, 1.72, 0.66, 0.14, 0.08, 'black', n=4)
+    # the radome: a tall white cylinder with a rounded top, the tracking radar in a flat face at its front
     dome = gun.child('dome', (0, 2.45, -0.08), (90, 0, 0))
-    dome.cyl_z('radome', 0, 2.45, -0.08, 0.42, 0.9, 'white', n=4)
-    dome.cyl_z('radome_cap', 0, 2.45, -0.08 + 0.5, 0.3, 0.12, 'white', n=4)
-    dome.cyl_z('radome_cap2', 0, 2.45, -0.08 - 0.5, 0.3, 0.12, 'white', n=4)
-    gun.b(-0.12, 0.12, 2.0, 2.06, 0.28, 0.4, 'dark')                  # tracking antenna under the radome
-    gun.cyl_z('barrels', 0, 1.72, 1.0, 0.13, 1.3, 'dark', n=4)
-    gun.cyl_z('clamp', 0, 1.72, 1.32, 0.155, 0.07, 'black', n=4)
-    gun.cyl_z('shroud', 0, 1.72, 1.7, 0.16, 0.14, 'dark', n=4)
+    dome.cyl_z('radome', 0, 2.45, -0.08, 0.42, 0.9, 'white', n=6)
+    dome.cyl_z('radome_cap', 0, 2.45, -0.08 + 0.5, 0.32, 0.12, 'white', n=6)
+    dome.cyl_z('radome_cap2', 0, 2.45, -0.08 - 0.5, 0.32, 0.12, 'white', n=6)
+    dome.cyl_z('radome_band', 0, 2.45, -0.08 - 0.42, 0.43, 0.03, 'dark', n=6)
+    gun.b(-0.24, 0.24, 2.1, 2.5, 0.3, 0.36, 'white')                  # tracking radar fairing
+    gun.b(-0.2, 0.2, 2.14, 2.46, 0.36, 0.37, 'steel')
+    gun.b(-0.12, 0.12, 2.0, 2.06, 0.28, 0.4, 'dark')                  # mount under the radome
+    gun.b(0.4, 0.56, 2.08, 2.3, -0.1, 0.18, 'dark')                   # infrared camera
+    gun.b(0.44, 0.52, 2.15, 2.23, 0.18, 0.19, 'glass')
+    gun.b(0.36, 0.4, 2.14, 2.24, -0.02, 0.1, 'dark')                  # its bracket
+    # the search antenna on top turns while the post is on watch
+    rad = gun.child('radar', (0, 2.99, -0.08))
+    rad.b(-0.06, 0.06, 2.99, 3.05, -0.14, -0.02, 'dark')              # pivot
+    rad.b(-0.3, 0.3, 3.05, 3.17, -0.11, -0.05, 'white')               # antenna
+    rad.b(-0.28, 0.28, 3.07, 3.15, -0.05, -0.04, 'dark')
     return root, Painter('defense_cram', 'grey')
 
 
 def defense_sam():
     """Anti-aircraft missile battery of the base: two pods of four missiles either side of a sensor head with its
-    camera and seeker window, on a turntable on a steel pedestal."""
+    day camera, infrared seeker window and laser rangefinder, a small surveillance radar turning on a mast above it,
+    stiffening bands and lifting eyes on the pods; a control cabinet, a generator and cable runs on the skid."""
     root = Part('root')
     body = root.child('body')
     defense_base(body, 0.9, 0.22, 0.4, 1.05)
     body.b(-0.8, -0.45, 0.28, 0.8, -0.75, -0.3, 'dark')               # control box
+    body.b(-0.82, -0.8, 0.36, 0.72, -0.7, -0.35, 'steel')             # its door
+    for y in (0.42, 0.5, 0.58):
+        body.b(-0.75, -0.5, y - 0.015, y + 0.015, -0.76, -0.75, 'black')   # louvres
+    body.b(0.45, 0.82, 0.22, 0.55, 0.35, 0.8, 'paint')                # generator
+    for z in (0.42, 0.52, 0.62, 0.72):
+        body.b(0.82, 0.84, 0.28, 0.5, z - 0.015, z + 0.015, 'steel')
+    body.b(0.55, 0.62, 0.55, 0.68, 0.7, 0.77, 'black')                # exhaust
+    body.b(0.4, 0.46, 0.22, 0.27, 0.0, 0.4, 'black')                  # cable
     tur = root.child('turret', (0, 1.1, 0))
     tur.b(-0.52, 0.52, 1.02, 1.14, -0.52, 0.52, 'dark')               # turntable
     tur.sym(0.3, 0.42, 1.14, 1.75, -0.25, 0.25, 'paint')              # arms
+    tur.sym(0.27, 0.3, 1.2, 1.6, -0.18, 0.18, 'dark')                 # arm stiffeners
+    tur.cyl_x('elev_motor', -0.48, 1.42, -0.1, 0.08, 0.12, 'dark', n=3)
+    tur.b(-0.4, 0.4, 1.14, 1.2, -0.48, -0.4, 'black')                 # cable loop at the back
     gun = tur.child('gun', (0, 1.55, 0.0))
     gun.cyl_x('trunnion', 0, 1.55, 0, 0.08, 1.0, 'dark')
     gun.b(-0.27, 0.27, 1.34, 1.82, -0.35, 0.42, 'paint')              # sensor head
-    gun.b(-0.18, 0.18, 1.46, 1.72, 0.42, 0.44, 'glass')
+    gun.b(-0.18, 0.18, 1.6, 1.76, 0.42, 0.44, 'glass')                # infrared seeker window
+    gun.b(-0.2, 0.2, 1.58, 1.78, 0.42, 0.425, 'dark')
+    gun.cyl_z('cam', -0.12, 1.46, 0.45, 0.05, 0.06, 'black', n=3)     # day camera
+    gun.b(-0.145, -0.095, 1.435, 1.485, 0.48, 0.485, 'glass')
+    gun.b(0.06, 0.16, 1.42, 1.5, 0.42, 0.46, 'dark')                  # laser rangefinder
+    gun.b(0.09, 0.13, 1.445, 1.475, 0.46, 0.465, 'redlight')
+    gun.b(-0.29, 0.29, 1.82, 1.85, -0.37, 0.46, 'dark')               # roof of the head
+    gun.b(-0.04, 0.04, 1.85, 2.05, -0.1, -0.02, 'dark')               # radar mast
+    rad = gun.child('radar', (0, 2.05, -0.06))
+    rad.b(-0.05, 0.05, 2.05, 2.09, -0.11, -0.01, 'dark')
+    rad.b(-0.24, 0.24, 2.09, 2.21, -0.04, 0.0, 'paint')               # antenna face
+    rad.b(-0.22, 0.22, 2.1, 2.2, 0.0, 0.01, 'dark')
     gun.sym(0.45, 1.0, 1.25, 1.85, -0.85, 0.85, 'paint')              # missile pods
     gun.sym(0.44, 1.01, 1.23, 1.27, -0.87, 0.87, 'dark')              # pod frames
     gun.sym(0.44, 1.01, 1.83, 1.87, -0.87, 0.87, 'dark')
+    for z in (-0.45, 0.0, 0.45):
+        gun.sym(0.44, 1.01, 1.24, 1.86, z - 0.03, z + 0.03, 'dark')   # stiffening bands
+    gun.sym(0.55, 0.61, 1.87, 1.93, -0.5, -0.4, 'dark')               # lifting eyes
+    gun.sym(0.84, 0.9, 1.87, 1.93, 0.4, 0.5, 'dark')
+    gun.sym(1.0, 1.02, 1.45, 1.65, -0.2, 0.2, 'black')                # umbilical boxes
+    gun.sym(0.45, 1.0, 1.24, 1.25, 0.7, 0.75, 'white')                # stencil band
+    gun.sym(0.42, 0.45, 1.45, 1.65, -0.15, 0.15, 'dark')              # pod mounts on the head
     for cx in (0.585, 0.865):
         for cy in (1.4, 1.7):
             gun.sym(cx - 0.1, cx + 0.1, cy - 0.1, cy + 0.1, 0.85, 0.87, 'black')   # tube covers
             gun.sym(cx - 0.06, cx + 0.06, cy - 0.06, cy + 0.06, 0.87, 0.88, 'white')
+            gun.sym(cx - 0.08, cx + 0.08, cy - 0.08, cy + 0.08, -0.88, -0.87, 'black')   # rear blow-out discs
     gun.sym(0.45, 1.0, 1.25, 1.85, -0.88, -0.85, 'dark')              # rear covers
     return root, Painter('defense_sam', 'olive')
 
 
 def defense_at():
-    """Anti-tank missile post of the base: the launcher on a short pedestal behind a steel shield with a sight slit,
-    the sight and thermal unit under the launch tube."""
+    """Anti-tank missile post of the base: the launcher on a short pedestal with three braced legs behind a steel
+    shield with a sight slit and side wings, the sight and thermal unit with its lens hood under the launch tube,
+    the coolant bottle, grips at the back; spare missiles in their cases beside it."""
     root = Part('root')
     body = root.child('body')
     body.b(-0.6, 0.6, 0, 0.15, -0.6, 0.6, 'steel')
+    body.sym(0.48, 0.6, 0.15, 0.19, -0.6, 0.6, 'dark')               # edge rails
     body.b(-0.16, 0.16, 0.15, 0.72, -0.16, 0.16, 'paint')            # pedestal
+    body.b(-0.2, 0.2, 0.15, 0.22, -0.2, 0.2, 'dark')                 # foot flange
+    body.b(-0.19, 0.19, 0.64, 0.72, -0.19, 0.19, 'dark')             # collar
     for k, (x, z) in enumerate(((-0.5, 0.45), (0.5, 0.45), (0, -0.55))):
         body.strut(f'leg{k}', (x * 0.3, 0.5, z * 0.3), (x, 0.15, z), 0.06, 'paint')
-    body.b(-0.45, -0.15, 0.15, 0.45, -0.55, -0.25, 'can')            # spare missile case
+        body.b(x - 0.07, x + 0.07, 0.15, 0.18, z - 0.07, z + 0.07, 'dark')   # foot pads
+    for k, z in enumerate((-0.48, -0.3)):
+        body.b(-0.52, -0.12, 0.15, 0.32, z - 0.08, z + 0.08, 'can')  # spare missile cases
+        body.b(-0.52, -0.12, 0.32, 0.34, z - 0.06, z + 0.06, 'dark')
+        body.b(-0.36, -0.28, 0.34, 0.37, z - 0.02, z + 0.02, 'black')   # handles
+        body.b(-0.53, -0.52, 0.2, 0.28, z - 0.03, z + 0.03, 'dark')     # latches
+    body.b(0.2, 0.42, 0.15, 0.36, -0.45, -0.25, 'dark')              # battery box
+    body.b(0.16, 0.2, 0.2, 0.24, -0.38, -0.3, 'black')               # its cable
     tur = root.child('turret', (0, 0.75, 0))
     tur.b(-0.19, 0.19, 0.7, 0.86, -0.19, 0.19, 'dark')               # head
     tur.b(-0.58, 0.58, 0.5, 1.38, 0.42, 0.47, 'paint')               # shield
     tur.sym(0.2, 0.58, 1.38, 1.42, 0.38, 0.47, 'dark')               # rolled top edge
     tur.b(-0.12, 0.12, 0.98, 1.06, 0.47, 0.48, 'black')              # sight slit
+    tur.b(-0.14, 0.14, 1.06, 1.08, 0.47, 0.5, 'dark')                # slit hood
+    for x in (-0.5, -0.2, 0.2, 0.5):
+        for y in (0.58, 1.3):
+            tur.b(x - 0.02, x + 0.02, y - 0.02, y + 0.02, 0.47, 0.485, 'dark')   # bolts
+    for s in (1, -1):
+        wing = tur.child(f'wing_{"r" if s > 0 else "l"}', (s * 0.58, 0.9, 0.44), (0, s * 30, 0))
+        wing.b(s * 0.58 - (0.0 if s > 0 else 0.3), s * 0.58 + (0.3 if s > 0 else 0.0), 0.55, 1.3, 0.42, 0.46, 'paint')
+    tur.b(-0.04, 0.04, 0.5, 0.86, 0.38, 0.42, 'dark')                # shield brace
     tur.sym(0.06, 0.1, 0.86, 1.0, -0.1, 0.1, 'dark')                 # cradle
     gun = tur.child('gun', (0, 1.05, 0.0))
     gun.b(-0.13, 0.13, 0.9, 1.08, -0.35, 0.28, 'dark')               # sight and thermal unit
-    gun.b(-0.08, 0.08, 0.94, 1.04, 0.28, 0.3, 'glass')
+    gun.b(-0.14, 0.14, 0.92, 1.06, -0.2, 0.0, 'paint')               # its housing band
+    gun.cyl_z('lens', 0, 0.99, 0.32, 0.075, 0.08, 'black', n=3)      # lens hood
+    gun.b(-0.06, 0.06, 0.93, 1.05, 0.36, 0.365, 'glass')
+    gun.b(-0.06, 0.06, 0.92, 1.06, -0.4, -0.35, 'black')             # eyepiece
+    gun.cyl_z('coolant', 0.18, 0.95, -0.15, 0.045, 0.3, 'steel', n=2)   # coolant bottle
+    gun.sym(0.1, 0.14, 0.84, 0.94, -0.33, -0.28, 'black')            # grips
     gun.cyl_z('tube', 0, 1.2, 0.15, 0.1, 1.4, 'paint', n=4)          # launch tube
+    for z in (-0.3, 0.15, 0.6):
+        gun.cyl_z(f'tube_ring{int(z * 100)}', 0, 1.2, z, 0.108, 0.05, 'dark', n=4)
     gun.cyl_z('tube_front', 0, 1.2, 0.86, 0.11, 0.04, 'dark', n=4)
-    gun.cyl_z('tube_back', 0, 1.2, -0.56, 0.11, 0.04, 'dark', n=4)
+    gun.b(-0.07, 0.07, 1.13, 1.27, 0.88, 0.885, 'black')             # the bore
+    gun.cyl_z('tube_back', 0, 1.2, -0.58, 0.125, 0.08, 'dark', n=4)  # rear flare
+    gun.b(-0.03, 0.03, 1.31, 1.36, -0.05, 0.25, 'steel')             # carrying handle
+    gun.b(-0.02, 0.02, 1.29, 1.31, -0.04, -0.01, 'steel')
+    gun.b(-0.02, 0.02, 1.29, 1.31, 0.21, 0.24, 'steel')
+    gun.b(-0.04, 0.04, 1.06, 1.11, -0.2, 0.1, 'dark')                # tube clamp to the sight
     return root, Painter('defense_at', 'olive')
 
 

@@ -686,6 +686,77 @@ def transport_helicopter():
     save_loop('vehicle/uh60_rotor', 0.82 * out / np.abs(out).max())
 
 
+def defences():
+    """The fixed defences of the base: the .50 cal of the remote weapon station with the clack of its solenoid and
+    feed, the close-in defence gun's tearing buzz (75 rounds a second, the drive motor whining under it), the air
+    defence missile's heavy launch (ejection thump, ignition, a long roar that fades as it climbs away) and the
+    anti-tank missile's soft launch (a pop that throws it out, a short pause, then the motor lights)."""
+    rng = np.random.default_rng(131)
+    on = loudest_shots('cal50', 3)
+    he = trim_start(load('he_blast'), 0.2)
+    for i, o in enumerate(on, 1):
+        shot = shelf(seg('cal50', o - 0.002, 0.6), 160, 4)
+        t = np.arange(int(0.6 * SR)) / SR
+        clack = filt(rng.standard_normal(len(t)), 'bandpass', [1800, 5200]) * np.exp(-t * 160)
+        ping = np.sin(2 * np.pi * 2750 * t) * np.exp(-t * 90) * 0.5
+        feed = np.zeros(len(t))
+        a = int(0.045 * SR)
+        feed[a:] = (filt(rng.standard_normal(len(t) - a), 'bandpass', [900, 3000]) * np.exp(-t[:len(t) - a] * 120))
+        x = mix((shot, 1.0), (clack + ping, 0.18), (feed, 0.12))
+        save(f'vehicle/rws_mg_{i}', master(tail(x, 0.9, 0.22, lp=2200, seed=i + 130), peak=0.95, drive=1.7, decay=0.1,
+                                          hold=0.025, length=0.9))
+    for i, r in enumerate([1.0, 1.03, 0.97], 1):
+        L = 0.3
+        x = np.zeros(int((L + 0.45) * SR))
+        click = filt(pitch(he, 2.7 * r), 'lowpass', 2600)[: int(0.025 * SR)]
+        click = click * np.exp(-np.arange(len(click)) / SR * 110)
+        crack = pitch(seg('cal50', on[(i - 1) % 3] - 0.002, 0.05), 1.5)[: int(0.02 * SR)]
+        rate = 75 * r
+        k = 0
+        while k / rate < L:
+            a = int((k / rate + rng.uniform(-0.0006, 0.0006)) * SR)
+            a = max(0, a)
+            x[a:a + len(click)] += click * (0.85 + 0.3 * rng.random())
+            x[a:a + len(crack)] += 0.35 * crack / (np.abs(crack).max() + 1e-9) * np.abs(click).max()
+            k += 1
+        body = filt(x, 'lowpass', 1100, 2)
+        t = np.arange(len(x)) / SR
+        whine = (np.sin(2 * np.pi * 1180 * r * t) + 0.4 * np.sin(2 * np.pi * 2360 * r * t)) * np.clip((L + 0.05 - t) / 0.05, 0, 1)
+        y = mix((x, 0.75), (body, 1.0), (whine, 0.06))
+        save(f'vehicle/cram_{i}', master(tail(y, 0.7, 0.25, lp=1700, seed=i + 140), peak=0.95, drive=1.9, hp=50, length=0.75))
+    for i, r in enumerate([1.0, 0.94], 1):
+        secs = 3.6
+        t = np.arange(int(secs * SR)) / SR
+        thump = filt(pitch(he, 0.7 * r), 'lowpass', 700)[: len(t)]
+        thump = np.pad(thump, (0, len(t) - len(thump)))
+        ign = np.zeros(len(t))
+        c = pitch(seg('cal50', on[0] - 0.002, 0.3), 0.7)
+        a = int(0.09 * SR)
+        ign[a:a + len(c)] = c[: len(t) - a]
+        roar = rng.standard_normal(len(t))
+        env = np.clip((t - 0.09) / 0.04, 0, 1) * np.exp(-np.clip(t - 0.35, 0, None) * 1.1)
+        # it climbs away: the top end goes first
+        near = filt(roar, 'bandpass', [180, 6500], 2)
+        far = filt(roar, 'bandpass', [120, 1400], 2)
+        mixw = np.clip((t - 0.3) / 2.2, 0, 1)
+        roar = (near * (1 - mixw) + far * mixw * 1.4) * env
+        crackle = filt(rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.006), 'lowpass', 3500) * env
+        x = mix((thump, 0.8), (ign, 0.7), (roar, 1.0), (crackle, 0.35))
+        save(f'vehicle/sam_launch_{i}', master(tail(x, 1.8, 0.3, lp=1500, seed=i + 150), peak=0.95, drive=1.6, hp=40, length=secs))
+    secs = 2.4
+    t = np.arange(int(secs * SR)) / SR
+    pop = filt(pitch(seg('cal50', on[1] - 0.002, 0.3), 0.55), 'lowpass', 1100)
+    pop = np.pad(pop, (0, len(t) - len(pop)))[: len(t)]
+    hiss = filt(rng.standard_normal(len(t)), 'bandpass', [500, 7500], 2)
+    start = 0.2
+    hiss *= np.clip((t - start) / 0.015, 0, 1) * np.exp(-np.clip(t - start - 0.15, 0, None) * 1.5)
+    bang = np.zeros(len(t))
+    b = filt(pitch(he, 1.3), 'lowpass', 2500)[: int(0.25 * SR)]
+    bang[int(start * SR):int(start * SR) + len(b)] = b
+    x = mix((pop, 0.9), (bang, 0.6), (hiss, 0.9))
+    save('vehicle/at_launch', master(tail(x, 1.4, 0.25, lp=2000, seed=160), peak=0.92, drive=1.5, hp=50, length=secs))
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -732,6 +803,9 @@ def main():
         return
     if sys.argv[1:] == ['helicopter']:
         helicopter()
+        return
+    if sys.argv[1:] == ['defences']:
+        defences()
         return
     if sys.argv[1:] == ['transportheli']:
         transport_helicopter()
