@@ -4602,7 +4602,7 @@ public final class DevAutoTest {
         int[] phase = {0};
         int[] marks = {1, 4, 8, 14, 22, 34, 50, 70, 100, 140, 190};
         boolean[] taken = new boolean[marks.length];
-        for (int t = 0; t < 1200; t++) {
+        for (int t = 0; t < 500; t++) {
             int k = t;
             step(2, mc -> {
                 if (phase[0] == 0) phase[0] = 1;
@@ -4629,7 +4629,7 @@ public final class DevAutoTest {
                             ServerLevel lvl = sp.serverLevel();
                             var ch = lvl.getChunk(tgt[0] >> 4, tgt[1] >> 4);
                             int gy = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tgt[0] & 15, tgt[1] & 15) + 1;
-                            look(sp, tgt[0] + 72.5, gy + 7, tgt[1] - 60.5, tgt[0] + 0.5, gy + 26, tgt[1] + 0.5);
+                            look(sp, tgt[0] + 112.5, gy + 9, tgt[1] - 96.5, tgt[0] + 0.5, gy + 44, tgt[1] + 0.5);
                             LOG.info("silo: camera at the target, ground {}", gy);
                         });
                     }

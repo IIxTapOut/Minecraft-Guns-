@@ -12,6 +12,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,7 +50,8 @@ public final class ExplosionFx {
         if (level == null) return;
         ParticleEngine pe = mc.particleEngine;
         RandomSource r = level.random;
-        float s = Math.max(0.5f, size);
+        // the first burst stops growing at the size of a 155 mm shell's; past that the mushroom carries the size
+        float s = Math.min(Math.max(0.5f, size), 11f);
         Vec3 c = new Vec3(x, y, z);
         // the ground under the blast (within a few blocks): what is thrown up, and whether dust rolls out
         BlockState ground = null;
@@ -115,9 +117,9 @@ public final class ExplosionFx {
                 add(pe, ModParticles.DUST.get(), x + r.nextGaussian() * 0.3, gy + 0.4, z + r.nextGaussian() * 0.3,
                         r.nextGaussian() * 0.02, 0.15 + r.nextDouble() * 0.1 * s, r.nextGaussian() * 0.02, 0.5f + s * 0.2f);
         }
-        if (s >= MUSHROOM) {
+        if (size >= MUSHROOM) {
             // the very big ones: the mushroom does the fire and the smoke (see mushroom())
-            MUSHROOMS.add(new Mushroom(c, gy, s, new int[]{0}));
+            MUSHROOMS.add(new Mushroom(c, gy, size, new int[]{0}));
             return;
         }
         // smoke: an immediate cloud, then a column that keeps feeding for a while
@@ -145,10 +147,14 @@ public final class ExplosionFx {
         Vec3 c = m.at();
         double g = m.ground();
         float k = m.size() / 10f;
+        // a bigger mushroom needs more of everything, or it reads as thin wisps; up to twice the cruise missile's old one
+        float more = Mth.clamp(k / 1.1f, 1f, 2.2f);
+        // the puffs themselves grow slower than the mushroom (more of them instead), so the shape stays crisp
+        float kp = (float) Math.sqrt(k * 1.1f);
         if (t < 14) {
             // the shock wave: a ring of dust thrown out along the ground, faster than anything else
             double rad = 2 + t * 3.4 * k;
-            int n = (int) (24 + rad * 2);
+            int n = (int) (24 + rad * 2 * Math.min(1f, 1.6f / k));
             for (int i = 0; i < n; i++) {
                 double a = i * Math.PI * 2 / n + r.nextDouble() * 0.1;
                 add(pe, ModParticles.DUST.get(), c.x + Math.cos(a) * rad, g + 0.4 + r.nextDouble() * 0.8, c.z + Math.sin(a) * rad,
@@ -159,48 +165,48 @@ public final class ExplosionFx {
         if (t < 22) {
             double rr = (2 + t * 0.55) * k;
             double cy = g + rr * 0.8 + t * 0.35 * k;
-            for (int i = 0; i < (t < 8 ? 26 : 12); i++) {
+            for (int i = 0; i < Math.round((t < 8 ? 26 : 12) * more); i++) {
                 Vec3 d = randomDir(r, 0.0);
                 add(pe, ModParticles.FIREBALL.get(), c.x + d.x * rr * r.nextDouble(), cy + d.y * rr * r.nextDouble(), c.z + d.z * rr * r.nextDouble(),
-                        d.x * 0.08, 0.12 + d.y * 0.05, d.z * 0.08, (5f + r.nextFloat() * 3f) * k);
+                        d.x * 0.08, 0.12 + d.y * 0.05, d.z * 0.08, (5f + r.nextFloat() * 3f) * kp);
             }
         }
         // the column rises and its top rolls out into the cap
         double top = g + Math.min(52 * k, 6 + t * 0.6 * k);
         if (t >= 6 && t < 50) {
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < Math.round(4 * more); i++) {
                 double y = g + 2 + r.nextDouble() * (top - g - 2);
                 add(pe, ModParticles.FIREBALL.get(), c.x + r.nextGaussian() * 1.4 * k, y, c.z + r.nextGaussian() * 1.4 * k,
-                        r.nextGaussian() * 0.03, 0.3 + r.nextDouble() * 0.2, r.nextGaussian() * 0.03, (3.5f + r.nextFloat() * 2) * k);
+                        r.nextGaussian() * 0.03, 0.3 + r.nextDouble() * 0.2, r.nextGaussian() * 0.03, (3.5f + r.nextFloat() * 2) * kp);
             }
         }
         if (t >= 8 && t < 180) {
             // the stem: dust and smoke drawn up into the cap, a thick column, a little wider at the top
-            for (int i = 0; i < (t < 60 ? 6 : 3); i++) {
+            for (int i = 0; i < Math.round((t < 60 ? 6 : 3) * more); i++) {
                 double y = g + 1 + r.nextDouble() * (top - g - 4);
                 double w = (2.2 + (y - g) * 0.05) * k;
                 var type = i % 3 == 0 ? ModParticles.DUST.get() : ModParticles.SMOKE.get();
-                add(pe, type, c.x + r.nextGaussian() * w * 0.6, y, c.z + r.nextGaussian() * w * 0.6,
-                        r.nextGaussian() * 0.015, 0.14 + r.nextDouble() * 0.06, r.nextGaussian() * 0.015, (3.2f + r.nextFloat() * 1.5f) * k);
+                add(pe, type, c.x + r.nextGaussian() * w * 0.45, y, c.z + r.nextGaussian() * w * 0.45,
+                        r.nextGaussian() * 0.015, 0.14 + r.nextDouble() * 0.06, r.nextGaussian() * 0.015, (3.2f + r.nextFloat() * 1.5f) * kp);
             }
         }
         if (t > 12 && t < 220) {
             // the cap: a ring rolling outwards round the top, glowing from inside at first, then pale grey and brown
             double capR = Math.min(20 * k, 4 + (t - 12) * 0.24 * k);
-            int n = t < 70 ? 14 : t < 140 ? 7 : 3;
+            int n = Math.round((t < 70 ? 14 : t < 140 ? 7 : 3) * more);
             for (int i = 0; i < n; i++) {
                 double a = r.nextDouble() * Math.PI * 2;
                 // a flat, rolling ring: most of it out at the rim, curling down at the edge
                 double rr = capR * (0.55 + r.nextDouble() * 0.55);
                 double y = top + r.nextGaussian() * 1.4 * k - Math.max(0, rr / capR - 0.8) * 8 * k;
                 boolean fire = t < 45 && r.nextFloat() < 0.35f;
-                var type = fire ? ModParticles.FIREBALL.get() : r.nextFloat() < 0.25f ? ModParticles.SMOKE.get()
-                        : r.nextFloat() < 0.4f ? ModParticles.DUST.get() : ModParticles.SMOKE.get();
+                // paler than the stem, so the cap stands out against it
+                var type = fire ? ModParticles.FIREBALL.get() : r.nextFloat() < 0.55f ? ModParticles.DUST.get() : ModParticles.SMOKE.get();
                 add(pe, type, c.x + Math.cos(a) * rr, y, c.z + Math.sin(a) * rr,
-                        Math.cos(a) * 0.05, 0.04 + r.nextDouble() * 0.03, Math.sin(a) * 0.05, ((fire ? 4f : 3.4f) + r.nextFloat() * 2) * k);
+                        Math.cos(a) * 0.05, 0.04 + r.nextDouble() * 0.03, Math.sin(a) * 0.05, ((fire ? 4f : 3.4f) + r.nextFloat() * 2) * kp);
             }
         }
-        if (t < 100 && t % 2 == 0) {
+        for (int i = 0; t < 100 && t % 2 == 0 && i < Math.round(more); i++) {
             // burning debris raining down round the crater
             double a = r.nextDouble() * Math.PI * 2, d = 4 + r.nextDouble() * 16 * k;
             add(pe, ModParticles.SPARK.get(), c.x + Math.cos(a) * d, g + 6 + r.nextDouble() * (top - g) * 0.6, c.z + Math.sin(a) * d,

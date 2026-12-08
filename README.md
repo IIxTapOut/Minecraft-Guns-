@@ -717,11 +717,12 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     unterwegs Gelände zu laden) und taucht **320 Blöcke vor dem Ziel** wieder auf – wer dort wartet, sieht und hört sie
     anfliegen. Kurz vor dem Ziel zieht sie hoch und stürzt sich steil darauf. Flugzeit etwa 14 s auf 1000 Blöcke,
     knapp 50 s auf 8000.
-  * **Der Einschlag** – die größte Explosion im Arsenal: Sprengkraft 9 (die taktische Rakete hat 7), ein tiefer Krater,
-    **Fahrzeuge bis 16 Blöcke weit** werden an der Panzerung vorbei zerlegt (ein Kampfpanzer im Umkreis von gut
-    5 Blöcken hat keine Chance), 64 Splitter und brennende Trümmer rundherum. Ein Feuerball, eine **Druckwelle** aus
-    Staub, die über den Boden rast, und ein **Rauchpilz**, der gut eine Minute über der Stelle steht. Bis 3000 Blöcke
-    weit hört man den dumpfen Donner. Wer gestartet hat, bekommt die Einschlagsmeldung mit Koordinaten.
+  * **Der Einschlag** – die mit Abstand größte Explosion im Arsenal: Sprengkraft 18 (die taktische Rakete hat 7), ein
+    Krater von **15 Blöcken Radius**, **Fahrzeuge bis 32 Blöcke weit** werden an der Panzerung vorbei getroffen (ein
+    Kampfpanzer im Umkreis von gut 13 Blöcken hat keine Chance, auf 24 Blöcke verliert er noch ein Viertel), 128
+    Splitter und brennende Trümmer rundherum. Ein Feuerball, eine **Druckwelle** aus Staub, die über 100 Blöcke weit
+    über den Boden rast, und ein **Rauchpilz**, über 100 Blöcke hoch, der gut eine Minute über der Stelle steht. Bis
+    gut 500 Blöcke hört man die Explosion selbst, bis 3000 Blöcke weit den dumpfen Donner. Wer gestartet hat, bekommt die Einschlagsmeldung mit Koordinaten.
 
   ![Vorfeld mit Silodeckel](docs/img/silo_apron.png) ![Blick aus dem Leitstand in den Schacht](docs/img/silo_window.png)
   ![Startpult mit Karte](docs/img/silo_console.png) ![Der Deckel ist offen](docs/img/silo_open.png)
@@ -1091,7 +1092,7 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   steil aus Richtung des Werfers herab und heult in den letzten Sekunden.
   * Flugzeit: etwa 9 s auf 150 Blöcke, 20 s auf 2000 Blöcke.
   * **Streukreis:** ±(6 + 1,2 % der Entfernung), also ±30 Blöcke auf 2000. Der Feuerleitrechner halbiert ihn.
-  * Wirkung: die größte Explosion im Arsenal (14 Blöcke Radius), mit einem tiefen Krater. Ein Volltreffer
+  * Wirkung: nach dem Marschflugkörper die größte Explosion im Arsenal (14 Blöcke Radius), mit einem tiefen Krater. Ein Volltreffer
     schlägt auch durch schwere Panzerung, zwei zerstören einen Kampfpanzer.
   * Das Gebiet um den Einschlag wird kurz vorher geladen, die Rakete trifft also auch dort, wo gerade niemand ist.
   * Das HUD zeigt Entfernung, Streukreis, Flugzeit und den Zustand des Behälters (anhalten / richtet sich auf / startbereit).
@@ -1410,7 +1411,8 @@ Was ein Geschoss mit Blöcken macht, hängt von seiner Art ab (Standard: an, `te
 | 120 mm Wuchtgeschoss (AP) | schlägt glatt durch bis zu 4 weiche Blöcke (Holz, Erde) und fliegt weiter; Stein stoppt es |
 | 120 mm HE, 70-mm-Rakete, Mörser, Artillerierakete | Krater: groß in Erde, kaum etwas in Fels; der Rand wird zu grober Erde |
 | 155-mm-Granate, Fliegerbombe | noch größerer Krater |
-| Taktische Rakete | der tiefste Krater von allen |
+| Taktische Rakete | ein tiefer Krater |
+| Marschflugkörper (Raketensilo) | der größte Krater von allen, 15 Blöcke Radius |
 
 Ein fester Block zwischen Explosion und Ziel schirmt ab (Deckung hinter einer Steinmauer schützt den
 Boden dahinter). Nie beschädigt werden Blöcke mit Inhalt (Truhen, Öfen ...), Flüssigkeiten, unzerstörbare

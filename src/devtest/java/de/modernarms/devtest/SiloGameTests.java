@@ -128,20 +128,23 @@ public class SiloGameTests {
     }
 
     /** A short flight, all of it in sight: up, over and down onto a tank 260 blocks away - which does not survive it. */
-    @GameTest(template = RANGE, timeoutTicks = 900, batch = "silo_flight", skyAccess = true)
+    @GameTest(template = RANGE, timeoutTicks = 1200, batch = "silo_flight", skyAccess = true)
     public static void missileStrikesTarget(GameTestHelper h) {
         var lvl = h.getLevel();
         Vec3 from = h.absoluteVec(new Vec3(4.5, 8, 6.5));
         Vec3 to = from.add(260, 0, 0);
-        var forced = GroundVehicleGameTests.forceChunks(h, to, 2);
+        var forced = GroundVehicleGameTests.forceChunks(h, to, 3);
+        // round a real silo the land is loaded as far as the players see; the test world has to be told
+        for (int d = 0; d < 260; d += 32) forced.addAll(GroundVehicleGameTests.forceChunks(h, from.add(d, 0, 0), 1));
         int before = CruiseStrikes.impacts;
-        VehicleEntity[] tank = new VehicleEntity[2];
+        int[] off = {0, 9, 24};
+        VehicleEntity[] tank = new VehicleEntity[3];
         h.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    for (int i = 0; i < 2; i++) {
-                        int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) to.x, (int) to.z + 9 * i);
+                .thenExecuteAfter(40, () -> {
+                    for (int i = 0; i < 3; i++) {
+                        int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) to.x, (int) to.z + off[i]);
                         tank[i] = ModEntities.VEHICLES.get(VehicleType.TANK).get().create(lvl);
-                        tank[i].moveTo(to.x, y, to.z + 9 * i, 0f, 0f);
+                        tank[i].moveTo(to.x, y, to.z + off[i], 0f, 0f);
                         tank[i].initNew();
                         lvl.addFreshEntity(tank[i]);
                     }
@@ -155,6 +158,8 @@ public class SiloGameTests {
                     h.assertTrue(!tank[0].isAlive() || tank[0].getHealth() < tank[0].maxHealth() * 0.2f, "the tank is wrecked: " + tank[0].getHealth());
                     h.assertTrue(!tank[1].isAlive() || tank[1].getHealth() < tank[1].maxHealth() * 0.85f,
                             "the one 9 blocks off is hurt badly: " + tank[1].getHealth());
+                    h.assertTrue(tank[2].isAlive() && tank[2].getHealth() < tank[2].maxHealth(), "the one 24 blocks off is hurt: " + tank[2].getHealth());
+                    de.modernarms.ModernArms.LOGGER.info("cruise missile test: tanks left {} {} {}", tank[0].getHealth(), tank[1].getHealth(), tank[2].getHealth());
                     for (VehicleEntity t : tank) if (t.isAlive()) t.discard();
                     GroundVehicleGameTests.unforce(h, forced);
                 })

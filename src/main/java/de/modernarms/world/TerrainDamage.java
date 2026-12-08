@@ -122,6 +122,8 @@ public final class TerrainDamage {
         // nearest first: whatever went already no longer shields the blocks behind it
         inside.sort(Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceToSqr(c)));
         int removed = 0;
+        // a few blocks drop as items; a very big hole would bury the land in them, so there the share goes down
+        float drop = Math.min(0.1f, 80f / Math.max(1, inside.size()));
         for (BlockPos p : inside) {
             double d = Vec3.atCenterOf(p).distanceTo(c);
             if (d > radius * (0.72 + rnd.nextDouble() * 0.36)) continue;
@@ -129,7 +131,7 @@ public final class TerrainDamage {
             if (untouchable(l, p, s)) continue;
             double at = power * (1 - 0.6 * d / radius);
             if (!gives(m, s, at) || shielded(l, c, p, at)) continue;
-            remove(l, p, s, source, rnd.nextFloat() < 0.1f, removed++ < LOUD_BREAKS);
+            remove(l, p, s, source, rnd.nextFloat() < drop, removed++ < LOUD_BREAKS);
         }
         if (m == Mode.FULL && removed > 0) {
             // scorched, churned ground around the hole

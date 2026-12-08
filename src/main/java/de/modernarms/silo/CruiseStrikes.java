@@ -46,11 +46,13 @@ import java.util.UUID;
 @EventBusSubscriber(modid = ModernArms.MODID)
 public final class CruiseStrikes {
     /** Blast power of the warhead (a tactical missile has 7), its crater, how far it wrecks vehicles. */
-    public static final float POWER = 9f;
-    public static final double CRATER = 7.5, CRATER_POWER = 17, VEHICLE_REACH = 16;
+    public static final float POWER = 18f;
+    public static final double CRATER = 15, CRATER_POWER = 34, VEHICLE_REACH = 32;
     /** Damage to a vehicle at the point of impact, past its armour (less further out). */
-    public static final float VEHICLE_DAMAGE = 700f;
-    public static final int FRAGMENTS = 64;
+    public static final float VEHICLE_DAMAGE = 900f;
+    public static final int FRAGMENTS = 128;
+    /** Size of the blast as the clients draw it (a mushroom from {@link de.modernarms.client.fx.ExplosionFx#MUSHROOM}). */
+    public static final float FX_SIZE = 22f;
     /** Ticks before it is back that the land is loaded; how long to wait for it at most. */
     private static final int PRELOAD = 80, MAX_WAIT = 300;
     private static final TicketType<ChunkPos> STRIKE = TicketType.create("modernarms_cruise_strike", Comparator.comparingLong(ChunkPos::toLong), 100);
@@ -96,14 +98,20 @@ public final class CruiseStrikes {
                 ChunkPos ca = new ChunkPos(a), ct = new ChunkPos(t);
                 level.getChunkSource().addRegionTicket(STRIKE, ca, 3, ca);
                 level.getChunkSource().addRegionTicket(STRIKE, ct, 3, ct);
+                // and the land in between, so that it is there (generated, if nobody has been there) when it flies over
+                for (int d = 32; d < CruiseMissileEntity.REENTRY; d += 32) {
+                    ChunkPos cp = new ChunkPos(BlockPos.containing(at.add(dir.scale(d))));
+                    level.getChunkSource().addRegionTicket(STRIKE, cp, 1, cp);
+                }
             }
             if (now < s.back()) continue;
             boolean ready = level.isPositionEntityTicking(a) && level.isPositionEntityTicking(t);
             if (!ready && now < s.back() + MAX_WAIT) continue;
             it.remove();
             if (!ready) {
-                // the land never came to life (a busy server): the warhead goes off where it was aimed, if that is loaded
-                if (level.hasChunkAt(t)) impact(level, groundAt(level, s.target()), null, s.owner());
+                // the land never came to life (a busy server): the warhead goes off where it was aimed all the same
+                level.getChunk(t);
+                impact(level, groundAt(level, s.target()), null, s.owner());
                 continue;
             }
             double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, a.getX(), a.getZ());
@@ -125,12 +133,13 @@ public final class CruiseStrikes {
         impacts++;
         lastImpact = c;
         lastImpactTime = sl.getGameTime();
+        long t0 = System.nanoTime();
         ServerPlayer shooter = owner == null ? null : sl.getServer().getPlayerList().getPlayer(owner);
         LivingEntity by = shooter;
         sl.explode(source, null, null, c.x, c.y, c.z, POWER, false, Level.ExplosionInteraction.NONE,
                 ModParticles.FIREBALL.get(), ModParticles.FIREBALL.get(), ModSounds.GRENADE_EXPLOSION);
-        Effects.explosion(sl, c, 11f);
-        TerrainDamage.crater(sl, c, CRATER, CRATER_POWER, source, by);
+        Effects.explosion(sl, c, FX_SIZE);
+        int blocks = TerrainDamage.crater(sl, c, CRATER, CRATER_POWER, source, by);
         for (VehicleEntity v : sl.getEntitiesOfClass(VehicleEntity.class, new AABB(c, c).inflate(VEHICLE_REACH))) {
             double d = v.getBoundingBox().getCenter().distanceTo(c);
             double f = 1 - d / VEHICLE_REACH;
@@ -151,15 +160,15 @@ public final class CruiseStrikes {
         }
         if (TerrainDamage.mode(sl, by) == TerrainDamage.Mode.FULL) {
             // burning wreckage round the crater
-            for (int i = 0; i < 28; i++) {
-                double a = r.nextDouble() * Math.PI * 2, d = 3 + r.nextDouble() * 9;
+            for (int i = 0; i < 60; i++) {
+                double a = r.nextDouble() * Math.PI * 2, d = 5 + r.nextDouble() * 17;
                 int x = Mth.floor(c.x + Math.cos(a) * d), z = Mth.floor(c.z + Math.sin(a) * d);
                 BlockPos top = new BlockPos(x, sl.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
                 if (sl.isEmptyBlock(top) && BaseFireBlock.canBePlacedAt(sl, top, net.minecraft.core.Direction.UP))
                     sl.setBlockAndUpdate(top, BaseFireBlock.getState(sl, top));
             }
         }
-        sl.playSound(null, c.x, c.y, c.z, ModSounds.CRUISE_IMPACT.get(), SoundSource.NEUTRAL, 24f, 0.9f + r.nextFloat() * 0.1f);
+        sl.playSound(null, c.x, c.y, c.z, ModSounds.CRUISE_IMPACT.get(), SoundSource.NEUTRAL, 32f, 0.9f + r.nextFloat() * 0.1f);
         for (ServerPlayer p : sl.players()) {
             double d = p.position().distanceTo(c);
             if (d < 300 || d > 3000) continue;
@@ -168,11 +177,12 @@ public final class CruiseStrikes {
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(ModSounds.CRUISE_FAR, SoundSource.NEUTRAL,
                     at.x, at.y, at.z, (float) Mth.clamp(2.2 - d / 1500, 0.4, 2), 1f, r.nextLong()));
         }
-        de.modernarms.gun.NoiseHandler.noise(sl, by, c, 160);
+        de.modernarms.gun.NoiseHandler.noise(sl, by, c, 320);
         if (shooter != null)
             shooter.displayClientMessage(Component.translatable("message.modernarms.silo.impact", Mth.floor(c.x), Mth.floor(c.z),
                     Math.round(shooter.position().distanceTo(c))).withStyle(ChatFormatting.GOLD), false);
-        ModernArms.LOGGER.info("cruise missile impact at {} {} {}", Mth.floor(c.x), Mth.floor(c.y), Mth.floor(c.z));
+        ModernArms.LOGGER.info("cruise missile impact at {} {} {}: {} blocks, {} ms", Mth.floor(c.x), Mth.floor(c.y), Mth.floor(c.z),
+                blocks, (System.nanoTime() - t0) / 1_000_000);
     }
 
     @SubscribeEvent
