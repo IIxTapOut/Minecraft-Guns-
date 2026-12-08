@@ -50,6 +50,11 @@ public final class MercenaryRaids {
         public final boolean onBase;
         public int age;
         public boolean finished, won;
+        /** Where the attackers fell and what they fired (for the spoils crate). */
+        public final List<BlockPos> fallen = new ArrayList<>();
+        public final List<de.modernarms.gun.Caliber> calibers = new ArrayList<>();
+        /** Where the spoils crate was left (after a won base attack). */
+        public BlockPos spoils;
 
         Raid(ServerLevel level, BlockPos center, List<MercenaryEntity> squad) {
             this(level, center, squad, false);
@@ -107,6 +112,7 @@ public final class MercenaryRaids {
             finished = true;
             won = victory;
             if (victory && onBase) {
+                spoils = de.modernarms.fob.BattleLoot.leaveCrate(this);
                 for (ServerPlayer p : bar.getPlayers()) {
                     p.displayClientMessage(Component.translatable("event.modernarms.base_attack.victory").withStyle(ChatFormatting.GREEN), false);
                     level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1f);

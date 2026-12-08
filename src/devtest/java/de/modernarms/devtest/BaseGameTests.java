@@ -151,4 +151,41 @@ public class BaseGameTests {
             h.succeed();
         });
     }
+
+    /**
+     * A beaten attack on the base leaves its spoils: once the last attacker is down, a crate with their ammunition,
+     * grenades and pay stands where they fell.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "spoils")
+    public static void beatenBaseAttackLeavesASpoilsCrate(GameTestHelper h) {
+        MercenaryEntity a = merc(h, new Vec3(3.5, 2, 6.5), MercenaryRole.RIFLEMAN);
+        MercenaryEntity b = merc(h, new Vec3(5.5, 2, 7.5), MercenaryRole.RIFLEMAN);
+        var raid = new de.modernarms.entity.MercenaryRaids.Raid(h.getLevel(), h.absolutePos(new BlockPos(4, 2, 2)), java.util.List.of(a, b), true);
+        de.modernarms.entity.MercenaryRaids.track(raid);
+        ServerPlayer p = player(h, new Vec3(4.5, 2, 1.5));
+        h.runAtTickTime(2, () -> {
+            h.assertTrue(de.modernarms.fob.BattleLoot.baseAttackOf(a) == raid, "the attacker belongs to the base attack");
+            a.hurt(h.getLevel().damageSources().playerAttack(p), 1000f);
+            b.hurt(h.getLevel().damageSources().playerAttack(p), 1000f);
+        });
+        h.runAtTickTime(40, () -> {
+            h.assertTrue(raid.finished && raid.won, "the attack is beaten");
+            h.assertTrue(raid.fallen.size() == 2, "both counted as fallen: " + raid.fallen.size());
+            BlockPos crate = null;
+            for (BlockPos q : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 1, 2)), h.absolutePos(new BlockPos(9, 5, 12))))
+                if (h.getLevel().getBlockState(q).is(ModBlocks.SUPPLY_CRATE.get())) crate = q.immutable();
+            h.assertTrue(crate != null, "a spoils crate stands among the fallen: " + raid.spoils + " fallen " + raid.fallen
+                    + " box " + h.absolutePos(new BlockPos(0, 1, 2)));
+            var be = (de.modernarms.supply.SupplyCrateBlockEntity) h.getLevel().getBlockEntity(crate);
+            boolean ammo = false, emeralds = false;
+            for (int i = 0; i < be.getContainerSize(); i++) {
+                var st = be.getItem(i);
+                if (st.getItem() instanceof de.modernarms.item.AmmoItem) ammo = true;
+                if (st.is(net.minecraft.world.item.Items.EMERALD)) emeralds = true;
+            }
+            h.assertTrue(ammo && emeralds, "ammunition and the pay chest inside");
+            h.getLevel().removeBlock(crate, false);
+            h.succeed();
+        });
+    }
 }

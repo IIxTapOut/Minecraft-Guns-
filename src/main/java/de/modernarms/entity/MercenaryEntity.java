@@ -477,6 +477,12 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
         super.dropCustomDeathLoot(level, source, recentlyHit);
         RandomSource rnd = getRandom();
         GunStats st = gun();
+        var attack = de.modernarms.fob.BattleLoot.baseAttackOf(this);
+        if (attack != null) {
+            // an attacker on the base carries more: an extra handful of rounds, and the rifle often survives
+            if (st != null) spawnAtLocation(new ItemStack(ModItems.AMMO.get(st.caliber()).get(), 6 + rnd.nextInt(10)));
+            de.modernarms.fob.BattleLoot.fallen(this, attack, rnd);
+        }
         if (st != null && rnd.nextFloat() < 0.7f) {
             spawnAtLocation(new ItemStack(ModItems.AMMO.get(st.caliber()).get(), 3 + rnd.nextInt(st.pellets() > 1 ? 4 : 9)));
         }

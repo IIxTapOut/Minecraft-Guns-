@@ -1960,7 +1960,8 @@ MANUAL = {
         '„Wachen aufstellen“ schickt Soldaten auf Türme und in die Torwache. Alle paar Tage greifen Söldner an, '
         'solange du da bist – an- und abschalten und die Stärke wählen kannst du am Lagetisch. '
         'In der Basis erscheinen keine Monster. Angriffe kommen aus allen Richtungen, oft mit Mörsertrupp, '
-        'Scharfschützen oder in der Zange.\n'
+        'Scharfschützen oder in der Zange. Ist ein Angriff abgewehrt, steht eine Beutekiste (roter Rauch) dort, wo die '
+        'Angreifer gefallen sind; ihre Gewehre bleiben oft liegen, und herrenlose Fahrzeuge kannst du übernehmen.\n'
         '„ALARM“ am Lagetisch: Sirene, Rundumleuchten, alle Soldaten auf Gefechtsstation.\n'
         'Pioniere setzen zerstörte Blöcke wieder ein – mit Material aus dem Nachschublager.\n'
         'Generatoren und Tankstellen brauchen Diesel aus dem Tanklager; die Raffinerie im Ostbereich macht Nachschub '
@@ -1974,7 +1975,9 @@ MANUAL = {
         'The drop arm swings up and down.\n'
         '“Post guards” sends soldiers to the towers and the gate booth. Every few days mercenaries attack while you '
         'are there – switch it on or off and pick the strength at the table. No monsters spawn inside the base. '
-        'Attacks come from every side, often with a mortar team, snipers or as a pincer.\n'
+        'Attacks come from every side, often with a mortar team, snipers or as a pincer. Once an attack is beaten, a '
+        'spoils crate (red smoke) stands where the attackers fell; their rifles often lie about, and abandoned vehicles '
+        'are yours to take.\n'
         '“ALARM” at the table: siren, warning lights, every soldier to his battle station.\n'
         'Engineers put blown-out blocks back – with material from the depot.\n'
         'Generators and fuel points need diesel from the tank farm; the refinery in the east annex makes more '
@@ -2339,6 +2342,8 @@ FOB = {
     'event.modernarms.base_attack.start': ('Funk: Feindkräfte im Anmarsch aus %s – %s Mann zu Fuß, %s Fahrzeuge!',
                                            'Radio: enemy forces approaching from the %s - %s on foot, %s vehicles!'),
     'event.modernarms.base_attack.victory': ('Der Angriff auf die Basis wurde abgewehrt.', 'The attack on the base has been beaten off.'),
+    'event.modernarms.base_attack.loot': ('Die Angreifer haben Beute zurückgelassen: Kiste bei %s / %s / %s (roter Rauch).',
+                                          'The attackers left spoils behind: a crate at %s / %s / %s (red smoke).'),
     'fob.modernarms.dir.north': ('Norden', 'north'),
     'fob.modernarms.dir.east': ('Osten', 'east'),
     'fob.modernarms.dir.south': ('Süden', 'south'),

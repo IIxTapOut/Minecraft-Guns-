@@ -577,6 +577,11 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Bedeckung) gut 50 Blöcke draußen ein und beschießt die Basis, bis du ihn ausschaltest, und **Scharfschützen** legen
     sich auf die Höhen. Nachts schießt der Mörser **Leuchtgranaten**. Auf „Extrem“ kommt bei einer großen Basis ein
     **Kampfhubschrauber** dazu. Die Funkmeldung sagt jeweils, was anrückt.
+  * **Beute:** Gefallene Angreifer lassen eine Extra-Handvoll Patronen und oft (40 %) ihr **Gewehr** fallen. Ist der
+    Angriff abgewehrt, steht dort, wo die meisten gefallen sind, eine **Beutekiste** mit rotem Rauch – drin: Munition
+    der Kaliber, die sie dabeihatten, Splitter- und Rauchgranaten, Waffenteile, Verbände, der **Sold** (Smaragde, mehr
+    je größer der Angriff) und manchmal ein **Bauplan**. Der Chat nennt die Koordinaten. **Fahrzeuge**, deren Besatzung
+    gefallen ist, kannst du einfach übernehmen (einsteigen – sie gehören dann dir).
 * **Alarm** – am Lagetisch **„ALARM auslösen“**: Die **Sirene** auf dem Gefechtsstand heult, die **Rundumleuchten**
   an den Toren drehen sich, und **alle Soldaten der Basis** rennen auf ihre **Gefechtsstationen** – Wachtürme,
   Torwache, Kampfstände. **„Entwarnung“** schickt sie zurück, wo sie vorher waren. Bei einem Angriff geht der Alarm
