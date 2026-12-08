@@ -80,6 +80,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CRAM = reg("cram");
     public static final DeferredHolder<SoundEvent, SoundEvent> SAM_LAUNCH = reg("sam_launch");
     public static final DeferredHolder<SoundEvent, SoundEvent> AT_LAUNCH = reg("at_launch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILO_LAUNCH = reg("silo_launch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILO_KLAXON = reg("silo_klaxon");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILO_HATCH = reg("silo_hatch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUISE_ENGINE = reg("cruise_engine");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUISE_IMPACT = reg("cruise_impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUISE_FAR = reg("cruise_far");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {
         return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(ModernArms.id(name)));

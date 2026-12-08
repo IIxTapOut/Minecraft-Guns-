@@ -27,10 +27,10 @@ public class MilitaryMapScreen extends Screen {
     private static final int FRAME = 0xFF262B1E, PAPER = 0xFFB4AE8E, PAPER_LINE = 0x22302A18, GRID = 0x553A3422;
     private static final int FRIEND = 0xFF2E6BD8, FOE = 0xFFD8322A, INK = 0xFF1E1E18;
 
-    private double cx, cz;
-    private int zoom = 3;
+    protected double cx, cz;
+    protected int zoom = 3;
     private boolean dragged;
-    private int x0, y0, x1, y1;
+    protected int x0, y0, x1, y1;
 
     public MilitaryMapScreen() {
         super(Component.translatable("screen.modernarms.military_map"));
@@ -40,12 +40,49 @@ public class MilitaryMapScreen extends Screen {
         cz = at.getZ();
     }
 
+    /** A map with another title, centred elsewhere (the silo's fire control). */
+    protected MilitaryMapScreen(Component title, double cx, double cz, int zoom) {
+        super(title);
+        this.cx = cx;
+        this.cz = cz;
+        this.zoom = zoom;
+    }
+
     @Override
     protected void init() {
         x0 = 8;
         y0 = 20;
-        x1 = width - 8;
+        x1 = width - 8 - panel();
         y1 = height - 30;
+    }
+
+    /** Width of a panel to the right of the map (none here). */
+    protected int panel() {
+        return 0;
+    }
+
+    /** Drawn over the map, under the markers (inside the map's frame). */
+    protected void drawOver(GuiGraphics g, int mx, int my) {}
+
+    /** The point distances and bearings are measured from (you). */
+    protected double fromX() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null ? cx : mc.player.getX();
+    }
+
+    protected double fromZ() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null ? cz : mc.player.getZ();
+    }
+
+    /** A right-click on the map at x/z: sets or clears the map's target point. */
+    protected void rightClick(double mx, double my, int wx, int wz) {
+        MapMarker old = null;
+        for (MapMarker m : MapClient.markers()) if (m.kind() == MapMarker.Kind.TARGET) old = m;
+        boolean clear = old != null && Math.abs(sx(old.x() + 0.5) - mx) < 8 && Math.abs(sy(old.z() + 0.5) - my) < 8;
+        MapClient.request(clear ? 2 : 1, wx, wz);
+        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, clear ? 0.8f : 1.2f));
     }
 
     @Override
@@ -53,23 +90,23 @@ public class MilitaryMapScreen extends Screen {
         return false;
     }
 
-    private float scale() {
+    protected float scale() {
         return ZOOMS[zoom];
     }
 
-    private double sx(double wx) {
+    protected double sx(double wx) {
         return (x0 + x1) / 2.0 + (wx - cx) * scale();
     }
 
-    private double sy(double wz) {
+    protected double sy(double wz) {
         return (y0 + y1) / 2.0 + (wz - cz) * scale();
     }
 
-    private double wx(double sx) {
+    protected double wx(double sx) {
         return cx + (sx - (x0 + x1) / 2.0) / scale();
     }
 
-    private double wz(double sy) {
+    protected double wz(double sy) {
         return cz + (sy - (y0 + y1) / 2.0) / scale();
     }
 
@@ -119,6 +156,7 @@ public class MilitaryMapScreen extends Screen {
             g.fill(x0, y, x1, y + 1, i == 0 ? 0x99402818 : GRID);
             g.drawString(font, Long.toString(i * grid), x0 + 2, y + 2, 0xFF3A3422, false);
         }
+        drawOver(g, mx, my);
         // markers, then the player on top
         MapMarker hover = null;
         double best = 7 * 7;
@@ -152,7 +190,7 @@ public class MilitaryMapScreen extends Screen {
         String info;
         if (inside) {
             int wx = Mth.floor(wx(mx)), wz = Mth.floor(wz(my));
-            double dx = wx + 0.5 - mc.player.getX(), dz = wz + 0.5 - mc.player.getZ();
+            double dx = wx + 0.5 - fromX(), dz = wz + 0.5 - fromZ();
             int brg = Math.floorMod(Math.round((float) Math.toDegrees(Math.atan2(-dx, dz)) + 180f), 360);
             info = Component.translatable("screen.modernarms.military_map.cursor", wx, wz, Math.round(Math.sqrt(dx * dx + dz * dz)),
                     String.format("%03d", brg)).getString();
@@ -171,7 +209,7 @@ public class MilitaryMapScreen extends Screen {
         }
     }
 
-    private void drawMarker(GuiGraphics g, MapMarker m, int x, int y) {
+    protected void drawMarker(GuiGraphics g, MapMarker m, int x, int y) {
         switch (m.kind()) {
             case SOLDIER -> box(g, x, y, 2, FRIEND);
             case TEAMMATE -> box(g, x, y, 2, 0xFF3FA83A);
@@ -258,13 +296,7 @@ public class MilitaryMapScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (mx < x0 || mx >= x1 || my < y0 || my >= y1) return super.mouseClicked(mx, my, button);
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-            int wx = Mth.floor(wx(mx)), wz = Mth.floor(wz(my));
-            MapMarker old = null;
-            for (MapMarker m : MapClient.markers()) if (m.kind() == MapMarker.Kind.TARGET) old = m;
-            boolean clear = old != null && Math.abs(sx(old.x() + 0.5) - mx) < 8 && Math.abs(sy(old.z() + 0.5) - my) < 8;
-            MapClient.request(clear ? 2 : 1, wx, wz);
-            Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                    net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, clear ? 0.8f : 1.2f));
+            rightClick(mx, my, Mth.floor(wx(mx)), Mth.floor(wz(my)));
             return true;
         }
         dragged = false;

@@ -213,6 +213,9 @@
   ],
   "defense_airfield_1": [
    "defense_airfield_1"
+  ],
+  "silo_1": [
+   "silo_1"
   ]
  },
  "airfield_plan": {
@@ -600,6 +603,24 @@
     "minecraft:redstone": 16,
     "minecraft:gunpowder": 16,
     "minecraft:spyglass": 1
+   }
+  },
+  {
+   "id": "silo_1",
+   "name": "silo",
+   "requires": [
+    "power_1",
+    "ammo_1"
+   ],
+   "level": "east",
+   "cost": {
+    "minecraft:cobblestone": 512,
+    "minecraft:iron_ingot": 96,
+    "minecraft:iron_block": 8,
+    "minecraft:redstone": 32,
+    "minecraft:obsidian": 16,
+    "minecraft:glass": 8,
+    "minecraft:comparator": 4
    }
   },
   {
@@ -1778,6 +1799,20 @@
     184,
     3,
     128
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mg11",
+   "stage": "silo_1",
+   "type": "defense_mg",
+   "pos": [
+    280,
+    3,
+    34
    ],
    "out": [
     1,

@@ -757,6 +757,71 @@ def defences():
     save('vehicle/at_launch', master(tail(x, 1.4, 0.25, lp=2000, seed=160), peak=0.92, drive=1.5, hp=50, length=secs))
 
 
+def silo():
+    """The missile silo: the launch (the booster lighting deep in the shaft with a thump, a roar that crackles and
+    swells and then fades as it climbs away), the warning horn of the launch sequence, the grinding drive of the
+    heavy door, the turbofan of the missile going over, the warhead (a huge blast with a long rolling tail) and the
+    same heard from far off (only the deep thud and the rumble)."""
+    rng = np.random.default_rng(171)
+    he = trim_start(load('he_blast'), 0.2)
+    ex = trim_start(load('explosion'), 0.2)
+    # launch: 8 s
+    secs = 8.0
+    t = np.arange(int(secs * SR)) / SR
+    thump = filt(pitch(he, 0.45), 'lowpass', 500)[: len(t)]
+    thump = np.pad(thump, (0, len(t) - len(thump)))
+    noise = rng.standard_normal(len(t))
+    env = np.clip(t / 0.25, 0, 1) * np.exp(-np.clip(t - 2.2, 0, None) * 0.55)
+    low = filt(noise, 'bandpass', [40, 420], 2)
+    mid = filt(noise, 'bandpass', [300, 3200], 2)
+    far = np.clip((t - 1.5) / 4.0, 0, 1)
+    roar = (low * 1.4 + mid * (1 - 0.8 * far)) * env
+    crackle = filt(rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.012), 'lowpass', 4000) * env * (1 - 0.6 * far)
+    rumble = filt(rng.standard_normal(len(t)), 'lowpass', 90, 2) * np.clip(t / 0.4, 0, 1) * np.exp(-t * 0.25)
+    x = mix((thump, 0.9), (roar, 1.0), (crackle, 0.45), (rumble, 0.8))
+    save('silo/launch', master(tail(x, 3.0, 0.35, lp=1200, seed=172), peak=0.97, drive=1.8, hp=25, length=secs))
+    # warning horn: two tones, a little rough, 1.6 s
+    secs = 1.6
+    t = np.arange(int(secs * SR)) / SR
+    f = np.where((t % 0.8) < 0.4, 440.0, 554.0)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    horn = np.sign(np.sin(ph)) * 0.6 + np.sin(2 * ph) * 0.3 + np.sin(3 * ph) * 0.15
+    horn = filt(horn, 'lowpass', 2600) * np.clip(t / 0.02, 0, 1) * np.clip((secs - t) / 0.05, 0, 1)
+    save('silo/klaxon', master(tail(horn, 1.2, 0.3, lp=2500, seed=173), peak=0.8, drive=1.3, hp=120, length=secs))
+    # the door drive: a heavy motor and gearbox, the slab scraping on its rails, 1 s (played over and over)
+    secs = 1.0
+    t = np.arange(int(secs * SR)) / SR
+    motor = sum(np.sin(2 * np.pi * h * 48 * t) / h for h in range(1, 7))
+    gear = filt(rng.standard_normal(len(t)), 'bandpass', [180, 900], 2) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t))
+    scrape = filt(rng.standard_normal(len(t)), 'bandpass', [1500, 4200], 2) * (rng.random(len(t)) < 0.3)
+    x = mix((motor, 0.8), (gear, 0.7), (scrape, 0.12))
+    save('silo/hatch', master(x * np.clip(t / 0.05, 0, 1) * np.clip((secs - t) / 0.1, 0, 1), peak=0.8, drive=1.3, hp=30, length=secs))
+    # the turbofan going over: a whine and a hiss, 2 s
+    secs = 2.0
+    t = np.arange(int(secs * SR)) / SR
+    whine = np.sin(2 * np.pi * 2100 * t + 0.4 * np.sin(2 * np.pi * 3 * t)) * 0.25 + np.sin(2 * np.pi * 4200 * t) * 0.08
+    hiss = filt(rng.standard_normal(len(t)), 'bandpass', [400, 5000], 2)
+    hum = filt(rng.standard_normal(len(t)), 'lowpass', 160, 2)
+    env = np.sin(np.pi * np.clip(t / secs, 0, 1)) ** 0.7
+    x = mix((whine, 0.5), (hiss, 1.0), (hum, 0.6)) * env
+    save('silo/engine', master(x, peak=0.75, drive=1.2, hp=60, length=secs))
+    # the warhead: 6 s
+    secs = 6.0
+    t = np.arange(int(secs * SR)) / SR
+    a = filt(pitch(ex, 0.55), 'lowpass', 2500)[: len(t)]
+    b = filt(pitch(he, 0.4), 'lowpass', 800)[: len(t)]
+    a, b = np.pad(a, (0, len(t) - len(a))), np.pad(b, (0, len(t) - len(b)))
+    roll = filt(rng.standard_normal(len(t)), 'lowpass', 120, 2) * np.clip(t / 0.15, 0, 1) * np.exp(-t * 0.55)
+    debris = filt(rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.004), 'bandpass', [800, 5000]) \
+        * np.clip((t - 0.6) / 0.3, 0, 1) * np.exp(-np.clip(t - 1, 0, None) * 0.8)
+    x = mix((a, 1.0), (b, 1.0), (roll, 0.9), (debris, 0.2))
+    save('silo/impact', master(tail(x, 3.5, 0.4, lp=900, seed=174), peak=0.98, drive=2.0, hp=20, length=secs))
+    # far off: the thud and the rumble only, the rest swallowed by the distance
+    far = filt(x, 'lowpass', 220, 2)
+    far = np.concatenate([np.zeros(int(0.05 * SR)), far])[: len(t)]
+    save('silo/far', master(tail(far, 4.0, 0.5, lp=300, seed=175), peak=0.95, drive=1.6, hp=20, length=secs))
+
+
 def save_loop(name, x):
     """Like save() but without the fades that would put a click into a looping sound."""
     path = os.path.join(OUT, name + '.ogg')
@@ -806,6 +871,9 @@ def main():
         return
     if sys.argv[1:] == ['defences']:
         defences()
+        return
+    if sys.argv[1:] == ['silo']:
+        silo()
         return
     if sys.argv[1:] == ['transportheli']:
         transport_helicopter()

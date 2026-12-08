@@ -218,5 +218,25 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("boom_barrier", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.fob.BoomBarrierBlockEntity::new, BOOM_BARRIER.get()).build(null));
 
+    /** Missile silo: the door (drawn by its drive), the drive, the launch stand, the launch console. */
+    public static final DeferredBlock<de.modernarms.silo.SiloLidBlock> SILO_LID = REGISTER.registerBlock("silo_lid",
+            de.modernarms.silo.SiloLidBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0f, 3600000f)
+                    .noLootTable().noOcclusion().sound(SoundType.STONE));
+    public static final DeferredBlock<de.modernarms.silo.SiloHatchBlock> SILO_HATCH = REGISTER.registerBlock("silo_hatch",
+            de.modernarms.silo.SiloHatchBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(50f, 1200f)
+                    .noLootTable().sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final DeferredBlock<de.modernarms.silo.SiloPadBlock> SILO_PAD = REGISTER.registerBlock("silo_pad",
+            de.modernarms.silo.SiloPadBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(50f, 1200f)
+                    .noLootTable().sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final DeferredBlock<de.modernarms.silo.LaunchConsoleBlock> LAUNCH_CONSOLE = REGISTER.registerBlock("launch_console",
+            de.modernarms.silo.LaunchConsoleBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.silo.SiloHatchBlockEntity>> SILO_HATCH_BE =
+            BLOCK_ENTITIES.register("silo_hatch", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.silo.SiloHatchBlockEntity::new, SILO_HATCH.get()).build(null));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.silo.SiloBlockEntity>> SILO_BE =
+            BLOCK_ENTITIES.register("silo", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.silo.SiloBlockEntity::new, SILO_PAD.get()).build(null));
+
     private ModBlocks() {}
 }

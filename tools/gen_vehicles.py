@@ -3018,6 +3018,63 @@ def defense_at():
     return root, Painter('defense_at', 'olive')
 
 
+def cruise_missile():
+    """Ground-launched cruise missile of the base's silo, as it stands in the shaft and flies: a long grey body with
+    an ogive nose and the dark seeker window, the turbofan's flush intake under the belly, the wings folded into the
+    back until they swing out after the boost, four folding tail fins, and the solid booster behind it with its own
+    fins and nozzle - thrown off once it has burnt out. Along +z (the nose); the axis lies at y = 0."""
+    root = Part('root')
+    body = root.child('body')
+    R = 0.34
+    # fuselage: the main tube and the nose in steps that taper to the seeker
+    body.cyl_z('tube', 0, 0, 0.4, R, 5.6, 'paint', n=6)
+    for i, (z, r, ln) in enumerate(((3.35, 0.32, 0.3), (3.62, 0.29, 0.25), (3.85, 0.25, 0.22), (4.05, 0.2, 0.2),
+                                    (4.22, 0.14, 0.16), (4.34, 0.08, 0.1))):
+        body.cyl_z(f'nose{i}', 0, 0, z, r, ln, 'white' if i < 3 else 'dark', n=6)
+    body.b(-0.12, 0.12, 0.18, 0.3, 3.75, 4.0, 'glass')                     # seeker window (terrain camera)
+    body.b(-0.2, 0.2, -0.34, -0.27, 3.0, 3.2, 'black')                     # radar altimeter antennas
+    # stencils and panel lines
+    for z in (-2.0, -0.6, 0.9, 2.3):
+        for sx in (1, -1):
+            body.b(*sorted((sx * 0.335, sx * 0.345)), -0.2, 0.2, z - 0.02, z + 0.02, 'dark')   # section joints
+    body.b(-0.36, -0.345, -0.05, 0.05, 1.2, 2.6, 'black')                  # access panel lines
+    body.b(0.345, 0.36, -0.05, 0.05, 1.2, 2.6, 'black')
+    body.b(-0.08, 0.08, R - 0.01, R + 0.01, -1.5, 1.8, 'dark')             # wing well along the back
+    body.b(-0.3, -0.26, 0.12, 0.22, 2.6, 2.75, 'orange')                   # lifting point markings
+    body.b(0.26, 0.3, 0.12, 0.22, 2.6, 2.75, 'orange')
+    body.b(-0.18, 0.18, 0.31, 0.35, 2.85, 2.95, 'tip')                     # yellow band: live warhead
+    # turbofan: the flush intake under the belly, the tail cone and the exhaust
+    body.b(-0.16, 0.16, -0.46, -0.3, -1.6, -0.6, 'paint')
+    body.b(-0.12, 0.12, -0.44, -0.36, -0.62, -0.55, 'black')
+    body.cyl_z('tail', 0, 0, -2.55, 0.26, 0.3, 'paint', n=6)
+    body.cyl_z('nozzle', 0, 0, -2.78, 0.16, 0.16, 'dark', n=6)
+    # tail fins: four, in an X
+    for k in range(4):
+        f = body.child(f'fin{k}', (0, 0, -2.3), (0, 0, 45 + 90 * k))
+        f.b(-0.025, 0.025, R - 0.02, R + 0.42, -2.55, -2.05, 'paint')
+        f.b(-0.03, 0.03, R + 0.38, R + 0.42, -2.6, -2.25, 'dark')
+    # wings: folded into the back for the shaft, swung out for the flight (the renderer turns them)
+    for s, n in ((1, 'wing_r'), (-1, 'wing_l')):
+        w = root.child(n, (0, 0.33, 0.6))
+        x0, x1 = sorted((s * 0.04, s * 1.75))
+        w.b(x0, x1, 0.32, 0.36, 0.35, 0.85, 'paint')
+        w.b(*sorted((s * 1.55, s * 1.75)), 0.31, 0.37, 0.3, 0.85, 'dark')   # tip
+    # the solid booster: its own tube, fins, nozzle and the ring that joins it to the missile
+    bo = root.child('booster')
+    bo.cyl_z('bst_ring', 0, 0, -2.95, R + 0.03, 0.12, 'dark', n=6)
+    bo.cyl_z('bst_tube', 0, 0, -3.75, R + 0.02, 1.5, 'black', n=6)
+    bo.cyl_z('bst_nozzle', 0, 0, -4.62, 0.22, 0.25, 'steel', n=6)
+    bo.cyl_z('bst_bell', 0, 0, -4.8, 0.27, 0.12, 'dark', n=6)
+    for k in range(4):
+        f = bo.child(f'bst_fin{k}', (0, 0, -4.2), (0, 0, 90 * k))
+        f.b(-0.03, 0.03, R, R + 0.32, -4.45, -3.95, 'black')
+    # the exhaust flame behind the booster (shown while it burns) and the turbofan's glow
+    fl = root.child('flame')
+    fl.cyl_z('flame_core', 0, 0, -5.4, 0.2, 1.0, 'flame', n=4)
+    fl.cyl_z('flame_tip', 0, 0, -6.2, 0.12, 0.7, 'amber', n=4)
+    return root, Painter('cruise_missile', 'drone')
+
+
 def road_wheel(root, name, x, y, z, r, w, hub='paint'):
     """Wheel of a wheeled armoured vehicle: chunky 12-gon tyre, painted rim, dark hub. Spins as one part."""
     wh = root.child(name, (x, y, z))
@@ -4701,7 +4758,8 @@ VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck
             'pzh2000': pzh2000, 'm270': m270, 'aav': aav, 'patrol_boat': patrol_boat, 'landing_craft': landing_craft,
             'predator': predator, 'fpv_drone': fpv_drone, 'v22': v22, 'a10': a10, 'f35': f35,
             'eurofighter': eurofighter, 'b21': b21, 'ac130': ac130,
-            'defense_mg': defense_mg, 'defense_cram': defense_cram, 'defense_sam': defense_sam, 'defense_at': defense_at}
+            'defense_mg': defense_mg, 'defense_cram': defense_cram, 'defense_sam': defense_sam, 'defense_at': defense_at,
+            'cruise_missile': cruise_missile}
 
 if __name__ == '__main__':
     built = []

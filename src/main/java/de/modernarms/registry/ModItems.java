@@ -159,7 +159,8 @@ public final class ModItems {
             REGISTER.registerSimpleBlockItem(ModBlocks.GENERATOR), REGISTER.registerSimpleBlockItem(ModBlocks.SLIDING_GATE),
             REGISTER.registerSimpleBlockItem(ModBlocks.GATE_HOUSING), REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_PUMP),
             REGISTER.registerSimpleBlockItem(ModBlocks.RANGE_TARGET), REGISTER.registerSimpleBlockItem(ModBlocks.PIPE),
-            REGISTER.registerSimpleBlockItem(ModBlocks.WARNING_LIGHT), REGISTER.registerSimpleBlockItem(ModBlocks.SIREN));
+            REGISTER.registerSimpleBlockItem(ModBlocks.WARNING_LIGHT), REGISTER.registerSimpleBlockItem(ModBlocks.SIREN),
+            REGISTER.registerSimpleBlockItem(ModBlocks.LAUNCH_CONSOLE));
     public static final DeferredItem<de.modernarms.fob.FobPlannerItem> FOB_PLANNER = REGISTER.registerItem("fob_planner",
             de.modernarms.fob.FobPlannerItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
@@ -216,6 +217,9 @@ public final class ModItems {
     public static final DeferredItem<Item> SMOKE_CANISTER = REGISTER.registerSimpleItem("smoke_canister", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> ARTILLERY_ROCKET = REGISTER.registerSimpleItem("artillery_rocket", new Item.Properties().stacksTo(36));
     public static final DeferredItem<Item> TACTICAL_MISSILE = REGISTER.registerSimpleItem("tactical_missile", new Item.Properties().stacksTo(4));
+    /** Cruise missile for the base's silo. */
+    public static final DeferredItem<de.modernarms.silo.CruiseMissileItem> CRUISE_MISSILE = REGISTER.registerItem("cruise_missile",
+            de.modernarms.silo.CruiseMissileItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
     public static final DeferredItem<Item> ROTOR_BLADE = REGISTER.registerSimpleItem("rotor_blade", new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> JET_ENGINE = REGISTER.registerSimpleItem("jet_engine", new Item.Properties().stacksTo(2));
     public static final DeferredItem<Item> AUTOCANNON_30MM = REGISTER.registerSimpleItem("autocannon_30mm", new Item.Properties().stacksTo(64));

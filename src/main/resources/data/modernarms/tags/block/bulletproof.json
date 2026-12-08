@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "minecraft:obsidian",
     "minecraft:crying_obsidian",
@@ -9,6 +10,9 @@
     "minecraft:enchanting_table",
     "minecraft:end_portal_frame",
     "minecraft:bedrock",
-    "minecraft:barrier"
+    "minecraft:barrier",
+    "modernarms:silo_lid",
+    "modernarms:silo_hatch",
+    "modernarms:silo_pad"
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PCP",
+    "TTT",
+    "TJT"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "J": {
+      "item": "modernarms:jet_engine"
+    }
+  },
+  "result": {
+    "id": "modernarms:cruise_missile",
+    "count": 1
+  },
+  "group": "ammo"
+}

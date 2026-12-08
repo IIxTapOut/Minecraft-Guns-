@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/launch_console"
+    },
+    "facing=east": {
+      "model": "modernarms:block/launch_console",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/launch_console",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/launch_console",
+      "y": 270
+    }
+  }
+}

@@ -2033,7 +2033,11 @@ MANUAL = {
         'Nahbereichsabwehr (schießt Mörsergranaten und Raketen ab) und Flugabwehr-Raketen (Hubschrauber). Bei Alarm schießen '
         'sie selbst auf Söldner und ihre Fahrzeuge, sonst auf Monster bis 24 Blöcke vor der Basis – nie, wenn jemand von uns '
         'im Weg ist; durch den Maschendrahtzaun schießen sie hindurch. Munition aus dem Lager, Diesel nur bei einem Ziel. '
-        'Du kannst dich selbst hineinsetzen. Zerstörte Stellungen bauen die Pioniere nach dem Kampf wieder auf.',
+        'Du kannst dich selbst hineinsetzen. Zerstörte Stellungen bauen die Pioniere nach dem Kampf wieder auf.\n'
+        'Raketensilo (Ostbereich): Marschflugkörper bauen, am Startpult unten im Leitstand mit der Rakete in der Hand '
+        'Rechtsklick = laden. Rechtsklick ohne Rakete öffnet die Karte: Ziel per Rechtsklick (200–8000 Blöcke), '
+        'Startfreigabe, STARTEN. Der Deckel fährt auf, die Rakete steigt aus dem Schacht, fliegt tief übers Land '
+        'und stürzt auf das Ziel – die größte Explosion im Arsenal. Ein Start kostet 20 l Diesel.',
         'Found a base on a fixed plan with the base planner: stand where the main gate goes, look towards the base, '
         'right-click (survey), right-click again (found).\n'
         'Everything else is built at the situation table in the command post – paid from your inventory, up at once. '
@@ -2061,7 +2065,11 @@ MANUAL = {
         'defence (shoots down mortar bombs and rockets) and air defence missiles (helicopters). On alarm they fire by '
         'themselves at mercenaries and their vehicles, otherwise at monsters up to 24 blocks before the base – never with '
         'one of ours in the way; they shoot through the chain-link fence. Ammunition from the store, diesel only while '
-        'they have a target. You can sit down at one and take over. Destroyed posts are put up again by the engineers.'),
+        'they have a target. You can sit down at one and take over. Destroyed posts are put up again by the engineers.\n'
+        'Missile silo (east annex): build cruise missiles; at the launch console down in the control room, right-click '
+        'with a missile in hand to load it. Right-click without one opens the map: right-click the target (200-8000 '
+        'blocks), arm, LAUNCH. The door slides open, the missile climbs out of the shaft, flies low over the land and '
+        'dives onto the target – the biggest blast in the arsenal. A launch takes 20 l of diesel.'),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -2613,5 +2621,97 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in FOB.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- missile silo (cruise missile)
+shaped('cruise_missile', ['PCP', 'TTT', 'TJT'], {'P': M('armor_plate'), 'C': 'minecraft:comparator', 'T': 'minecraft:tnt',
+                                                 'J': M('jet_engine')}, M('cruise_missile'), group='ammo')
+write(f'assets/{MOD}/models/item/cruise_missile.json', {'parent': 'minecraft:item/generated',
+                                                       'textures': {'layer0': f'{MOD}:item/cruise_missile'}})
+shaped('launch_console', ['IGI', 'RCR', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
+                                                 'C': 'minecraft:comparator', 'O': M('olive_metal')}, M('launch_console'))
+write(f'data/{MOD}/loot_table/blocks/launch_console.json', {'type': 'minecraft:block', 'pools': [{
+    'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M('launch_console')}],
+    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M('launch_console'), M('silo_hatch'), M('silo_pad')])
+merge_tag(f'data/{MOD}/tags/block/bulletproof.json', [M('silo_lid'), M('silo_hatch'), M('silo_pad')])
+with open(os.path.join(ROOT, f'assets/{MOD}/sounds.json'), encoding='utf-8') as f:
+    sounds = json.load(f)
+for name, files, sub, dist in (('silo_launch', ['silo/launch'], 'silo_launch', 384), ('silo_klaxon', ['silo/klaxon'], 'silo_klaxon', 128),
+                               ('silo_hatch', ['silo/hatch'], 'silo_hatch', 48), ('cruise_engine', ['silo/engine'], 'cruise_engine', 128),
+                               ('cruise_impact', ['silo/impact'], 'cruise_impact', 400), ('cruise_far', ['silo/far'], 'cruise_far', 64)):
+    sounds[name] = {'subtitle': f'subtitles.{MOD}.{sub}',
+                    'sounds': [{'name': f'{MOD}:{f_}', 'attenuation_distance': dist} for f_ in files]}
+    if dist > 300:
+        sounds[name]['sounds'][0]['stream'] = True
+write(f'assets/{MOD}/sounds.json', sounds)
+SILO = {
+    'item.modernarms.cruise_missile': ('Marschflugkörper', 'Cruise Missile'),
+    'entity.modernarms.cruise_missile': ('Marschflugkörper', 'Cruise Missile'),
+    'tooltip.modernarms.cruise_missile': ('Für das Raketensilo: in die Hand nehmen, Rechtsklick auf das Startpult',
+                                          'For the missile silo: hold it and right-click the launch console'),
+    'tooltip.modernarms.cruise_missile.range': ('Reichweite %s–%s Blöcke · sehr große Sprengladung', 'Range %s–%s blocks · very large warhead'),
+    'block.modernarms.launch_console': ('Startpult', 'Launch Console'),
+    'block.modernarms.silo_lid': ('Silodeckel', 'Silo Door'),
+    'block.modernarms.silo_hatch': ('Silodeckel-Antrieb', 'Silo Door Drive'),
+    'block.modernarms.silo_pad': ('Startgestell', 'Launch Stand'),
+    'fob.modernarms.building.silo': ('Raketensilo', 'Missile Silo'),
+    'fob.modernarms.building.silo.desc': ('Ostbereich: unterirdisches Silo für einen Marschflugkörper (bis 8000 Blöcke), Startpult mit Karte, eigene MG-Stellung',
+                                          'East annex: underground silo for one cruise missile (up to 8000 blocks), launch console with map, its own MG post'),
+    'screen.modernarms.silo': ('Feuerleitstand – Raketensilo', 'Fire Control – Missile Silo'),
+    'screen.modernarms.silo.panel': ('MARSCHFLUGKÖRPER', 'CRUISE MISSILE'),
+    'screen.modernarms.silo.nosilo': ('Kein Raketensilo in der Nähe dieses Pults', 'No missile silo near this console'),
+    'screen.modernarms.silo.missile': ('Rakete:', 'Missile:'),
+    'screen.modernarms.silo.missile.yes': ('geladen', 'loaded'),
+    'screen.modernarms.silo.missile.no': ('keine', 'none'),
+    'screen.modernarms.silo.door': ('Deckel:', 'Door:'),
+    'screen.modernarms.silo.door.0': ('geschlossen', 'shut'),
+    'screen.modernarms.silo.door.1': ('fährt …', 'moving …'),
+    'screen.modernarms.silo.door.2': ('offen', 'open'),
+    'screen.modernarms.silo.state': ('Stand:', 'State:'),
+    'screen.modernarms.silo.phase.idle': ('bereit', 'ready'),
+    'screen.modernarms.silo.phase.opening': ('Startsequenz', 'launch sequence'),
+    'screen.modernarms.silo.phase.ignition': ('Zündung', 'ignition'),
+    'screen.modernarms.silo.phase.away': ('gestartet', 'away'),
+    'screen.modernarms.silo.pick': ('Rechtsklick auf die Karte setzt das Ziel', 'Right-click the map to set the target'),
+    'screen.modernarms.silo.target': ('Ziel:', 'Target:'),
+    'screen.modernarms.silo.distance': ('Entfernung:', 'Distance:'),
+    'screen.modernarms.silo.time': ('Flugzeit:', 'Flight time:'),
+    'screen.modernarms.silo.close': ('Zu nah – Mindestentfernung unterschritten', 'Too close – inside the least range'),
+    'screen.modernarms.silo.far': ('Außer Reichweite', 'Out of range'),
+    'screen.modernarms.silo.range': ('Reichweite %s–%s m', 'Range %s–%s m'),
+    'screen.modernarms.silo.diesel': ('Start: %s l Diesel', 'Launch: %s l diesel'),
+    'screen.modernarms.silo.take': ('Kartenziel übernehmen', 'Use map target'),
+    'screen.modernarms.silo.arm': ('Startfreigabe', 'Arm'),
+    'screen.modernarms.silo.launch': ('STARTEN', 'LAUNCH'),
+    'screen.modernarms.silo.abort': ('Start abbrechen', 'Abort launch'),
+    'screen.modernarms.silo.armed': ('SCHARF – %s s', 'ARMED – %s s'),
+    'message.modernarms.silo.none': ('Kein Raketensilo in der Nähe', 'No missile silo nearby'),
+    'message.modernarms.silo.full': ('Es steht schon eine Rakete im Silo', 'There is a missile in the silo already'),
+    'message.modernarms.silo.loaded': ('Marschflugkörper geladen – das Silo ist startbereit', 'Cruise missile loaded – the silo is ready'),
+    'message.modernarms.silo.busy': ('Das Silo startet gerade', 'The silo is launching'),
+    'message.modernarms.silo.empty': ('Keine Rakete im Silo', 'No missile in the silo'),
+    'message.modernarms.silo.close': ('Ziel zu nah (mindestens 200 Blöcke)', 'Target too close (at least 200 blocks)'),
+    'message.modernarms.silo.far': ('Ziel außer Reichweite (höchstens 8000 Blöcke)', 'Target out of range (8000 blocks at most)'),
+    'message.modernarms.silo.door': ('Der Silodeckel ist beschädigt – Silo am Lagetisch erneuern', 'The silo door is damaged – renew the silo at the table'),
+    'message.modernarms.silo.diesel': ('Zu wenig Diesel für den Start (20 l)', 'Not enough diesel for the launch (20 l)'),
+    'message.modernarms.silo.sequence': ('Startsequenz läuft – Deckel öffnet, Ziel %s / %s', 'Launch sequence running – door opening, target %s / %s'),
+    'message.modernarms.silo.launched': ('Marschflugkörper gestartet: Ziel %s / %s, %s m, Einschlag in etwa %s s',
+                                         'Cruise missile away: target %s / %s, %s m, impact in about %s s'),
+    'message.modernarms.silo.aborted': ('Start abgebrochen – der Deckel schließt', 'Launch aborted – the door is closing'),
+    'message.modernarms.silo.impact': ('Einschlag bestätigt bei %s / %s (%s m von dir)', 'Impact confirmed at %s / %s (%s m from you)'),
+    'subtitles.modernarms.silo_launch': ('Rakete startet aus dem Silo', 'Missile launches from the silo'),
+    'subtitles.modernarms.silo_klaxon': ('Startwarnung', 'Launch warning horn'),
+    'subtitles.modernarms.silo_hatch': ('Silodeckel fährt', 'Silo door moves'),
+    'subtitles.modernarms.cruise_engine': ('Marschflugkörper fliegt vorbei', 'Cruise missile flies past'),
+    'subtitles.modernarms.cruise_impact': ('Gewaltige Explosion', 'Huge explosion'),
+    'subtitles.modernarms.cruise_far': ('Ferne Explosion', 'Distant explosion'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in SILO.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

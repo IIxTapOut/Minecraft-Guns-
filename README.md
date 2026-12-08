@@ -7,8 +7,8 @@ eine Waffenwerkbank, Granaten, bewaffnete Söldner, Militärstrukturen (Söldner
 Bunker), Baupläne, ein Büchsenmacher-Dorfbewohner, Schutzausrüstung, Sanität, ein eigener
 Fortschrittsbaum, per Datapack anpassbare Waffenwerte sowie craftbare Fahrzeuge (Geländewagen,
 Kampfpanzer, Schützenpanzer, Raketenwerfer, Kampfhubschrauber) mit Treibstoff, Munition und sichtbaren Umbauten,
-dazu stationäre Waffen (schweres MG auf Dreibein, 81-mm-Mörser). Ausgelegt dafür, sich nahtlos in ein
-normales Vanilla-Survival einzufügen.
+dazu stationäre Waffen (schweres MG auf Dreibein, 81-mm-Mörser) und eine eigene Basis bis hin zum Raketensilo mit
+Marschflugkörper. Ausgelegt dafür, sich nahtlos in ein normales Vanilla-Survival einzufügen.
 
 Ideen und geplante Verbesserungen: [docs/IDEEN.md](docs/IDEEN.md)
 
@@ -689,8 +689,46 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
 
   ![Reichweite der festen Verteidigung](docs/fob_coverage.png)
 
+  ![MG-Stellung hält Monster vom Zaun fern](docs/img/fob_def_monsters.png)
+
   ![MG-Stellung](docs/img/fob_def_mg.png) ![Panzerabwehrstellung](docs/img/fob_def_at.png)
   ![Nahbereichsabwehr](docs/img/fob_def_cram.png) ![Flugabwehr-Raketenbatterie](docs/img/fob_def_sam.png)
+* **Raketensilo** (Bau-Menü, nach Stromversorgung und Munitionslager; im Ostbereich in der Ecke hinter der Raffinerie,
+  wird erst planiert; 512 Bruchstein, 96 Eisen, 8 Eisenblöcke, 32 Redstone, 16 Obsidian, 8 Glas, 4 Komparatoren): ein
+  **unterirdisches Silo für einen Marschflugkörper**. Oben sieht man nur das Vorfeld – den schweren, zweiteiligen
+  **Silodeckel** auf Schienen über dem Schacht, den gelb-schwarzen Kragen, zwei Warnleuchten und das kleine
+  Einstiegshaus. Eine Leiter führt hinunter in den **Leitstand** mit dem **Startpult** und einem Panzerglasfenster in
+  den 15 Blöcke tiefen Schacht: Dort steht die Rakete beleuchtet auf ihrem Startgestell. Eine eigene MG-Stellung am
+  Ostzaun schützt die Anlage.
+  * **Marschflugkörper** (`Panzerplatte Komparator Panzerplatte` / `TNT TNT TNT` / `TNT Strahltriebwerk TNT`):
+    teuer, und das Silo fasst genau einen. Mit der Rakete in der Hand **Rechtsklick aufs Startpult** lädt sie.
+  * **Startpult** (Rechtsklick): die Militärkarte, auf das Silo zentriert, mit **Mindest- und Höchstreichweite** als
+    Ringe. **Rechtsklick auf die Karte** setzt das Ziel (oder „Kartenziel übernehmen“ – das Ziel deiner Militärkarte,
+    etwa von der Drohne markiert); daneben stehen Entfernung, Flugzeit und der Zustand von Rakete und Deckel.
+    **Startfreigabe** schaltet für 5 Sekunden scharf, dann **STARTEN**. Reichweite **200 bis 8000 Blöcke**; jeder Start
+    kostet 20 l Diesel aus dem Tanklager. Bis der Deckel offen ist, lässt sich der Start abbrechen.
+  * **Der Start:** Die Warnleuchten drehen sich, ein Horn heult, und der Deckel fährt in 5 Sekunden auseinander. Dann
+    zündet der Booster – Feuer und Rauch füllen den Schacht und quellen oben heraus –, und die Rakete steigt mit lautem
+    Donnern (bis 380 Blöcke weit zu hören) senkrecht aus dem Silo, eine dicke Rauchsäule hinter sich. Gut 30 Blöcke
+    über dem Startgestell kippt sie zum Ziel, wirft den ausgebrannten Booster ab, klappt die Flügel aus und fliegt mit ihrem
+    Strahltriebwerk weiter, **tief über dem Land** (mindestens 45 Blöcke über Grund, gut 290 km/h). Der Deckel schließt sich
+    danach von selbst.
+  * **Lange Strecken:** Ist sie außer Sicht aller Spieler, fliegt sie den Mittelteil ungesehen (zweieinhalbmal so schnell, ohne
+    unterwegs Gelände zu laden) und taucht **320 Blöcke vor dem Ziel** wieder auf – wer dort wartet, sieht und hört sie
+    anfliegen. Kurz vor dem Ziel zieht sie hoch und stürzt sich steil darauf. Flugzeit etwa 14 s auf 1000 Blöcke,
+    knapp 50 s auf 8000.
+  * **Der Einschlag** – die größte Explosion im Arsenal: Sprengkraft 9 (die taktische Rakete hat 7), ein tiefer Krater,
+    **Fahrzeuge bis 16 Blöcke weit** werden an der Panzerung vorbei zerlegt (ein Kampfpanzer im Umkreis von gut
+    5 Blöcken hat keine Chance), 64 Splitter und brennende Trümmer rundherum. Ein Feuerball, eine **Druckwelle** aus
+    Staub, die über den Boden rast, und ein **Rauchpilz**, der gut eine Minute über der Stelle steht. Bis 3000 Blöcke
+    weit hört man den dumpfen Donner. Wer gestartet hat, bekommt die Einschlagsmeldung mit Koordinaten.
+
+  ![Vorfeld mit Silodeckel](docs/img/silo_apron.png) ![Blick aus dem Leitstand in den Schacht](docs/img/silo_window.png)
+  ![Startpult mit Karte](docs/img/silo_console.png) ![Der Deckel ist offen](docs/img/silo_open.png)
+  ![Start](docs/img/silo_liftoff.png) ![Steigflug](docs/img/silo_climb.png)
+  ![Im Marschflug, Flügel ausgeklappt](docs/img/silo_cruise.png) ![Einschlag: Feuerball und Druckwelle](docs/img/silo_impact.png)
+  ![Rauchpilz](docs/img/silo_mushroom.png) ![Der Krater](docs/img/silo_crater.png)
+
 * **Schießstand** (Bau-Menü; ebenfalls im Ostbereich): fünf Bahnen von einem überdachten Schützenstand aus,
   **Ringscheiben** auf 10, 25, 50, 75 und 100 m, Entfernungstafeln, Seitenwände und ein Kugelfang aus HESCO, rote
   Flagge, Munitionskiste am Stand. Jeder Treffer auf einer Scheibe wird angezeigt – **Ring, Entfernung, Schuss x/5,
@@ -1382,7 +1420,7 @@ aus, bleibt es bei leichtem Schaden. Zerstörte Blöcke droppen nur selten etwas
 
 ## Kompatibilität mit Performance-Mods
 
-Getestet mit NeoForge 21.1.268 für Minecraft 1.21.1 (alle 156 automatischen Tests plus die Bildszenen):
+Getestet mit NeoForge 21.1.268 für Minecraft 1.21.1 (alle automatischen Tests plus die Bildszenen):
 
 | Mod | Ergebnis |
 |---|---|
@@ -1532,7 +1570,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 156 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 210 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1563,4 +1601,6 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   AC-130, Kampfhubschrauber, F-35, Eurofighter und B-21 (Luftfahrzeuge auch mit Blick nach unten) sowie den F5-Wechsel,
   `-Pscene=cockpits` die Cockpitverglasung von B-21 und AC-130 aus der Nähe,
   `-Pscene=sizes` alle Luftfahrzeuge neben Jeep, Schützenpanzer und Kampfpanzer (von der Seite und von oben), `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen,
-  `-Pscene=sights` die Ego-Sicht jedes Fahrzeugs mit eigener Turmsicht (inkl. Zoom und Turmschwenk).
+  `-Pscene=sights` die Ego-Sicht jedes Fahrzeugs mit eigener Turmsicht (inkl. Zoom und Turmschwenk),
+  `-Pscene=defense` die festen Stellungen im Gefecht, `-Pscene=silo` das Raketensilo: Vorfeld, Leitstand, Startpult,
+  der Start mit offenem Deckel, der Flug und der Einschlag 450 Blöcke weiter.

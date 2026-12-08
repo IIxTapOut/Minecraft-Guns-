@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "modernarms:block/launch_console_front",
+    "side": "modernarms:block/olive_metal",
+    "top": "modernarms:block/launch_console_top"
+  }
+}

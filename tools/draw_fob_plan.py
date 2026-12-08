@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from gen_fob import W, D, CORE, BLEND, GATE_X, FENCE, PLOTS, AIRFIELD_PLAN, HELIPADS, LOT, LOT_STALLS, MIRROR_Z, \
     PARK_STALLS, PARK_LANE, PARK_GATE, POWER_YARD, MASTS, EAST, EAST_GATE, EAST_FENCE_X, RANGE_LINE, RANGE_LANES, \
-    RANGE_BERM, RACK_Z, LOADING, FEEDS, FLARE, TANKS, TANK_R
+    RANGE_BERM, RACK_Z, LOADING, FEEDS, FLARE, TANKS, TANK_R, SILO_C, SILO_R, SILO_AREA, DEFENSES, RAISED
 
 S = 5                                   # pixels per block
 M = BLEND * S + 20                      # margin: the blend zone
@@ -29,7 +29,7 @@ COLORS = {
 
 
 def main():
-    img = Image.new('RGB', (W * S + 2 * M, D * S + 2 * M + 90), (232, 228, 215))
+    img = Image.new('RGB', (W * S + 2 * M, D * S + 2 * M + 112), (232, 228, 215))
     d = ImageDraw.Draw(img)
     f = ImageFont.truetype(FONT, 15)
     fs = ImageFont.truetype(FONT, 12)
@@ -171,6 +171,20 @@ def main():
     d.text((M + 235 * S, M + 63 * S), 'Raffinerie', font=fb, fill=(30, 30, 30), anchor='mm')
     d.text((M + 202 * S, M + 76 * S), 'Kolonnen', font=fs, fill=(30, 30, 30), anchor='mm')
     d.text((M + 261 * S, M + 70 * S), 'Ölpumpen', font=fs, fill=(30, 30, 30), anchor='mm')
+    # the missile silo in the corner: the apron, the rails, the door over the shaft, the entry hut
+    sx, sz = SILO_C
+    r(266, 38, 282, 56, fill=(175, 175, 168), outline=(60, 60, 60), width=2)
+    for z in (sz - SILO_R - 1, sz + SILO_R + 1):
+        r(sx - 8, z, sx + 8, z, fill=(90, 90, 95))
+    r(sx - 4, sz - SILO_R - 1, sx + 4, sz + SILO_R + 1, fill=(140, 140, 135), outline=(220, 180, 30), width=2)
+    d.line([M + (sx + 0.5) * S, M + (sz - SILO_R - 1) * S, M + (sx + 0.5) * S, M + (sz + SILO_R + 2) * S], fill=(30, 30, 30), width=2)
+    r(sx, 56, sx + 4, 60, fill=(200, 200, 190), outline=(60, 60, 60), width=2)
+    d.text((M + (sx + 0.5) * S, M + 41 * S), 'Raketensilo', font=fb, fill=(30, 30, 30), anchor='mm')
+    # the fixed defence posts (small markers): MG green, anti-tank brown, close-in defence light blue, air defence blue
+    for (_, _, kind, (px, pz), _) in DEFENSES:
+        col = {'defense_mg': (30, 110, 40), 'defense_at': (150, 100, 30), 'defense_cram': (60, 170, 210),
+               'defense_sam': (50, 80, 200)}[kind]
+        d.ellipse([M + (px - 1) * S, M + (pz - 1) * S, M + (px + 2) * S, M + (pz + 2) * S], fill=col, outline=(0, 0, 0))
 
     # vehicle lot of the motor pool
     r(*LOT, fill=(70, 70, 70))
@@ -231,13 +245,18 @@ def main():
     items = [((120, 85, 50), 'Wachturm'), ((190, 170, 120), 'HESCO-Wall'), ((120, 90, 60), 'Stacheldraht (Linie)'),
              ((40, 40, 40), 'Maschendrahtzaun'), ((160, 160, 155), 'Betonplatten'), ((125, 125, 120), 'Pflaster'),
              ((70, 70, 70), 'Asphalt'), ((245, 245, 245), 'Tor'), ((200, 40, 40), 'Schranke'),
-             ((250, 220, 60), 'Flutlicht')]
+             ((250, 220, 60), 'Flutlicht'), ((30, 110, 40), 'MG-Stellung'), ((150, 100, 30), 'Panzerabwehr'),
+             ((60, 170, 210), 'Nahbereichsabwehr'), ((50, 80, 200), 'Flugabwehr')]
     x = M - BLEND * S + 8
+    row = 0
     for col, t in items:
-        d.rectangle([x, y + 40, x + 16, y + 54], fill=col)
-        d.text((x + 22, y + 39), t, font=f, fill=(30, 30, 30))
+        if x + 40 + d.textlength(t, font=f) > img.size[0] - 10:
+            x = M - BLEND * S + 8
+            row += 22
+        d.rectangle([x, y + 40 + row, x + 16, y + 54 + row], fill=col)
+        d.text((x + 22, y + 39 + row), t, font=f, fill=(30, 30, 30))
         x += 34 + d.textlength(t, font=f)
-    d.text((M - BLEND * S + 8, y + 64), f'Kern {CORE[2] - CORE[0]} x {CORE[3] - CORE[1]} Blöcke, gesamt {W} x {D}; '
+    d.text((M - BLEND * S + 8, y + 64 + row), f'Kern {CORE[2] - CORE[0]} x {CORE[3] - CORE[1]} Blöcke, gesamt {W} x {D}; '
            'dick umrandet = am Lagetisch baubar, sonst reservierte Bauplätze', font=fs, fill=(60, 60, 60))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     img.save(OUT)

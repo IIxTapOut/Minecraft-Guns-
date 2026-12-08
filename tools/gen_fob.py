@@ -82,7 +82,7 @@ class Piece:
         self.rnd = random.Random(seed)
 
     def set(self, x, y, z, name, props=None, nbt=None):
-        assert 0 <= x < W and 0 <= z < D and -12 <= y < 60, (self.name, x, y, z, name)
+        assert 0 <= x < W and 0 <= z < D and -24 <= y < 60, (self.name, x, y, z, name)
         if ':' not in name:
             name = 'minecraft:' + name
         self.blocks[(x, y, z)] = (name, dict(props or {}))
@@ -1493,7 +1493,171 @@ def pane_block(name, tex_name):
     gi.wjson(f'models/item/{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': t}})
 
 
+# ------------------------------------------------------------------ missile silo: textures
+def silo_lid_tex(edge=False):
+    """Top of the silo door: heavy precast concrete in a steel frame, bolt heads along the seams; the meeting edge of
+    the two halves carries yellow and black warning stripes."""
+    r = tex(171 + edge)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            v = 128 + r.randint(-9, 9)
+            px[x, y] = (v, v, v - 3, 255)
+    for i in range(16):
+        px[i, 0] = px[i, 15] = px[0, i] = px[15, i] = (70, 72, 70, 255)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        px[x, y] = (54, 56, 56, 255)
+        px[x + 1, y] = (150, 152, 150, 255)
+    if edge:
+        for y in range(16):
+            for x in range(10, 16):
+                px[x, y] = (226, 178, 30, 255) if ((x + y) // 3) % 2 == 0 else (30, 30, 28, 255)
+    return img
+
+
+def silo_lid_side():
+    r = tex(173)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            v = 94 + r.randint(-6, 6)
+            px[x, y] = (v, v + 2, v, 255)
+    for x in range(16):
+        px[x, 2] = (60, 62, 60, 255)
+        px[x, 13] = (60, 62, 60, 255)
+    for x in range(1, 16, 4):
+        px[x, 7] = (46, 46, 44, 255)
+    return img
+
+
+def silo_pad_top():
+    """Launch stand: a dark steel ring with the clamp blocks round the missile's foot and a yellow danger ring."""
+    r = tex(175)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            v = 52 + r.randint(-5, 5)
+            c = (v, v + 2, v + 2, 255)
+            if 6.2 < d < 7.6:
+                c = (214, 170, 30, 255) if (int(math.degrees(math.atan2(y - 7.5, x - 7.5)) // 30) % 2 == 0) else (28, 28, 26, 255)
+            elif d < 3.2:
+                c = (30, 30, 30, 255)
+            elif abs(x - 7.5) < 1 or abs(y - 7.5) < 1:
+                c = (88, 90, 90, 255)
+            px[x, y] = c
+    return img
+
+
+def silo_pad_side():
+    r = tex(176)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            v = 70 + r.randint(-6, 6)
+            px[x, y] = (v, v + 2, v + 2, 255)
+            if y < 3:
+                px[x, y] = (214, 170, 30, 255) if ((x + y) // 2) % 2 == 0 else (28, 28, 26, 255)
+    for y in (6, 11):
+        for x in range(16):
+            px[x, y] = (40, 40, 40, 255)
+    return img
+
+
+def silo_hatch_top():
+    """Drive of the silo door, flush in the apron: a steel cover over the hydraulic motor, a vent grille, the rail."""
+    r = tex(177)
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            v = 82 + r.randint(-6, 6)
+            px[x, y] = (v + 6, v + 12, v - 10, 255)
+    for i in range(16):
+        px[i, 0] = px[i, 15] = px[0, i] = px[15, i] = (40, 44, 34, 255)
+    for y in range(4, 12, 2):
+        for x in range(3, 13):
+            px[x, y] = (30, 32, 28, 255)
+    for x in range(3, 13):
+        px[x, 13] = (214, 170, 30, 255) if x % 2 else (28, 28, 26, 255)
+    return img
+
+
+def console_front():
+    """Launch console: a large map screen with the course line and the target cross, the status lamps, the key
+    switch and the red launch button under its flip cover."""
+    img = Image.new('RGBA', (16, 16), (52, 58, 44, 255))
+    px = img.load()
+    for y in range(1, 9):
+        for x in range(1, 15):
+            px[x, y] = (16, 34, 30, 255)
+    for x, y in ((3, 7), (4, 6), (5, 6), (6, 5), (7, 5), (8, 4), (9, 4), (10, 3)):
+        px[x, y] = (90, 220, 120, 255)
+    for x, y in ((12, 2), (11, 3), (13, 3), (12, 4), (12, 3)):
+        px[x, y] = (230, 60, 40, 255)
+    for x in range(1, 15):
+        px[x, 9] = (30, 30, 30, 255)
+    px[2, 11], px[4, 11], px[6, 11] = (60, 200, 80, 255), (230, 180, 40, 255), (200, 40, 30, 255)
+    px[9, 12], px[9, 11] = (180, 180, 180, 255), (120, 120, 120, 255)         # key switch
+    for x in range(11, 15):
+        for y in range(11, 15):
+            px[x, y] = (190, 30, 24, 255)
+    px[12, 12] = (240, 90, 80, 255)
+    for x in range(1, 15):
+        px[x, 15] = (40, 40, 40, 255)
+    return img
+
+
+def console_top():
+    img = Image.new('RGBA', (16, 16), (60, 66, 52, 255))
+    px = img.load()
+    for x in range(2, 14, 3):
+        for y in range(3, 13, 3):
+            px[x, y] = (30, 30, 30, 255)
+            px[x + 1, y] = (200, 40, 30, 255) if (x + y) % 2 else (60, 180, 80, 255)
+    return img
+
+
+def silo_blocks():
+    """The missile silo's own blocks: the door (not drawn itself - the drive draws it, sliding), its drive in the
+    apron, the launch stand at the foot of the shaft and the launch console."""
+    gi.save_block_tex('silo_lid', silo_lid_tex())
+    gi.save_block_tex('silo_lid_edge', silo_lid_tex(True))
+    gi.save_block_tex('silo_lid_side', silo_lid_side())
+    for name, top in (('silo_lid', 'silo_lid'), ('silo_lid_edge', 'silo_lid_edge')):
+        gi.wjson(f'models/block/{name}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+            'top': f'{MOD}:block/{top}', 'bottom': f'{MOD}:block/silo_lid_side', 'side': f'{MOD}:block/silo_lid_side'}})
+    gi.wjson('blockstates/silo_lid.json', {'variants': {
+        'edge=false': {'model': f'{MOD}:block/silo_lid'}, 'edge=true': {'model': f'{MOD}:block/silo_lid_edge'}}})
+    gi.save_block_tex('silo_pad_top', silo_pad_top())
+    gi.save_block_tex('silo_pad_side', silo_pad_side())
+    gi.wjson('models/block/silo_pad.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+        'top': f'{MOD}:block/silo_pad_top', 'bottom': f'{MOD}:block/silo_pad_side', 'side': f'{MOD}:block/silo_pad_side'}})
+    gi.wjson('blockstates/silo_pad.json', {'variants': {
+        f'facing={f}': {'model': f'{MOD}:block/silo_pad'} for f in ('north', 'east', 'south', 'west')}})
+    gi.save_block_tex('silo_hatch_top', silo_hatch_top())
+    gi.wjson('models/block/silo_hatch.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+        'top': f'{MOD}:block/silo_hatch_top', 'bottom': f'{MOD}:block/olive_metal', 'side': f'{MOD}:block/olive_metal'}})
+    gi.wjson('blockstates/silo_hatch.json', {'variants': {
+        f'facing={f}': ({'model': f'{MOD}:block/silo_hatch', 'y': y} if y else {'model': f'{MOD}:block/silo_hatch'})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    gi.save_block_tex('launch_console_front', console_front())
+    gi.save_block_tex('launch_console_top', console_top())
+    gi.wjson('models/block/launch_console.json', {'parent': 'minecraft:block/orientable', 'textures': {
+        'front': f'{MOD}:block/launch_console_front', 'side': f'{MOD}:block/olive_metal',
+        'top': f'{MOD}:block/launch_console_top'}})
+    gi.wjson('blockstates/launch_console.json', {'variants': {
+        f'facing={f}': ({'model': f'{MOD}:block/launch_console', 'y': y} if y else {'model': f'{MOD}:block/launch_console'})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    gi.wjson('models/item/launch_console.json', {'parent': f'{MOD}:block/launch_console'})
+
+
 def blocks():
+    silo_blocks()
     gi.save_block_tex('chain_link_fence', chain_link())
     gi.save_block_tex('chain_link_fence_top', chain_link(True))
     pane_block('chain_link_fence', 'chain_link_fence')
@@ -2775,6 +2939,136 @@ def refinery(level=1):
     return p
 
 
+# ------------------------------------------------------------------ missile silo (east annex, south-east corner)
+SILO_C = (274, 47)                     # centre of the shaft (the launch stand stands on it)
+SILO_R = 3                             # the shaft is 7 x 7 inside: 271..277, 44..50
+SILO_PAD_Y = -15                       # the launch stand; the floor of the shaft one below
+SILO_DRIVE = (274, -1, 42)             # the door's drive, flush in the apron; the door lies 1..9 south of it
+SILO_ROOM = (271, 52, 277, 59)         # launch control room inside (x0, z0, x1, z1), floor at y = -11
+SILO_AREA = (266, 37, 283, 61)         # what the silo takes of the refinery's yard (x0, z0, x1, z1)
+
+
+def silo():
+    """Raketensilo: an underground shaft for one ground-launched cruise missile. On the surface only the apron shows:
+    the heavy two-part door on its rails over the shaft (it slides apart for a launch), its drive, the hazard collar,
+    warning lights and the small entry hut. Down the ladder lies the launch control room with the console and a
+    blast window into the shaft, where the missile stands on its launch stand, lit, among the service ledges."""
+    p = Piece('silo_1', 181)
+    cx, cz = SILO_C
+    x0, x1, z0, z1 = cx - SILO_R, cx + SILO_R, cz - SILO_R, cz + SILO_R
+    # the apron, the rails the door halves run on, the hazard collar round the opening
+    for x in range(SILO_AREA[0], SILO_AREA[2]):
+        for z in range(SILO_AREA[1] + 1, 57):
+            p.set(x, -1, z, PLATE)
+    for z in (z0 - 1, z1 + 1):
+        for x in range(cx - 8, cx + 9):
+            p.set(x, -1, z, 'iron_block')
+    for x in range(x0 - 1, x1 + 2):
+        for z in range(z0 - 1, z1 + 2):
+            if x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1):
+                p.set(x, -1, z, 'yellow_concrete' if (x + z) % 2 == 0 else 'black_concrete')
+    # the shaft: walls of concrete down to the floor, lit, the opening clear
+    for y in range(-17, -1):
+        for x in range(x0 - 1, x1 + 2):
+            for z in range(z0 - 1, z1 + 2):
+                wall = x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1)
+                if y in (-17, -16) and not wall:
+                    p.set(x, y, z, 'gray_concrete')
+                elif wall:
+                    stripe = y == -14 and ((x + z) % 2 == 0)
+                    p.set(x, y, z, 'yellow_concrete' if stripe else 'black_concrete' if y == -14 else 'gray_concrete')
+                else:
+                    p.set(x, y, z, 'air')
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            p.set(x, -1, z, 'air')
+    for (x, z) in ((x0 - 1, cz), (x1 + 1, cz), (cx - 2, z0 - 1), (cx + 2, z0 - 1)):
+        for y in (-13, -7, -3):
+            p.set(x, y, z, 'sea_lantern')
+    for (x, z) in ((x0 - 1, z0 + 1), (x0 - 1, z1 - 1), (x1 + 1, z0 + 1), (x1 + 1, z1 - 1)):
+        for y in (-11, -5):
+            p.set(x, y, z, 'sea_lantern')
+    # the umbilical down the north wall, and service ledges along east and west
+    for y in range(-14, -3):
+        p.set(cx, y, z0 - 1, 'black_concrete')
+    for z in range(z0, z1 + 1):
+        for x in (x0, x1):
+            p.set(x, -9, z, 'smooth_stone_slab', {'type': 'top'})
+            p.set(x, -8, z, 'iron_bars' if z in (z0, z1) else 'air')
+    p.set(cx + 1, -14, cz + 1, 'air')
+    p.set(cx, SILO_PAD_Y, cz, M('silo_pad'), {'facing': 'south'})
+    # the door's drive at the north end of the rails
+    p.set(SILO_DRIVE[0], SILO_DRIVE[1], SILO_DRIVE[2], M('silo_hatch'), {'facing': 'south'})
+    # warning lights on posts at two corners of the apron
+    for (x, z) in ((268, 39), (281, 55)):
+        p.set(x, 0, z, 'gray_concrete')
+        p.set(x, 1, z, M('warning_light'), {'lit': 'false'})
+    # the launch control room: floor, walls, ceiling, the blast window into the shaft
+    rx0, rz0, rx1, rz1 = SILO_ROOM
+    for y in range(-11, -5):
+        for x in range(rx0 - 1, rx1 + 2):
+            for z in range(rz0 - 1, rz1 + 2):
+                edge = x in (rx0 - 1, rx1 + 1) or z in (rz0 - 1, rz1 + 1)
+                if z == rz0 - 1 and not (y in (-11, -6)):
+                    continue                          # the shaft's own wall
+                p.set(x, y, z, FLOOR if y == -11 else ROOF if y == -6 else CONC_D if edge else 'air')
+    for x in range(cx - 2, cx + 3):
+        for y in (-10, -9, -8):
+            p.set(x, y, z0 - 1 + 2 * SILO_R + 2, 'glass')
+    for (x, z) in ((rx0 + 1, rz0 + 2), (rx1 - 1, rz0 + 2), (cx, rz1 - 2)):
+        p.set(x, -6, z, 'sea_lantern')
+    p.set(cx, -10, rz0 + 1, M('launch_console'), {'facing': 'south'})
+    for x in (cx - 2, cx + 2):
+        p.set(x, -10, rz0 + 1, M('vehicle_terminal'), {'facing': 'south'})
+        p.set(x, -10, rz0 + 3, 'spruce_stairs', {'facing': 'south'})
+    p.set(cx, -10, rz0 + 3, 'spruce_stairs', {'facing': 'south'})
+    for z in range(rz0 + 2, rz1):
+        p.set(rx0, -9, z, M('situation_board'), {'facing': 'east'})
+    p.set(rx1, -10, rz1 - 3, 'iron_block')
+    p.set(rx1, -9, rz1 - 3, M('warning_light'), {'lit': 'false'})
+    p.set(rx1, -10, rz1 - 4, 'barrel', {'facing': 'up'})
+    p.set(rx0, -10, rz1, 'barrel', {'facing': 'up'})
+    p.set(rx0 + 2, -7, rz1 + 1, 'oak_wall_sign', {'facing': 'north'}, sign_nbt(['STARTFREIGABE', 'nur mit', 'Befehl', '']))
+    # the way up: a ladder in a concrete chimney to the entry hut
+    lx, lz = cx + 2, rz1
+    for y in range(-10, 1):
+        p.set(lx, y, lz, 'ladder', {'facing': 'north'})
+    for y in range(-5, 0):
+        for (x, z) in ((lx - 1, lz), (lx + 1, lz), (lx, lz - 1), (lx, lz + 1)):
+            p.set(x, y, z, CONC_D)
+    p.set(lx, -6, lz + 1, CONC_D)
+    # the entry hut over the ladder: concrete, flat roof, an antenna
+    hx0, hz0, hx1, hz1 = lx - 2, lz - 3, lx + 2, lz + 1
+    for y in range(0, 4):
+        for x in range(hx0, hx1 + 1):
+            for z in range(hz0, hz1 + 1):
+                edge = x in (hx0, hx1) or z in (hz0, hz1)
+                p.set(x, y, z, (CONC_D if y == 0 else CONC) if edge and y < 3 else ROOF if y == 3 else 'air')
+    for x in range(hx0, hx1 + 1):
+        for z in range(hz0, hz1 + 1):
+            p.set(x, -1, z, PLATE if (x, z) != (lx, lz) else 'air')
+    p.set(lx, -1, lz, 'ladder', {'facing': 'north'})
+    p.set(hx0, 0, hz0 + 2, 'air')
+    p.set(hx0, 1, hz0 + 2, 'air')
+    p.set(hx0 - 1, 1, hz0 + 1, 'oak_wall_sign', {'facing': 'west'}, sign_nbt(['RAKETEN-', 'SILO', '', 'Zutritt verboten!'], 'red'))
+    p.set(lx - 1, 2, hz0 + 1, 'lantern', {'hanging': 'true'})
+    for y in range(4, 8):
+        p.set(hx1 - 1, y, hz0 + 1, 'iron_bars')
+    p.set(hx1 - 1, 8, hz0 + 1, 'lightning_rod')
+    # the silo's own MG post on the east fence
+    defense('silo_1', p)
+    return p
+
+
+def strip_silo_area(piece):
+    """Takes out of a piece whatever lies on the silo's ground (the refinery's yard reaches over it)."""
+    x0, z0, x1, z1 = SILO_AREA
+    for k in [k for k in piece.blocks if x0 <= k[0] <= x1 and z0 <= k[2] <= z1]:
+        del piece.blocks[k]
+        piece.nbt.pop(k, None)
+    return piece
+
+
 def factory(level=1):
     """Munitionsfabrik: a concrete hall beside the road through the refinery - the raw material intake (chests with
     hoppers over them) along the west wall, two production lines (smelter, cutter, press, primer station, packing)
@@ -2875,6 +3169,8 @@ DEFENSES = [
     ('mg7', 'defense_flank_1', 'defense_mg', (157, 15), (1, 0)), ('mg8', 'defense_flank_1', 'defense_mg', (157, 67), (1, 0)),
     # the airfield: either side of the runway, inside its own fence
     ('mg9', 'defense_airfield_1', 'defense_mg', (5, 128), (-1, 0)), ('mg10', 'defense_airfield_1', 'defense_mg', (184, 128), (1, 0)),
+    # the missile silo's own post on the east fence of the annex
+    ('mg11', 'silo_1', 'defense_mg', (280, 34), (1, 0)),
 ]
 
 
@@ -2883,12 +3179,12 @@ RAISED = {'defense_mg': 3, 'defense_at': 3}
 FACING = {(0, -1): 'north', (0, 1): 'south', (1, 0): 'east', (-1, 0): 'west'}
 
 
-def defense(stage):
+def defense(stage, p=None):
     """The pads of one kind of defence post: a 3x3 concrete plate, cleared above, and a ring of sandbags one high
     round it, open on the side towards the camp (the gunner's way in). Posts that shoot at the ground (MG, anti-tank)
     stand on a firing platform of HESCO baskets three high with a ladder up on the inner side, so they shoot over the
-    wall and the fence. The posts themselves are put up by the game."""
-    p = Piece(stage, 7)
+    wall and the fence. The posts themselves are put up by the game. With p, the pads go into that piece."""
+    p = p or Piece(stage, 7)
     for (_, st, t, (cx, cz), (ox, oz)) in DEFENSES:
         if st != stage:
             continue
@@ -2974,6 +3270,10 @@ BUILDINGS = [
     {'id': 'defense_sam_1', 'name': 'defense_sam', 'requires': ['power_1'],
      'cost': {'minecraft:iron_ingot': 32, 'minecraft:cobblestone': 48, 'minecraft:redstone': 16, 'minecraft:gunpowder': 16,
               'minecraft:spyglass': 1}},
+    # the missile silo in the east annex: one cruise missile, launched from the console underground
+    {'id': 'silo_1', 'name': 'silo', 'requires': ['power_1', 'ammo_1'], 'level': 'east',
+     'cost': {'minecraft:cobblestone': 512, 'minecraft:iron_ingot': 96, 'minecraft:iron_block': 8,
+              'minecraft:redstone': 32, 'minecraft:obsidian': 16, 'minecraft:glass': 8, 'minecraft:comparator': 4}},
     # for a base founded with an older version: the new roads, gate leaves and drop arm (new bases have them)
     {'id': 'retrofit_1', 'name': 'retrofit', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 8, 'minecraft:red_dye': 2, 'minecraft:stone_bricks': 32}},
@@ -3018,6 +3318,7 @@ def plan():
         'range_1': ['range_1'], 'refinery_1': ['refinery_1'], 'factory_1': ['factory_1'],
         'defense_mg_1': ['defense_mg_1'], 'defense_at_1': ['defense_at_1'], 'defense_cram_1': ['defense_cram_1'],
         'defense_sam_1': ['defense_sam_1'], 'defense_flank_1': ['defense_flank_1'], 'defense_airfield_1': ['defense_airfield_1'],
+        'silo_1': ['silo_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -3118,9 +3419,9 @@ if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
                   helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
-                  retrofit(), retrofit2(), power(), range_(), refinery(), factory(), retrofit3(), retrofit3('ammo'),
+                  retrofit(), retrofit2(), power(), range_(), strip_silo_area(refinery()), factory(), retrofit3(), retrofit3('ammo'),
                   retrofit3('depot'), retrofit3('power'), retrofit3('park'),
                   defense('defense_mg_1'), defense('defense_at_1'), defense('defense_cram_1'), defense('defense_sam_1'),
-                  defense('defense_flank_1'), defense('defense_airfield_1')):
+                  defense('defense_flank_1'), defense('defense_airfield_1'), silo()):
         print(piece.name, piece.save(), 'blocks')
     plan()

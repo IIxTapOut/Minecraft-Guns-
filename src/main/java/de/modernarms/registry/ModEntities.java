@@ -50,6 +50,13 @@ public final class ModEntities {
                     .updateInterval(2)
                     .build("supply_drop"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.silo.CruiseMissileEntity>> CRUISE_MISSILE = REGISTER.register("cruise_missile",
+            () -> EntityType.Builder.<de.modernarms.silo.CruiseMissileEntity>of(de.modernarms.silo.CruiseMissileEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.8f)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .build("cruise_missile"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<de.modernarms.vehicle.ShellEntity>> SHELL = REGISTER.register("shell",
             () -> EntityType.Builder.<de.modernarms.vehicle.ShellEntity>of(de.modernarms.vehicle.ShellEntity::new, MobCategory.MISC)
                     .sized(0.2f, 0.2f)

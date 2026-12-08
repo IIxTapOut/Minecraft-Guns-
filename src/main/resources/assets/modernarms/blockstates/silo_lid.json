@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "edge=false": {
+      "model": "modernarms:block/silo_lid"
+    },
+    "edge=true": {
+      "model": "modernarms:block/silo_lid_edge"
+    }
+  }
+}

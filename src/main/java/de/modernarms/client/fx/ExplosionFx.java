@@ -35,6 +35,14 @@ public final class ExplosionFx {
 
     private static final List<Plume> PLUMES = new ArrayList<>();
 
+    /** The mushroom of a very big blast (a cruise missile's warhead): where it stands, the ground there, ticks gone. */
+    private record Mushroom(Vec3 at, double ground, float size, int[] age) {}
+
+    private static final List<Mushroom> MUSHROOMS = new ArrayList<>();
+    /** Size from which a blast throws up a mushroom of fire and smoke and a shock wave along the ground. */
+    public static final float MUSHROOM = 8f;
+    private static final int MUSHROOM_TICKS = 260;
+
     public static void spawn(double x, double y, double z, float size) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
@@ -107,6 +115,11 @@ public final class ExplosionFx {
                 add(pe, ModParticles.DUST.get(), x + r.nextGaussian() * 0.3, gy + 0.4, z + r.nextGaussian() * 0.3,
                         r.nextGaussian() * 0.02, 0.15 + r.nextDouble() * 0.1 * s, r.nextGaussian() * 0.02, 0.5f + s * 0.2f);
         }
+        if (s >= MUSHROOM) {
+            // the very big ones: the mushroom does the fire and the smoke (see mushroom())
+            MUSHROOMS.add(new Mushroom(c, gy, s, new int[]{0}));
+            return;
+        }
         // smoke: an immediate cloud, then a column that keeps feeding for a while
         for (int i = 0; i < Math.round(1 + s * 2); i++) {
             Vec3 d = randomDir(r, 0.2);
@@ -116,15 +129,100 @@ public final class ExplosionFx {
         if (s >= 1.5f) PLUMES.add(new Plume(c, s, new int[]{Math.round(10 + s * 8)}));
     }
 
+    /** A particle of the mod's effects at a scale (for the missiles' trails). */
+    public static void particle(ParticleOptions type, double x, double y, double z, double vx, double vy, double vz, float scale) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) add(mc.particleEngine, type, x, y, z, vx, vy, vz, scale);
+    }
+
+    /**
+     * One tick of a mushroom: first a shock wave of dust racing out along the ground and a pillar of fire rising, the
+     * fire turning to a dark stem; at its top the cap rolls outwards and keeps rising, then slowly drifts and thins.
+     */
+    private static void mushroom(Minecraft mc, Mushroom m, RandomSource r) {
+        int t = m.age()[0];
+        ParticleEngine pe = mc.particleEngine;
+        Vec3 c = m.at();
+        double g = m.ground();
+        float k = m.size() / 10f;
+        if (t < 14) {
+            // the shock wave: a ring of dust thrown out along the ground, faster than anything else
+            double rad = 2 + t * 3.4 * k;
+            int n = (int) (24 + rad * 2);
+            for (int i = 0; i < n; i++) {
+                double a = i * Math.PI * 2 / n + r.nextDouble() * 0.1;
+                add(pe, ModParticles.DUST.get(), c.x + Math.cos(a) * rad, g + 0.4 + r.nextDouble() * 0.8, c.z + Math.sin(a) * rad,
+                        Math.cos(a) * 0.5, 0.03, Math.sin(a) * 0.5, 2.6f + r.nextFloat());
+            }
+        }
+        // the fireball: a white-hot ball swelling and rolling upwards in the first second
+        if (t < 22) {
+            double rr = (2 + t * 0.55) * k;
+            double cy = g + rr * 0.8 + t * 0.35 * k;
+            for (int i = 0; i < (t < 8 ? 26 : 12); i++) {
+                Vec3 d = randomDir(r, 0.0);
+                add(pe, ModParticles.FIREBALL.get(), c.x + d.x * rr * r.nextDouble(), cy + d.y * rr * r.nextDouble(), c.z + d.z * rr * r.nextDouble(),
+                        d.x * 0.08, 0.12 + d.y * 0.05, d.z * 0.08, (5f + r.nextFloat() * 3f) * k);
+            }
+        }
+        // the column rises and its top rolls out into the cap
+        double top = g + Math.min(52 * k, 6 + t * 0.6 * k);
+        if (t >= 6 && t < 50) {
+            for (int i = 0; i < 4; i++) {
+                double y = g + 2 + r.nextDouble() * (top - g - 2);
+                add(pe, ModParticles.FIREBALL.get(), c.x + r.nextGaussian() * 1.4 * k, y, c.z + r.nextGaussian() * 1.4 * k,
+                        r.nextGaussian() * 0.03, 0.3 + r.nextDouble() * 0.2, r.nextGaussian() * 0.03, (3.5f + r.nextFloat() * 2) * k);
+            }
+        }
+        if (t >= 8 && t < 180) {
+            // the stem: dust and smoke drawn up into the cap, a thick column, a little wider at the top
+            for (int i = 0; i < (t < 60 ? 6 : 3); i++) {
+                double y = g + 1 + r.nextDouble() * (top - g - 4);
+                double w = (2.2 + (y - g) * 0.05) * k;
+                var type = i % 3 == 0 ? ModParticles.DUST.get() : ModParticles.SMOKE.get();
+                add(pe, type, c.x + r.nextGaussian() * w * 0.6, y, c.z + r.nextGaussian() * w * 0.6,
+                        r.nextGaussian() * 0.015, 0.14 + r.nextDouble() * 0.06, r.nextGaussian() * 0.015, (3.2f + r.nextFloat() * 1.5f) * k);
+            }
+        }
+        if (t > 12 && t < 220) {
+            // the cap: a ring rolling outwards round the top, glowing from inside at first, then pale grey and brown
+            double capR = Math.min(20 * k, 4 + (t - 12) * 0.24 * k);
+            int n = t < 70 ? 14 : t < 140 ? 7 : 3;
+            for (int i = 0; i < n; i++) {
+                double a = r.nextDouble() * Math.PI * 2;
+                // a flat, rolling ring: most of it out at the rim, curling down at the edge
+                double rr = capR * (0.55 + r.nextDouble() * 0.55);
+                double y = top + r.nextGaussian() * 1.4 * k - Math.max(0, rr / capR - 0.8) * 8 * k;
+                boolean fire = t < 45 && r.nextFloat() < 0.35f;
+                var type = fire ? ModParticles.FIREBALL.get() : r.nextFloat() < 0.25f ? ModParticles.SMOKE.get()
+                        : r.nextFloat() < 0.4f ? ModParticles.DUST.get() : ModParticles.SMOKE.get();
+                add(pe, type, c.x + Math.cos(a) * rr, y, c.z + Math.sin(a) * rr,
+                        Math.cos(a) * 0.05, 0.04 + r.nextDouble() * 0.03, Math.sin(a) * 0.05, ((fire ? 4f : 3.4f) + r.nextFloat() * 2) * k);
+            }
+        }
+        if (t < 100 && t % 2 == 0) {
+            // burning debris raining down round the crater
+            double a = r.nextDouble() * Math.PI * 2, d = 4 + r.nextDouble() * 16 * k;
+            add(pe, ModParticles.SPARK.get(), c.x + Math.cos(a) * d, g + 6 + r.nextDouble() * (top - g) * 0.6, c.z + Math.sin(a) * d,
+                    r.nextGaussian() * 0.12, -0.2, r.nextGaussian() * 0.12, 1.6f);
+        }
+    }
+
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             PLUMES.clear();
+            MUSHROOMS.clear();
             return;
         }
         if (mc.isPaused()) return;
         RandomSource r = mc.level.random;
+        for (Iterator<Mushroom> it = MUSHROOMS.iterator(); it.hasNext(); ) {
+            Mushroom m = it.next();
+            mushroom(mc, m, r);
+            if (++m.age()[0] > MUSHROOM_TICKS) it.remove();
+        }
         for (Iterator<Plume> it = PLUMES.iterator(); it.hasNext(); ) {
             Plume p = it.next();
             if (--p.left()[0] < 0) {

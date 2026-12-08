@@ -35,6 +35,9 @@
     "modernarms:fuel_pump",
     "modernarms:pipe",
     "modernarms:warning_light",
-    "modernarms:siren"
+    "modernarms:siren",
+    "modernarms:launch_console",
+    "modernarms:silo_hatch",
+    "modernarms:silo_pad"
   ]
 }

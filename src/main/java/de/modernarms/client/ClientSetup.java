@@ -96,6 +96,9 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.C4.get(), C4Renderer::new);
         e.registerEntityRenderer(ModEntities.ILLUM_FLARE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         e.registerBlockEntityRenderer(de.modernarms.registry.ModBlocks.SLIDING_GATE_BE.get(), GateRenderers.SlidingGate::new);
+        e.registerBlockEntityRenderer(de.modernarms.registry.ModBlocks.SILO_BE.get(), SiloRenderers.Pad::new);
+        e.registerBlockEntityRenderer(de.modernarms.registry.ModBlocks.SILO_HATCH_BE.get(), SiloRenderers.Door::new);
+        e.registerEntityRenderer(ModEntities.CRUISE_MISSILE.get(), SiloRenderers.Flight::new);
         e.registerBlockEntityRenderer(de.modernarms.registry.ModBlocks.BOOM_BARRIER_BE.get(), GateRenderers.Barrier::new);
         ModEntities.VEHICLES.forEach((type, holder) -> e.registerEntityRenderer(holder.get(),
                 ctx -> new de.modernarms.client.vehicle.VehicleRenderer(ctx, type)));
@@ -105,6 +108,7 @@ public final class ClientSetup {
     public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions e) {
         de.modernarms.client.vehicle.VehicleRenderer.registerLayers(e);
         e.registerLayerDefinition(GearLayer.GEAR, de.modernarms.client.model.GearModels::gear);
+        SiloRenderers.registerLayers(e);
         e.registerLayerDefinition(GearLayer.GHILLIE, GearLayer::ghillieMesh);
     }
 

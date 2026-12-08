@@ -24,7 +24,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class DefenseGameTests {
     private static final String RANGE = "range";
     /** Posts in the master plan, and the buildings they come with. */
-    private static final int POSTS = 16, POST_BUILDINGS = 6;
+    private static final int POSTS = 17, POST_BUILDINGS = 7;
 
     /** A post standing at a place of the range, facing +z, with a full load. */
     private static VehicleEntity post(GameTestHelper h, VehicleType type, Vec3 rel) {

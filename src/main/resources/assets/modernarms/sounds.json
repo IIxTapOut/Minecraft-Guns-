@@ -1298,5 +1298,61 @@
         "attenuation_distance": 24
       }
     ]
+  },
+  "silo_launch": {
+    "subtitle": "subtitles.modernarms.silo_launch",
+    "sounds": [
+      {
+        "name": "modernarms:silo/launch",
+        "attenuation_distance": 384,
+        "stream": true
+      }
+    ]
+  },
+  "silo_klaxon": {
+    "subtitle": "subtitles.modernarms.silo_klaxon",
+    "sounds": [
+      {
+        "name": "modernarms:silo/klaxon",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "silo_hatch": {
+    "subtitle": "subtitles.modernarms.silo_hatch",
+    "sounds": [
+      {
+        "name": "modernarms:silo/hatch",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "cruise_engine": {
+    "subtitle": "subtitles.modernarms.cruise_engine",
+    "sounds": [
+      {
+        "name": "modernarms:silo/engine",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "cruise_impact": {
+    "subtitle": "subtitles.modernarms.cruise_impact",
+    "sounds": [
+      {
+        "name": "modernarms:silo/impact",
+        "attenuation_distance": 400,
+        "stream": true
+      }
+    ]
+  },
+  "cruise_far": {
+    "subtitle": "subtitles.modernarms.cruise_far",
+    "sounds": [
+      {
+        "name": "modernarms:silo/far",
+        "attenuation_distance": 64
+      }
+    ]
   }
 }

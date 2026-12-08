@@ -62,6 +62,11 @@ public final class ModNetwork {
         });
         r.playToClient(de.modernarms.fob.VehicleWorkshop.Open.TYPE, de.modernarms.fob.VehicleWorkshop.Open.CODEC,
                 (p, ctx) -> de.modernarms.client.WorkshopScreen.open(p.pos(), p.data()));
+        r.playToServer(de.modernarms.silo.SiloPayloads.Order.TYPE, de.modernarms.silo.SiloPayloads.Order.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) de.modernarms.silo.SiloPayloads.handle(sp, p);
+        });
+        r.playToClient(de.modernarms.silo.SiloPayloads.State.TYPE, de.modernarms.silo.SiloPayloads.State.CODEC,
+                (p, ctx) -> de.modernarms.client.SiloScreen.open(p.console(), p.data()));
         r.playToClient(de.modernarms.fob.FobPayloads.Menu.TYPE, de.modernarms.fob.FobPayloads.Menu.CODEC,
                 (p, ctx) -> de.modernarms.client.FobScreen.open(p.table(), p.data()));
         r.playToClient(MapPayloads.Intel.TYPE, MapPayloads.Intel.CODEC, (p, ctx) -> de.modernarms.client.map.MapClient.intel(p.markers()));

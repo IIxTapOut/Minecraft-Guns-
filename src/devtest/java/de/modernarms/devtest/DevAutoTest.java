@@ -4493,6 +4493,177 @@ public final class DevAutoTest {
         planView("range_3air", new int[]{150, 40, 18}, new int[]{215, 0, 18}, 40);
     }
 
+
+    /**
+     * The missile silo: built in the east annex, a missile loaded; the apron with the door shut, the entry hut, the
+     * control room and the missile through the blast window, the fire control on the console, then a launch - the
+     * door, ignition, lift-off, the climb, the cruise with the wings out - and the strike 450 blocks away from close by.
+     */
+    private static void siloScenes() {
+        int[] tgt = new int[2];
+        step(20, mc -> {
+            mc.options.renderDistance().set(12);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        for (String b : new String[]{"power_1", "ammo_1", "refinery_1", "silo_1"}) {
+            step(5, mc -> server(mc, sp -> {
+                sp.setGameMode(GameType.SPECTATOR);
+                de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), b);
+            }));
+            waitFob(b, b.equals("refinery_1") ? 150 : 60);
+        }
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            de.modernarms.fob.FobDefense.place(lvl, true);
+            de.modernarms.fob.FobFuel.set(lvl, 300);
+            BlockPos pad = de.modernarms.fob.FobManager.world(lvl, 274, -15, 47);
+            var silo = lvl.getBlockEntity(pad) instanceof de.modernarms.silo.SiloBlockEntity s ? s : null;
+            LOG.info("silo: stages {} stand {} found {} door {}", de.modernarms.fob.FobManager.stages(lvl), pad, silo != null,
+                    silo == null ? null : silo.door());
+            if (silo != null) silo.load();
+            // a target 450 blocks out over the plain: a row of enemy vehicles
+            BlockPos at = de.modernarms.fob.FobManager.world(lvl, 274, 0, 47 - 450);
+            tgt[0] = at.getX();
+            tgt[1] = at.getZ();
+            var types = new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.TANK, de.modernarms.vehicle.VehicleType.JEEP,
+                    de.modernarms.vehicle.VehicleType.MRAP};
+            for (int i = 0; i < 3; i++) {
+                var v = de.modernarms.registry.ModEntities.VEHICLES.get(types[i]).get().create(lvl);
+                int vx = at.getX() + (i - 1) * 7;
+                int y = lvl.getChunk(vx >> 4, at.getZ() >> 4).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        vx & 15, at.getZ() & 15) + 1;
+                v.moveTo(at.getX() + (i - 1) * 7 + 0.5, y, at.getZ() + 0.5, 30f * i, 0f);
+                v.initNew();
+                v.setFaction(de.modernarms.vehicle.VehicleEntity.MERCENARY);
+                lvl.addFreshEntity(v);
+            }
+        }));
+        planView("silo_1apron", new int[]{258, 16, 28}, new int[]{274, 0, 47}, 60);
+        planView("silo_2hut", new int[]{266, 2, 64}, new int[]{276, 1, 58}, 30);
+        planView("silo_3room", new int[]{274, -10, 59}, new int[]{274, -9, 51}, 40);
+        planView("silo_4window", new int[]{273, -10, 53}, new int[]{274, -10, 47}, 30);
+        // the fire control on the console, a target set
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                BlockPos console = de.modernarms.fob.FobManager.world(sp.serverLevel(), 274, -10, 53);
+                de.modernarms.silo.SiloPayloads.open(sp, console);
+            });
+        });
+        step(20, mc -> {
+            if (mc.screen instanceof de.modernarms.client.SiloScreen s) s.aim(tgt[0], tgt[1]);
+        });
+        step(10, mc -> shot(mc, "silo_5console"));
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+        });
+        // the launch: the door slides open, the horn, ignition, lift-off
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var silo = (de.modernarms.silo.SiloBlockEntity) lvl.getBlockEntity(de.modernarms.fob.FobManager.world(lvl, 274, -15, 47));
+            LOG.info("silo: launch -> {}", silo.launch(sp, tgt[0], tgt[1]));
+        }));
+        planView("silo_6opening", new int[]{256, 10, 60}, new int[]{274, 0, 47}, 60);
+        planView("silo_7open", new int[]{277, 8, 52}, new int[]{274, -14, 47}, 50);
+        planView("silo_8ignition", new int[]{300, 3, 80}, new int[]{274, 6, 47}, 30);
+        step(16, mc -> shot(mc, "silo_9liftoff"));
+        planView("silo_10climb", new int[]{300, 3, 80}, new int[]{274, 30, 44}, 6);
+        // the camera for the cruise goes out now, 220 blocks along the course, so that the ground and the air there are
+        // drawn by the time the missile comes past (an entity in a part of the world not yet drawn is not drawn either)
+        step(2, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos pad = de.modernarms.fob.FobManager.world(lvl, 274, -15, 47);
+            BlockPos at = de.modernarms.fob.FobManager.world(lvl, 287, 0, 47 - 220);
+            double y = pad.getY() + de.modernarms.silo.CruiseMissileEntity.OVER_SILO - 5;
+            look(sp, at.getX() + 0.5, y - 1.62, at.getZ() + 0.5, pad.getX() + 0.5, y + 10, pad.getZ() + 0.5);
+            LOG.info("silo: cruise camera at {} {} {}", at.getX(), y, at.getZ());
+        }));
+        // in the cruise, wings out: a camera set up well ahead beside the course (so the ground and the missile there
+        // are drawn when it comes), turning to follow it as it goes past; then a camera near the target for the strike
+        int[] phase = {0};
+        int[] marks = {1, 4, 8, 14, 22, 34, 50, 70, 100, 140, 190};
+        boolean[] taken = new boolean[marks.length];
+        for (int t = 0; t < 1200; t++) {
+            int k = t;
+            step(2, mc -> {
+                if (phase[0] == 0) phase[0] = 1;
+                if (phase[0] == 1) {
+                    de.modernarms.silo.CruiseMissileEntity m = null;
+                    for (var e : mc.level.entitiesForRendering())
+                        if (e instanceof de.modernarms.silo.CruiseMissileEntity c) m = c;
+                    if (m == null) return;
+                    Vec3 eye = mc.player.getEyePosition();
+                    Vec3 to = m.position().add(m.getDeltaMovement()).subtract(eye);
+                    float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+                    float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+                    mc.player.setYRot(yaw);
+                    mc.player.setXRot(pitch);
+                    mc.player.yRotO = yaw;
+                    mc.player.xRotO = pitch;
+                    double dist = to.length();
+                    Vec3 d = m.getDeltaMovement().multiply(1, 0, 1).normalize();
+                    boolean past = to.multiply(1, 0, 1).dot(d) > 30;
+                    if (dist < 75 && !past) shot(mc, "silo_12cruise" + k);
+                    if (past) {
+                        phase[0] = 2;
+                        server(mc, sp -> {
+                            ServerLevel lvl = sp.serverLevel();
+                            var ch = lvl.getChunk(tgt[0] >> 4, tgt[1] >> 4);
+                            int gy = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tgt[0] & 15, tgt[1] & 15) + 1;
+                            look(sp, tgt[0] + 72.5, gy + 7, tgt[1] - 60.5, tgt[0] + 0.5, gy + 26, tgt[1] + 0.5);
+                            LOG.info("silo: camera at the target, ground {}", gy);
+                        });
+                    }
+                    return;
+                }
+                if (phase[0] != 2) return;
+                if (de.modernarms.silo.CruiseStrikes.impacts == 0) {
+                    if (k % 3 == 0) shot(mc, "silo_13incoming" + k);
+                    return;
+                }
+                long since = mc.level.getGameTime() - de.modernarms.silo.CruiseStrikes.lastImpactTime;
+                for (int i = 0; i < marks.length; i++)
+                    if (!taken[i] && since >= marks[i]) {
+                        taken[i] = true;
+                        shot(mc, "silo_14impact" + marks[i]);
+                        if (i == 0) LOG.info("silo: impact at {} step {}", de.modernarms.silo.CruiseStrikes.lastImpact, k);
+                        break;
+                    }
+            });
+        }
+        step(120, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int gy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tgt[0], tgt[1]);
+            look(sp, tgt[0] + 18.5, gy + 12, tgt[1] - 20.5, tgt[0] + 0.5, gy - 3, tgt[1] + 0.5);
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80)))
+                LOG.info("silo: after the strike {} health {} alive {}", v.type.id, v.getHealth(), v.isAlive());
+        }));
+        step(40, mc -> shot(mc, "silo_16crater"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** The ammunition factory: built beside the refinery, fed gunpowder and metal, making and storing ammunition. */
     private static void factoryScenes() {
         step(20, mc -> {
@@ -4603,7 +4774,7 @@ public final class DevAutoTest {
         }));
         step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
         waitFob("founding", 60);
-        String[] posts = {"defense_mg_1", "defense_at_1", "defense_cram_1", "defense_sam_1"};
+        String[] posts = {"defense_mg_1", "defense_at_1", "defense_cram_1", "defense_sam_1", "defense_flank_1"};
         for (String b : posts) {
             step(5, mc -> server(mc, sp -> {
                 sp.setGameMode(GameType.SPECTATOR);
@@ -4681,6 +4852,26 @@ public final class DevAutoTest {
         planView("defense_6cram_fire", new int[]{40, 3, 60}, new int[]{10, 30, 52}, 12);
         step(20, mc -> {});
         planView("defense_7sam_fire", new int[]{46, 3, 68}, new int[]{45, 35, 130}, 30);
+        // at peace, at dusk: monsters come up to the wire, the MG posts deal with them by themselves
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            de.modernarms.fob.FobAlarm.stop(lvl, false);
+            lvl.setDayTime(12700);
+            for (var m : lvl.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, sp.getBoundingBox().inflate(300))) m.discard();
+            for (int[] p : new int[][]{{50, -6}, {56, -3}, {61, -9}, {130, -5}, {138, -8}}) {
+                var z = net.minecraft.world.entity.EntityType.HUSK.create(lvl);
+                BlockPos at = de.modernarms.fob.FobManager.world(lvl, p[0], 0, p[1]);
+                z.moveTo(at.getX() + 0.5, ground(lvl, at), at.getZ() + 0.5, 0f, 0f);
+                z.setNoAi(true);
+                lvl.addFreshEntity(z);
+            }
+        }));
+        planView("defense_9monsters", new int[]{58, 6, 16}, new int[]{56, 1, -6}, 8);
+        step(40, mc -> server(mc, sp -> {
+            var left = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(300));
+            LOG.info("defence at night: husks left {}", left.size());
+        }));
+        planView("defense_10monsters_after", new int[]{58, 6, 16}, new int[]{56, 1, -6}, 10);
         step(60, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
             int[] st = de.modernarms.fob.FobDefense.status(lvl);
@@ -5761,6 +5952,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("factory")) {
             factoryScenes();
+            return;
+        }
+        if (SCENE.equals("silo")) {
+            siloScenes();
             return;
         }
         if (SCENE.equals("missions")) {

@@ -1,33 +1,47 @@
 # Modern Arms – Ideen und Verbesserungen
 
-Stand: Dezember 2026. Die Grundlage ist ein Durchgang durch alles, was der Mod heute hat: 33 Waffen, 28 Fahrzeuge
+Stand: Dezember 2026. Die Grundlage ist ein Durchgang durch alles, was der Mod heute hat: 37 Waffen, 28 Fahrzeuge
 und Geschütze, Soldaten mit 7 Rollen, Söldner mit Lagern und Stützpunkten, Flaggenpunkte, Nachschub und die eigene
-Basis mit Masterplan.
+Basis mit Masterplan, fester Verteidigung und Raketensilo.
 
 Was der Mod schon sehr gut kann: **Kämpfen** (Ballistik, Waffenbau, Infanterie-Bewegung), **Fahrzeuge** (Land, Luft,
-Wasser, mit KI-Fahrern) und **Bauen** (Basis nach Plan). Am dünnsten ist der Teil dazwischen, also das, was einen
-**Grund gibt, rauszufahren und wiederzukommen**. Deshalb stehen die Ideen, die diesen Kreislauf schließen, ganz oben.
+Wasser, mit KI-Fahrern) und **Bauen** (Basis nach Plan). Am dünnsten war der Teil dazwischen, also das, was einen
+**Grund gibt, rauszufahren und wiederzukommen** – dafür sind inzwischen Aufträge, Angriffe mit Beute und der
+Nachschub-Kreislauf (Diesel, Munitionsfabrik) dazugekommen.
 
 Bewertung: ★★★ = großer Spielwert, ★★ = deutlich spürbar, ★ = Feinschliff. Aufwand: S (ein Abend), M (ein paar
-Tage), L (größeres Projekt).
+Tage), L (größeres Projekt). ✔ = umgesetzt.
 
 ---
 
-## 1. Meine Top 5 (Empfehlung für die nächsten Schritte)
+## 1. Top 5 – alle umgesetzt
 
-| # | Idee | Wert | Aufwand | Warum |
+| # | Idee | Wert | Aufwand | Stand |
 |---|---|---|---|---|
-| 1 | **Aufträge am Lagetisch** | ★★★ | L | Gibt allem einen Zweck: Fahrzeuge, Soldaten, Basis, Karte |
-| 2 | **Alarm-Knopf + Gefechtsstationen + Sirene** | ★★★ | M | Angriffe werden zu einem echten Ereignis statt „ach, es schießt wieder“ |
-| 3 | **Pioniere reparieren die Basis selbst** | ★★★ | M | Nach einem Angriff baut der Trupp die Schäden aus dem Lager wieder auf |
-| 4 | **Abwechslungsreichere Angriffe** | ★★ | M | Nicht immer nur von vorne zum Haupttor |
-| 5 | **Diesel für die Generatoren** | ★★ | S | Verbindet Raffinerie, Tankstelle und Strom zu einem Kreislauf |
+| 1 | **Aufträge am Lagetisch** | ★★★ | L | ✔ Söldnertrupp, Absturzstelle, Piloten bergen |
+| 2 | **Alarm-Knopf + Gefechtsstationen + Sirene** | ★★★ | M | ✔ |
+| 3 | **Pioniere reparieren die Basis selbst** | ★★★ | M | ✔ |
+| 4 | **Abwechslungsreichere Angriffe** | ★★ | M | ✔ alle Seiten, Zange, Mörser, Scharfschützen, Hubschrauber |
+| 5 | **Diesel für die Generatoren** | ★★ | S | ✔ Tanklager, Raffinerie |
+
+Ebenfalls schon da: Bundeswehr-Paket (P8, G95, G28, MG5, Panzerfaust 3, Wiesel, Leopard 2A7, Puma), Leucht- und
+Brandgranaten, Tarnanstriche, Schießstand, Munitionsfabrik, Beute nach Angriffen, feste Verteidigung (die auch Monster
+vor der Basis bekämpft) und das Raketensilo mit Marschflugkörper.
+
+### Nächste Kandidaten
+| Idee | Wert | Aufwand | Warum |
+|---|---|---|---|
+| **Söldner schießen zurück: Marschflugkörper/Raketen auf die Basis** (ab „Extrem“, große Basis) | ★★ | M | Gibt Nahbereichsabwehr und Flugabwehr eine echte Aufgabe; Abfangen wird ein Ereignis |
+| **Lagetisch mit Reitern und Lageplan** (siehe 2.6) | ★★ | M | Das Bau-Menü hat inzwischen über 20 Gebäude |
+| **Soldaten mit Rängen und Namen** (5.1) | ★★ | M | Bindung an den eigenen Trupp |
+| **Hubschrauber-Außenlast** (6) | ★★ | M | Verbindet Flugfeld, Fahrzeugpark und Außenposten |
+| **Silo Stufe 2**: zweite Röhre, Zielvorgabe direkt von der Drohne | ★ | M | Mehr aus dem teuersten Gebäude |
 
 ---
 
 ## 2. Eigene Basis (FOB)
 
-### 2.1 Alarm und Gefechtsstationen ★★★ (M)
+### 2.1 Alarm und Gefechtsstationen ★★★ (M) ✔
 * **Alarm-Knopf am Lagetisch** (und automatisch, wenn ein Angriff gemeldet wird): Alle eigenen Soldaten in der Basis
   laufen auf ihre **Gefechtsstationen**. Das sind Türme, Kampfstände, Torwache und Dach des Gefechtsstands. Nach
   dem Angriff gehen sie zurück („Entwarnung“).
@@ -36,7 +50,7 @@ Tage), L (größeres Projekt).
   setzen sich dahinter.
 * Das **hintere Tor** bekommt eine eigene Wache, die es bei Feindkontakt schließt.
 
-### 2.2 Pioniere reparieren die Basis ★★★ (M)
+### 2.2 Pioniere reparieren die Basis ★★★ (M) ✔
 * Die Basis kennt ihren Plan. Ein **Pionier auf Wache** in der Basis geht alle paar Sekunden zu einem fehlenden oder
   zerstörten Block des Plans und setzt ihn wieder ein. Mit Bauanimation: Er hämmert, es gibt Partikel.
 * Das Material kommt aus den Kisten des **Nachschublagers** (Bruchstein, Eisen …). Fehlt etwas, meldet er es am
@@ -48,7 +62,7 @@ Tage), L (größeres Projekt).
   Herschleppen.
 * Anzeige am Lagetisch: „Im Lager: 1.240 Bruchstein, 96 Eisen …“.
 
-### 2.4 Strom braucht Diesel ★★ (S)
+### 2.4 Strom braucht Diesel ★★ (S) ✔
 * Die Generatoren haben einen Tank. Nachts verbrauchen sie Diesel aus der Raffinerie bzw. vom Versorgungs-LKW. Ohne
   Diesel bleiben die Flutlichter aus.
 * Ein Rechtsklick mit dem Kanister füllt nach. Es gibt eine Anzeige am Aggregat.
@@ -74,7 +88,7 @@ Tage), L (größeres Projekt).
 
 ## 3. Angriffe und Gegner
 
-### 3.1 Abwechslungsreichere Angriffe ★★ (M)
+### 3.1 Abwechslungsreichere Angriffe ★★ (M) ✔
 * **Andere Richtungen:** von der Seite oder von hinten über das Flugfeld, nicht nur zum Haupttor.
 * **Zangenangriff:** zwei Trupps aus zwei Richtungen gleichzeitig (ab „Stark“).
 * **Mörserbeschuss:** Bei großen Basen gehen vor dem Sturm ein paar Granaten in der Basis nieder. Der Funker kann den
@@ -83,7 +97,7 @@ Tage), L (größeres Projekt).
 * **Nachtangriffe** mit Leuchtgranaten.
 * **Hubschrauber-Angriff** bei sehr großen Basen (Stufe „Extrem“), wie beim Söldnerstützpunkt Stufe 3.
 
-### 3.2 Belohnung und Folgen ★★ (S)
+### 3.2 Belohnung und Folgen ★★ (S) – Beute und erbeutete Fahrzeuge ✔
 * Abgewehrter Angriff: **Beute** liegt bei den Gefallenen (Waffen, Munition, manchmal ein Bauplan) und es gibt
   einen Fortschritt („Basis gehalten“, „10 Angriffe abgewehrt“).
 * **Erbeutete Fahrzeuge** der Angreifer gehören dir, wenn die Besatzung ausgeschaltet ist (wie beim
@@ -97,7 +111,7 @@ Tage), L (größeres Projekt).
 
 ---
 
-## 4. Aufträge / Missionen ★★★ (L)
+## 4. Aufträge / Missionen ★★★ (L) – drei Auftragsarten ✔, die übrigen offen
 
 Der größte Hebel für Langzeitspaß. Am Lagetisch (Reiter „Aufträge“) liegen 3 bis 4 Aufträge aus, die alle paar
 Tage wechseln:
@@ -142,7 +156,7 @@ Tage wechseln:
   Zerstörte Fahrzeuge werden dort für Teile wieder aufgebaut statt zu verschwinden.
 * **Trefferzonen** ★★ (L): Kette, Motor und Turm können einzeln ausfallen (Panzer fährt nicht mehr, Turm dreht
   langsam). Der Pionier repariert gezielt.
-* **Tarnanstrich** ★ (S): Wald / Wüste / Winter / Grau für jedes Fahrzeug in der Fahrzeughalle, als Upgrade ohne
+* ✔ **Tarnanstrich** ★ (S): Wald / Wüste / Winter / Grau für jedes Fahrzeug in der Fahrzeughalle, als Upgrade ohne
   Werte.
 * **Tarnnetz** ★ (S): abgestellte Fahrzeuge unter einem Netz, bei Angriffen schwerer zu entdecken.
 * **Versorgungs-LKW automatisch** ★★ (M): fährt alleine zwischen Basis und Außenposten / Flaggenpunkten und füllt
@@ -152,13 +166,13 @@ Tage wechseln:
 
 ## 7. Waffen und Ausrüstung
 
-* **Bundeswehr-Paket** ★★ (M): passt gut zu einem deutschen Spieler. Dazu gehören das G36 (gibt es schon), dazu
+* ✔ **Bundeswehr-Paket** ★★ (M): passt gut zu einem deutschen Spieler. Dazu gehören das G36 (gibt es schon), dazu
   **HK416/G95**, **MG5**, **P8/P30**, **G28** (DMR), **Panzerfaust 3** und als Fahrzeug der **Wiesel**
   (kleiner Waffenträger, luftverladbar).
 * **Waffenpflege** ★ (S, optional per Einstellung): Schmutz durch Wasser/Sand erhöht die Ladehemmungs-Chance,
   Reinigungsset behebt es.
 * **Magazine als Gegenstände** ★ (M, optional): echte Magazine füllen und tauschen, Anzeige der Restpatronen.
-* **Weitere Granaten** ★ (S): Leuchtgranate für die Nacht, Brandgranate.
+* ✔ **Weitere Granaten** ★ (S): Leuchtgranate für die Nacht, Brandgranate.
 * **Funkgerät mit Karte** ★★ (S): Befehle direkt auf der Militärkarte geben (Punkt anklicken → „Vorrücken“).
 
 ---
@@ -181,10 +195,11 @@ Tage wechseln:
   ist es unsichtbar (Minecraft blendet Block-Renderer dort aus), die Sperre gilt aber weiter. In der Praxis fällt
   das kaum auf.
 * **Torwache:** Sie bedient nur das Haupttor; das hintere Tor und das Tor zum Fahrzeugpark sind ohne Wache.
+* **Feste Verteidigung:** Was hinter Gebäuden im Lager steht, erreichen die Stellungen am Zaun nicht (siehe
+  `docs/fob_coverage.png`). Für einen Angreifer, der schon im Lager ist, sind die Soldaten zuständig.
 * **Flutlichtmasten** stehen an festen Plätzen. Ein Mast, der im Weg ist, lässt sich nicht versetzen (nur abbauen).
 * **Bestehende Monster** in der Basis aus der Zeit vor der Gründung oder vor dem Update bleiben, bis sie
   verschwinden oder erledigt sind. Neu erscheinen keine mehr.
-* **Angriffe** laufen heute immer auf das Haupttor zu (siehe 3.1).
 * **Söldner-Fahrzeuge** kreisen vor dem Tor. Durchs Tor fahren sie nie, das könnte man bei „Extrem“ erlauben.
 * **Lagetisch-Menü** wird mit jedem Gebäude länger. Reiter wären übersichtlicher (2.6).
 * **Feldhandbuch:** Das Kapitel „Eigene Basis“ ist jetzt neu dabei. Bilder der Gebäude im Handbuch wären schön.
