@@ -91,6 +91,8 @@ public final class FobDefense {
     private static final Map<String, Long> MISSING = new HashMap<>();
     /** Projectiles shot down so far (for the tests and the situation table). */
     public static int intercepts;
+    /** For the tests: posts that work as if they stood in a base on alarm. */
+    public static final java.util.Set<VehicleEntity> DRILL = java.util.Collections.newSetFromMap(new WeakHashMap<>());
 
     private FobDefense() {}
 
@@ -126,17 +128,18 @@ public final class FobDefense {
         Role role = Role.of(v.type);
         if (role == null) return;
         State s = STATES.computeIfAbsent(v, k -> new State());
-        boolean base = FobManager.data(sl).founded && FobPeace.inBase(sl, v.blockPosition());
+        boolean drill = DRILL.contains(v);
+        boolean base = drill || FobManager.data(sl).founded && FobPeace.inBase(sl, v.blockPosition());
         if (base && v.tickCount % CHECK == 0) {
             resupply(sl, v);
-            if (!alert(sl)) mend(sl, v);
+            if (!drill && !alert(sl)) mend(sl, v);
         }
         if (v.gunner() != null || v.isVehicle()) {
             // someone sits at it: theirs to work
             if (v.sentryActive()) v.sentryOff();
             return;
         }
-        if (!base || !alert(sl)) {
+        if (!base || !drill && !alert(sl)) {
             if (v.sentryActive()) v.sentryOff();
             s.target = null;
             return;
@@ -383,6 +386,7 @@ public final class FobDefense {
     public static void reset() {
         MISSING.clear();
         STATES.clear();
+        DRILL.clear();
         intercepts = 0;
     }
 }
