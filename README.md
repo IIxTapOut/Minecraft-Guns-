@@ -651,25 +651,43 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
 
   ![Munitionsfabrik](docs/img/fob_factory.png) ![Fertigungsstraßen](docs/img/fob_factory_inside.png)
   ![Munition am Lagetisch](docs/img/fob_factory_table.png)
-* **Feste Verteidigung** (Bau-Menü, vier Gebäude; Stellungen auf eigenen Plätzen am Zaun): Wenn der **Alarm** läuft,
-  kämpfen die Stellungen von selbst – nur gegen Söldner und ihre Fahrzeuge, nur mit freier Schusslinie, und sie
-  halten das Feuer, solange einer von uns (Spieler, Soldat, Dorfbewohner, Golem) im Weg steht. Sie richten keinen
-  Geländeschaden an. Jede Stellung kann auch ein Spieler selbst besetzen.
-  * **MG-Stellungen** (4×, schweres MG, Reichweite 72): auf einer **Feuerplattform** aus HESCO mit Leiter, so dass sie
-    über Mauer und Zaun schießen; gegen Infanterie und ungepanzerte Fahrzeuge. Kosten: 24 Eisen, 48 Bruchstein,
-    8 Redstone, 16 Sand.
-  * **Panzerabwehrstellungen** (2×, Lenkflugkörper, Reichweite 100): ebenfalls erhöht; gegen Fahrzeuge am Boden und
-    gelandete Hubschrauber. Kosten: 24 Eisen, 32 Bruchstein, 8 Redstone, 2 TNT.
-  * **Nahbereichsabwehr** (2×, Schnellfeuerkanone, Reichweite 64, braucht die Stromversorgung): schießt anfliegende
+* **Feste Verteidigung** (Bau-Menü, sechs Gebäude; Stellungen auf eigenen Plätzen am Zaun): Wenn der **Alarm** läuft,
+  kämpfen die Stellungen von selbst gegen Söldner und ihre Fahrzeuge. **Auch ohne Alarm halten sie die Monster fern:**
+  Was feindlich ist und bis auf **24 Blöcke** an das Gelände der Basis herankommt, wird beschossen – das MG nimmt alles,
+  die Nahbereichsabwehr fliegende Monster (Phantome, Ghasts, Lohen), die Panzerabwehr große (Verwüster, Wärter), die
+  Flugabwehr Ghasts und den Wither. Benannte Monster und Endermen, die niemand gereizt hat, bleiben verschont. Gefeuert
+  wird nur mit freier Schusslinie und nie, solange einer von uns (Spieler, Soldat, Dorfbewohner, Golem) im Weg steht.
+  Geländeschaden richten sie keinen an, und **durch den Maschendrahtzaun** schießen sie hindurch, ohne ihn zu
+  zerlegen (das gilt für alle Kugeln und Geschosse: Maschendraht und Stacheldraht halten nichts auf). Jede Stellung kann
+  auch ein Spieler selbst besetzen. Abschaltbar in den Einstellungen („Verteidigung schießt auf Monster“).
+  * **MG-Stellungen** (4× vorn und hinten, schweres MG, Reichweite 100): auf einer **Feuerplattform** aus HESCO mit
+    Leiter. Die Waffe sitzt auf einem hohen Sockel über den Sandsäcken und kann **45° nach unten** schwenken – sie trifft
+    bis etwa **2 Blöcke vor dem Zaun**. Gegen Infanterie, ungepanzerte Fahrzeuge und Monster. Kosten: 24 Eisen,
+    48 Bruchstein, 8 Redstone, 16 Sand.
+  * **MG-Stellungen an den Flanken** (4× am West- und Ostzaun, nach den MG-Stellungen): decken den Fahrzeugpark und das
+    Vorfeld des Ostbereichs. Kosten wie oben.
+  * **MG-Stellungen am Flugfeld** (2× beiderseits der Startbahn, nach dem Flugfeld): 16 Eisen, 32 Bruchstein,
+    4 Redstone, 12 Sand.
+  * **Panzerabwehrstellungen** (2×, Lenkflugkörper, Reichweite 130): ebenfalls erhöht, 40° Rohrsenkung; gegen Fahrzeuge
+    am Boden, gelandete Hubschrauber und große Monster. Kosten: 24 Eisen, 32 Bruchstein, 8 Redstone, 2 TNT.
+  * **Nahbereichsabwehr** (2×, Schnellfeuerkanone, Reichweite 96, braucht die Stromversorgung): schießt anfliegende
     **Mörsergranaten, Granaten, Raketen und Bomben** der Söldner in der Luft ab; die Geschosse zerlegen sich selbst.
-    Kosten: 32 Eisen, 48 Bruchstein, 16 Redstone, 8 Quarz, 4 weiße Farbe.
-  * **Flugabwehr-Raketenbatterie** (2×, Reichweite 150, braucht die Stromversorgung): nur gegen **Hubschrauber der
+    Fliegende Monster zerfetzt sie mit Annäherungszünder. Kosten: 32 Eisen, 48 Bruchstein, 16 Redstone, 8 Quarz,
+    4 weiße Farbe.
+  * **Flugabwehr-Raketenbatterie** (2×, Reichweite 180, braucht die Stromversorgung): gegen **Hubschrauber der
     Söldner** in der Luft. Kosten: 32 Eisen, 48 Bruchstein, 16 Redstone, 16 Schwarzpulver, 1 Fernrohr.
 
-  Die Stellungen nehmen ihre Munition aus dem **Munitionsvorrat** der Basis (MG 3, die anderen 6 Punkte je volle Ladung) und
-  verbrauchen im Einsatz etwas **Diesel** (0,05 l/s). Pioniere flicken sie nach dem Gefecht; eine zerstörte Stellung
-  wird nach einer Minute Ruhe neu aufgebaut (ohne Pioniere nach drei). Sie sind fest verbaut und lassen sich nicht
-  einpacken. Der Lagetisch zeigt, wie viele stehen.
+  Die Stellungen nehmen ihre Munition aus dem **Munitionsvorrat** der Basis (MG 3, die anderen 6 Punkte je volle Ladung)
+  und verbrauchen im Einsatz etwas **Diesel** (0,05 l/s) – nur, solange sie ein Ziel haben. Pioniere flicken sie nach
+  dem Gefecht; eine zerstörte Stellung wird nach einer Minute Ruhe neu aufgebaut (ohne Pioniere nach drei). Sie sind fest
+  verbaut und lassen sich nicht einpacken. Der Lagetisch zeigt, wie viele stehen.
+
+  **Wie viel sie abdecken** – durchgerechnet über den echten Bauplan mit Sichtlinie durch alle Gebäude
+  (`cd tools && python3 fob_coverage.py`): Mit allen MG-Stellungen erreichen sie einen Mann am Boden auf **76 %** des
+  Streifens 20 Blöcke vor dem Zaun, **59 %** des Lagers (der Rest liegt hinter Gebäuden), **79 %** des Fahrzeugparks und
+  **93 %** des Flugfelds. Die Luftabwehr reicht über die ganze Basis.
+
+  ![Reichweite der festen Verteidigung](docs/fob_coverage.png)
 
   ![MG-Stellung](docs/img/fob_def_mg.png) ![Panzerabwehrstellung](docs/img/fob_def_at.png)
   ![Nahbereichsabwehr](docs/img/fob_def_cram.png) ![Flugabwehr-Raketenbatterie](docs/img/fob_def_sam.png)
@@ -1428,6 +1446,7 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
 * `baseAttacks` / `baseAttackDays` / `baseAttackStrength`: Angriffe auf die eigene Basis, Tage dazwischen (Standard 3)
   und Stärke `LIGHT`, `NORMAL` (Standard), `HEAVY`, `EXTREME` – auch am Lagetisch umschaltbar
 * `noMonstersInBase`: keine Monster-Spawns auf dem Gelände der Basis (Standard an)
+* `defenseMonsters`: die festen Stellungen schießen auch ohne Alarm auf Monster vor der Basis (Standard an)
 
 Die Militärstrukturen lassen sich per Datapack abschalten (eigene `worldgen/structure_set/*.json` mit
 leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).

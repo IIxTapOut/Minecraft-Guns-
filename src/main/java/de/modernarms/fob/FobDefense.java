@@ -9,6 +9,7 @@ import de.modernarms.vehicle.ShellEntity;
 import de.modernarms.vehicle.VehicleEntity;
 import de.modernarms.vehicle.VehicleType;
 import de.modernarms.vehicle.VehicleWeapon;
+import de.modernarms.world.SeeThroughClip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -39,9 +39,11 @@ import java.util.WeakHashMap;
  * that shoots incoming mortar bombs and rockets out of the air, an anti-aircraft missile battery (helicopters only) and
  * anti-tank missile posts. Each stands on its own pad along the fence. While the alarm is on their fire control works
  * them on its own - only against the mercenaries and their vehicles, only with a clear line of fire and nobody of
- * ours in the way - and a player can sit down at any of them and take over. They draw their ammunition from the base's
- * store and diesel for their power, are mended by the engineers, and a post that was destroyed is put up again once
- * it has been quiet for a while.
+ * ours in the way - and a player can sit down at any of them and take over. Without an alarm they still keep the
+ * monsters off: whatever hostile comes within {@link #NEAR} blocks of the base's ground is shot at (MG posts; the
+ * close-in gun takes flying ones, the anti-tank posts the big ones). They draw their ammunition from the base's store
+ * and diesel for their power (only while they have something to shoot at), are mended by the engineers, and a post
+ * that was destroyed is put up again once it has been quiet for a while.
  */
 @EventBusSubscriber(modid = ModernArms.MODID)
 public final class FobDefense {
@@ -54,13 +56,17 @@ public final class FobDefense {
     public static final float MEND = 0.05f;
     /** Ticks between looks for a new target. */
     public static final int RETARGET = 6;
+    /** How close (blocks beyond the base's ground and its strip) a monster may come before the posts shoot at it. */
+    public static final int NEAR = 24;
+    /** Health from which a monster is big enough for the anti-tank posts (ravager, warden). */
+    public static final float BIG_MONSTER = 60f;
 
     /** What a post does: its range (blocks) and how close the gun has to be on to fire (degrees). */
     public enum Role {
-        MG(VehicleType.DEFENSE_MG, 72, 3.0),
-        CRAM(VehicleType.DEFENSE_CRAM, 64, 4.0),
-        SAM(VehicleType.DEFENSE_SAM, 150, 8.0),
-        AT(VehicleType.DEFENSE_AT, 100, 5.0);
+        MG(VehicleType.DEFENSE_MG, 100, 3.0),
+        CRAM(VehicleType.DEFENSE_CRAM, 96, 4.0),
+        SAM(VehicleType.DEFENSE_SAM, 180, 8.0),
+        AT(VehicleType.DEFENSE_AT, 130, 5.0);
 
         public final VehicleType type;
         public final double range, tolerance;
@@ -92,6 +98,8 @@ public final class FobDefense {
     public static int intercepts;
     /** For the tests: posts that work as if they stood in a base on alarm. */
     public static final java.util.Set<VehicleEntity> DRILL = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+    /** For the tests: posts that work as if they stood in a base at peace (they only keep the monsters off). */
+    public static final java.util.Set<VehicleEntity> WATCH = java.util.Collections.newSetFromMap(new WeakHashMap<>());
 
     private FobDefense() {}
 
@@ -100,6 +108,37 @@ public final class FobDefense {
         if (e instanceof PartEntity<?> p) e = p.getParent();
         if (e instanceof MercenaryEntity m) return m.isAlive();
         if (e instanceof VehicleEntity v) return !v.type.defense && (v.hostile() || v.enemyCrewAboard());
+        return false;
+    }
+
+    /**
+     * A monster the posts shoot at: hostile by nature (a neutral one only while it is angry), alive, not a pet with a
+     * name tag. Where it is does not matter here (see {@link #close}).
+     */
+    public static boolean monster(@Nullable Entity e) {
+        if (e instanceof PartEntity<?> p) e = p.getParent();
+        if (!(e instanceof net.minecraft.world.entity.Mob m) || !(e instanceof net.minecraft.world.entity.monster.Enemy)
+                || e instanceof MercenaryEntity || !m.isAlive() || m.hasCustomName()) return false;
+        if (m instanceof net.minecraft.world.entity.NeutralMob n && !n.isAngry()) return false;
+        return true;
+    }
+
+    /** What a round fired by a post on its own may hit: the attackers and their vehicles, and monsters. */
+    public static boolean target(@Nullable Entity e) {
+        return enemy(e) || (de.modernarms.Config.DEFENSE_MONSTERS.get() && monster(e));
+    }
+
+    /** Whether a monster has come close enough to the base to be shot at: on its ground or up to NEAR blocks off it. */
+    public static boolean close(ServerLevel level, Entity e) {
+        FobManager.Data d = FobManager.data(level);
+        if (!d.founded) return false;
+        BlockPos pos = e.blockPosition();
+        if (pos.getY() < d.baseY - FobPeace.BELOW) return false;
+        FobPlan plan = FobPlan.get(level.getServer());
+        int[] p = FobManager.toPlan(level, pos);
+        int r = FobPeace.MARGIN + NEAR;
+        for (int[] z : plan.zones.values())
+            if (p[0] >= z[0] - r && p[0] <= z[2] + r && p[1] >= z[1] - r && p[1] <= z[3] + r) return true;
         return false;
     }
 
@@ -127,8 +166,8 @@ public final class FobDefense {
         Role role = Role.of(v.type);
         if (role == null) return;
         State s = STATES.computeIfAbsent(v, k -> new State());
-        boolean drill = DRILL.contains(v);
-        boolean base = drill || FobManager.data(sl).founded && FobPeace.inBase(sl, v.blockPosition());
+        boolean drill = DRILL.contains(v), watch = WATCH.contains(v);
+        boolean base = drill || watch || FobManager.data(sl).founded && FobPeace.inBase(sl, v.blockPosition());
         if (base && v.tickCount % CHECK == 0) {
             resupply(sl, v);
             if (!drill && !alert(sl)) mend(sl, v);
@@ -138,23 +177,32 @@ public final class FobDefense {
             if (v.sentryActive()) v.sentryOff();
             return;
         }
-        if (!base || !drill && !alert(sl)) {
+        // on alarm the posts fight the attackers (and monsters in the way); at peace they only keep the monsters off
+        boolean war = drill || !watch && alert(sl);
+        boolean monsters = de.modernarms.Config.DEFENSE_MONSTERS.get();
+        if (!base || !war && !monsters) {
             if (v.sentryActive()) v.sentryOff();
             s.target = null;
             return;
         }
+        VehicleWeapon w = v.currentWeapon();
+        if (--s.retarget <= 0 || !valid(sl, v, role, s.target, war)) {
+            s.retarget = RETARGET;
+            Entity keep = valid(sl, v, role, s.target, war) ? s.target : null;
+            s.target = keep != null ? keep : pick(sl, v, role, war);
+        }
+        Entity t = s.target;
+        if (!war && t == null) {
+            // at peace with nothing near: the post rests, burns no diesel and keeps its gun where it was
+            if (v.sentryActive()) v.sentryOff();
+            return;
+        }
+        // power for the sensors and drives: only while working
         if (v.tickCount % 20 == 0) s.power = power(sl);
         if (!s.power) {
             if (v.sentryActive()) v.sentryOff();
             return;
         }
-        VehicleWeapon w = v.currentWeapon();
-        if (--s.retarget <= 0 || !valid(sl, v, role, s.target)) {
-            s.retarget = RETARGET;
-            Entity keep = valid(sl, v, role, s.target) ? s.target : null;
-            s.target = keep != null ? keep : pick(sl, v, role);
-        }
-        Entity t = s.target;
         if (t == null) {
             // nothing to shoot at: the gun searches its sector slowly, a little up
             s.scan += role == Role.CRAM ? 2.5f : 1f;
@@ -196,51 +244,57 @@ public final class FobDefense {
         return p.add(0, 0.5 * own * time * time, 0);
     }
 
-    /** The nearest target in reach and in sight for this kind of post. */
+    /** The nearest target in reach and in sight for this kind of post (the attackers first while the alarm is on). */
     @Nullable
-    private static Entity pick(ServerLevel sl, VehicleEntity v, Role role) {
+    private static Entity pick(ServerLevel sl, VehicleEntity v, Role role, boolean war) {
         Vec3 from = v.muzzlePos(v.currentWeapon());
         AABB box = v.getBoundingBox().inflate(role.range, role == Role.CRAM || role == Role.SAM ? role.range : 32, role.range);
         Entity best = null;
         double bestD = Double.MAX_VALUE;
-        List<? extends Entity> found = role == Role.CRAM
-                ? sl.getEntitiesOfClass(ShellEntity.class, box, ShellEntity::threat)
-                : sl.getEntities(v, box, e -> !(e instanceof PartEntity<?>));
+        boolean bestEnemy = false;
+        List<? extends Entity> found = sl.getEntities(v, box, e -> !(e instanceof PartEntity<?>)
+                && (e instanceof ShellEntity || e instanceof VehicleEntity || e instanceof net.minecraft.world.entity.Mob));
         for (Entity e : found) {
-            if (!valid(sl, v, role, e)) continue;
+            if (!valid(sl, v, role, e, war)) continue;
+            boolean en = !monster(e);
             double dd = e.position().distanceToSqr(from);
-            if (dd < bestD) {
+            if (en && !bestEnemy || en == bestEnemy && dd < bestD) {
                 best = e;
                 bestD = dd;
+                bestEnemy = en;
             }
         }
         return best;
     }
 
     /** Still a target for this post: the right kind, in reach and in sight. */
-    private static boolean valid(ServerLevel sl, VehicleEntity v, Role role, @Nullable Entity e) {
+    private static boolean valid(ServerLevel sl, VehicleEntity v, Role role, @Nullable Entity e, boolean war) {
         if (e == null || e.isRemoved() || !e.isAlive()) return false;
         Vec3 from = v.muzzlePos(v.currentWeapon());
         Vec3 c = e.getBoundingBox().getCenter();
         if (c.distanceToSqr(from) > role.range * role.range) return false;
+        boolean beast = de.modernarms.Config.DEFENSE_MONSTERS.get() && monster(e) && (WATCH.contains(v) || DRILL.contains(v) || close(sl, e));
         boolean kind = switch (role) {
-            case CRAM -> e instanceof ShellEntity s && s.threat();
-            case SAM -> e instanceof VehicleEntity t && enemy(t) && t.type.aircraft && !t.landed();
-            case AT -> e instanceof VehicleEntity t && enemy(t) && !(t.type.aircraft && !t.landed());
-            case MG -> e instanceof MercenaryEntity m && m.isAlive()
+            case CRAM -> war && e instanceof ShellEntity s && s.threat() || beast && ShellEntity.airTarget(e);
+            case SAM -> war && e instanceof VehicleEntity t && enemy(t) && t.type.aircraft && !t.landed()
+                    || beast && ShellEntity.airTarget(e) && e instanceof LivingEntity le && le.getMaxHealth() >= BIG_MONSTER;
+            case AT -> war && e instanceof VehicleEntity t && enemy(t) && !(t.type.aircraft && !t.landed())
+                    || beast && !ShellEntity.airTarget(e) && e instanceof LivingEntity le && le.getMaxHealth() >= BIG_MONSTER;
+            case MG -> war && e instanceof MercenaryEntity m && m.isAlive()
                     && !(m.getVehicle() instanceof VehicleEntity mv && mv.enclosed(m))
-                    || e instanceof VehicleEntity t && enemy(t) && t.armorClass() < 0.5f;
+                    || war && e instanceof VehicleEntity t && enemy(t) && t.armorClass() < 0.5f
+                    || beast;
         };
         if (!kind) return false;
-        if (role == Role.CRAM) return true; // the radar sees it; whether it can be hit is a matter of the burst
-        var hit = sl.clip(new ClipContext(from, c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, v));
+        if (role == Role.CRAM && e instanceof ShellEntity) return true; // the radar sees it; whether it can be hit is a matter of the burst
+        var hit = sl.clip(new SeeThroughClip(from, c, v));
         return hit.getType() == HitResult.Type.MISS;
     }
 
     /** Nobody of ours on the line of fire (or close to the target, for explosive rounds) and no wall in the way. */
     private static boolean clear(ServerLevel sl, VehicleEntity v, Role role, Vec3 from, Vec3 to, Entity t) {
-        if (role != Role.CRAM) {
-            var hit = sl.clip(new ClipContext(from, t.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, v));
+        if (!(t instanceof ShellEntity)) {
+            var hit = sl.clip(new SeeThroughClip(from, t.getBoundingBox().getCenter(), v));
             if (hit.getType() != HitResult.Type.MISS) return false;
         }
         Vec3 seg = to.subtract(from);
@@ -386,6 +440,7 @@ public final class FobDefense {
         MISSING.clear();
         STATES.clear();
         DRILL.clear();
+        WATCH.clear();
         intercepts = 0;
     }
 }

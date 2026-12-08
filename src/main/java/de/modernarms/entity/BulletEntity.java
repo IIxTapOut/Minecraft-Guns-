@@ -188,7 +188,8 @@ public class BulletEntity extends Projectile {
             return;
         }
         for (int pass = 0; pass < 4; pass++) {
-            BlockHitResult blockHit = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            // chain-link and barbed wire are mesh: the bullet goes through
+            BlockHitResult blockHit = level().clip(new de.modernarms.world.SeeThroughClip(start, end, this));
             Vec3 blockEnd = blockHit.getType() != HitResult.Type.MISS ? blockHit.getLocation() : end;
 
             EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level(), this, start, blockEnd,
@@ -443,9 +444,9 @@ public class BulletEntity extends Projectile {
         if (getOwner() instanceof MercenaryEntity && target instanceof MercenaryEntity && !fragment) return false; // no friendly fire
         if (!fragment && SoldierEntity.allied(getOwner(), target)) return false; // soldiers and their commander
         if (!fragment && getOwner() instanceof de.modernarms.vehicle.VehicleEntity dv && dv.type.defense) {
-            // the base's own guns: only the attackers and their vehicles, never the post itself
+            // the base's own guns: only the attackers, their vehicles and monsters, never the post itself
             Entity t = target instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent() : target;
-            if (t == dv || !de.modernarms.fob.FobDefense.enemy(t)) return false;
+            if (t == dv || !de.modernarms.fob.FobDefense.target(t)) return false;
         }
         // never the shooter's own vehicle (or its extra hitboxes) or the people riding along
         Entity owner = getOwner();

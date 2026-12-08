@@ -305,6 +305,18 @@ public class ShellEntity extends ThrowableItemProjectile {
                 intercept(threat);
                 return;
             }
+            LivingEntity beast = monsterTarget(before);
+            if (beast != null) {
+                // a flying monster: the round bursts beside it
+                if (level() instanceof ServerLevel sl) {
+                    Vec3 c = beast.getBoundingBox().getCenter();
+                    sl.sendParticles(ParticleTypes.SMALL_FLAME, c.x, c.y, c.z, 4, 0.3, 0.3, 0.3, 0.05);
+                    sl.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 3, 0.2, 0.2, 0.2, 0.02);
+                    beast.hurt(damageSources().explosion(this, getOwner()), CRAM_BURST);
+                }
+                discard();
+                return;
+            }
             if (life > CRAM_LIFE) {
                 // self-destruct at the end of its flight: a small grey puff high up, nothing comes down
                 if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 3, 0.1, 0.1, 0.1, 0.01);
@@ -342,6 +354,22 @@ public class ShellEntity extends ThrowableItemProjectile {
         return null;
     }
 
+    /** Damage of a close-in defence round bursting next to a flying monster. */
+    public static final float CRAM_BURST = 5f;
+
+    /** A flying monster that this close-in defence round passed close enough to (only rounds of the base's own gun). */
+    private LivingEntity monsterTarget(Vec3 before) {
+        if (!(getOwner() instanceof VehicleEntity dv && dv.type.defense) || !de.modernarms.Config.DEFENSE_MONSTERS.get()) return null;
+        AABB area = getBoundingBox().expandTowards(before.subtract(position())).inflate(CRAM_REACH + 1);
+        Vec3 seg = position().subtract(before);
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, area, x -> de.modernarms.fob.FobDefense.monster(x) && airTarget(x))) {
+            Vec3 c = e.getBoundingBox().getCenter();
+            double t = seg.lengthSqr() < 1e-6 ? 1 : Mth.clamp(c.subtract(before).dot(seg) / seg.lengthSqr(), 0, 1);
+            if (e.getBoundingBox().inflate(CRAM_REACH * 0.6).contains(before.add(seg.scale(t)))) return e;
+        }
+        return null;
+    }
+
     /** Whether this is an incoming bomb, rocket or missile of the mercenaries (the base's close-in gun shoots those). */
     public boolean threat() {
         return isAlive() && kind.interceptable() && de.modernarms.fob.FobDefense.enemy(getOwner());
@@ -371,7 +399,7 @@ public class ShellEntity extends ThrowableItemProjectile {
         for (Entity found : level().getEntities(this, area)) {
             Entity e = found instanceof PartEntity<?> pe ? pe.getParent() : found;
             if (e == owner || e == ownVehicle || !airTarget(e)) continue;
-            if (owner instanceof VehicleEntity dv && dv.type.defense && !de.modernarms.fob.FobDefense.enemy(e)) continue;
+            if (owner instanceof VehicleEntity dv && dv.type.defense && !de.modernarms.fob.FobDefense.target(e)) continue;
             // the closest the round came to the target on its last stretch of flight
             Vec3 c = e.getBoundingBox().getCenter(), seg = position().subtract(before);
             double t = seg.lengthSqr() < 1e-6 ? 1 : Mth.clamp(c.subtract(before).dot(seg) / seg.lengthSqr(), 0, 1);
@@ -580,7 +608,7 @@ public class ShellEntity extends ThrowableItemProjectile {
         if (owner instanceof VehicleEntity dv && dv.type.defense) {
             // the base's own guns: they fly past friends and their own post
             Entity t = target instanceof PartEntity<?> part ? part.getParent() : target;
-            return t != dv && kind != Kind.CRAM && de.modernarms.fob.FobDefense.enemy(t);
+            return t != dv && kind != Kind.CRAM && de.modernarms.fob.FobDefense.target(t);
         }
         if (owner instanceof LivingEntity op && VehicleEntity.droneOf(op) != null
                 && (target instanceof PartEntity<?> part ? part.getParent() : target) == VehicleEntity.droneOf(op)) return false;
@@ -601,6 +629,14 @@ public class ShellEntity extends ThrowableItemProjectile {
 
     @Override
     protected void onHit(HitResult result) {
+        if (result instanceof BlockHitResult bh && result.getType() == HitResult.Type.BLOCK
+                && de.modernarms.world.SeeThroughClip.mesh(level().getBlockState(bh.getBlockPos()))) {
+            // wire mesh (a chain-link fence, barbed wire) does not stop a round: on to whatever lies behind it
+            BlockHitResult past = level().clip(new de.modernarms.world.SeeThroughClip(position(), position().add(getDeltaMovement()),
+                    ClipContext.Fluid.NONE, this));
+            if (past.getType() == HitResult.Type.MISS) return;
+            result = past;
+        }
         super.onHit(result);
         if (!(level() instanceof ServerLevel sl) || isRemoved()) return;
         if (kind.fuse > 0) {

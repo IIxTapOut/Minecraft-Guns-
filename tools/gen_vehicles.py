@@ -2729,21 +2729,47 @@ def defense_base(body, half, top, ped, ped_top):
     body.b(-ped - 0.05, -ped, top + 0.08, ped_top - 0.12, -0.05, 0.05, 'black')              # cable conduit
 
 
+DEFENSE_LIFT = 0.8
+"""How much higher the gun of the posts that shoot at the ground sits than it used to: it has to clear the sandbags
+round its platform when it points down at someone right below the wall."""
+
+
+def lift(part, dy):
+    """Moves a part and everything on it up by dy (pivots too, so it still turns about the same points)."""
+    for p in part.walk():
+        p.pivot = (p.pivot[0], p.pivot[1] + dy, p.pivot[2])
+        for b in p.boxes:
+            b.y0 += dy
+            b.y1 += dy
+
+
 def defense_mg():
     """Remote weapon station of the base: a .50 cal in an armoured cradle on a steel pedestal, a sensor head with
     day camera, thermal camera and laser rangefinder beside it, the ammunition box with its feed chute on the other
     side, smoke dischargers on the turntable, a whip antenna and a junction box; a step behind for a gunner."""
     root = Part('root')
     body = root.child('body')
-    defense_base(body, 0.6, 0.18, 0.22, 1.1)
+    L = DEFENSE_LIFT
+    # the tall pedestal lifts the gun clear of the sandbags, so it can point down over the wall
+    defense_base(body, 0.6, 0.18, 0.22, 1.1 + L)
+    for y in (0.55, 0.55 + L):
+        body.b(-0.235, 0.235, y, y + 0.05, -0.235, 0.235, 'dark')     # stiffening bands
     body.b(0.22, 0.4, 0.4, 0.75, -0.15, 0.15, 'dark')                 # junction box
     body.b(0.4, 0.41, 0.45, 0.7, -0.1, 0.1, 'steel')                  # its lid
     body.b(0.27, 0.35, 0.18, 0.4, -0.05, 0.05, 'black')               # cable
-    body.b(-0.35, 0.35, 0, 0.3, -1.25, -0.85, 'steel')                # gunner's step
-    for z in (-1.18, -1.08, -0.98, -0.9):
-        body.b(-0.33, 0.33, 0.3, 0.315, z - 0.02, z + 0.02, 'dark')   # tread bars
+    # the gunner's platform behind the pedestal, with its ladder steps and a hand rail
+    body.b(-0.4, 0.4, 0.62, 0.72, -1.3, -0.8, 'steel')
+    for z in (-1.22, -1.12, -1.02, -0.92):
+        body.b(-0.38, 0.38, 0.72, 0.735, z - 0.02, z + 0.02, 'dark')  # tread bars
+    for x in (-0.36, 0.36):
+        body.b(x - 0.03, x + 0.03, 0, 0.62, -1.28, -1.22, 'steel')    # legs
+        body.b(x - 0.03, x + 0.03, 0, 0.62, -0.86, -0.8, 'steel')
+        body.b(x - 0.02, x + 0.02, 0.72, 1.55, -1.28, -1.24, 'dark')  # rail posts
+    body.b(-0.38, 0.38, 1.52, 1.56, -1.29, -1.23, 'dark')             # hand rail
+    for y in (0.16, 0.32, 0.48):
+        body.b(-0.3, 0.3, y, y + 0.03, -1.32, -1.28, 'dark')          # steps up
     body.b(-0.5, -0.42, 0.18, 0.3, 0.4, 0.48, 'dark')                 # antenna foot
-    body.b(-0.475, -0.445, 0.3, 1.9, 0.425, 0.455, 'black')           # whip antenna
+    body.b(-0.475, -0.445, 0.3, 1.9 + L, 0.425, 0.455, 'black')       # whip antenna
     tur = root.child('turret', (0, 1.15, 0))
     tur.b(-0.32, 0.32, 1.1, 1.22, -0.32, 0.32, 'dark')                # turntable
     for k in range(8):
@@ -2805,6 +2831,7 @@ def defense_mg():
     gun.cyl_z('barrel', 0, 1.62, 1.0, 0.036, 1.12, 'dark', n=2)
     gun.cyl_z('flash', 0, 1.62, 1.56, 0.052, 0.08, 'black', n=2)
     gun.cyl_z('flash_tip', 0, 1.62, 1.61, 0.042, 0.03, 'dark', n=2)
+    lift(tur, L)
     return root, Painter('defense_mg', 'olive')
 
 
@@ -2938,11 +2965,15 @@ def defense_at():
     body = root.child('body')
     body.b(-0.6, 0.6, 0, 0.15, -0.6, 0.6, 'steel')
     body.sym(0.48, 0.6, 0.15, 0.19, -0.6, 0.6, 'dark')               # edge rails
-    body.b(-0.16, 0.16, 0.15, 0.72, -0.16, 0.16, 'paint')            # pedestal
+    L = DEFENSE_LIFT
+    # a tall pedestal: the launcher looks over the sandbags and can point down below the wall
+    body.b(-0.16, 0.16, 0.15, 0.72 + L, -0.16, 0.16, 'paint')        # pedestal
     body.b(-0.2, 0.2, 0.15, 0.22, -0.2, 0.2, 'dark')                 # foot flange
-    body.b(-0.19, 0.19, 0.64, 0.72, -0.19, 0.19, 'dark')             # collar
+    body.b(-0.19, 0.19, 0.64 + L, 0.72 + L, -0.19, 0.19, 'dark')     # collar
+    body.b(-0.18, 0.18, 0.7, 0.75, -0.18, 0.18, 'dark')              # band where the legs meet it
+    body.b(-0.22, 0.22, 0.42, 0.52, -0.6, -0.36, 'steel')            # the gunner's step
     for k, (x, z) in enumerate(((-0.5, 0.45), (0.5, 0.45), (0, -0.55))):
-        body.strut(f'leg{k}', (x * 0.3, 0.5, z * 0.3), (x, 0.15, z), 0.06, 'paint')
+        body.strut(f'leg{k}', (x * 0.3, 0.72, z * 0.3), (x, 0.15, z), 0.06, 'paint')
         body.b(x - 0.07, x + 0.07, 0.15, 0.18, z - 0.07, z + 0.07, 'dark')   # foot pads
     for k, z in enumerate((-0.48, -0.3)):
         body.b(-0.52, -0.12, 0.15, 0.32, z - 0.08, z + 0.08, 'can')  # spare missile cases
@@ -2983,6 +3014,7 @@ def defense_at():
     gun.b(-0.02, 0.02, 1.29, 1.31, -0.04, -0.01, 'steel')
     gun.b(-0.02, 0.02, 1.29, 1.31, 0.21, 0.24, 'steel')
     gun.b(-0.04, 0.04, 1.06, 1.11, -0.2, 0.1, 'dark')                # tube clamp to the sight
+    lift(tur, L)
     return root, Painter('defense_at', 'olive')
 
 

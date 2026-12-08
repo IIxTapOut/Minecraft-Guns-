@@ -442,11 +442,12 @@ public enum VehicleType {
      * Base defence: a remote weapon station with a .50 cal on a steel pedestal. Its fire control works the gun on its
      * own while the base is under attack (mercenaries and their light vehicles); a player can take it over.
      */
-    DEFENSE_MG(new Builder("defense_mg").size(1.4f, 2.0f, 1.4f).health(150f).armor(0.3f, 0.6f)
-            .seats(new Vec3(0, 0.45, -1.05))
+    DEFENSE_MG(new Builder("defense_mg").size(1.4f, 2.8f, 1.4f).health(150f).armor(0.3f, 0.6f)
+            .seats(new Vec3(0, 0.9, -1.05))
             .weapons(VehicleWeapon.HMG)
-            .turretRing(new Vec3(0, 1.15, 0))
-            .turret(new Vec3(0, 1.62, 0.0), 9f, 6f, 60f, 15f, 1.6)
+            // on a tall pedestal, the gun clear of the sandbags: it points down over the wall at what stands below it
+            .turretRing(new Vec3(0, 1.95, 0))
+            .turret(new Vec3(0, 2.42, 0.0), 9f, 6f, 60f, 45f, 1.6)
             .camera(4f).defense()),
     /** Base defence: close-in gun with its own radar that shoots incoming mortar bombs and rockets out of the air. */
     DEFENSE_CRAM(new Builder("defense_cram").size(2.0f, 3.0f, 2.0f).health(200f).armor(0.3f, 0.6f)
@@ -463,11 +464,11 @@ public enum VehicleType {
             .turret(new Vec3(0, 1.55, 0.0), 12f, 8f, 75f, 5f, 0.95)
             .camera(5f).defense()),
     /** Base defence: anti-tank missile launcher behind a steel shield, against the mercenaries' vehicles. */
-    DEFENSE_AT(new Builder("defense_at").size(1.4f, 1.6f, 1.4f).health(140f).armor(0.3f, 0.6f)
-            .seats(new Vec3(0, 0.2, -1.1))
+    DEFENSE_AT(new Builder("defense_at").size(1.4f, 2.4f, 1.4f).health(140f).armor(0.3f, 0.6f)
+            .seats(new Vec3(0, 0.6, -1.1))
             .weapons(VehicleWeapon.ATGM)
-            .turretRing(new Vec3(0, 0.75, 0))
-            .turret(new Vec3(0, 1.05, 0.0), 8f, 5f, 30f, 12f, 0.85)
+            .turretRing(new Vec3(0, 1.55, 0))
+            .turret(new Vec3(0, 1.85, 0.0), 8f, 5f, 30f, 40f, 0.85)
             .camera(4f).defense());
 
     public final String id;

@@ -2870,6 +2870,11 @@ DEFENSES = [
     ('cram1', 'defense_cram_1', 'defense_cram', (32, 52), (-1, 0)), ('cram2', 'defense_cram_1', 'defense_cram', (157, 52), (1, 0)),
     ('sam1', 'defense_sam_1', 'defense_sam', (45, 76), (0, 1)), ('sam2', 'defense_sam_1', 'defense_sam', (145, 76), (0, 1)),
     ('at1', 'defense_at_1', 'defense_at', (32, 29), (-1, 0)), ('at2', 'defense_at_1', 'defense_at', (157, 29), (1, 0)),
+    # second stage: the flanks of the camp, watching over the vehicle park and the ground before the east annex
+    ('mg5', 'defense_flank_1', 'defense_mg', (32, 15), (-1, 0)), ('mg6', 'defense_flank_1', 'defense_mg', (32, 67), (-1, 0)),
+    ('mg7', 'defense_flank_1', 'defense_mg', (157, 15), (1, 0)), ('mg8', 'defense_flank_1', 'defense_mg', (157, 67), (1, 0)),
+    # the airfield: either side of the runway, inside its own fence
+    ('mg9', 'defense_airfield_1', 'defense_mg', (5, 128), (-1, 0)), ('mg10', 'defense_airfield_1', 'defense_mg', (184, 128), (1, 0)),
 ]
 
 
@@ -2957,6 +2962,10 @@ BUILDINGS = [
     # fixed defences along the fence: worked by their own fire control while the base is on alarm
     {'id': 'defense_mg_1', 'name': 'defense_mg', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 48, 'minecraft:redstone': 8, 'minecraft:sand': 16}},
+    {'id': 'defense_flank_1', 'name': 'defense_flank', 'requires': ['defense_mg_1'],
+     'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 48, 'minecraft:redstone': 8, 'minecraft:sand': 16}},
+    {'id': 'defense_airfield_1', 'name': 'defense_airfield', 'requires': ['defense_mg_1', 'airfield_1'],
+     'cost': {'minecraft:iron_ingot': 16, 'minecraft:cobblestone': 32, 'minecraft:redstone': 4, 'minecraft:sand': 12}},
     {'id': 'defense_at_1', 'name': 'defense_at', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 32, 'minecraft:redstone': 8, 'minecraft:tnt': 2}},
     {'id': 'defense_cram_1', 'name': 'defense_cram', 'requires': ['power_1'],
@@ -3008,7 +3017,7 @@ def plan():
         'power_1': ['power_1'],
         'range_1': ['range_1'], 'refinery_1': ['refinery_1'], 'factory_1': ['factory_1'],
         'defense_mg_1': ['defense_mg_1'], 'defense_at_1': ['defense_at_1'], 'defense_cram_1': ['defense_cram_1'],
-        'defense_sam_1': ['defense_sam_1'],
+        'defense_sam_1': ['defense_sam_1'], 'defense_flank_1': ['defense_flank_1'], 'defense_airfield_1': ['defense_airfield_1'],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -3111,6 +3120,7 @@ if __name__ == '__main__':
                   helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
                   retrofit(), retrofit2(), power(), range_(), refinery(), factory(), retrofit3(), retrofit3('ammo'),
                   retrofit3('depot'), retrofit3('power'), retrofit3('park'),
-                  defense('defense_mg_1'), defense('defense_at_1'), defense('defense_cram_1'), defense('defense_sam_1')):
+                  defense('defense_mg_1'), defense('defense_at_1'), defense('defense_cram_1'), defense('defense_sam_1'),
+                  defense('defense_flank_1'), defense('defense_airfield_1')):
         print(piece.name, piece.save(), 'blocks')
     plan()

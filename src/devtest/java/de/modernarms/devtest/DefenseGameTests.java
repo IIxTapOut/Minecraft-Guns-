@@ -23,6 +23,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class DefenseGameTests {
     private static final String RANGE = "range";
+    /** Posts in the master plan, and the buildings they come with. */
+    private static final int POSTS = 16, POST_BUILDINGS = 6;
 
     /** A post standing at a place of the range, facing +z, with a full load. */
     private static VehicleEntity post(GameTestHelper h, VehicleType type, Vec3 rel) {
@@ -63,11 +65,11 @@ public class DefenseGameTests {
         return v.getAmmo(w) < w.capacity;
     }
 
-    /** Ten posts in the plan on four buildings, each of a kind the fire control knows; a post cannot be picked up. */
+    /** The posts in the plan on their buildings, each of a kind the fire control knows; a post cannot be picked up. */
     @GameTest(template = RANGE, timeoutTicks = 20, batch = "defense_plan")
     public static void defencesInThePlan(GameTestHelper h) {
         var plan = FobPlan.get(h.getLevel().getServer());
-        h.assertTrue(plan.defenses.size() == 10, "ten posts: " + plan.defenses.size());
+        h.assertTrue(plan.defenses.size() == POSTS, POSTS + " posts: " + plan.defenses.size());
         java.util.Set<String> stages = new java.util.HashSet<>();
         for (var d : plan.defenses) {
             stages.add(d.stage());
@@ -77,7 +79,7 @@ public class DefenseGameTests {
             h.assertTrue(t != null && t.defense && t.emplacement && FobDefense.Role.of(t) != null, d.id() + " a known post");
             h.assertTrue(Math.abs(d.out()[0]) + Math.abs(d.out()[1]) == 1, d.id() + " faces out");
         }
-        h.assertTrue(stages.size() == 4, "four kinds of post to build");
+        h.assertTrue(stages.size() == POST_BUILDINGS, POST_BUILDINGS + " buildings with posts: " + stages);
         // not a thing to carry off
         VehicleEntity v = post(h, VehicleType.DEFENSE_MG, new Vec3(4.5, 2, 4.5));
         var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
@@ -207,6 +209,98 @@ public class DefenseGameTests {
                     at.discard();
                     sam.discard();
                     jeep.discard();
+                })
+                .thenSucceed();
+    }
+
+    private static net.minecraft.world.entity.monster.Husk husk(GameTestHelper h, Vec3 rel) {
+        var m = net.minecraft.world.entity.EntityType.HUSK.create(h.getLevel());
+        Vec3 at = h.absoluteVec(rel);
+        m.moveTo(at.x, at.y, at.z, 180f, 0f);
+        m.setNoAi(true);
+        h.getLevel().addFreshEntity(m);
+        return m;
+    }
+
+    /**
+     * Without an alarm the MG post keeps the monsters off: it fires at a husk, but not at a named one, nor while the
+     * setting is off; nothing at all without the alarm when there is no monster.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 300, batch = "defense_monster", skyAccess = true)
+    public static void mgPostShootsMonstersAtPeace(GameTestHelper h) {
+        VehicleEntity mg = post(h, VehicleType.DEFENSE_MG, new Vec3(4.5, 2, 1.5));
+        FobDefense.WATCH.add(mg);
+        MercenaryEntity merc = mercenary(h, new Vec3(1.5, 2, 11.5));
+        var named = husk(h, new Vec3(7.5, 2, 11.5));
+        named.setCustomName(net.minecraft.network.chat.Component.literal("Karl"));
+        net.minecraft.world.entity.monster.Husk[] husk = new net.minecraft.world.entity.monster.Husk[1];
+        h.startSequence()
+                .thenExecuteAfter(40, () -> h.assertTrue(!spent(mg), "no mercenary shot at peace, no named monster"))
+                .thenExecute(() -> {
+                    merc.discard();
+                    de.modernarms.Config.DEFENSE_MONSTERS.set(false);
+                    husk[0] = husk(h, new Vec3(4.5, 2, 11.5));
+                })
+                .thenExecuteAfter(40, () -> h.assertTrue(!spent(mg), "setting off: the husk walks"))
+                .thenExecute(() -> de.modernarms.Config.DEFENSE_MONSTERS.set(true))
+                .thenWaitUntil(() -> h.assertTrue(spent(mg) && (!husk[0].isAlive() || husk[0].getHealth() < husk[0].getMaxHealth()),
+                        "fires on the husk"))
+                .thenExecute(() -> {
+                    h.assertTrue(named.getHealth() >= named.getMaxHealth(), "the named one is spared");
+                    FobDefense.WATCH.remove(mg);
+                    mg.discard();
+                    named.discard();
+                    if (husk[0].isAlive()) husk[0].discard();
+                })
+                .thenSucceed();
+    }
+
+    /** What counts as a monster for the posts: hostile ones; a neutral one only when angry; not the mercenaries. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "defense_monster")
+    public static void whatTheDefencesCountAsMonster(GameTestHelper h) {
+        var lvl = h.getLevel();
+        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(lvl);
+        var ender = net.minecraft.world.entity.EntityType.ENDERMAN.create(lvl);
+        var cow = net.minecraft.world.entity.EntityType.COW.create(lvl);
+        var merc = ModEntities.MERCENARY.get().create(lvl);
+        h.assertTrue(FobDefense.monster(zombie), "a zombie");
+        h.assertTrue(!FobDefense.monster(ender), "a calm enderman is left alone");
+        h.assertTrue(!FobDefense.monster(cow), "not a cow");
+        h.assertTrue(!FobDefense.monster(merc) && FobDefense.enemy(merc), "a mercenary is an enemy, not a monster");
+        h.assertTrue(!FobDefense.close(lvl, zombie), "no base, nothing is close to it");
+        h.succeed();
+    }
+
+    /**
+     * The geometry of a post on its firing platform: three blocks up, sandbags round it, a HESCO wall and the
+     * chain-link fence in front. The raised gun points down over all of it and hits a monster ten blocks out, two
+     * beyond the fence - through the mesh.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 260, batch = "defense_wall", skyAccess = true)
+    public static void mgPostHitsMonsterBeforeTheWall(GameTestHelper h) {
+        var hesco = de.modernarms.registry.ModBlocks.HESCO_BARRIER.get().defaultBlockState();
+        var bags = de.modernarms.registry.ModBlocks.SANDBAGS.get().defaultBlockState();
+        var fence = de.modernarms.registry.ModBlocks.CHAIN_LINK_FENCE.get().defaultBlockState();
+        // the ground of the range is at y = 2
+        for (int x = 2; x <= 6; x++)
+            for (int z = 0; z <= 2; z++)
+                for (int y = 2; y <= 4; y++) h.setBlock(x, y, z, hesco);
+        for (int x = 2; x <= 6; x++) h.setBlock(x, 5, 3, bags);          // the sandbags before the gun
+        for (int x = 0; x <= 8; x++) {
+            for (int y = 2; y <= 3; y++) h.setBlock(x, y, 5, hesco);   // the HESCO wall
+            for (int y = 2; y <= 4; y++) h.setBlock(x, y, 7, fence);   // the fence
+        }
+        VehicleEntity mg = post(h, VehicleType.DEFENSE_MG, new Vec3(4.5, 5, 1.5));
+        FobDefense.WATCH.add(mg);
+        var husk = husk(h, new Vec3(4.5, 2, 11.5));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(!husk.isAlive() || husk.getHealth() < husk.getMaxHealth(), "hit before the wall"))
+                .thenExecute(() -> {
+                    for (int x = 0; x <= 8; x++)
+                        h.assertTrue(h.getBlockState(new net.minecraft.core.BlockPos(x, 3, 7)).is(fence.getBlock()), "the fence still stands");
+                    FobDefense.WATCH.remove(mg);
+                    mg.discard();
+                    if (husk.isAlive()) husk.discard();
                 })
                 .thenSucceed();
     }

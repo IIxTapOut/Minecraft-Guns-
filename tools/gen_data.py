@@ -994,8 +994,8 @@ VEH = {
     'entity.modernarms.defense_sam': ('Flugabwehr-Raketenwerfer', 'Air Defence Launcher'),
     'item.modernarms.defense_at': ('Panzerabwehrstellung (Basis)', 'Anti-tank Post (Base)'),
     'entity.modernarms.defense_at': ('Panzerabwehrstellung', 'Anti-tank Post'),
-    'tooltip.modernarms.emplacement.defense_mg': ('Wird am Lagetisch gebaut. Schießt bei Alarm selbst; Munition aus dem Munitionslager',
-                                                  'Built at the situation table. Fires by itself on alarm; ammunition from the ammo store'),
+    'tooltip.modernarms.emplacement.defense_mg': ('Wird am Lagetisch gebaut. Schießt bei Alarm selbst, sonst auf Monster vor der Basis; Munition aus dem Munitionslager',
+                                                  'Built at the situation table. Fires by itself on alarm, otherwise at monsters before the base; ammunition from the ammo store'),
     'tooltip.modernarms.emplacement.defense_cram': ('Wird am Lagetisch gebaut. Schießt Mörsergranaten und Raketen ab',
                                                     'Built at the situation table. Shoots down mortar bombs and rockets'),
     'tooltip.modernarms.emplacement.defense_sam': ('Wird am Lagetisch gebaut. Nur gegen Hubschrauber',
@@ -1694,6 +1694,8 @@ for key, de, en, tip in [
      'Das Munitionslager hat einen Vorrat: Aufmunitionieren nimmt daraus, die Munitionsfabrik macht Nachschub. Aus = Aufmunitionieren kostenlos.'),
     ('baseRepair', 'Pioniere reparieren die Basis', 'Engineers mend the base',
      'Pioniere im Stützpunkt bauen wieder auf, was Explosionen und Beschuss zerstört haben – mit Material aus dem Depot.'),
+    ('defenseMonsters', 'Verteidigung schießt auf Monster', 'Defences shoot monsters',
+     'Die festen Stellungen der Basis bekämpfen auch ohne Alarm Monster, die der Basis zu nahe kommen (bis 24 Blöcke vor dem Gelände). Benannte Monster bleiben verschont.'),
     ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
     ('supplyDropDays', 'Tage zwischen Abwürfen', 'Days between drops', 'Durchschnittliche Spieltage zwischen zwei Abwürfen.'),
     ('soldierLimit', 'Soldaten pro Spieler', 'Soldiers per player', 'Wie viele angeworbene Soldaten du gleichzeitig befehligen kannst.'),
@@ -2027,10 +2029,11 @@ MANUAL = {
         'und es füllt die Munitionskisten im Lager von selbst nach. Die Munitionsfabrik im Ostbereich macht alle '
         '10 Sekunden Nachschub: je 1 Schwarzpulver + 1 Metall (Eisen-/Kupferbarren, Rohmetall, leere Hülsen) = 6 Punkte, bis 4 Sätze, '
         'etwas Diesel dazu. Die Rohstoffe kommen in die Kisten an der Westwand; fertige Munition wird selbst eingelagert.\n'
-        'Feste Verteidigung (Bau-Menü): MG-Stellungen, Panzerabwehr, Nahbereichsabwehr (schießt Mörsergranaten und Raketen '
-        'ab) und Flugabwehr-Raketen (nur Hubschrauber). Bei Alarm schießen sie selbst – nur auf Söldner und ihre Fahrzeuge, '
-        'nie wenn jemand von uns im Weg ist. Munition aus dem Lager, Diesel für den Strom. Du kannst dich selbst hineinsetzen. '
-        'Zerstörte Stellungen bauen die Pioniere nach dem Kampf wieder auf.',
+        'Feste Verteidigung (Bau-Menü): MG-Stellungen (vorn/hinten, an den Flanken, am Flugfeld), Panzerabwehr, '
+        'Nahbereichsabwehr (schießt Mörsergranaten und Raketen ab) und Flugabwehr-Raketen (Hubschrauber). Bei Alarm schießen '
+        'sie selbst auf Söldner und ihre Fahrzeuge, sonst auf Monster bis 24 Blöcke vor der Basis – nie, wenn jemand von uns '
+        'im Weg ist; durch den Maschendrahtzaun schießen sie hindurch. Munition aus dem Lager, Diesel nur bei einem Ziel. '
+        'Du kannst dich selbst hineinsetzen. Zerstörte Stellungen bauen die Pioniere nach dem Kampf wieder auf.',
         'Found a base on a fixed plan with the base planner: stand where the main gate goes, look towards the base, '
         'right-click (survey), right-click again (found).\n'
         'Everything else is built at the situation table in the command post – paid from your inventory, up at once. '
@@ -2054,10 +2057,11 @@ MANUAL = {
         'ammunition crates in the store by itself. The ammunition factory in the east annex makes more every 10 '
         'seconds: 1 gunpowder + 1 metal (iron/copper ingots, raw metal, fired casings) = 6 points, up to 4 sets, with a little diesel. '
         'The raw materials go into the chests on the west wall; what is made is stored away by itself.\n'
-        'Fixed defences (build menu): MG posts, anti-tank posts, close-in defence (shoots down mortar bombs and rockets) '
-        'and air defence missiles (helicopters only). On alarm they fire by themselves – only at mercenaries and their '
-        'vehicles, never with one of ours in the way. Ammunition from the store, diesel for power. You can sit down at '
-        'one and take over. Destroyed posts are put up again by the engineers after the fight.'),
+        'Fixed defences (build menu): MG posts (front/back, on the flanks, at the airfield), anti-tank posts, close-in '
+        'defence (shoots down mortar bombs and rockets) and air defence missiles (helicopters). On alarm they fire by '
+        'themselves at mercenaries and their vehicles, otherwise at monsters up to 24 blocks before the base – never with '
+        'one of ours in the way; they shoot through the chain-link fence. Ammunition from the store, diesel only while '
+        'they have a target. You can sit down at one and take over. Destroyed posts are put up again by the engineers.'),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -2458,11 +2462,17 @@ FOB = {
     'fob.modernarms.building.factory.desc': ('Ostbereich: macht über Zeit Munition aus Schwarzpulver + Metall, lagert sie selbst im Munitionslager ein',
                                              'East annex: makes ammunition over time out of gunpowder + metal and stores it in the ammo store itself'),
     'fob.modernarms.building.defense_mg': ('MG-Stellungen', 'MG Posts'),
-    'fob.modernarms.building.defense_mg.desc': ('4 Waffenstationen mit schwerem MG auf erhöhten Feuerplattformen am Zaun – schießen bei Alarm selbst auf Söldner und leichte Fahrzeuge',
-                                                '4 remote weapon stations with a heavy MG on raised firing platforms along the fence – fire on mercenaries and light vehicles by themselves on alarm'),
+    'fob.modernarms.building.defense_mg.desc': ('4 Waffenstationen mit schwerem MG auf erhöhten Feuerplattformen vorn und hinten – bei Alarm gegen Söldner und leichte Fahrzeuge, sonst gegen Monster vor der Basis',
+                                                '4 remote weapon stations with a heavy MG on raised firing platforms front and back – on alarm against mercenaries and light vehicles, otherwise against monsters before the base'),
+    'fob.modernarms.building.defense_flank': ('MG-Stellungen an den Flanken', 'Flank MG Posts'),
+    'fob.modernarms.building.defense_flank.desc': ('4 weitere Waffenstationen am West- und Ostzaun – decken Fahrzeugpark und Ostbereich',
+                                                   '4 more weapon stations on the west and east fence – cover the vehicle park and the east annex'),
+    'fob.modernarms.building.defense_airfield': ('MG-Stellungen am Flugfeld', 'Airfield MG Posts'),
+    'fob.modernarms.building.defense_airfield.desc': ('2 Waffenstationen beiderseits der Startbahn (nach dem Flugfeld)',
+                                                      '2 weapon stations either side of the runway (after the airfield)'),
     'fob.modernarms.building.defense_cram': ('Nahbereichsabwehr', 'Close-in Defence'),
-    'fob.modernarms.building.defense_cram.desc': ('2 Abwehrkanonen mit Radar (braucht Strom): schießen anfliegende Mörsergranaten und Raketen ab',
-                                                  '2 radar-guided defence guns (needs power): shoot incoming mortar bombs and rockets out of the air'),
+    'fob.modernarms.building.defense_cram.desc': ('2 Abwehrkanonen mit Radar (braucht Strom): schießen anfliegende Mörsergranaten und Raketen ab, dazu fliegende Monster',
+                                                  '2 radar-guided defence guns (needs power): shoot incoming mortar bombs and rockets out of the air, and flying monsters'),
     'fob.modernarms.building.defense_sam': ('Flugabwehr-Raketenbatterie', 'Air Defence Battery'),
     'fob.modernarms.building.defense_sam.desc': ('2 Raketenwerfer an der Rückseite (braucht Strom): nur gegen feindliche Hubschrauber, langsames Nachladen',
                                                  '2 missile launchers at the back (needs power): only against enemy helicopters, slow to reload'),

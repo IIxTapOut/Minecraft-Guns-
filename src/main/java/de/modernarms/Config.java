@@ -78,6 +78,9 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue BASE_REPAIR = BUILDER
             .comment("Engineers of the base put back what blasts and shots broke inside it, with material from the depot")
             .define("baseRepair", true);
+    public static final ModConfigSpec.BooleanValue DEFENSE_MONSTERS = BUILDER
+            .comment("The base's fixed defences also shoot at monsters that come close to the base, without an alarm")
+            .define("defenseMonsters", true);
 
     public static final ModConfigSpec.BooleanValue SUPPLY_DROPS = BUILDER
             .comment("A supply crate is airdropped near each player every few in-game days")

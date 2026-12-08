@@ -207,6 +207,12 @@
   ],
   "defense_sam_1": [
    "defense_sam_1"
+  ],
+  "defense_flank_1": [
+   "defense_flank_1"
+  ],
+  "defense_airfield_1": [
+   "defense_airfield_1"
   ]
  },
  "airfield_plan": {
@@ -526,6 +532,33 @@
     "minecraft:cobblestone": 48,
     "minecraft:redstone": 8,
     "minecraft:sand": 16
+   }
+  },
+  {
+   "id": "defense_flank_1",
+   "name": "defense_flank",
+   "requires": [
+    "defense_mg_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 24,
+    "minecraft:cobblestone": 48,
+    "minecraft:redstone": 8,
+    "minecraft:sand": 16
+   }
+  },
+  {
+   "id": "defense_airfield_1",
+   "name": "defense_airfield",
+   "requires": [
+    "defense_mg_1",
+    "airfield_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 16,
+    "minecraft:cobblestone": 32,
+    "minecraft:redstone": 4,
+    "minecraft:sand": 12
    }
   },
   {
@@ -1661,6 +1694,90 @@
     157,
     3,
     29
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mg5",
+   "stage": "defense_flank_1",
+   "type": "defense_mg",
+   "pos": [
+    32,
+    3,
+    15
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "mg6",
+   "stage": "defense_flank_1",
+   "type": "defense_mg",
+   "pos": [
+    32,
+    3,
+    67
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "mg7",
+   "stage": "defense_flank_1",
+   "type": "defense_mg",
+   "pos": [
+    157,
+    3,
+    15
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mg8",
+   "stage": "defense_flank_1",
+   "type": "defense_mg",
+   "pos": [
+    157,
+    3,
+    67
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mg9",
+   "stage": "defense_airfield_1",
+   "type": "defense_mg",
+   "pos": [
+    5,
+    3,
+    128
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "mg10",
+   "stage": "defense_airfield_1",
+   "type": "defense_mg",
+   "pos": [
+    184,
+    3,
+    128
    ],
    "out": [
     1,
