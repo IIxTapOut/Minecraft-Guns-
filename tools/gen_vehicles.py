@@ -88,6 +88,19 @@ class Part:
         c.b(x0, x1, ym - t / 2, ym + t / 2, zm - length / 2, zm + length / 2, mat)
         return c
 
+    def wedge(self, x0, x1, a, b, floor, mat, n=8, above=False):
+        """Fills the space under a sloped plate from a to b ((z, y) points) down to floor (with above: behind a lower
+        glacis, from the plate up to floor) with n steps that stay just inside the plate, so the sides of a sloped
+        front are closed instead of open to the hollow hull."""
+        (za, ya), (zb, yb) = a, b
+        for i in range(n):
+            z0, z1 = za + (zb - za) * i / n, za + (zb - za) * (i + 1) / n
+            y0, y1 = ya + (yb - ya) * i / n, ya + (yb - ya) * (i + 1) / n
+            lo, hi = (max(y0, y1), floor) if above else (floor, min(y0, y1))
+            if hi > lo + 0.01:
+                self.b(x0, x1, lo, hi, min(z0, z1), max(z0, z1), mat)
+        return self
+
     def wall(self, axis, at, t, u0, u1, v0, v1, holes, mat, glass='glass', glass_part=None):
         """Flat wall with rectangular window holes (a glass pane in each). axis 'x': a side wall at x=at, u=z, v=y;
         'z': a front/back wall at z=at, u=x, v=y; 'y': a roof/floor at y=at, u=x, v=z. The wall runs from at to
@@ -1075,6 +1088,8 @@ def tank():
     # glacis: upper plate up to the turret ring, lower plate down to the belly
     body.beam('glacis_u', -1.08, 1.08, (2.3, 1.3), (3.3, 1.04), 0.1, 'armor')
     body.beam('glacis_l', -1.06, 1.06, (3.28, 1.06), (2.55, 0.3), 0.1, 'armor')
+    body.wedge(-1.06, 1.06, (2.3, 1.3), (3.3, 1.04), 1.04, 'armor')         # closed sides under the glacis
+    body.wedge(-1.04, 1.04, (2.55, 0.3), (3.28, 1.06), 1.06, 'paint', above=True)
     body.b(-1.06, 1.06, 0.3, 1.06, 2.5, 2.9, 'paint')
     body.sym(1.08, 1.66, 1.0, 1.08, 2.3, 3.25, 'paint')           # front mudguards
     body.sym(1.08, 1.66, 1.0, 1.08, -3.35, -3.2, 'paint')
@@ -1208,6 +1223,8 @@ def ifv():
     body.b(-1.52, 1.52, 0.98, 1.56, -2.95, 1.75, 'armor')
     body.beam('glacis_u', -1.52, 1.52, (1.75, 1.54), (2.95, 0.98), 0.1, 'armor')
     body.beam('glacis_l', -0.98, 0.98, (2.95, 1.0), (2.45, 0.28), 0.1, 'armor')
+    body.wedge(-1.5, 1.5, (1.75, 1.54), (2.95, 0.98), 0.98, 'armor', n=10)
+    body.wedge(-0.96, 0.96, (2.45, 0.28), (2.95, 1.0), 1.0, 'paint', above=True)
     body.b(-0.98, 0.98, 0.3, 1.0, 2.2, 2.65, 'paint')
     body.sym(0.98, 1.52, 0.98, 1.04, 1.75, 3.0, 'paint')             # front mudguards
     # side skirts
@@ -2379,7 +2396,9 @@ def fennek():
     body.b(-1.02, 1.02, 0.98, 1.6, -2.4, 0.9, 'armor')                # upper hull
     body.b(-1.02, 1.02, 0.98, 1.2, 0.9, 2.2, 'armor')
     body.beam('glacis', -1.02, 1.02, (0.9, 1.6), (2.4, 1.18), 0.1, 'armor')
+    body.wedge(-1.0, 1.0, (0.9, 1.6), (2.4, 1.18), 1.2, 'armor', n=10)  # closed sides under the glacis
     body.beam('nose', -0.9, 0.9, (2.42, 1.2), (2.55, 0.62), 0.1, 'armor')
+    body.b(-0.9, 0.9, 0.62, 1.2, 2.2, 2.44, 'armor')                  # behind the nose plate
     can = root.child('canopy')
     can.beam('ws_l', -0.85, -0.05, (0.95, 1.66), (1.4, 1.53), 0.04, 'glass')
     can.beam('ws_r', 0.05, 0.85, (0.95, 1.66), (1.4, 1.53), 0.04, 'glass')
@@ -2452,7 +2471,9 @@ def wiesel():
     body.b(-0.6, 0.6, 0.2, 0.74, -1.62, 1.3, 'paint')                 # lower hull between the tracks
     body.b(-0.92, 0.92, 0.72, 1.12, -1.78, 0.95, 'armor')             # upper hull over the tracks
     body.beam('glacis', -0.92, 0.92, (0.95, 1.12), (1.62, 0.74), 0.08, 'armor')
+    body.wedge(-0.9, 0.9, (0.95, 1.12), (1.62, 0.74), 0.72, 'armor', n=6)  # closed sides under the glacis
     body.beam('nose', -0.6, 0.6, (1.62, 0.76), (1.5, 0.26), 0.08, 'armor')
+    body.b(-0.6, 0.6, 0.26, 0.74, 1.3, 1.52, 'paint')                 # behind the nose plate
     body.sym(0.6, 0.92, 0.72, 0.77, 0.95, 1.78, 'paint')              # front mudguards
     body.b(-0.92, 0.92, 0.72, 1.12, -1.8, -1.78, 'armor')             # rear plate
     # driver's hatch with periscopes front left, engine deck with grilles front right
@@ -2508,6 +2529,8 @@ def stryker_mgs():
     body.b(-1.3, 1.3, 2.0, 2.08, -3.35, 2.5, 'armor')
     body.beam('glacis', -1.36, 1.36, (2.6, 2.0), (3.5, 1.32), 0.1, 'armor')
     body.beam('nose', -1.0, 1.0, (3.5, 1.32), (3.1, 0.5), 0.1, 'armor')
+    body.wedge(-1.34, 1.34, (2.6, 2.0), (3.5, 1.32), 1.35, 'armor')
+    body.wedge(-0.98, 0.98, (3.1, 0.5), (3.5, 1.32), 1.16, 'armor', above=True)
     body.b(-1.36, 1.36, 1.15, 1.35, 2.6, 3.45, 'armor')
     for z in (1.15, 2.1, -0.4, -1.9):
         body.sym(0.85, 1.36, 1.05, 1.15, z - 0.75, z + 0.75, 'armor')   # wheel wells
@@ -2591,6 +2614,8 @@ def gepard():
     body.b(-1.6, 1.6, 0.98, 1.42, -3.25, 2.2, 'armor')
     body.beam('glacis_u', -1.6, 1.6, (2.2, 1.42), (3.2, 1.0), 0.1, 'armor')
     body.beam('glacis_l', -1.0, 1.0, (3.2, 1.0), (2.6, 0.3), 0.1, 'armor')
+    body.wedge(-1.58, 1.58, (2.2, 1.42), (3.2, 1.0), 0.98, 'armor')
+    body.wedge(-0.98, 0.98, (2.6, 0.3), (3.2, 1.0), 1.0, 'paint', above=True)
     body.b(-1.0, 1.0, 0.3, 1.0, 2.5, 2.9, 'paint')
     body.sym(1.0, 1.6, 0.95, 1.02, 2.2, 3.15, 'paint')
     body.sym(1.6, 1.66, 0.5, 1.0, -3.0, 2.0, 'armor')
@@ -2664,6 +2689,8 @@ def pzh2000():
     body.b(-1.7, 1.7, 1.03, 1.48, -3.7, 2.6, 'armor')
     body.beam('glacis_u', -1.7, 1.7, (2.6, 1.48), (3.55, 1.05), 0.1, 'armor')
     body.beam('glacis_l', -1.08, 1.08, (3.55, 1.06), (2.9, 0.3), 0.1, 'armor')
+    body.wedge(-1.68, 1.68, (2.6, 1.48), (3.55, 1.05), 1.03, 'armor')
+    body.wedge(-1.06, 1.06, (2.9, 0.3), (3.55, 1.06), 1.05, 'paint', above=True)
     body.sym(1.08, 1.7, 1.0, 1.06, 2.6, 3.5, 'paint')
     body.sym(1.7, 1.76, 0.5, 1.06, -3.5, 2.5, 'armor')                 # skirts
     for z in (-2.6, -1.6, -0.6, 0.4, 1.4):
@@ -2757,6 +2784,7 @@ def m270():
     body.b(0.5, 1.1, 2.62, 2.68, 1.3, 1.9, 'armor')
     body.sym(1.1, 1.4, 1.5, 1.66, 3.05, 3.12, 'light')
     body.beam('lower_glacis', -1.0, 1.0, (2.76, 0.3), (3.22, 1.0), 0.1, 'armor')
+    body.wedge(-0.98, 0.98, (2.76, 0.3), (3.22, 1.0), 0.98, 'armor', n=6, above=True)
     body.b(-1.0, 1.0, 0.4, 0.6, 3.0, 3.3, 'dark')
     body.b(1.5, 1.62, 1.6, 2.4, 1.55, 1.67, 'dark')                    # exhaust
     body.b(-1.35, -1.31, 2.62, 3.6, 1.0, 1.04, 'dark')                 # antenna
@@ -2819,6 +2847,9 @@ def aav():
     body.b(-1.4, 1.4, 0.5, 1.15, 3.3, 3.7, 'armor')
     body.beam('bow', -1.58, 1.58, (2.7, 2.52), (3.85, 1.12), 0.1, 'armor')
     body.beam('bow_low', -1.4, 1.4, (3.85, 1.14), (3.35, 0.42), 0.1, 'armor')
+    body.wedge(-1.56, 1.56, (2.7, 2.52), (3.3, 1.79), 1.7, 'armor', n=6)
+    body.wedge(-1.4, 1.4, (3.3, 1.79), (3.85, 1.12), 1.15, 'armor', n=6)
+    body.wedge(-1.38, 1.38, (3.35, 0.42), (3.85, 1.14), 1.15, 'armor', n=6, above=True)
     body.beam('trim_vane', -1.45, 1.45, (2.95, 2.3), (3.7, 1.38), 0.05, 'paint')
     body.sym(1.2, 1.45, 1.6, 1.8, 3.2, 3.26, 'light')
     # driver's cupola with vision blocks, commander behind him

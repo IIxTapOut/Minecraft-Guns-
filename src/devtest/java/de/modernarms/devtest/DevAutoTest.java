@@ -3164,6 +3164,41 @@ public final class DevAutoTest {
         });
     }
 
+    /** Every armoured ground vehicle seen from the front left and the front right, close up: is the nose closed? */
+    private static void frontScenes() {
+        de.modernarms.vehicle.VehicleType[] list = {de.modernarms.vehicle.VehicleType.WIESEL, de.modernarms.vehicle.VehicleType.FENNEK,
+                de.modernarms.vehicle.VehicleType.TANK, de.modernarms.vehicle.VehicleType.IFV, de.modernarms.vehicle.VehicleType.STRYKER_MGS,
+                de.modernarms.vehicle.VehicleType.GEPARD, de.modernarms.vehicle.VehicleType.PZH2000, de.modernarms.vehicle.VehicleType.M270,
+                de.modernarms.vehicle.VehicleType.AAV, de.modernarms.vehicle.VehicleType.MRAP};
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SPECTATOR);
+            });
+        });
+        for (var t : list) {
+            double d = t.length * 0.75 + 1.5;
+            step(5, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80))) v.discard();
+                spawnVehicle(lvl, t, 0.5, 6.5, 180f);
+                look(sp, -d * 0.7, -60 + t.height * 0.75, 6.5 - d, 0.5, -60 + t.height * 0.35, 6.5 - t.length * 0.3);
+            }));
+            step(30, mc -> shot(mc, "front_" + t.name().toLowerCase() + "_l"));
+            step(5, mc -> server(mc, sp -> look(sp, d * 0.7 + 1, -60 + t.height * 0.45, 6.5 - d, 0.5, -60 + t.height * 0.35, 6.5 - t.length * 0.3)));
+            step(20, mc -> shot(mc, "front_" + t.name().toLowerCase() + "_r"));
+        }
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** The Bundeswehr package: the Wiesel from all sides, with its kit, then the five guns. */
     private static void bundeswehrScenes() {
         var WI = de.modernarms.vehicle.VehicleType.WIESEL;
@@ -5256,6 +5291,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear2")) {
             kitScenes();
+            return;
+        }
+        if (SCENE.equals("fronts")) {
+            frontScenes();
             return;
         }
         if (SCENE.equals("bw")) {
