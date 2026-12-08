@@ -1126,6 +1126,9 @@ shaped('stryker_mgs', ['PCP', 'WEW', 'WZW'], {'P': P, 'C': M('cannon_barrel'), '
 shaped('gepard', ['HOH', 'TET', 'PZP'], {'H': HB, 'O': 'minecraft:observer', 'T': M('track_segment'), 'E': M('engine'), 'P': P, 'Z': ZA},
        M('gepard'))
 shaped('wiesel', ['PHP', 'TET', ' Z '], {'P': P, 'H': HB, 'T': M('track_segment'), 'E': M('engine'), 'Z': ZA}, M('wiesel'))
+shaped('leopard2', ['PCP', 'TET', 'XZX'], {'P': P, 'C': M('cannon_barrel'), 'T': M('track_segment'), 'E': M('engine'), 'X': X, 'Z': ZA},
+       M('leopard2'))
+shaped('puma', ['PHP', 'TET', 'XZX'], {'P': P, 'H': HB, 'T': M('track_segment'), 'E': M('engine'), 'X': X, 'Z': ZA}, M('puma'))
 shapeless('autocannon_35mm', [C, G, 'minecraft:tnt', N, 'minecraft:redstone'], M('autocannon_35mm'), 48)
 VEHICLES2 = {
     'item.modernarms.mrap': ('MRAP', 'MRAP'),
@@ -1138,6 +1141,11 @@ VEHICLES2 = {
     'entity.modernarms.gepard': ('Flakpanzer Gepard', 'Gepard Anti-Aircraft Gun'),
     'item.modernarms.wiesel': ('Waffenträger Wiesel 1', 'Wiesel 1 Weapons Carrier'),
     'entity.modernarms.wiesel': ('Waffenträger Wiesel 1', 'Wiesel 1 Weapons Carrier'),
+    'item.modernarms.leopard2': ('Kampfpanzer Leopard 2A7', 'Leopard 2A7 Main Battle Tank'),
+    'entity.modernarms.leopard2': ('Kampfpanzer Leopard 2A7', 'Leopard 2A7 Main Battle Tank'),
+    'item.modernarms.puma': ('Schützenpanzer Puma', 'Puma Infantry Fighting Vehicle'),
+    'entity.modernarms.puma': ('Schützenpanzer Puma', 'Puma Infantry Fighting Vehicle'),
+    'vehicle_weapon.modernarms.mk30': ('30 mm Maschinenkanone', '30 mm Autocannon'),
     'item.modernarms.autocannon_35mm': ('35-mm-Flakpatrone', '35 mm Flak Round'),
     'vehicle_weapon.modernarms.flak': ('35 mm Zwillingsflak', 'Twin 35 mm AA Guns'),
     'message.modernarms.vehicle.recon.on': ('Sensormast ausgefahren – anhalten zum Aufklären', 'Sensor mast up – stop to scout'),
@@ -1854,6 +1862,7 @@ MANUAL = {
         'Maus richtet den Turm, Linksklick schießt, V wechselt die Waffe, R wirft Nebel.\n'
         'Fahrzeuge brauchen Diesel aus der Diesel-Destille, abgefüllt im Kanister. Repariert wird mit dem Werkzeugkasten oder vom Pionier.\n'
         'Umbauten (Panzerung, Nebelwerfer, Tarnnetz …) setzt du per Rechtsklick ein – sie sind am Modell zu sehen.\n'
+        'Bundeswehr: Leopard 2A7 (schwerer als der Kampfpanzer, lange Kanone) und Schützenpanzer Puma (6 Soldaten, 30 mm, schwer gepanzert) – beide aus der ausgebauten Fahrzeughalle.\n'
         'Tarnanstrich: am Fahrzeug-Terminal (4 Farbstoffe) oder mit dem Lackiersatz – NATO, Wald, Wüste, Winter oder Stadt digital. Reine Optik.\n'
         'Geduckt und Rechtsklick mit leerer Hand hebt ein leeres, kaum beschädigtes Fahrzeug wieder auf.\n'
         'Der Versorgungs-LKW ist eine fahrende Munitionskiste: anhalten, H öffnet die Ladung – alles in 8 Blöcken wird mit Munition, '
@@ -1862,6 +1871,7 @@ MANUAL = {
         'drives, the mouse lays the turret, left click fires, V switches weapons, R fires smoke.\n'
         'Vehicles run on diesel from the diesel still, carried in a jerry can. Repair them with the toolkit or an engineer.\n'
         'Upgrades (armour, smoke launchers, camo net …) go on with a right click – and show on the model.\n'
+        'Bundeswehr: Leopard 2A7 (tougher than the generic tank, long gun) and the Puma IFV (6 soldiers, 30 mm, heavy armour) – both from the extended vehicle hall.\n'
         'Camo paint: at the vehicle terminal (4 dyes) or with the paint kit – NATO, woodland, desert, winter or urban digital. Looks only.\n'
         'Crouch and right-click with an empty hand to pick up an empty, barely damaged vehicle.\n'
         'The supply truck is an ammunition crate on wheels: stop, press H to open the load – everything within 8 blocks gets rounds, '

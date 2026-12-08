@@ -17,6 +17,8 @@ public enum VehicleWeapon {
     COAX("coax", "ammo_762x51", 600, 700, 9f, 0.5f, 830f, 0.7f, 90f, null),
     /** 25 mm autocannon: explosive rounds in quick succession, chews through light armour. */
     AUTOCANNON("autocannon", "autocannon_25mm", 150, 200, 0f, 0f, 6.5f, 0.35f, 0f, ShellEntity.Kind.HE_25MM),
+    /** 30 mm cannon of the Puma: heavier explosive rounds than the 25 mm, a little slower. */
+    MK30("mk30", "autocannon_30mm", 200, 200, 0f, 0f, 6.8f, 0.3f, 0f, ShellEntity.Kind.HE_30MM),
     /** Wire-guided anti-tank missile: follows the gunner's aim point, defeats heavy armour. */
     ATGM("atgm", "atgm_missile", 4, 12, 0f, 0f, 0.9f, 0f, 0f, ShellEntity.Kind.ATGM),
     /** 12-tube artillery rocket pod: ripples its rockets onto the point the driver is looking at. */

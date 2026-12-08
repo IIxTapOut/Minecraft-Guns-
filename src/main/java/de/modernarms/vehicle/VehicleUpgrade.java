@@ -82,6 +82,14 @@ public enum VehicleUpgrade {
     FENNEK_SMOKE(VehicleType.FENNEK, 1, "smoke_launcher", List.of("upg_smoke")),
     WIESEL_CAMO(VehicleType.WIESEL, 0, "camo_net", List.of("upg_camo")),
     WIESEL_SMOKE(VehicleType.WIESEL, 1, "smoke_launcher", List.of("upg_smoke")),
+    /** FLW 200 remote weapon station with a .50 cal on the loader's side of the turret. */
+    LEOPARD_RWS(VehicleType.LEOPARD2, 0, "rws_mount", List.of("upg_rws")),
+    LEOPARD_SMOKE(VehicleType.LEOPARD2, 1, "smoke_launcher", List.of("upg_smoke")),
+    LEOPARD_CAMO(VehicleType.LEOPARD2, 2, "camo_net", List.of("upg_camo", "upg_camo_t")),
+    /** Twin missile launcher on the left side of the Puma's turret. */
+    PUMA_ATGM(VehicleType.PUMA, 0, "atgm_launcher", List.of("upg_atgm")),
+    PUMA_SMOKE(VehicleType.PUMA, 1, "smoke_launcher", List.of("upg_smoke")),
+    PUMA_CAMO(VehicleType.PUMA, 2, "camo_net", List.of("upg_camo", "upg_camo_t")),
     /** Slat cage: rockets and missiles burst on the bars. */
     STRYKER_SLAT(VehicleType.STRYKER_MGS, 0, "slat_armor", List.of("upg_slat"), 40f, 0f, 0.8f),
     STRYKER_SMOKE(VehicleType.STRYKER_MGS, 1, "smoke_launcher", List.of("upg_smoke")),

@@ -755,6 +755,8 @@ Umbausätzen erweitern. Sie fahren über Blockstufen (bis 1 Block) und neigen si
 | **MRAP** | 6 (Fahrer, Schütze an der Waffenstation, 4 hinten), alle geschützt | Waffenstation: .50 BMG und 40-mm-Granatwerfer | 170 | leicht | 40 % | 120 l |
 | **Spähwagen Fennek** | 3, geschützt | Waffenstation: 40-mm-Granatwerfer und .50 BMG | 110 | leicht | 60 % | 90 l |
 | **Waffenträger Wiesel 1** (Kette) | 2 (Fahrer, Schütze), geschützt | 20-mm-Maschinenkanone im offenen Turm | 120 | leicht | 65 % | 80 l |
+| **Kampfpanzer Leopard 2A7** | Kommandant/Fahrer und Richtschütze im Turm + 2 außen auf dem Heck | 120-mm-Kanone L/55 (AP oder HE), koaxiales MG 7,62 mm | 460 | schwer | 20 % | 230 l |
+| **Schützenpanzer Puma** | 8 (Fahrer, Richtschütze, 6 im Kampfraum), alle geschützt | 30-mm-Maschinenkanone, koaxiales MG (optional Lenkraketen) | 320 | schwer | 35 % | 170 l |
 | **Radpanzer Stryker MGS** (8×8) | 3, geschützt | 105-mm-Kanone (AP oder HE), koaxiales MG | 220 (260 mit Gitter) | mittel | 50 % (40 %) | 170 l |
 | **Flakpanzer Gepard** | 3, geschützt | 35-mm-Zwillingsflak mit Annäherungszünder | 260 | mittel | 40 % | 180 l |
 | **Panzerhaubitze 2000** | 5 (Fahrer, Richtschütze, 3 im Turm), geschützt | 155-mm-Haubitze, Flach- oder Steilfeuer | 300 | mittel | 40 % | 220 l |
@@ -833,12 +835,12 @@ Die anderen Fahrzeuge haben eigene Fähigkeiten auf **H**:
 | Fahrzeug | Fähigkeit |
 |---|---|
 | **Geländewagen** (Fahrer) | **Schleppen**: ein leeres MG-Dreibein oder einen Mörser, der hinter dem Wagen steht, ankuppeln und mitziehen (läuft wie ein Anhänger hinterher, der Wagen fährt dann 30 % langsamer). Nochmal **H** kuppelt ab. Solange es hängt, kann niemand daran Platz nehmen. |
-| **Kampfpanzer** (Richtschütze) | **Wärmebildgerät** an/aus: graues Bild mit Nachtsicht, Lebewesen im Visier (bis 128 Blöcke) leuchten weiß auf. |
+| **Kampfpanzer** / **Leopard 2A7** (Richtschütze) | **Wärmebildgerät** an/aus: graues Bild mit Nachtsicht, Lebewesen im Visier (bis 128 Blöcke) leuchten weiß auf. |
 | **Schützenpanzer** (Fahrer oder Schütze) | **Absitzen**: alle hinten im Kampfraum steigen über die Heckklappe aus und stehen in zwei Reihen hinter dem Fahrzeug. |
 | **Kampfhubschrauber** (Schütze) | **Ziel markieren** wie mit dem Fernglas (bis 320 Blöcke): das Ziel leuchtet 30 s, der Punkt wird gemerkt. |
 | **V-22 Osprey** (Pilot) | In der Luft: **Gondeln schwenken** (Hubschrauber ↔ Flugzeug). Am Boden: **Heckrampe** auf, die Kabine sitzt ab. |
 | **UH-60** (Pilot oder Schütze) | **Absitzen** durch die Seitentüren. Am Boden stellen sich alle links und rechts neben die Kabine. Im **Schwebeflug bis 24 Blöcke** über Grund **seilen** sich alle an zwei Seilen ab; höher oben **springen** die Soldaten mit Fallschirm ab, Spieler ohne Fallschirm bleiben an Bord. |
-| **MRAP** / **Amphibienpanzer** | **Absitzen** wie beim Schützenpanzer (über die Hecktür bzw. -rampe). |
+| **MRAP** / **Amphibienpanzer** / **Puma** | **Absitzen** wie beim Schützenpanzer (über die Hecktür bzw. -rampe). |
 | **Landungsboot** | **Rampe runter**: die Bugrampe klappt auf den Strand, die Soldaten stürmen nach vorn hinaus. Nach 5 s geht sie wieder hoch. |
 | **Raketenwerfer**, **Panzerhaubitze 2000**, **M270**, **Mörser** | Wechsel zwischen **Artilleriesicht** und **Direktsicht** (siehe oben). |
 | **Stryker MGS** (Richtschütze) | **Wärmebildgerät** wie im Kampfpanzer. |
@@ -899,6 +901,19 @@ Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auc
   ist flink, wendig und sparsam, aber nur leicht gepanzert. Die Maschinenkanone sitzt erhöht über dem Heck.
   Bau: `Panzerplatte schwerer Lauf Panzerplatte` / `Kette Motor Kette` / ` Bauplan `.
   ![Wiesel 1 neben dem Fennek](docs/img/wiesel.png)
+* **Kampfpanzer Leopard 2A7:** der deutsche Kampfpanzer. Mehr Lebenspunkte und dickere Panzerung als der
+  Kampfpanzer (keilförmige Zusatzpanzerung vorn am Turm, schwere Seitenschürzen), nur 20 % Explosionsschaden, und dank
+  1500-PS-Triebwerk etwas schneller. Die lange L/55-Kanone verschießt dieselben AP- und HE-Granaten. Nachrüstbar:
+  Waffenstation FLW 200 mit .50 BMG, Nebelwurfanlage, Tarnnetz. Braucht die ausgebaute Fahrzeughalle (Stufe 2).
+  Bau: `Panzerplatte Kanonenrohr Panzerplatte` / `Kette Motor Kette` / `Eisenblock Bauplan Eisenblock`.
+* **Schützenpanzer Puma:** bringt 6 Soldaten unter schwerer Panzerung nach vorn – kein Gewehr und kein MG kommt durch.
+  Der unbemannte Turm (der Richtschütze sitzt in der Wanne und zielt über die Kamera) trägt eine 30-mm-Maschinenkanone (dieselben 30-mm-Patronen wie die Bordkanone des
+  Hubschraubers), links am Turm lässt sich der Doppelstarter für Lenkraketen anbauen. **Absitzen** wie beim
+  Schützenpanzer. Nachrüstbar: Lenkraketenwerfer, Nebelwurfanlage, Tarnnetz. Stufe 2.
+  Bau: `Panzerplatte schwerer Lauf Panzerplatte` / `Kette Motor Kette` / `Eisenblock Bauplan Eisenblock`.
+
+  ![Leopard 2A7 und Puma](docs/img/leopard_puma.png)
+  ![Mit Waffenstation, Lenkraketen und Wüstentarn](docs/img/leopard_puma_desert.png)
 * **Stryker MGS:** 8×8-Radpanzer, die vorderen zwei Achsen lenken. Er verschießt dieselben AP- und HE-Granaten
   wie der Kampfpanzer, ist auf der Straße deutlich schneller, aber nur mittel gepanzert.
   Bau: `Panzerplatte Kanonenrohr Panzerplatte` / `Rad Motor Rad` / `Rad Bauplan Rad`.
@@ -1195,6 +1210,10 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 | MRAP / Fennek / Stryker / Gepard | Nebelwurfanlage | wie beim Kampfpanzer |
 | MRAP | Suchscheinwerfer | auf dem Dach |
 | Wiesel | Nebelwurfanlage / Tarnnetz | wie beim Kampfpanzer |
+| Leopard 2A7 | Waffenstation FLW 200 | .50 BMG auf dem Turmdach (Ladeschützenseite), als zusätzliche Waffe |
+| Leopard 2A7 | Nebelwurfanlage / Tarnnetz | wie beim Kampfpanzer |
+| Puma | Lenkraketenwerfer | Doppelstarter links am Turm, wie beim Schützenpanzer |
+| Puma | Nebelwurfanlage / Tarnnetz | wie beim Kampfpanzer |
 | Fennek / Gepard | Tarnnetz | wie beim Kampfpanzer |
 | Stryker MGS | Gitterpanzerung | +40 Lebenspunkte, Raketen zünden am Gitter, −20 % Explosionsschaden |
 | Panzerhaubitze / M270 | Feuerleitrechner | halbe Streuung |

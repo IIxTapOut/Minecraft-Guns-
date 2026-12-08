@@ -192,6 +192,37 @@ public enum VehicleType {
             .camera(6.5f).wheels(1.2, 0.76, 0.22).tracked().engine(1.15f).recoil(0.08f)
             .exhaust(new Vec3(0.75, 0.95, 0.9))),
     /**
+     * Leopard 2A7: the German main battle tank. Heavier armour than the generic tank (wedge modules on the turret
+     * front, heavy skirts), the long L/55 gun hits harder and further, and its power pack makes it quicker.
+     */
+    LEOPARD2(new Builder("leopard2").size(3.5f, 2.4f, 7.1f).health(460f).armor(1.3f, 0.2f)
+            .drive(0.44, 0.011, 0.042, 2.5f, 1.1f).fuel(230f, 0.012f, 0.0012f)
+            .seats(new Vec3(0.55, 1.5, -1.2), new Vec3(-0.45, 1.5, -1.2), new Vec3(-1.05, 1.46, -2.95), new Vec3(1.05, 1.46, -2.95))
+            .enclosed(2).gunner(1)
+            .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
+            .turretRing(new Vec3(0, 1.38, -0.35))
+            .turret(new Vec3(0, 1.74, 1.7), 3.2f, 1.5f, 18f, 9f, 3.9)
+            .mount(VehicleWeapon.COAX, new Vec3(-0.31, 1.65, 1.7), 0.55)
+            .mount(VehicleWeapon.HMG, new Vec3(-0.54, 2.52, -0.35), 1.1)
+            .camera(10.5f).wheels(2.1, 1.37, 0.3).tracked().engine(0.85f)
+            .ability(Ability.THERMAL).recoil(0.4f).exhaust(new Vec3(0.75, 1.1, -3.6))),
+    /**
+     * Schützenpanzer Puma: carries six soldiers under heavy armour; unmanned turret with a 30 mm cannon, the twin
+     * missile launcher can be fitted on its side.
+     */
+    PUMA(new Builder("puma").size(3.4f, 2.5f, 6.4f).health(320f).armor(1.0f, 0.35f)
+            .drive(0.52, 0.013, 0.045, 3.0f, 1.1f).fuel(170f, 0.009f, 0.001f)
+            .seats(new Vec3(-0.9, 1.05, 1.35), new Vec3(0.45, 1.25, 0.1), new Vec3(-0.5, 0.65, -1.4), new Vec3(0.5, 0.65, -1.4),
+                    new Vec3(-0.5, 0.65, -2.2), new Vec3(0.5, 0.65, -2.2), new Vec3(-0.5, 0.65, -0.6), new Vec3(0.5, 0.65, -0.6))
+            .enclosed(8).gunner(1)
+            .weapons(VehicleWeapon.MK30, VehicleWeapon.COAX)
+            .turretRing(new Vec3(0, 1.82, 0.1))
+            .turret(new Vec3(0, 2.0, 0.85), 4.0f, 2.5f, 40f, 8f, 2.75)
+            .mount(VehicleWeapon.COAX, new Vec3(0.28, 1.98, 0.85), 0.5)
+            .mount(VehicleWeapon.ATGM, new Vec3(-1.18, 2.06, -0.3), 0.8)
+            .camera(9.5f).wheels(1.85, 1.24, 0.28).tracked().engine(1.05f)
+            .ability(Ability.DISMOUNT).recoil(0.12f).exhaust(new Vec3(1.6, 1.6, 1.2))),
+    /**
      * Self-propelled 155 mm howitzer: a tracked hull with a big turret at the back. Fires low-angle (up to about 320
      * blocks) or high-angle over cover, one heavy shell every few seconds, aimed from the map view.
      */

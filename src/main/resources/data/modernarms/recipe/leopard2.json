@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PCP",
+    "TET",
+    "XZX"
+  ],
+  "key": {
+    "P": {
+      "item": "modernarms:armor_plate"
+    },
+    "C": {
+      "item": "modernarms:cannon_barrel"
+    },
+    "T": {
+      "item": "modernarms:track_segment"
+    },
+    "E": {
+      "item": "modernarms:engine"
+    },
+    "X": {
+      "item": "minecraft:iron_block"
+    },
+    "Z": {
+      "item": "modernarms:blueprint_armor"
+    }
+  },
+  "result": {
+    "id": "modernarms:leopard2",
+    "count": 1
+  }
+}

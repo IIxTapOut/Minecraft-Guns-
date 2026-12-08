@@ -63,8 +63,9 @@ public class GroundVehicleGameTests {
     public static void everyVehicleGetsTheSightItsTurretCallsFor(GameTestHelper h) {
         var expected = new java.util.EnumMap<VehicleType, VehicleType.Sight>(VehicleType.class);
         for (VehicleType t : new VehicleType[]{VehicleType.TANK, VehicleType.IFV, VehicleType.STRYKER_MGS, VehicleType.GEPARD, VehicleType.WIESEL,
-                VehicleType.PZH2000, VehicleType.AAV}) expected.put(t, VehicleType.Sight.GUNNER);
-        for (VehicleType t : new VehicleType[]{VehicleType.MRAP, VehicleType.FENNEK, VehicleType.HELICOPTER, VehicleType.AC130})
+                VehicleType.PZH2000, VehicleType.AAV, VehicleType.LEOPARD2}) expected.put(t, VehicleType.Sight.GUNNER);
+        // the Puma's turret is unmanned: its gunner sits in the hull and aims by camera
+        for (VehicleType t : new VehicleType[]{VehicleType.MRAP, VehicleType.FENNEK, VehicleType.HELICOPTER, VehicleType.AC130, VehicleType.PUMA})
             expected.put(t, VehicleType.Sight.CAMERA);
         expected.put(VehicleType.ROCKET_TRUCK, VehicleType.Sight.LAUNCHER);
         expected.put(VehicleType.M270, VehicleType.Sight.LAUNCHER);
@@ -91,7 +92,8 @@ public class GroundVehicleGameTests {
     @GameTest(template = RANGE)
     public static void newVehiclesCraftAndCarryTheirKit(GameTestHelper h) {
         var level = h.getLevel();
-        for (VehicleType t : new VehicleType[]{VehicleType.MRAP, VehicleType.FENNEK, VehicleType.STRYKER_MGS, VehicleType.GEPARD, VehicleType.PATROL_BOAT, VehicleType.LANDING_CRAFT}) {
+        for (VehicleType t : new VehicleType[]{VehicleType.MRAP, VehicleType.FENNEK, VehicleType.STRYKER_MGS, VehicleType.GEPARD, VehicleType.PATROL_BOAT, VehicleType.LANDING_CRAFT,
+                VehicleType.LEOPARD2, VehicleType.PUMA}) {
             var r = level.getRecipeManager().byKey(ModernArms.id(t.id));
             h.assertTrue(r.isPresent() && r.get().value().getResultItem(level.registryAccess()).is(ModItems.VEHICLES.get(t).get()),
                     t.id + " recipe");
@@ -735,5 +737,25 @@ public class GroundVehicleGameTests {
                 h.succeed();
             }
         });
+    }
+
+    @GameTest(template = RANGE)
+    public static void leopardAndPumaFitTheirKit(GameTestHelper h) {
+        VehicleEntity leo = spawn(h, VehicleType.LEOPARD2, new Vec3(2.5, 2, 4.5), 0f);
+        VehicleEntity puma = spawn(h, VehicleType.PUMA, new Vec3(7.0, 2, 4.5), 0f);
+        ServerPlayer p = player(h);
+        h.assertTrue(VehicleType.LEOPARD2.maxHealth > VehicleType.TANK.maxHealth && VehicleType.LEOPARD2.armorClass > VehicleType.TANK.armorClass,
+                "the Leopard is tougher than the generic tank");
+        h.assertTrue(VehicleType.PUMA.armorClass > VehicleType.IFV.armorClass && VehicleType.PUMA.seats.size() == 8, "the Puma: heavier, 6 troops");
+        h.assertTrue(puma.weapons().get(0) == VehicleWeapon.MK30, "30 mm cannon");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(de.modernarms.vehicle.VehicleUpgrade.LEOPARD_RWS.item()));
+        leo.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(leo.weapons().contains(VehicleWeapon.HMG), "the FLW 200 adds the .50: " + leo.weapons());
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(de.modernarms.vehicle.VehicleUpgrade.PUMA_ATGM.item()));
+        puma.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(puma.weapons().contains(VehicleWeapon.ATGM), "missile launcher fitted: " + puma.weapons());
+        h.assertTrue(de.modernarms.fob.VehicleWorkshop.levelFor(VehicleType.LEOPARD2) == 2 && de.modernarms.fob.VehicleWorkshop.levelFor(VehicleType.PUMA) == 2,
+                "both need the extended hall");
+        h.succeed();
     }
 }

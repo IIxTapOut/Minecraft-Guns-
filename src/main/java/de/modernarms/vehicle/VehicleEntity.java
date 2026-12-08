@@ -466,9 +466,10 @@ public class VehicleEntity extends Entity {
 
     public List<VehicleWeapon> weapons() {
         if (has(VehicleUpgrade.JEEP_GRENADE_LAUNCHER)) return List.of(VehicleWeapon.GL40);
-        if (has(VehicleUpgrade.TANK_RWS) || has(VehicleUpgrade.IFV_ATGM) || has(VehicleUpgrade.HELI_ATGM)) {
+        if (has(VehicleUpgrade.TANK_RWS) || has(VehicleUpgrade.IFV_ATGM) || has(VehicleUpgrade.HELI_ATGM)
+                || has(VehicleUpgrade.LEOPARD_RWS) || has(VehicleUpgrade.PUMA_ATGM)) {
             List<VehicleWeapon> w = new java.util.ArrayList<>(type.weapons);
-            w.add(type == VehicleType.TANK ? VehicleWeapon.HMG : VehicleWeapon.ATGM);
+            w.add(type == VehicleType.TANK || type == VehicleType.LEOPARD2 ? VehicleWeapon.HMG : VehicleWeapon.ATGM);
             return w;
         }
         return type.weapons;
@@ -2720,8 +2721,9 @@ public class VehicleEntity extends Entity {
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 128);
                     kick = 3.5f;
                 }
-                case AUTOCANNON -> {
-                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.AUTOCANNON.get(), SoundSource.PLAYERS, 7f, pitch);
+                case AUTOCANNON, MK30 -> {
+                    sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.AUTOCANNON.get(), SoundSource.PLAYERS, 7f,
+                            w == VehicleWeapon.MK30 ? pitch * 0.88f : pitch);
                     sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.08, 0.08, 0.08, 0.02);
                     level().broadcastEntityEvent(this, EVENT_RECOIL_SMALL);
                     de.modernarms.gun.NoiseHandler.noise(sl, driver, muzzle, 80);

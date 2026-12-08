@@ -3199,6 +3199,47 @@ public final class DevAutoTest {
         });
     }
 
+    /** Leopard 2A7 and Puma from all sides, bare and with their kit, then in desert paint. */
+    private static void germanScenes() {
+        var LE = de.modernarms.vehicle.VehicleType.LEOPARD2;
+        var PU = de.modernarms.vehicle.VehicleType.PUMA;
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SPECTATOR);
+                spawnVehicle(lvl, LE, -3.0, 8.5, 200f);
+                spawnVehicle(lvl, PU, 4.5, 8.5, 200f);
+                look(sp, 0.5, -57.0, 1.5, 0.5, -59.3, 8.5);
+            });
+        });
+        step(40, mc -> shot(mc, "de_front"));
+        step(5, mc -> server(mc, sp -> look(sp, -9.5, -57.3, 4.5, -3.0, -59.0, 8.5)));
+        step(25, mc -> shot(mc, "de_leo_side"));
+        step(5, mc -> server(mc, sp -> look(sp, 1.0, -57.0, 15.5, 1.0, -59.3, 8.5)));
+        step(25, mc -> shot(mc, "de_back"));
+        step(5, mc -> server(mc, sp -> look(sp, 10.5, -57.3, 4.5, 4.5, -59.0, 8.5)));
+        step(25, mc -> shot(mc, "de_puma_side"));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(80))) v.discard();
+            spawnVehicle(lvl, LE, -3.0, 8.5, 160f, de.modernarms.vehicle.VehicleUpgrade.LEOPARD_RWS, de.modernarms.vehicle.VehicleUpgrade.LEOPARD_SMOKE)
+                    .setCamo(de.modernarms.vehicle.Camo.DESERT);
+            spawnVehicle(lvl, PU, 4.5, 8.5, 160f, de.modernarms.vehicle.VehicleUpgrade.PUMA_ATGM, de.modernarms.vehicle.VehicleUpgrade.PUMA_SMOKE)
+                    .setCamo(de.modernarms.vehicle.Camo.DESERT);
+            look(sp, -3.5, -56.8, 2.0, 1.0, -59.3, 8.5);
+        }));
+        step(40, mc -> shot(mc, "de_kit"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** Paint schemes: four vehicles in each scheme, then a row of tanks in all of them. */
     private static void camoScenes() {
         de.modernarms.vehicle.VehicleType[] four = {de.modernarms.vehicle.VehicleType.FENNEK, de.modernarms.vehicle.VehicleType.TANK,
@@ -5334,6 +5375,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear2")) {
             kitScenes();
+            return;
+        }
+        if (SCENE.equals("de")) {
+            germanScenes();
             return;
         }
         if (SCENE.equals("camo")) {
