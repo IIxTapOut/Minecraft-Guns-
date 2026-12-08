@@ -692,17 +692,30 @@ Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, 
 halten Abstand zu Dörfern.
 * **Söldnerlager:** Zelte mit Feldbetten, Waffenwerkbank, Lagerfeuer, Wachturm und Sandsackring,
   4 Söldner, solange das Lager steht kommen Verstärkungen nach (wie beim Plünderer-Außenposten).
+* **Passend zur Landschaft:** Lager und Stützpunkte sehen je nach Biom anders aus – in **Wüste und Tafelland**
+  sandfarben (Sandstein, Birkenholz, helle Zeltplanen, Sandboden), im **Schnee** weiß getarnt (weiße Zelte,
+  Schneeboden, dunkles Holz), sonst grün und erdfarben.
 * **Checkpoint:** Straßensperre mit Schranke, Wachhaus und Sandsack-Stellungen, 4 Söldner.
 * **Bunker:** getarnter Betonbunker mit Schießscharten und Panzertür (Knopf drücken). Darunter eine
   Waffenkammer mit Werkbank, Kisten und Munitionsfässern sowie ein Mannschaftsraum mit
   Etagenbetten, 4 Söldner. Die reichste Beute.
 * **Söldnerstützpunkt** (selten, offene Ebenen, Savanne, Wüste, Tundra): ein ummauertes Gelände mit Sandsackwall,
   Stacheldraht, Tor mit Schranke und Wachhaus, zwei Wachtürmen mit Scharfschützen, Gefechtsstand mit Dachstellung
-  und Funkmast, Zelten, Munitions- und Treibstofflager. Die Besatzung bedient selbst **zwei schwere MGs, einen
+  und Funkmast, Zelten, Munitions- und Treibstofflager. Es gibt ihn in **drei Bauformen** (je ein Drittel):
+  * **Standard** mit zwei Mannschaftszelten,
+  * **mit Hubschrauberlandeplatz** (H, Windsack, Fässer) statt der Zelte – ab Stufe 2 steht dort ein **Little Bird**
+    mit Pilot und Schütze, der beim Aufwachen sofort startet und über dem Lager kreist,
+  * **mit Fahrzeugunterstand** unter einem Tarndach statt des Munitionslagers – ab Stufe 2 steht darin ein
+    **Fennek**, auf Stufe 3 ein **Wiesel**.
+
+  ![Stützpunkt mit Landeplatz](docs/img/base_heli.png) ![Wüstenstützpunkt mit Unterstand](docs/img/base_desert.png)
+  ![Stützpunkt im Schnee](docs/img/base_snow.png) ![Little Bird startet](docs/img/base_heli_up.png) Die Besatzung bedient selbst **zwei schwere MGs, einen
   Mörser** (er schießt sich mit jeder Granate näher ein, aber nie in die eigenen Leute) und den Turm geparkter
   Fahrzeuge.
   * **Stärke nach Entfernung vom Weltspawn:** Stufe 1 (unter 800 Blöcken) mit Jeep, Stufe 2 (bis 2000) mit
-    zusätzlichem MRAP und mehr Söldnern, Stufe 3 (weiter draußen) dazu ein **Kampfpanzer** und Scharfschützen. Eine
+    zusätzlichem **MRAP oder Fennek** und mehr Söldnern, Stufe 3 (weiter draußen) dazu ein **Wiesel** und
+    Scharfschützen. Die Söldner haben **nur leichte Fahrzeuge** – keine Kampfpanzer, keine Kampfhubschrauber, keine
+    Jets. Eine
     Leiste oben zeigt die verbleibenden Verteidiger.
   * Gerät der Kampf gegen sie, funkt der Gefechtsstand **Verstärkung** herbei, die am Tor eintrifft (so viele Wellen
     wie die Stufe).
@@ -711,11 +724,11 @@ halten Abstand zu Dörfern.
     abbauen; Rechtsklick zeigt die Lage.
   * **Jeep-Patrouille:** Sobald der Stützpunkt aufwacht, fährt ein Jeep mit Fahrer und MG-Schütze seine Runde um das
     Lager. Sieht die Besatzung jemanden, fährt sie bis auf MG-Reichweite heran, hält und schießt.
-  * **Fahrzeuge rücken aus:** Söldner, die sich in den Jeep, das MRAP oder den Panzer der Fahrzeughalle setzen, fahren
+  * **Fahrzeuge rücken aus:** Söldner, die sich in Jeep, MRAP, Fennek oder Wiesel setzen, fahren
     damit dem Gegner entgegen, wenn er sich hinter Deckung hält, und nach dem Gefecht zurück auf ihren Platz. Weiter als
     80 Blöcke verfolgen sie niemanden. In Fahrzeugen sehen Söldner weiter (80 statt 40 Blöcke).
-  * **Hubschrauber:** Ein Stützpunkt der Stufe 3 schickt mit der ersten Verstärkung einen Kampfhubschrauber mit
-    Pilot und Bordschütze. Er greift an, schwebt seitlich versetzt über dem Ziel und kreist sonst über dem Lager.
+  * **Hubschrauber:** Ein Stützpunkt der Stufe 3 schickt mit der ersten Verstärkung einen leichten Hubschrauber
+    (**Little Bird**) mit Pilot und Bordschütze. Er greift an, schwebt seitlich versetzt über dem Ziel und kreist sonst über dem Lager.
   * Hier lohnen sich Artillerie, Drohne, Kampfhubschrauber und AC-130.
 * **Feindliche Fahrzeuge:** In ein Söldnerfahrzeug, an dessen Waffe noch jemand sitzt, kommst du nicht hinein –
   erst die Besatzung ausschalten. Ein leeres steigst du einfach ein und **erbeutest** es.

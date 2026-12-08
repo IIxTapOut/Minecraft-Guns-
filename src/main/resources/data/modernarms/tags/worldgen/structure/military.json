@@ -1,8 +1,12 @@
 {
   "values": [
     "modernarms:mercenary_camp",
+    "modernarms:mercenary_camp_desert",
+    "modernarms:mercenary_camp_snow",
     "modernarms:checkpoint",
     "modernarms:bunker",
-    "modernarms:mercenary_base"
+    "modernarms:mercenary_base",
+    "modernarms:mercenary_base_desert",
+    "modernarms:mercenary_base_snow"
   ]
 }

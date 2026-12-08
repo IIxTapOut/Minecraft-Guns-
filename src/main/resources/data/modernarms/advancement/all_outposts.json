@@ -20,7 +20,7 @@
       "conditions": {
         "player": {
           "location": {
-            "structures": "modernarms:mercenary_camp"
+            "structures": "#modernarms:mercenary_camps"
           }
         }
       }

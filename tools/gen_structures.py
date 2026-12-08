@@ -120,10 +120,11 @@ class Template:
             else:
                 for d, ok in links.items(): props[d] = 'true' if ok else 'false'
 
-    def save(self, name):
+    def save(self, name, style=None):
         self.connect()
         palette, index, blocks = [], {}, []
         for (x, y, z), (bname, props, nbt) in sorted(self.blocks.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
+            bname = restyle(bname, style)
             key = (bname, tuple(sorted(props.items())))
             if key not in index:
                 index[key] = len(palette)
@@ -147,6 +148,36 @@ class Template:
                 row += '.' if n is None else ' ' if n.endswith('air') else n.split(':')[1][0].upper()
             rows.append(row)
         return '\n'.join(rows)
+
+
+# the look of a camp or base by its land: the same layout, other wood, cloth and ground
+STYLES = {
+    'desert': {'ground': {'gravel': 'sand', 'packed_mud': 'smooth_sandstone', 'dirt_path': 'sandstone', 'mud': 'sand',
+                          'coarse_dirt': 'red_sand'},
+               'blocks': {'green_terracotta': 'white_terracotta', 'green_bed': 'yellow_bed', 'gray_concrete': 'cut_sandstone',
+                          'light_gray_concrete': 'smooth_sandstone', 'andesite': 'sandstone', 'hay_block': 'hay_block',
+                          'cyan_terracotta': 'orange_terracotta', 'green_wool': 'smooth_sandstone',
+                          'moss_block': 'brown_terracotta'},
+               'wood': ('spruce_', 'birch_')},
+    'snow': {'ground': {'gravel': 'snow_block', 'packed_mud': 'gravel', 'dirt_path': 'gravel', 'mud': 'snow_block',
+                        'coarse_dirt': 'gravel'},
+             'blocks': {'green_terracotta': 'white_wool', 'brown_terracotta': 'light_gray_wool', 'green_bed': 'white_bed',
+                        'green_wool': 'white_wool', 'moss_block': 'snow_block'},
+             'wood': ('spruce_', 'dark_oak_')},
+}
+
+
+def restyle(name, style):
+    if not style or not name.startswith('minecraft:'):
+        return name
+    st, n = STYLES[style], name[len('minecraft:'):]
+    if n in st['ground']:
+        n = st['ground'][n]
+    elif n in st['blocks']:
+        n = st['blocks'][n]
+    elif st['wood'][0] in n:
+        n = n.replace(*st['wood'])
+    return 'minecraft:' + n
 
 
 def loot(n):
@@ -399,7 +430,10 @@ def bunker():
 BASE_COMMAND = f'{MOD}:base_command'
 
 
-def base():
+def base(layout=''):
+    """The mercenary base. layout '' the plain one (two barracks tents); 'heli' a helipad for a light helicopter in
+    place of the tents (one tent left beside it); 'shed' a vehicle shed under a camouflage roof for a light armoured
+    vehicle in place of the ammunition dump."""
     W = 37
     t = Template(W, 12, W, seed=4)
     c = 18
@@ -496,7 +530,9 @@ def base():
     t.set(c - 1, 2, z1 - 1, 'stone_button', {'face': 'wall', 'facing': 'north'})
     # inside: the radio on a desk, map table, bunk, the paymaster's chest; a ladder to the roof
     t.set(c, 1, z0 + 1, BASE_COMMAND, {'facing': 'north', 'captured': 'false'},
-          {'id': BASE_COMMAND, 'ParkX': [10, 14], 'ParkZ': [19, 19], 'ParkYaw': [180, 180], 'GateX': 0, 'GateZ': 24})
+          dict({'id': BASE_COMMAND, 'ParkX': [10, 14], 'ParkZ': [19, 19], 'ParkYaw': [180, 180], 'GateX': 0, 'GateZ': 24},
+               **({'Pad': [11, 10, 90]} if layout == 'heli' else {}),
+               **({'Shed': [-11, 22, 90]} if layout == 'shed' else {})))
     t.set(c - 1, 1, z0 + 1, 'cartography_table')
     t.set(c + 1, 1, z0 + 1, 'spruce_stairs', {'facing': 'south'})
     t.container(x1 - 1, 1, z0 + 1, 'chest', loot('military_base'), {'facing': 'south'})
@@ -552,8 +588,27 @@ def base():
             t.set(x, 1, tz1 - 1, 'green_bed', {'part': 'head', 'facing': 'south'})
             t.set(x, 1, tz1 - 2, 'green_bed', {'part': 'foot', 'facing': 'south'})
 
-    tent(24, 14, 21)
-    tent(30, 14, 21)
+    if layout == 'heli':
+        # a helipad of concrete with the H, a windsock, fuel drums; one tent left in the corner
+        px, pz = 29, 17
+        for x in range(px - 4, px + 5):
+            for z in range(pz - 4, pz + 5):
+                edge = abs(x - px) == 4 or abs(z - pz) == 4
+                t.set(x, 0, z, 'yellow_concrete' if edge and (x + z) % 2 == 0 else 'light_gray_concrete')
+                for y in range(1, 10): t.set(x, y, z, 'air')
+        for z in range(pz - 2, pz + 3):
+            t.set(px - 1, 0, z, 'white_concrete')
+            t.set(px + 1, 0, z, 'white_concrete')
+        t.set(px, 0, pz, 'white_concrete')
+        t.fill(W - 3, 1, pz - 5, W - 3, 4, pz - 5, 'spruce_fence')
+        t.set(W - 3, 5, pz - 5, 'orange_wool')
+        t.set(W - 4, 5, pz - 5, 'white_wool')
+        for x in (24, 25):
+            t.set(x, 1, 22, 'red_terracotta')
+            t.set(x, 2, 22, 'iron_trapdoor', {'half': 'bottom', 'facing': 'north', 'open': 'false'})
+    else:
+        tent(24, 14, 21)
+        tent(30, 14, 21)
 
     # the mercenaries' flag on the parade ground: take the base, then haul it down and raise your own
     fx, fz = c + 3, 21
@@ -561,7 +616,7 @@ def base():
     for i in range(1, 6):
         t.set(fx, 1 + i, fz, f'{MOD}:flag_pole', {'facing': 'east', 'top': 'true' if i == 5 else 'false',
                                                   'cloth': 'mercenaries' if i == 5 else 'none'})
-    t.container(26, 1, 20, 'chest', loot('military_camp'), {'facing': 'north'})
+    t.container(23 if layout == 'heli' else 26, 1, 14 if layout == 'heli' else 20, 'chest', loot('military_camp'), {'facing': 'north'})
 
     # vehicle park (south-east): concrete pad, the jeep, room for heavier vehicles
     for x in range(22, W - 2):
@@ -573,21 +628,37 @@ def base():
     vehicle(24, 29, 'jeep', 180, {'ammo_50bmg': 400}, 40.0)
     merc(24, 1, 25, 180, 'rifleman')
 
-    # ammunition and fuel dump (south-west)
-    for x in range(4, 11):
-        for z in range(26, 33):
-            t.set(x, 0, z, 'polished_andesite')
-    for x, z in ((4, 26), (5, 26), (4, 27), (4, 28), (6, 26)):
-        t.container(x, 1, z, 'barrel', loot('bunker_ammo'), {'facing': 'up'})
-    t.set(5, 1, 27, 'barrel', {'facing': 'up'})
-    t.set(4, 2, 26, 'barrel', {'facing': 'up'})
-    t.container(9, 1, 27, 'chest', loot('military_base'), {'facing': 'west'})
-    for x, z in ((8, 30), (9, 30), (8, 31), (10, 31)):
-        t.set(x, 1, z, 'spruce_planks')
-    t.set(8, 2, 30, 'spruce_planks')
-    t.fill(7, 1, 32, 10, 1, 32, 'red_terracotta')  # fuel drums
-    for x in range(7, 11):
-        t.set(x, 2, 32, 'iron_trapdoor', {'half': 'bottom', 'facing': 'north', 'open': 'false'})
+    if layout == 'shed':
+        # a vehicle shed under a camouflage roof, open to the east; ammunition at the back
+        for x in range(3, 12):
+            for z in range(26, 34):
+                t.set(x, 0, z, 'gray_concrete' if (x + z) % 5 else 'light_gray_concrete')
+                for y in range(1, 4): t.set(x, y, z, 'air')
+                t.set(x, 4, z, t.pick([('green_wool', 4), ('moss_block', 2), ('brown_terracotta', 1)]))
+        for x, z in ((3, 26), (11, 26), (3, 33), (11, 33), (7, 26), (7, 33)):
+            t.fill(x, 1, z, x, 3, z, 'spruce_log')
+        for z in range(27, 33):
+            t.set(3, 1, z, SANDBAGS)
+        for z in (28, 31):
+            t.container(4, 1, z, 'barrel', loot('bunker_ammo'), {'facing': 'up'})
+        t.set(4, 1, 27, 'barrel', {'facing': 'up'})
+        t.container(4, 1, 32, 'chest', loot('military_base'), {'facing': 'east'})
+        t.set(4, 2, 27, 'lantern')
+    else:
+        for x in range(4, 11):
+            for z in range(26, 33):
+                t.set(x, 0, z, 'polished_andesite')
+        for x, z in ((4, 26), (5, 26), (4, 27), (4, 28), (6, 26)):
+            t.container(x, 1, z, 'barrel', loot('bunker_ammo'), {'facing': 'up'})
+        t.set(5, 1, 27, 'barrel', {'facing': 'up'})
+        t.set(4, 2, 26, 'barrel', {'facing': 'up'})
+        t.container(9, 1, 27, 'chest', loot('military_base'), {'facing': 'west'})
+        for x, z in ((8, 30), (9, 30), (8, 31), (10, 31)):
+            t.set(x, 1, z, 'spruce_planks')
+        t.set(8, 2, 30, 'spruce_planks')
+        t.fill(7, 1, 32, 10, 1, 32, 'red_terracotta')  # fuel drums
+        for x in range(7, 11):
+            t.set(x, 2, 32, 'iron_trapdoor', {'half': 'bottom', 'facing': 'north', 'open': 'false'})
     t.set(c - 9, 1, 24, 'campfire', {'lit': 'true'})
     for x in (c - 11, c - 7):
         t.set(x, 1, 24, 'stripped_spruce_log', {'axis': 'z'})
@@ -609,51 +680,86 @@ def wjson(rel, obj):
 
 
 BIOMES = {  # open land only: trees would grow through tents and roads (the ground blocks are no tree soil)
-    'mercenary_camp': ['plains', 'sunflower_plains', 'savanna', 'savanna_plateau', 'snowy_plains', 'meadow', 'desert',
-                       'badlands', 'taiga', 'snowy_taiga'],
+    'mercenary_camp': ['plains', 'sunflower_plains', 'savanna', 'savanna_plateau', 'meadow', 'taiga'],
+    'mercenary_camp_desert': ['desert', 'badlands'],
+    'mercenary_camp_snow': ['snowy_plains', 'snowy_taiga'],
     'checkpoint': ['plains', 'sunflower_plains', 'savanna', 'desert', 'snowy_plains', 'meadow', 'badlands'],
-    'mercenary_base': ['plains', 'sunflower_plains', 'savanna', 'snowy_plains', 'desert', 'badlands', 'meadow'],
+    'mercenary_base': ['plains', 'sunflower_plains', 'savanna', 'meadow'],
+    'mercenary_base_desert': ['desert', 'badlands'],
+    'mercenary_base_snow': ['snowy_plains'],
     'bunker': ['plains', 'sunflower_plains', 'savanna', 'snowy_plains', 'meadow', 'taiga', 'snowy_taiga', 'forest',
                'windswept_hills', 'windswept_savanna'],
 }
 # spacing / separation in chunks, salt
 PLACEMENT = {'mercenary_base': (56, 24, 448213), 'mercenary_camp': (36, 14, 917331), 'checkpoint': (40, 16, 552019), 'bunker': (52, 20, 330771)}
+# the layouts of a base (template name suffixes), each as likely
+BASE_LAYOUTS = ['', '_heli', '_shed']
 
 
-def worldgen(name, ground_delta=None, offset=0):
-    element = {'location': f'{MOD}:{name}', 'processors': 'minecraft:empty', 'projection': 'rigid'}
-    if ground_delta is None:
-        element['element_type'] = 'minecraft:single_pool_element'
-    else:
-        element['element_type'] = f'{MOD}:sunken_pool_element'
-        element['ground_level_delta'] = ground_delta
-    wjson(f'worldgen/template_pool/{name}/start.json', {
-        'fallback': 'minecraft:empty', 'elements': [{'weight': 1, 'element': element}]})
+def structure(name, templates, ground_delta=None, offset=0):
+    """A structure and its start pool: one of the templates, each as likely."""
+    elements = []
+    for tname in templates:
+        element = {'location': f'{MOD}:{tname}', 'processors': 'minecraft:empty', 'projection': 'rigid'}
+        if ground_delta is None:
+            element['element_type'] = 'minecraft:single_pool_element'
+        else:
+            element['element_type'] = f'{MOD}:sunken_pool_element'
+            element['ground_level_delta'] = ground_delta
+        elements.append({'weight': 1, 'element': element})
+    wjson(f'worldgen/template_pool/{name}/start.json', {'fallback': 'minecraft:empty', 'elements': elements})
     s = {'type': 'minecraft:jigsaw', 'biomes': f'#{MOD}:has_structure/{name}', 'step': 'surface_structures',
          'terrain_adaptation': 'beard_thin', 'start_pool': f'{MOD}:{name}/start', 'size': 1,
          'start_height': {'absolute': offset}, 'project_start_to_heightmap': 'WORLD_SURFACE_WG',
          'max_distance_from_center': 80, 'use_expansion_hack': False, 'spawn_overrides': {}}
-    if name not in ('bunker', 'mercenary_base'):
+    if not name.startswith(('bunker', 'mercenary_base')):
         # reinforcements keep turning up while the camp stands (like pillagers at an outpost)
         s['spawn_overrides'] = {'monster': {'bounding_box': 'piece', 'spawns': [
             {'type': f'{MOD}:mercenary', 'weight': 1, 'minCount': 1, 'maxCount': 1}]}}
     wjson(f'worldgen/structure/{name}.json', s)
-    spacing, sep, salt = PLACEMENT[name]
-    wjson(f'worldgen/structure_set/{name}.json', {
-        'structures': [{'structure': f'{MOD}:{name}', 'weight': 1}],
-        'placement': {'type': 'minecraft:random_spread', 'spacing': spacing, 'separation': sep, 'salt': salt,
-                      'exclusion_zone': {'other_set': 'minecraft:villages', 'chunk_count': 5}}})
     wjson(f'tags/worldgen/biome/has_structure/{name}.json', {'values': [f'minecraft:{b}' for b in BIOMES[name]]})
 
 
+def structure_set(name, structures):
+    """Where they go: one placement for the kind; whichever of its structures suits the land there is built."""
+    spacing, sep, salt = PLACEMENT[name]
+    wjson(f'worldgen/structure_set/{name}.json', {
+        'structures': [{'structure': f'{MOD}:{n}', 'weight': 1} for n in structures],
+        'placement': {'type': 'minecraft:random_spread', 'spacing': spacing, 'separation': sep, 'salt': salt,
+                      'exclusion_zone': {'other_set': 'minecraft:villages', 'chunk_count': 5}}})
+
+
+def worldgen(name, ground_delta=None, offset=0):
+    structure(name, [name], ground_delta, offset)
+    structure_set(name, [name])
+
+
 if __name__ == '__main__':
-    for name, fn in (('mercenary_camp', camp), ('checkpoint', checkpoint), ('bunker', bunker), ('mercenary_base', base)):
+    for name, fn in (('checkpoint', checkpoint), ('bunker', bunker)):
         t = fn()
         n = t.save(name)
         print(f'{name}: {t.w}x{t.h}x{t.d}, {n} blocks, {len(t.entities)} entities')
-    worldgen('mercenary_camp')
+    # camps and bases in the look of their land; bases in three layouts
+    camps, bases = [], []
+    for style in (None, 'desert', 'snow'):
+        sfx = '_' + style if style else ''
+        t = camp()
+        n = t.save('mercenary_camp' + sfx, style)
+        print(f'mercenary_camp{sfx}: {n} blocks')
+        structure('mercenary_camp' + sfx, ['mercenary_camp' + sfx])
+        camps.append('mercenary_camp' + sfx)
+        names = []
+        for layout in BASE_LAYOUTS:
+            t = base(layout[1:])
+            n = t.save('mercenary_base' + layout + sfx, style)
+            print(f'mercenary_base{layout}{sfx}: {n} blocks, {len(t.entities)} entities')
+            names.append('mercenary_base' + layout + sfx)
+        structure('mercenary_base' + sfx, names)
+        bases.append('mercenary_base' + sfx)
+    structure_set('mercenary_camp', camps)
+    structure_set('mercenary_base', bases)
     worldgen('checkpoint')
-    worldgen('mercenary_base')
     # ground layer at template y=5: the template starts 5 below the surface and the beard keeps it buried
     worldgen('bunker', ground_delta=BUNKER_GROUND + 1, offset=-BUNKER_GROUND)
-    wjson('tags/worldgen/structure/military.json', {'values': [f'{MOD}:mercenary_camp', f'{MOD}:checkpoint', f'{MOD}:bunker', f'{MOD}:mercenary_base']})
+    wjson('tags/worldgen/structure/military.json', {'values': [f'{MOD}:{n}' for n in camps + ['checkpoint', 'bunker'] + bases]})
+    wjson('tags/worldgen/structure/mercenary_camps.json', {'values': [f'{MOD}:{n}' for n in camps]})

@@ -4572,6 +4572,93 @@ public final class DevAutoTest {
         });
     }
 
+    /** The base layouts and looks, placed side by side; the helipad base woken so its Little Bird goes up. */
+    private static void baseVariantScenes() {
+        String[] names = {"mercenary_base_heli", "mercenary_base_shed_desert", "mercenary_base_snow", "mercenary_camp_desert", "mercenary_camp_snow"};
+        BlockPos[] at = new BlockPos[names.length];
+        step(20, mc -> {
+            mc.options.renderDistance().set(10);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                sp.setGameMode(GameType.SPECTATOR);
+                sp.teleportTo(lvl, 60, 120, 20, 0f, 60f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int i = 0; i < names.length; i++) {
+                int x = i * 50, z = 0;
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, x + 18, z + 18);
+                at[i] = new BlockPos(x, y - 1, z);
+                var t = lvl.getStructureManager().get(ModernArms.id(names[i])).orElse(null);
+                if (t == null) {
+                    LOG.error("no template {}", names[i]);
+                    continue;
+                }
+                // a level pad under it
+                for (int dx = -2; dx < t.getSize().getX() + 2; dx++)
+                    for (int dz = -2; dz < t.getSize().getZ() + 2; dz++) {
+                        for (int dy = 1; dy < 14; dy++) lvl.setBlock(at[i].offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                        for (int dy = -6; dy <= 0; dy++) lvl.setBlock(at[i].offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                    }
+                t.placeInWorld(lvl, at[i], at[i], new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                        .setFinalizeEntities(true), lvl.getRandom(), 2);
+                for (var m : lvl.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, new net.minecraft.world.phys.AABB(at[i]).inflate(60)))
+                    m.setNoAi(true);
+                LOG.info("bases: {} at {}", names[i], at[i]);
+            }
+        }));
+        for (int i = 0; i < 3; i++) {
+            int k = i;
+            step(10, mc -> server(mc, sp -> {
+                BlockPos c = at[k].offset(18, 0, 18);
+                look(sp, c.getX() - 30, c.getY() + 28, c.getZ() + 34, c.getX(), c.getY(), c.getZ());
+            }));
+            step(100, mc -> shot(mc, "bases_" + names[k]));
+        }
+        for (int i = 3; i < 5; i++) {
+            int k = i;
+            step(10, mc -> server(mc, sp -> {
+                BlockPos c = at[k].offset(9, 0, 9);
+                look(sp, c.getX() - 16, c.getY() + 14, c.getZ() + 18, c.getX(), c.getY(), c.getZ());
+            }));
+            step(80, mc -> shot(mc, "bases_" + names[k]));
+        }
+        // the helipad base woken far out: the Little Bird goes up from its pad, the shed's Wiesel comes out
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (int i = 0; i < 2; i++)
+                for (BlockPos p : BlockPos.betweenClosed(at[i], at[i].offset(36, 10, 36)))
+                    if (lvl.getBlockEntity(p) instanceof de.modernarms.base.BaseCommandBlockEntity be) {
+                        be.wake(lvl, 3);
+                        LOG.info("bases: woke {} defenders {}", names[i], be.defenders(lvl).size());
+                    }
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(at[0]).inflate(200)))
+                LOG.info("bases: vehicle {} at {} crew {}", v.type, v.blockPosition(), v.getPassengers().size());
+            BlockPos c = at[0].offset(18, 0, 18);
+            look(sp, c.getX() + 30, c.getY() + 16, c.getZ() - 20, c.getX() + 10, c.getY() + 4, c.getZ());
+        }));
+        step(100, mc -> shot(mc, "bases_heli_up"));
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(at[0]).inflate(200),
+                    v -> v.type == de.modernarms.vehicle.VehicleType.LITTLE_BIRD))
+                LOG.info("bases: little bird at {} above ground {}", v.blockPosition(), v.getY() - at[0].getY());
+            BlockPos c = at[1].offset(7, 0, 29);
+            look(sp, c.getX() + 14, c.getY() + 6, c.getZ() + 4, c.getX(), c.getY() + 1, c.getZ());
+        }));
+        step(60, mc -> shot(mc, "bases_shed"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void eastScenes() {
         step(20, mc -> {
             mc.options.renderDistance().set(14);
@@ -5537,6 +5624,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear2")) {
             kitScenes();
+            return;
+        }
+        if (SCENE.equals("bases")) {
+            baseVariantScenes();
             return;
         }
         if (SCENE.equals("factory")) {

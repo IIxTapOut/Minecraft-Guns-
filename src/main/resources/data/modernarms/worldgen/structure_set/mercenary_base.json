@@ -3,6 +3,14 @@
     {
       "structure": "modernarms:mercenary_base",
       "weight": 1
+    },
+    {
+      "structure": "modernarms:mercenary_base_desert",
+      "weight": 1
+    },
+    {
+      "structure": "modernarms:mercenary_base_snow",
+      "weight": 1
     }
   ],
   "placement": {

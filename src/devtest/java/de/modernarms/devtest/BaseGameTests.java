@@ -93,6 +93,63 @@ public class BaseGameTests {
         });
     }
 
+    /**
+     * The bases come in three layouts and three looks; woken far out they still bring only light vehicles - wheeled
+     * ones and the Wiesel, the Little Bird from the helipad - never a main battle tank, an attack helicopter or a jet.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "base_layouts")
+    public static void baseLayoutsKeepToLightVehicles(GameTestHelper h) {
+        var level = h.getLevel();
+        var structures = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        for (String st : new String[]{"mercenary_base", "mercenary_base_desert", "mercenary_base_snow",
+                "mercenary_camp", "mercenary_camp_desert", "mercenary_camp_snow"})
+            h.assertTrue(structures.containsKey(ModernArms.id(st)), "structure " + st);
+        var allowed = java.util.EnumSet.of(VehicleType.JEEP, VehicleType.MRAP, VehicleType.FENNEK, VehicleType.WIESEL,
+                VehicleType.LITTLE_BIRD, VehicleType.MORTAR, VehicleType.HMG_TRIPOD);
+        String[] names = {"mercenary_base", "mercenary_base_heli_desert", "mercenary_base_shed_snow"};
+        BlockPos origin = h.absolutePos(BlockPos.ZERO).above(100);
+        for (int i = 0; i < names.length; i++) {
+            String name = names[i];
+            var template = level.getStructureManager().get(ModernArms.id(name)).orElse(null);
+            h.assertTrue(template != null, "template " + name);
+            BlockPos pos = origin.offset(i * 160, 0, 0);
+            var forced = GroundVehicleGameTests.forceChunks(h, Vec3.atCenterOf(pos), 7);
+            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setFinalizeEntities(true);
+            template.placeInWorld(level, pos, pos, settings, level.getRandom(), 2);
+            BaseCommandBlockEntity be = null;
+            for (BlockPos b : BlockPos.betweenClosed(pos, pos.offset(template.getSize()).offset(-1, -1, -1)))
+                if (level.getBlockEntity(b) instanceof BaseCommandBlockEntity c) be = c;
+            h.assertTrue(be != null, name + " has its command post");
+            be.wake(level, 3);
+            // the jeep patrol starts out beyond the gate, down on the ground of the test world: take all of it in
+            AABB area = new AABB(be.getBlockPos()).inflate(140, 200, 140);
+            var vehicles = level.getEntitiesOfClass(VehicleEntity.class, area);
+            for (VehicleEntity v : vehicles) h.assertTrue(allowed.contains(v.type), name + " brings only light vehicles, not " + v.type);
+            long birds = vehicles.stream().filter(v -> v.type == VehicleType.LITTLE_BIRD && !v.getPassengers().isEmpty()).count();
+            long wiesels = vehicles.stream().filter(v -> v.type == VehicleType.WIESEL).count();
+            h.assertTrue(birds == (name.contains("heli") ? 1 : 0), name + " light helicopter from the pad: " + birds);
+            h.assertTrue(wiesels == (name.contains("shed") ? 2 : 1), name + " Wiesel in the park (and the shed): " + wiesels);
+            if (name.endsWith("_desert"))
+                h.assertTrue(level.getBlockState(pos.offset(10, 0, 10)).is(net.minecraft.tags.BlockTags.SAND)
+                        || level.getBlockState(pos.offset(10, 0, 10)).is(net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE)
+                        || level.getBlockState(pos.offset(10, 0, 10)).is(net.minecraft.world.level.block.Blocks.SANDSTONE)
+                        || level.getBlockState(pos.offset(10, 0, 10)).is(net.minecraft.world.level.block.Blocks.RED_SAND),
+                        "desert ground: " + level.getBlockState(pos.offset(10, 0, 10)));
+            for (VehicleEntity v : vehicles) {
+                v.ejectPassengers();
+                v.discard();
+            }
+            for (MercenaryEntity m : level.getEntitiesOfClass(MercenaryEntity.class, area)) m.discard();
+            // take the base down again: an awake command post left standing would meddle with later tests
+            for (BlockPos b : BlockPos.betweenClosed(pos, pos.offset(template.getSize()).offset(-1, -1, -1)))
+                if (!level.getBlockState(b).isAir()) level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, area, e -> !(e instanceof ServerPlayer)))
+                e.discard();
+            GroundVehicleGameTests.unforce(h, forced);
+        }
+        h.succeed();
+    }
+
     /** Garrison mercenaries get on their base's machine gun; a player cannot board while they sit there. */
     @GameTest(template = RANGE, timeoutTicks = 200, batch = "base_gun")
     public static void garrisonMansTheMachineGun(GameTestHelper h) {

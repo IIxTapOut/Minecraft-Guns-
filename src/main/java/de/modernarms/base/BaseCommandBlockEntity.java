@@ -42,6 +42,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -68,6 +69,8 @@ public class BaseCommandBlockEntity extends BlockEntity {
     private int garrison, waves, cooldown;
     private final List<int[]> park = new ArrayList<>();
     private int[] gate = {0, 24};
+    /** Layout extras: the helipad of a light helicopter, the shed of a light armoured vehicle {dx, dz, yaw}; null: none. */
+    private int[] pad, shed;
     private ServerBossEvent bar;
 
     public BaseCommandBlockEntity(BlockPos pos, BlockState state) {
@@ -135,14 +138,27 @@ public class BaseCommandBlockEntity extends BlockEntity {
         for (MercenaryRole r : extra[tier - 1]) {
             if (spawnMercenary(sl, r, around(sl, new int[]{0, 3}, 6)) != null) added++;
         }
-        VehicleType[] vehicles = {null, VehicleType.MRAP, VehicleType.TANK};
+        // light vehicles only: an MRAP or a Fennek, far out a Wiesel too
+        VehicleType[] vehicles = {null, lightVehicle(sl), VehicleType.WIESEL};
         for (int i = 1; i < tier && i - 1 < park.size(); i++) {
             int[] slot = park.get(i - 1);
             spawnVehicle(sl, vehicles[i], slot);
             // and a crewman for it
             if (spawnMercenary(sl, MercenaryRole.RIFLEMAN, around(sl, slot, 3)) != null) added++;
         }
+        // the shed holds a light armoured vehicle, the helipad a light helicopter that goes up at once
+        if (shed != null && tier >= 2) {
+            spawnVehicle(sl, tier >= 3 ? VehicleType.WIESEL : VehicleType.FENNEK, shed);
+            if (spawnMercenary(sl, MercenaryRole.RIFLEMAN, around(sl, shed, 3)) != null) added++;
+        }
         garrison = claimed + added;
+        if (pad != null && tier >= 2) {
+            VehicleEntity heli = spawnVehicle(sl, VehicleType.LITTLE_BIRD, pad);
+            if (heli != null) {
+                heli.rotor = heli.prevRotor = 1f;
+                crew(sl, heli, AIR_RING, MercenaryRole.RIFLEMAN, MercenaryRole.RIFLEMAN);
+            }
+        }
         // a jeep patrol out on the road round the base
         VehicleEntity jeep = spawnVehicle(sl, VehicleType.JEEP, new int[]{gate[0], gate[1] + 8, 0});
         if (jeep != null) jeep.setFuel(VehicleType.JEEP.fuelCapacity);
@@ -175,14 +191,19 @@ public class BaseCommandBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    /** An attack helicopter flies in from well beyond the gate, already up and running, and joins the fight. */
+    /** The lighter of the two wheeled vehicles a base can have. */
+    private static VehicleType lightVehicle(ServerLevel sl) {
+        return sl.getRandom().nextBoolean() ? VehicleType.MRAP : VehicleType.FENNEK;
+    }
+
+    /** A light helicopter flies in from well beyond the gate, already up and running, and joins the fight. */
     public void sendHelicopter(ServerLevel sl) {
         Vec3 c = world(center()), g = world(gate);
         Vec3 out = g.subtract(c).normalize();
         Vec3 at = c.add(out.scale(90));
         double y = Math.max(worldPosition.getY(), sl.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z))) + 30;
         float yaw = (float) Math.toDegrees(Math.atan2(out.x, -out.z)); // facing in, towards the base
-        VehicleEntity heli = spawnVehicle(sl, VehicleType.HELICOPTER, new Vec3(at.x, y, at.z), yaw);
+        VehicleEntity heli = spawnVehicle(sl, VehicleType.LITTLE_BIRD, new Vec3(at.x, y, at.z), yaw);
         if (heli == null) return;
         heli.rotor = heli.prevRotor = 1f;
         crew(sl, heli, AIR_RING, MercenaryRole.RIFLEMAN, MercenaryRole.RIFLEMAN);
@@ -286,6 +307,16 @@ public class BaseCommandBlockEntity extends BlockEntity {
     private VehicleEntity spawnVehicle(ServerLevel sl, VehicleType type, int[] slot) {
         Vec3 at = world(slot);
         int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
+        if (y > worldPosition.getY() + 2) {
+            // under a roof (the vehicle shed): the floor at the level of the base, not the roof
+            for (int yy = worldPosition.getY() - 2; yy <= worldPosition.getY() + 2; yy++) {
+                BlockPos p = BlockPos.containing(at.x, yy, at.z);
+                if (!sl.getBlockState(p.below()).isAir() && sl.getBlockState(p).isAir() && sl.getBlockState(p.above()).isAir()) {
+                    y = yy;
+                    break;
+                }
+            }
+        }
         return spawnVehicle(sl, type, new Vec3(at.x, y, at.z), rotation().rotate(0, 4) * 90f + (slot.length > 2 ? slot[2] : 0));
     }
 
@@ -346,6 +377,20 @@ public class BaseCommandBlockEntity extends BlockEntity {
         tag.put("ParkYaw", pyaw);
         tag.putInt("GateX", gate[0]);
         tag.putInt("GateZ", gate[1]);
+        if (pad != null) tag.put("Pad", ints(pad));
+        if (shed != null) tag.put("Shed", ints(shed));
+    }
+
+    private static ListTag ints(int[] a) {
+        ListTag l = new ListTag();
+        for (int v : a) l.add(IntTag.valueOf(v));
+        return l;
+    }
+
+    @Nullable
+    private static int[] slot(CompoundTag tag, String key) {
+        ListTag l = tag.getList(key, Tag.TAG_INT);
+        return l.size() < 2 ? null : new int[]{l.getInt(0), l.getInt(1), l.size() > 2 ? l.getInt(2) : 0};
     }
 
     @Override
@@ -361,6 +406,8 @@ public class BaseCommandBlockEntity extends BlockEntity {
         for (int i = 0; i < Math.min(px.size(), pz.size()); i++)
             park.add(new int[]{px.getInt(i), pz.getInt(i), i < pyaw.size() ? pyaw.getInt(i) : 0});
         if (tag.contains("GateX")) gate = new int[]{tag.getInt("GateX"), tag.getInt("GateZ")};
+        pad = slot(tag, "Pad");
+        shed = slot(tag, "Shed");
         if (tier > 0 && !captured && bar == null)
             bar = new ServerBossEvent(Component.translatable("event.modernarms.base", garrison),
                     tier == 3 ? BossEvent.BossBarColor.RED : tier == 2 ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.WHITE,
