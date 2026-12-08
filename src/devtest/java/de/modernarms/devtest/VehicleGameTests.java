@@ -67,6 +67,40 @@ public class VehicleGameTests {
         v.interact(p, InteractionHand.MAIN_HAND);
     }
 
+    /** Every ground vehicle, boat and helicopter has four or five kits now; the shared kits work on the new ones. */
+    @GameTest(template = RANGE)
+    public static void laterVehiclesHaveTheirKitsAndTheKitsWork(GameTestHelper h) {
+        for (VehicleType t : VehicleType.values()) {
+            if (t.fixedWing || t.remote || t.handheld || t.emplacement) continue;
+            long n = java.util.Arrays.stream(de.modernarms.vehicle.VehicleUpgrade.values()).filter(u -> u.type == t).count();
+            h.assertTrue(n >= 4, t + " has only " + n + " kits");
+            java.util.Set<Integer> idx = new java.util.HashSet<>();
+            for (var u : de.modernarms.vehicle.VehicleUpgrade.values())
+                if (u.type == t) h.assertTrue(idx.add(u.index), t + ": two kits on slot " + u.index);
+        }
+        VehicleEntity mrap = spawn(h, VehicleType.MRAP, new Vec3(3.5, 2, 4.5), 0f);
+        float fuel = mrap.fuelCapacity();
+        double speed = mrap.maxSpeed();
+        h.assertTrue(mrap.fitUpgrade(de.modernarms.vehicle.VehicleUpgrade.MRAP_FUEL), "the jerry cans go on");
+        h.assertTrue(Math.abs(mrap.fuelCapacity() - fuel - 60f) < 0.01f, "+60 L: " + mrap.fuelCapacity());
+        h.assertTrue(mrap.fitUpgrade(de.modernarms.vehicle.VehicleUpgrade.MRAP_SLAT), "the slat cage goes on");
+        h.assertTrue(mrap.maxSpeed() < speed, "the cage slows it a little");
+        VehicleEntity leo = spawn(h, VehicleType.LEOPARD2, new Vec3(8.5, 2, 9.5), 0f);
+        double ls = leo.maxSpeed();
+        float hp = leo.maxHealth();
+        leo.fitUpgrade(de.modernarms.vehicle.VehicleUpgrade.LEOPARD_ENGINE);
+        leo.fitUpgrade(de.modernarms.vehicle.VehicleUpgrade.LEOPARD_ERA);
+        h.assertTrue(leo.maxSpeed() > ls, "the power pack makes it faster");
+        h.assertTrue(leo.maxHealth() >= hp + 60f - 0.01f, "the add-on armour adds hit points");
+        VehicleEntity truck = spawn(h, VehicleType.SUPPLY_TRUCK, new Vec3(12.5, 2, 3.5), 0f);
+        truck.fitUpgrade(de.modernarms.vehicle.VehicleUpgrade.SUPPLY_SEARCHLIGHT);
+        h.assertTrue(truck.hasLight(), "the supply truck has a working searchlight");
+        mrap.discard();
+        leo.discard();
+        truck.discard();
+        h.succeed();
+    }
+
     @GameTest(template = RANGE)
     public static void paintKitRepaintsLandVehiclesAndThePaintIsSaved(GameTestHelper h) {
         VehicleEntity tank = spawn(h, VehicleType.TANK, new Vec3(4.5, 2, 6.5), 0f);

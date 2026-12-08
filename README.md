@@ -1223,9 +1223,9 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 | Raketenwerfer | Kanisterhalter | +60 l |
 | Kampfhubschrauber | Cockpitpanzerung | Platten an Cockpits, Triebwerken und Bauch: +60 Lebenspunkte, Panzerung mittel (hält auch .50 BMG fast ganz ab), −20 % Explosionsschaden, etwas langsamer |
 | Kampfhubschrauber | Lenkflugkörper-Starter | 4 Panzerabwehrlenkraketen an den äußeren Stationen, fliegen zum Fadenkreuz |
-| Kampfhubschrauber | Mastvisier mit Wärmebild | Kugel über dem Rotor: Nachtsicht für den Piloten, Lebewesen in Blickrichtung (bis ~100 Blöcke) leuchten auf |
+| Kampfhubschrauber | Wärmebildkamera | Kugel über dem Rotor: Nachtsicht für den Piloten, Lebewesen in Blickrichtung (bis ~100 Blöcke) leuchten auf |
 | Kampfhubschrauber | Täuschkörperwerfer | **R** stößt Täuschkörper aus: Lenkraketen in bis zu 48 Blöcken verlieren ihr Ziel. 6 Salven, Nachladen mit Täuschkörpern |
-| Kampfhubschrauber | Rumpf-Zusatztanks | +120 l |
+| Kampfhubschrauber | Zusatztanks | +120 l |
 | AH-6 | Täuschkörperwerfer | am Heckausleger, wie beim Kampfhubschrauber |
 | V-22 Osprey | Täuschkörperwerfer | an den Fahrwerksverkleidungen, wie beim Kampfhubschrauber |
 | UH-60 | Täuschkörperwerfer | am Heck, wie beim Kampfhubschrauber |
@@ -1246,6 +1246,29 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
 | Amphibienpanzer | Nebelwurfanlage, Suchscheinwerfer | wie bei den anderen |
 | Patrouillenboot / Landungsboot | **Bootspanzerung** (Panzerplatte Eisengitter Panzerplatte / – Panzerplatte –) | Schilde an Waffe und Steuerstand: +30 bzw. +40 Lebenspunkte, leicht gepanzert, −15 % Explosionsschaden, 8 % langsamer |
 | Patrouillenboot / Landungsboot | Suchscheinwerfer, Nebelwurfanlage | auf dem T-Top bzw. dem Steuerstand |
+
+**Nachgerüstet:** Alle neueren Fahrzeuge haben jetzt wie die ersten fünf **4–5 Umbauten**. Die gemeinsamen Bausätze
+wirken überall gleich (Kanisterhalter +60 l, Kraftpaket +20 % Tempo und +35 % Verbrauch, Zusatztanks +50 % Tank,
+Rammbügel, Gitter- und Zusatzpanzerung, Panzerkabine, Cockpitpanzerung, Wärmebildkamera, Suchscheinwerfer):
+
+| Fahrzeug | neu dazu |
+|---|---|
+| Leopard 2A7 | Zusatzpanzerung an den hinteren Schürzen (Reaktivpanzerungs-Bausatz, +60 LP), Kraftpaket |
+| Puma | Gitterpanzerung, Suchscheinwerfer am Turm |
+| M270 | Panzerkabine (Seitenplatten, Gitter vor den Schrägscheiben), Nebelwurfanlage |
+| Schwerer Raketenwerfer | Panzerkabine, Kanisterhalter, Nebelwurfanlage auf dem Kabinendach |
+| Versorgungs-LKW | Panzerkabine, Kanister an der Bordwand, Tarnnetz über der Ladung, Suchscheinwerfer, Rammbügel |
+| MRAP | Gitterpanzerung, Kanister auf dem Dach, Rammbügel |
+| Fennek | Kanister an den Seiten, Rammbügel |
+| Stryker MGS | Tarnnetz, Suchscheinwerfer am Turm, Kanister am Heck |
+| Gepard / Wiesel / Panzerhaubitze | Kraftpaket und Kanister (Panzerhaubitze: Kraftpaket und Nebelwurfanlage) |
+| Amphibienpanzer | Gitterpanzerung, Tarnnetz |
+| Patrouillenboot / Landungsboot | Kanister an Deck |
+| AH-6 / UH-60 / V-22 | Cockpitpanzerung, Zusatztanks (beim UH-60 an Stummelflügeln), Wärmebildkamera unter dem Bug |
+
+Jets, Drohnen, schweres MG und Mörser bleiben ohne Bausätze (Jets haben Täuschkörper eingebaut).
+
+![Nachgerüstete Umbauten](docs/img/upgrades_later.png)
 
 **Bau:** Motor, Räder, Panzerplatten, Kettenglieder und Kanonenrohr sind Zwischenteile.
 Kampf- und Schützenpanzer brauchen den Bauplan **Panzerfahrzeuge** (beim Büchsenmacher auf Meisterstufe,

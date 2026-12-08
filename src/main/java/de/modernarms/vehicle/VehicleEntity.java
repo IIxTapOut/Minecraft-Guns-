@@ -281,8 +281,8 @@ public class VehicleEntity extends Entity {
     public void setFuel(float f) { entityData.set(FUEL, Mth.clamp(f, 0f, fuelCapacity())); }
 
     public float fuelCapacity() {
-        return type.fuelCapacity + (has(VehicleUpgrade.JEEP_FUEL_RACK) ? 40f : 0f) + (has(VehicleUpgrade.TRUCK_FUEL) ? 60f : 0f)
-                + (has(VehicleUpgrade.HELI_FUEL) ? 120f : 0f);
+        return type.fuelCapacity + (hasKit("fuel_rack") ? (type == VehicleType.JEEP ? 40f : 60f) : 0f)
+                + (hasKit("sponson_tanks") ? (type == VehicleType.HELICOPTER ? 120f : type.fuelCapacity * 0.5f) : 0f);
     }
 
     /** Tubes fired since the pod was last loaded (the rockets leave tube 0 first). */
@@ -326,19 +326,19 @@ public class VehicleEntity extends Entity {
     public double maxSpeed() {
         double f = 1.0;
         if (has(VehicleUpgrade.JEEP_ARMOR)) f *= 0.9;
-        if (has(VehicleUpgrade.TANK_ERA)) f *= 0.95;
+        if (hasKit("era_kit")) f *= 0.95;
         if (hasKit("slat_armor")) f *= 0.95;
-        if (has(VehicleUpgrade.TRUCK_ARMOR)) f *= 0.92;
-        if (has(VehicleUpgrade.HELI_ARMOR)) f *= 0.93;
+        if (hasKit("cab_armor_kit")) f *= 0.92;
+        if (hasKit("cockpit_armor")) f *= 0.93;
         if (hasKit("boat_armor_kit")) f *= 0.92;
-        if (has(VehicleUpgrade.TANK_ENGINE)) f *= 1.2;
+        if (hasKit("power_pack")) f *= 1.2;
         if (towing) f *= 0.7;
         if (afterburning()) f *= AFTERBURNER_BOOST;
         if (type.tiltrotor) f *= 1 + (TILT_SPEED - 1) * nacelle;
         return type.maxSpeed * f;
     }
 
-    double accel() { return type.accel * (has(VehicleUpgrade.TANK_ENGINE) ? 1.4 : 1.0) * (type.tiltrotor && planeMode() ? 0.6 : 1.0); }
+    double accel() { return type.accel * (hasKit("power_pack") ? 1.4 : 1.0) * (type.tiltrotor && planeMode() ? 0.6 : 1.0); }
 
     // ------------------------------------------------------------------ tilt-rotor
 
@@ -398,7 +398,7 @@ public class VehicleEntity extends Entity {
         }
     }
 
-    private float fuelUse() { return type.fuelPerTick * (has(VehicleUpgrade.TANK_ENGINE) ? 1.35f : 1f) * (afterburning() ? 3f : 1f); }
+    private float fuelUse() { return type.fuelPerTick * (hasKit("power_pack") ? 1.35f : 1f) * (afterburning() ? 3f : 1f); }
 
     /** Afterburner: this much more top speed while it is lit and the throttle is all the way forward. */
     public static final double AFTERBURNER_BOOST = 1.25;
@@ -1611,7 +1611,7 @@ public class VehicleEntity extends Entity {
         tiltPitch += (Mth.clamp(tp, -32f, 32f) - tiltPitch) * 0.3f;
         tiltRoll += (Mth.clamp(tr, -28f, 28f) - tiltRoll) * 0.3f;
         // exhaust and damage smoke
-        if (engineRunning() && tickCount % (has(VehicleUpgrade.TANK_ENGINE) ? 2 : 3) == 0) {
+        if (engineRunning() && tickCount % (hasKit("power_pack") ? 2 : 3) == 0) {
             Vec3 ex = worldPoint(exhaust());
             boolean hard = Math.abs(inputForward) > 0 && isControlledByLocalInstance();
             level().addParticle(hard ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, ex.x, ex.y, ex.z, 0, 0.03, 0);
@@ -1852,7 +1852,7 @@ public class VehicleEntity extends Entity {
         if (thermalOn() && gunner() instanceof ServerPlayer sp && tickCount % 10 == 5) thermalSight(sp, 128);
         if (sensorOn()) tickSensor();
         if (spottedTicks > 0 && --spottedTicks == 0) setGlowingTag(false);
-        if (has(VehicleUpgrade.JEEP_BULLBAR) && smoothSpeed > 0.1) clearFoliage();
+        if (hasKit("bullbar") && smoothSpeed > 0.1) clearFoliage();
         tickLight();
     }
 
@@ -1874,7 +1874,7 @@ public class VehicleEntity extends Entity {
             }
         }
         if (rotor > 0.4f && tickCount % 4 == 0 && !type.fixedWing && !type.handheld && !type.tiltrotor) rotorStrike();
-        if (pilot instanceof ServerPlayer sp && has(VehicleUpgrade.HELI_SIGHT) && tickCount % 10 == 0) thermalSight(sp, 96);
+        if (pilot instanceof ServerPlayer sp && hasKit("mast_sight") && tickCount % 10 == 0) thermalSight(sp, 96);
     }
 
     /** Main rotor blades sweeping through blocks: leaves are chopped away, anything solid damages the rotor. */
@@ -1932,7 +1932,7 @@ public class VehicleEntity extends Entity {
         }
         impact = Math.min(impact, 1.2f);
         level().playSound(null, getX(), getY() + 0.8, getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, Math.min(1f, impact * 1.5f), 0.6f);
-        if (has(VehicleUpgrade.JEEP_BULLBAR)) return;
+        if (hasKit("bullbar")) return;
         hurt(damageSources().flyIntoWall(), (impact - 0.25f) * 45f);
         if (impact > 0.5f) for (Entity p : getPassengers()) p.hurt(damageSources().flyIntoWall(), (impact - 0.5f) * 10f);
     }
@@ -2435,7 +2435,7 @@ public class VehicleEntity extends Entity {
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && !hasPassenger(e) && !e.isSpectator())) {
             Vec3 to = e.position().subtract(position());
             if (to.dot(fwd) * Math.signum(speedSign()) < type.length * 0.25) continue; // only what is in front (or behind when reversing)
-            float dmg = (float) (smoothSpeed * (type.tracked ? 60 : 32) * (has(VehicleUpgrade.JEEP_BULLBAR) ? 1.8 : 1.0));
+            float dmg = (float) (smoothSpeed * (type.tracked ? 60 : 32) * (hasKit("bullbar") ? 1.8 : 1.0));
             Entity driver = getControllingPassenger();
             // a soldier at the wheel does not run down its own side
             if (aiDriver() != null && (aiDriver().friendly(e) || de.modernarms.entity.SoldierEntity.allied(driver, e))) continue;
@@ -2912,7 +2912,7 @@ public class VehicleEntity extends Entity {
         float cls = armorClass();
         float f = cls <= 0.1f || kind.penetration >= cls ? 1f : 0.3f * kind.penetration / cls;
         boolean defeated = false;
-        if (has(VehicleUpgrade.TANK_ERA) && kind.antiTank()) {
+        if (hasKit("era_kit") && kind.antiTank()) {
             f *= 0.55f;
             defeated = true;
         }
@@ -3232,7 +3232,7 @@ public class VehicleEntity extends Entity {
         }
         entityData.set(UPGRADES, upgrades() & ~last.bit());
         if (!hasSmoke() && !hasFlares() && smokeSalvos() > 0) {
-            ItemStack cans = new ItemStack(last == VehicleUpgrade.HELI_FLARES ? ModItems.DECOY_FLARE.get() : ModItems.SMOKE_CANISTER.get(), smokeSalvos());
+            ItemStack cans = new ItemStack("flare_dispenser".equals(last.itemId) ? ModItems.DECOY_FLARE.get() : ModItems.SMOKE_CANISTER.get(), smokeSalvos());
             if (!player.getInventory().add(cans)) spawnAtLocation(cans);
             entityData.set(SMOKE, 0);
         }
@@ -3482,7 +3482,7 @@ public class VehicleEntity extends Entity {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         // the thermal sight's night vision goes with the seat
-        if ((has(VehicleUpgrade.HELI_SIGHT) || thermalOn()) && !level().isClientSide) dropSightVision(passenger);
+        if ((hasKit("mast_sight") || thermalOn()) && !level().isClientSide) dropSightVision(passenger);
         // the crew moves up a seat: whoever lands in a station starts with the trigger released
         firing = false;
         designated = null;

@@ -1123,6 +1123,107 @@ def camo_net(part, name, x0, x1, y, z0, z1, seed, drape=0.35):
     return g
 
 
+def era_sides(part, x, y0, y1, z0, z1, t=0.1, step=0.5):
+    """Rows of add-on armour blocks hung on both sides at |x| (outwards)."""
+    z = z0
+    while z + step * 0.8 <= z1 + 1e-6:
+        part.sym(x, x + t, y0, y1, z, min(z1, z + step - 0.05), 'armor')
+        part.sym(x + t, x + t + 0.01, y0 + 0.08, y0 + 0.12, z + 0.05, min(z1, z + step - 0.05) - 0.05, 'dark')
+        z += step
+
+
+def air_filters(part, name, x0, x1, y, z0, z1, exh=None):
+    """Uprated power pack: extra air filter housings either side of the deck, bigger exhaust outlets."""
+    part.sym(x0, x1, y, y + 0.34, z0, z1, 'paint')
+    part.sym(x0 + 0.05, x1 - 0.05, y + 0.34, y + 0.38, z0 + 0.05, z1 - 0.05, 'black')
+    part.sym(x0 + 0.08, x1 - 0.08, y + 0.08, y + 0.12, z1, z1 + 0.02, 'black')
+    if exh:
+        ex, ey, ez = exh
+        part.cyl_z(name + '_exl', -ex, ey, ez, 0.09, 0.3, 'dark', n=4)
+        part.cyl_z(name + '_exr', ex, ey, ez, 0.09, 0.3, 'dark', n=4)
+
+
+def jerrycans(part, x, y, z, n, along='x', face=-1):
+    """A rack of n jerry cans: a row along x against a face at z (face: which way they stand out), or along z
+    against a side at x."""
+    for i in range(n):
+        if along == 'x':
+            cx = x + i * 0.42
+            z0, z1 = sorted((z, z + face * 0.24))
+            part.b(cx - 0.18, cx + 0.18, y, y + 0.52, z0, z1, 'can')
+            part.b(cx - 0.08, cx + 0.08, y + 0.52, y + 0.58, z0 + 0.06, z1 - 0.06, 'dark')
+        else:
+            cz = z + i * 0.42
+            x0, x1 = sorted((x, x + face * 0.24))
+            part.b(x0, x1, y, y + 0.52, cz - 0.18, cz + 0.18, 'can')
+            part.b(x0 + 0.06, x1 - 0.06, y + 0.52, y + 0.58, cz - 0.08, cz + 0.08, 'dark')
+    if along == 'x':
+        z0, z1 = sorted((z + face * 0.22, z + face * 0.26))
+        part.b(x - 0.22, x + (n - 1) * 0.42 + 0.22, y + 0.2, y + 0.24, z0, z1, 'dark')
+    else:
+        x0, x1 = sorted((x + face * 0.22, x + face * 0.26))
+        part.b(x0, x1, y + 0.2, y + 0.24, z - 0.22, z + (n - 1) * 0.42 + 0.22, 'dark')
+
+
+def searchlight(part, name, x, y, z):
+    """Searchlight on a short post, its lens facing forward at z (the light comes from just in front)."""
+    part.b(x - 0.04, x + 0.04, y - 0.2, y - 0.08, z - 0.2, z - 0.12, 'dark')
+    part.cyl_z(name, x, y, z - 0.12, 0.1, 0.2, 'dark', n=4)
+    part.b(x - 0.08, x + 0.08, y - 0.08, y + 0.08, z - 0.02, z, 'light')
+
+
+def slat_sides(part, xo, xi, y0, y1, z0, z1, bars=5, posts=6):
+    """Slat cage on both sides at |x| = xo, held off the hull (at xi) by brackets."""
+    for sgn in (-1, 1):
+        a, b = sorted((sgn * xo, sgn * (xo + 0.04)))
+        for i in range(bars):
+            y = y0 + (y1 - y0 - 0.04) * i / (bars - 1)
+            part.b(a, b, y, y + 0.04, z0, z1, 'dark')
+        for i in range(posts):
+            z = z0 + (z1 - z0 - 0.06) * i / (posts - 1)
+            part.b(a, b, y0 - 0.04, y1 + 0.02, z, z + 0.06, 'dark')
+            c, d = sorted((sgn * xi, sgn * xo))
+            part.b(c, d, (y0 + y1) / 2, (y0 + y1) / 2 + 0.05, z, z + 0.05, 'dark')
+
+
+def bullbar(part, hw, y0, y1, z):
+    """Push bar across the front at z, hw half-width."""
+    part.sym(hw - 0.08, hw, y0, y1, z, z + 0.08, 'dark')
+    part.b(-hw, hw, y1 - 0.07, y1, z, z + 0.08, 'dark')
+    part.b(-hw, hw, (y0 + y1) / 2 - 0.03, (y0 + y1) / 2 + 0.03, z + 0.02, z + 0.08, 'dark')
+    part.sym(hw * 0.35, hw * 0.35 + 0.07, y0, y1, z, z + 0.08, 'dark')
+    part.sym(hw - 0.08, hw, y0, y0 + 0.08, z - 0.14, z, 'dark')
+
+
+def cab_armor(part, hw, y0, y1, z0, z1, glass_y0=None, glass_y1=None, front_z=None):
+    """Armoured cab: plates on both doors and the roof edge, a grille over the windscreen."""
+    part.sym(hw, hw + 0.04, y0, y1, z0, z1, 'armor')
+    part.sym(hw + 0.04, hw + 0.05, y0 + 0.1, y0 + 0.14, z0 + 0.1, z1 - 0.1, 'dark')
+    if front_z is not None and glass_y0 is not None:
+        for i in range(5):
+            y = glass_y0 + (glass_y1 - glass_y0) * i / 4
+            part.b(-hw + 0.05, hw - 0.05, y - 0.02, y + 0.02, front_z, front_z + 0.04, 'dark')
+        part.sym(0.0, 0.04, glass_y0, glass_y1, front_z, front_z + 0.04, 'dark')
+
+
+def side_tanks(part, name, x, y, z, r, length):
+    """Fuel tanks along both sides (helicopter sponson cells, drop tanks)."""
+    for sg in (-1, 1):
+        nm = name + ('_l' if sg < 0 else '_r')
+        part.cyl_z(nm, sg * x, y, z, r, length, 'paint', n=4)
+        part.b(sg * x - 0.05, sg * x + 0.05, y + r - 0.02, y + r + 0.04, z - 0.15, z - 0.05, 'dark')
+        part.b(sg * x - r * 0.5, sg * x + r * 0.5, y - 0.02, y + 0.02, z - length / 2 - 0.02, z - length / 2 + 0.02, 'dark')
+
+
+def sight_ball(part, name, x, y, z, r=0.16):
+    """Thermal camera ball under the nose."""
+    part.b(x - 0.04, x + 0.04, y + r * 0.6, y + r + 0.1, z - 0.04, z + 0.04, 'dark')
+    disc(part, x, y - r * 0.7, y - r * 0.3, z, r * 0.7, 'paint')
+    disc(part, x, y - r * 0.3, y + r * 0.3, z, r, 'paint')
+    disc(part, x, y + r * 0.3, y + r * 0.7, z, r * 0.7, 'paint')
+    part.b(x - r * 0.45, x + r * 0.45, y - r * 0.25, y + r * 0.25, z + r - 0.02, z + r + 0.01, 'glass')
+
+
 def tank():
     """Main battle tank: tracked, welded turret with wedge armour, 120 mm smoothbore, coax MG."""
     root = Part('root')
@@ -1498,6 +1599,10 @@ def leopard2():
     camo_net(camo, 'camo_front', -1.65, 1.65, 1.38, 1.5, 2.5, 22, drape=0.25)
     camo_t = tur.child('upg_camo_t')
     camo_net(camo_t, 'camo_turret', -1.25, 1.25, 2.12, -2.9, 0.6, 23, drape=0.45)
+    era = root.child('upg_era')                                      # add-on armour packs on the rear skirts
+    era_sides(era, 1.79, 0.52, 1.08, -3.35, 0.5, t=0.12, step=0.55)
+    eng = root.child('upg_engine')
+    air_filters(eng, 'pp', 1.32, 1.7, 1.38, -3.3, -2.5, exh=(0.7, 1.0, -3.68))
     return root, Painter('leopard2', 'nato')
 
 
@@ -1595,6 +1700,10 @@ def puma():
     camo_net(camo, 'camo_front', -1.6, 1.6, 1.84, 0.9, 1.9, 32, drape=0.35)
     camo_t = tur.child('upg_camo_t')
     camo_net(camo_t, 'camo_turret', -1.0, 1.0, 2.23, -1.3, 0.5, 33, drape=0.3)
+    slat = root.child('upg_slat')
+    slat_sides(slat, 1.86, 1.78, 0.55, 1.72, -2.9, 2.2)
+    lamp = tur.child('upg_light')
+    searchlight(lamp, 'lamp_body', 0.72, 2.45, 0.52)
     return root, Painter('puma', 'nato')
 
 
@@ -1853,6 +1962,18 @@ def supply_truck():
     mg.cyl_z('mg_jacket', 0.5, 3.19, 3.22, 0.07, 0.4, 'dark', n=4)
     mg.cyl_z('mg_barrel', 0.5, 3.19, 3.64, 0.035, 1.24, 'dark', n=2)
     mg.b(0.45, 0.55, 3.16, 3.22, 4.26, 4.34, 'black')
+    # ---- upgrades: armoured cab, jerry cans on the tailgate, camo net over the load, roof searchlight, push bar
+    arm = root.child('upg_armor')
+    cab_armor(arm, 1.2, 1.22, 2.14, 2.05, 3.66, glass_y0=2.2, glass_y1=2.6, front_z=3.72)
+    cans = root.child('upg_fuel')
+    jerrycans(cans, -0.84, 1.3, -3.78, 5, 'x', -1)
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_bed', -1.2, 1.2, 2.1, -3.6, 1.5, 31, drape=0.5)
+    camo_net(camo, 'camo_cab', -1.2, -0.05, 2.78, 2.1, 3.6, 32, drape=0.3)
+    lamp = root.child('upg_light')
+    searchlight(lamp, 'lamp_body', -0.85, 2.98, 3.6)
+    bar = root.child('upg_bullbar')
+    bullbar(bar, 1.1, 0.9, 1.95, 3.94)
     split_long(root, 1.3)
     return root, Painter('supply_truck', 'olive')
 
@@ -1963,6 +2084,13 @@ def missile_truck():
     camo_t = gun.child('upg_camo_t')
     camo_net(camo_t, 'camo_box', -1.15, 1.15, 3.03, -5.1, 1.9, 22, drape=0.4)
     split_long(root, 1.3)
+    arm = root.child('upg_armor')
+    cab_armor(arm, 1.38, 1.3, 2.16, 3.4, 5.2, glass_y0=2.24, glass_y1=2.66, front_z=5.25)
+    cans = root.child('upg_fuel')
+    jerrycans(cans, -1.3, 1.6, 2.15, 3, 'z', -1)
+    smoke = root.child('upg_smoke')
+    smoke_dischargers(smoke, -1.15, 2.92, 5.05, -1, 'smk_l')
+    smoke_dischargers(smoke, 1.15, 2.92, 5.05, 1, 'smk_r')
     return root, Painter('missile_truck', 'olive')
 
 
@@ -2315,6 +2443,13 @@ def little_bird():
         for z in (-2.32, -2.17):
             for y in (1.46, 1.6):
                 fl.b(x0 - 0.01 if sg < 0 else x1, x0 if sg < 0 else x1 + 0.01, y, y + 0.08, z, z + 0.1, 'black')
+    arm = root.child('upg_armor')                                    # plates under the doors and the belly
+    arm.sym(0.74, 0.78, 0.5, 0.98, 0.6, 1.45, 'armor')
+    arm.b(-0.58, 0.58, 0.43, 0.48, -0.25, 1.45, 'armor')
+    tanks = root.child('upg_fuel')
+    side_tanks(tanks, 'aux', 0.7, 1.05, -0.8, 0.14, 0.7)
+    flir = root.child('upg_flir')
+    sight_ball(flir, 'flir', 0.0, 0.44, 1.75, r=0.13)
     return scale_vehicle(root, LITTLE_BIRD_K), Painter('little_bird', 'nato_black')
 
 
@@ -2467,6 +2602,15 @@ def transport_helicopter():
         for z in (-3.52, -3.37):
             for y in (1.32, 1.46):
                 fl.b(x0 - 0.01 if sg < 0 else x1, x0 if sg < 0 else x1 + 0.01, y, y + 0.08, z, z + 0.1, 'black')
+    arm = root.child('upg_armor')                                    # cockpit door plates, belly plates
+    arm.sym(W, W + 0.04, FL + 0.02, 1.1, 1.8, 2.42, 'armor')
+    arm.b(-W + 0.1, W - 0.1, 0.37, 0.42, 1.2, 2.9, 'armor')
+    tanks = root.child('upg_fuel')                                   # external tanks on stub pylons
+    tanks.sym(W, 1.12, 1.9, 1.96, 0.05, 0.45, 'paint')
+    tanks.sym(1.08, 1.14, 1.72, 1.92, 0.15, 0.35, 'dark')
+    side_tanks(tanks, 'ext', 1.12, 1.52, 0.25, 0.19, 1.2)
+    flir = root.child('upg_flir')
+    sight_ball(flir, 'flir', 0.0, 0.26, 3.1, r=0.15)
     return scale_vehicle(root, HELI_K), Painter('transport_helicopter', 'heli')
 
 
@@ -2661,6 +2805,12 @@ def mrap():
     lamp.b(0.7, 0.8, 2.52, 2.76, 1.3, 1.4, 'dark')
     lamp.cyl_z('lamp_body', 0.75, 2.85, 1.42, 0.1, 0.22, 'dark', n=4)
     lamp.b(0.67, 0.83, 2.77, 2.93, 1.53, 1.55, 'light')
+    slat = root.child('upg_slat')
+    slat_sides(slat, 1.46, 1.38, 1.2, 2.3, -2.55, 0.2, bars=5, posts=5)
+    cans = root.child('upg_fuel')
+    jerrycans(cans, 0.1, 2.52, -2.62, 3, 'x', 1)
+    bar = root.child('upg_bullbar')
+    bullbar(bar, 1.05, 0.98, 1.75, 2.98)
     return root, Painter('mrap', 'tan')
 
 
@@ -2734,6 +2884,11 @@ def fennek():
     smoke = root.child('upg_smoke')
     smoke_dischargers(smoke, -0.8, 1.6, 0.8, -1, 'smk_l')
     smoke_dischargers(smoke, 0.8, 1.6, 0.55, 1, 'smk_r')
+    cans = root.child('upg_fuel')
+    jerrycans(cans, -1.26, 1.0, -1.95, 2, 'z', -1)
+    jerrycans(cans, 1.26, 1.0, -1.95, 2, 'z', 1)
+    bar = root.child('upg_bullbar')
+    bullbar(bar, 0.95, 0.55, 1.2, 2.56)
     return root, Painter('fennek', 'nato')
 
 
@@ -2793,6 +2948,12 @@ def wiesel():
     smoke = root.child('upg_smoke')
     smoke_dischargers(smoke, -0.8, 1.12, 0.1, -1, 'smk_l')
     smoke_dischargers(smoke, 0.8, 1.12, -0.1, 1, 'smk_r')
+    eng = root.child('upg_engine')
+    eng.b(0.2, 0.84, 1.12, 1.36, -0.05, 0.22, 'paint')                # filter box on the engine deck
+    eng.b(0.25, 0.79, 1.36, 1.39, 0.0, 0.17, 'black')
+    eng.cyl_z('pp_ex', 0.76, 0.9, 1.15, 0.08, 0.25, 'dark', n=4)
+    cans = root.child('upg_fuel')
+    jerrycans(cans, -0.6, 0.62, -1.8, 3, 'x', -1)
     return root, Painter('wiesel', 'nato')
 
 
@@ -2877,6 +3038,15 @@ def stryker_mgs():
     smoke = tur.child('upg_smoke')
     smoke_dischargers(smoke, -0.72, 2.62, 0.2, -1, 'smk_l')
     smoke_dischargers(smoke, 0.72, 2.62, -0.2, 1, 'smk_r')
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_front', -1.3, 1.3, 2.1, 1.05, 2.55, 41, drape=0.35)
+    camo_t = tur.child('upg_camo_t')
+    camo_net(camo_t, 'camo_turret', -0.8, 0.8, 2.62, -2.4, 0.3, 42, drape=0.3)
+    lamp = tur.child('upg_light')
+    searchlight(lamp, 'lamp_body', -0.6, 2.84, 0.3)
+    cans = root.child('upg_fuel')
+    jerrycans(cans, 0.55, 2.08, -3.3, 2, 'x', 1)
+    jerrycans(cans, -0.97, 2.08, -3.3, 2, 'x', 1)
     return root, Painter('stryker_mgs', 'olive')
 
 
@@ -2952,6 +3122,14 @@ def gepard():
     camo_net(camo, 'camo_front', -1.6, 1.6, 1.42, 1.3, 2.2, 17, drape=0.25)
     camo_t = tur.child('upg_camo_t')
     camo_net(camo_t, 'camo_turret', -1.0, 1.0, 2.68, -2.0, 0.2, 18, drape=0.4)
+    eng = root.child('upg_engine')                                   # filter boxes on the rear plate, big outlets
+    eng.sym(0.95, 1.45, 0.9, 1.36, -3.62, -3.28, 'paint')
+    eng.sym(1.0, 1.4, 1.36, 1.4, -3.57, -3.33, 'black')
+    eng.sym(1.02, 1.38, 1.0, 1.04, -3.64, -3.62, 'black')
+    eng.cyl_z('pp_exl', -0.7, 1.15, -3.52, 0.11, 0.3, 'dark', n=4)
+    eng.cyl_z('pp_exr', 0.7, 1.15, -3.52, 0.11, 0.3, 'dark', n=4)
+    cans = root.child('upg_fuel')
+    jerrycans(cans, -1.62, 0.9, -2.9, 3, 'z', -1)
     return root, Painter('gepard', 'nato')
 
 
@@ -3023,6 +3201,11 @@ def pzh2000():
     camo_net(camo, 'camo_deck', -1.7, 1.7, 1.52, 0.9, 2.6, 19, drape=0.3)
     camo_t = tur.child('upg_camo_t')
     camo_net(camo_t, 'camo_turret', -1.55, 1.55, 2.92, -3.5, 0.6, 20, drape=0.5)
+    smoke = tur.child('upg_smoke')
+    smoke_dischargers(smoke, -1.66, 2.5, 0.3, -1, 'smk_l')
+    smoke_dischargers(smoke, 1.66, 2.5, 0.3, 1, 'smk_r')
+    eng = root.child('upg_engine')
+    air_filters(eng, 'pp', 1.3, 1.66, 1.48, 1.95, 2.45)
     return root, Painter('pzh2000', 'nato')
 
 
@@ -3105,6 +3288,15 @@ def m270():
     crane.beam('crane_boom', 1.14, 1.26, (0.0, 3.15), (-2.4, 3.3), 0.12, 'paint')
     crane.b(1.18, 1.22, 2.7, 3.25, -2.36, -2.32, 'black')
     crane.b(1.14, 1.26, 2.6, 2.7, -2.4, -2.28, 'dark')
+    arm = root.child('upg_armor')
+    cab_armor(arm, 1.55, 1.05, 1.8, 1.0, 2.55)
+    for k, t in enumerate((0.3, 0.5, 0.7, 0.88)):                    # grille over the sloped windows
+        z, y = 2.6 + 0.6 * t, 2.55 - 1.25 * t
+        arm.b(-1.42, 1.42, y - 0.02, y + 0.02, z + 0.07, z + 0.11, 'dark')
+    arm.sym(0.0, 0.04, 1.5, 2.45, 2.75, 3.05, 'dark')
+    smoke = root.child('upg_smoke')
+    smoke_dischargers(smoke, -1.7, 1.95, 2.5, -1, 'smk_l')
+    smoke_dischargers(smoke, 1.7, 1.95, 2.5, 1, 'smk_r')
     return root, Painter('m270', 'olive')
 
 
@@ -3176,6 +3368,10 @@ def aav():
     lamp.b(-1.15, -1.05, 2.5, 2.52, 2.4, 2.5, 'dark')
     lamp.cyl_z('lamp_body', -1.1, 2.6, 2.5, 0.1, 0.22, 'dark', n=4)
     lamp.b(-1.18, -1.02, 2.52, 2.68, 2.61, 2.63, 'light')
+    slat = root.child('upg_slat')
+    slat_sides(slat, 1.66, 1.58, 1.1, 2.4, -3.5, 2.1, bars=5, posts=7)
+    camo = root.child('upg_camo')
+    camo_net(camo, 'camo_deck', -1.56, 1.56, 2.6, -3.6, -0.7, 51, drape=0.4)
     return root, Painter('aav', 'nato')
 
 
@@ -3262,6 +3458,8 @@ def patrol_boat():
     smoke = root.child('upg_smoke')
     smoke_dischargers(smoke, 0.75, 2.22, 0.8, 1, 'smk_r')
     smoke_dischargers(smoke, -0.75, 2.22, 0.8, -1, 'smk_l')
+    cans = root.child('upg_fuel')
+    jerrycans(cans, 0.8, 0.75, -2.6, 3, 'z', 1)
     pt = Painter('patrol_boat', 'navy')
     pt.waterline = 0.45
     return root, pt
@@ -3361,6 +3559,8 @@ def landing_craft():
     smoke = root.child('upg_smoke')
     smoke_dischargers(smoke, 1.2, 2.25, -2.3, 1, 'smk_r')
     smoke_dischargers(smoke, 0.35, 2.25, -2.3, -1, 'smk_l')
+    cans = root.child('upg_fuel')
+    jerrycans(cans, 1.25, 0.55, -1.2, 4, 'z', -1)
     pt = Painter('landing_craft', 'navy')
     pt.waterline = 0.5
     return root, pt
@@ -3617,6 +3817,13 @@ def v22():
         u = root.child('upg_flares_' + ('r' if sg > 0 else 'l'))
         a, b = sorted((sg * 0.78, sg * 0.84))
         u.b(a, b, 0.55, 0.7, -0.6, -0.3, 'dark')
+    arm = root.child('upg_armor')
+    arm.sym(X, X + 0.02, 0.5, 0.86, 0.8, 1.32, 'armor')
+    arm.b(-X + 0.12, X - 0.12, 0.39, 0.42, -1.2, 1.7, 'armor')
+    tanks = root.child('upg_fuel')
+    side_tanks(tanks, 'aux', 0.88, 0.62, 0.3, 0.09, 0.8)
+    flir = root.child('upg_flir')
+    sight_ball(flir, 'flir', 0.0, 0.4, 2.35, r=0.09)
     return scale_vehicle(root, V22_K, tex=2), Painter('v22', 'ghost')
 
 

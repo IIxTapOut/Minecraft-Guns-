@@ -114,7 +114,57 @@ public enum VehicleUpgrade {
     LANDING_SEARCHLIGHT(VehicleType.LANDING_CRAFT, 0, "searchlight", List.of("upg_light")),
     LANDING_SMOKE(VehicleType.LANDING_CRAFT, 1, "smoke_launcher", List.of("upg_smoke")),
     /** Gun shield and armoured helm: the stern crew is safe from rifle fire. */
-    LANDING_ARMOR(VehicleType.LANDING_CRAFT, 2, "boat_armor_kit", List.of("upg_armor", "upg_armor_t"), 40f, 0.7f, 0.85f);
+    LANDING_ARMOR(VehicleType.LANDING_CRAFT, 2, "boat_armor_kit", List.of("upg_armor", "upg_armor_t"), 40f, 0.7f, 0.85f),
+
+    // ---- the later vehicles brought up to four or five kits each, like the first five
+    /** Add-on armour packs on the rear skirts. */
+    LEOPARD_ERA(VehicleType.LEOPARD2, 3, "era_kit", List.of("upg_era"), 60f, 0f, 0.8f),
+    /** Uprated power pack: extra air filters on the rear deck, bigger outlets. */
+    LEOPARD_ENGINE(VehicleType.LEOPARD2, 4, "power_pack", List.of("upg_engine")),
+    PUMA_SLAT(VehicleType.PUMA, 3, "slat_armor", List.of("upg_slat"), 40f, 0f, 0.8f),
+    /** Searchlight on the turret: follows the gun. */
+    PUMA_SEARCHLIGHT(VehicleType.PUMA, 4, "searchlight", List.of("upg_light")),
+    /** Plates on the cab sides, grille over the sloped windows. */
+    M270_ARMOR(VehicleType.M270, 3, "cab_armor_kit", List.of("upg_armor"), 50f, 0.7f, 0.8f),
+    M270_SMOKE(VehicleType.M270, 4, "smoke_launcher", List.of("upg_smoke")),
+    MISSILE_ARMOR(VehicleType.MISSILE_TRUCK, 2, "cab_armor_kit", List.of("upg_armor"), 60f, 0.6f, 0.75f),
+    MISSILE_FUEL(VehicleType.MISSILE_TRUCK, 3, "fuel_rack", List.of("upg_fuel")),
+    MISSILE_SMOKE(VehicleType.MISSILE_TRUCK, 4, "smoke_launcher", List.of("upg_smoke")),
+    SUPPLY_ARMOR(VehicleType.SUPPLY_TRUCK, 0, "cab_armor_kit", List.of("upg_armor"), 60f, 0.6f, 0.75f),
+    /** Jerry cans on the tailgate. */
+    SUPPLY_FUEL(VehicleType.SUPPLY_TRUCK, 1, "fuel_rack", List.of("upg_fuel")),
+    SUPPLY_CAMO(VehicleType.SUPPLY_TRUCK, 2, "camo_net", List.of("upg_camo")),
+    SUPPLY_SEARCHLIGHT(VehicleType.SUPPLY_TRUCK, 3, "searchlight", List.of("upg_light")),
+    SUPPLY_BULLBAR(VehicleType.SUPPLY_TRUCK, 4, "bullbar", List.of("upg_bullbar")),
+    MRAP_SLAT(VehicleType.MRAP, 2, "slat_armor", List.of("upg_slat"), 30f, 0f, 0.85f),
+    MRAP_FUEL(VehicleType.MRAP, 3, "fuel_rack", List.of("upg_fuel")),
+    MRAP_BULLBAR(VehicleType.MRAP, 4, "bullbar", List.of("upg_bullbar")),
+    FENNEK_FUEL(VehicleType.FENNEK, 2, "fuel_rack", List.of("upg_fuel")),
+    FENNEK_BULLBAR(VehicleType.FENNEK, 3, "bullbar", List.of("upg_bullbar")),
+    STRYKER_CAMO(VehicleType.STRYKER_MGS, 2, "camo_net", List.of("upg_camo", "upg_camo_t")),
+    STRYKER_SEARCHLIGHT(VehicleType.STRYKER_MGS, 3, "searchlight", List.of("upg_light")),
+    STRYKER_FUEL(VehicleType.STRYKER_MGS, 4, "fuel_rack", List.of("upg_fuel")),
+    GEPARD_ENGINE(VehicleType.GEPARD, 2, "power_pack", List.of("upg_engine")),
+    GEPARD_FUEL(VehicleType.GEPARD, 3, "fuel_rack", List.of("upg_fuel")),
+    WIESEL_ENGINE(VehicleType.WIESEL, 2, "power_pack", List.of("upg_engine")),
+    WIESEL_FUEL(VehicleType.WIESEL, 3, "fuel_rack", List.of("upg_fuel")),
+    PZH_SMOKE(VehicleType.PZH2000, 2, "smoke_launcher", List.of("upg_smoke")),
+    PZH_ENGINE(VehicleType.PZH2000, 3, "power_pack", List.of("upg_engine")),
+    AAV_SLAT(VehicleType.AAV, 2, "slat_armor", List.of("upg_slat"), 40f, 0f, 0.8f),
+    AAV_CAMO(VehicleType.AAV, 3, "camo_net", List.of("upg_camo")),
+    PATROL_FUEL(VehicleType.PATROL_BOAT, 3, "fuel_rack", List.of("upg_fuel")),
+    LANDING_FUEL(VehicleType.LANDING_CRAFT, 3, "fuel_rack", List.of("upg_fuel")),
+    LITTLE_BIRD_ARMOR(VehicleType.LITTLE_BIRD, 1, "cockpit_armor", List.of("upg_armor"), 30f, 0.5f, 0.85f),
+    LITTLE_BIRD_FUEL(VehicleType.LITTLE_BIRD, 2, "sponson_tanks", List.of("upg_fuel")),
+    /** Thermal ball under the nose. */
+    LITTLE_BIRD_SIGHT(VehicleType.LITTLE_BIRD, 3, "mast_sight", List.of("upg_flir")),
+    TRANSPORT_ARMOR(VehicleType.TRANSPORT_HELICOPTER, 1, "cockpit_armor", List.of("upg_armor"), 50f, 0.6f, 0.85f),
+    /** External tanks on stub pylons over the cabin doors. */
+    TRANSPORT_FUEL(VehicleType.TRANSPORT_HELICOPTER, 2, "sponson_tanks", List.of("upg_fuel")),
+    TRANSPORT_SIGHT(VehicleType.TRANSPORT_HELICOPTER, 3, "mast_sight", List.of("upg_flir")),
+    OSPREY_ARMOR(VehicleType.OSPREY, 1, "cockpit_armor", List.of("upg_armor"), 50f, 0.6f, 0.85f),
+    OSPREY_FUEL(VehicleType.OSPREY, 2, "sponson_tanks", List.of("upg_fuel")),
+    OSPREY_SIGHT(VehicleType.OSPREY, 3, "mast_sight", List.of("upg_flir"));
 
     public final VehicleType type;
     public final int index;

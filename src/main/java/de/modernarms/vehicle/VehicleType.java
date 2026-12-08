@@ -75,7 +75,7 @@ public enum VehicleType {
      * (ability key), and every two seconds the players, soldiers and vehicles close by are topped up from its stock;
      * gunpowder and ammunition crates refill it. A heavy MG on a ring mount over the co-driver's hatch.
      */
-    SUPPLY_TRUCK(new Builder("supply_truck").size(2.6f, 3.0f, 7.8f).health(170f).armor(0f, 0.9f)
+    SUPPLY_TRUCK(new Builder("supply_truck").lamp(new Vec3(-0.85, 2.98, 3.64), false).size(2.6f, 3.0f, 7.8f).health(170f).armor(0f, 0.9f)
             .drive(0.58, 0.012, 0.04, 2.5f, 1.1f).fuel(200f, 0.008f, 0.0008f)
             // driver; the gunner stands on the co-driver's seat with head and shoulders out of the hatch
             .seats(new Vec3(-0.55, 1.42, 2.95), new Vec3(0.5, 1.5, 2.7)).enclosed(1).gunner(1)
@@ -157,7 +157,7 @@ public enum VehicleType {
      * 8x8 assault gun: a 105 mm gun in an unmanned turret on a fast wheeled hull. The same AP and HE rounds as the
      * tank, half the armour, much more speed on roads.
      */
-    STRYKER_MGS(new Builder("stryker_mgs").size(2.8f, 2.7f, 7.0f).health(220f).armor(0.85f, 0.5f)
+    STRYKER_MGS(new Builder("stryker_mgs").lamp(new Vec3(-0.6, 2.84, 0.34), true).size(2.8f, 2.7f, 7.0f).health(220f).armor(0.85f, 0.5f)
             .drive(0.64, 0.012, 0.045, 3.0f, 1.1f).fuel(170f, 0.0095f, 0.0009f)
             .seats(new Vec3(-0.6, 1.4, 1.6), new Vec3(-0.45, 1.75, -0.2), new Vec3(-0.4, 1.4, -0.3)).enclosed(3).gunner(1)
             .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
@@ -210,7 +210,7 @@ public enum VehicleType {
      * Schützenpanzer Puma: carries six soldiers under heavy armour; unmanned turret with a 30 mm cannon, the twin
      * missile launcher can be fitted on its side.
      */
-    PUMA(new Builder("puma").size(3.4f, 2.5f, 6.4f).health(320f).armor(1.0f, 0.35f)
+    PUMA(new Builder("puma").lamp(new Vec3(0.72, 2.45, 0.56), true).size(3.4f, 2.5f, 6.4f).health(320f).armor(1.0f, 0.35f)
             .drive(0.52, 0.013, 0.045, 3.0f, 1.1f).fuel(170f, 0.009f, 0.001f)
             .seats(new Vec3(-0.9, 1.05, 1.35), new Vec3(0.45, 1.25, 0.1), new Vec3(-0.5, 0.65, -1.4), new Vec3(0.5, 0.65, -1.4),
                     new Vec3(-0.5, 0.65, -2.2), new Vec3(0.5, 0.65, -2.2), new Vec3(-0.5, 0.65, -0.6), new Vec3(0.5, 0.65, -0.6))
