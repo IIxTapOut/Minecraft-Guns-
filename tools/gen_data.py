@@ -1973,7 +1973,7 @@ MANUAL = {
         '(Biomasse in die Beschickungskisten = mehr). Der Schießstand zählt Ringe und Streukreis.\n'
         'Munition: Das Munitionslager hat einen Vorrat (Lagetisch). Aufmunitionieren von Fahrzeugen nimmt daraus, '
         'und es füllt die Munitionskisten im Lager von selbst nach. Die Munitionsfabrik im Ostbereich macht alle '
-        '10 Sekunden Nachschub: 1 Schwarzpulver + 1 Metall (Eisen-/Kupferbarren, Rohmetall, leere Hülsen) = 4 Punkte, '
+        '10 Sekunden Nachschub: je 1 Schwarzpulver + 1 Metall (Eisen-/Kupferbarren, Rohmetall, leere Hülsen) = 6 Punkte, bis 4 Sätze, '
         'etwas Diesel dazu. Die Rohstoffe kommen in die Kisten an der Westwand; fertige Munition wird selbst eingelagert.',
         'Found a base on a fixed plan with the base planner: stand where the main gate goes, look towards the base, '
         'right-click (survey), right-click again (found).\n'
@@ -1996,7 +1996,7 @@ MANUAL = {
         '(biomass in the feed chests = more). The range counts rings and the group.\n'
         'Ammunition: the ammo store keeps a stock (see the table). Re-arming vehicles takes from it, and it tops up the '
         'ammunition crates in the store by itself. The ammunition factory in the east annex makes more every 10 '
-        'seconds: 1 gunpowder + 1 metal (iron/copper ingots, raw metal, fired casings) = 4 points, with a little diesel. '
+        'seconds: 1 gunpowder + 1 metal (iron/copper ingots, raw metal, fired casings) = 6 points, up to 4 sets, with a little diesel. '
         'The raw materials go into the chests on the west wall; what is made is stored away by itself.'),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (

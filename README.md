@@ -610,24 +610,24 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   Diesel, und die **Tankstellen** (Zapfsäulen am Nachschublager, Tankfässer) füllen Fahrzeuge daraus. Ist es leer,
   stehen die Generatoren, das Flutlicht bleibt aus und an den Tankstellen gibt es nichts. Mit dem **Kanister** an
   einer Zapfsäule: Rechtsklick füllt ihn aus dem Tanklager, Schleichen + Rechtsklick gießt ihn hinein. Der Lagetisch
-  zeigt den Stand. Wer das nicht will: Einstellung „Basis braucht Diesel“ aus.
+  zeigt den Stand. Ohne Raffinerie kommt laufend etwas Diesel von daheim nach (18 l pro Minute, bis 600 l). Wer das nicht will: Einstellung „Basis braucht Diesel“ aus.
 * **Raffinerie** (Bau-Menü; im **Ostbereich** neben dem Lager, wird erst planiert): sieht aus wie eine echte kleine
   Raffinerie – zwei **Ölpumpen** (Pferdekopfpumpen), Rohrbrücke, Prozessanlage mit zwei **Destillationskolonnen**,
   Stripper, Röhrenofen mit Schornstein und Wärmetauschern, **Tanklager** mit vier Tanks in einer Auffangwanne,
   **Fackel** in der Ecke, **Verladestation** mit Zapfsäulen, Leitwarte und eigener Wachturm. Sie erweitert das
-  Tanklager um 6000 l und fördert laufend Rohöl (30 l pro Minute). **Biomasse** (Pflanzen, Setzlinge, Laub, Ernte,
-  verrottetes Fleisch …) in den **Beschickungskisten** der Leitwarte macht mehr Diesel. An der Verladestation werden
+  Tanklager um 6000 l und fördert laufend Rohöl (90 l pro Minute). **Biomasse** (Pflanzen, Setzlinge, Laub, Ernte,
+  verrottetes Fleisch …) in den **Beschickungskisten** der Leitwarte macht schnell mehr Diesel (1,5 l pro Einheit). An der Verladestation werden
   Fahrzeuge betankt.
 * **Munitionsfabrik** (Bau-Menü, braucht das Munitionslager; im Ostbereich neben der Raffinerie): Betonhalle mit
   Schornstein, **Rohstoffannahme** (drei Kisten mit Trichtern an der Westwand), zwei **Fertigungsstraßen**
   (Schmelzofen, Förderband, Schneider, Presse, Zündhütchen, Verpackung), Regal mit fertigen Munitionskisten,
-  großes Tor zur Straße. Sie arbeitet **über Zeit** wie die Raffinerie: alle 10 Sekunden wird aus
-  **1 Schwarzpulver + 1 Metall** (Eisen-/Kupferbarren, Blöcke zählen 9, Rohmetall ½, leere Hülsen ¼) ein Satz von
-  **4 Versorgungspunkten**; dafür braucht sie 2 l Diesel aus dem Tanklager. Was fertig ist, wird **von selbst
-  eingelagert**: erst in den Vorrat des Munitionslagers (300, mit Fabrik 900 Punkte), von dort werden die
+  großes Tor zur Straße. Sie arbeitet **über Zeit** wie die Raffinerie: alle 10 Sekunden macht sie bis zu
+  **4 Sätze**, jeder aus **1 Schwarzpulver + 1 Metall** (Eisen-/Kupferbarren, Blöcke zählen 9, Rohmetall ½, leere Hülsen ½)
+  und gut für **6 Versorgungspunkte** – bis zu 144 Punkte pro Minute; ein Satz braucht nur 0,6 l Diesel. Was fertig ist, wird **von selbst
+  eingelagert**: erst in den Vorrat des Munitionslagers (400, mit Fabrik 1200 Punkte), von dort werden die
   **Munitionskisten** im Lager und in der Fabrik automatisch nachgefüllt. **Aufmunitionieren** von Fahrzeugen an
   Munitionspunkt, Hubschrauberlandeplatz und Flugfeld nimmt aus dem Vorrat (eine Viertelladung = 1 Punkt). Ohne
-  Fabrik kommt etwas Nachschub von daheim, aber nur bis 120 Punkte. Der Lagetisch zeigt Vorrat, Kisteninhalt und was
+  Fabrik kommt etwas Nachschub von daheim, bis 200 Punkte (12 pro Minute). Der Lagetisch zeigt Vorrat, Kisteninhalt und was
   der Fabrik fehlt (Pulver, Metall, Diesel, Lager voll). Einstellung „Basis zählt Munition“ aus = Aufmunitionieren
   kostenlos.
 

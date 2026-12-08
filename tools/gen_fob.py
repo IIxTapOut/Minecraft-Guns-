@@ -2896,13 +2896,13 @@ BUILDINGS = [
      'cost': {'minecraft:cobblestone': 160, 'minecraft:sand': 96, 'minecraft:oak_planks': 48, 'minecraft:iron_ingot': 16,
               'minecraft:white_wool': 8, 'minecraft:red_dye': 4}},
     {'id': 'refinery_1', 'name': 'refinery', 'requires': ['found'], 'level': 'east',
-     'cost': {'minecraft:cobblestone': 384, 'minecraft:iron_ingot': 96, 'minecraft:iron_block': 8,
-              'minecraft:copper_ingot': 32, 'minecraft:bricks': 48, 'minecraft:white_dye': 16, 'minecraft:bucket': 4,
-              'minecraft:redstone': 16}},
+     'cost': {'minecraft:cobblestone': 192, 'minecraft:iron_ingot': 32, 'minecraft:iron_block': 2,
+              'minecraft:copper_ingot': 16, 'minecraft:bricks': 24, 'minecraft:white_dye': 8, 'minecraft:bucket': 2,
+              'minecraft:redstone': 8}},
     # the ammunition factory beside the refinery: makes supplies out of gunpowder and metal over time
     {'id': 'factory_1', 'name': 'factory', 'requires': ['ammo_1'], 'level': 'east',
-     'cost': {'minecraft:cobblestone': 320, 'minecraft:iron_ingot': 64, 'minecraft:copper_ingot': 24,
-              'minecraft:bricks': 32, 'minecraft:piston': 4, 'minecraft:redstone': 16, 'minecraft:glass': 12}},
+     'cost': {'minecraft:cobblestone': 160, 'minecraft:iron_ingot': 24, 'minecraft:copper_ingot': 12,
+              'minecraft:bricks': 16, 'minecraft:piston': 2, 'minecraft:redstone': 8, 'minecraft:glass': 8}},
     # for a base founded with an older version: the new roads, gate leaves and drop arm (new bases have them)
     {'id': 'retrofit_1', 'name': 'retrofit', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 8, 'minecraft:red_dye': 2, 'minecraft:stone_bricks': 32}},

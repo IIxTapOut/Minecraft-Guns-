@@ -35,12 +35,12 @@ import java.util.Map;
 public final class FobAmmo {
     public static final int INTERVAL = 200;
     /** Points a base starts with; what the store holds; what the factory's own store adds. */
-    public static final double START = 120, STORE = 300, FACTORY_STORE = 600;
+    public static final double START = 200, STORE = 400, FACTORY_STORE = 800;
     /** Points per set of one gunpowder and one metal; sets the factory works per round (10 s); diesel per point. */
-    public static final int PER_SET = 4, SETS = 1;
-    public static final double DIESEL_PER_POINT = 0.5;
+    public static final int PER_SET = 6, SETS = 4;
+    public static final double DIESEL_PER_POINT = 0.1;
     /** Points that come in from home per round while there is no factory (only up to the start amount). */
-    public static final double TRICKLE = 0.5;
+    public static final double TRICKLE = 2;
 
     /** What the factory did in its last round, for the situation table. */
     public enum State { NONE, RUNNING, NO_POWDER, NO_METAL, NO_DIESEL, FULL }
@@ -125,13 +125,13 @@ public final class FobAmmo {
         return 0;
     }
 
-    /** Metal an item is worth (0: none): ingots one, blocks nine, raw ore half, fired casings a quarter. */
+    /** Metal an item is worth (0: none): ingots one, blocks nine, raw ore half, fired casings a half. */
     public static double metalValue(ItemStack st) {
         if (st.is(Items.IRON_INGOT) || st.is(Items.COPPER_INGOT)) return 1;
         if (st.is(Items.IRON_BLOCK) || st.is(Items.COPPER_BLOCK)) return 9;
         if (st.is(Items.RAW_IRON) || st.is(Items.RAW_COPPER)) return 0.5;
         if (st.is(Items.IRON_NUGGET)) return 1 / 9.0;
-        for (var c : ModItems.CASINGS.values()) if (st.is(c.get())) return 0.25;
+        for (var c : ModItems.CASINGS.values()) if (st.is(c.get())) return 0.5;
         return 0;
     }
 

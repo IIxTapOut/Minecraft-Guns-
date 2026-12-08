@@ -30,9 +30,11 @@ public final class FobFuel {
     public static final int INTERVAL = 100;
     /** Litres a base starts with; what the tanks of the base hold, and the refinery's tank farm on top. */
     public static final double START = 600, TANKS = 1500, REFINERY_TANKS = 6000;
-    /** Litres the oil wells deliver per interval (30 a minute); litres per unit of biomass; most units per interval. */
-    public static final double CRUDE = 2.5, PER_BIOMASS = 0.5;
-    public static final int FEED = 24;
+    /** Litres the oil wells deliver per interval (90 a minute); litres per unit of biomass; most units per interval. */
+    public static final double CRUDE = 7.5, PER_BIOMASS = 1.5;
+    public static final int FEED = 64;
+    /** Litres that come in from home per interval while there is no refinery (only up to the start amount). */
+    public static final double TRICKLE = 1.5;
 
     private FobFuel() {}
 
@@ -53,7 +55,11 @@ public final class FobFuel {
     /** One round of the refinery: crude from the wells, biomass from the feed chests, the flare burning. Public for the tests. */
     public static double refine(ServerLevel level) {
         FobPlan plan = FobPlan.get(level.getServer());
-        if (!refinery(level)) return 0;
+        if (!refinery(level)) {
+            double room = Math.min(START, capacity(level)) - stock(level);
+            if (room > 0) put(level, Math.min(room, TRICKLE));
+            return 0;
+        }
         double room = capacity(level) - stock(level);
         double made = 0;
         if (room > 0) {

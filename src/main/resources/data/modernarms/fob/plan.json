@@ -476,14 +476,14 @@
    ],
    "level": "east",
    "cost": {
-    "minecraft:cobblestone": 384,
-    "minecraft:iron_ingot": 96,
-    "minecraft:iron_block": 8,
-    "minecraft:copper_ingot": 32,
-    "minecraft:bricks": 48,
-    "minecraft:white_dye": 16,
-    "minecraft:bucket": 4,
-    "minecraft:redstone": 16
+    "minecraft:cobblestone": 192,
+    "minecraft:iron_ingot": 32,
+    "minecraft:iron_block": 2,
+    "minecraft:copper_ingot": 16,
+    "minecraft:bricks": 24,
+    "minecraft:white_dye": 8,
+    "minecraft:bucket": 2,
+    "minecraft:redstone": 8
    }
   },
   {
@@ -494,13 +494,13 @@
    ],
    "level": "east",
    "cost": {
-    "minecraft:cobblestone": 320,
-    "minecraft:iron_ingot": 64,
-    "minecraft:copper_ingot": 24,
-    "minecraft:bricks": 32,
-    "minecraft:piston": 4,
-    "minecraft:redstone": 16,
-    "minecraft:glass": 12
+    "minecraft:cobblestone": 160,
+    "minecraft:iron_ingot": 24,
+    "minecraft:copper_ingot": 12,
+    "minecraft:bricks": 16,
+    "minecraft:piston": 2,
+    "minecraft:redstone": 8,
+    "minecraft:glass": 8
    }
   },
   {

@@ -360,7 +360,7 @@ public class FobGameTests {
         h.assertTrue(de.modernarms.fob.FobAmmo.metalValue(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT)) == 1, "iron");
         h.assertTrue(de.modernarms.fob.FobAmmo.metalValue(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK)) == 9, "copper block");
         h.assertTrue(de.modernarms.fob.FobAmmo.metalValue(new net.minecraft.world.item.ItemStack(
-                de.modernarms.registry.ModItems.CASINGS.values().iterator().next().get())) == 0.25, "fired casings");
+                de.modernarms.registry.ModItems.CASINGS.values().iterator().next().get())) == 0.5, "fired casings");
         h.assertTrue(de.modernarms.fob.FobAmmo.metalValue(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GUNPOWDER)) == 0, "powder is no metal");
         h.assertTrue(de.modernarms.fob.FobAmmo.put(lvl, 1e6) <= de.modernarms.fob.FobAmmo.capacity(lvl), "no more than the store holds");
         var plan = FobPlan.get(lvl.getServer());
