@@ -95,7 +95,7 @@ public final class BattleLoot {
     }
 
     /** Puts a stack in, topping up a matching one first. */
-    private static void add(List<ItemStack> out, ItemStack st) {
+    static void add(List<ItemStack> out, ItemStack st) {
         for (ItemStack o : out) {
             if (!ItemStack.isSameItemSameComponents(o, st)) continue;
             int move = Math.min(st.getCount(), o.getMaxStackSize() - o.getCount());
@@ -107,7 +107,7 @@ public final class BattleLoot {
     }
 
     /** Free ground at or near {@code near}: an air block on solid ground, close in height to where they fell. */
-    private static BlockPos spot(ServerLevel level, BlockPos near) {
+    static BlockPos spot(ServerLevel level, BlockPos near) {
         for (int r = 0; r <= 4; r++)
             for (int dx = -r; dx <= r; dx++)
                 for (int dz = -r; dz <= r; dz++) {

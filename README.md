@@ -587,6 +587,19 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   Torwache, Kampfstände. **„Entwarnung“** schickt sie zurück, wo sie vorher waren. Bei einem Angriff geht der Alarm
   von selbst los und endet, wenn er abgewehrt ist. Ältere Basen bekommen Sirene und Leuchten mit
   **„Basis nachrüsten: Alarm“** (dabei kommt auch der Asphalt vors Munitionslager).
+* **Aufträge** – am Lagetisch **„Aufträge“**: Jeden Tag gibt es **drei Angebote**, 150–350 Blöcke draußen in
+  irgendeiner Richtung (nie auf dem Meer). Einer läuft zur Zeit, du hast **2 Tage**; das Ziel steht als goldene Raute
+  auf der **Karte**. Der Feind wird erst hingesetzt, wenn jemand bis auf ~100 Blöcke herankommt.
+  * **Söldnertrupp ausheben** – 5–7 Söldner haben sich eingenistet; alle ausschalten.
+  * **Absturzstelle sichern** – ein Versorgungshubschrauber ist abgestürzt (Wrackteile, Feuer, Kiste mit rotem Rauch);
+    die Plünderer vertreiben und zur Kiste gehen. Die Kiste darfst du behalten.
+  * **Piloten bergen** – Söldner halten einen abgeschossenen Piloten fest. Sind die Wachen erledigt, geh zu ihm: Er
+    bekommt eine Pistole, folgt dir und muss **lebend in die Basis**. Danach bleibt er in deinem Trupp. Fällt er, ist
+    der Auftrag gescheitert.
+  * **Lohn:** Smaragde (mehr für größere Trupps und weitere Wege), dazu je nach Auftrag Granaten, Eisen oder Verbände
+    und oft ein **Bauplan**. Abbrechen geht jederzeit; danach gibt es neue Angebote.
+
+  ![Aufträge am Lagetisch](docs/img/missions.png)
 * **Pioniere reparieren die Basis** – was Explosionen, Panzergranaten und Beschuss aus der Basis reißen (Mauern,
   Dächer, Straßen, Glas, Zäune), merkt sich die Basis. Soldaten mit der Rolle **Pionier** gehen hin und **setzen es
   Block für Block wieder ein**, von unten nach oben – während des Alarms nicht, danach sofort. Das Material nehmen sie

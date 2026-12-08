@@ -840,6 +840,7 @@ public final class FobManager {
             t.putBoolean("alarm", FobAlarm.on(level));
             t.putInt("damage", FobRepair.broken(level));
             t.putInt("engineers", FobRepair.engineers(level).size());
+            t.put("missions", Missions.menu(level));
         }
         ListTag list = new ListTag();
         for (FobPlan.Building b : plan.buildings) {
@@ -955,6 +956,17 @@ public final class FobManager {
                             + (de.modernarms.Config.BASE_ATTACKS.get() ? "on" : "off"),
                             Component.translatable("fob.modernarms.intensity." + de.modernarms.Config.BASE_ATTACK_STRENGTH.get().name().toLowerCase(java.util.Locale.ROOT)))
                             .withStyle(ChatFormatting.GOLD), true);
+                }
+                openMenu(p, table);
+                return;
+            }
+            if (id.startsWith("#mission:")) {
+                if ("#mission:abandon".equals(id)) Missions.abandon(p);
+                else if (id.startsWith("#mission:accept:")) {
+                    try {
+                        Missions.accept(p, Integer.parseInt(id.substring(16)));
+                    } catch (NumberFormatException ignored) {
+                    }
                 }
                 openMenu(p, table);
                 return;

@@ -45,6 +45,10 @@ public class FobScreen extends Screen {
     /** Opens the menu, or refreshes it in place (same page) if it is already open. */
     public static void open(BlockPos table, CompoundTag data) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof MissionScreen) {
+            mc.setScreen(new MissionScreen(table, data));
+            return;
+        }
         int page = mc.screen instanceof FobScreen s ? s.page : 0;
         mc.setScreen(new FobScreen(table, data, page));
     }
@@ -123,9 +127,15 @@ public class FobScreen extends Screen {
             boolean alarm = data.getBoolean("alarm");
             Button al = Button.builder(Component.translatable(alarm ? "screen.modernarms.fob.alarm.off" : "screen.modernarms.fob.alarm.on"),
                     b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#alarm")))
-                    .bounds(left + W - 84 - 124, ay + 24, 204, 20)
+                    .bounds(left + W - 84 - 124, ay + 24, 120, 20)
                     .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.modernarms.fob.alarm.tip"))).build();
             addRenderableWidget(al);
+            // the missions page
+            CompoundTag ms = data.getCompound("missions");
+            Button mi = Button.builder(Component.translatable(ms.contains("active") ? "screen.modernarms.fob.missions.busy" : "screen.modernarms.fob.missions"),
+                    b -> Minecraft.getInstance().setScreen(new MissionScreen(table, data)))
+                    .bounds(left + W - 84, ay + 24, 80, 20).build();
+            addRenderableWidget(mi);
         }
         if (pages() > 1) {
             int y = top + perPage() * ROW + 4;

@@ -143,6 +143,8 @@ public class MapIntel extends SavedData {
         }
         BlockPos t = target(p);
         if (t != null) out.add(new MapMarker(MapMarker.Kind.TARGET, t.getX(), t.getZ(), 0f));
+        BlockPos mission = de.modernarms.fob.Missions.activeTarget(sl);
+        if (mission != null) out.add(new MapMarker(MapMarker.Kind.MISSION, mission.getX(), mission.getZ(), 0f));
         return out;
     }
 

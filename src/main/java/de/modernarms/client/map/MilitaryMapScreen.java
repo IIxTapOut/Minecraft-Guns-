@@ -216,6 +216,19 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x - 5, y - 5, x - 4, y + 6, FOE);
                 g.fill(x + 5, y - 5, x + 6, y + 6, FOE);
             }
+            case MISSION -> {
+                // a gold diamond with an exclamation mark
+                for (int i = 0; i <= 7; i++) {
+                    g.fill(x - i, y - 7 + i, x + i + 1, y - 6 + i, INK);
+                    g.fill(x - i, y + 7 - i, x + i + 1, y + 8 - i, INK);
+                }
+                for (int i = 0; i <= 5; i++) {
+                    g.fill(x - i, y - 5 + i, x + i + 1, y - 4 + i, 0xFFE8B030);
+                    g.fill(x - i, y + 5 - i, x + i + 1, y + 6 - i, 0xFFE8B030);
+                }
+                g.fill(x, y - 3, x + 1, y + 2, INK);
+                g.fill(x, y + 3, x + 1, y + 4, INK);
+            }
         }
     }
 

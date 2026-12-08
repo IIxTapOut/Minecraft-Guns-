@@ -1963,6 +1963,9 @@ MANUAL = {
         'Scharfschützen oder in der Zange. Ist ein Angriff abgewehrt, steht eine Beutekiste (roter Rauch) dort, wo die '
         'Angreifer gefallen sind; ihre Gewehre bleiben oft liegen, und herrenlose Fahrzeuge kannst du übernehmen.\n'
         '„ALARM“ am Lagetisch: Sirene, Rundumleuchten, alle Soldaten auf Gefechtsstation.\n'
+        '„Aufträge“ am Lagetisch: jeden Tag drei Angebote 150–350 Blöcke draußen – Söldnertrupp ausheben, '
+        'Absturzstelle sichern, Piloten befreien und lebend zurückbringen. Einer zur Zeit, 2 Tage Zeit, '
+        'Ziel auf der Karte, Lohn in Smaragden (oft mit Bauplan).\n'
         'Pioniere setzen zerstörte Blöcke wieder ein – mit Material aus dem Nachschublager.\n'
         'Generatoren und Tankstellen brauchen Diesel aus dem Tanklager; die Raffinerie im Ostbereich macht Nachschub '
         '(Biomasse in die Beschickungskisten = mehr). Der Schießstand zählt Ringe und Streukreis.',
@@ -1979,6 +1982,9 @@ MANUAL = {
         'spoils crate (red smoke) stands where the attackers fell; their rifles often lie about, and abandoned vehicles '
         'are yours to take.\n'
         '“ALARM” at the table: siren, warning lights, every soldier to his battle station.\n'
+        '“Missions” at the table: three offers a day, 150-350 blocks out – raid a mercenary squad, secure a crash '
+        'site, free a downed pilot and bring them back alive. One at a time, 2 days to do it, the target on the map, '
+        'paid in emeralds (often with a blueprint).\n'
         'Engineers put blown-out blocks back – with material from the depot.\n'
         'Generators and fuel points need diesel from the tank farm; the refinery in the east annex makes more '
         '(biomass in the feed chests = more). The range counts rings and the group.'),
@@ -2401,6 +2407,41 @@ FOB = {
     'screen.modernarms.fob.diesel': ('Diesel: %s / %s L', 'Diesel: %s / %s L'),
     'screen.modernarms.fob.diesel.refinery': ('Diesel: %s / %s L · Raffinerie läuft', 'Diesel: %s / %s L · refinery running'),
     'screen.modernarms.fob.diesel.off': ('Diesel: aus (Einstellungen)', 'Diesel: off (settings)'),
+    'screen.modernarms.fob.missions': ('Aufträge', 'Missions'),
+    'screen.modernarms.fob.missions.busy': ('Auftrag ▶', 'Mission ▶'),
+    'screen.modernarms.missions': ('Aufträge', 'Missions'),
+    'screen.modernarms.missions.title': ('AUFTRÄGE · erledigt: %s', 'MISSIONS · completed: %s'),
+    'screen.modernarms.missions.accept': ('Annehmen', 'Accept'),
+    'screen.modernarms.missions.abandon': ('Abbrechen', 'Abandon'),
+    'screen.modernarms.missions.back': ('Zurück', 'Back'),
+    'screen.modernarms.missions.none': ('Keine Aufträge – morgen gibt es neue.', 'No missions – there will be new ones tomorrow.'),
+    'screen.modernarms.missions.active': ('Laufender Auftrag: %s', 'Mission under way: %s'),
+    'screen.modernarms.missions.where': ('%s Blöcke %s · X %s / Z %s', '%s blocks %s · X %s / Z %s'),
+    'screen.modernarms.missions.enemy': ('Feind: ~%s Söldner', 'Enemy: ~%s mercenaries'),
+    'screen.modernarms.missions.pay': ('Lohn: %s Smaragde', 'Pay: %s emeralds'),
+    'screen.modernarms.missions.pay_bp': ('Lohn: %s Smaragde + Bauplan', 'Pay: %s emeralds + blueprint'),
+    'screen.modernarms.missions.days': ('Zeit: noch %s Tage', 'Time left: %s days'),
+    'screen.modernarms.missions.phase.approach': ('Zum Zielgebiet vorrücken (auf der Karte markiert).', 'Move to the target area (marked on the map).'),
+    'screen.modernarms.missions.phase.fight': ('Feindkontakt – noch %s Gegner.', 'Contact – %s enemies left.'),
+    'screen.modernarms.missions.phase.crate': ('Gebiet frei – zur Kiste am Wrack gehen.', 'Area clear – go to the crate at the wreck.'),
+    'screen.modernarms.missions.phase.free': ('Gebiet frei – zum Piloten gehen und ihn befreien.', 'Area clear – go to the pilot and free them.'),
+    'screen.modernarms.missions.phase.escort': ('Den Piloten lebend in die Basis bringen.', 'Bring the pilot back into the base alive.'),
+    'screen.modernarms.dir.n': ('N', 'N'), 'screen.modernarms.dir.ne': ('NO', 'NE'), 'screen.modernarms.dir.e': ('O', 'E'),
+    'screen.modernarms.dir.se': ('SO', 'SE'), 'screen.modernarms.dir.s': ('S', 'S'), 'screen.modernarms.dir.sw': ('SW', 'SW'),
+    'screen.modernarms.dir.w': ('W', 'W'), 'screen.modernarms.dir.nw': ('NW', 'NW'),
+    'mission.modernarms.camp': ('Söldnertrupp ausheben', 'Raid a mercenary squad'),
+    'mission.modernarms.camp.desc': ('Ein Söldnertrupp hat sich draußen eingenistet. Ausschalten.', 'A mercenary squad has dug in out there. Take it out.'),
+    'mission.modernarms.crash': ('Absturzstelle sichern', 'Secure the crash site'),
+    'mission.modernarms.crash.desc': ('Versorgungshubschrauber abgestürzt – Söldner plündern das Wrack.', 'A supply helicopter went down – mercenaries loot the wreck.'),
+    'mission.modernarms.rescue': ('Piloten bergen', 'Rescue the pilot'),
+    'mission.modernarms.rescue.desc': ('Abgeschossener Pilot in Söldnerhand – befreien, zurückbringen.', 'A downed pilot held by mercenaries – free them, bring them back.'),
+    'entity.modernarms.pilot': ('Pilot', 'Pilot'),
+    'message.modernarms.mission.accepted': ('Auftrag angenommen: %s – Zielgebiet X %s / Z %s (auf der Karte markiert).', 'Mission accepted: %s – target area X %s / Z %s (marked on the map).'),
+    'message.modernarms.mission.done': ('Auftrag erfüllt: %s – %s Smaragde erhalten.', 'Mission complete: %s – %s emeralds received.'),
+    'message.modernarms.mission.freed': ('Pilot befreit! Er folgt dir – bring ihn in die Basis.', 'Pilot freed! They follow you – bring them to the base.'),
+    'message.modernarms.mission.pilot_lost': ('Der Pilot ist gefallen. Auftrag gescheitert.', 'The pilot is dead. Mission failed.'),
+    'message.modernarms.mission.timeout': ('Die Zeit ist abgelaufen. Auftrag gescheitert.', 'Time is up. Mission failed.'),
+    'message.modernarms.mission.abandoned': ('Auftrag abgebrochen.', 'Mission abandoned.'),
     'screen.modernarms.fob.alarm.on': ('ALARM auslösen', 'Sound the ALARM'),
     'screen.modernarms.fob.alarm.off': ('Entwarnung', 'All clear'),
     'screen.modernarms.fob.alarm.tip': ('Sirene, Rundumleuchten und alle Soldaten der Basis auf ihre Gefechtsstationen (Türme, Torwache, Kampfstände). Bei einem Angriff geht der Alarm von selbst los und endet danach.',

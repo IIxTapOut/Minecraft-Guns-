@@ -3200,6 +3200,48 @@ public final class DevAutoTest {
     }
 
     /** Night: an illumination grenade lights up a few vehicles; then an incendiary burning on the ground. */
+    private static final net.minecraft.nbt.CompoundTag[] MENU = new net.minecraft.nbt.CompoundTag[1];
+
+    /** The mission page of the situation table: the offers of the day, then one taken on. */
+    private static void missionScenes() {
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            var d = de.modernarms.fob.Missions.data(lvl);
+            d.offers.clear();
+            d.active = null;
+            int[][] at = {{-180, 140}, {230, -60}, {40, 310}};
+            var types = de.modernarms.fob.Missions.Type.values();
+            for (int i = 0; i < 3; i++) {
+                var m = new de.modernarms.fob.Missions.Mission();
+                m.type = types[i];
+                m.target = new BlockPos(at[i][0], 64, at[i][1]);
+                m.squad = 5 + i;
+                m.emeralds = 18 + 3 * i;
+                m.blueprint = i != 1;
+                d.offers.add(m);
+            }
+            var t = new net.minecraft.nbt.CompoundTag();
+            t.put("missions", de.modernarms.fob.Missions.menu(lvl));
+            MENU[0] = t;
+        }));
+        step(5, mc -> mc.setScreen(new de.modernarms.client.MissionScreen(BlockPos.ZERO, MENU[0])));
+        step(20, mc -> shot(mc, "missions_offers"));
+        step(5, mc -> server(mc, sp -> {
+            de.modernarms.fob.Missions.accept(sp, 2);
+            var t = new net.minecraft.nbt.CompoundTag();
+            t.put("missions", de.modernarms.fob.Missions.menu(sp.serverLevel()));
+            MENU[0] = t;
+        }));
+        step(5, mc -> mc.setScreen(new de.modernarms.client.MissionScreen(BlockPos.ZERO, MENU[0])));
+        step(20, mc -> shot(mc, "missions_active"));
+        step(5, mc -> server(mc, sp -> de.modernarms.fob.Missions.data(sp.serverLevel()).active = null));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void flareScenes() {
         step(20, mc -> {
             mc.options.hideGui = true;
@@ -5416,6 +5458,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("gear2")) {
             kitScenes();
+            return;
+        }
+        if (SCENE.equals("missions")) {
+            missionScenes();
             return;
         }
         if (SCENE.equals("flares")) {

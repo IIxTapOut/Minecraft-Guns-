@@ -23,7 +23,9 @@ public record MapMarker(Kind kind, int x, int z, float yaw) {
         /** A mercenary base still held, and one taken. */
         BASE, BASE_TAKEN,
         /** The target point the player set on the map. */
-        TARGET;
+        TARGET,
+        /** Where the mission taken on at the situation table leads. */
+        MISSION;
 
         public boolean entity() {
             return ordinal() <= ENEMY_VEHICLE.ordinal();

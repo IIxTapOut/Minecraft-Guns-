@@ -188,4 +188,60 @@ public class BaseGameTests {
             h.succeed();
         });
     }
+    private static de.modernarms.fob.Missions.Mission mission(GameTestHelper h, de.modernarms.fob.Missions.Type type, BlockPos rel, int squad, ServerPlayer p) {
+        var m = new de.modernarms.fob.Missions.Mission();
+        m.type = type;
+        m.target = h.absolutePos(rel);
+        m.squad = squad;
+        m.emeralds = 9;
+        m.player = p.getUUID();
+        m.deadline = h.getLevel().getGameTime() + de.modernarms.fob.Missions.TIME;
+        de.modernarms.fob.Missions.data(h.getLevel()).active = m;
+        return m;
+    }
+
+    /** A squad-raid mission: the squad is put there when someone comes near, and once it is down the pay is handed out. */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "mission_camp")
+    public static void campMissionPaysOnceTheSquadIsDown(GameTestHelper h) {
+        ServerPlayer p = player(h, new Vec3(4.5, 2, 1.5));
+        var d = de.modernarms.fob.Missions.data(h.getLevel());
+        var m = mission(h, de.modernarms.fob.Missions.Type.CAMP, new BlockPos(4, 2, 7), 2, p);
+        de.modernarms.fob.Missions.spawn(h.getLevel(), d, m);
+        h.assertTrue(m.spawned && m.members.size() == 2, "the squad stands there: " + m.members);
+        h.runAtTickTime(3, () -> {
+            for (var id : java.util.List.copyOf(m.members))
+                if (h.getLevel().getEntity(id) instanceof MercenaryEntity merc) merc.hurt(h.getLevel().damageSources().playerAttack(p), 1000f);
+        });
+        h.runAtTickTime(10, () -> {
+            h.assertTrue(m.members.isEmpty(), "the fallen are counted: " + m.members);
+            de.modernarms.fob.Missions.update(h.getLevel());
+            h.assertTrue(d.active == null, "the mission is done");
+            h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) >= 9, "paid in emeralds");
+            h.succeed();
+        });
+    }
+
+    /** A rescue: the pilot is a captive until the guards are down, then follows whoever reaches them. */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "mission_rescue")
+    public static void rescuedPilotFollowsTheirRescuer(GameTestHelper h) {
+        ServerPlayer p = player(h, new Vec3(4.5, 2, 3.5));
+        var d = de.modernarms.fob.Missions.data(h.getLevel());
+        var m = mission(h, de.modernarms.fob.Missions.Type.RESCUE, new BlockPos(4, 2, 7), 1, p);
+        de.modernarms.fob.Missions.spawn(h.getLevel(), d, m);
+        var pilot = (de.modernarms.entity.SoldierEntity) h.getLevel().getEntity(m.pilot);
+        h.assertTrue(pilot != null && pilot.isInvulnerable() && pilot.getOwnerUUID() == null, "a captive pilot, nobody's yet");
+        h.runAtTickTime(3, () -> {
+            for (var id : java.util.List.copyOf(m.members))
+                if (h.getLevel().getEntity(id) instanceof MercenaryEntity merc) merc.hurt(h.getLevel().damageSources().playerAttack(p), 1000f);
+        });
+        h.runAtTickTime(10, () -> {
+            p.moveTo(pilot.getX() + 1, pilot.getY(), pilot.getZ());
+            de.modernarms.fob.Missions.update(h.getLevel());
+            h.assertTrue(m.freed && p.getUUID().equals(pilot.getOwnerUUID()) && !pilot.isInvulnerable(), "freed, follows the rescuer");
+            h.assertTrue(d.active == m, "not done until the pilot is in the base");
+            d.active = null;
+            pilot.discard();
+            h.succeed();
+        });
+    }
 }
