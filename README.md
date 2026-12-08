@@ -633,6 +633,28 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
 
   ![Munitionsfabrik](docs/img/fob_factory.png) ![Fertigungsstraßen](docs/img/fob_factory_inside.png)
   ![Munition am Lagetisch](docs/img/fob_factory_table.png)
+* **Feste Verteidigung** (Bau-Menü, vier Gebäude; Stellungen auf eigenen Plätzen am Zaun): Wenn der **Alarm** läuft,
+  kämpfen die Stellungen von selbst – nur gegen Söldner und ihre Fahrzeuge, nur mit freier Schusslinie, und sie
+  halten das Feuer, solange einer von uns (Spieler, Soldat, Dorfbewohner, Golem) im Weg steht. Sie richten keinen
+  Geländeschaden an. Jede Stellung kann auch ein Spieler selbst besetzen.
+  * **MG-Stellungen** (4×, schweres MG, Reichweite 72): auf einer **Feuerplattform** aus HESCO mit Leiter, so dass sie
+    über Mauer und Zaun schießen; gegen Infanterie und ungepanzerte Fahrzeuge. Kosten: 24 Eisen, 48 Bruchstein,
+    8 Redstone, 16 Sand.
+  * **Panzerabwehrstellungen** (2×, Lenkflugkörper, Reichweite 100): ebenfalls erhöht; gegen Fahrzeuge am Boden und
+    gelandete Hubschrauber. Kosten: 24 Eisen, 32 Bruchstein, 8 Redstone, 2 TNT.
+  * **Nahbereichsabwehr** (2×, Schnellfeuerkanone, Reichweite 64, braucht die Stromversorgung): schießt anfliegende
+    **Mörsergranaten, Granaten, Raketen und Bomben** der Söldner in der Luft ab; die Geschosse zerlegen sich selbst.
+    Kosten: 32 Eisen, 48 Bruchstein, 16 Redstone, 8 Quarz, 4 weiße Farbe.
+  * **Flugabwehr-Raketenbatterie** (2×, Reichweite 150, braucht die Stromversorgung): nur gegen **Hubschrauber der
+    Söldner** in der Luft. Kosten: 32 Eisen, 48 Bruchstein, 16 Redstone, 16 Schwarzpulver, 1 Fernrohr.
+
+  Die Stellungen nehmen ihre Munition aus dem **Munitionsvorrat** der Basis (eine Viertelladung = 1 Punkt) und
+  verbrauchen im Einsatz etwas **Diesel** (0,05 l/s). Pioniere flicken sie nach dem Gefecht; eine zerstörte Stellung
+  wird nach einer Minute Ruhe neu aufgebaut (ohne Pioniere nach drei). Sie sind fest verbaut und lassen sich nicht
+  einpacken. Der Lagetisch zeigt, wie viele stehen.
+
+  ![MG-Stellung](docs/img/fob_def_mg.png) ![Panzerabwehrstellung](docs/img/fob_def_at.png)
+  ![Nahbereichsabwehr](docs/img/fob_def_cram.png) ![Flugabwehr-Raketenbatterie](docs/img/fob_def_sam.png)
 * **Schießstand** (Bau-Menü; ebenfalls im Ostbereich): fünf Bahnen von einem überdachten Schützenstand aus,
   **Ringscheiben** auf 10, 25, 50, 75 und 100 m, Entfernungstafeln, Seitenwände und ein Kugelfang aus HESCO, rote
   Flagge, Munitionskiste am Stand. Jeder Treffer auf einer Scheibe wird angezeigt – **Ring, Entfernung, Schuss x/5,

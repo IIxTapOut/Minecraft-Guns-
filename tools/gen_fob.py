@@ -2869,30 +2869,47 @@ DEFENSES = [
     ('mg3', 'defense_mg_1', 'defense_mg', (78, 76), (0, 1)), ('mg4', 'defense_mg_1', 'defense_mg', (123, 76), (0, 1)),
     ('cram1', 'defense_cram_1', 'defense_cram', (32, 52), (-1, 0)), ('cram2', 'defense_cram_1', 'defense_cram', (157, 52), (1, 0)),
     ('sam1', 'defense_sam_1', 'defense_sam', (45, 76), (0, 1)), ('sam2', 'defense_sam_1', 'defense_sam', (145, 76), (0, 1)),
-    ('at1', 'defense_at_1', 'defense_at', (32, 27), (-1, 0)), ('at2', 'defense_at_1', 'defense_at', (157, 27), (1, 0)),
+    ('at1', 'defense_at_1', 'defense_at', (32, 29), (-1, 0)), ('at2', 'defense_at_1', 'defense_at', (157, 29), (1, 0)),
 ]
+
+
+RAISED = {'defense_mg': 3, 'defense_at': 3}
+"""Posts that shoot at the ground stand on a firing platform this high, so they fire over the HESCO and the fence."""
+FACING = {(0, -1): 'north', (0, 1): 'south', (1, 0): 'east', (-1, 0): 'west'}
 
 
 def defense(stage):
     """The pads of one kind of defence post: a 3x3 concrete plate, cleared above, and a ring of sandbags one high
-    round it, open on the side towards the camp (the gunner's way in). The posts themselves are put up by the game."""
+    round it, open on the side towards the camp (the gunner's way in). Posts that shoot at the ground (MG, anti-tank)
+    stand on a firing platform of HESCO baskets three high with a ladder up on the inner side, so they shoot over the
+    wall and the fence. The posts themselves are put up by the game."""
     p = Piece(stage, 7)
-    for (_, st, _, (cx, cz), (ox, oz)) in DEFENSES:
+    for (_, st, t, (cx, cz), (ox, oz)) in DEFENSES:
         if st != stage:
             continue
+        h = RAISED.get(t, 0)
         for x in range(cx - 2, cx + 3):
             for z in range(cz - 2, cz + 3):
-                for y in range(0, 4):
+                for y in range(0, h + 4):
                     p.set(x, y, z, 'air')
                 ring = abs(x - cx) == 2 or abs(z - cz) == 2
+                for y in range(-1, h - 1):
+                    p.set(x, y, z, HESCO if ring else CONC_D)
                 if not ring:
-                    p.set(x, -1, z, CONC_D)
+                    p.set(x, h - 1, z, CONC_D)
                     continue
-                p.set(x, -1, z, M('concrete_plate'))
+                p.set(x, h - 1, z, M('concrete_plate'))
                 # the inner side stays open
                 inner = (x - cx) * ox + (z - cz) * oz == -2
                 if not inner:
-                    p.set(x, 0, z, SANDBAGS)
+                    p.set(x, h, z, SANDBAGS)
+        if h:
+            # the ladder up, on the face towards the camp
+            lx, lz = cx - 3 * ox, cz - 3 * oz
+            for y in range(0, h):
+                p.set(lx, y, lz, 'ladder', {'facing': FACING[(-ox, -oz)]})
+            p.set(lx, h, lz, 'air')
+            p.set(lx, h + 1, lz, 'air')
     return p
 
 
@@ -3077,7 +3094,7 @@ def plan():
                                 [FENCE['x0'], 3, PARK_GATE[1] + 1], [FENCE['x1'], 3, EAST_GATE[1] + 1]],
                      'stations': STATIONS},
            'fuel': {'stage': 'refinery_1', 'feeds': [list(f) for f in FEEDS], 'flares': [[FLARE[0], FLARE_H, FLARE[1]]]},
-           'defenses': [{'id': i, 'stage': st, 'type': t, 'pos': [x, 0, z], 'out': [ox, oz]}
+           'defenses': [{'id': i, 'stage': st, 'type': t, 'pos': [x, RAISED.get(t, 0), z], 'out': [ox, oz]}
                         for (i, st, t, (x, z), (ox, oz)) in DEFENSES],
            'factory': {'stage': 'factory_1', 'feeds': [list(f) for f in FACTORY_FEEDS], 'stack': list(FACTORY_STACK)},
            'power': {'stage': 'power_1', 'generators': [list(g) for g in GENERATORS],

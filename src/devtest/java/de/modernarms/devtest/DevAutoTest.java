@@ -4572,6 +4572,126 @@ public final class DevAutoTest {
         });
     }
 
+    /** The first free block above the ground near the base's height. */
+    private static int ground(ServerLevel lvl, BlockPos at) {
+        lvl.getChunkAt(at);
+        BlockPos.MutableBlockPos p = at.mutable().move(0, 30, 0);
+        while (p.getY() > at.getY() - 30 && lvl.getBlockState(p).getCollisionShape(lvl, p).isEmpty()) p.move(0, -1, 0);
+        return p.getY() + 1;
+    }
+
+    /** The fixed defences: the four posts on their pads, then an attack with the alarm on and the posts at work. */
+    private static void defenceScenes() {
+        step(20, mc -> {
+            mc.options.renderDistance().set(12);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        String[] posts = {"defense_mg_1", "defense_at_1", "defense_cram_1", "defense_sam_1"};
+        for (String b : posts) {
+            step(5, mc -> server(mc, sp -> {
+                sp.setGameMode(GameType.SPECTATOR);
+                de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), b);
+            }));
+            waitFob(b, 25);
+        }
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int put = de.modernarms.fob.FobDefense.place(lvl, true);
+            int[] st = de.modernarms.fob.FobDefense.status(lvl);
+            LOG.info("defence: stages {} put up {} status {}/{}", de.modernarms.fob.FobManager.stages(lvl), put, st[0], st[1]);
+        }));
+        planView("defense_1mg", new int[]{60, 4, 15}, new int[]{55, 1, 10}, 40);
+        planView("defense_2cram", new int[]{38, 4, 57}, new int[]{32, 1, 52}, 30);
+        planView("defense_3sam", new int[]{50, 4, 70}, new int[]{45, 1, 76}, 30);
+        planView("defense_4at", new int[]{38, 6, 35}, new int[]{32, 1, 29}, 30);
+        planView("defense_0air", new int[]{95, 45, 40}, new int[]{95, 0, 10}, 30);
+        // the attack: mercenaries and a jeep before the front, a helicopter over the back, mortar bombs onto the west side
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            de.modernarms.fob.FobAmmo.set(lvl, 300);
+            de.modernarms.fob.FobFuel.set(lvl, 300);
+            de.modernarms.fob.FobAlarm.start(lvl, false, null);
+            // the test world is empty round the base: ground in front of it and to the west to stand on
+            for (int[][] r : new int[][][]{{{35, -35}, {140, -4}}, {{-25, 15}, {23, 40}}})
+                for (int x = r[0][0]; x <= r[1][0]; x++)
+                    for (int z = r[0][1]; z <= r[1][1]; z++)
+                        lvl.setBlock(de.modernarms.fob.FobManager.world(lvl, x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            for (int[] m : new int[][]{{52, 1, -22}, {58, 1, -26}, {62, 1, -20}, {130, 1, -24}}) {
+                var e = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                BlockPos at = de.modernarms.fob.FobManager.world(lvl, m[0], 0, m[2]);
+                int y = ground(lvl, at);
+                e.moveTo(at.getX() + 0.5, y, at.getZ() + 0.5, 0f, 0f);
+                e.setNoAi(true);
+                lvl.addFreshEntity(e);
+            }
+            var jeep = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.JEEP).get().create(lvl);
+            BlockPos jp = de.modernarms.fob.FobManager.world(lvl, -5, 0, 29);
+            int jy = ground(lvl, jp);
+            jeep.moveTo(jp.getX() + 0.5, jy, jp.getZ() + 0.5, 90f, 0f);
+            jeep.initNew();
+            jeep.setFaction(de.modernarms.vehicle.VehicleEntity.MERCENARY);
+            lvl.addFreshEntity(jeep);
+            var heli = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.LITTLE_BIRD).get().create(lvl);
+            BlockPos hp = de.modernarms.fob.FobManager.world(lvl, 45, 40, 150);
+            heli.moveTo(hp.getX() + 0.5, hp.getY(), hp.getZ() + 0.5, 180f, 0f);
+            heli.initNew();
+            heli.setNoGravity(true);
+            heli.setFaction(de.modernarms.vehicle.VehicleEntity.MERCENARY);
+            lvl.addFreshEntity(heli);
+        }));
+        step(30, mc -> {});
+        planView("defense_5mg_fire", new int[]{56, 6, 16}, new int[]{55, 1, -22}, 30);
+        planView("defense_8at_fire", new int[]{38, 6, 32}, new int[]{-5, 1, 29}, 20);
+        for (int k = 0; k < 3; k++)
+            step(15, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                var owner = de.modernarms.registry.ModEntities.MERCENARY.get().create(lvl);
+                BlockPos o = de.modernarms.fob.FobManager.world(lvl, -40, 1, 52);
+                owner.moveTo(o.getX() + 0.5, o.getY() + 2, o.getZ() + 0.5, 0f, 0f);
+                owner.setNoAi(true);
+                owner.setInvulnerable(true);
+                lvl.addFreshEntity(owner);
+                BlockPos a = de.modernarms.fob.FobManager.world(lvl, -15, 45, 50), b = de.modernarms.fob.FobManager.world(lvl, -14, 45, 50);
+                Vec3 east = new Vec3(b.getX() - a.getX(), 0, b.getZ() - a.getZ()).normalize();
+                lvl.addFreshEntity(new de.modernarms.vehicle.ShellEntity(lvl, owner, de.modernarms.vehicle.ShellEntity.Kind.MORTAR_81,
+                        new Vec3(a.getX() + 0.5, a.getY(), a.getZ() + 0.5), east.scale(1.0).add(0, 0.4, 0)));
+            }));
+        planView("defense_6cram_fire", new int[]{40, 3, 60}, new int[]{10, 30, 52}, 12);
+        step(20, mc -> {});
+        planView("defense_7sam_fire", new int[]{46, 3, 68}, new int[]{45, 35, 130}, 30);
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int[] st = de.modernarms.fob.FobDefense.status(lvl);
+            LOG.info("defence after the attack: intercepts {} status {}/{} ammo store {}", de.modernarms.fob.FobDefense.intercepts,
+                    st[0], st[1], de.modernarms.fob.FobAmmo.stock(lvl));
+            for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, sp.getBoundingBox().inflate(300)))
+                LOG.info("  {} health {} ammo {} alive {}", v.type.id, v.getHealth(), v.getAmmo(v.weapons().get(0)), v.isAlive());
+            var mercs = lvl.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, sp.getBoundingBox().inflate(300));
+            LOG.info("  mercenaries left {}", mercs.size());
+        }));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** The base layouts and looks, placed side by side; the helipad base woken so its Little Bird goes up. */
     private static void baseVariantScenes() {
         String[] names = {"mercenary_base_heli", "mercenary_base_shed_desert", "mercenary_base_snow", "mercenary_camp_desert", "mercenary_camp_snow"};
@@ -5628,6 +5748,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("bases")) {
             baseVariantScenes();
+            return;
+        }
+        if (SCENE.equals("defense")) {
+            defenceScenes();
             return;
         }
         if (SCENE.equals("factory")) {
