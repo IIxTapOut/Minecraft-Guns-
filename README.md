@@ -823,7 +823,8 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   Der Lageplan wird mit `cd tools && python3 draw_fob_plan.py` aus denselben Koordinaten gezeichnet wie die Basis.
 
 ## Außenposten
-Kleine befestigte Posten **außerhalb der Basis**, die Diesel und Munition zur Basis schicken.
+Kleine befestigte Posten **außerhalb der Basis**, die Diesel und Munition zur Basis schicken. ([Plan](docs/outpost_plan.png),
+gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordinaten wie der Bau)
 
 * **Bauen:** mit dem **Außenposten-Planer** (Rezept: `P M P` / `P B P` / `P C P` – Papier, Karte, Eisenblock, Kompass).
   Dort hinstellen, wo die Zufahrt hin soll, hineinschauen, **Rechtsklick**: Das Gelände wird vermessen, Grenzen und
