@@ -10,6 +10,12 @@ public final class ClientGunState {
     public static int hitMarker, hitMarkerMax = 6;
     public static boolean hitHeadshot, hitKill;
     public static float spreadVisual;
+    /** Quick attachment menu: the hands fitting (install) or taking off an attachment, and its ticks. */
+    public static int attachTotal, attachLeft;
+    public static String attachType = "";
+    public static boolean attachInstall;
+    /** Ticks the fitted attachment stays drawn after the work, until the server's copy of the gun shows it. */
+    public static int attachHold;
     /** Chosen magnification of the variable scope (2-8x). */
     public static float variableZoom = 4f;
 
@@ -28,10 +34,16 @@ public final class ClientGunState {
         return 1f - Math.max(0f, (reloadLeft - partial)) / reloadTotal;
     }
 
+    public static float attachProgress(float partial) {
+        if (attachTotal <= 0 || attachLeft <= 0) return 0f;
+        return 1f - Math.max(0f, (attachLeft - partial)) / attachTotal;
+    }
+
     public static void reset() {
         aim = prevAim = 0;
         pendingPitch = pendingYaw = 0;
         kick = prevKick = 0;
         reloadTotal = reloadLeft = 0;
+        attachTotal = attachLeft = attachHold = 0;
     }
 }

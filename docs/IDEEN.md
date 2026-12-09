@@ -26,7 +26,9 @@ Tage), L (größeres Projekt). ✔ = umgesetzt.
 
 Ebenfalls schon da: Bundeswehr-Paket (P8, G95, G28, MG5, Panzerfaust 3, Wiesel, Leopard 2A7, Puma), Leucht- und
 Brandgranaten, Tarnanstriche, Schießstand, Munitionsfabrik, Beute nach Angriffen, feste Verteidigung (die auch Monster
-vor der Basis bekämpft) und das Raketensilo mit Marschflugkörper.
+vor der Basis bekämpft), das Raketensilo mit Marschflugkörper und die Menüs mit 3D-Ansicht: Vorschau am
+Fahrzeug-Terminal, Fahrzeug-Konfigurator mit Kamerafahrt, Gebäude-Hologramm aus dem Bau-Menü, Waffenwerkbank mit
+großer Waffe und Probe-Aufsatz, Aufsatz-Schnellmenü mit Anbau-Animation.
 
 ### Nächste Kandidaten
 | Idee | Wert | Aufwand | Warum |
@@ -36,6 +38,9 @@ vor der Basis bekämpft) und das Raketensilo mit Marschflugkörper.
 | **Soldaten mit Rängen und Namen** (5.1) | ★★ | M | Bindung an den eigenen Trupp |
 | **Hubschrauber-Außenlast** (6) | ★★ | M | Verbindet Flugfeld, Fahrzeugpark und Außenposten |
 | **Silo Stufe 2**: zweite Röhre, Zielvorgabe direkt von der Drohne | ★ | M | Mehr aus dem teuersten Gebäude |
+| **Waffen-Lackierungen**, freigeschaltet durch Abschüsse (wie die Tarnanstriche der Fahrzeuge) | ★★ | M | Passt in die neue Waffenwerkbank |
+| **Ausrüstungs-Vorlagen** in der Waffenkammer: Aufsatz-Sets speichern, mit einem Klick wechseln | ★ | S–M | Spart das Umbauen |
+| **Waffe ansehen** per Taste (in der Hand drehen) | ★ | S | Nutzt die Hand-Animationen des Schnellmenüs |
 
 ---
 

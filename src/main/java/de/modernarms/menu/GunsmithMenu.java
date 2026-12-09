@@ -30,11 +30,13 @@ import net.minecraft.world.item.ItemStack;
  * the menu closes; the attachment slots are never returned separately (they live on the gun).
  */
 public class GunsmithMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 256, HEIGHT = 196;
-    public static final int GUN_X = 40, GUN_Y = 42;
-    /** Slot positions in AttachmentSlot order: OPTIC, MUZZLE, UNDERBARREL, MAGAZINE, SIDE. */
-    public static final int[][] ATT_POS = {{40, 18}, {88, 42}, {64, 66}, {40, 66}, {64, 18}};
-    public static final int INV_X = 48, INV_Y = 114;
+    public static final int WIDTH = 340, HEIGHT = 236;
+    /** The big view of the gun (the screen draws it there): x, y, width, height. */
+    public static final int[] VIEW = {8, 18, 206, 108};
+    public static final int GUN_X = 14, GUN_Y = 106;
+    /** Slot positions in AttachmentSlot order: OPTIC, MUZZLE, UNDERBARREL, MAGAZINE, SIDE (round the gun view). */
+    public static final int[][] ATT_POS = {{72, 22}, {192, 62}, {132, 106}, {82, 106}, {132, 22}};
+    public static final int INV_X = 89, INV_Y = 152;
 
     private static final int GUN = 0, ATT0 = 1, INV0 = 1 + ATT_POS.length, INV_END = INV0 + 36;
 

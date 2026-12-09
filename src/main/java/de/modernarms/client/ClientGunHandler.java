@@ -38,6 +38,10 @@ public final class ClientGunHandler {
         return p == null ? null : GunHelper.stats(p.getMainHandItem());
     }
 
+    /** Ticks G is held before the quick attachment menu opens (a shorter tap strips the gun). */
+    private static final int WHEEL_HOLD = 5;
+    private static int stripHeld;
+
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
@@ -56,6 +60,7 @@ public final class ClientGunHandler {
         if (player.getInventory().selected != lastSlot) {
             lastSlot = player.getInventory().selected;
             ClientGunState.reloadLeft = 0;
+            ClientGunState.attachLeft = ClientGunState.attachHold = 0;
             ClientGunState.aim = ClientGunState.prevAim = 0;
         }
 
@@ -63,7 +68,8 @@ public final class ClientGunHandler {
                 && de.modernarms.client.vehicle.VehicleClient.operated() == null;
         boolean reloading = ClientGunState.reloadLeft > 0;
         boolean trigger = usable && mc.options.keyAttack.isDown();
-        boolean aim = usable && mc.options.keyUse.isDown() && !(reloading && st.singleShellReload() == false);
+        boolean aim = usable && mc.options.keyUse.isDown() && !(reloading && st.singleShellReload() == false)
+                && ClientGunState.attachLeft <= 0;
         ClientGunState.aimHeld = aim;
 
         if (trigger != ClientGunState.triggerSent) {
@@ -81,7 +87,15 @@ public final class ClientGunHandler {
         if (de.modernarms.client.vehicle.VehicleClient.operated() == null) { // the driver's keys belong to the vehicle
             while (ModKeys.RELOAD.consumeClick()) if (usable) send(Action.RELOAD, true);
             while (ModKeys.FIRE_MODE.consumeClick()) if (usable) send(Action.FIRE_MODE, true);
-            while (ModKeys.STRIP.consumeClick()) if (usable) send(Action.STRIP_ATTACHMENTS, true);
+            // G: a tap takes every attachment off, holding it opens the quick attachment menu
+            boolean clicked = false;
+            while (ModKeys.STRIP.consumeClick()) clicked = true;
+            if (usable && ModKeys.STRIP.isDown()) {
+                if (++stripHeld == WHEEL_HOLD) AttachmentWheelScreen.open();
+            } else {
+                if (usable && (stripHeld > 0 && stripHeld < WHEEL_HOLD || stripHeld == 0 && clicked)) send(Action.STRIP_ATTACHMENTS, true);
+                stripHeld = 0;
+            }
             while (ModKeys.AMMO_TYPE.consumeClick()) if (usable) send(Action.AMMO_TYPE, true);
             while (ModKeys.FLASHLIGHT.consumeClick()) if (usable) send(Action.FLASHLIGHT, true);
         }
@@ -116,6 +130,11 @@ public final class ClientGunHandler {
         if (ClientGunState.kick < 0.01f) ClientGunState.kick = 0;
 
         if (ClientGunState.reloadLeft > 0) ClientGunState.reloadLeft--;
+        if (ClientGunState.attachLeft > 0) {
+            if (--ClientGunState.attachLeft == 0 && ClientGunState.attachInstall) ClientGunState.attachHold = 12;
+        } else if (ClientGunState.attachHold > 0) {
+            ClientGunState.attachHold--;
+        }
         if (ClientGunState.hitMarker > 0) ClientGunState.hitMarker--;
 
         // visual spread for the dynamic crosshair

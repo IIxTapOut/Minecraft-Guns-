@@ -964,6 +964,80 @@ public final class FobManager {
     }
 
     /** A build order from the menu: checks the table, pays from the inventory (free in creative) and builds. */
+    /** Most blocks a build preview shows (the biggest building has fewer than this once the hidden ones are left out). */
+    public static final int PREVIEW_MAX = 60000;
+
+    /** The build preview: what of this building is not standing yet, sent to the player as a hologram. */
+    public static void previewRequested(ServerPlayer p, BlockPos table, String id) {
+        ServerLevel level = p.serverLevel();
+        if (!level.getBlockState(table).is(de.modernarms.registry.ModBlocks.FOB_COMMAND.get())
+                || p.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(table)) > TABLE_REACH * TABLE_REACH) return;
+        FobPayloads.Preview pv = preview(level, table, id);
+        if (pv != null) de.modernarms.network.ModNetwork.sendTo(p, pv);
+    }
+
+    /**
+     * The blocks this building would set that differ from what stands there now, without the ones buried inside it
+     * (all six sides covered by more of the building), or null if there is no base or no such building.
+     */
+    public static FobPayloads.Preview preview(ServerLevel level, BlockPos table, String id) {
+        Data d = data(level);
+        if (!d.founded) return null;
+        return preview(level, table, id, d.origin, d.rot, d.baseY);
+    }
+
+    /** The same for a base laid out at this origin, turn and height (the tests use it without founding one). */
+    public static FobPayloads.Preview preview(ServerLevel level, BlockPos table, String id, BlockPos origin, Rotation rot, int baseY) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        if (plan.building(id) == null) return null;
+        java.util.Map<Long, BlockState> blocks = new java.util.LinkedHashMap<>();
+        for (String entry : plan.stages.getOrDefault(id, List.of())) {
+            String name = pieceFor(level, entry);
+            if (name == null) continue;
+            FobPiece piece = FobPiece.get(level.getServer(), name);
+            for (int i = 0; i < piece.size(); i++) {
+                int b = i * 4;
+                int px = piece.blocks[b], py = piece.blocks[b + 1], pz = piece.blocks[b + 2];
+                BlockState s = piece.palette[piece.blocks[b + 3]].rotate(rot);
+                long key = BlockPos.asLong(wx(origin, rot, px, pz), baseY + 1 + py, wz(origin, rot, px, pz));
+                if (s.isAir()) blocks.remove(key);
+                else blocks.put(key, s);
+            }
+        }
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        List<long[]> shown = new ArrayList<>();
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE;
+        for (var e : blocks.entrySet()) {
+            m.set(e.getKey());
+            BlockState s = e.getValue();
+            if (level.getBlockState(m) == s) continue;
+            boolean buried = true;
+            for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
+                BlockState n = blocks.get(BlockPos.offset(e.getKey(), dir));
+                if (n == null || !n.isSolidRender(level, m)) {
+                    buried = false;
+                    break;
+                }
+            }
+            if (buried) continue;
+            shown.add(new long[]{e.getKey(), net.minecraft.world.level.block.Block.getId(s)});
+            x0 = Math.min(x0, m.getX());
+            y0 = Math.min(y0, m.getY());
+            z0 = Math.min(z0, m.getZ());
+            if (shown.size() >= PREVIEW_MAX) break;
+        }
+        BlockPos min = shown.isEmpty() ? table : new BlockPos(x0, y0, z0);
+        int[] out = new int[shown.size() * 2];
+        for (int i = 0; i < shown.size(); i++) {
+            m.set(shown.get(i)[0]);
+            int rx = m.getX() - min.getX(), ry = m.getY() - min.getY(), rz = m.getZ() - min.getZ();
+            if (rx > 1023 || ry > 1023 || rz > 1023) continue;
+            out[i * 2] = FobPayloads.Preview.pack(rx, ry, rz);
+            out[i * 2 + 1] = (int) shown.get(i)[1];
+        }
+        return new FobPayloads.Preview(table, id, min, out);
+    }
+
     public static void buildRequested(ServerPlayer p, BlockPos table, String id) {
         ServerLevel level = p.serverLevel();
         if (!level.getBlockState(table).is(de.modernarms.registry.ModBlocks.FOB_COMMAND.get())

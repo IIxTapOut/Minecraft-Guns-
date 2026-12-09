@@ -492,6 +492,12 @@ public class VehicleEntity extends Entity {
 
     public int upgrades() { return entityData.get(UPGRADES); }
 
+    /**
+     * For a vehicle that only exists to be looked at (the terminal's 3D view, the configurator's numbers): shows it
+     * with these kits fitted. Never used on a vehicle in the world.
+     */
+    public void previewUpgrades(int mask) { entityData.set(UPGRADES, mask); }
+
     /** The paint scheme it wears. */
     public Camo camo() { return Camo.of(entityData.get(PAINT)); }
 

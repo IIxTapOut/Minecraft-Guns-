@@ -265,13 +265,27 @@ Granaten, Sanitätskästen, Schutzausrüstung, AP-Munition und Baupläne.
 
 ## Waffenwerkbank
 Rezept: `I I I` / `B W B` / `B _ B` (Eisen, Bretter, Werkbank in der Mitte).
-Rechtsklick öffnet die Werkbank: Waffe in den mittleren Platz legen, dann Aufsätze in die
+Rechtsklick öffnet die Werkbank: Waffe in den gelben Platz legen, dann Aufsätze in die
 Plätze Optik, Mündung, Unterlauf, Magazin und Seitenschiene legen oder herausnehmen.
-Daneben siehst du live, wie sich Schaden, Rückstoß, Streuung, Zoom, Magazin und Nachladezeit ändern
-(grün = besser, rot = schlechter). Plätze, die die Waffe nicht hat, sind gesperrt.
+* Die Waffe steht **groß in der Mitte** und schwenkt leicht hin und her (mit der Maus ziehen dreht sie). Dünne
+  Linien führen von jedem Platz zu der Stelle an der Waffe, wo der Aufsatz sitzt.
+* Zeigst du auf einen Platz oder auf einen Aufsatz im Inventar, **zoomt** die Ansicht auf diese Stelle, der Aufsatz
+  sitzt **zur Probe** schon auf der Waffe, und rechts siehst du, **was er ändern würde**, bevor du ihn einbaust:
+  Wert und Balken grün = besser, rot = schlechter. Sonst vergleichen die Werte die Waffe mit und ohne Aufsätze.
+* Plätze, die die Waffe nicht hat, sind gesperrt.
 
-Aufsätze lassen sich weiterhin auch ins Handwerksraster legen (**Waffe + Aufsatz**), mit **G**
-nimmst du alle ab.
+  ![Waffenwerkbank](docs/img/gunsmith_3d.png) ![Vordergriff zur Probe](docs/img/gunsmith_try.png)
+
+Aufsätze lassen sich weiterhin auch ins Handwerksraster legen (**Waffe + Aufsatz**).
+
+**Schnellmenü (G halten):** Mit einer Waffe in der Hand öffnet langes Drücken auf **G** einen Ring mit allem, was
+gerade geht: passende Aufsätze aus dem Inventar anbauen (ersetzt, was auf dem Platz sitzt – der alte kommt ins
+Inventar), angebaute abnehmen, alle abnehmen. Darauf zeigen und **G loslassen** (oder klicken). Dann sieht man die
+Hände: Die Waffe dreht sich etwas zur Seite, die freie Hand holt den Aufsatz von unten, setzt ihn an und schiebt ihn
+auf (gut eine Sekunde, abnehmen etwas kürzer). So lange schießt und zielt die Waffe nicht; Waffe wechseln bricht ab.
+**G kurz tippen** nimmt wie bisher alle Aufsätze auf einmal ab.
+
+  ![Schnellmenü](docs/img/attach_wheel.png) ![Anbauen](docs/img/attach_hands.png)
 
 ## Aufsätze
 Pro Platz ist nur ein Aufsatz möglich, die Waffe muss den Platz unterstützen (Tooltip mit Shift).
@@ -472,6 +486,11 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
 * **Bau-Menü am Lagetisch** (Rechtsklick): alle Gebäude des Masterplans mit Beschreibung und Materialkosten –
   was du dabeihast grün, was fehlt rot. Bezahlt wird aus dem Inventar (im Kreativmodus kostenlos), das Gebäude steht
   **sofort** auf seinem Bauplatz. Gebaute Gebäude sind markiert.
+  * **Ansehen:** zeigt ein Gebäude, bevor du es baust. Die Kamera fliegt hoch über den Bauplatz und kreist darüber,
+    das Gebäude steht dort als leuchtendes, durchsichtiges **Hologramm** – nur was noch fehlt (bei einem stehenden
+    Gebäude also die zerstörten Teile). Ziehen dreht, Mausrad zoomt, „Bauen“ baut es gleich von dort aus.
+
+    ![Vorschau der Unterkunft als Hologramm](docs/img/build_preview.png)
   * **Erneuern:** Ein stehendes Gebäude lässt sich für die **halben Kosten** neu aufbauen – das repariert Schäden
     (z. B. nach einem Angriff) und bringt es nach einem Mod-Update auf den neuesten Plan (so bekommt etwa ein altes
     Munitionslager den neuen Look). Was in Kisten und Fässern liegt, bleibt erhalten. Geht nur für die oberste
@@ -545,8 +564,16 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     kommen auf die großen Abstellflächen. Ist kein passender Platz frei, wird nichts gebaut und nichts bezahlt.
     **Boote** (Patrouillenboot, Landungsboot) baut das Terminal der Fahrzeughalle auch – sie werden **verladen** und
     landen im Inventar, damit die Basis nicht am Wasser liegen muss. Rechtsklick auf Wasser setzt sie ab.
-    Reiter **Aufrüsten**: die Fahrzeuge auf den Plätzen dieses Terminals mit allen passenden Upgrades – eingebaut
-    wird der Bausatz aus dem Inventar oder, falls keiner dabei ist, direkt dessen Teile.
+    Neben der Liste dreht sich das Fahrzeug unter dem Mauszeiger (oder das angeklickte) **in 3D**, mit Hülle,
+    Panzerung, Tempo, Tank, Plätzen und Waffen; mit der Maus ziehen dreht es.
+
+    Reiter **Aufrüsten** – der **Konfigurator**: Die Kamera fliegt zum Fahrzeug auf seinem Platz und kreist darum
+    (ziehen dreht, Mausrad ändert den Abstand), links stehen die Bausätze, die passen. Zeigst du auf einen, leuchtet er
+    als **Geist** am Fahrzeug, und rechts zeigen Balken, was er ändert: Hülle, Panzerung, Splitterschutz, Tempo und
+    Tank (grün besser, rot schlechter), darunter, was er sonst kann. Eingebaut wird der Bausatz aus dem Inventar oder,
+    falls keiner dabei ist, direkt dessen Teile. Mit `<` `>` geht es zum nächsten Fahrzeug, die Kamera gleitet hinüber.
+
+    ![Terminal mit 3D-Vorschau](docs/img/workshop_3d.png) ![Konfigurator: Reaktivpanzerung als Geist](docs/img/workshop_config.png)
 * **Versorgung in der Basis** – ein Fahrzeug, das **stillsteht** (Motor darf laufen), wird an diesen Plätzen alle
   2 Sekunden versorgt; wer drinsitzt, sieht in der Statuszeile, was gerade passiert, mit Hülle und Tank in Prozent:
   * **Fahrzeughalle** (Hallenplätze): **Reparieren** (5 % pro Takt),
@@ -1572,7 +1599,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 210 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 212 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1605,4 +1632,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=sizes` alle Luftfahrzeuge neben Jeep, Schützenpanzer und Kampfpanzer (von der Seite und von oben), `-Pscene=reload` Wiederladepresse, Hülsenhaufen und Pressen,
   `-Pscene=sights` die Ego-Sicht jedes Fahrzeugs mit eigener Turmsicht (inkl. Zoom und Turmschwenk),
   `-Pscene=defense` die festen Stellungen im Gefecht, `-Pscene=silo` das Raketensilo: Vorfeld, Leitstand, Startpult,
-  der Start mit offenem Deckel, der Flug und der Einschlag 450 Blöcke weiter.
+  der Start mit offenem Deckel, der Flug und der Einschlag 450 Blöcke weiter, `-Pscene=showroom` das Fahrzeug-Terminal
+  mit 3D-Vorschau und Konfigurator, ein Gebäude als Hologramm, die Waffenwerkbank und das Aufsatz-Schnellmenü.

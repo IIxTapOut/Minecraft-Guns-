@@ -23,6 +23,10 @@ public final class ModNetwork {
                 GunServerHandler.handleAction(sp, p.action(), p.state());
             }
         });
+        r.playToServer(AttachPayloads.Order.TYPE, AttachPayloads.Order.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) GunServerHandler.attachOrder(sp, p.attachment(), p.install());
+        });
+        r.playToClient(AttachPayloads.Work.TYPE, AttachPayloads.Work.CODEC, (p, ctx) -> ClientPacketHandler.attachWork(p));
         r.playToServer(VehicleActionPayload.TYPE, VehicleActionPayload.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) VehicleActionPayload.handle(sp, p);
         });
@@ -57,6 +61,11 @@ public final class ModNetwork {
         r.playToServer(de.modernarms.fob.FobPayloads.Build.TYPE, de.modernarms.fob.FobPayloads.Build.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) de.modernarms.fob.FobManager.buildRequested(sp, p.table(), p.id());
         });
+        r.playToServer(de.modernarms.fob.FobPayloads.PreviewRequest.TYPE, de.modernarms.fob.FobPayloads.PreviewRequest.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) de.modernarms.fob.FobManager.previewRequested(sp, p.table(), p.id());
+        });
+        r.playToClient(de.modernarms.fob.FobPayloads.Preview.TYPE, de.modernarms.fob.FobPayloads.Preview.CODEC,
+                (p, ctx) -> de.modernarms.client.ui.BuildPreviewScreen.received(p));
         r.playToServer(de.modernarms.fob.VehicleWorkshop.Action.TYPE, de.modernarms.fob.VehicleWorkshop.Action.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) de.modernarms.fob.VehicleWorkshop.handle(sp, p);
         });

@@ -6,6 +6,7 @@ import de.modernarms.attachment.AttachmentType;
 import de.modernarms.entity.BulletDamageSource;
 import de.modernarms.entity.BulletEntity;
 import de.modernarms.item.AmmoItem;
+import de.modernarms.item.AttachmentItem;
 import de.modernarms.network.GunActionPayload;
 import de.modernarms.network.RecoilPayload;
 import de.modernarms.network.ReloadStatePayload;
@@ -68,6 +69,14 @@ public final class GunServerHandler {
 
         boolean reloading() {
             return reloadLeft > 0;
+        }
+
+        /** Quick attachment menu: ticks of hand work left, and what is being fitted or taken off. */
+        int attachLeft;
+        AttachmentType attachType;
+        boolean attachInstall;
+        boolean attaching() {
+            return attachLeft > 0;
         }
     }
 
@@ -137,6 +146,7 @@ public final class GunServerHandler {
 
         if (st == null || sp.isSpectator()) {
             if (s.reloading()) cancelReload(sp, s);
+            if (s.attaching()) cancelAttach(sp, s);
             s.pendingPress = false;
             s.burstLeft = 0;
             s.aimTicks = 0;
@@ -148,6 +158,7 @@ public final class GunServerHandler {
         if (slot != s.lastSlot || stack.getItem() != s.lastItem) {
             // swapped weapon: cancel reload, short draw time
             if (s.reloading()) cancelReload(sp, s);
+            if (s.attaching()) cancelAttach(sp, s);
             s.cooldown = Math.max(s.cooldown, st.gunClass() == GunClass.PISTOL ? 4 : 8);
             s.aimTicks = 0;
             s.burstLeft = 0;
@@ -171,6 +182,14 @@ public final class GunServerHandler {
             }
         }
 
+        if (s.attaching()) {
+            // hands busy on the gun: no shooting until the attachment is on (or off)
+            s.pendingPress = false;
+            s.burstLeft = 0;
+            if (--s.attachLeft == 0) finishAttach(sp, s, stack, st);
+            if (s.cooldown < 0) s.cooldown = 0;
+            return;
+        }
         if (s.reloading()) {
             if (s.pendingPress && st.singleShellReload() && d.ammo() > 0) {
                 cancelReload(sp, s); // shotgun: shooting interrupts shell-by-shell loading
@@ -625,6 +644,94 @@ public final class GunServerHandler {
     }
 
     // ------------------------------------------------------------------ attachments
+
+    // ------------------------------------------------------------------ quick attachment menu
+
+    /** Ticks it takes to fit an attachment by hand, and to take one off. */
+    public static final int ATTACH_TICKS = 26, DETACH_TICKS = 18;
+
+    /** True while the hands are fitting or taking off an attachment (for the tests). */
+    public static boolean attaching(ServerPlayer sp) {
+        return state(sp).attaching();
+    }
+
+    /**
+     * Fit an attachment from the inventory to the gun in hand (whatever is in that slot comes off into the inventory),
+     * or take one off. Takes a moment of hand work, during which the gun cannot fire; "*" takes all of them off at once.
+     */
+    public static void attachOrder(ServerPlayer sp, String id, boolean install) {
+        ShooterState s = state(sp);
+        ItemStack stack = sp.getMainHandItem();
+        GunStats st = GunHelper.stats(stack);
+        if (st == null || s.attaching() || sp.isSpectator()) return;
+        if (sp.getVehicle() instanceof de.modernarms.vehicle.VehicleEntity v && v.getControllingPassenger() == sp) return;
+        if ("*".equals(id)) {
+            stripAttachments(sp, s, stack, st);
+            return;
+        }
+        AttachmentType t = null;
+        for (AttachmentType a : AttachmentType.values()) if (a.id().equals(id)) t = a;
+        if (t == null || !t.fits(st)) return;
+        GunData d = GunHelper.data(stack);
+        if (install ? d.has(t) || !carries(sp, t) : !d.has(t)) return;
+        if (s.reloading()) cancelReload(sp, s);
+        s.attachLeft = install ? ATTACH_TICKS : DETACH_TICKS;
+        s.attachType = t;
+        s.attachInstall = install;
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), ModSounds.ATTACH.get(), SoundSource.PLAYERS, 0.35f, 0.7f);
+        de.modernarms.network.ModNetwork.sendTo(sp, new de.modernarms.network.AttachPayloads.Work(s.attachLeft, t.id(), install));
+    }
+
+    private static boolean carries(ServerPlayer sp, AttachmentType t) {
+        if (sp.getAbilities().instabuild) return true;
+        for (ItemStack it : sp.getInventory().items) if (it.getItem() instanceof AttachmentItem a && a.type() == t) return true;
+        return false;
+    }
+
+    private static void cancelAttach(ServerPlayer sp, ShooterState s) {
+        s.attachLeft = 0;
+        s.attachType = null;
+        de.modernarms.network.ModNetwork.sendTo(sp, new de.modernarms.network.AttachPayloads.Work(0, "", false));
+    }
+
+    private static void finishAttach(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st) {
+        AttachmentType t = s.attachType;
+        s.attachType = null;
+        if (t == null) return;
+        GunData d = GunHelper.data(stack);
+        GunData nd;
+        if (s.attachInstall) {
+            if (d.has(t) || !carries(sp, t)) return;
+            if (!sp.getAbilities().instabuild) {
+                for (ItemStack it : sp.getInventory().items) {
+                    if (it.getItem() instanceof AttachmentItem a && a.type() == t) {
+                        it.shrink(1);
+                        break;
+                    }
+                }
+            }
+            AttachmentType old = d.inSlot(t.slot());
+            if (old != null) give(sp, new ItemStack(ModItems.ATTACHMENTS.get(old).get()));
+            nd = d.withAttachment(t);
+        } else {
+            if (!d.has(t)) return;
+            nd = d.withoutAttachments();
+            for (AttachmentType a : d.attachments()) if (a != t) nd = nd.withAttachment(a);
+            give(sp, new ItemStack(ModItems.ATTACHMENTS.get(t).get()));
+        }
+        int cap = GunHelper.capacity(st, nd);
+        if (nd.ammo() > cap) {
+            int excess = nd.ammo() - cap;
+            nd = nd.withAmmo(cap);
+            if (!infiniteAmmo(sp)) give(sp, new ItemStack(ModItems.ammo(st.caliber(), d.ammoKind()), excess));
+        }
+        GunHelper.setData(stack, nd);
+        play(sp, ModSounds.ATTACH.get());
+    }
+
+    private static void give(ServerPlayer sp, ItemStack st) {
+        if (!sp.getInventory().add(st)) sp.drop(st, false);
+    }
 
     private static void stripAttachments(ServerPlayer sp, ShooterState s, ItemStack stack, GunStats st) {
         GunData d = GunHelper.data(stack);

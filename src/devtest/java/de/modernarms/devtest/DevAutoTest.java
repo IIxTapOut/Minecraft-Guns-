@@ -4499,6 +4499,164 @@ public final class DevAutoTest {
      * control room and the missile through the blast window, the fire control on the console, then a launch - the
      * door, ignition, lift-off, the climb, the cruise with the wings out - and the strike 450 blocks away from close by.
      */
+    /**
+     * The menus with 3D views: the vehicle terminal (a vehicle turning beside the build list, the configurator flying
+     * out to a tank on its bay with a kit tried on), the build preview (a building as a hologram, seen from the air),
+     * the gunsmith (the gun large, an attachment tried on) and the quick attachment menu with the hands fitting one.
+     */
+    /** A screenshot without the toasts (recipes, advancements) that the items given in the scene bring up. */
+    private static void clean(int wait, String name) {
+        step(Math.max(1, wait - 3), mc -> mc.getToasts().clear());
+        step(3, mc -> {
+            mc.getToasts().clear();
+            shot(mc, name);
+        });
+    }
+
+    private static void showroomScenes() {
+        step(20, mc -> {
+            mc.options.renderDistance().set(10);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        for (String b : new String[]{"motor_pool_1", "motor_pool_2"}) {
+            step(5, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), b)));
+            waitFob(b, 20);
+        }
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var t : new de.modernarms.vehicle.VehicleType[]{de.modernarms.vehicle.VehicleType.TANK,
+                    de.modernarms.vehicle.VehicleType.JEEP, de.modernarms.vehicle.VehicleType.MRAP})
+                LOG.info("showroom: rolled out {}: {}", t, de.modernarms.fob.VehicleWorkshop.rollOut(lvl, t) != null);
+        }));
+        // the vehicle terminal
+        step(20, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.setGameMode(GameType.SURVIVAL);
+            BlockPos term = de.modernarms.fob.FobManager.world(lvl, 40, 0, 16);
+            BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 40, 0, 19);
+            look(sp, stand.getX() + 0.5, stand.getY() + 1.6, stand.getZ() + 0.5, term.getX() + 0.5, term.getY() + 0.5, term.getZ() + 0.5);
+            sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 64));
+            sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.REDSTONE, 16));
+            de.modernarms.fob.VehicleWorkshop.open(sp, term);
+        }));
+        step(5, mc -> mc.options.hideGui = false);
+        clean(30, "showroom_1build");
+        step(2, mc -> de.modernarms.client.WorkshopScreen.point(3));
+        clean(25, "showroom_2build");
+        step(2, mc -> de.modernarms.client.WorkshopScreen.showTab(1));
+        clean(40, "showroom_3config");
+        step(2, mc -> de.modernarms.client.WorkshopScreen.point(0));
+        clean(20, "showroom_4try");
+        step(2, mc -> de.modernarms.client.WorkshopScreen.point(1));
+        clean(20, "showroom_4try2");
+        step(2, mc -> de.modernarms.client.ui.ShowroomCamera.drag(-160, 10));
+        clean(20, "showroom_4try3");
+        step(5, mc -> mc.setScreen(null));
+        clean(25, "showroom_4back");
+        // the build preview: the barracks as a hologram where they will stand
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var pv = de.modernarms.fob.FobManager.preview(lvl, sp.blockPosition(), "barracks_1");
+            LOG.info("showroom: preview of the barracks: {} blocks", pv == null ? -1 : pv.blocks().length / 2);
+            if (pv == null) return;
+            net.minecraft.nbt.CompoundTag row = new net.minecraft.nbt.CompoundTag();
+            row.putString("id", "barracks_1");
+            row.putString("name", "barracks");
+            row.putInt("state", 1);
+            net.minecraft.nbt.ListTag cost = new net.minecraft.nbt.ListTag();
+            for (String[] c : new String[][]{{"minecraft:cobblestone", "192"}, {"minecraft:oak_planks", "96"}, {"minecraft:iron_ingot", "16"}}) {
+                net.minecraft.nbt.CompoundTag ct = new net.minecraft.nbt.CompoundTag();
+                ct.putString("item", c[0]);
+                ct.putInt("n", Integer.parseInt(c[1]));
+                cost.add(ct);
+            }
+            row.put("cost", cost);
+            mc.execute(() -> de.modernarms.client.ui.BuildPreviewScreen.show(pv, row, null));
+        }));
+        clean(50, "showroom_5preview");
+        step(2, mc -> de.modernarms.client.ui.ShowroomCamera.drag(150, 15));
+        clean(30, "showroom_6preview");
+        step(5, mc -> mc.setScreen(null));
+        step(25, mc -> {});
+        // the gunsmith
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.setGameMode(GameType.CREATIVE);
+            BlockPos at = sp.blockPosition().north(2);
+            lvl.setBlock(at, de.modernarms.registry.ModBlocks.GUNSMITH_TABLE.get().defaultBlockState(), 3);
+            sp.openMenu(lvl.getBlockState(at).getMenuProvider(lvl, at));
+            ItemStack gun = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(de.modernarms.ModernArms.id("m4a1")));
+            GunHelper.setData(gun, GunHelper.data(gun).withoutAttachments()
+                    .withAttachment(de.modernarms.attachment.AttachmentType.ACOG)
+                    .withAttachment(de.modernarms.attachment.AttachmentType.SUPPRESSOR));
+            sp.containerMenu.getSlot(0).set(gun);
+            for (var t : new de.modernarms.attachment.AttachmentType[]{de.modernarms.attachment.AttachmentType.LASER,
+                    de.modernarms.attachment.AttachmentType.GRIP, de.modernarms.attachment.AttachmentType.EXTENDED_MAG,
+                    de.modernarms.attachment.AttachmentType.RED_DOT})
+                sp.getInventory().add(new ItemStack(de.modernarms.registry.ModItems.ATTACHMENTS.get(t).get()));
+            sp.containerMenu.broadcastChanges();
+        }));
+        clean(30, "showroom_7gunsmith");
+        step(2, mc -> de.modernarms.client.GunsmithScreen.showcase = de.modernarms.attachment.AttachmentType.GRIP);
+        clean(20, "showroom_8try");
+        step(2, mc -> de.modernarms.client.GunsmithScreen.showcase = de.modernarms.attachment.AttachmentType.LASER);
+        clean(20, "showroom_8try2");
+        step(2, mc -> {
+            de.modernarms.client.GunsmithScreen.showcase = null;
+            server(mc, sp -> {
+                ItemStack gun = sp.containerMenu.getSlot(0).getItem().copy();
+                sp.containerMenu.getSlot(0).set(ItemStack.EMPTY);
+                sp.closeContainer();
+                sp.getInventory().setItem(0, gun);
+                sp.getInventory().selected = 0;
+                sp.setGameMode(GameType.SURVIVAL);
+            });
+        });
+        // the quick attachment menu, then the hands fitting the laser
+        step(20, mc -> {
+            select(mc, 0);
+            mc.player.setXRot(10f);
+        });
+        step(5, mc -> {
+            de.modernarms.client.AttachmentWheelScreen.forced = 0;
+            de.modernarms.client.AttachmentWheelScreen.open();
+        });
+        clean(10, "showroom_9wheel");
+        step(2, mc -> {
+            de.modernarms.client.AttachmentWheelScreen.forced = -1;
+            mc.setScreen(null);
+            server(mc, sp -> de.modernarms.gun.GunServerHandler.attachOrder(sp, "laser", true));
+        });
+        for (int t : new int[]{5, 9, 13, 18, 30}) step(t == 5 ? 5 : t == 30 ? 12 : 4, mc -> {
+            mc.getToasts().clear();
+            shot(mc, "showroom_10attach" + t);
+        });
+        step(5, mc -> server(mc, sp -> LOG.info("showroom: laser fitted: {}",
+                GunHelper.data(sp.getMainHandItem()).has(de.modernarms.attachment.AttachmentType.LASER))));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void siloScenes() {
         int[] tgt = new int[2];
         step(20, mc -> {
@@ -5956,6 +6114,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("silo")) {
             siloScenes();
+            return;
+        }
+        if (SCENE.equals("showroom")) {
+            showroomScenes();
             return;
         }
         if (SCENE.equals("missions")) {

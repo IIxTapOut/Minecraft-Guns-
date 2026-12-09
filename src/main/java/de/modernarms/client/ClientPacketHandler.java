@@ -28,6 +28,14 @@ public final class ClientPacketHandler {
         BulletHoles.add(p);
     }
 
+    public static void attachWork(de.modernarms.network.AttachPayloads.Work p) {
+        ClientGunState.attachTotal = p.ticks();
+        ClientGunState.attachLeft = p.ticks();
+        ClientGunState.attachType = p.attachment();
+        ClientGunState.attachInstall = p.install();
+        ClientGunState.attachHold = 0;
+    }
+
     public static void reload(ReloadStatePayload p) {
         ClientGunState.reloadTotal = p.totalTicks();
         ClientGunState.reloadLeft = p.totalTicks();

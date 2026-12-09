@@ -27,6 +27,43 @@ public final class FobPayloads {
         }
     }
 
+    /** Client to server: show me this building where it would stand (the build preview). */
+    public record PreviewRequest(BlockPos table, String id) implements CustomPacketPayload {
+        public static final Type<PreviewRequest> TYPE = new Type<>(ModernArms.id("fob_preview_request"));
+        public static final StreamCodec<ByteBuf, PreviewRequest> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, PreviewRequest::table, ByteBufCodecs.STRING_UTF8, PreviewRequest::id, PreviewRequest::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Server to client: the blocks of a building that are not standing yet, as a hologram. {@code blocks} holds two
+     * ints per block: the position relative to {@code min} (x | y << 10 | z << 20) and the block state id.
+     */
+    public record Preview(BlockPos table, String id, BlockPos min, int[] blocks) implements CustomPacketPayload {
+        public static final Type<Preview> TYPE = new Type<>(ModernArms.id("fob_preview"));
+        public static final StreamCodec<net.minecraft.network.FriendlyByteBuf, Preview> CODEC = StreamCodec.of(
+                (buf, v) -> {
+                    buf.writeBlockPos(v.table);
+                    buf.writeUtf(v.id);
+                    buf.writeBlockPos(v.min);
+                    buf.writeVarIntArray(v.blocks);
+                },
+                buf -> new Preview(buf.readBlockPos(), buf.readUtf(), buf.readBlockPos(), buf.readVarIntArray()));
+
+        public static int pack(int x, int y, int z) {
+            return x | y << 10 | z << 20;
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** Client to server: build this building (paid from the inventory). */
     public record Build(BlockPos table, String id) implements CustomPacketPayload {
         public static final Type<Build> TYPE = new Type<>(ModernArms.id("fob_build"));

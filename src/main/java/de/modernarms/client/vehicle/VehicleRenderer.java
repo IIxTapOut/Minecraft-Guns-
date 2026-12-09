@@ -74,6 +74,16 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
 
     private record Toggle(ModelPart part, Predicate<VehicleEntity> visible) {}
 
+    /** Each upgrade part with the parts it hangs from (root first, the part itself last), for drawing it on its own. */
+    private final Map<String, List<ModelPart>> chains = new HashMap<>();
+
+    /**
+     * The configurator's "try it on": this vehicle (entity id) is drawn with this upgrade's parts as a see-through
+     * ghost while it is not fitted. -1: none.
+     */
+    public static int ghostEntity = -1;
+    public static VehicleUpgrade ghostUpgrade;
+
     /** side: -1 left track, 1 right track, 0 wheeled (steer = front wheel). */
     private record Wheel(ModelPart part, int side, boolean steer) {}
 
@@ -95,6 +105,13 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             for (String seg : path.split("/")) p = p.getChild(seg);
             String name = path.substring(path.lastIndexOf('/') + 1);
             byName.put(name, p);
+            if (name.startsWith("upg_")) {
+                List<ModelPart> chain = new ArrayList<>();
+                chain.add(root);
+                ModelPart q = root;
+                for (String seg : path.split("/")) chain.add(q = q.getChild(seg));
+                chains.put(name, chain);
+            }
             boolean top = path.indexOf('/') < 0;
             if (name.startsWith("pitch_")) pitchParts.add(p);
             if (top && name.startsWith("wheel_")) {
@@ -268,6 +285,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
         light = cockpitLight(v, light);
         ResourceLocation tex = getTextureLocation(v);
         root.render(pose, buffers.getBuffer(RenderType.entityCutout(tex)), light, overlay);
+        if (v.getId() == ghostEntity && ghostUpgrade != null && ghostUpgrade.type == type && !v.has(ghostUpgrade))
+            renderGhost(v, ghostUpgrade, pose, buffers, tex, pt);
         if (burner != null && burner.visible)
             burner.render(pose, buffers.getBuffer(RenderType.eyes(tex)), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay);
         pose.popPose();
@@ -278,6 +297,33 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             pose.popPose();
         }
         super.render(v, entityYaw, pt, pose, buffers, light);
+    }
+
+    /** An upgrade that is not fitted yet, as a pulsing see-through ghost in its place on the model. */
+    private void renderGhost(VehicleEntity v, VehicleUpgrade u, PoseStack pose, MultiBufferSource buffers, ResourceLocation tex, float pt) {
+        float pulse = 0.5f + 0.5f * Mth.sin((v.tickCount + pt) * 0.18f);
+        int color = (150 << 24) | 0x9FE6FF;
+        // a see-through copy of the part, and a glow over it that comes and goes
+        int g = (int) (40 + 70 * pulse), glow = 0xFF000000 | (g / 3) << 16 | g << 8 | Math.min(255, g + 30);
+        int full = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+        // one buffer at a time: asking for the second one finishes the first
+        ghostPass(u, pose, buffers.getBuffer(RenderType.entityTranslucent(tex)), full, color);
+        ghostPass(u, pose, buffers.getBuffer(RenderType.eyes(tex)), full, glow);
+    }
+
+    private void ghostPass(VehicleUpgrade u, PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer buf, int light, int color) {
+        for (String name : u.parts) {
+            List<ModelPart> chain = chains.get(name);
+            if (chain == null) continue;
+            pose.pushPose();
+            for (int i = 0; i < chain.size() - 1; i++) chain.get(i).translateAndRotate(pose);
+            ModelPart part = chain.getLast();
+            boolean was = part.visible;
+            part.visible = true;
+            part.render(pose, buf, light, OverlayTexture.NO_OVERLAY, color);
+            part.visible = was;
+            pose.popPose();
+        }
     }
 
     /** Dim interior lighting: seen from a seat inside, the cockpit and the instruments never go fully dark. */

@@ -94,27 +94,46 @@ public final class GunArmsRenderer {
         ItemDisplayContext ctx = right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
         GunData data = GunHelper.data(main);
 
+        // quick attachment menu: the gun is drawn as it will be (or as it is once the attachment is off)
+        float ap = ClientGunState.attachProgress(partial);
+        AttachmentType att = ap > 0f || ClientGunState.attachHold > 0 ? attachment(ClientGunState.attachType) : null;
+        ItemStack shown = main;
+        if (att != null) {
+            boolean on = ClientGunState.attachInstall && (ap <= 0f || ap >= 0.8f);
+            GunData want = on ? data.withAttachment(att) : without(data, att);
+            if (!want.attachments().equals(data.attachments())) {
+                shown = main.copy();
+                GunHelper.setData(shown, want);
+                data = want;
+            }
+        }
+
         Matrix4f viewInv = new Matrix4f(ps.last().pose()).invert();
         ps.pushPose();
         IClientItemExtensions.of(main).applyForgeHandTransform(ps, p, arm, main, partial, e.getEquipProgress(), e.getSwingProgress());
+        if (ap > 0f) tilt(ps, ap, right, att);
         Matrix4f handToView = new Matrix4f(viewInv).mul(ps.last().pose());
 
         Anim anim = animate(st, rig, data, ClientGunState.reloadProgress(partial), right);
         GunModels.Parts parts = GunModels.parts(st.id());
         if (anim.split() && parts != null) {
-            renderSplit(mc, main, ctx, !right, ps, buf, light, data, parts, anim);
+            renderSplit(mc, shown, ctx, !right, ps, buf, light, data, parts, anim);
         } else {
-            mc.getItemRenderer().renderStatic(p, main, ctx, !right, ps, buf, p.level(), light, OverlayTexture.NO_OVERLAY,
+            mc.getItemRenderer().renderStatic(p, shown, ctx, !right, ps, buf, p.level(), light, OverlayTexture.NO_OVERLAY,
                     p.getId() + ctx.ordinal());
         }
         if (anim.round() != null) renderRound(mc, p, st, data, ps, buf, light, anim.round());
+        if (ap > 0f && att != null && parts != null && parts.attachments().get(att) != null) {
+            Vector3f hand = renderAttaching(mc, p, main, ctx, !right, ps, buf, light, st, rig, parts, att, ap, anim.supportHand(), right);
+            if (hand != null) anim = new Anim(anim.magOffset(), hand, anim.round(), anim.split(), anim.magAngle(), anim.pivot());
+        }
         ps.popPose();
 
         if (p.isInvisible()) return;
         // "clean" mode: the arms drop out of view while aiming down sights (not while reloading)
         float drop = 0f;
         if (de.modernarms.ClientConfig.armsMode() == de.modernarms.ClientConfig.ArmsMode.HIDE_WHEN_AIMING
-                && ClientGunState.reloadProgress(partial) <= 0f) {
+                && ClientGunState.reloadProgress(partial) <= 0f && ap <= 0f) {
             drop = ease(ClientGunState.aim(partial) / 0.6f);
             if (drop >= 0.999f) return;
         }
@@ -168,6 +187,110 @@ public final class GunArmsRenderer {
         mc.getItemRenderer().renderStatic(new ItemStack(item), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
                 ps, buf, p.level(), 0);
         ps.popPose();
+    }
+
+    // ------------------------------------------------------------------ fitting an attachment by hand
+
+    private static AttachmentType attachment(String id) {
+        for (AttachmentType t : AttachmentType.values()) if (t.id().equals(id)) return t;
+        return null;
+    }
+
+    private static GunData without(GunData d, AttachmentType t) {
+        GunData out = d.withoutAttachments();
+        for (AttachmentType a : d.attachments()) if (a != t) out = out.withAttachment(a);
+        return out;
+    }
+
+    /** 0 → 1 over the first part of the work, 1 while the hands are at it, back to 0 at the end. */
+    private static float envelope(float r) {
+        return ease(Math.min(1f, Math.min(r / 0.18f, (1f - r) / 0.18f)));
+    }
+
+    /** The gun comes in towards the middle and rolls over a little, so the hands can get at the mount. */
+    private static void tilt(PoseStack ps, float r, boolean right, AttachmentType t) {
+        float e = envelope(r), side = right ? 1f : -1f;
+        float roll = t != null && t.slot() == de.modernarms.attachment.AttachmentSlot.SIDE ? 38f : 22f;
+        ps.translate(-0.17f * e * side, 0.07f * e, 0.06f * e);
+        ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(roll * e * side));
+        ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-16f * e * side));
+    }
+
+    /** Where an attachment sits on the gun, in hand space (cached per gun, attachment and hand). */
+    private static final java.util.Map<String, Vector3f> MOUNTS = new java.util.HashMap<>();
+
+    private static Vector3f mount(BakedModel gunModel, BakedModel attModel, ItemDisplayContext ctx, boolean leftHand, String key) {
+        return MOUNTS.computeIfAbsent(key, k -> {
+            Vector3f c = de.modernarms.client.ui.Preview3D.centre(attModel);
+            if (c == null) return null;
+            PoseStack t = new PoseStack();
+            gunModel.applyTransform(ctx, t, leftHand);
+            t.translate(-0.5f, -0.5f, -0.5f);
+            return t.last().pose().transformPosition(c);
+        });
+    }
+
+    /**
+     * The support hand fetches the attachment from below, brings it up to its mount and slides it on - or slides it
+     * off and puts it away. Draws the loose attachment; returns where the support hand is (hand space).
+     */
+    private static Vector3f renderAttaching(Minecraft mc, LocalPlayer p, ItemStack main, ItemDisplayContext ctx, boolean leftHand,
+                                            PoseStack ps, MultiBufferSource buf, int light, GunStats st, GunRigInfo.Rig rig,
+                                            GunModels.Parts parts, AttachmentType t, float r, Vector3f rest, boolean right) {
+        BakedModel gunModel = mc.getItemRenderer().getModel(main, p.level(), p, 0);
+        BakedModel attModel = parts.attachments().get(t);
+        Vector3f mount = mount(gunModel, attModel, ctx, leftHand, st.id() + "/" + t.id() + "/" + leftHand);
+        if (mount == null) return null;
+        float side = right ? 1f : -1f;
+        Vector3f in = switch (t.slot()) {
+            case OPTIC -> new Vector3f(0f, 0.13f, 0.02f);
+            case MUZZLE -> new Vector3f(0f, 0f, -0.17f);
+            case UNDERBARREL -> new Vector3f(0f, -0.13f, 0.02f);
+            case MAGAZINE -> vec(rig.magDir()).mul(0.15f);
+            case SIDE -> new Vector3f((mount.x >= vec(rig.grip()).x * side ? 0.13f : -0.13f), 0.01f, 0f);
+        };
+        Vector3f near = new Vector3f(mount).add(in);
+        Vector3f away = new Vector3f(mount).add(-0.08f * side, -0.6f, 0.18f);
+        Vector3f grip = new Vector3f(0f, -0.035f, 0.025f);
+        Vector3f pos;
+        Vector3f hand;
+        if (ClientGunState.attachInstall) {
+            if (r < 0.2f) {
+                pos = null;
+                hand = lerp(rest, new Vector3f(away).add(grip), ease(r / 0.2f));
+            } else if (r < 0.55f) {
+                pos = lerp(away, near, ease((r - 0.2f) / 0.35f));
+                hand = new Vector3f(pos).add(grip);
+            } else if (r < 0.8f) {
+                pos = lerp(near, mount, ease((r - 0.55f) / 0.25f));
+                hand = new Vector3f(pos).add(grip);
+            } else {
+                pos = null; // on the gun now (drawn with it)
+                hand = lerp(new Vector3f(mount).add(grip), rest, ease((r - 0.8f) / 0.2f));
+            }
+        } else {
+            if (r < 0.2f) {
+                pos = new Vector3f(mount);
+                hand = lerp(rest, new Vector3f(mount).add(grip), ease(r / 0.2f));
+            } else if (r < 0.45f) {
+                pos = lerp(mount, near, ease((r - 0.2f) / 0.25f));
+                hand = new Vector3f(pos).add(grip);
+            } else if (r < 0.8f) {
+                pos = lerp(near, away, ease((r - 0.45f) / 0.35f));
+                hand = new Vector3f(pos).add(grip);
+            } else {
+                pos = null;
+                hand = lerp(new Vector3f(away).add(grip), rest, ease((r - 0.8f) / 0.2f));
+            }
+        }
+        if (pos != null) {
+            ps.pushPose();
+            ps.translate(pos.x - mount.x, pos.y - mount.y, pos.z - mount.z);
+            mc.getItemRenderer().render(main, ctx, leftHand, ps, buf, light, OverlayTexture.NO_OVERLAY,
+                    de.modernarms.client.model.CompositeGunModel.only(gunModel, attModel));
+            ps.popPose();
+        }
+        return hand;
     }
 
     // ------------------------------------------------------------------ reload animation

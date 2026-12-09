@@ -1830,14 +1830,20 @@ MANUAL = {
         '• Rotpunkt, ACOG 4×, variables Zielfernrohr 2–8×\n• Schalldämpfer: leise, kein Mündungsfeuer\n'
         '• Vordergriff, Zweibein (geduckt und still: kaum Rückstoß)\n• Erweitertes Magazin\n'
         '• Waffenlicht, Laser-Zielmodul\n'
-        'Mit G nimmst du alle Aufsätze wieder ab.',
+        'Die Waffe dreht sich groß in der Mitte, Linien zeigen, wo jeder Aufsatz sitzt. Zeigst du auf einen Aufsatz, '
+        'sitzt er schon zur Probe auf der Waffe und die Werte zeigen, was er bringt.\n'
+        'G kurz tippen nimmt alle Aufsätze ab. G halten öffnet das Schnellmenü: auf einen Aufsatz zeigen, loslassen – '
+        'die Hände bauen ihn in gut einer Sekunde an (oder ab), so lange schießt die Waffe nicht.',
         'The gun workbench (iron, planks, crafting table) shows live how an attachment changes damage, recoil, spread, '
         'zoom and reload time – green is better, red worse.\n'
         'Slots: optic, muzzle, underbarrel, magazine, side.\n'
         '• Red dot, ACOG 4×, variable scope 2–8×\n• Suppressor: quiet, no muzzle flash\n'
         '• Foregrip, bipod (crouched and still: hardly any recoil)\n• Extended magazine\n'
         '• Weapon light, laser module\n'
-        'G strips all attachments again.'),
+        'The gun turns large in the middle, lines show where each attachment sits. Point at an attachment and it is '
+        'tried on the gun at once, with the stats showing what it does.\n'
+        'A tap on G strips all attachments. Holding G opens the quick menu: point at an attachment, let go – the hands '
+        'fit it (or take it off) in a little over a second, during which the gun does not fire.'),
     'manual.modernarms.ch.ammo': ('Munition', 'Ammunition'),
     'manual.modernarms.ch.ammo.text': (
         'Patronen entstehen formlos aus Kupfer (Hülse), Schwarzpulver und Eisennuggets – pro Herstellung reichlich.\n'
@@ -1930,6 +1936,9 @@ MANUAL = {
         'Umbauten (Panzerung, Nebelwerfer, Tarnnetz …) setzt du per Rechtsklick ein – sie sind am Modell zu sehen.\n'
         'Bundeswehr: Leopard 2A7 (schwerer als der Kampfpanzer, lange Kanone) und Schützenpanzer Puma (6 Soldaten, 30 mm, schwer gepanzert) – beide aus der ausgebauten Fahrzeughalle.\n'
         'Tarnanstrich: am Fahrzeug-Terminal (4 Farbstoffe) oder mit dem Lackiersatz – NATO, Wald, Wüste, Winter oder Stadt digital. Reine Optik.\n'
+        'Am Fahrzeug-Terminal dreht sich das Fahrzeug beim Bauen in 3D neben der Liste. Beim Aufrüsten fliegt die Kamera zum Fahrzeug '
+        'auf seinem Platz: Ein Bausatz unter dem Mauszeiger leuchtet als Geist am Fahrzeug, Balken zeigen Hülle, Panzerung, '
+        'Splitterschutz, Tempo und Tank vorher und nachher.\n'
         'Geduckt und Rechtsklick mit leerer Hand hebt ein leeres, kaum beschädigtes Fahrzeug wieder auf.\n'
         'Der Versorgungs-LKW ist eine fahrende Munitionskiste: anhalten, H öffnet die Ladung – alles in 8 Blöcken wird mit Munition, '
         'Granaten, Raketen, Diesel und Nebel versorgt. Schwarzpulver oder ganze Munitionskisten füllen ihn wieder auf.',
@@ -1939,6 +1948,8 @@ MANUAL = {
         'Upgrades (armour, smoke launchers, camo net …) go on with a right click – and show on the model.\n'
         'Bundeswehr: Leopard 2A7 (tougher than the generic tank, long gun) and the Puma IFV (6 soldiers, 30 mm, heavy armour) – both from the extended vehicle hall.\n'
         'Camo paint: at the vehicle terminal (4 dyes) or with the paint kit – NATO, woodland, desert, winter or urban digital. Looks only.\n'
+        'At the vehicle terminal the vehicle turns in 3D beside the build list. For upgrades the camera flies out to the vehicle '
+        'on its bay: a kit under the pointer glows on it as a ghost, and bars show hull, armour, blast guard, speed and tank before and after.\n'
         'Crouch and right-click with an empty hand to pick up an empty, barely damaged vehicle.\n'
         'The supply truck is an ammunition crate on wheels: stop, press H to open the load – everything within 8 blocks gets rounds, '
         'grenades, rockets, diesel and smoke. Gunpowder or whole ammunition crates refill it.'),
@@ -2009,7 +2020,8 @@ MANUAL = {
         'Mit dem Stützpunkt-Planer gründest du eine Basis nach festem Plan: dort hinstellen, wo das Haupttor hin soll, '
         'zur Basis schauen, Rechtsklick (vermessen), nochmal Rechtsklick (gründen).\n'
         'Am Lagetisch im Gefechtsstand baust du alles Weitere – bezahlt aus dem Inventar, es steht sofort. '
-        '„Erneuern“ baut ein Gebäude für die halben Kosten neu auf (repariert, bringt es auf den neuesten Stand).\n'
+        '„Erneuern“ baut ein Gebäude für die halben Kosten neu auf (repariert, bringt es auf den neuesten Stand). '
+        '„Ansehen“ zeigt es vorher als Hologramm an seinem Platz – die Kamera fliegt hin und kreist darüber.\n'
         'Fahrzeughalle, Tankstelle, Munitionslager und Flugfeld reparieren, tanken und munitionieren stehende Fahrzeuge.\n'
         'Die Tore sind Schiebetore: Rechtsklick aufs Tor, es fährt in den Pfosten und wieder heraus. '
         'Die Schranke schwenkt hoch und runter.\n'
@@ -2041,7 +2053,8 @@ MANUAL = {
         'Found a base on a fixed plan with the base planner: stand where the main gate goes, look towards the base, '
         'right-click (survey), right-click again (found).\n'
         'Everything else is built at the situation table in the command post – paid from your inventory, up at once. '
-        '“Renew” puts a building up anew for half the cost (repairs it, brings it up to date).\n'
+        '“Renew” puts a building up anew for half the cost (repairs it, brings it up to date). '
+        '“Preview” shows it first as a hologram where it will stand – the camera flies there and circles it.\n'
         'The motor pool, fuel point, ammunition point and airfield repair, refuel and re-arm vehicles standing there.\n'
         'The gates are sliding gates: right-click the gate and it glides into the post and out again. '
         'The drop arm swings up and down.\n'
@@ -2708,10 +2721,53 @@ SILO = {
     'subtitles.modernarms.cruise_impact': ('Gewaltige Explosion', 'Huge explosion'),
     'subtitles.modernarms.cruise_far': ('Ferne Explosion', 'Distant explosion'),
 }
+# ---------------------------------------------------------------- menus: 3D views, configurator, gunsmith, quick menu
+SHOWROOM = {
+    'screen.modernarms.workshop.drag': ('Ziehen: drehen', 'Drag to turn'),
+    'screen.modernarms.workshop.n_hull': ('Hülle %s · Panzerung %s', 'Hull %s · armour %s'),
+    'screen.modernarms.workshop.n_speed': ('Bis %s km/h · Tank %s l', 'Up to %s km/h · tank %s l'),
+    'screen.modernarms.workshop.n_seats': ('Plätze: %s', 'Seats: %s'),
+    'screen.modernarms.workshop.n_guns': ('Waffen: %s', 'Weapons: %s'),
+    'screen.modernarms.workshop.kit_short': ('Bausatz dabei', 'Kit in your bag'),
+    'screen.modernarms.workshop.help_config': ('Ziehen: drehen · Mausrad: Abstand · Bausatz zeigen: Vorschau',
+                                               'Drag: turn · wheel: distance · point at a kit: preview'),
+    'screen.modernarms.workshop.armor_none': ('keine', 'none'),
+    'screen.modernarms.workshop.armor_light': ('leicht', 'light'),
+    'screen.modernarms.workshop.armor_medium': ('mittel', 'medium'),
+    'screen.modernarms.workshop.armor_heavy': ('schwer', 'heavy'),
+    'screen.modernarms.workshop.now': ('So ist es ausgerüstet%s', 'As fitted now%s'),
+    'screen.modernarms.workshop.with': ('Mit %s', 'With %s'),
+    'screen.modernarms.workshop.bar_hull': ('Hülle', 'Hull'),
+    'screen.modernarms.workshop.bar_armor': ('Panzerung', 'Armour'),
+    'screen.modernarms.workshop.bar_blast': ('Splitterschutz', 'Blast guard'),
+    'screen.modernarms.workshop.bar_speed': ('Tempo', 'Speed'),
+    'screen.modernarms.workshop.bar_fuel': ('Tank', 'Tank'),
+    'screen.modernarms.fob.preview': ('Ansehen', 'Preview'),
+    'screen.modernarms.fob.preview.tip': ('Zeigt das Gebäude als Hologramm an seinem Platz – die Kamera fliegt hin',
+                                          'Shows the building as a hologram where it will stand – the camera flies there'),
+    'screen.modernarms.preview': ('Vorschau', 'Preview'),
+    'screen.modernarms.preview.build': ('Bauen', 'Build'),
+    'screen.modernarms.preview.back': ('Zurück', 'Back'),
+    'screen.modernarms.preview.help': ('%s Blöcke fehlen noch · Ziehen: drehen · Mausrad: zoomen',
+                                       '%s blocks still to place · drag to turn · wheel to zoom'),
+    'message.modernarms.preview.complete': ('%s steht schon vollständig', '%s is already complete'),
+    'gui.modernarms.gunsmith.with': ('Mit %s', 'With %s'),
+    'screen.modernarms.wheel': ('Aufsätze', 'Attachments'),
+    'screen.modernarms.wheel.none': ('Keine passenden Aufsätze dabei', 'No attachments for this gun on you'),
+    'screen.modernarms.wheel.help': ('Zeigen und G loslassen (oder klicken) · Rechtsklick: abbrechen',
+                                     'Point and let go of G (or click) · right-click: cancel'),
+    'screen.modernarms.wheel.fit': ('%s anbauen', 'Fit %s'),
+    'screen.modernarms.wheel.remove': ('%s abnehmen', 'Take off %s'),
+    'screen.modernarms.wheel.strip': ('Alle Aufsätze abnehmen', 'Take off all attachments'),
+    'key.modernarms.strip_attachments': ('Aufsätze: tippen = alle ab, halten = Schnellmenü', 'Attachments: tap = all off, hold = quick menu'),
+}
+
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in SILO.items():
+        L[k] = de if code == 'de_de' else en
+    for k, (de, en) in SHOWROOM.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

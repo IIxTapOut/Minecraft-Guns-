@@ -94,6 +94,15 @@ public class FobScreen extends Screen {
                             Component.translatable("screen.modernarms.fob.renew.tip")) : null).build();
             b.active = (state == 1 || renew) && affordable(r) && !data.getBoolean("busy");
             addRenderableWidget(b);
+            if (data.getBoolean("founded")) {
+                // see it first: the building as a hologram where it will stand
+                Button look = Button.builder(Component.translatable("screen.modernarms.fob.preview"),
+                                btn -> de.modernarms.client.ui.BuildPreviewScreen.request(table, r, this))
+                        .bounds(left + W - 84 - 62, top + k * ROW + 9, 58, 20)
+                        .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.modernarms.fob.preview.tip")))
+                        .build();
+                addRenderableWidget(look);
+            }
         }
         if (data.getBoolean("founded")) {
             int y = guardsY();
@@ -165,19 +174,19 @@ public class FobScreen extends Screen {
         return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
     }
 
-    private static int have(Item item) {
+    public static int have(Item item) {
         var p = Minecraft.getInstance().player;
         int n = 0;
         if (p != null) for (ItemStack st : p.getInventory().items) if (st.is(item)) n += st.getCount();
         return n;
     }
 
-    private static boolean creative() {
+    public static boolean creative() {
         var p = Minecraft.getInstance().player;
         return p != null && p.getAbilities().instabuild;
     }
 
-    private static boolean affordable(CompoundTag r) {
+    public static boolean affordable(CompoundTag r) {
         if (creative()) return true;
         ListTag cost = r.getList("cost", Tag.TAG_COMPOUND);
         for (int i = 0; i < cost.size(); i++) {
@@ -206,7 +215,7 @@ public class FobScreen extends Screen {
             g.drawString(font, Component.translatable("fob.modernarms.building." + name), left, y + 1,
                     state == 3 ? 0xFF888888 : 0xFFFFFFFF);
             String desc = Component.translatable("fob.modernarms.building." + name + ".desc").getString();
-            int room = W - 96;
+            int room = W - (data.getBoolean("founded") ? 158 : 96);
             if (font.width(desc) > room) desc = font.plainSubstrByWidth(desc, room - font.width("…")) + "…";
             g.drawString(font, desc, left, y + 11, 0xFFAAAAAA);
             ListTag cost = r.getList("cost", Tag.TAG_COMPOUND);
@@ -215,8 +224,12 @@ public class FobScreen extends Screen {
                 CompoundTag ct = cost.getCompound(c);
                 Item it = item(ct.getString("item"));
                 int need = ct.getInt("n"), got = have(it);
-                g.renderItem(new ItemStack(it), x, y + 20);
                 String txt = need + "";
+                if (x + 18 + font.width(txt) > left + W - (data.getBoolean("founded") ? 150 : 88)) {
+                    g.drawString(font, "…", x, y + 25, 0xFFAAAAAA);
+                    break;
+                }
+                g.renderItem(new ItemStack(it), x, y + 20);
                 g.drawString(font, txt, x + 17, y + 25, creative() || got >= need ? 0xFF7FDF7F : 0xFFFF6B6B);
                 x += 22 + font.width(txt);
                 if (mx >= x - 22 - font.width(txt) && mx < x - 4 && my >= y + 20 && my < y + 36)
