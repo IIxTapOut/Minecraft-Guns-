@@ -1698,6 +1698,9 @@ for key, de, en, tip in [
      'Die festen Stellungen der Basis bekämpfen auch ohne Alarm Monster, die der Basis zu nahe kommen (bis 24 Blöcke vor dem Gelände). Benannte Monster bleiben verschont.'),
     ('outposts', 'Außenposten', 'Outposts', 'Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.'),
     ('outpostSupply', 'Nachschub der Außenposten', 'Outpost supply runs', 'Außenposten schicken alle 5 Minuten Diesel und Munition zur Basis.'),
+    ('radioCalls', 'Funksprüche', 'Radio calls', 'Meldungen von Basis, Außenposten und Aufträgen kommen als Funkspruch mit kurzem Funkton.'),
+    ('newCamps', 'Neue Söldnerlager', 'New mercenary camps', 'Söldner errichten langsam neue Lager draußen im Land, abseits von Basis und Außenposten (sie greifen von dort nicht an).'),
+    ('newCampDays', 'Tage zwischen neuen Lagern', 'Days between new camps', 'Wie viele Spieltage im Schnitt zwischen zwei neuen Söldnerlagern liegen.'),
     ('recon', 'Aufklärung', 'Reconnaissance',
      'Die Basis klärt 500 Blöcke rund um sich auf, jeder Außenposten 250: das Gelände kommt auf die Karte, Feindstellungen darin werden entdeckt.'),
     ('outpostDefense', 'Verteidigung der Außenposten', 'Outpost defence', 'Außenposten haben zwei MG-Stellungen und zwei eigene Wachen.'),
@@ -1747,6 +1750,8 @@ for code in ('de_de', 'en_us'):
 
 # ---------------------------------------------------------------- soldier roles: anti-tank, engineer, radio operator
 sounds['radio_call'] = {'subtitle': f'subtitles.{MOD}.radio_call', 'sounds': [{'name': f'{MOD}:soldier/radio_call', 'attenuation_distance': 24}]}
+sounds['radio_short'] = {'subtitle': f'subtitles.{MOD}.radio_call', 'sounds': [{'name': f'{MOD}:soldier/radio_short', 'attenuation_distance': 16}]}
+sounds['radio_alert'] = {'subtitle': f'subtitles.{MOD}.radio_alert', 'sounds': [{'name': f'{MOD}:soldier/radio_alert', 'attenuation_distance': 16}]}
 write(f'assets/{MOD}/sounds.json', sounds)
 ROLES2 = {
     'soldier_role.modernarms.anti_tank': ('Panzerabwehr', 'Anti-Tank'),
@@ -1760,6 +1765,7 @@ ROLES2 = {
                                            'Rifle and radio: calls mortar fire down on enemies further off.'),
     'message.modernarms.soldier.radio_strike': ('%s: Feuerauftrag Mörser, %s m – Einschlag in Kürze', '%s: fire mission, mortars, %s m – rounds on the way'),
     'subtitles.modernarms.radio_call': ('Funkspruch', 'Radio call'),
+    'subtitles.modernarms.radio_alert': ('Dringender Funkspruch', 'Urgent radio call'),
     'subtitles.modernarms.siren': ('Alarmsirene heult', 'Alarm siren wails'),
 }
 for code in ('de_de', 'en_us'):
@@ -2829,6 +2835,34 @@ OUTPOSTS = {
     'screen.modernarms.radio.on': ('an', 'on'),
     'screen.modernarms.radio.off': ('aus', 'off'),
     'screen.modernarms.radio.close': ('Schließen', 'Close'),
+    'message.modernarms.radio.prefix': ('[Funk]', '[Radio]'),
+    'mission.modernarms.convoy': ('Konvoi eskortieren', 'Escort a convoy'),
+    'mission.modernarms.convoy.desc': ('Zwei Versorgungs-LKW sicher ans Ziel bringen – Hinterhalt erwartet.', 'Get two supply trucks there safely – expect an ambush.'),
+    'mission.modernarms.airdrop': ('Nachschub abwerfen', 'Airdrop supplies'),
+    'mission.modernarms.airdrop.desc': ('Ein Spähtrupp ist eingeschlossen – Pakete aus der Luft abwerfen.', 'A patrol is cut off – drop it supplies from the air.'),
+    'mission.modernarms.village': ('Dorf verteidigen', 'Defend a village'),
+    'mission.modernarms.village.desc': ('Söldner rücken auf ein Dorf vor – vor ihnen da sein, Wellen abwehren.', 'Mercenaries move on a village – get there first, beat off the waves.'),
+    'mission.modernarms.place.village': ('Dorf', 'village'),
+    'screen.modernarms.missions.phase.convoy_start': ('Zum Konvoi vor dem Haupttor – er fährt, solange du dabei bist (%3$s m).', 'Go to the convoy outside the main gate – it drives while you escort it (%3$s m).'),
+    'screen.modernarms.missions.phase.convoy': ('Konvoi unterwegs: %2$s LKW, noch %3$s m – in der Nähe bleiben (64 m).', 'Convoy on the way: %2$s trucks, %3$s m to go – stay close (64 m).'),
+    'screen.modernarms.missions.phase.drop_fly': ('Mit einem Luftfahrzeug zum Spähtrupp fliegen, die 3 Abwurfpakete dabei.', 'Fly to the patrol in an aircraft, with the 3 airdrop packages.'),
+    'screen.modernarms.missions.phase.drop': ('Pakete angekommen: %2$s von 2 · übrig: %3$s · Söldner: %1$s', 'Packages in: %2$s of 2 · left: %3$s · mercenaries: %1$s'),
+    'screen.modernarms.missions.phase.village_wait': ('Söldner erreichen das Dorf in %2$s – vorher da sein.', 'Mercenaries reach the village in %2$s – be there first.'),
+    'screen.modernarms.missions.phase.village': ('Angriff auf das Dorf – Welle %3$s, noch %1$s Söldner.', 'Attack on the village – wave %3$s, %1$s mercenaries left.'),
+    'message.modernarms.mission.ambush': ('Hinterhalt! Söldner am Straßenrand – Konvoi decken!', 'Ambush! Mercenaries by the road – cover the convoy!'),
+    'message.modernarms.mission.convoy_lost': ('Alle LKW des Konvois sind zerstört. Auftrag gescheitert.', 'All trucks of the convoy are destroyed. Mission failed.'),
+    'message.modernarms.mission.patrol_lost': ('Der Spähtrupp ist gefallen. Auftrag gescheitert.', 'The patrol is dead. Mission failed.'),
+    'message.modernarms.mission.drop_missed': ('Zu wenig Pakete beim Spähtrupp angekommen. Auftrag gescheitert.', 'Too few packages reached the patrol. Mission failed.'),
+    'message.modernarms.mission.package_in': ('Paket beim Spähtrupp angekommen (%s von %s).', 'Package reached the patrol (%s of %s).'),
+    'message.modernarms.mission.village_soon': ('Söldner am Dorf in %s Sekunden!', 'Mercenaries at the village in %s seconds!'),
+    'message.modernarms.mission.village_lost': ('Niemand war im Dorf, als die Söldner kamen. Auftrag gescheitert.', 'Nobody was in the village when the mercenaries came. Mission failed.'),
+    'message.modernarms.mission.village_fell': ('Von %2$s Dorfbewohnern leben nur noch %1$s. Auftrag gescheitert.', 'Only %1$s of %2$s villagers are left. Mission failed.'),
+    'message.modernarms.mission.wave': ('Welle %s von %s – Söldner %s des Dorfes!', 'Wave %s of %s – mercenaries %s of the village!'),
+    'item.modernarms.supply_bundle': ('Abwurfpaket', 'Airdrop Package'),
+    'tooltip.modernarms.supply_bundle': ('Aus einem Luftfahrzeug (mindestens %s Blöcke über Grund) mit Rechtsklick abwerfen.', 'Right-click to drop it from an aircraft (at least %s blocks above the ground).'),
+    'message.modernarms.bundle.aircraft': ('Nur aus einem Hubschrauber oder Flugzeug abwerfen.', 'Only from a helicopter or aeroplane.'),
+    'message.modernarms.bundle.low': ('Zu tief – mindestens %s Blöcke über Grund.', 'Too low – at least %s blocks above the ground.'),
+    'message.modernarms.camps.new': ('Funkaufklärung: Söldner errichten ein neues Lager – etwa %s m %s der Basis.', 'Signals intelligence: mercenaries are setting up a new camp – about %s m %s of the base.'),
     'screen.modernarms.fob.outposts': ('Außenposten: %s von %s in Betrieb · nächster Nachschub in %s:%s', 'Outposts: %s of %s working · next supply run in %s:%s'),
     'map.modernarms.camp': ('Söldnerlager', 'Mercenary camp'),
     'map.modernarms.camp_cleared': ('Söldnerlager (geräumt)', 'Mercenary camp (cleared)'),

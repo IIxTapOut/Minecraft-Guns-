@@ -21,6 +21,8 @@ public class SupplyDropEntity extends Entity {
     public static final ResourceKey<net.minecraft.world.level.storage.loot.LootTable> LOOT = ResourceKey.create(
             net.minecraft.core.registries.Registries.LOOT_TABLE, ModernArms.id("chests/supply_drop"));
     private boolean contested;
+    /** A package of the airdrop mission (counts if it lands with the patrol). */
+    private boolean mission;
 
     public SupplyDropEntity(EntityType<? extends SupplyDropEntity> type, Level level) {
         super(type, level);
@@ -28,6 +30,14 @@ public class SupplyDropEntity extends Entity {
 
     public void setContested(boolean contested) {
         this.contested = contested;
+    }
+
+    public void setMission(boolean mission) {
+        this.mission = mission;
+    }
+
+    public boolean mission() {
+        return mission;
     }
 
     @Override
@@ -48,6 +58,11 @@ public class SupplyDropEntity extends Entity {
 
     private void land(ServerLevel level) {
         BlockPos pos = blockPosition();
+        if (mission && de.modernarms.fob.Missions.packageLanded(level, pos)) {
+            level.playSound(null, pos, SoundEvents.WOOD_FALL, SoundSource.BLOCKS, 2f, 0.6f);
+            discard();
+            return;
+        }
         while (!level.getBlockState(pos).canBeReplaced() && pos.getY() < level.getMaxBuildHeight() - 1) pos = pos.above();
         level.setBlockAndUpdate(pos, ModBlocks.SUPPLY_CRATE.get().defaultBlockState());
         if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) {
@@ -63,11 +78,13 @@ public class SupplyDropEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         contested = tag.getBoolean("Contested");
+        mission = tag.getBoolean("Mission");
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putBoolean("Contested", contested);
+        tag.putBoolean("Mission", mission);
     }
 
     @Override

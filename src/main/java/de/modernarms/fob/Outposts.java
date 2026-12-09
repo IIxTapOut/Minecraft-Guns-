@@ -506,7 +506,7 @@ public final class Outposts {
     }
 
     /** Eight-way compass direction of an offset (z grows to the south). */
-    static String direction(double dx, double dz) {
+    public static String direction(double dx, double dz) {
         double a = Math.toDegrees(Math.atan2(dx, -dz)); // 0 north, 90 east
         String[] dirs = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
         return dirs[Math.floorMod((int) Math.round(a / 45.0), 8)];
@@ -657,7 +657,7 @@ public final class Outposts {
     }
 
     private static void tell(ServerLevel level, Component msg) {
-        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) p.displayClientMessage(msg, false);
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) RadioCalls.say(p, msg, RadioCalls.Kind.INFO);
     }
 
     /** Repairs, fuel and ammunition in the halls; the same for helicopters on the pad (out of the base's stock). */
@@ -714,7 +714,7 @@ public final class Outposts {
             Component msg = Component.translatable("message.modernarms.outpost.delivery", from, Math.round(fuel), Math.round(ammo))
                     .withStyle(ChatFormatting.AQUA);
             for (ServerPlayer p : level.players())
-                if (base != null && p.blockPosition().closerThan(base, 250)) p.displayClientMessage(msg, false);
+                if (base != null && p.blockPosition().closerThan(base, 250)) RadioCalls.say(p, msg, RadioCalls.Kind.GOOD);
             if (base != null) level.playSound(null, base, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 1f, 0.7f);
         }
         return new double[]{fuel, ammo};

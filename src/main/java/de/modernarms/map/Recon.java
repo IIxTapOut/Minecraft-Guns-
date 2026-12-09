@@ -424,7 +424,7 @@ public final class Recon extends SavedData {
         p.told = true;
         Component msg = Component.translatable("message.modernarms.recon.done", a.name(), a.radius(), p.found).withStyle(ChatFormatting.AQUA);
         for (ServerPlayer sp : level.players())
-            if (a.owner() == null || a.owner().equals(sp.getUUID())) sp.displayClientMessage(msg, false);
+            if (a.owner() == null || a.owner().equals(sp.getUUID())) de.modernarms.fob.RadioCalls.say(sp, msg, de.modernarms.fob.RadioCalls.Kind.INFO);
     }
 
     // ------------------------------------------------------------------ to the players

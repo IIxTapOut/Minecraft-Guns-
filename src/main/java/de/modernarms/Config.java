@@ -95,6 +95,15 @@ public final class Config {
             .comment("Reconnaissance: the base surveys the land 500 blocks round it, each outpost 250 - the terrain goes onto the",
                     "military map and the enemy sites in it are found")
             .define("recon", true);
+    public static final ModConfigSpec.BooleanValue RADIO_CALLS = BUILDER
+            .comment("Messages of the base, the outposts and the missions come in as radio calls (with a short radio sound)")
+            .define("radioCalls", true);
+    public static final ModConfigSpec.BooleanValue NEW_CAMPS = BUILDER
+            .comment("Mercenaries slowly set up new camps out in the land, away from the base and the outposts (they do not attack from there)")
+            .define("newCamps", true);
+    public static final ModConfigSpec.IntValue NEW_CAMP_DAYS = BUILDER
+            .comment("Average in-game days between two new mercenary camps")
+            .defineInRange("newCampDays", 3, 1, 30);
     public static final ModConfigSpec.BooleanValue OUTPOST_DEFENSE = BUILDER
             .comment("Outposts have two MG posts and two guards of their own")
             .define("outpostDefense", true);

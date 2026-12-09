@@ -50,6 +50,11 @@ public class MapIntel extends SavedData {
         if (m.sites.put(pos.immutable(), kind) != kind) m.setDirty();
     }
 
+    /** Where the known sites are (enemy and own: camps, checkpoints, bunkers, bases, flags). */
+    public static java.util.Set<BlockPos> sites(ServerLevel sl) {
+        return java.util.Collections.unmodifiableSet(get(sl).sites.keySet());
+    }
+
     public static boolean known(ServerLevel sl, BlockPos pos) {
         return get(sl).sites.containsKey(pos);
     }

@@ -49,12 +49,20 @@ import java.util.UUID;
  *     <li>CAMP: a mercenary squad camps out there - take it out.</li>
  *     <li>CRASH: a supply helicopter came down; mercenaries go through the wreck - drive them off and reach the crate.</li>
  *     <li>RESCUE: they hold a downed pilot - free them and bring them back into the base alive.</li>
+ *     <li>CONVOY: two supply trucks (a driver and a gunner each) set off from the main gate for a village or an
+ *     outpost; they drive while someone escorts them, and halfway there mercenaries lie in ambush. At least one truck
+ *     has to get there.</li>
+ *     <li>AIRDROP: a patrol is cut off out there and mercenaries close in - drop it three supply packages from an
+ *     aircraft (from at least 15 blocks up); two have to land with the patrol before it falls.</li>
+ *     <li>VILLAGE: a village reports mercenaries coming - be there when they arrive (the time is set) and beat off the
+ *     waves (two, three on hard), with at least half the villagers alive.</li>
  * </ul>
+ * Trucks, crews and patrols left over after a mission leave once nobody is near enough to see it.
  */
 @EventBusSubscriber(modid = ModernArms.MODID)
 public final class Missions {
     public static final String NAME = "modernarms_missions";
-    public static final int OFFERS = 3, MIN_RANGE = 150, MAX_RANGE = 350;
+    public static final int OFFERS = 4, MIN_RANGE = 150, MAX_RANGE = 350;
     /** How near someone must come before the enemy is put there (the chunks are loaded by then). */
     public static final int SPAWN_RANGE = 96;
     /** Two in-game days to get it done. */
@@ -62,14 +70,26 @@ public final class Missions {
     /** New offers once a day (while none is taken on). */
     public static final long REFRESH = 24000;
 
-    public enum Type {
-        CAMP(5, 7, 12), CRASH(4, 5, 8), RESCUE(4, 5, 10);
-        public final int minSquad, maxSquad, emeralds;
+    /** Soldiers of a mission (truck crews, the cut-off patrol): not the player's to command, not in their squad. */
+    public static final int CREW = -1;
+    /** Convoy: waypoints this far apart; how near the escort has to stay; how near the goal counts as there. */
+    public static final int LEG = 20, ESCORT = 64, ARRIVE = 16;
+    /** Airdrop: packages handed out, needed with the patrol, how near the patrol counts, from how high to drop. */
+    public static final int PACKAGES = 3, NEEDED = 2, DROP_ZONE = 32, DROP_HEIGHT = 15, PATROL = 4;
+    /** Village: the next wave comes when the one before is down to this many or after this long. */
+    public static final int WAVE_LEFT = 1, WAVE_TIME = 2400;
 
-        Type(int minSquad, int maxSquad, int emeralds) {
+    public enum Type {
+        CAMP(5, 7, 12, MIN_RANGE, MAX_RANGE), CRASH(4, 5, 8, MIN_RANGE, MAX_RANGE), RESCUE(4, 5, 10, MIN_RANGE, MAX_RANGE),
+        CONVOY(4, 6, 14, 200, 900), AIRDROP(3, 5, 12, 350, 700), VILLAGE(4, 6, 14, 150, 900);
+        public final int minSquad, maxSquad, emeralds, minRange, maxRange;
+
+        Type(int minSquad, int maxSquad, int emeralds, int minRange, int maxRange) {
             this.minSquad = minSquad;
             this.maxSquad = maxSquad;
             this.emeralds = emeralds;
+            this.minRange = minRange;
+            this.maxRange = maxRange;
         }
 
         public String key() {
@@ -89,6 +109,22 @@ public final class Missions {
         public final List<UUID> members = new ArrayList<>();
         @Nullable public UUID pilot;
         @Nullable public BlockPos crate;
+        /** What the place is called on the table ("village", or an outpost's label). */
+        public String place = "";
+        /** Convoy: where it sets off; the trucks, their last places and waypoints; the ambush sprung. */
+        @Nullable public BlockPos from;
+        public final List<UUID> trucks = new ArrayList<>();
+        public long[] truckAt = new long[0];
+        public int[] leg = new int[0], stuck = new int[0];
+        public boolean ambushed;
+        /** Crews and patrols: soldiers of the mission. */
+        public final List<UUID> crew = new ArrayList<>();
+        /** Airdrop: packages dropped, landed with the patrol. */
+        public int dropped, delivered;
+        /** Village: when the mercenaries get there, waves sent, villagers when the first came. */
+        public long arrival;
+        public int wave, villagers = -1;
+        public long waveAt;
 
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
@@ -110,6 +146,20 @@ public final class Missions {
             t.put("members", m);
             if (pilot != null) t.putUUID("pilot", pilot);
             if (crate != null) t.putLong("crate", crate.asLong());
+            t.putString("place", place);
+            if (from != null) t.putLong("from", from.asLong());
+            t.put("trucks", ids(trucks));
+            t.putLongArray("truckAt", truckAt);
+            t.putIntArray("leg", leg);
+            t.putIntArray("stuck", stuck);
+            t.putBoolean("ambushed", ambushed);
+            t.put("crew", ids(crew));
+            t.putInt("dropped", dropped);
+            t.putInt("delivered", delivered);
+            t.putLong("arrival", arrival);
+            t.putInt("wave", wave);
+            t.putInt("villagers", villagers);
+            t.putLong("waveAt", waveAt);
             return t;
         }
 
@@ -127,8 +177,41 @@ public final class Missions {
             t.getList("members", Tag.TAG_COMPOUND).forEach(x -> m.members.add(((CompoundTag) x).getUUID("id")));
             if (t.hasUUID("pilot")) m.pilot = t.getUUID("pilot");
             if (t.contains("crate")) m.crate = BlockPos.of(t.getLong("crate"));
+            m.place = t.getString("place");
+            if (t.contains("from")) m.from = BlockPos.of(t.getLong("from"));
+            m.trucks.addAll(ids(t.getList("trucks", Tag.TAG_COMPOUND)));
+            m.truckAt = t.getLongArray("truckAt");
+            m.leg = t.getIntArray("leg");
+            m.stuck = t.getIntArray("stuck");
+            if (m.leg.length != m.trucks.size()) m.leg = new int[m.trucks.size()];
+            if (m.stuck.length != m.trucks.size()) m.stuck = new int[m.trucks.size()];
+            if (m.truckAt.length != m.trucks.size()) m.truckAt = new long[m.trucks.size()];
+            m.ambushed = t.getBoolean("ambushed");
+            m.crew.addAll(ids(t.getList("crew", Tag.TAG_COMPOUND)));
+            m.dropped = t.getInt("dropped");
+            m.delivered = t.getInt("delivered");
+            m.arrival = t.getLong("arrival");
+            m.wave = t.getInt("wave");
+            m.villagers = t.contains("villagers") ? t.getInt("villagers") : -1;
+            m.waveAt = t.getLong("waveAt");
             return m;
         }
+    }
+
+    static ListTag ids(List<UUID> list) {
+        ListTag m = new ListTag();
+        for (UUID u : list) {
+            CompoundTag c = new CompoundTag();
+            c.putUUID("id", u);
+            m.add(c);
+        }
+        return m;
+    }
+
+    static List<UUID> ids(ListTag l) {
+        List<UUID> out = new ArrayList<>();
+        l.forEach(x -> out.add(((CompoundTag) x).getUUID("id")));
+        return out;
     }
 
     public static final class Data extends SavedData {
@@ -136,9 +219,12 @@ public final class Missions {
         @Nullable public Mission active;
         long nextRefresh;
         int done;
+        /** Trucks, crews and patrols of missions that are over: they leave once nobody is near. */
+        public final List<UUID> leftover = new ArrayList<>();
 
         static Data load(CompoundTag t, HolderLookup.Provider reg) {
             Data d = new Data();
+            d.leftover.addAll(ids(t.getList("leftover", Tag.TAG_COMPOUND)));
             t.getList("offers", Tag.TAG_COMPOUND).forEach(x -> d.offers.add(Mission.load((CompoundTag) x)));
             if (t.contains("active")) d.active = Mission.load(t.getCompound("active"));
             d.nextRefresh = t.getLong("nextRefresh");
@@ -154,6 +240,7 @@ public final class Missions {
             if (active != null) t.put("active", active.save());
             t.putLong("nextRefresh", nextRefresh);
             t.putInt("done", done);
+            t.put("leftover", ids(leftover));
             return t;
         }
     }
@@ -174,13 +261,15 @@ public final class Missions {
         if (!force && !d.offers.isEmpty() && now < d.nextRefresh) return;
         d.offers.clear();
         RandomSource rnd = level.random;
+        // places for convoys and village defence: villages round the base (where the generator put them), outposts
+        List<BlockPos> villages = Villages.near(level, base.origin, Type.VILLAGE.minRange, Type.VILLAGE.maxRange);
         List<Type> types = new ArrayList<>(List.of(Type.values()));
-        for (int i = 0; i < OFFERS; i++) {
-            Type type = types.remove(rnd.nextInt(types.size()));
-            if (types.isEmpty()) types.addAll(List.of(Type.values()));
+        java.util.Collections.shuffle(types, new java.util.Random(rnd.nextLong()));
+        for (Type type : types) {
+            if (d.offers.size() >= OFFERS) break;
             Mission m = new Mission();
             m.type = type;
-            m.target = site(level, base.origin, rnd);
+            if (!place(level, base.origin, m, villages, rnd)) continue;
             m.squad = type.minSquad + rnd.nextInt(type.maxSquad - type.minSquad + 1);
             double dist = Math.sqrt(m.target.distSqr(new BlockPos(base.origin.getX(), m.target.getY(), base.origin.getZ())));
             m.emeralds = type.emeralds + m.squad + (int) (dist / 60);
@@ -191,11 +280,49 @@ public final class Missions {
         d.setDirty();
     }
 
+    /** Where a mission goes: its target (and for a convoy where it sets off). False if there is no place for it. */
+    static boolean place(ServerLevel level, BlockPos origin, Mission m, List<BlockPos> villages, RandomSource rnd) {
+        switch (m.type) {
+            case CONVOY -> {
+                // to a village or an outpost, far enough to be a drive
+                List<Object[]> to = new ArrayList<>();
+                for (BlockPos v : villages)
+                    if (dist(v, origin) >= Type.CONVOY.minRange && dist(v, origin) <= Type.CONVOY.maxRange) to.add(new Object[]{v, "village"});
+                for (Outposts.Outpost o : Outposts.all(level))
+                    if (o.works() && dist(o.centre(), origin) >= Type.CONVOY.minRange) to.add(new Object[]{o.centre(), o.label()});
+                if (to.isEmpty()) return false;
+                Object[] pick = to.get(rnd.nextInt(to.size()));
+                m.target = (BlockPos) pick[0];
+                m.place = (String) pick[1];
+                m.from = FobManager.world(level, 95, 0, -12);
+                return true;
+            }
+            case VILLAGE -> {
+                if (villages.isEmpty()) return false;
+                m.target = villages.get(rnd.nextInt(villages.size()));
+                m.place = "village";
+                return true;
+            }
+            default -> {
+                m.target = site(level, origin, rnd, m.type.minRange, m.type.maxRange);
+                return true;
+            }
+        }
+    }
+
+    static double dist(BlockPos a, BlockPos b) {
+        return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
+    }
+
     /** A spot out in the land (not on the sea or a river) in a random direction from the base. */
     static BlockPos site(ServerLevel level, BlockPos origin, RandomSource rnd) {
+        return site(level, origin, rnd, MIN_RANGE, MAX_RANGE);
+    }
+
+    static BlockPos site(ServerLevel level, BlockPos origin, RandomSource rnd, int min, int max) {
         BlockPos best = null;
         for (int tries = 0; tries < 24; tries++) {
-            double a = rnd.nextDouble() * Math.PI * 2, r = MIN_RANGE + rnd.nextDouble() * (MAX_RANGE - MIN_RANGE);
+            double a = rnd.nextDouble() * Math.PI * 2, r = min + rnd.nextDouble() * (max - min);
             BlockPos p = new BlockPos(origin.getX() + (int) (Math.cos(a) * r), level.getSeaLevel(), origin.getZ() + (int) (Math.sin(a) * r));
             if (best == null) best = p;
             var biome = level.getChunkSource().getGenerator().getBiomeSource()
@@ -214,6 +341,15 @@ public final class Missions {
         Mission m = d.offers.remove(index);
         m.player = p.getUUID();
         m.deadline = level.getGameTime() + TIME;
+        if (m.type == Type.AIRDROP) {
+            ItemStack pk = new ItemStack(ModItems.SUPPLY_BUNDLE.get(), PACKAGES);
+            if (!p.getInventory().add(pk)) p.drop(pk, false);
+        }
+        if (m.type == Type.VILLAGE) {
+            // time to get there at a brisk drive, a minute to dig in, at least three minutes
+            double dist = dist(m.target, FobManager.data(level).origin);
+            m.arrival = level.getGameTime() + Math.max(3600, (long) ((dist / 5 + 60) * 20));
+        }
         d.active = m;
         d.setDirty();
         p.displayClientMessage(Component.translatable("message.modernarms.mission.accepted",
@@ -237,6 +373,26 @@ public final class Missions {
         if (!FobManager.data(level).founded) return;
         refresh(level, false);
         update(level);
+        leave(level, data(level));
+    }
+
+    /** Leftovers of missions that are over leave once nobody is within sight. */
+    static void leave(ServerLevel level, Data d) {
+        if (d.leftover.isEmpty()) return;
+        boolean changed = d.leftover.removeIf(id -> {
+            Entity e = level.getEntity(id);
+            if (e == null) return false;
+            if (!e.isAlive()) return true;
+            if (nearest(level, e.position(), 48, false) != null) return false;
+            e.ejectPassengers();
+            e.discard();
+            return true;
+        });
+        while (d.leftover.size() > 64) {
+            d.leftover.removeFirst();
+            changed = true;
+        }
+        if (changed) d.setDirty();
     }
 
     /** Moves the mission under way along: puts the enemy there, counts the fallen, frees the pilot, pays. */
@@ -249,7 +405,13 @@ public final class Missions {
             return;
         }
         if (!m.spawned) {
-            if (level.isLoaded(m.target) && nearest(level, Vec3.atCenterOf(m.target), SPAWN_RANGE, false) != null) spawn(level, d, m);
+            if (m.type == Type.VILLAGE) {
+                village(level, d, m);
+                return;
+            }
+            BlockPos at = m.type == Type.CONVOY ? m.from : m.target;
+            int range = m.type == Type.AIRDROP ? 160 : SPAWN_RANGE;
+            if (at != null && level.isLoaded(at) && nearest(level, Vec3.atCenterOf(at), range, false) != null) spawn(level, d, m);
             return;
         }
         // fallen or gone (killed with a command, fell into the void)
@@ -282,12 +444,275 @@ public final class Missions {
                     end(level, d, true, null);
                 }
             }
+            case CONVOY -> convoy(level, d, m);
+            case AIRDROP -> {
+                m.crew.removeIf(id -> gone(level, id, m.target));
+                if (m.crew.isEmpty()) {
+                    end(level, d, false, Component.translatable("message.modernarms.mission.patrol_lost"));
+                    return;
+                }
+                if (m.delivered >= NEEDED) {
+                    end(level, d, true, null);
+                    return;
+                }
+                // all dropped, not enough there, nothing still in the air: failed
+                if (m.dropped >= PACKAGES && level.getEntitiesOfClass(de.modernarms.supply.SupplyDropEntity.class,
+                        new net.minecraft.world.phys.AABB(m.target).inflate(400, 400, 400), de.modernarms.supply.SupplyDropEntity::mission).isEmpty())
+                    end(level, d, false, Component.translatable("message.modernarms.mission.drop_missed"));
+            }
+            case VILLAGE -> village(level, d, m);
         }
     }
 
-    /** Puts the enemy (and the wreck, the pilot) at the site. */
+    // ------------------------------------------------------------------ convoy
+
+    /** The waypoint i of the convoy's route (flat). */
+    static Vec3 waypoint(Mission m, int i) {
+        BlockPos a = m.from, b = m.target;
+        int n = legs(m);
+        double f = Math.min(1, i / (double) n);
+        return new Vec3(a.getX() + 0.5 + (b.getX() - a.getX()) * f, 0, a.getZ() + 0.5 + (b.getZ() - a.getZ()) * f);
+    }
+
+    static int legs(Mission m) {
+        return Math.max(1, (int) Math.ceil(dist(m.from, m.target) / LEG));
+    }
+
+    /** Two trucks at the gate, a driver and a gunner in each, facing the way. */
+    static void spawnConvoy(ServerLevel level, Mission m) {
+        float yaw = (float) Math.toDegrees(Math.atan2(-(m.target.getX() - m.from.getX()), m.target.getZ() - m.from.getZ()));
+        Vec3 dir = Vec3.atLowerCornerOf(m.target.subtract(m.from)).multiply(1, 0, 1).normalize();
+        for (int i = 0; i < 2; i++) {
+            Vec3 at = Vec3.atBottomCenterOf(m.from).subtract(dir.scale(i * 12));
+            BlockPos g = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
+            de.modernarms.vehicle.VehicleEntity v = ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.SUPPLY_TRUCK).get().create(level);
+            if (v == null) continue;
+            v.moveTo(at.x, g.getY() + 0.1, at.z, yaw, 0f);
+            v.initNew();
+            v.setFuel(v.fuelCapacity());
+            for (var w : de.modernarms.vehicle.VehicleType.SUPPLY_TRUCK.weapons) v.setAmmo(w, w.capacity);
+            level.addFreshEntity(v);
+            m.trucks.add(v.getUUID());
+            for (SoldierRole role : new SoldierRole[]{SoldierRole.RIFLEMAN, SoldierRole.MACHINE_GUNNER}) {
+                SoldierEntity s = SoldierEntity.garrison(level, m.player, CREW, role, v.position(), yaw);
+                s.startRiding(v, true);
+                s.orderHold(v.position());
+                m.crew.add(s.getUUID());
+            }
+        }
+        m.leg = new int[m.trucks.size()];
+        m.stuck = new int[m.trucks.size()];
+        m.truckAt = new long[m.trucks.size()];
+        for (int i = 0; i < m.trucks.size(); i++) {
+            m.leg[i] = 1;
+            if (level.getEntity(m.trucks.get(i)) instanceof Entity e) m.truckAt[i] = e.blockPosition().asLong();
+        }
+    }
+
+    /** The convoy on its way: drives while escorted, the ambush halfway, there when a truck reaches the goal. */
+    static void convoy(ServerLevel level, Data d, Mission m) {
+        int n = legs(m);
+        int alive = 0, there = 0;
+        de.modernarms.vehicle.VehicleEntity lead = null;
+        int leadLeg = -1;
+        for (int i = 0; i < m.trucks.size(); i++) {
+            Entity e = level.getEntity(m.trucks.get(i));
+            BlockPos last = BlockPos.of(m.truckAt[i]);
+            if (e == null) {
+                // out of reach: alive if its chunk is not loaded, destroyed if it is
+                if (!level.isLoaded(last)) alive++;
+                continue;
+            }
+            if (!e.isAlive() || !(e instanceof de.modernarms.vehicle.VehicleEntity v)) continue;
+            alive++;
+            if (dist(v.blockPosition(), m.target) <= ARRIVE) {
+                there++;
+                continue;
+            }
+            if (m.leg[i] > leadLeg) {
+                leadLeg = m.leg[i];
+                lead = v;
+            }
+        }
+        if (alive == 0) {
+            end(level, d, false, Component.translatable("message.modernarms.mission.convoy_lost"));
+            return;
+        }
+        if (there == alive) {
+            end(level, d, true, null);
+            return;
+        }
+        Player escort = lead == null ? null : nearest(level, lead.position(), ESCORT, false);
+        for (int i = 0; i < m.trucks.size(); i++) {
+            if (!(level.getEntity(m.trucks.get(i)) instanceof de.modernarms.vehicle.VehicleEntity v) || !v.isAlive()) continue;
+            BlockPos now = v.blockPosition();
+            boolean moved = now.distSqr(BlockPos.of(m.truckAt[i])) > 2;
+            m.truckAt[i] = now.asLong();
+            SoldierEntity driver = v.getFirstPassenger() instanceof SoldierEntity s && m.crew.contains(s.getUUID()) ? s : null;
+            if (dist(now, m.target) <= ARRIVE) {
+                if (driver != null) driver.orderHold(v.position());
+                continue;
+            }
+            Vec3 wp = waypoint(m, m.leg[i]);
+            if (Math.hypot(wp.x - v.getX(), wp.z - v.getZ()) < 8 && m.leg[i] < n) m.leg[i]++;
+            wp = waypoint(m, m.leg[i]);
+            // the second truck keeps its distance behind the first
+            boolean tooClose = v != lead && lead != null && v.distanceTo(lead) < 14 && m.leg[i] <= leadLeg;
+            boolean go = escort != null && !tooClose;
+            if (driver != null) driver.orderHold(go ? new Vec3(wp.x, v.getY(), wp.z) : v.position());
+            // stuck on the way with nobody watching: the driver finds a way round (a few blocks on)
+            if (go && driver != null && !moved) {
+                if (++m.stuck[i] >= 15 && nearest(level, v.position(), 24, false) == null) {
+                    BlockPos g = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(wp.x, 0, wp.z));
+                    if (level.isLoaded(g)) v.teleportTo(wp.x, g.getY() + 0.2, wp.z);
+                    m.stuck[i] = 0;
+                }
+            } else m.stuck[i] = 0;
+        }
+        // the ambush: a little past halfway, from one side of the road
+        if (!m.ambushed && lead != null && leadLeg >= n * 55 / 100) {
+            Vec3 at = waypoint(m, Math.min(n, leadLeg + 3));
+            Vec3 side = Vec3.atLowerCornerOf(m.target.subtract(m.from)).multiply(1, 0, 1).normalize().yRot((float) Math.PI / 2 * (level.random.nextBoolean() ? 1 : -1));
+            BlockPos spot = BlockPos.containing(at.x + side.x * 28, 0, at.z + side.z * 28);
+            if (level.isLoaded(spot)) {
+                BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
+                BlockPos road = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at.x, 0, at.z));
+                for (MercenaryEntity merc : MercenaryRaids.squad(level, ground, MercenaryRaids.roles(m.squad), road)) m.members.add(merc.getUUID());
+                m.ambushed = true;
+                if (level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer p)
+                    RadioCalls.say(p, Component.translatable("message.modernarms.mission.ambush"), RadioCalls.Kind.CONTACT);
+            }
+        }
+        d.setDirty();
+    }
+
+    // ------------------------------------------------------------------ airdrop
+
+    /** A package of the airdrop landed: with the patrol it counts (and patches them up), elsewhere it is lost. */
+    public static boolean packageLanded(ServerLevel level, BlockPos at) {
+        Data d = data(level);
+        Mission m = d.active;
+        if (m == null || m.type != Type.AIRDROP || dist(at, m.target) > DROP_ZONE) return false;
+        m.delivered++;
+        d.setDirty();
+        for (UUID id : m.crew)
+            if (level.getEntity(id) instanceof SoldierEntity s) s.heal(s.getMaxHealth());
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5,
+                20, 1, 0.5, 1, 0);
+        if (level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer p)
+            RadioCalls.say(p, Component.translatable("message.modernarms.mission.package_in", m.delivered, NEEDED), RadioCalls.Kind.GOOD);
+        return true;
+    }
+
+    /** A package dropped from an aircraft (the item): counted, falls under its parachute. */
+    public static void packageDropped(ServerLevel level) {
+        Data d = data(level);
+        if (d.active == null || d.active.type != Type.AIRDROP) return;
+        d.active.dropped++;
+        d.setDirty();
+    }
+
+    // ------------------------------------------------------------------ village
+
+    /** The village: the countdown, then the waves, then whether the villagers are still there. */
+    static void village(ServerLevel level, Data d, Mission m) {
+        long now = level.getGameTime();
+        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(m.player);
+        if (!m.spawned) {
+            long left = m.arrival - now;
+            if (owner != null && left > 0 && left <= 1200 && left % 400 < 20)
+                owner.displayClientMessage(Component.translatable("message.modernarms.mission.village_soon", left / 20).withStyle(ChatFormatting.GOLD), true);
+            if (left > 0) return;
+            if (!level.isLoaded(m.target) || nearest(level, Vec3.atCenterOf(m.target), 128, false) == null) {
+                end(level, d, false, Component.translatable("message.modernarms.mission.village_lost"));
+                return;
+            }
+            m.target = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.target);
+            m.villagers = villagers(level, m.target);
+            m.spawned = true;
+            wave(level, d, m);
+            return;
+        }
+        m.members.removeIf(id -> gone(level, id, m.target));
+        int waves = level.getDifficulty() == net.minecraft.world.Difficulty.HARD ? 3 : 2;
+        if (m.wave < waves && (m.members.size() <= WAVE_LEFT || now - m.waveAt >= WAVE_TIME)) {
+            wave(level, d, m);
+            return;
+        }
+        if (m.wave >= waves && m.members.isEmpty()) {
+            int left = villagers(level, m.target);
+            if (m.villagers > 0 && left * 2 < m.villagers) end(level, d, false, Component.translatable("message.modernarms.mission.village_fell", left, m.villagers));
+            else end(level, d, true, null);
+        }
+    }
+
+    /** Dead, or not there although the place it fights at is loaded. */
+    static boolean gone(ServerLevel level, UUID id, BlockPos at) {
+        Entity e = level.getEntity(id);
+        return e == null ? level.isLoaded(at) : !e.isAlive();
+    }
+
+    static int villagers(ServerLevel level, BlockPos at) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.npc.AbstractVillager.class, new net.minecraft.world.phys.AABB(at).inflate(64, 32, 64)).size();
+    }
+
+    /** One wave from a new direction, 40 to 50 blocks out, with a boss bar. */
+    static void wave(ServerLevel level, Data d, Mission m) {
+        double a = level.random.nextDouble() * Math.PI * 2;
+        BlockPos at = m.target.offset((int) (Math.cos(a) * (40 + level.random.nextInt(10))), 0, (int) (Math.sin(a) * (40 + level.random.nextInt(10))));
+        if (!level.isLoaded(at)) at = m.target.offset(20, 0, 0);
+        int size = m.squad + m.wave;
+        List<MercenaryEntity> squad = MercenaryRaids.squad(level, at, MercenaryRaids.roles(size), m.target);
+        for (MercenaryEntity merc : squad) m.members.add(merc.getUUID());
+        MercenaryRaids.track(new MercenaryRaids.Raid(level, m.target, squad, false));
+        m.wave++;
+        m.waveAt = level.getGameTime();
+        d.setDirty();
+        for (ServerPlayer p : level.players())
+            if (p.blockPosition().closerThan(m.target, 128))
+                RadioCalls.say(p, Component.translatable("message.modernarms.mission.wave", m.wave,
+                        level.getDifficulty() == net.minecraft.world.Difficulty.HARD ? 3 : 2,
+                        Component.translatable("direction.modernarms." + Outposts.direction(at.getX() - m.target.getX(), at.getZ() - m.target.getZ()))),
+                        RadioCalls.Kind.CONTACT);
+    }
+
+    /** Puts the enemy (and the wreck, the pilot; the convoy; the patrol) at the site. */
     public static void spawn(ServerLevel level, Data d, Mission m) {
+        if (m.type == Type.CONVOY) {
+            spawnConvoy(level, m);
+            m.spawned = true;
+            d.setDirty();
+            return;
+        }
+        if (m.type == Type.VILLAGE) {
+            m.arrival = level.getGameTime();
+            village(level, d, m);
+            return;
+        }
         BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.target);
+        if (m.type == Type.AIRDROP) {
+            // the patrol behind sandbags, the mercenaries closing in from 40 blocks
+            m.target = ground;
+            for (int i = 0; i < PATROL; i++) {
+                double a = i * Math.PI * 2 / PATROL;
+                BlockPos at = BattleLoot.spot(level, ground.offset((int) Math.round(Math.cos(a) * 2), 0, (int) Math.round(Math.sin(a) * 2)));
+                if (at == null) at = ground;
+                SoldierEntity s = SoldierEntity.garrison(level, m.player, CREW, i == 0 ? SoldierRole.RADIO : i == 1 ? SoldierRole.MEDIC : SoldierRole.RIFLEMAN,
+                        Vec3.atBottomCenterOf(at), (float) Math.toDegrees(a));
+                s.orderHold(s.position());
+                s.setHealth(s.getMaxHealth() * 0.6f);
+                m.crew.add(s.getUUID());
+                BlockPos bag = BattleLoot.spot(level, ground.offset((int) Math.round(Math.cos(a) * 4), 0, (int) Math.round(Math.sin(a) * 4)));
+                if (bag != null) level.setBlockAndUpdate(bag, ModBlocks.SANDBAGS.get().defaultBlockState());
+            }
+            double a = level.random.nextDouble() * Math.PI * 2;
+            BlockPos from = ground.offset((int) (Math.cos(a) * 40), 0, (int) (Math.sin(a) * 40));
+            if (!level.isLoaded(from)) from = ground.offset(24, 0, 0);
+            for (MercenaryEntity merc : MercenaryRaids.squad(level, from, MercenaryRaids.roles(m.squad), ground)) m.members.add(merc.getUUID());
+            m.spawned = true;
+            d.setDirty();
+            return;
+        }
         m.target = ground;
         List<MercenaryEntity> squad = MercenaryRaids.squad(level, ground, MercenaryRaids.roles(m.squad), ground);
         for (MercenaryEntity merc : squad) {
@@ -366,18 +791,24 @@ public final class Missions {
         if (m == null) return;
         ServerPlayer p = m.player != null && level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer sp ? sp : null;
         if (!success && m.pilot != null && !m.freed && level.getEntity(m.pilot) instanceof SoldierEntity pilot) pilot.discard();
+        // trucks, crews and the patrol leave when nobody looks; unused packages go back
+        d.leftover.addAll(m.trucks);
+        d.leftover.addAll(m.crew);
+        for (UUID id : m.crew)
+            if (level.getEntity(id) instanceof SoldierEntity s) s.orderHold(s.position());
+        if (p != null) p.getInventory().clearOrCountMatchingItems(st -> st.is(ModItems.SUPPLY_BUNDLE.get()), -1, p.inventoryMenu.getCraftSlots());
         if (success) {
             d.done++;
             if (p == null) p = (ServerPlayer) nearest(level, Vec3.atCenterOf(m.target), 256, true);
             if (p != null) {
                 for (ItemStack st : reward(m, level.random))
                     if (!p.getInventory().add(st)) p.drop(st, false);
-                p.displayClientMessage(Component.translatable("message.modernarms.mission.done",
-                        Component.translatable("mission.modernarms." + m.type.key()), m.emeralds).withStyle(ChatFormatting.GREEN), false);
+                RadioCalls.say(p, Component.translatable("message.modernarms.mission.done",
+                        Component.translatable("mission.modernarms." + m.type.key()), m.emeralds), RadioCalls.Kind.GOOD);
                 level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
             }
         } else if (p != null && why != null) {
-            p.displayClientMessage(why.copy().withStyle(ChatFormatting.RED), false);
+            RadioCalls.say(p, why, RadioCalls.Kind.CONTACT);
         }
         refresh(level, true);
         d.setDirty();
@@ -390,6 +821,9 @@ public final class Missions {
             case CAMP -> BattleLoot.add(out, new ItemStack(ModItems.FRAG_GRENADE.get(), 3));
             case CRASH -> BattleLoot.add(out, new ItemStack(Items.IRON_INGOT, 6 + rnd.nextInt(5)));
             case RESCUE -> BattleLoot.add(out, new ItemStack(ModItems.BANDAGE.get(), 4));
+            case CONVOY -> BattleLoot.add(out, new ItemStack(Items.IRON_INGOT, 8 + rnd.nextInt(6)));
+            case AIRDROP -> BattleLoot.add(out, new ItemStack(ModItems.PARACHUTE.get(), 1));
+            case VILLAGE -> BattleLoot.add(out, new ItemStack(Items.BREAD, 16));
         }
         if (m.blueprint) {
             var all = de.modernarms.gun.Blueprint.values();
@@ -430,12 +864,39 @@ public final class Missions {
         if (m != null) {
             CompoundTag a = row(m, o);
             a.putFloat("days", Math.max(0, (m.deadline - level.getGameTime()) / 24000f));
-            String phase = !m.spawned ? "approach"
-                    : !m.members.isEmpty() ? "fight"
-                    : m.type == Type.CRASH ? "crate"
-                    : m.type == Type.RESCUE ? (m.freed ? "escort" : "free") : "fight";
+            String phase = switch (m.type) {
+                case CONVOY -> !m.spawned ? "convoy_start" : "convoy";
+                case AIRDROP -> !m.spawned ? "drop_fly" : "drop";
+                case VILLAGE -> !m.spawned ? "village_wait" : "village";
+                default -> !m.spawned ? "approach"
+                        : !m.members.isEmpty() ? "fight"
+                        : m.type == Type.CRASH ? "crate"
+                        : m.type == Type.RESCUE ? (m.freed ? "escort" : "free") : "fight";
+            };
             a.putString("phase", phase);
             a.putInt("left", m.members.size());
+            switch (m.type) {
+                case CONVOY -> {
+                    int best = 0, alive = 0;
+                    for (int i = 0; i < m.trucks.size(); i++) {
+                        if (level.getEntity(m.trucks.get(i)) instanceof Entity e && e.isAlive()) {
+                            alive++;
+                            best = Math.max(best, (int) dist(e.blockPosition(), m.target));
+                        }
+                    }
+                    a.putInt("a1", alive == 0 && !m.spawned ? 2 : alive);
+                    a.putInt("a2", m.spawned ? best : (int) dist(m.from, m.target));
+                }
+                case AIRDROP -> {
+                    a.putInt("a1", m.delivered);
+                    a.putInt("a2", PACKAGES - m.dropped);
+                }
+                case VILLAGE -> {
+                    a.putInt("a1", (int) Math.max(0, (m.arrival - level.getGameTime()) / 20));
+                    a.putInt("a2", m.wave);
+                }
+                default -> {}
+            }
             t.put("active", a);
         }
         return t;
@@ -454,6 +915,7 @@ public final class Missions {
         c.putInt("squad", m.squad);
         c.putInt("emeralds", m.emeralds);
         c.putBoolean("blueprint", m.blueprint);
+        c.putString("place", m.place);
         return c;
     }
 

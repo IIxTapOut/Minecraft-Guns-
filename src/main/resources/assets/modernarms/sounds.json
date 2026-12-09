@@ -1299,6 +1299,24 @@
       }
     ]
   },
+  "radio_short": {
+    "subtitle": "subtitles.modernarms.radio_call",
+    "sounds": [
+      {
+        "name": "modernarms:soldier/radio_short",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "radio_alert": {
+    "subtitle": "subtitles.modernarms.radio_alert",
+    "sounds": [
+      {
+        "name": "modernarms:soldier/radio_alert",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "silo_launch": {
     "subtitle": "subtitles.modernarms.silo_launch",
     "sounds": [

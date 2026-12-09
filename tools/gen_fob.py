@@ -1191,6 +1191,30 @@ def planner_icon():
     return img
 
 
+def bundle_icon():
+    """Supply package for the airdrop: a white canopy, four lines, an olive crate with a strap."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    canopy = [(5, 10, 1), (3, 12, 2), (2, 13, 3), (2, 13, 4)]
+    for x0, x1, y in canopy:
+        for x in range(x0, x1 + 1):
+            px[x, y] = (238, 238, 232, 255) if y < 4 else (200, 200, 195, 255)
+    for x in (4, 7, 8, 11):
+        px[x, 4] = (170, 60, 50, 255)
+    for y in range(5, 9):
+        px[3 + (y - 5) // 2, y] = px[12 - (y - 5) // 2, y] = (120, 110, 90, 255)
+    for y in range(9, 15):
+        for x in range(4, 12):
+            px[x, y] = (78, 90, 46, 255)
+    for x in range(4, 12):
+        px[x, 9] = (98, 112, 58, 255)
+        px[x, 14] = (52, 60, 30, 255)
+    for y in range(9, 15):
+        px[7, y] = px[8, y] = (40, 40, 36, 255)
+    px[7, 11] = px[8, 11] = (210, 180, 70, 255)
+    return img
+
+
 def terminal_front():
     """Workshop console: a dark bezel round a green screen with a tank outline, a keyboard ledge below."""
     img = Image.new('RGBA', (16, 16), (52, 58, 44, 255))
@@ -1953,6 +1977,10 @@ def blocks():
     gi.save_tex('outpost_planner', img)
     gi.wjson('models/item/outpost_planner.json', {'parent': 'minecraft:item/generated',
                                                   'textures': {'layer0': f'{MOD}:item/outpost_planner'}})
+    # the airdrop package: an olive crate under a white canopy on its lines
+    gi.save_tex('supply_bundle', bundle_icon())
+    gi.wjson('models/item/supply_bundle.json', {'parent': 'minecraft:item/generated',
+                                                'textures': {'layer0': f'{MOD}:item/supply_bundle'}})
 
 
 # buildings offered on the situation table: what they need first and what they cost (built at once when paid)

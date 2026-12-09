@@ -208,6 +208,7 @@ public final class OutpostGarrison {
 
     private static void tell(ServerLevel level, Outposts.Outpost o, Component msg) {
         ServerPlayer p = o.owner == null ? null : level.getServer().getPlayerList().getPlayer(o.owner);
-        if (p != null) p.displayClientMessage(msg, false);
+        if (p != null) RadioCalls.say(p, msg, msg.getStyle().getColor() != null && msg.getStyle().getColor().equals(
+                net.minecraft.network.chat.TextColor.fromLegacyFormat(ChatFormatting.RED)) ? RadioCalls.Kind.CONTACT : RadioCalls.Kind.GOOD);
     }
 }

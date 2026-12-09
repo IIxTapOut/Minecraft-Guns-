@@ -44,6 +44,41 @@ def radio_call(seed):
     return g.finish(out, peak=0.8, drive=1.3)
 
 
+def radio_short(seed):
+    """A short call: key-up chirp, a breath of squelch, half a second of garbled voice, the roger beep."""
+    rng = np.random.default_rng(seed)
+    out = g.silence(1.0)
+    g.place(out, tone(1850, 0.06, 0.3), 0.0)
+    g.place(out, g.bp(rng.standard_normal(int(0.08 * SR)), 900, 3800) * 0.4, 0.06)
+    n = int(0.55 * SR)
+    t = np.arange(n) / SR
+    syll = np.zeros(n)
+    at = 0.0
+    while at < 0.5:
+        d = rng.uniform(0.07, 0.15)
+        i, j = int(at * SR), int(min(0.55, at + d) * SR)
+        syll[i:j] = np.sin(np.linspace(0, np.pi, j - i)) * rng.uniform(0.5, 1.0)
+        at += d + rng.uniform(0.02, 0.07)
+    carrier = rng.standard_normal(n) + 0.6 * np.sign(np.sin(2 * np.pi * (150 + 25 * np.sin(2 * np.pi * 3 * t)) * t))
+    voice = np.tanh(g.bp(carrier, 350, 2600, order=3) * syll * 3.0) * 0.5
+    g.place(out, voice, 0.15)
+    g.place(out, g.bp(rng.standard_normal(int(0.06 * SR)), 900, 3800) * 0.4, 0.72)
+    g.place(out, tone(1250, 0.08, 0.28), 0.8)
+    return g.finish(out, peak=0.75, drive=1.3)
+
+
+def radio_alert(seed):
+    """An urgent call: three quick high-low alert pips, then a short call."""
+    out = g.silence(1.45)
+    for k in range(3):
+        g.place(out, tone(1600, 0.07, 0.35), k * 0.15)
+        g.place(out, tone(1150, 0.06, 0.3), k * 0.15 + 0.075)
+    g.place(out, radio_short(seed), 0.45)
+    return g.finish(out, peak=0.8, drive=1.2)
+
+
 if __name__ == '__main__':
+    g.save('soldier/radio_short', radio_short(23))
+    g.save('soldier/radio_alert', radio_alert(31))
     g.save('soldier/radio_call', radio_call(11))
     print('radio sound generated')

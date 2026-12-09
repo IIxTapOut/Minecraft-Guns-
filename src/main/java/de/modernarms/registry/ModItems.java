@@ -119,6 +119,8 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARBED_WIRE = REGISTER.registerSimpleBlockItem(ModBlocks.BARBED_WIRE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> CLAYMORE = REGISTER.registerSimpleBlockItem(ModBlocks.CLAYMORE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> AT_MINE = REGISTER.registerSimpleBlockItem(ModBlocks.AT_MINE);
+    public static final DeferredItem<de.modernarms.supply.SupplyBundleItem> SUPPLY_BUNDLE = REGISTER.registerItem("supply_bundle",
+            de.modernarms.supply.SupplyBundleItem::new, new Item.Properties().stacksTo(8));
     public static final DeferredItem<de.modernarms.gear.ParachuteItem> PARACHUTE = REGISTER.registerItem("parachute",
             de.modernarms.gear.ParachuteItem::new, new Item.Properties().durability(16));
     public static final DeferredItem<de.modernarms.explosive.C4Item> C4 = REGISTER.registerItem("c4",

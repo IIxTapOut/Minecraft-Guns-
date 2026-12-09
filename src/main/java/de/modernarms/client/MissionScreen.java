@@ -73,8 +73,18 @@ public class MissionScreen extends Screen {
     }
 
     private Component where(CompoundTag m) {
-        return Component.translatable("screen.modernarms.missions.where", m.getInt("dist"),
+        Component w = Component.translatable("screen.modernarms.missions.where", m.getInt("dist"),
                 Component.translatable("screen.modernarms.dir." + DIRS[Math.floorMod(m.getInt("dir"), 8)]), m.getInt("x"), m.getInt("z"));
+        String place = m.getString("place");
+        if (place.isEmpty()) return w;
+        return w.copy().append(" · ").append(placeName(place));
+    }
+
+    /** The place of a mission: a village, or an outpost ("key|suffix"). */
+    static Component placeName(String place) {
+        if ("village".equals(place)) return Component.translatable("mission.modernarms.place.village");
+        String[] p = place.split("\\|", -1);
+        return Component.translatable(p[0], p.length > 1 ? p[1] : "");
     }
 
     private Component pay(CompoundTag m) {
@@ -96,7 +106,8 @@ public class MissionScreen extends Screen {
                     Component.translatable("mission.modernarms." + type)), left, y + 1, 0xFFE8B030);
             g.drawString(font, where(a), left, y + 13, 0xFFCCCCCC);
             String phase = a.getString("phase");
-            g.drawString(font, Component.translatable("screen.modernarms.missions.phase." + phase, a.getInt("left")), left, y + 25, 0xFFFFD27F);
+            Object a2 = phase.startsWith("village") ? String.format(java.util.Locale.ROOT, "%d:%02d", a.getInt("a1") / 60, a.getInt("a1") % 60) : a.getInt("a1");
+            g.drawString(font, Component.translatable("screen.modernarms.missions.phase." + phase, a.getInt("left"), a2, a.getInt("a2")), left, y + 25, 0xFFFFD27F);
             g.drawString(font, Component.translatable("screen.modernarms.missions.days",
                     String.format(java.util.Locale.ROOT, "%.1f", a.getFloat("days"))), left, y + 37, 0xFFE07B5F);
             g.drawString(font, pay(a), left, y + 49, 0xFF7FD27F);

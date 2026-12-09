@@ -286,8 +286,8 @@ public final class FobAttacks {
         for (ServerPlayer p : level.players()) {
             if (p.position().distanceTo(mid) > r.reach()) continue;
             r.bar.addPlayer(p);
-            p.displayClientMessage(Component.translatable("event.modernarms.base_attack.start", dir, s.infantry() + snipers
-                    + e.mortarTeam.size(), vehicles.size()).withStyle(ChatFormatting.RED), false);
+            RadioCalls.say(p, Component.translatable("event.modernarms.base_attack.start", dir, s.infantry() + snipers
+                    + e.mortarTeam.size(), vehicles.size()), RadioCalls.Kind.CONTACT);
             if (pincerDir != null) p.displayClientMessage(Component.translatable("event.modernarms.base_attack.pincer", pincerDir)
                     .withStyle(ChatFormatting.RED), false);
             if (e.mortar != null) p.displayClientMessage(Component.translatable("event.modernarms.base_attack.mortar", dir)
