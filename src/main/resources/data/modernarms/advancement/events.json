@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:signal_flare"
+    },
+    "title": {
+      "translate": "advancements.modernarms.events.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.events.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:mercenary"
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:intel_file"
+    },
+    "title": {
+      "translate": "advancements.modernarms.intel_read.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.intel_read.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:vault_opened"
+}

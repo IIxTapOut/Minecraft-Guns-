@@ -1,0 +1,50 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:diving_mask"
+    },
+    "title": {
+      "translate": "advancements.modernarms.frogman.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.frogman.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "m": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:diving_mask"
+          }
+        ]
+      }
+    },
+    "o": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:oxygen_tank"
+          }
+        ]
+      }
+    },
+    "f": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "modernarms:swim_fins"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "modernarms:root"
+}

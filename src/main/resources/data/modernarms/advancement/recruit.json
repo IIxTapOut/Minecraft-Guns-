@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:barracks"
+    },
+    "title": {
+      "translate": "advancements.modernarms.recruit.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.recruit.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:fob_founded"
+}

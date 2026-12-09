@@ -1735,6 +1735,35 @@ Blöcke und alles im Block-Tag `modernarms:bulletproof` (Obsidian, Weinender Obs
 Tiefenschiefer, Netheritblock ... per Datapack erweiterbar). Feuern Mobs (Söldner) und ist `mobGriefing`
 aus, bleibt es bei leichtem Schaden. Zerstörte Blöcke droppen nur selten etwas.
 
+## Akustik
+* **Echo:** Ein Schuss oder eine Explosion im Freien hallt von Hügeln, Felswänden und großen Gebäuden zurück. Jedes
+  Echo kommt **aus der Richtung** des Hangs, von dem es abprallt, und **so viel später**, wie der Umweg beim Schall
+  (343 m/s) dauert. In einem Tal rollen mehrere Echos nach, auf flachem, offenem Land kaum eines. Hohe Wände werfen
+  mehr zurück als kleine Hügel; auch ferne Schüsse hallen so nach.
+* **Hall in Räumen:** In Hallen, Bunkern, Höhlen und Gebäuden (Dach und Wände ringsum) dröhnt ein Schuss – in kleinen
+  Räumen kurz und hart, in großen Hallen tief und lang.
+* **Durch Wände:** Steht eine Wand zwischen dir und dem Schützen, hörst du den Schuss dumpf (Untertitel „Schuss
+  hinter der Wand“).
+* **Vorbeifliegende Kugeln:** Gewehrkugeln sind schneller als der Schall und **knallen** scharf, wenn sie bis zu fünf
+  Blöcke an dir vorbeifliegen; langsamere (Pistolen, schallgedämpfte Unterschallmunition) **zischen** nur, und das
+  erst ganz nah.
+* Alles wird auf deinem Rechner aus den Blöcken rings um den Schall berechnet, nichts geht übers Netz. Abschaltbar
+  (clientseitig): `acoustics`.
+
+## Rezept-Anzeige (JEI und EMI)
+Ist **JEI** oder **EMI** installiert (beides optional), zeigen sie neben den normalen Rezepten:
+* **Waffenwerkbank: Aufsätze** – für jede Waffe, was an Optik, Mündung, Unterlauf, Magazin und Seitenschiene passt.
+* **Wiederladepresse** – Hülsen, Schwarzpulver und Eisennuggets ergeben einen Satz Patronen, je Kaliber.
+* **Raffinerie** – Biomasse und dichte Biomasse zu Diesel (mit Hitze).
+* **Baupläne** – bei jedem Rezept, das einen Bauplan braucht, steht der Bauplan daneben; schaut man sich bei einem
+  Bauplan die Verwendungen an, sieht man alles, was er freischaltet.
+* **Beschreibungen** für Dinge, die man nicht baut: Schlüsselkarte, Geheimakte, Notstromaggregat, Zettel zum
+  Waffenlager, Baupläne, Fahrzeuge (Bau in der Fahrzeughalle), Hülsen, Stützpunkt- und Außenposten-Planer.
+
+  ![JEI: Aufsätze an der Waffenwerkbank](docs/img/jei_gunsmith.png) ![JEI: Wiederladepresse](docs/img/jei_press.png)
+  ![JEI: Raffinerie](docs/img/jei_refinery.png) ![JEI: Rezept mit Bauplan](docs/img/jei_blueprint.png)
+  ![JEI: Beschreibung der Schlüsselkarte](docs/img/jei_info.png) ![EMI: Aufsätze](docs/img/emi_gunsmith.png)
+
 ## Kompatibilität mit Performance-Mods
 
 Getestet mit NeoForge 21.1.268 für Minecraft 1.21.1 (alle automatischen Tests plus die Bildszenen):
@@ -1848,11 +1877,21 @@ leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).
 * `armsMode`: `HIDE_WHEN_AIMING` (beim Zielen nur die Waffe, Standard) oder `ALWAYS` (Arme immer sichtbar)
 * `atmosphere`: Morgennebel, Sandsturm-Optik und die Taschenlampen der Söldner (Standard an)
 * `tracks`: Fußabdrücke und Reifenspuren (Standard an)
+* `acoustics`: Echo, Hall in Räumen, dumpfe Schüsse hinter Wänden (Standard an)
 
 ## Fortschritte
-Ein eigener Tab „Modern Arms“: Waffenwerkbank → erste Waffe → Bauplan → Sturmgewehr → Barrett,
-erster Abschuss → Kopfschuss → Schuss über 150 Blöcke, Söldner besiegt → Militärstruktur betreten →
-alle drei gefunden, Schutzausrüstung → Sanitäter, Handel mit dem Büchsenmacher.
+Ein eigener Tab „Modern Arms“ mit 37 Fortschritten:
+* **Waffen:** Waffenwerkbank → erste Waffe → Bauplan → Sturmgewehr → Barrett; erster Abschuss → Kopfschuss →
+  Schuss über 150 Blöcke; Schutzausrüstung → Sanitäter; Handel mit dem Büchsenmacher → beim **Waffenhändler** gekauft →
+  ein **ganzes Fahrzeug** vom Händler.
+* **Basis:** **Stützpunkt gegründet** → Soldat angeworben, **Außenposten** errichtet, **Angriff abgewehrt**,
+  **Marschflugkörper gestartet**, erster Auftrag → zehn Aufträge, drei Aufklärungspunkte.
+* **Im Feld:** Söldner besiegt → Militärstruktur betreten → alle drei gefunden, Stützpunkt eingenommen, Flaggenpunkt;
+  **Kommandeur** ausgeschaltet, **verbündetes Dorf**, **Waffenlager** gefunden, drei **Ereignisse** erledigt.
+* **Anlagen und Meer:** **verlassene Anlage** betreten → **Tresor** geöffnet → **Geheimakte** gelesen, alle drei
+  Anlagentypen; **Froschmann** (Maske, Flasche, Flossen) → **Wrack** geplündert.
+
+  ![Fortschritte als Meldung](docs/img/advancement_toasts.png)
 
 ## Waffenwerte per Datapack
 Alle Werte jeder Waffe liegen als JSON in `data/modernarms/modernarms_guns/<waffe>.json`
@@ -1929,7 +1968,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 244 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 249 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1971,4 +2010,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   bei Nacht, Morgennebel und einen Sandsturm, `-Pscene=field` den Tagesablauf in der Basis (Antreten, Essen, Schießstand,
   Stockbetten), einen Lautsprecher mit Durchsage, einen Flugzeugabsturz, ein Waffenlager, Spuren im Sand, auffliegende
   Vögel, ein Wrack unter Wasser und die Karte, `-Pscene=ruins` die drei verlassenen Anlagen (außen, Aggregat,
-  Tresor, Silo), den Waffenhändler mit seinem Angebot und eingerichtetes Gefechtszelt.
+  Tresor, Silo), den Waffenhändler mit seinem Angebot und eingerichtetes Gefechtszelt, `-Pscene=viewers -Pjei=true` (oder
+  `-Pemi=true`) die Seiten in JEI bzw. EMI und die Fortschritte.

@@ -1,0 +1,53 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:emergency_generator"
+    },
+    "title": {
+      "translate": "advancements.modernarms.all_ruins.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.all_ruins.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ruin_radar": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:ruin_radar"
+          }
+        }
+      }
+    },
+    "ruin_missile": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:ruin_missile"
+          }
+        }
+      }
+    },
+    "ruin_sub_pen": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:ruin_sub_pen"
+          }
+        }
+      }
+    }
+  },
+  "parent": "modernarms:ruin_found",
+  "rewards": {
+    "experience": 150
+  }
+}

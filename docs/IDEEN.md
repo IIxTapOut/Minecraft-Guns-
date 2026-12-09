@@ -207,6 +207,10 @@ Tage wechseln:
 * ✔ **Fahrender Waffenhändler** ★★ (M): alle paar Tage am Haupttor, wechselnde Ware, die man nicht bauen kann.
 * ✔ **Einrichtung für die Basis** ★ (S–M): Tarnnetz, Antenne, Feldbett, Klappstuhl, Kartentisch, Funktisch, Spind,
   Munitionskisten, Schilder, Ölfässer.
+* ✔ **Akustik** ★★ (M): Echo von Hängen und Gebäuden mit Laufzeit, Hall in Räumen, dumpf hinter Wänden,
+  Überschallknall vorbeifliegender Kugeln.
+* ✔ **JEI/EMI** ★ (S–M): Aufsätze je Waffe, Wiederladepresse, Raffinerie, Baupläne bei ihren Rezepten, Beschreibungen.
+* ✔ **Fortschritte** ★ (S): 20 neue (Basis, Aufträge, Kommandeur, Anlagen, Händler, Tauchen …).
 * ✔ **Funksprüche** ★ (S): kurze Meldungen im Chat bzw. als Ton bei Ereignissen („Kontakt Nord!“, „Tor zu!“,
   „Angriff abgewehrt“).
 

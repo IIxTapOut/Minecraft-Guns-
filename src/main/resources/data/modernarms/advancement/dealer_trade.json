@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.modernarms.dealer_trade.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.dealer_trade.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "t": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": {
+          "type": "modernarms:arms_dealer"
+        }
+      }
+    }
+  },
+  "parent": "modernarms:gunsmith_trade"
+}

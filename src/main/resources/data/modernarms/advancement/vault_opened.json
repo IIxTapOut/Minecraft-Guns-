@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:keycard"
+    },
+    "title": {
+      "translate": "advancements.modernarms.vault_opened.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.vault_opened.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:ruin_found",
+  "rewards": {
+    "experience": 50
+  }
+}

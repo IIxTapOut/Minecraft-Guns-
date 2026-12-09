@@ -55,6 +55,7 @@ public final class Ruins {
         ServerLevel level = p.serverLevel();
         int n = Recon.sites(level, new Recon.Area("file", p.getBlockX(), p.getBlockZ(), FILE_REACH, Component.empty(), null));
         RadioCalls.say(p, Component.translatable("message.modernarms.intel_file.read", n), RadioCalls.Kind.GOOD);
+        de.modernarms.record.Achievements.award(p, "intel_read");
         return n;
     }
 }

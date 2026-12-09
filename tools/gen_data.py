@@ -1734,6 +1734,7 @@ for key, de, en, tip in [
     ('wrecks', 'Wracks am Meeresgrund', 'Wrecks on the sea bed', 'Hubschrauber, Patrouillenboote und Container mit Beute – zum Tauchen.'),
     ('wildlife', 'Tiere und Vögel', 'Animals and birds', 'Tiere fliehen vor Schüssen, Vögel fliegen aus den Bäumen auf.'),
     ('tracks', 'Spuren', 'Tracks', 'Fußabdrücke und Reifenspuren auf weichem Boden (Sand, Schnee, Schlamm, Erde).'),
+    ('acoustics', 'Akustik', 'Acoustics', 'Echo von Schüssen und Explosionen an Hügeln und Gebäuden, Hall in Hallen und Bunkern, dumpfe Schüsse hinter Wänden.'),
     ('dealer', 'Waffenhändler', 'Arms dealer', 'Ein fahrender Waffenhändler kommt ab und zu ans Haupttor der Basis – mit Ware, die man nicht bauen kann.'),
     ('dealerDays', 'Tage zwischen Besuchen', 'Days between visits', 'Ungefähr so viele Tage liegen zwischen zwei Besuchen des Waffenhändlers.'),
     ('armsMode', 'Arme in der Ego-Ansicht', 'First person arms',
@@ -2206,7 +2207,9 @@ MANUAL = {
         'Smaragde, was man nicht bauen kann – fertige seltene Waffen, Zielfernrohre, Schalldämpfer, Triebwerke, Baupläne, C4, Schlüsselkarten, Akten, manchmal '
         'ein ganzes Fahrzeug gegen Smaragdblöcke. Jeder Besuch bringt andere Ware; nach einem Tag fährt er wieder.\n'
         'Einrichtung: Tarnnetz, Funkantenne, Feldbett, Klappstuhl (Rechtsklick: hinsetzen), Kartentisch (Rechtsklick: Militärkarte), Funktisch, Spind und '
-        'Munitionskisten (Lager mit 27 Plätzen), Hinweisschilder (Rechtsklick wechselt das Bild) und Ölfässer (Rechtsklick wechselt die Farbe).',
+        'Munitionskisten (Lager mit 27 Plätzen), Hinweisschilder (Rechtsklick wechselt das Bild) und Ölfässer (Rechtsklick wechselt die Farbe).\n'
+        'Akustik: Schüsse und Explosionen hallen von Hängen und Gebäuden zurück – aus deren Richtung und mit Verzögerung; im Tal mehrfach, '
+        'auf offenem Land kaum. In Hallen und Bunkern dröhnt es, hinter Wänden klingt es dumpf. Gewehrkugeln knallen scharf vorbei, langsame zischen.',
         "Guide: new players see ten short goals in the top left – gunsmith table, first gun, base, soldier, vehicle, mission, outpost. "
         "Each goal brings a small reward by radio. Hide it in the service record.\n"
         "Service record (key U): counts mercenaries, headshots, your longest kill, missions, cleared camps, bases taken, villages defended, "
@@ -2242,7 +2245,9 @@ MANUAL = {
         "sells what cannot be built – finished rare guns, scopes, suppressors, jet engines, blueprints, C4, keycards, files, sometimes a whole vehicle "
         "for emerald blocks. Each visit brings other wares; after a day he drives off.\n"
         "Furniture: camo net, radio antenna, field cot, folding chair (right-click: sit), map table (right-click: military map), radio desk, locker and "
-        "ammo boxes (storage with 27 slots), pictogram signs (right-click changes the picture) and oil drums (right-click changes the colour)."),
+        "ammo boxes (storage with 27 slots), pictogram signs (right-click changes the picture) and oil drums (right-click changes the colour).\n"
+        "Acoustics: shots and explosions echo back off slopes and buildings - from their direction and late; several times in a valley, "
+        "hardly at all on open land. In halls and bunkers it booms, behind walls it sounds dull. Rifle rounds crack past, slow ones whiz."),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -3366,5 +3371,136 @@ for code in ('de_de', 'en_us'):
     with open(path, encoding='utf-8') as f:
         L = json.load(f)
     for k, (de, en) in RUINS.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- acoustics (gen_acoustics.py)
+with open(os.path.join(ROOT, f'assets/{MOD}/sounds.json'), encoding='utf-8') as f:
+    sounds = json.load(f)
+sounds['bullet_crack'] = {'subtitle': f'subtitles.{MOD}.bullet_crack', 'sounds': [{'name': f'{MOD}:acoustic/crack_{i}'} for i in range(1, 4)]}
+sounds['shot_echo'] = {'sounds': [{'name': f'{MOD}:acoustic/echo_{i}', 'attenuation_distance': 300} for i in range(1, 4)]}
+sounds['shot_room'] = {'sounds': [{'name': f'{MOD}:acoustic/room_{i}', 'attenuation_distance': 24} for i in range(1, 3)]}
+sounds['shot_muffled'] = {'subtitle': f'subtitles.{MOD}.shot_muffled', 'sounds': [{'name': f'{MOD}:acoustic/muffled_{i}'} for i in range(1, 4)]}
+write(f'assets/{MOD}/sounds.json', sounds)
+ACOUSTICS = {
+    'subtitles.modernarms.bullet_crack': ('Geschoss knallt vorbei', 'Bullet cracks past'),
+    'subtitles.modernarms.shot_muffled': ('Schuss hinter der Wand', 'Shot behind a wall'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in ACOUSTICS.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- more advancements (record/Achievements.java awards the "done" ones)
+def done():
+    return {'done': {'trigger': 'minecraft:impossible'}}
+
+
+def dealer_trade(items=None):
+    c = {'villager': {'type': M('arms_dealer')}}
+    if items: c['item'] = {'items': items}
+    return {'trigger': 'minecraft:villager_trade', 'conditions': c}
+
+
+RUIN_IDS = ['ruin_radar', 'ruin_missile', 'ruin_sub_pen']
+ADV2 = [
+    ('fob_founded', 'gunsmith_table', 'fob_planner', 'goal', done(), None, 50,
+     'Eigene Basis', 'Home Base', 'Gründe einen Stützpunkt mit dem Stützpunkt-Planer', 'Found a base with the base planner', False),
+    ('recruit', 'fob_founded', 'barracks', 'task', done(), None, 0,
+     'Antreten!', 'Fall In!', 'Wirb in der Kaserne einen Soldaten an', 'Recruit a soldier at the barracks', False),
+    ('first_mission', 'fob_founded', 'military_map', 'task', done(), None, 0,
+     'Auftrag ausgeführt', 'Mission Accomplished', 'Erfülle einen Auftrag vom Lagetisch', 'Complete a mission from the situation table', False),
+    ('mission_veteran', 'first_mission', 'military_map', 'challenge', done(), None, 100,
+     'Alter Hase', 'Old Hand', 'Erfülle zehn Aufträge', 'Complete ten missions', False),
+    ('recon', 'first_mission', 'binoculars', 'task', done(), None, 0,
+     'Augen und Ohren', 'Eyes and Ears', 'Kläre drei Punkte eines Aufklärungsauftrags auf', 'Reconnoitre three points of a reconnaissance mission', False),
+    ('attack_repelled', 'fob_founded', 'siren', 'goal', done(), None, 50,
+     'Stellung gehalten', 'Holding the Line', 'Wehre einen Angriff auf deine Basis ab', 'Beat off an attack on your base', False),
+    ('outpost_built', 'fob_founded', 'outpost_planner', 'task', done(), None, 0,
+     'Vorgeschoben', 'Pushing Forward', 'Errichte einen Außenposten', 'Set up an outpost', False),
+    ('cruise_launch', 'fob_founded', 'cruise_missile', 'challenge', done(), None, 150,
+     'Langer Arm', 'Long Reach', 'Starte einen Marschflugkörper aus dem Raketensilo', 'Launch a cruise missile from the silo', False),
+    ('commander', 'mercenary', 'military_map', 'challenge', done(), None, 100,
+     'Kopfgeld', 'Bounty', 'Schalte einen Söldner-Kommandeur aus', 'Take out a mercenary commander', False),
+    ('village_ally', 'mercenary', 'emerald', 'task', done(), None, 0,
+     'Freund und Helfer', 'Good Neighbours', 'Wehre einen Überfall auf ein Dorf ab – es steht dann zu dir', 'Beat off a raid on a village - it stands by you then', False),
+    ('cache_found', 'mercenary', 'cache_note', 'task', done(), None, 0,
+     'Schatzsucher', 'Treasure Hunter', 'Finde ein vergrabenes Waffenlager', 'Find a buried weapons cache', False),
+    ('events', 'mercenary', 'signal_flare', 'task', done(), None, 0,
+     'Immer zur Stelle', 'First on Scene', 'Erledige drei Ereignisse unterwegs (Absturz, Jeep, Notsignal)', 'Handle three events out in the land (crash, jeep, distress call)', False),
+    ('frogman', 'root', 'diving_mask', 'task', {'m': has(M('diving_mask')), 'o': has(M('oxygen_tank')), 'f': has(M('swim_fins'))}, None, 0,
+     'Froschmann', 'Frogman', 'Besitze Tauchmaske, Sauerstoffflasche und Flossen', 'Own a diving mask, an oxygen tank and fins', False),
+    ('wreck_looted', 'frogman', 'oxygen_tank', 'task', done(), None, 0,
+     'Tiefseebergung', 'Deep Salvage', 'Plündere ein Wrack am Meeresgrund', 'Loot a wreck on the sea bed', False),
+    ('ruin_found', 'root', 'facility_lamp', 'task', {n: visit(M(n)) for n in RUIN_IDS}, [RUIN_IDS], 0,
+     'Vergessene Anlage', 'Forgotten Installation', 'Betritt eine verlassene Militäranlage', 'Enter an abandoned military installation', False),
+    ('vault_opened', 'ruin_found', 'keycard', 'goal', done(), None, 50,
+     'Tresorknacker', 'Safecracker', 'Öffne eine Tresortür mit der Schlüsselkarte', 'Open a vault door with the keycard', False),
+    ('intel_read', 'vault_opened', 'intel_file', 'task', done(), None, 0,
+     'Streng geheim', 'Top Secret', 'Lies eine Geheimakte', 'Read a secret file', False),
+    ('all_ruins', 'ruin_found', 'emergency_generator', 'challenge', {n: visit(M(n)) for n in RUIN_IDS}, None, 150,
+     'Kalter Krieg', 'Cold War', 'Betritt eine Radarstation, eine Raketenstellung und einen U-Boot-Bunker',
+     'Enter a radar station, a missile site and a submarine pen', False),
+    ('dealer_trade', 'gunsmith_trade', 'emerald', 'task', {'t': dealer_trade()}, None, 0,
+     'Unter der Hand', 'Under the Counter', 'Kaufe etwas beim fahrenden Waffenhändler', 'Buy something from the travelling arms dealer', False),
+    ('dealer_vehicle', 'dealer_trade', 'little_bird', 'challenge', {'t': dealer_trade([M(v) for v in ('little_bird', 'fennek', 'wiesel', 'mrap', 'patrol_boat')])}, None, 100,
+     'Aus zweiter Hand', 'Pre-owned', 'Kaufe dem Waffenhändler ein ganzes Fahrzeug ab', 'Buy a whole vehicle from the arms dealer', False),
+]
+for (aid, parent, icon, frame, crit, req, xp, tde, ten, dde, den, hidden) in ADV2:
+    display = {'icon': {'id': ('minecraft:' if icon in ICON_NS else f'{MOD}:') + icon},
+               'title': {'translate': f'advancements.{MOD}.{aid}.title'},
+               'description': {'translate': f'advancements.{MOD}.{aid}.description'},
+               'frame': frame, 'show_toast': True, 'announce_to_chat': True, 'hidden': hidden}
+    adv = {'display': display, 'criteria': crit, 'parent': f'{MOD}:{parent}'}
+    if req: adv['requirements'] = req
+    if xp: adv['rewards'] = {'experience': xp}
+    write(f'data/{MOD}/advancement/{aid}.json', adv)
+VIEWERS = {
+    'jei.modernarms.gunsmith': ('Waffenwerkbank: Aufsätze', 'Gunsmith Table: Attachments'),
+    'emi.category.modernarms.gunsmith': ('Waffenwerkbank: Aufsätze', 'Gunsmith Table: Attachments'),
+    'jei.modernarms.reloading_press': ('Wiederladepresse', 'Reloading Press'),
+    'emi.category.modernarms.reloading_press': ('Wiederladepresse', 'Reloading Press'),
+    'jei.modernarms.refinery': ('Raffinerie', 'Refinery'),
+    'emi.category.modernarms.refinery': ('Raffinerie', 'Refinery'),
+    'jei.modernarms.refinery.litres': ('= %s l Diesel', '= %s l diesel'),
+    'jei.modernarms.refinery.heat': ('Hitze: Feuer oder Brennstoff', 'Heat: a fire or fuel'),
+    'tag.item.modernarms.biomass': ('Biomasse', 'Biomass'),
+    'tag.item.modernarms.biomass_dense': ('Biomasse (dicht)', 'Dense Biomass'),
+    'tag.item.modernarms.blueprints': ('Baupläne', 'Blueprints'),
+    'tag.item.modernarms.guns': ('Schusswaffen', 'Guns'),
+    'jei.modernarms.slot.optic': ('Optik', 'Optic'),
+    'jei.modernarms.slot.muzzle': ('Mündung', 'Muzzle'),
+    'jei.modernarms.slot.underbarrel': ('Unterlauf', 'Underbarrel'),
+    'jei.modernarms.slot.magazine': ('Magazin', 'Magazine'),
+    'jei.modernarms.slot.side': ('Seitenschiene', 'Side rail'),
+    'jei.modernarms.blueprint_needed': ('Bauplan muss gelernt sein (Rechtsklick auf den Bauplan)', 'The blueprint must be learned (right-click it)'),
+    'jei.modernarms.info.keycard': ('Liegt in einem Büro der verlassenen Militäranlagen (oder beim Waffenhändler). Öffnet mit Rechtsklick eine Tresortür; die Karte ist danach weg.',
+                                    'Lies in an office of the abandoned military installations (or with the arms dealer). Right-click a vault door to open it; the card is used up.'),
+    'jei.modernarms.info.intel_file': ('Aus den Tresoren der Anlagen (oder vom Waffenhändler). Rechtsklick: lesen – alle Feindstellungen und Anlagen im Umkreis von 1000 Blöcken kommen auf die Karte.',
+                                       'From the vaults of the installations (or the arms dealer). Right-click to read - every enemy site and installation within 1000 blocks goes onto the map.'),
+    'jei.modernarms.info.ruins': ('In den verlassenen Anlagen: das Notstromaggregat (Rechtsklick) schaltet alle Deckenlampen im Umkreis von 48 Blöcken ein. Beides lässt sich auch bauen.',
+                                  'In the abandoned installations: the emergency generator (right-click) switches on every facility lamp within 48 blocks. Both can be crafted too.'),
+    'jei.modernarms.info.cache_note': ('Tragen manche Söldner bei sich. Rechtsklick: lesen – ein Suchgebiet kommt auf die Karte; unter dem Steinhaufen liegt eine Kiste mit seltener Beute.',
+                                       'Some mercenaries carry one. Right-click to read - a search area goes onto the map; under the cairn lies a box of rare loot.'),
+    'jei.modernarms.info.blueprint': ('Rechtsklick lernt den Bauplan für immer – danach lassen sich die Waffen und Teile, die er zeigt, bauen. Zu finden in Kisten, bei Kommandeuren, Händlern und als Lohn für Aufträge.',
+                                      'Right-click learns the blueprint for good - after that the guns and parts it shows can be crafted. Found in chests, on commanders, with traders and as mission pay.'),
+    'jei.modernarms.info.vehicle': ('Fahrzeuge baut die Fahrzeughalle deiner Basis (am Fahrzeug-Terminal) aus den gezeigten Teilen – die Rezepte sind die Kosten. Manche bringt auch der Waffenhändler.',
+                                    'Vehicles are built by the vehicle hall of your base (at the vehicle terminal) from the parts shown - the recipes are the cost. The arms dealer sometimes brings some.'),
+    'jei.modernarms.info.casing': ('Leere Hülsen fliegen beim Schießen heraus. An der Wiederladepresse werden daraus mit Schwarzpulver und Eisennuggets neue Patronen.',
+                                   'Empty cases fly out as you shoot. At the reloading press they become fresh rounds with gunpowder and iron nuggets.'),
+    'jei.modernarms.info.planner': ('Der Stützpunkt-Planer gründet deine Basis nach festem Plan (dort hinstellen, wo das Haupttor hin soll, Rechtsklick, Rechtsklick). Der Außenposten-Planer setzt ab 300 Blöcken Abstand einen Außenposten.',
+                                    'The base planner founds your base after a fixed plan (stand where the main gate should go, right-click, right-click). The outpost planner sets an outpost from 300 blocks away.'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for (aid, parent, icon, frame, crit, req, xp, tde, ten, dde, den, hidden) in ADV2:
+        L[f'advancements.{MOD}.{aid}.title'] = tde if code == 'de_de' else ten
+        L[f'advancements.{MOD}.{aid}.description'] = dde if code == 'de_de' else den
+    for k, (de, en) in VIEWERS.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

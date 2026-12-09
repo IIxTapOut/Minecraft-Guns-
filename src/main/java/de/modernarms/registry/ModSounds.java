@@ -48,6 +48,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HEADSHOT = reg("headshot");
     public static final DeferredHolder<SoundEvent, SoundEvent> IMPACT = reg("impact");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLYBY = reg("flyby");
+    /** A supersonic round passing close: the sharp snap (the slower ones whiz: FLYBY). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> BULLET_CRACK = reg("bullet_crack");
+    /** Acoustics (client): the echo off a hill or a wall, a room's boom, a shot heard through a wall. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOT_ECHO = reg("shot_echo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOT_ROOM = reg("shot_room");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOT_MUFFLED = reg("shot_muffled");
     public static final DeferredHolder<SoundEvent, SoundEvent> ATTACH = reg("attach");
     public static final DeferredHolder<SoundEvent, SoundEvent> PLANE = reg("plane");
     public static final DeferredHolder<SoundEvent, SoundEvent> VEHICLE_HMG = reg("vehicle_hmg");

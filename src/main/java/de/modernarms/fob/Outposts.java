@@ -497,6 +497,7 @@ public final class Outposts {
         o.baseY = baseY;
         o.ground = ground;
         o.owner = owner;
+        if (owner != null) de.modernarms.record.Achievements.award(level.getServer().getPlayerList().getPlayer(owner), "outpost_built");
         BlockPos base = baseCentre(level), c = o.centre();
         o.dir = base == null ? "n" : direction(c.getX() - base.getX(), c.getZ() - base.getZ());
         for (Outpost other : d.list) if (other.dir.equals(o.dir)) o.number = Math.max(o.number, other.number + 1);

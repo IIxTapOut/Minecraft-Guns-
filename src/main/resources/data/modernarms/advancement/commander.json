@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:military_map"
+    },
+    "title": {
+      "translate": "advancements.modernarms.commander.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.commander.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:mercenary",
+  "rewards": {
+    "experience": 100
+  }
+}

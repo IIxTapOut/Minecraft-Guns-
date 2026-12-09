@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:little_bird"
+    },
+    "title": {
+      "translate": "advancements.modernarms.dealer_vehicle.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.dealer_vehicle.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "t": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": {
+          "type": "modernarms:arms_dealer"
+        },
+        "item": {
+          "items": [
+            "modernarms:little_bird",
+            "modernarms:fennek",
+            "modernarms:wiesel",
+            "modernarms:mrap",
+            "modernarms:patrol_boat"
+          ]
+        }
+      }
+    }
+  },
+  "parent": "modernarms:dealer_trade",
+  "rewards": {
+    "experience": 100
+  }
+}

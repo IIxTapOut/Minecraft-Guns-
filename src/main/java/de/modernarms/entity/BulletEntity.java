@@ -257,22 +257,33 @@ public class BulletEntity extends Projectile {
         }
     }
 
+    /** Whether a round at this speed (blocks a tick) is faster than sound (343 m/s). */
+    public static boolean supersonic(double blocksPerTick) {
+        return blocksPerTick / VELOCITY_SCALE > 343.0;
+    }
+
     /** Players the round passes close to hear it crack past them (only they hear it). */
     private void flyby(Vec3 a, Vec3 b) {
         ServerLevel sl = (ServerLevel) level();
         Vec3 ab = b.subtract(a);
         double len2 = ab.lengthSqr();
         if (len2 < 1e-6) return;
+        // faster than sound: a sharp snap, heard a little further off; slower rounds whiz past
+        boolean supersonic = supersonic(getDeltaMovement().length());
+        double reach = supersonic ? 5.0 : 3.0;
         for (ServerPlayer p : sl.players()) {
             if (p == getOwner() || flewBy.contains(p.getId())) continue;
             Vec3 eye = p.getEyePosition();
             double t = Math.max(0, Math.min(1, eye.subtract(a).dot(ab) / len2));
             Vec3 closest = a.add(ab.scale(t));
-            if (closest.distanceToSqr(eye) < 3.0 * 3.0 && t > 0 && t < 1) {
+            double d2 = closest.distanceToSqr(eye);
+            if (d2 < reach * reach && t > 0 && t < 1) {
                 flewBy.add(p.getId());
+                float vol = supersonic ? (float) (1.1 - Math.sqrt(d2) / reach * 0.5) : 0.9f;
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                        net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.FLYBY.get()),
-                        SoundSource.PLAYERS, closest.x, closest.y, closest.z, 0.9f, 0.9f + random.nextFloat() * 0.25f,
+                        net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(
+                                supersonic ? ModSounds.BULLET_CRACK.get() : ModSounds.FLYBY.get()),
+                        SoundSource.PLAYERS, closest.x, closest.y, closest.z, vol, 0.9f + random.nextFloat() * 0.25f,
                         random.nextLong()));
             }
         }

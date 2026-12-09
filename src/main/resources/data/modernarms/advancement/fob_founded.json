@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:fob_planner"
+    },
+    "title": {
+      "translate": "advancements.modernarms.fob_founded.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.fob_founded.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:gunsmith_table",
+  "rewards": {
+    "experience": 50
+  }
+}

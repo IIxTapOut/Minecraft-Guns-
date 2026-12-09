@@ -105,6 +105,7 @@ public final class ServiceRecord {
 
     /** Hands out the decorations newly earned: a radio call and the sound of a medal. */
     public static void check(ServerPlayer p) {
+        Achievements.check(p);
         CompoundTag r = of(p);
         ListTag l = r.getList("medals", Tag.TAG_STRING);
         for (Medal m : MEDALS) {

@@ -3531,6 +3531,55 @@ public final class DevAutoTest {
         server.executeBlocking(() -> a.accept(server.getPlayerList().getPlayer(uuid)));
     }
 
+    /**
+     * The recipe viewer pages (run with -Pjei=true or -Pemi=true): attachments per gun at the gunsmith table, the
+     * reloading press, the refinery, a blueprint recipe with its blueprint; then the advancement tab.
+     */
+    private static void viewerScenes() {
+        String v = de.modernarms.compat.ViewerScenes.viewer();
+        step(40, mc -> {
+            mc.options.hideGui = false;
+            LOG.info("viewers: {}", v);
+            server(mc, sp -> {
+                sp.setGameMode(GameType.SURVIVAL);
+                for (String a : new String[]{"fob_founded", "recruit", "first_mission", "attack_repelled", "outpost_built", "commander",
+                        "cache_found", "vault_opened", "intel_read", "dealer_trade", "first_gun", "gunsmith_table", "mercenary", "first_kill"})
+                    de.modernarms.record.Achievements.award(sp, a);
+                var gt = sp.server.getAdvancements().get(ModernArms.id("ruin_found"));
+                if (gt != null) for (String c : gt.value().criteria().keySet()) { sp.getAdvancements().award(gt, c); break; }
+            });
+        });
+        String[][] pages = {{"gunsmith", "viewer_gunsmith"}, {"reloading_press", "viewer_press"}, {"refinery", "viewer_refinery"}};
+        for (String[] pg : pages) {
+            step(60, mc -> {
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+                LOG.info("viewers: {} {}", pg[0], de.modernarms.compat.ViewerScenes.category(pg[0]));
+            });
+            step(40, mc -> shot(mc, pg[1] + "_" + v));
+        }
+        step(30, mc -> {
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            de.modernarms.compat.ViewerScenes.recipesFor(new ItemStack(ModItems.GUNS.get("m4a1").get()));
+        });
+        step(40, mc -> shot(mc, "viewer_blueprint_" + v));
+        step(30, mc -> {
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            de.modernarms.compat.ViewerScenes.recipesFor(new ItemStack(ModItems.KEYCARD.get()));
+        });
+        step(40, mc -> shot(mc, "viewer_info_" + v));
+        step(30, mc -> {
+            var ca = mc.player.connection.getAdvancements();
+            mc.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(ca));
+            var root = ca.get(ModernArms.id("root"));
+            if (root != null) ca.setSelectedTab(root, true);
+        });
+        step(60, mc -> shot(mc, "advancements_" + v));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** A dry spot near "from": no water at the corners or in the middle of a w x d patch. */
     private static BlockPos drySpot(ServerLevel lvl, BlockPos from, int w, int d) {
         for (int r = 0; r < 16; r++)
@@ -7346,6 +7395,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("ruins")) {
             ruinScenes();
+            return;
+        }
+        if (SCENE.equals("viewers")) {
+            viewerScenes();
             return;
         }
         if (SCENE.equals("flares")) {

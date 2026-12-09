@@ -1428,5 +1428,61 @@
         "attenuation_distance": 64
       }
     ]
+  },
+  "bullet_crack": {
+    "subtitle": "subtitles.modernarms.bullet_crack",
+    "sounds": [
+      {
+        "name": "modernarms:acoustic/crack_1"
+      },
+      {
+        "name": "modernarms:acoustic/crack_2"
+      },
+      {
+        "name": "modernarms:acoustic/crack_3"
+      }
+    ]
+  },
+  "shot_echo": {
+    "sounds": [
+      {
+        "name": "modernarms:acoustic/echo_1",
+        "attenuation_distance": 300
+      },
+      {
+        "name": "modernarms:acoustic/echo_2",
+        "attenuation_distance": 300
+      },
+      {
+        "name": "modernarms:acoustic/echo_3",
+        "attenuation_distance": 300
+      }
+    ]
+  },
+  "shot_room": {
+    "sounds": [
+      {
+        "name": "modernarms:acoustic/room_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "modernarms:acoustic/room_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "shot_muffled": {
+    "subtitle": "subtitles.modernarms.shot_muffled",
+    "sounds": [
+      {
+        "name": "modernarms:acoustic/muffled_1"
+      },
+      {
+        "name": "modernarms:acoustic/muffled_2"
+      },
+      {
+        "name": "modernarms:acoustic/muffled_3"
+      }
+    ]
   }
 }

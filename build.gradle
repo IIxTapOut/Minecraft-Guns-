@@ -87,3 +87,22 @@ neoForge.ideSyncTask generateModMetadata
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+repositories {
+    maven { url = "https://maven.blamejared.com"; content { includeGroup "mezz.jei"; includeGroupByRegex "net\\.mezzdev.*" } }
+    maven { url = "https://maven.terraformersmc.com/releases"; content { includeGroup "dev.emi" } }
+}
+
+dependencies {
+    // recipe viewers are optional: only their APIs at compile time
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
+    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+    if (project.findProperty('jei') == 'true') {
+        runtimeOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+        devtestRuntimeOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    }
+    if (project.findProperty('emi') == 'true') {
+        runtimeOnly "dev.emi:emi-neoforge:${emi_version}"
+        devtestRuntimeOnly "dev.emi:emi-neoforge:${emi_version}"
+    }
+}

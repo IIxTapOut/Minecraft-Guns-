@@ -152,6 +152,7 @@ public class SiloBlockEntity extends BlockEntity {
         Vec3 top = shaftTop();
         sl.playSound(null, top.x, top.y, top.z, ModSounds.SILO_KLAXON.get(), SoundSource.BLOCKS, 8f, 1f);
         sync();
+        if (by != null) de.modernarms.record.Achievements.award(by, "cruise_launch");
         return null;
     }
 

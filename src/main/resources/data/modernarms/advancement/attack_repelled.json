@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:siren"
+    },
+    "title": {
+      "translate": "advancements.modernarms.attack_repelled.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.attack_repelled.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:fob_founded",
+  "rewards": {
+    "experience": 50
+  }
+}

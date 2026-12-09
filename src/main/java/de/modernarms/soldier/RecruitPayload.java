@@ -79,6 +79,7 @@ public record RecruitPayload(BlockPos pos, int role) implements CustomPacketPayl
         sp.serverLevel().playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.NEUTRAL, 1f, 0.9f);
         sp.displayClientMessage(Component.translatable("message.modernarms.soldier.recruited",
                 Component.translatable("soldier_role.modernarms." + role.id())), true);
+        de.modernarms.record.Achievements.award(sp, "recruit");
         return s;
     }
 }

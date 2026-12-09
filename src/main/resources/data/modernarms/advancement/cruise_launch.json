@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:cruise_missile"
+    },
+    "title": {
+      "translate": "advancements.modernarms.cruise_launch.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.cruise_launch.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "modernarms:fob_founded",
+  "rewards": {
+    "experience": 150
+  }
+}

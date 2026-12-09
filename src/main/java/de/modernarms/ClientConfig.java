@@ -26,6 +26,9 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue TRACKS = B
             .comment("Footprints and tyre tracks on soft ground (sand, snow, mud, earth)")
             .define("tracks", true);
+    public static final ModConfigSpec.BooleanValue ACOUSTICS = B
+            .comment("Echoes of shots and explosions off hills and buildings, a boomy room in halls and bunkers, muffled shots behind walls")
+            .define("acoustics", true);
     public static final ModConfigSpec SPEC = B.build();
 
     private ClientConfig() {}
@@ -49,6 +52,14 @@ public final class ClientConfig {
     public static boolean tracks() {
         try {
             return TRACKS.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
+    }
+
+    public static boolean acoustics() {
+        try {
+            return ACOUSTICS.get();
         } catch (IllegalStateException notLoaded) {
             return true;
         }

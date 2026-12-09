@@ -418,6 +418,8 @@ public final class FobManager {
         d.levelled.addAll(j.level);
         d.stages.add(j.stage);
         if (j.found) d.stages.addAll(plan.withFound);
+        if (j.found && j.owner != null)
+            de.modernarms.record.Achievements.award(level.getServer().getPlayerList().getPlayer(j.owner), "fob_founded");
         restoreSalvage(level, j);
         ServerPlayer p = j.owner == null ? null : level.getServer().getPlayerList().getPlayer(j.owner);
         if (p != null) {

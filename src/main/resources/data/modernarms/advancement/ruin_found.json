@@ -1,0 +1,57 @@
+{
+  "display": {
+    "icon": {
+      "id": "modernarms:facility_lamp"
+    },
+    "title": {
+      "translate": "advancements.modernarms.ruin_found.title"
+    },
+    "description": {
+      "translate": "advancements.modernarms.ruin_found.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ruin_radar": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:ruin_radar"
+          }
+        }
+      }
+    },
+    "ruin_missile": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:ruin_missile"
+          }
+        }
+      }
+    },
+    "ruin_sub_pen": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "structures": "modernarms:ruin_sub_pen"
+          }
+        }
+      }
+    }
+  },
+  "parent": "modernarms:root",
+  "requirements": [
+    [
+      "ruin_radar",
+      "ruin_missile",
+      "ruin_sub_pen"
+    ]
+  ]
+}
