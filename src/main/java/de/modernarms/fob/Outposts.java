@@ -65,6 +65,13 @@ public final class Outposts {
     static final int[][] HALLS = {{4, 11, 19, 23}, {4, 27, 19, 39}};
     static final int[] PAD = {42, 8, 56, 22};
     public static final int[] RADIO = {56, 0, 42};
+    /** The MG posts: beside the entrance on a raised pad, on the watchtower's platform (plan points, facing out). */
+    static final double[][] MG = {{40.5, 3, 5.5, 0, -1}, {57.75, 6, 49.75, 0, 1}};
+    /** Where the two guards stand. */
+    static final int[][] GUARDS = {{27, 0, 4}, {52, 0, 50}};
+    /** Inside the barracks (the aid corner heals all of it); where one comes back in after dying. */
+    static final int[] BARRACKS_IN = {41, 32, 57, 43};
+    static final int[] SPAWN = {42, 0, 37};
 
     // ------------------------------------------------------------------ rules
 
@@ -73,6 +80,18 @@ public final class Outposts {
     /** Ticks between two supply runs; what one outpost sends each run (litres, ammunition points). */
     public static final int SUPPLY_TICKS = 6000;
     public static final double FUEL = 150, AMMO = 60;
+
+    /** What an outpost sends each run, set at its radio: litres of diesel and ammunition points. */
+    public enum Focus {
+        BALANCED(150, 60), FUEL(250, 20), AMMO(50, 100);
+
+        public final double fuel, ammo;
+
+        Focus(double fuel, double ammo) {
+            this.fuel = fuel;
+            this.ammo = ammo;
+        }
+    }
     /** More soldiers the player may have per working outpost (its barracks). */
     public static final int SOLDIERS = 2;
     /** What an outpost costs (besides the planner). */
@@ -108,6 +127,32 @@ public final class Outposts {
         public int[] ground = new int[0];
         public double fuelSent, ammoSent;
         public int runs;
+        public Focus focus = Focus.BALANCED;
+        /** Garrison: whether it was ever manned; since when it has been short of guards; posts put up, missing since. */
+        public boolean manned;
+        public long guardsShort;
+        public int postsPut;
+        public long[] postMissing = new long[MG.length];
+
+        /** Plan point to world, with fractions (where entities stand). */
+        public net.minecraft.world.phys.Vec3 worldVec(double px, double py, double pz) {
+            BlockPos a = world(0, 0, 0), bx = world(1, 0, 0), bz = world(0, 0, 1);
+            double ux = px - 0.5, uz = pz - 0.5;
+            return new net.minecraft.world.phys.Vec3(a.getX() + 0.5 + (bx.getX() - a.getX()) * ux + (bz.getX() - a.getX()) * uz,
+                    baseY + 1 + py, a.getZ() + 0.5 + (bx.getZ() - a.getZ()) * ux + (bz.getZ() - a.getZ()) * uz);
+        }
+
+        /** The heading (degrees) of a direction in the plan. */
+        public float yaw(double ox, double oz) {
+            BlockPos a = world(0, 0, 0), bx = world(1, 0, 0), bz = world(0, 0, 1);
+            double dx = (bx.getX() - a.getX()) * ox + (bz.getX() - a.getX()) * oz, dz = (bx.getZ() - a.getZ()) * ox + (bz.getZ() - a.getZ()) * oz;
+            return (float) Math.toDegrees(Math.atan2(-dx, dz));
+        }
+
+        /** The whole outpost as a box, from below its ground to above the tower. */
+        public AABB area() {
+            return box(this, new int[]{0, 0, OW - 1, OD - 1}).expandTowards(0, 4, 0);
+        }
 
         /** Plan point to world. */
         public BlockPos world(int px, int py, int pz) {
@@ -151,6 +196,11 @@ public final class Outposts {
             t.putDouble("fuelSent", fuelSent);
             t.putDouble("ammoSent", ammoSent);
             t.putInt("runs", runs);
+            t.putInt("focus", focus.ordinal());
+            t.putBoolean("manned", manned);
+            t.putLong("guardsShort", guardsShort);
+            t.putInt("postsPut", postsPut);
+            t.putLongArray("postMissing", postMissing);
             return t;
         }
 
@@ -169,6 +219,12 @@ public final class Outposts {
             o.fuelSent = t.getDouble("fuelSent");
             o.ammoSent = t.getDouble("ammoSent");
             o.runs = t.getInt("runs");
+            o.focus = Focus.values()[Mth.clamp(t.getInt("focus"), 0, Focus.values().length - 1)];
+            o.manned = t.getBoolean("manned");
+            o.guardsShort = t.getLong("guardsShort");
+            o.postsPut = t.getInt("postsPut");
+            long[] pm = t.getLongArray("postMissing");
+            if (pm.length == MG.length) o.postMissing = pm;
             return o;
         }
     }
@@ -220,6 +276,19 @@ public final class Outposts {
             BlockPos c = o.centre();
             if (Math.abs(c.getX() - pos.getX()) <= OW && Math.abs(c.getZ() - pos.getZ()) <= OW) return o;
         }
+        return null;
+    }
+
+    @Nullable
+    public static Outpost byId(ServerLevel level, int id) {
+        for (Outpost o : all(level)) if (o.id == id) return o;
+        return null;
+    }
+
+    /** The working outpost whose ground (and NEAR blocks round it) holds this point. */
+    @Nullable
+    public static Outpost working(ServerLevel level, BlockPos pos, double near) {
+        for (Outpost o : all(level)) if (o.works() && o.area().inflate(near, 8, near).contains(net.minecraft.world.phys.Vec3.atCenterOf(pos))) return o;
         return null;
     }
 
@@ -557,6 +626,7 @@ public final class Outposts {
         }
         if (now % 20 == 0) dirty |= checkRadios(level, d);
         if (now % FobServices.INTERVAL == 0) serve(level, d);
+        if (now % OutpostGarrison.CHECK == 0 && Config.OUTPOST_DEFENSE.get()) dirty |= OutpostGarrison.tick(level, d, now);
         if (now >= d.nextRun && d.nextRun > 0) {
             supplyRun(level, d);
             d.nextRun = now + SUPPLY_TICKS;
@@ -597,6 +667,7 @@ public final class Outposts {
             List<int[]> places = new ArrayList<>();
             for (int[] h : HALLS) places.add(new int[]{h[0] + 1, h[1] + 1, h[2] - 1, h[3] - 1});
             places.add(PAD);
+            FobServices.heal(level, box(o, BARRACKS_IN), 0);
             for (int[] r : places) {
                 for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, box(o, r), x -> x.isAlive() && !x.hostile()))
                     FobServices.service(v, List.of("repair", "fuel", "arm"));
@@ -629,8 +700,8 @@ public final class Outposts {
         for (Outpost o : d.list) {
             if (!o.works()) continue;
             from++;
-            double f = FobFuel.needed() ? FobFuel.put(level, FUEL) : 0;
-            double a = FobAmmo.needed() ? FobAmmo.put(level, AMMO) : 0;
+            double f = FobFuel.needed() ? FobFuel.put(level, o.focus.fuel) : 0;
+            double a = FobAmmo.needed() ? FobAmmo.put(level, o.focus.ammo) : 0;
             o.fuelSent += f;
             o.ammoSent += a;
             o.runs++;
@@ -668,25 +739,6 @@ public final class Outposts {
         }
         BlockPos e = new BlockPos(FobManager.wx(pv.origin, pv.rot, GATE_X, 0), pv.baseY + 1, FobManager.wz(pv.origin, pv.rot, GATE_X, 0));
         level.sendParticles(p, ParticleTypes.FLAME, true, e.getX() + 0.5, e.getY() + 1.5, e.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0);
-    }
-
-    // ------------------------------------------------------------------ radio
-
-    /** The radio right-clicked: what this outpost is, how it stands and when the next supply run goes. */
-    public static void status(ServerPlayer p, BlockPos radio) {
-        ServerLevel level = p.serverLevel();
-        Outpost o = at(level, radio);
-        if (o == null) {
-            p.displayClientMessage(Component.translatable("message.modernarms.outpost.radio_alone").withStyle(ChatFormatting.GRAY), false);
-            return;
-        }
-        long t = untilRun(level) / 20;
-        p.displayClientMessage(Component.translatable("message.modernarms.outpost.status", o.name(),
-                Component.translatable("outpost.modernarms.state." + o.state.name().toLowerCase(java.util.Locale.ROOT)))
-                .withStyle(ChatFormatting.GOLD), false);
-        p.displayClientMessage(Component.translatable("message.modernarms.outpost.status2", Math.round(FUEL), Math.round(AMMO),
-                t / 60, String.format("%02d", t % 60), o.runs, Math.round(o.fuelSent), Math.round(o.ammoSent))
-                .withStyle(ChatFormatting.GRAY), false);
     }
 
     // ------------------------------------------------------------------ the map

@@ -3,7 +3,8 @@ Run: cd tools && python3 draw_outpost_plan.py"""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-from gen_fob import OW, OD, OUTPOST_GATE_X as GX, OUTPOST_HALLS, OUTPOST_PAD, OUTPOST_BARRACKS, OUTPOST_RADIO
+from gen_fob import OW, OD, OUTPOST_GATE_X as GX, OUTPOST_HALLS, OUTPOST_PAD, OUTPOST_BARRACKS, OUTPOST_RADIO, \
+    OUTPOST_GATE_MG, OUTPOST_TOWER, OUTPOST_TOWER_MG, OUTPOST_GUARDS, OUTPOST_MEDIC, OUTPOST_SPAWN
 
 S = 12                                  # pixels per block
 BLEND = 8
@@ -15,10 +16,11 @@ BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 HESCO, WIRE, TOWER = (196, 170, 120), (120, 85, 55), (120, 85, 55)
 ASPHALT, PLATE, GRAVEL = (70, 70, 70), (175, 175, 170), (150, 145, 135)
 LAMP, SANDBAG = (250, 215, 60), (205, 185, 130)
+MG, GUARD, MEDIC = (40, 110, 40), (60, 90, 200), (210, 40, 40)
 
 
 def main():
-    img = Image.new('RGB', (OW * S + 2 * M, OD * S + 2 * M + 96), (232, 228, 215))
+    img = Image.new('RGB', (OW * S + 2 * M, OD * S + 2 * M + 140), (232, 228, 215))
     d = ImageDraw.Draw(img)
     fs = ImageFont.truetype(FONT, 12)
     f = ImageFont.truetype(FONT, 14)
@@ -70,10 +72,21 @@ def main():
     # guard hut, sandbags, watchtower
     r(GX - 10, 3, GX - 6, 7, fill=(200, 190, 160), outline=(60, 60, 60), width=2)
     d.text((M + (GX - 8 + 0.5) * S, M + 9 * S), 'Wache', font=fs, fill=(30, 30, 30), anchor='mm')
-    r(GX + 5, 3, GX + 5, 7, fill=SANDBAG, outline=(120, 100, 60))
-    tx, tz = OW - 8, OD - 8
+    # the MG post beside the entrance: a raised pad with sandbags, the ladder on the inner side
+    mx, mz = OUTPOST_GATE_MG
+    r(mx - 2, mz - 2, mx + 2, mz + 2, fill=HESCO, outline=(150, 130, 90))
+    r(mx - 1, mz - 1, mx + 1, mz + 1, fill=(160, 160, 155))
+    r(mx, mz + 3, mx, mz + 3, fill=(140, 100, 50))
+    dot(mx, mz, MG, 0.6)
+    d.text((M + (mx + 3) * S, M + (mz + 0.5) * S), 'MG-Stellung', font=fs, fill=(30, 30, 30), anchor='lm')
+    tx, tz = OUTPOST_TOWER
     r(tx, tz, tx + 4, tz + 4, fill=TOWER, outline=(50, 40, 30), width=2)
-    d.text((M + (tx + 2.5) * S, M + (tz - 1) * S), 'Wachturm', font=fs, fill=(30, 30, 30), anchor='mm')
+    tmx, _, tmz = OUTPOST_TOWER_MG
+    dot(tmx - 0.5, tmz - 0.5, MG, 0.6)
+    d.text((M + (tx + 2.5) * S, M + (tz - 1) * S), 'Wachturm mit MG', font=fs, fill=(30, 30, 30), anchor='mm')
+    # the guards
+    for (gx_, _, gz_) in OUTPOST_GUARDS:
+        dot(gx_, gz_, GUARD, 0.5)
 
     # vehicle halls
     for i, (x0, z0, x1, z1) in enumerate(OUTPOST_HALLS):
@@ -104,6 +117,14 @@ def main():
         r(x, z1 - 2, x, z1 - 1, fill=(80, 120, 60))
     r(x0 + 3, z0 + 3, x0 + 8, z0 + 3, fill=(120, 90, 60))
     label(x0, z0 + 2, x1, z1 - 3, 'Unterkunft', '+2 Soldaten · Betten, Tisch')
+    ma, mb, mc_, md = OUTPOST_MEDIC
+    r(ma, mb, mc_, md, fill=(240, 240, 240), outline=MEDIC)
+    cxm, cym = M + (ma + mc_ + 1) * S / 2, M + (mb + md + 1) * S / 2
+    d.rectangle([cxm - 2, cym - 7, cxm + 2, cym + 7], fill=MEDIC)
+    d.rectangle([cxm - 7, cym - 2, cxm + 7, cym + 2], fill=MEDIC)
+    d.text((M + (mc_ + 1.5) * S, M + (mb - 0.4) * S), 'Sanität', font=fs, fill=(140, 20, 20), anchor='lm')
+    sx_, _, sz_ = OUTPOST_SPAWN
+    d.text((M + (sx_ + 0.5) * S, M + (sz_ + 0.5) * S), '↺', font=fb, fill=(20, 60, 160), anchor='mm')
     rx, _, rz = OUTPOST_RADIO
     r(rx, rz, rx, rz, fill=(60, 90, 60), outline=(255, 255, 255), width=2)
     d.text((M + (rx - 0.2) * S, M + (rz - 1.6) * S), 'Funkgerät', font=fs, fill=(20, 40, 20), anchor='rm')
@@ -134,11 +155,19 @@ def main():
     d.text((28, y), 'Plan Außenposten', font=ft, fill=(30, 30, 30))
     y += 38
     x = 28
-    for name, col in (('HESCO-Wall', HESCO), ('Stacheldraht', WIRE), ('Wachturm', TOWER), ('Sandsäcke', SANDBAG),
-                      ('Asphalt', ASPHALT), ('Betonplatten', PLATE), ('Kies', GRAVEL), ('Lampe', LAMP), ('Tor', (230, 230, 230))):
+    items = (('HESCO-Wall', HESCO), ('Stacheldraht', WIRE), ('Wachturm', TOWER), ('Asphalt', ASPHALT), ('Betonplatten', PLATE),
+             ('Kies', GRAVEL), ('Lampe', LAMP), ('Tor', (230, 230, 230)), ('MG-Stellung', MG), ('Wache', GUARD), ('Sanität', MEDIC))
+    for name, col in items:
+        w = 34 + d.textlength(name, font=f)
+        if x + w > img.width - 20:
+            x = 28
+            y += 22
         d.rectangle([x, y, x + 14, y + 14], fill=col, outline=(60, 60, 60))
         d.text((x + 20, y + 7), name, font=f, fill=(30, 30, 30), anchor='lm')
-        x += 34 + d.textlength(name, font=f)
+        x += w
+    d.text((28, y + 26), '↺ Wiedereinstieg nach dem Tod (am Funkgerät wählbar) · MG-Reichweite 60 Blöcke · Aufklärung 250 Blöcke rundum',
+           font=fs, fill=(60, 60, 60))
+    y += 16
     d.text((28, y + 26), '%d x %d Blöcke, 8 Blöcke Übergang ringsum; mindestens 300 Blöcke von der Basis' % (OW, OD),
            font=fs, fill=(60, 60, 60))
     img.save(OUT)

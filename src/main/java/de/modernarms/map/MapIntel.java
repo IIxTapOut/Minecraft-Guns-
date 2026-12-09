@@ -64,6 +64,15 @@ public class MapIntel extends SavedData {
         if (m.sites.remove(pos) != null) m.setDirty();
     }
 
+    /** A mercenary base found by reconnaissance near pos (its post reporting in replaces it): where it was noted. */
+    @Nullable
+    public static BlockPos spottedNear(ServerLevel sl, BlockPos pos, double r) {
+        for (var e : get(sl).sites.entrySet())
+            if (e.getValue() == MapMarker.Kind.BASE_SPOTTED && Math.hypot(e.getKey().getX() - pos.getX(), e.getKey().getZ() - pos.getZ()) <= r)
+                return e.getKey();
+        return null;
+    }
+
     /** Known mercenary bases (held or taken) within r blocks of pos. */
     public static List<BlockPos> basesNear(ServerLevel sl, BlockPos pos, double r) {
         List<BlockPos> out = new ArrayList<>();
@@ -136,7 +145,7 @@ public class MapIntel extends SavedData {
         java.util.Set<Entity> seen = new java.util.HashSet<>();
         for (Entity e : sl.getAllEntities()) {
             if (e == p || !e.isAlive()) continue;
-            if (e instanceof SoldierEntity s && p.getUUID().equals(s.getOwnerUUID())) {
+            if (e instanceof SoldierEntity s && p.getUUID().equals(s.getOwnerUUID()) && s.garrison() == 0) {
                 out.add(of(MapMarker.Kind.SOLDIER, e));
                 if (e.getVehicle() instanceof VehicleEntity v && seen.add(v)) out.add(of(MapMarker.Kind.VEHICLE, v));
             }

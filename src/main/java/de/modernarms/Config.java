@@ -91,6 +91,13 @@ public final class Config {
             .comment("Mercenary camps, checkpoints, bunkers and bases go onto the military map once someone has come near them",
                     "(or flown the drone over them); off = bases show as soon as their area is loaded, the rest not at all")
             .define("mapDiscovery", true);
+    public static final ModConfigSpec.BooleanValue RECON = BUILDER
+            .comment("Reconnaissance: the base surveys the land 500 blocks round it, each outpost 250 - the terrain goes onto the",
+                    "military map and the enemy sites in it are found")
+            .define("recon", true);
+    public static final ModConfigSpec.BooleanValue OUTPOST_DEFENSE = BUILDER
+            .comment("Outposts have two MG posts and two guards of their own")
+            .define("outpostDefense", true);
 
     public static final ModConfigSpec.BooleanValue SUPPLY_DROPS = BUILDER
             .comment("A supply crate is airdropped near each player every few in-game days")

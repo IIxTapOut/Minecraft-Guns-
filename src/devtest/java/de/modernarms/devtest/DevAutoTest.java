@@ -4544,14 +4544,40 @@ public final class DevAutoTest {
             at[0] = o1.centre();
             at[1] = o2.centre();
             LOG.info("outposts: {} at {} ({}), {} at {} ({})", o1.name().getString(), o1.centre(), o1.state, o2.name().getString(), o2.centre(), o2.state);
+            o1.owner = sp.getUUID();
+            o2.owner = sp.getUUID();
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
             at[2] = new BlockPos(hq.getX() + 260, -60, hq.getZ() - 330);
             sp.getInventory().setItem(8, new ItemStack(de.modernarms.registry.ModItems.MILITARY_MAP.get()));
         }));
-        // the north outpost from the air
+        // the north outpost from the air; its garrison comes once it is loaded
         step(20, mc -> server(mc, sp -> look(sp, at[0].getX() - 30.5, at[0].getY() + 26, at[0].getZ() + 44.5, at[0].getX() + 2.5, at[0].getY() + 6, at[0].getZ() - 2.5)));
-        clean(100, "outpost_1air");
-        step(5, mc -> server(mc, sp -> look(sp, at[0].getX() + 34.5, at[0].getY() + 22, at[0].getZ() - 40.5, at[0].getX() - 2.5, at[0].getY() + 6, at[0].getZ() + 2.5)));
-        clean(60, "outpost_2air");
+        step(300, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var o = de.modernarms.fob.Outposts.all(lvl).getFirst();
+            LOG.info("outposts: loaded {}, garrison put up {}", de.modernarms.fob.OutpostGarrison.loaded(lvl, o),
+                    de.modernarms.fob.OutpostGarrison.tick(lvl, de.modernarms.fob.Outposts.data(lvl), lvl.getGameTime()));
+            LOG.info("outposts: posts {}, guards {}", de.modernarms.fob.OutpostGarrison.postsUp(lvl, o), de.modernarms.fob.OutpostGarrison.garrison(lvl, o).size());
+        }));
+        clean(40, "outpost_1air");
+        // the gate: the MG post beside it, a guard by the hut
+        step(5, mc -> server(mc, sp -> {
+            var o = de.modernarms.fob.Outposts.all(sp.serverLevel()).getFirst();
+            net.minecraft.world.phys.Vec3 from = o.worldVec(30.5, 3.2, -12), to = o.worldVec(36, 2.5, 5);
+            look(sp, from.x, from.y, from.z, to.x, to.y, to.z);
+        }));
+        clean(40, "outpost_2gate");
+        // the watchtower with its MG
+        step(5, mc -> server(mc, sp -> {
+            var o = de.modernarms.fob.Outposts.all(sp.serverLevel()).getFirst();
+            net.minecraft.world.phys.Vec3 from = o.worldVec(51, 6.6, 51.5), to = o.worldVec(57.9, 8.1, 50.2);
+            sp.getAbilities().mayfly = true;
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
+            look(sp, from.x, from.y, from.z, to.x, to.y, to.z);
+        }));
+        clean(40, "outpost_6tower");
         // a tank in the first hall, a helicopter on the pad
         step(5, mc -> server(mc, sp -> {
             ServerLevel lvl = sp.serverLevel();
@@ -4570,18 +4596,26 @@ public final class DevAutoTest {
             look(sp, c.getX() + 0.5, c.getY() + 5, c.getZ() + 0.5, pad.getX() + 0.5, pad.getY() + 1, pad.getZ() + 0.5);
         }));
         clean(40, "outpost_4pad");
-        // the radio in the barracks, and what it says
+        // the aid corner in the barracks
+        step(5, mc -> server(mc, sp -> {
+            var o = de.modernarms.fob.Outposts.all(sp.serverLevel()).getFirst();
+            net.minecraft.world.phys.Vec3 from = o.worldVec(49.5, 0.2, 38.5), to = o.worldVec(54.5, 1, 32.5);
+            look(sp, from.x, from.y, from.z, to.x, to.y, to.z);
+        }));
+        clean(40, "outpost_medic");
+        // the radio in the barracks: its menu, set to send fuel
         step(5, mc -> {
             mc.options.hideGui = false;
             server(mc, sp -> {
                 var o = de.modernarms.fob.Outposts.all(sp.serverLevel()).getFirst();
-                BlockPos r = o.radio(), from = o.world(46, 0, 38);
-                look(sp, from.getX() + 0.5, from.getY(), from.getZ() + 0.5, r.getX() + 0.5, r.getY() + 1.6, r.getZ() + 0.5);
+                BlockPos r = o.radio(), from = o.world(54, 0, 41);
+                look(sp, from.getX() + 0.5, from.getY(), from.getZ() + 0.5, r.getX() + 0.5, r.getY() + 0.5, r.getZ() + 0.5);
                 sp.setGameMode(GameType.SURVIVAL);
-                de.modernarms.fob.Outposts.status(sp, r);
+                de.modernarms.fob.OutpostPayloads.handle(sp, new de.modernarms.fob.OutpostPayloads.Action(r, "focus:FUEL"));
             });
         });
         clean(40, "outpost_5radio");
+        step(5, mc -> mc.setScreen(null));
         // a camp and a checkpoint found earlier (the gametests show the finding itself), then home, where a supply run comes in
         step(5, mc -> server(mc, sp -> {
             sp.setGameMode(GameType.CREATIVE);

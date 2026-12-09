@@ -89,6 +89,10 @@ public final class FobDefense {
         int retarget;
         float scan;
         boolean power = true;
+        /** How far this post reaches: less on an outpost. */
+        double range;
+        /** On a working outpost (looked up every CHECK ticks). */
+        boolean outpost;
     }
 
     private static final Map<VehicleEntity, State> STATES = new WeakHashMap<>();
@@ -130,6 +134,7 @@ public final class FobDefense {
 
     /** Whether a monster has come close enough to the base to be shot at: on its ground or up to NEAR blocks off it. */
     public static boolean close(ServerLevel level, Entity e) {
+        if (Outposts.working(level, e.blockPosition(), NEAR) != null) return true;
         FobManager.Data d = FobManager.data(level);
         if (!d.founded) return false;
         BlockPos pos = e.blockPosition();
@@ -168,9 +173,14 @@ public final class FobDefense {
         State s = STATES.computeIfAbsent(v, k -> new State());
         boolean drill = DRILL.contains(v), watch = WATCH.contains(v);
         boolean base = drill || watch || FobManager.data(sl).founded && FobPeace.inBase(sl, v.blockPosition());
-        if (base && v.tickCount % CHECK == 0) {
+        if (s.range == 0 || v.tickCount % CHECK == 0) {
+            // an outpost's posts: lighter, shorter reach, always against the mercenaries (there is no alarm there)
+            s.outpost = !base && Outposts.working(sl, v.blockPosition(), 0) != null;
+            s.range = s.outpost ? OutpostGarrison.RANGE : role.range;
+        }
+        if ((base || s.outpost) && v.tickCount % CHECK == 0) {
             resupply(sl, v);
-            if (!drill && !alert(sl)) mend(sl, v);
+            if (!drill && !s.outpost && !alert(sl)) mend(sl, v);
         }
         if (v.gunner() != null || v.isVehicle()) {
             // someone sits at it: theirs to work
@@ -178,9 +188,9 @@ public final class FobDefense {
             return;
         }
         // on alarm the posts fight the attackers (and monsters in the way); at peace they only keep the monsters off
-        boolean war = drill || !watch && alert(sl);
+        boolean war = drill || s.outpost || !watch && alert(sl);
         boolean monsters = de.modernarms.Config.DEFENSE_MONSTERS.get();
-        if (!base || !war && !monsters) {
+        if (!base && !s.outpost || !war && !monsters) {
             if (v.sentryActive()) v.sentryOff();
             s.target = null;
             return;
@@ -248,7 +258,8 @@ public final class FobDefense {
     @Nullable
     private static Entity pick(ServerLevel sl, VehicleEntity v, Role role, boolean war) {
         Vec3 from = v.muzzlePos(v.currentWeapon());
-        AABB box = v.getBoundingBox().inflate(role.range, role == Role.CRAM || role == Role.SAM ? role.range : 32, role.range);
+        double range = range(v, role);
+        AABB box = v.getBoundingBox().inflate(range, role == Role.CRAM || role == Role.SAM ? range : 32, range);
         Entity best = null;
         double bestD = Double.MAX_VALUE;
         boolean bestEnemy = false;
@@ -272,7 +283,8 @@ public final class FobDefense {
         if (e == null || e.isRemoved() || !e.isAlive()) return false;
         Vec3 from = v.muzzlePos(v.currentWeapon());
         Vec3 c = e.getBoundingBox().getCenter();
-        if (c.distanceToSqr(from) > role.range * role.range) return false;
+        double range = range(v, role);
+        if (c.distanceToSqr(from) > range * range) return false;
         boolean beast = de.modernarms.Config.DEFENSE_MONSTERS.get() && monster(e) && (WATCH.contains(v) || DRILL.contains(v) || close(sl, e));
         boolean kind = switch (role) {
             case CRAM -> war && e instanceof ShellEntity s && s.threat() || beast && ShellEntity.airTarget(e);
@@ -289,6 +301,12 @@ public final class FobDefense {
         if (role == Role.CRAM && e instanceof ShellEntity) return true; // the radar sees it; whether it can be hit is a matter of the burst
         var hit = sl.clip(new SeeThroughClip(from, c, v));
         return hit.getType() == HitResult.Type.MISS;
+    }
+
+    /** How far this post reaches (its kind's reach; less on an outpost). */
+    public static double range(VehicleEntity v, Role role) {
+        State s = STATES.get(v);
+        return s == null || s.range == 0 ? role.range : s.range;
     }
 
     /** Nobody of ours on the line of fire (or close to the target, for explosive rounds) and no wall in the way. */

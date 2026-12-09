@@ -3235,30 +3235,34 @@ def defense(stage, p=None):
     for (_, st, t, (cx, cz), (ox, oz)) in DEFENSES:
         if st != stage:
             continue
-        h = RAISED.get(t, 0)
-        for x in range(cx - 2, cx + 3):
-            for z in range(cz - 2, cz + 3):
-                for y in range(0, h + 4):
-                    p.set(x, y, z, 'air')
-                ring = abs(x - cx) == 2 or abs(z - cz) == 2
-                for y in range(-1, h - 1):
-                    p.set(x, y, z, HESCO if ring else CONC_D)
-                if not ring:
-                    p.set(x, h - 1, z, CONC_D)
-                    continue
-                p.set(x, h - 1, z, M('concrete_plate'))
-                # the inner side stays open
-                inner = (x - cx) * ox + (z - cz) * oz == -2
-                if not inner:
-                    p.set(x, h, z, SANDBAGS)
-        if h:
-            # the ladder up, on the face towards the camp
-            lx, lz = cx - 3 * ox, cz - 3 * oz
-            for y in range(0, h):
-                p.set(lx, y, lz, 'ladder', {'facing': FACING[(-ox, -oz)]})
-            p.set(lx, h, lz, 'air')
-            p.set(lx, h + 1, lz, 'air')
+        defense_pad(p, cx, cz, ox, oz, RAISED.get(t, 0))
     return p
+
+
+def defense_pad(p, cx, cz, ox, oz, h):
+    """One pad of a defence post at cx, cz, facing out (ox, oz), raised h blocks (see defense())."""
+    for x in range(cx - 2, cx + 3):
+        for z in range(cz - 2, cz + 3):
+            for y in range(0, h + 4):
+                p.set(x, y, z, 'air')
+            ring = abs(x - cx) == 2 or abs(z - cz) == 2
+            for y in range(-1, h - 1):
+                p.set(x, y, z, HESCO if ring else CONC_D)
+            if not ring:
+                p.set(x, h - 1, z, CONC_D)
+                continue
+            p.set(x, h - 1, z, M('concrete_plate'))
+            # the inner side stays open
+            inner = (x - cx) * ox + (z - cz) * oz == -2
+            if not inner:
+                p.set(x, h, z, SANDBAGS)
+    if h:
+        # the ladder up, on the face towards the camp
+        lx, lz = cx - 3 * ox, cz - 3 * oz
+        for y in range(0, h):
+            p.set(lx, y, lz, 'ladder', {'facing': FACING[(-ox, -oz)]})
+        p.set(lx, h, lz, 'air')
+        p.set(lx, h + 1, lz, 'air')
 
 
 BUILDINGS = [
@@ -3472,6 +3476,12 @@ OUTPOST_HALLS = [(4, 11, 19, 23), (4, 27, 19, 39)]        # x0, z0, x1, z1 of ea
 OUTPOST_PAD = (42, 8, 56, 22)                              # the helicopter pad
 OUTPOST_BARRACKS = (40, 31, 58, 44)
 OUTPOST_RADIO = (56, 0, 42)                                # the radio in the barracks' signals corner
+OUTPOST_GATE_MG = (40, 5)                                  # the MG pad beside the entrance (raised 3, facing out)
+OUTPOST_TOWER = (56, 48)                                   # the watchtower; its MG stands on the platform (y 6)
+OUTPOST_TOWER_MG = (57.75, 6, 49.75)                       # plan point of the tower MG (clear of the ladder hatch)
+OUTPOST_GUARDS = [(27, 0, 4), (52, 0, 50)]                 # where the two guards stand: by the hut, by the tower
+OUTPOST_MEDIC = (53, 32, 55, 33)                           # the aid corner in the barracks
+OUTPOST_SPAWN = (42, 0, 37)                                # where one comes back in after dying, inside the door
 
 
 def outpost():
@@ -3509,11 +3519,17 @@ def outpost():
         p.set(x, 3, 1, 'lantern')
     sign_wall(p, gx - 4, 1, 0, 'north', ['AUSSENPOSTEN', '', 'Zufahrt'], 'white')
     sea_hut(p, gx - 10, 3, gx - 6, 7, (gx - 6, 5, 'east'), windows=[(gx - 8, 1, 3), (gx - 6, 1, 4)])
-    for z in range(3, 8):
-        p.set(gx + 5, 0, z, SANDBAGS)
-    p.set(gx + 5, 1, 3, SANDBAGS)
-    # a watchtower in the back corner, looking over the ring
-    guard_tower(p, OW - 8, OD - 8, 'west')
+    # the MG post beside the entrance: a raised pad like the base's, looking out over the wire
+    gmx, gmz = OUTPOST_GATE_MG
+    defense_pad(p, gmx, gmz, 0, -1, RAISED['defense_mg'])
+    # a watchtower in the back corner, looking over the ring; its top open all round for the MG on it
+    tx, tz = OUTPOST_TOWER
+    guard_tower(p, tx, tz, 'west')
+    for x in range(tx, tx + 5):
+        for z in range(tz, tz + 5):
+            if (x in (tx, tx + 4)) != (z in (tz, tz + 4)):
+                p.set(x, 8, z, 'air')
+    p.set(tx + 2, 8, tz + 2, 'air')                        # no lamp in the way of the gun
     # the vehicle halls: doors towards the road, high enough for a tank, lights, a bench and a toolbox
     for i, (x0, z0, x1, z1) in enumerate(OUTPOST_HALLS):
         H = 7
@@ -3566,6 +3582,17 @@ def outpost():
     for y in (1, 2):
         p.set(x1 - 1, y, z0 + 1, M('situation_board'), {'facing': 'west'})
     p.set(rx - 1, 0, rz - 1, 'spruce_stairs', {'facing': 'east'})
+    # the aid corner: a cot, a medicine cabinet, a red cross on the wall
+    ma, mb, mc, md = OUTPOST_MEDIC
+    p.set(ma + 1, 0, mb, 'white_bed', {'facing': 'north', 'part': 'head'})
+    p.set(ma + 1, 0, mb + 1, 'white_bed', {'facing': 'north', 'part': 'foot'})
+    p.set(ma, 0, mb, 'brewing_stand')
+    p.set(mc, 0, mb, 'white_shulker_box', {'facing': 'up'})
+    p.set(ma + 1, 2, mb - 1, 'red_concrete')
+    p.set(ma, 2, mb - 1, 'red_concrete')
+    p.set(mc, 2, mb - 1, 'red_concrete')
+    p.set(ma + 1, 1, mb - 1, 'red_concrete')
+    p.set(ma + 1, 3, mb - 1, 'red_concrete')
     sign_wall(p, x0 - 1, 2, (z0 + z1) // 2 + 2, 'west', ['UNTERKUNFT', '', 'Funkstelle'], 'black')
     mx, mz = x0 + 1, z0 + 1                                 # the aerial: up from the corner by the door, through the roof
     for y in range(0, top + 7):

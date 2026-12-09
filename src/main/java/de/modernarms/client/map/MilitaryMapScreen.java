@@ -308,8 +308,8 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x, y - 8, x + 6, y - 5, c);
                 g.fill(x - 3, y, x + 2, y + 1, INK);
             }
-            case BASE, BASE_TAKEN -> {
-                int c = m.kind() == MapMarker.Kind.BASE ? FOE : FRIEND;
+            case BASE, BASE_TAKEN, BASE_SPOTTED -> {
+                int c = m.kind() == MapMarker.Kind.BASE_TAKEN ? FRIEND : FOE;
                 g.fill(x - 7, y - 7, x + 7, y + 7, c);
                 g.fill(x - 5, y - 5, x + 5, y + 5, PAPER);
                 for (int i = -4; i <= 4; i++) {

@@ -69,11 +69,16 @@ public final class FobServices {
     }
 
     private static void heal(ServerLevel level, AABB box) {
+        heal(level, box, 1);
+    }
+
+    /** Players and soldiers in the box who are hurt get regeneration of this strength (0: the slower aid corner). */
+    public static void heal(ServerLevel level, AABB box, int strength) {
         List<LivingEntity> in = new ArrayList<>(level.getEntitiesOfClass(Player.class, box, p -> !p.isSpectator()));
         in.addAll(level.getEntitiesOfClass(SoldierEntity.class, box));
         for (LivingEntity l : in) {
             if (l.getHealth() >= l.getMaxHealth()) continue;
-            l.addEffect(new MobEffectInstance(MobEffects.REGENERATION, INTERVAL + 20, 1, true, false, true));
+            l.addEffect(new MobEffectInstance(MobEffects.REGENERATION, INTERVAL + 20, strength, true, false, true));
             if (l instanceof Player p)
                 p.displayClientMessage(Component.translatable("message.modernarms.fob.service.heal").withStyle(ChatFormatting.GREEN), true);
         }

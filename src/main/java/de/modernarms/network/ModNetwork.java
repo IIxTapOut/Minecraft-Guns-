@@ -78,6 +78,13 @@ public final class ModNetwork {
                 (p, ctx) -> de.modernarms.client.SiloScreen.open(p.console(), p.data()));
         r.playToClient(de.modernarms.fob.FobPayloads.Menu.TYPE, de.modernarms.fob.FobPayloads.Menu.CODEC,
                 (p, ctx) -> de.modernarms.client.FobScreen.open(p.table(), p.data()));
+        r.playToClient(de.modernarms.map.Recon.TilePayload.TYPE, de.modernarms.map.Recon.TilePayload.CODEC,
+                (p, ctx) -> de.modernarms.client.map.MapTiles.recon(p.tx(), p.tz(), p.data()));
+        r.playToServer(de.modernarms.fob.OutpostPayloads.Action.TYPE, de.modernarms.fob.OutpostPayloads.Action.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) de.modernarms.fob.OutpostPayloads.handle(sp, p);
+        });
+        r.playToClient(de.modernarms.fob.OutpostPayloads.Open.TYPE, de.modernarms.fob.OutpostPayloads.Open.CODEC,
+                (p, ctx) -> de.modernarms.client.RadioScreen.open(p.radio(), p.data()));
         r.playToClient(MapPayloads.Intel.TYPE, MapPayloads.Intel.CODEC, (p, ctx) -> de.modernarms.client.map.MapClient.intel(p.markers()));
         r.playToClient(DroneLinkPayload.TYPE, DroneLinkPayload.CODEC, (p, ctx) -> de.modernarms.client.vehicle.DroneClient.link(p.drone()));
         r.playToClient(de.modernarms.gun.Blueprints.Sync.TYPE, de.modernarms.gun.Blueprints.Sync.CODEC,

@@ -43,7 +43,7 @@ public class OutpostRadioBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer sp) Outposts.status(sp, pos);
+        if (player instanceof ServerPlayer sp) OutpostPayloads.open(sp, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

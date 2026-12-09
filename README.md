@@ -383,6 +383,17 @@ nicht entfernt.
   du (oder deine Drohne) ihnen auf etwa 90 Blöcke nahe kommst – mit einer Meldung, wenn du die Karte dabeihast. Kommst du
   näher heran und ist dort kein Söldner mehr, wird die Stellung als **geräumt** markiert (grau, durchgestrichen);
   tauchen wieder welche auf, wird sie wieder rot.
+* **Aufklärung:** Deine **Basis** klärt das Gelände **500 Blöcke** rund um sich auf, jeder **Außenposten** in Betrieb
+  **250 Blöcke**. Das Gelände kommt auf die Karte, bevor jemand dort war – etwas gröber gezeichnet (alle 4 Blöcke ein
+  Messpunkt: Höhe mit Höhenlinien, Wasser, Wald, Wüste, Schnee, Fels …); sobald du selbst dort bist, ersetzt die
+  genaue Karte die grobe. Danach werden die **Feindstellungen** im Gebiet gesucht – Söldnerlager, Checkpoints, Bunker
+  und Söldnerstützpunkte – und eingetragen, auch wenn noch niemand in der Nähe war. Am Ende meldet der Chat z. B.
+  *„Aufklärung um Außenposten Nord abgeschlossen (250 Blöcke): 2 Feindstellungen neu auf der Karte“*. Die Vermessung
+  liest den Weltgenerator auf einem eigenen Hintergrund-Thread, ohne die Welt zu erzeugen, und bremst das Spiel nicht;
+  bei der Basis dauert das je nach Rechner ein paar Minuten, ein Außenposten geht schneller. Fortschritt steht im
+  Funk-Menü. Was aufgeklärt ist, bleibt im Spielstand und wird jedem Spieler geschickt. Abschaltbar („Aufklärung“).
+
+  ![Aufgeklärtes Gebiet um Basis und Außenposten](docs/img/map_recon.png)
 * **Eigene Stützpunkte:** deine **Basis** (blaues Quadrat mit Stern) und deine **Außenposten** (blau, im Bau grau,
   verloren durchgestrichen) stehen immer auf der Karte, egal wie weit weg, und oben links in einer Liste mit Entfernung.
   Ein Klick auf einen Eintrag fährt die Karte dorthin und setzt ihn als Ziel.
@@ -836,12 +847,13 @@ gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordina
   **200** von anderen Außenposten, höchstens 4000 von der Basis; es gibt bis zu **4** (Einstellungen) und es wird
   einer nach dem anderen gebaut. Benannt wird er nach der Himmelsrichtung von der Basis aus: *Außenposten Nord*,
   *Außenposten Südost 2* …
-* **Was drin ist:** HESCO-Wall mit Stacheldraht davor, Zufahrt mit Wachhäuschen und Sandsäcken, ein Wachturm,
+* **Was drin ist:** HESCO-Wall mit Stacheldraht davor, Zufahrt mit Wachhäuschen, eine MG-Stellung, ein Wachturm mit MG,
   * **zwei Fahrzeughallen** (je 14 × 11 Blöcke innen, 5 hoch, ein Kampfpanzer passt hinein): stillstehende Fahrzeuge
     werden dort **repariert, betankt und aufmunitioniert**,
   * ein **Hubschrauberlandeplatz** mit Windsack und Treibstofffässern: dasselbe für Hubschrauber,
-  * eine **Unterkunft** mit Etagenbetten, Spinden, Tisch und der **Funkstelle**: Jeder Außenposten in Betrieb erlaubt
-    **2 Soldaten mehr**. Rechtsklick auf das **Funkgerät** zeigt den Stand und die nächste Nachschubfahrt,
+  * eine **Unterkunft** mit Etagenbetten, Spinden, Tisch, einer **Sanitätsecke** und der **Funkstelle**: Jeder
+    Außenposten in Betrieb erlaubt **2 Soldaten mehr**. Wer verletzt in der Unterkunft ist (Spieler und Soldaten),
+    wird geheilt – langsamer als in der Sanität der Basis (Regeneration I statt II),
   * ein **Nachschubhof** mit Dieselfässern und Munitionskisten unter einem Wellblechdach, Fahnenmast, Lampen.
 * **Nachschub:** Alle **5 Minuten** schickt jeder Außenposten in Betrieb **150 l Diesel** und **60 Munition** zur Basis
   (so viel sie aufnehmen kann). Zum Vergleich: Die Ölpumpen der Raffinerie fördern 450 l in 5 Minuten, die
@@ -849,6 +861,33 @@ gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordina
   der Basis ist, bekommt die Meldung *„Nachschub von 2 Außenposten eingetroffen: +300 l Diesel, +120 Munition“*;
   der Lagetisch zeigt, wie viele Posten arbeiten und wann die nächste Fahrt kommt.
   Ist Diesel oder Munition in den Einstellungen ausgeschaltet, entfällt der Teil.
+* **Verteidigung** (bewusst deutlich schwächer als die der Basis):
+  * **zwei MG-Stellungen** – eine auf einem erhöhten HESCO-Podest neben der Zufahrt, eine oben auf dem Wachturm. Es
+    sind dieselben fernbedienten .50-cal-Stationen wie in der Basis, aber mit **60 statt 100 Blöcken** Reichweite. Da es
+    am Außenposten keinen Alarm gibt, schießen sie **immer** auf Söldner und ihre leichten Fahrzeuge in Reichweite und
+    auf Monster, die dem Posten nahe kommen (bis 24 Blöcke vor dem Wall). Munition und Strom (Diesel) kommen aus den
+    Vorräten der Basis. Man kann sich auch selbst dransetzen,
+  * **zwei Wachen** – eigene Soldaten des Postens (am Wachhäuschen und hinten beim Turm). Sie zählen **nicht** zu
+    deinen Soldaten, gehören aber zu deiner Seite und lassen sich nicht wegkommandieren,
+  * **keine** Panzerabwehr, Flugabwehr oder Nahbereichsabwehr, kein Alarm, keine Tore,
+  * eine zerstörte MG-Stellung steht nach **5 Minuten** wieder, für eine gefallene Wache kommt nach **3 Minuten** Ersatz
+    aus der Unterkunft (Meldung an den Erbauer). Das passiert nur, solange der Posten geladen ist (jemand in der Nähe)
+    und arbeitet; ist er verloren, schweigen die MGs. Abschaltbar in den Einstellungen („Verteidigung der Außenposten“).
+* **Funkstelle:** Rechtsklick auf das **Funkgerät** öffnet ein eigenes Menü im Stil eines Feldfunkgeräts:
+  * **Lage:** Wachen und MG-Stellungen (mit Ersatz-Countdown), Reichweite, Fortschritt der Aufklärung, Sanitätsecke,
+  * **Nachschub zur Basis:** Countdown und Balken bis zur nächsten Fahrt, was je Fahrt geschickt wird, was bisher kam,
+  * **Ausrichtung:** drei Karten zum Anklicken – was der Posten bei jeder Fahrt schickt:
+
+    | Ausrichtung | Diesel je Fahrt | Munition je Fahrt |
+    |---|---|---|
+    | Ausgewogen (Standard) | 150 l | 60 |
+    | Treibstoff | 250 l | 20 |
+    | Munition | 50 l | 100 |
+
+  * **Wiedereinstieg hier:** an = nach dem Tod steigst du in der Unterkunft dieses Postens wieder ein, statt am Bett
+    oder Spawnpunkt (solange der Posten arbeitet; sonst normal, mit Meldung). Bleibt über den Tod hinaus gespeichert.
+* **Aufklärung:** Jeder Außenposten klärt **250 Blöcke** rund um sich auf, die Basis **500 Blöcke** – siehe
+  [Militärkarte](#militärkarte).
 * **Verlust:** Wird das Funkgerät zerstört, ist der Außenposten **verloren** (Meldung an alle): kein Nachschub, keine
   Versorgung, keine Soldatenplätze. Ein neues Funkgerät (Rezept wie das Fahrzeug-Terminal, mit Blitzableiter statt
   Redstone) an derselben Stelle nimmt ihn wieder in Betrieb.
@@ -856,7 +895,10 @@ gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordina
   setzt das Ziel und die Leiste oben führt dich hin.
 
   ![Außenposten von oben](docs/img/outpost_air.png) ![Kampfpanzer in der Halle](docs/img/outpost_hall.png)
-  ![Hubschrauber auf dem Landeplatz](docs/img/outpost_pad.png) ![Zufahrt mit Stacheldraht und Hallen](docs/img/outpost_air2.png)
+  ![Hubschrauber auf dem Landeplatz](docs/img/outpost_pad.png) ![Zufahrt mit MG-Stellung und Wache](docs/img/outpost_gate.png)
+  ![MG auf dem Wachturm](docs/img/outpost_tower.png) ![Wache am Wachturm](docs/img/outpost_guard.png)
+  ![Sanitätsecke in der Unterkunft](docs/img/outpost_medic.png)
+  ![Das Funk-Menü](docs/img/outpost_radio.png)
 
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
@@ -1561,7 +1603,9 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
   und Stärke `LIGHT`, `NORMAL` (Standard), `HEAVY`, `EXTREME` – auch am Lagetisch umschaltbar
 * `noMonstersInBase`: keine Monster-Spawns auf dem Gelände der Basis (Standard an)
 * `defenseMonsters`: die festen Stellungen schießen auch ohne Alarm auf Monster vor der Basis (Standard an)
-* `outposts`: wie viele Außenposten es geben darf (Standard 4, 0 = keine), `outpostSupply`: ihre Nachschubfahrten (Standard an)
+* `outposts`: wie viele Außenposten es geben darf (Standard 4, 0 = keine), `outpostSupply`: ihre Nachschubfahrten (Standard an),
+  `outpostDefense`: ihre MG-Stellungen und Wachen (Standard an)
+* `recon`: Aufklärung – 500 Blöcke um die Basis, 250 um jeden Außenposten auf die Karte, Feindstellungen darin (Standard an)
 * `mapDiscovery`: Lager, Checkpoints, Bunker und Stützpunkte kommen erst auf die Karte, wenn man in die Nähe kam (Standard an;
   aus = Stützpunkte erscheinen, sobald ihr Gelände geladen ist, der Rest gar nicht)
 
@@ -1649,7 +1693,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 216 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 219 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1684,4 +1728,4 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=defense` die festen Stellungen im Gefecht, `-Pscene=silo` das Raketensilo: Vorfeld, Leitstand, Startpult,
   der Start mit offenem Deckel, der Flug und der Einschlag 450 Blöcke weiter, `-Pscene=showroom` das Fahrzeug-Terminal
   mit 3D-Vorschau und Konfigurator, ein Gebäude als Hologramm, die Waffenwerkbank und das Aufsatz-Schnellmenü, `-Pscene=outposts` zwei
-  Außenposten (von oben, Halle, Landeplatz, Funkgerät), eine Nachschubfahrt, die Karte mit Basis, Außenposten und Lager und den Weg dorthin.
+  Außenposten (von oben, Zufahrt mit MG, Wachturm, Halle, Landeplatz, Sanitätsecke, Funk-Menü), eine Nachschubfahrt, die Karte mit Basis, Außenposten und Lager und den Weg dorthin.

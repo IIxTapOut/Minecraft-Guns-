@@ -6,7 +6,13 @@ import de.modernarms.fob.FobAmmo;
 import de.modernarms.fob.FobFuel;
 import de.modernarms.fob.FobManager;
 import de.modernarms.fob.FobPiece;
+import de.modernarms.fob.OutpostGarrison;
+import de.modernarms.fob.OutpostPayloads;
 import de.modernarms.fob.Outposts;
+import de.modernarms.fob.FobDefense;
+import de.modernarms.entity.SoldierEntity;
+import de.modernarms.map.Recon;
+import de.modernarms.vehicle.VehicleEntity;
 import de.modernarms.map.MapDiscovery;
 import de.modernarms.map.MapIntel;
 import de.modernarms.map.MapMarker;
@@ -178,6 +184,7 @@ public class OutpostGameTests {
             Outposts.checkRadios(level, Outposts.data(level));
             h.assertTrue(o.works(), "working again with a radio back");
         } finally {
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.encapsulatingFullBlocks(home.offset(2900, -64, -100), home.offset(3100, 200, 100)), e -> e instanceof SoldierEntity || e instanceof VehicleEntity)) e.discard();
             MapIntel.setTarget(p, null);
             p.discard();
             FobFuel.set(level, fuel0);
@@ -213,6 +220,194 @@ public class OutpostGameTests {
             h.assertTrue(MapIntel.kindAt(level, mid) == MapMarker.Kind.CAMP_CLEARED, "cleared with nobody left");
         } finally {
             MapIntel.forget(level, mid);
+        }
+        h.succeed();
+    }
+
+    /** Builds an outpost far east of the test (dx blocks) with a pretend base at the test: for the tests below. */
+    private static Outposts.Outpost farOutpost(GameTestHelper h, int dx) {
+        ServerLevel level = h.getLevel();
+        BlockPos stand = h.absolutePos(new BlockPos(0, 1, 0)).offset(dx, 0, 0);
+        level.getChunk(stand);
+        stand = new BlockPos(stand.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                stand.getX(), stand.getZ()), stand.getZ());
+        return Outposts.buildNow(level, stand, Rotation.NONE);
+    }
+
+    /**
+     * The defence of an outpost: two MG posts (beside the entrance, on the watchtower, both clear of blocks) with the
+     * shorter reach, two guards of its own that are not the player's; a fallen guard is replaced and a destroyed post
+     * put up again only after a while; a lost outpost's posts fall silent.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "outposts")
+    public static void outpostDefence(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Outposts.clear(level);
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0));
+        Object[] old = FobManager.pretendBase(level, home, home.getY());
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        var o = farOutpost(h, 3600);
+        o.owner = p.getUUID();
+        force(level, o, true);
+        // the garrison is only put up where the outpost's entities are loaded: wait for the forced chunks
+        h.runAfterDelay(40, () -> {
+            try {
+                long now = level.getGameTime();
+                h.assertTrue(OutpostGarrison.loaded(level, o), "the outpost is loaded");
+                OutpostGarrison.tick(level, Outposts.data(level), now);
+                for (int i = 0; i < 2; i++) {
+                    VehicleEntity v = OutpostGarrison.post(level, o, i);
+                    h.assertTrue(v != null, "MG post " + i + " stands");
+                    h.assertTrue(level.noCollision(v, v.getBoundingBox().deflate(0.05)), "post " + i + " clear of blocks at " + v.position());
+                    h.assertTrue(o.area().contains(v.position()), "post " + i + " inside the outpost");
+                    h.assertTrue(level.getBlockState(BlockPos.containing(v.position()).below()).isSolid(), "post " + i + " stands on its platform");
+                    FobDefense.control(v);
+                    h.assertTrue(FobDefense.range(v, FobDefense.Role.MG) == OutpostGarrison.RANGE, "shorter reach: " + FobDefense.range(v, FobDefense.Role.MG));
+                }
+                var guards = OutpostGarrison.garrison(level, o);
+                h.assertTrue(guards.size() == 2, "two guards: " + guards.size());
+                for (SoldierEntity g : guards) {
+                    h.assertTrue(g.garrison() == o.id && !g.commandedBy(p), "the outpost's, not the player's to command");
+                    h.assertTrue(p.getUUID().equals(g.getOwnerUUID()), "on the player's side");
+                }
+                h.assertTrue(SoldierEntity.squad(p).isEmpty(), "not counted among the player's soldiers");
+                // a guard falls: no replacement at once, one after a while
+                guards.getFirst().discard();
+                OutpostGarrison.tick(level, Outposts.data(level), now + 100);
+                h.assertTrue(OutpostGarrison.garrison(level, o).size() == 1, "not replaced at once");
+                OutpostGarrison.tick(level, Outposts.data(level), now + 100 + OutpostGarrison.GUARD_REPLACE);
+                h.assertTrue(OutpostGarrison.garrison(level, o).size() == 2, "replaced after a while");
+                // a post destroyed: up again after a while
+                OutpostGarrison.post(level, o, 1).discard();
+                OutpostGarrison.tick(level, Outposts.data(level), now + 200);
+                h.assertTrue(OutpostGarrison.post(level, o, 1) == null, "not at once");
+                OutpostGarrison.tick(level, Outposts.data(level), now + 200 + OutpostGarrison.POST_REBUILD);
+                VehicleEntity back = OutpostGarrison.post(level, o, 1);
+                h.assertTrue(back != null, "put up again");
+                // lost: the posts fall silent (not an outpost post any more)
+                o.state = Outposts.State.LOST;
+                back.tickCount = FobDefense.CHECK * 10;
+                FobDefense.control(back);
+                h.assertTrue(FobDefense.range(back, FobDefense.Role.MG) != OutpostGarrison.RANGE && !back.sentryActive(), "silent when lost");
+                o.state = Outposts.State.WORKING;
+            } finally {
+                for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, o.area().inflate(48, 16, 48),
+                        e -> e instanceof SoldierEntity || e instanceof VehicleEntity)) e.discard();
+                force(level, o, false);
+                p.discard();
+                Outposts.clear(level);
+                FobManager.restoreBase(level, old);
+            }
+            h.succeed();
+        });
+    }
+
+    private static void force(ServerLevel level, Outposts.Outpost o, boolean on) {
+        var box = o.area();
+        for (int cx = ((int) Math.floor(box.minX)) >> 4; cx <= ((int) Math.floor(box.maxX)) >> 4; cx++)
+            for (int cz = ((int) Math.floor(box.minZ)) >> 4; cz <= ((int) Math.floor(box.maxZ)) >> 4; cz++)
+                level.setChunkForced(cx, cz, on);
+    }
+
+    /**
+     * The radio: its menu data; choosing what the outpost sends changes the supply run; coming back in is set and
+     * points inside the barracks; the aid corner heals (more slowly than the base's).
+     */
+    @GameTest(template = RANGE, timeoutTicks = 100, batch = "outposts")
+    public static void outpostRadio(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Outposts.clear(level);
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0));
+        Object[] old = FobManager.pretendBase(level, home, home.getY());
+        double fuel0 = FobFuel.stock(level), ammo0 = FobAmmo.stock(level);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        try {
+            var o = farOutpost(h, 4200);
+            Vec3 r = Vec3.atCenterOf(o.radio());
+            p.teleportTo(r.x + 1, r.y, r.z);
+            var d = OutpostPayloads.data(p, o);
+            h.assertTrue(d.getString("focus").equals("BALANCED") && d.getInt("fuel_FUEL") == 250 && d.getInt("ammo_AMMO") == 100
+                    && d.getInt("guardsAll") == 2 && d.getInt("postsAll") == 2 && d.getString("state").equals("working"), "the menu data: " + d);
+            OutpostPayloads.handle(p, new OutpostPayloads.Action(o.radio(), "focus:FUEL"));
+            h.assertTrue(o.focus == Outposts.Focus.FUEL, "fuel chosen");
+            FobFuel.set(level, 0);
+            FobAmmo.set(level, 0);
+            double[] got = Outposts.supplyRun(level, Outposts.data(level));
+            h.assertTrue(Math.abs(got[0] - 250) < 0.01 && Math.abs(got[1] - 20) < 0.01, "fuel focus: 250 l, 20: " + got[0] + " " + got[1]);
+            OutpostPayloads.handle(p, new OutpostPayloads.Action(o.radio(), "focus:AMMO"));
+            FobFuel.set(level, 0);
+            FobAmmo.set(level, 0);
+            got = Outposts.supplyRun(level, Outposts.data(level));
+            h.assertTrue(Math.abs(got[0] - 50) < 0.01 && Math.abs(got[1] - 100) < 0.01, "ammunition focus: 50 l, 100: " + got[0] + " " + got[1]);
+            // from too far away the radio takes no orders
+            p.teleportTo(r.x + 30, r.y, r.z);
+            OutpostPayloads.handle(p, new OutpostPayloads.Action(o.radio(), "focus:BALANCED"));
+            h.assertTrue(o.focus == Outposts.Focus.AMMO, "no orders from afar");
+            p.teleportTo(r.x + 1, r.y, r.z);
+            // coming back in here
+            OutpostPayloads.handle(p, new OutpostPayloads.Action(o.radio(), "respawn"));
+            h.assertTrue(OutpostPayloads.persisted(p).getInt(OutpostPayloads.RESPAWN_KEY) == o.id, "come back in here");
+            Vec3 s = OutpostPayloads.spawnAt(o);
+            BlockPos feet = BlockPos.containing(s);
+            h.assertTrue(level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
+                    && level.getBlockState(feet.below()).isSolid(), "room to stand at " + feet);
+            h.assertTrue(Outposts.box(o, new int[]{40, 31, 58, 44}).contains(s), "inside the barracks");
+            OutpostPayloads.handle(p, new OutpostPayloads.Action(o.radio(), "respawn"));
+            h.assertTrue(OutpostPayloads.persisted(p).getInt(OutpostPayloads.RESPAWN_KEY) == 0, "and off again");
+            // the aid corner
+            p.setHealth(6f);
+            Outposts.serve(level, Outposts.data(level));
+            var eff = p.getEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+            h.assertTrue(eff != null && eff.getAmplifier() == 0, "healed slowly in the barracks: " + eff);
+        } finally {
+            p.discard();
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.encapsulatingFullBlocks(home.offset(4100, -64, -100), home.offset(4300, 200, 100)), e -> e instanceof SoldierEntity || e instanceof VehicleEntity)) e.discard();
+            FobFuel.set(level, fuel0);
+            FobAmmo.set(level, ammo0);
+            Outposts.clear(level);
+            FobManager.restoreBase(level, old);
+        }
+        h.succeed();
+    }
+
+    /**
+     * Reconnaissance round an outpost: the land within 250 blocks is surveyed (heights and ground from the generator,
+     * water below sea level), every cell inside, none outside; the time it takes is logged.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 400, batch = "outposts")
+    public static void reconSurveys(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Outposts.clear(level);
+        Recon.reset(level);
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0));
+        Object[] old = FobManager.pretendBase(level, home, home.getY());
+        try {
+            var o = Outposts.found(level, home.offset(4800, 0, 0), Rotation.NONE, home.getY(), new int[0], null);
+            o.state = Outposts.State.WORKING;
+            Recon r = Recon.get(level);
+            Recon.Area a = Recon.of(level, o);
+            h.assertTrue(a != null && a.radius() == Recon.OUTPOST_RADIUS, "an outpost surveys 250 blocks: " + a);
+            boolean baseArea = false;
+            for (Recon.Area x : Recon.areas(level)) baseArea |= x.radius() == Recon.BASE_RADIUS;
+            h.assertTrue(baseArea, "the base surveys 500");
+            long t0 = System.nanoTime();
+            // the outpost's area alone (the base's is first in the list: skip it by marking it done)
+            for (Recon.Area x : Recon.areas(level)) if (x.radius() == Recon.BASE_RADIUS) Recon.markDone(level, x);
+            Recon.work(level, r, Long.MAX_VALUE);
+            long ms = (System.nanoTime() - t0) / 1_000_000;
+            ModernArms.LOGGER.info("recon: 250 blocks surveyed in {} ms", ms);
+            h.assertTrue(Recon.progress(level, a) >= 1f, "done: " + Recon.progress(level, a));
+            BlockPos c = o.centre();
+            h.assertTrue(Recon.height(level, c.getX(), c.getZ()) != Short.MIN_VALUE, "the middle surveyed");
+            h.assertTrue(Recon.height(level, c.getX() + 240, c.getZ()) != Short.MIN_VALUE, "240 out surveyed");
+            h.assertTrue(Recon.height(level, c.getX() + 200, c.getZ() + 200) == Short.MIN_VALUE, "outside the circle not");
+            h.assertTrue(Recon.kind(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                    .getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS), level.getSeaLevel() - 10, level.getSeaLevel()) == Recon.WATER,
+                    "below sea level: water");
+        } finally {
+            Recon.reset(level);
+            Outposts.clear(level);
+            FobManager.restoreBase(level, old);
         }
         h.succeed();
     }

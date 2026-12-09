@@ -69,6 +69,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ORDER = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
     /** The commander, known to the clients too (their HUD shows whose soldier drives). */
+    /** The outpost whose garrison it belongs to (0: none): not the player's to command, not in their squad. */
+    private static final EntityDataAccessor<Integer> GARRISON = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<java.util.Optional<UUID>> OWNER = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
     public enum Order { FOLLOW, HOLD }
@@ -155,6 +157,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         b.define(ROLE, 0);
         b.define(ORDER, 0);
         b.define(OWNER, java.util.Optional.empty());
+        b.define(GARRISON, 0);
     }
 
     // ------------------------------------------------------------------ recruiting
@@ -172,10 +175,35 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         return s;
     }
 
-    /** Soldiers this player commands (in loaded chunks of this level). */
+    /**
+     * A guard of an outpost's garrison: on the owner's side, but the outpost's, not theirs to command (and not counted
+     * against their soldiers). owner may be null (an outpost nobody founded: the tests).
+     */
+    public static SoldierEntity garrison(ServerLevel sl, @Nullable UUID owner, int outpost, SoldierRole role, Vec3 at, float yaw) {
+        SoldierEntity s = new SoldierEntity(ModEntities.SOLDIER.get(), sl);
+        s.moveTo(at.x, at.y, at.z, yaw, 0f);
+        if (owner != null) {
+            s.ownerId = owner;
+            s.entityData.set(OWNER, java.util.Optional.of(owner));
+        }
+        s.entityData.set(GARRISON, outpost);
+        s.setRole(role);
+        s.equip(sl.getRandom());
+        s.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.MOB_SUMMONED, null);
+        sl.addFreshEntity(s);
+        return s;
+    }
+
+    /** The outpost whose garrison this soldier is in (0: none). */
+    public int garrison() {
+        return entityData.get(GARRISON);
+    }
+
+    /** Soldiers this player commands (in loaded chunks of this level); an outpost's garrison is not among them. */
     public static List<SoldierEntity> squad(ServerPlayer owner) {
         List<SoldierEntity> out = new ArrayList<>();
-        for (Entity e : owner.serverLevel().getEntities(ModEntities.SOLDIER.get(), s -> owner.getUUID().equals(s.ownerId) && s.isAlive()))
+        for (Entity e : owner.serverLevel().getEntities(ModEntities.SOLDIER.get(), s -> owner.getUUID().equals(s.ownerId) && s.isAlive()
+                && ((SoldierEntity) s).garrison() == 0))
             out.add((SoldierEntity) e);
         return out;
     }
@@ -345,7 +373,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     @Override
     public boolean commandedBy(Player p) {
-        return p.getUUID().equals(ownerId);
+        return garrison() == 0 && p.getUUID().equals(ownerId);
     }
 
     @Override
@@ -715,7 +743,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
      */
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!player.getUUID().equals(ownerId)) return InteractionResult.PASS;
+        if (!player.getUUID().equals(ownerId) || garrison() != 0) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
         if (held.getItem() instanceof GunItem) {
@@ -747,7 +775,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     @Override
     public void die(DamageSource cause) {
-        if (!level().isClientSide && owner() instanceof ServerPlayer sp)
+        if (!level().isClientSide && garrison() != 0 && level() instanceof ServerLevel sl)
+            de.modernarms.fob.OutpostGarrison.fallen(sl, this);
+        else if (!level().isClientSide && owner() instanceof ServerPlayer sp)
             sp.sendSystemMessage(Component.translatable("message.modernarms.soldier.fallen", getDisplayName(),
                     Component.translatable("soldier_role.modernarms." + role().id())));
         super.die(cause);
@@ -783,6 +813,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         if (landAtPost) tag.putBoolean("LandAtPost", true);
         tag.putInt("Ammo", ammo);
         if (guardPost != null) tag.putString("GuardPost", guardPost);
+        if (garrison() != 0) tag.putInt("Garrison", garrison());
         tag.putInt("Grenades", grenades);
         tag.putInt("Rockets", rockets);
         tag.putInt("RadioCooldown", radioCooldown);
@@ -799,6 +830,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         post = tag.contains("PostX") ? new Vec3(tag.getDouble("PostX"), tag.getDouble("PostY"), tag.getDouble("PostZ")) : null;
         landAtPost = tag.getBoolean("LandAtPost");
         guardPost = tag.contains("GuardPost") ? tag.getString("GuardPost") : null;
+        entityData.set(GARRISON, tag.getInt("Garrison"));
         ammo = tag.getInt("Ammo");
         grenades = tag.getInt("Grenades");
         rockets = tag.getInt("Rockets");

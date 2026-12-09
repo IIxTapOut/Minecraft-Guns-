@@ -96,10 +96,14 @@ public class BaseCommandBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, BaseCommandBlockEntity be) {
         // on the map once somebody has come near (or always, with discovery off); then kept up to date
-        if (level instanceof ServerLevel s && s.getGameTime() % 100 == Math.floorMod(pos.asLong(), 100)
-                && (!de.modernarms.Config.MAP_DISCOVERY.get() || de.modernarms.map.MapIntel.known(s, pos)
-                || de.modernarms.map.MapDiscovery.seen(s, Vec3.atCenterOf(pos), de.modernarms.map.MapDiscovery.REACH)))
-            de.modernarms.map.MapIntel.note(s, pos, be.captured ? de.modernarms.map.MapMarker.Kind.BASE_TAKEN : de.modernarms.map.MapMarker.Kind.BASE);
+        if (level instanceof ServerLevel s && s.getGameTime() % 100 == Math.floorMod(pos.asLong(), 100)) {
+            // found by reconnaissance: the post takes the place of the rough mark
+            BlockPos spotted = de.modernarms.map.MapIntel.spottedNear(s, pos, 96);
+            if (spotted != null) de.modernarms.map.MapIntel.forget(s, spotted);
+            if (spotted != null || !de.modernarms.Config.MAP_DISCOVERY.get() || de.modernarms.map.MapIntel.known(s, pos)
+                    || de.modernarms.map.MapDiscovery.seen(s, Vec3.atCenterOf(pos), de.modernarms.map.MapDiscovery.REACH))
+                de.modernarms.map.MapIntel.note(s, pos, be.captured ? de.modernarms.map.MapMarker.Kind.BASE_TAKEN : de.modernarms.map.MapMarker.Kind.BASE);
+        }
         if (!(level instanceof ServerLevel sl) || be.captured) return;
         if (sl.getGameTime() % 20 != Math.floorMod(pos.asLong(), 20) && be.tier > 0) {
             be.updateBarPlayers(sl);

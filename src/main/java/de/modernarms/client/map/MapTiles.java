@@ -193,6 +193,68 @@ public final class MapTiles {
         return contour ? darken(c, Math.floorMod(Math.floorDiv(h, 8), 4) == 0 ? 0.55f : 0.72f) : c;
     }
 
+    /**
+     * A tile of reconnaissance from the server (heights and kinds of ground every few blocks): drawn into the land
+     * nobody has seen yet, a little rougher; land already seen keeps its own colours.
+     */
+    public static void recon(int tx, int tz, byte[] packed) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+        byte[] raw = de.modernarms.map.Recon.unpackRaw(packed);
+        if (raw == null) return;
+        int n = de.modernarms.map.Recon.TILE, cell = de.modernarms.map.Recon.CELL;
+        short[] h = new short[n * n];
+        for (int i = 0; i < h.length; i++) h[i] = (short) ((raw[i * 3] << 8) | (raw[i * 3 + 1] & 0xff));
+        int sea = level.getSeaLevel();
+        for (int cz = 0; cz < n; cz++) {
+            for (int cx = 0; cx < n; cx++) {
+                int i = cz * n + cx;
+                if (h[i] == Short.MIN_VALUE) continue;
+                int north = cz > 0 && h[i - n] != Short.MIN_VALUE ? h[i - n] : h[i];
+                int west = cx > 0 && h[i - 1] != Short.MIN_VALUE ? h[i - 1] : h[i];
+                int c = reconColour(raw[i * 3 + 2], h[i], north, west, sea);
+                int bx = (tx * n + cx) * cell, bz = (tz * n + cz) * cell;
+                Region r = region(Math.floorDiv(bx, REGION), Math.floorDiv(bz, REGION), true);
+                if (r == null) return;
+                boolean changed = false;
+                for (int dz = 0; dz < cell; dz++) {
+                    for (int dx = 0; dx < cell; dx++) {
+                        int px = Math.floorMod(bx + dx, REGION), pz = Math.floorMod(bz + dz, REGION);
+                        if (r.img.getPixelRGBA(px, pz) != UNKNOWN) continue;
+                        r.img.setPixelRGBA(px, pz, c);
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    r.upload = true;
+                    r.unsaved = true;
+                }
+            }
+        }
+    }
+
+    private static int reconColour(byte kind, int h, int north, int west, int sea) {
+        MapColor mc = switch (kind) {
+            case de.modernarms.map.Recon.FOREST -> MapColor.PLANT;
+            case de.modernarms.map.Recon.SAND -> MapColor.SAND;
+            case de.modernarms.map.Recon.SNOW -> MapColor.SNOW;
+            case de.modernarms.map.Recon.STONE -> MapColor.STONE;
+            case de.modernarms.map.Recon.BADLANDS -> MapColor.TERRACOTTA_ORANGE;
+            case de.modernarms.map.Recon.SWAMP -> MapColor.TERRACOTTA_GREEN;
+            case de.modernarms.map.Recon.WATER -> MapColor.WATER;
+            default -> MapColor.GRASS;
+        };
+        if (kind == de.modernarms.map.Recon.WATER) {
+            int depth = sea - 1 - h;
+            MapColor.Brightness b = depth > 7 ? MapColor.Brightness.LOW : depth > 2 ? MapColor.Brightness.NORMAL : MapColor.Brightness.HIGH;
+            return tint(mc.calculateRGBColor(b), 0.18f);
+        }
+        MapColor.Brightness b = h > north ? MapColor.Brightness.HIGH : h < north ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
+        int c = tint(mc.calculateRGBColor(b), 0.34f);
+        boolean contour = Math.floorDiv(north, 8) != Math.floorDiv(h, 8) || Math.floorDiv(west, 8) != Math.floorDiv(h, 8);
+        return contour ? darken(c, Math.floorMod(Math.floorDiv(h, 8), 4) == 0 ? 0.6f : 0.78f) : c;
+    }
+
     /** Blends towards the paper tone of a printed survey map (colours in NativeImage ABGR). */
     private static int tint(int abgr, float k) {
         int r = abgr & 0xff, g = abgr >> 8 & 0xff, b = abgr >> 16 & 0xff;

@@ -1698,6 +1698,9 @@ for key, de, en, tip in [
      'Die festen Stellungen der Basis bekämpfen auch ohne Alarm Monster, die der Basis zu nahe kommen (bis 24 Blöcke vor dem Gelände). Benannte Monster bleiben verschont.'),
     ('outposts', 'Außenposten', 'Outposts', 'Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.'),
     ('outpostSupply', 'Nachschub der Außenposten', 'Outpost supply runs', 'Außenposten schicken alle 5 Minuten Diesel und Munition zur Basis.'),
+    ('recon', 'Aufklärung', 'Reconnaissance',
+     'Die Basis klärt 500 Blöcke rund um sich auf, jeder Außenposten 250: das Gelände kommt auf die Karte, Feindstellungen darin werden entdeckt.'),
+    ('outpostDefense', 'Verteidigung der Außenposten', 'Outpost defence', 'Außenposten haben zwei MG-Stellungen und zwei eigene Wachen.'),
     ('mapDiscovery', 'Feindstellungen entdecken', 'Discover enemy sites',
      'Lager, Checkpoints, Bunker und Stützpunkte kommen erst auf die Karte, wenn jemand (oder seine Drohne) in die Nähe kam.'),
     ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
@@ -2029,7 +2032,10 @@ MANUAL = {
         '„Erneuern“ baut ein Gebäude für die halben Kosten neu auf (repariert, bringt es auf den neuesten Stand). '
         '„Ansehen“ zeigt es vorher als Hologramm an seinem Platz – die Kamera fliegt hin und kreist darüber.\n'
         'Außenposten (Außenposten-Planer, ab 300 Blöcken Abstand): zwei Fahrzeughallen (Reparatur, Diesel, Munition), Hubschrauberlandeplatz, '
-        'Unterkunft (+2 Soldaten) – jeder schickt alle 5 Minuten 150 l Diesel und 60 Munition zur Basis. Auf der Karte; verloren, wenn sein Funkgerät zerstört ist.\n'
+        'Unterkunft (+2 Soldaten, Sanitätsecke) – jeder schickt alle 5 Minuten 150 l Diesel und 60 Munition zur Basis. Auf der Karte; verloren, wenn sein Funkgerät zerstört ist.\n'
+        'Verteidigung der Außenposten: zwei MGs (60 Blöcke Reichweite, immer gegen Söldner) und zwei eigene Wachen. Das Funk-Menü stellt ein, '
+        'was der Posten schickt (ausgewogen, Treibstoff, Munition), und ob du nach dem Tod dort wieder einsteigst.\n'
+        'Aufklärung: die Basis 500 Blöcke rundum, jeder Außenposten 250 – Gelände und Feindstellungen kommen auf die Karte.\n'
         'Fahrzeughalle, Tankstelle, Munitionslager und Flugfeld reparieren, tanken und munitionieren stehende Fahrzeuge.\n'
         'Die Tore sind Schiebetore: Rechtsklick aufs Tor, es fährt in den Pfosten und wieder heraus. '
         'Die Schranke schwenkt hoch und runter.\n'
@@ -2064,7 +2070,10 @@ MANUAL = {
         '“Renew” puts a building up anew for half the cost (repairs it, brings it up to date). '
         '“Preview” shows it first as a hologram where it will stand – the camera flies there and circles it.\n'
         'Outposts (outpost planner, 300+ blocks out): two vehicle halls (repair, fuel, ammunition), a helicopter pad, a barracks '
-        '(+2 soldiers) – every 5 minutes each sends 150 l of diesel and 60 ammunition to the base. On the map; lost if its radio is broken.\n'
+        '(+2 soldiers, aid corner) – every 5 minutes each sends 150 l of diesel and 60 ammunition to the base. On the map; lost if its radio is broken.\n'
+        'Outpost defence: two MGs (reach 60 blocks, always against mercenaries) and two guards of its own. The radio menu sets what the '
+        'post sends (balanced, fuel, ammunition) and whether you come back in there after dying.\n'
+        'Reconnaissance: the base 500 blocks round it, each outpost 250 – the land and the enemy sites go onto the map.\n'
         'The motor pool, fuel point, ammunition point and airfield repair, refuel and re-arm vehicles standing there.\n'
         'The gates are sliding gates: right-click the gate and it glides into the post and out again. '
         'The drop arm swings up and down.\n'
@@ -2776,9 +2785,50 @@ OUTPOSTS = {
     'message.modernarms.outpost.delivery': ('Nachschub von %s Außenposten eingetroffen: +%s l Diesel, +%s Munition',
                                             'Supplies from %s outpost(s) arrived: +%s l diesel, +%s ammunition'),
     'message.modernarms.outpost.radio_alone': ('Kein Außenposten an diesem Funkgerät', 'This radio belongs to no outpost'),
-    'message.modernarms.outpost.status': ('%s – %s', '%s – %s'),
-    'message.modernarms.outpost.status2': ('Schickt alle 5 Minuten %s l Diesel und %s Munition zur Basis, nächste Fahrt in %s:%s · bisher %s Fahrten, %s l, %s Munition',
-                                           'Sends %s l diesel and %s ammunition to the base every 5 minutes, next run in %s:%s · so far %s runs, %s l, %s ammunition'),
+    'message.modernarms.outpost.post_rebuilt': ('%s: die zerstörte MG-Stellung steht wieder', '%s: the destroyed MG post is up again'),
+    'message.modernarms.outpost.guard_replaced': ('%s: Ersatz für die Wache ist eingetroffen', '%s: a replacement guard has arrived'),
+    'message.modernarms.outpost.guard_fallen': ('%s: eine Wache ist gefallen – Ersatz in %s Minuten', '%s: a guard has fallen – a replacement in %s minutes'),
+    'message.modernarms.outpost.focus': ('%s schickt jetzt: %s – %s l Diesel und %s Munition je Fahrt',
+                                         '%s now sends: %s – %s l diesel and %s ammunition per run'),
+    'message.modernarms.outpost.respawn_on': ('Nach dem Tod steigst du bei %s wieder ein', 'After dying you come back in at %s'),
+    'message.modernarms.outpost.respawn_off': ('Wiedereinstieg bei %s abgeschaltet', 'No more coming back in at %s'),
+    'message.modernarms.outpost.respawned': ('Wiedereinstieg: %s', 'Back in at %s'),
+    'message.modernarms.outpost.respawn_gone': ('Dein Außenposten für den Wiedereinstieg arbeitet nicht mehr – normaler Wiedereinstieg',
+                                                'Your outpost for coming back in no longer works – normal respawn'),
+    'message.modernarms.recon.done': ('Aufklärung um %s abgeschlossen (%s Blöcke): %s Feindstellungen neu auf der Karte',
+                                      'Reconnaissance round %s done (%s blocks): %s enemy sites newly on the map'),
+    'outpost.modernarms.focus.balanced': ('Ausgewogen', 'Balanced'),
+    'outpost.modernarms.focus.fuel': ('Treibstoff', 'Fuel'),
+    'outpost.modernarms.focus.ammo': ('Munition', 'Ammunition'),
+    'map.modernarms.base_spotted': ('Söldnerstützpunkt (aufgeklärt)', 'Mercenary base (reconnoitred)'),
+    'screen.modernarms.radio': ('Funkstelle', 'Radio post'),
+    'screen.modernarms.radio.situation': ('LAGE', 'SITUATION'),
+    'screen.modernarms.radio.guards': ('Wachen', 'Guards'),
+    'screen.modernarms.radio.replace': ('Ersatz in %s', 'Replacement in %s'),
+    'screen.modernarms.radio.posts': ('MG-Stellungen', 'MG posts'),
+    'screen.modernarms.radio.range': ('Reichweite %s Blöcke', 'Reach %s blocks'),
+    'screen.modernarms.radio.defense_off': ('Verteidigung ausgeschaltet', 'Defence switched off'),
+    'screen.modernarms.radio.recon': ('Aufklärung', 'Reconnaissance'),
+    'screen.modernarms.radio.recon_area': ('%s Blöcke rund um den Posten', '%s blocks round the post'),
+    'screen.modernarms.radio.medic': ('Sanitätsecke in der Unterkunft', 'Aid corner in the barracks'),
+    'screen.modernarms.radio.supply': ('NACHSCHUB ZUR BASIS', 'SUPPLIES TO THE BASE'),
+    'screen.modernarms.radio.supply_off': ('Nachschubfahrten ausgeschaltet', 'Supply runs switched off'),
+    'screen.modernarms.radio.silent': ('Keine Fahrten – der Posten ist verloren', 'No runs – the post is lost'),
+    'screen.modernarms.radio.next': ('Nächste Fahrt', 'Next run'),
+    'screen.modernarms.radio.per_run': ('Je Fahrt:', 'Each run:'),
+    'screen.modernarms.radio.litres': ('%s l', '%s l'),
+    'screen.modernarms.radio.points': ('%s Mun.', '%s amm.'),
+    'screen.modernarms.radio.sofar': ('Bisher %s Fahrten:', 'So far %s runs:'),
+    'screen.modernarms.radio.sofar2': ('%s l Diesel · %s Munition', '%s l diesel · %s ammunition'),
+    'screen.modernarms.radio.focus': ('AUSRICHTUNG', 'FOCUS'),
+    'screen.modernarms.radio.focus.hint': ('Was der Posten bei jeder Fahrt schickt', 'What the post sends each run'),
+    'screen.modernarms.radio.card': ('%s l · %s Mun.', '%s l · %s amm.'),
+    'screen.modernarms.radio.respawn': ('Wiedereinstieg hier: %s', 'Come back in here: %s'),
+    'screen.modernarms.radio.respawn.tip': ('Nach dem Tod hier in der Unterkunft wieder einsteigen statt am Bett oder Spawnpunkt – solange der Posten arbeitet',
+                                            'After dying, come back in here in the barracks instead of at your bed or spawn – while the post works'),
+    'screen.modernarms.radio.on': ('an', 'on'),
+    'screen.modernarms.radio.off': ('aus', 'off'),
+    'screen.modernarms.radio.close': ('Schließen', 'Close'),
     'screen.modernarms.fob.outposts': ('Außenposten: %s von %s in Betrieb · nächster Nachschub in %s:%s', 'Outposts: %s of %s working · next supply run in %s:%s'),
     'map.modernarms.camp': ('Söldnerlager', 'Mercenary camp'),
     'map.modernarms.camp_cleared': ('Söldnerlager (geräumt)', 'Mercenary camp (cleared)'),
