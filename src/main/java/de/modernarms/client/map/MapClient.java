@@ -38,6 +38,15 @@ public final class MapClient {
         return markers;
     }
 
+    /** What a marker is called: its own name ("key|suffix") or the name of its kind. */
+    public static Component name(MapMarker m) {
+        if (m.label() == null || m.label().isEmpty())
+            return Component.translatable("map.modernarms." + m.kind().name().toLowerCase(java.util.Locale.ROOT));
+        int bar = m.label().indexOf('|');
+        return bar < 0 ? Component.translatable(m.label())
+                : Component.translatable(m.label().substring(0, bar), m.label().substring(bar + 1));
+    }
+
     public static void intel(List<MapMarker> m) {
         markers = List.copyOf(m);
     }
@@ -123,6 +132,7 @@ public final class MapClient {
         g.fill(x - 1, y + 4, x + 2, y + 15, col);
         String label = Component.translatable("hud.modernarms.map.target", Math.round(dist),
                 String.format("%03d", Math.floorMod(Math.round(bearing + 180f), 360))).getString();
+        if (!t.label().isEmpty()) label = name(t).getString() + " · " + label;
         g.drawString(mc.font, label, cx - mc.font.width(label) / 2, y + 17, 0xFFE8E2C8, true);
     }
 }

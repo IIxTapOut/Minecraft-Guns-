@@ -4504,6 +4504,122 @@ public final class DevAutoTest {
      * out to a tank on its bay with a kit tried on), the build preview (a building as a hologram, seen from the air),
      * the gunsmith (the gun large, an attachment tried on) and the quick attachment menu with the hands fitting one.
      */
+    /**
+     * Outposts: two built away from the base (north and east), seen from the air, a tank in a hall, a helicopter on
+     * the pad, the radio in the barracks with its report, a supply run arriving; a mercenary camp found on the way;
+     * the military map with the base, the outposts, the camp and the list of own posts; the way to an outpost on the HUD.
+     */
+    private static void outpostScenes() {
+        BlockPos[] at = new BlockPos[3];
+        step(20, mc -> {
+            mc.options.renderDistance().set(12);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos hq = de.modernarms.fob.Outposts.baseCentre(lvl);
+            LOG.info("outposts: base at {}", hq);
+            // north and east of the base, on the flat land
+            BlockPos n = new BlockPos(hq.getX(), -60, hq.getZ() - 400), e = new BlockPos(hq.getX() + 380, -60, hq.getZ() - 40);
+            var o1 = de.modernarms.fob.Outposts.buildNow(lvl, n, net.minecraft.world.level.block.Rotation.NONE);
+            var o2 = de.modernarms.fob.Outposts.buildNow(lvl, e, net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90);
+            at[0] = o1.centre();
+            at[1] = o2.centre();
+            LOG.info("outposts: {} at {} ({}), {} at {} ({})", o1.name().getString(), o1.centre(), o1.state, o2.name().getString(), o2.centre(), o2.state);
+            at[2] = new BlockPos(hq.getX() + 260, -60, hq.getZ() - 330);
+            sp.getInventory().setItem(8, new ItemStack(de.modernarms.registry.ModItems.MILITARY_MAP.get()));
+        }));
+        // the north outpost from the air
+        step(20, mc -> server(mc, sp -> look(sp, at[0].getX() - 30.5, at[0].getY() + 26, at[0].getZ() + 44.5, at[0].getX() + 2.5, at[0].getY() + 6, at[0].getZ() - 2.5)));
+        clean(100, "outpost_1air");
+        step(5, mc -> server(mc, sp -> look(sp, at[0].getX() + 34.5, at[0].getY() + 22, at[0].getZ() - 40.5, at[0].getX() - 2.5, at[0].getY() + 6, at[0].getZ() + 2.5)));
+        clean(60, "outpost_2air");
+        // a tank in the first hall, a helicopter on the pad
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var o = de.modernarms.fob.Outposts.all(lvl).getFirst();
+            var hall = de.modernarms.fob.Outposts.halls(o).getFirst();
+            spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.TANK, hall.getCenter().x, hall.getCenter().z, 90f);
+            BlockPos pad = o.world(49, 0, 15);
+            spawnVehicle(lvl, de.modernarms.vehicle.VehicleType.LITTLE_BIRD, pad.getX() + 0.5, pad.getZ() + 0.5, 180f);
+            BlockPos door = o.world(26, 0, 17), in = o.world(10, 0, 17);
+            look(sp, door.getX() + 0.5, door.getY() + 2.5, door.getZ() + 0.5, in.getX() + 0.5, in.getY() + 1, in.getZ() + 0.5);
+        }));
+        clean(50, "outpost_3hall");
+        step(5, mc -> server(mc, sp -> {
+            var o = de.modernarms.fob.Outposts.all(sp.serverLevel()).getFirst();
+            BlockPos c = o.world(36, 0, 30), pad = o.world(49, 0, 15);
+            look(sp, c.getX() + 0.5, c.getY() + 5, c.getZ() + 0.5, pad.getX() + 0.5, pad.getY() + 1, pad.getZ() + 0.5);
+        }));
+        clean(40, "outpost_4pad");
+        // the radio in the barracks, and what it says
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                var o = de.modernarms.fob.Outposts.all(sp.serverLevel()).getFirst();
+                BlockPos r = o.radio(), from = o.world(46, 0, 38);
+                look(sp, from.getX() + 0.5, from.getY(), from.getZ() + 0.5, r.getX() + 0.5, r.getY() + 1.6, r.getZ() + 0.5);
+                sp.setGameMode(GameType.SURVIVAL);
+                de.modernarms.fob.Outposts.status(sp, r);
+            });
+        });
+        clean(40, "outpost_5radio");
+        // a camp and a checkpoint found earlier (the gametests show the finding itself), then home, where a supply run comes in
+        step(5, mc -> server(mc, sp -> {
+            sp.setGameMode(GameType.CREATIVE);
+            de.modernarms.map.MapIntel.note(sp.serverLevel(), at[2], de.modernarms.map.MapMarker.Kind.CAMP);
+            de.modernarms.map.MapIntel.note(sp.serverLevel(), at[2].offset(-420, 0, 160), de.modernarms.map.MapMarker.Kind.CHECKPOINT_CLEARED);
+        }));
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos hq = de.modernarms.fob.Outposts.baseCentre(lvl);
+            BlockPos gate = de.modernarms.fob.FobManager.world(lvl, 95, 0, 30);
+            sp.teleportTo(lvl, gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5, 180f, 5f);
+            de.modernarms.fob.FobFuel.set(lvl, 300);
+            de.modernarms.fob.FobAmmo.set(lvl, 100);
+            de.modernarms.fob.Outposts.supplyRun(lvl, de.modernarms.fob.Outposts.data(lvl));
+        }));
+        clean(40, "outpost_7supply");
+        // the map: zoomed out over the base, the outposts and the camp; the list of own posts in the corner
+        step(5, mc -> de.modernarms.client.map.MapClient.open());
+        step(20, mc -> {
+            if (mc.screen != null) for (int i = 0; i < 2; i++)
+                mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -1);
+        });
+        step(5, mc -> {
+            if (mc.screen instanceof de.modernarms.client.map.MilitaryMapScreen) {
+                // aim the way at the north outpost, as a right-click on its marker does
+                de.modernarms.client.map.MapClient.request(3, at[0].getX(), at[0].getZ());
+            }
+        });
+        clean(40, "outpost_8map");
+        step(5, mc -> mc.setScreen(null));
+        step(5, mc -> server(mc, sp -> sp.setYRot(170f)));
+        clean(40, "outpost_9way");
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /** A screenshot without the toasts (recipes, advancements) that the items given in the scene bring up. */
     private static void clean(int wait, String name) {
         step(Math.max(1, wait - 3), mc -> mc.getToasts().clear());
@@ -6118,6 +6234,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("showroom")) {
             showroomScenes();
+            return;
+        }
+        if (SCENE.equals("outposts")) {
+            outpostScenes();
             return;
         }
         if (SCENE.equals("missions")) {

@@ -495,7 +495,7 @@ public final class FobManager {
     }
 
     /** Above the ground proper: air, water, plants, trees, snow. */
-    private static boolean notGround(BlockState s) {
+    static boolean notGround(BlockState s) {
         return s.isAir() || !s.getFluidState().isEmpty() || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)
                 || s.canBeReplaced() || s.is(Blocks.BAMBOO) || s.is(Blocks.CACTUS) || s.is(Blocks.SUGAR_CANE)
                 || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM)
@@ -869,6 +869,9 @@ public final class FobManager {
             t.putBoolean("alarm", FobAlarm.on(level));
             t.putInt("damage", FobRepair.broken(level));
             t.putInt("engineers", FobRepair.engineers(level).size());
+            t.putInt("outposts", Outposts.all(level).size());
+            t.putInt("outpostsWorking", Outposts.working(level));
+            t.putInt("outpostRun", (int) (Outposts.untilRun(level) / 20));
             t.put("missions", Missions.menu(level));
         }
         ListTag list = new ListTag();
@@ -1173,7 +1176,7 @@ public final class FobManager {
     public static int soldierLimit(ServerLevel level) {
         var st = data(level).stages;
         int lv = st.contains("barracks_2") ? 2 : st.contains("barracks_1") ? 1 : 0;
-        return de.modernarms.Config.SOLDIER_LIMIT.get() + 4 * lv;
+        return de.modernarms.Config.SOLDIER_LIMIT.get() + 4 * lv + Outposts.SOLDIERS * Outposts.working(level);
     }
 
     /** For tests: put up a building of the plan right away, without paying (levelling first where it needs to). */
@@ -1208,6 +1211,28 @@ public final class FobManager {
         Data d = data(p.serverLevel());
         d.job = j;
         d.setDirty();
+    }
+
+    /**
+     * For tests: pretends a base was founded at this origin (nothing is built), and returns what was there before for
+     * {@link #restoreBase}. Use it within one tick: the base's own tickers would act on it otherwise.
+     */
+    public static Object[] pretendBase(ServerLevel level, BlockPos origin, int baseY) {
+        Data d = data(level);
+        Object[] old = {d.founded, d.origin, d.rot, d.baseY};
+        d.founded = true;
+        d.origin = origin;
+        d.rot = Rotation.NONE;
+        d.baseY = baseY;
+        return old;
+    }
+
+    public static void restoreBase(ServerLevel level, Object[] old) {
+        Data d = data(level);
+        d.founded = (Boolean) old[0];
+        d.origin = (BlockPos) old[1];
+        d.rot = (Rotation) old[2];
+        d.baseY = (Integer) old[3];
     }
 
     /** For tests: whether the base is still being laid. */

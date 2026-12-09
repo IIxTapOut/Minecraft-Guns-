@@ -266,6 +266,12 @@ public class FobScreen extends Screen {
                 g.drawString(font, Component.translatable("screen.modernarms.fob.defense", up, all), left, line, up < all ? 0xFFFF6B6B : 0xFF8FC97A);
                 line += 12;
             }
+            if (data.getInt("outposts") > 0) {
+                int sec = data.getInt("outpostRun");
+                g.drawString(font, Component.translatable("screen.modernarms.fob.outposts", data.getInt("outpostsWorking"), data.getInt("outposts"),
+                        sec / 60, String.format("%02d", sec % 60)), left, line, 0xFF7FC8E8);
+                line += 12;
+            }
             if (data.getInt("damage") > 0)
                 g.drawString(font, Component.translatable("screen.modernarms.fob.damage", data.getInt("damage"), data.getInt("engineers")),
                         left, line, 0xFFFF9F43);

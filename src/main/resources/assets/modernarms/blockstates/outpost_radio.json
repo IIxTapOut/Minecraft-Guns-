@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/outpost_radio"
+    },
+    "facing=east": {
+      "model": "modernarms:block/outpost_radio",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/outpost_radio",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/outpost_radio",
+      "y": 270
+    }
+  }
+}

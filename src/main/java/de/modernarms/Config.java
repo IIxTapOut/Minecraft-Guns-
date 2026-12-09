@@ -81,6 +81,16 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue DEFENSE_MONSTERS = BUILDER
             .comment("The base's fixed defences also shoot at monsters that come close to the base, without an alarm")
             .define("defenseMonsters", true);
+    public static final ModConfigSpec.IntValue OUTPOSTS = BUILDER
+            .comment("How many outposts (built with the outpost planner, away from the base) there may be; 0 = none")
+            .defineInRange("outposts", 4, 0, 12);
+    public static final ModConfigSpec.BooleanValue OUTPOST_SUPPLY = BUILDER
+            .comment("Outposts send diesel and ammunition to the base every few minutes")
+            .define("outpostSupply", true);
+    public static final ModConfigSpec.BooleanValue MAP_DISCOVERY = BUILDER
+            .comment("Mercenary camps, checkpoints, bunkers and bases go onto the military map once someone has come near them",
+                    "(or flown the drone over them); off = bases show as soon as their area is loaded, the rest not at all")
+            .define("mapDiscovery", true);
 
     public static final ModConfigSpec.BooleanValue SUPPLY_DROPS = BUILDER
             .comment("A supply crate is airdropped near each player every few in-game days")

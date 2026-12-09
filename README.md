@@ -379,8 +379,19 @@ nicht entfernt.
   Teamkameraden, **markierte Feinde** (Fernglas, Funkgerät, Sensormast, Wärmebild) und entdeckte Feindfahrzeuge,
   dazu alle bekannten **Flaggenpunkte** (Farbe = Besitzer) und **Söldnerstützpunkte** (rot = besetzt, blau = eingenommen).
   Mit der Maus darüberfahren zeigt Name, Koordinaten und Entfernung.
-* **Ziel setzen:** Rechtsklick auf die Karte (nochmal auf das Ziel = löschen). Solange du die Karte dabei hast,
-  zeigt eine Leiste oben im Bild Richtung, Entfernung und Peilung zum Ziel. Sitzt du als Richtschütze in einem
+* **Entdeckte Feindstellungen:** Söldnerlager, Checkpoints, Bunker und Söldnerstützpunkte kommen auf die Karte, sobald
+  du (oder deine Drohne) ihnen auf etwa 90 Blöcke nahe kommst – mit einer Meldung, wenn du die Karte dabeihast. Kommst du
+  näher heran und ist dort kein Söldner mehr, wird die Stellung als **geräumt** markiert (grau, durchgestrichen);
+  tauchen wieder welche auf, wird sie wieder rot.
+* **Eigene Stützpunkte:** deine **Basis** (blaues Quadrat mit Stern) und deine **Außenposten** (blau, im Bau grau,
+  verloren durchgestrichen) stehen immer auf der Karte, egal wie weit weg, und oben links in einer Liste mit Entfernung.
+  Ein Klick auf einen Eintrag fährt die Karte dorthin und setzt ihn als Ziel.
+* **Ziel setzen:** Rechtsklick auf die Karte (nochmal auf das Ziel = löschen). Ein Rechtsklick **auf einen Ort**
+  (Basis, Außenposten, Lager, Flaggenpunkt …) setzt das Ziel genau darauf, mit Namen. Solange du die Karte dabei hast,
+  zeigt eine Leiste oben im Bild Richtung, Entfernung und Peilung zum Ziel – mit dem Namen, z. B.
+  „Außenposten Nord · Ziel 381 m · 000°“ – so führt dich die Karte hin.
+
+  ![Karte mit Basis, Außenposten und Lager](docs/img/map_outposts.png) ![Der Weg zum Außenposten](docs/img/map_way.png) Sitzt du als Richtschütze in einem
   **Artilleriefahrzeug**, wird das Ziel sofort an die Feuerleitung übergeben (bis 400 Blöcke, beim schweren
   Raketenwerfer bis 2000 Blöcke).
 * Bedienung: Ziehen verschiebt, Mausrad zoomt (1/8 bis 8 Pixel pro Block), Leertaste springt zu dir zurück.
@@ -810,6 +821,41 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   davor Vorfeld und Rollweg, dahinter die **Start- und Landebahn von 175 × 15 Blöcken** (die längste Startstrecke
   im Mod sind etwa 26 Blöcke).
   Der Lageplan wird mit `cd tools && python3 draw_fob_plan.py` aus denselben Koordinaten gezeichnet wie die Basis.
+
+## Außenposten
+Kleine befestigte Posten **außerhalb der Basis**, die Diesel und Munition zur Basis schicken.
+
+* **Bauen:** mit dem **Außenposten-Planer** (Rezept: `P M P` / `P B P` / `P C P` – Papier, Karte, Eisenblock, Kompass).
+  Dort hinstellen, wo die Zufahrt hin soll, hineinschauen, **Rechtsklick**: Das Gelände wird vermessen, Grenzen und
+  Zufahrt erscheinen als Partikel, der Chat nennt Höhe, Höhenunterschied, Wasseranteil und Kosten. **Nochmal Rechtsklick**
+  an derselben Stelle: bezahlt wird aus dem Inventar (384 Bruchstein, 64 Eisen, 96 Bretter, 16 Glas, 8 Redstone, der
+  Planer wird verbraucht), dann planieren Pioniere das Gelände (64 × 56 Blöcke mit sanftem Übergang ringsum) und der
+  Posten entsteht – in etwa einer halben Minute. Schleichen + Rechtsklick verwirft die Vermessung.
+* **Regeln:** Es braucht eine gegründete Basis. Ein Außenposten steht mindestens **300 Blöcke** von der Basis und
+  **200** von anderen Außenposten, höchstens 4000 von der Basis; es gibt bis zu **4** (Einstellungen) und es wird
+  einer nach dem anderen gebaut. Benannt wird er nach der Himmelsrichtung von der Basis aus: *Außenposten Nord*,
+  *Außenposten Südost 2* …
+* **Was drin ist:** HESCO-Wall mit Stacheldraht davor, Zufahrt mit Wachhäuschen und Sandsäcken, ein Wachturm,
+  * **zwei Fahrzeughallen** (je 14 × 11 Blöcke innen, 5 hoch, ein Kampfpanzer passt hinein): stillstehende Fahrzeuge
+    werden dort **repariert, betankt und aufmunitioniert**,
+  * ein **Hubschrauberlandeplatz** mit Windsack und Treibstofffässern: dasselbe für Hubschrauber,
+  * eine **Unterkunft** mit Etagenbetten, Spinden, Tisch und der **Funkstelle**: Jeder Außenposten in Betrieb erlaubt
+    **2 Soldaten mehr**. Rechtsklick auf das **Funkgerät** zeigt den Stand und die nächste Nachschubfahrt,
+  * ein **Nachschubhof** mit Dieselfässern und Munitionskisten unter einem Wellblechdach, Fahnenmast, Lampen.
+* **Nachschub:** Alle **5 Minuten** schickt jeder Außenposten in Betrieb **150 l Diesel** und **60 Munition** zur Basis
+  (so viel sie aufnehmen kann). Zum Vergleich: Die Ölpumpen der Raffinerie fördern 450 l in 5 Minuten, die
+  Munitionsfabrik schafft bis zu 720. Vier Außenposten bringen also ungefähr so viel wie eine Raffinerie mehr. Wer in
+  der Basis ist, bekommt die Meldung *„Nachschub von 2 Außenposten eingetroffen: +300 l Diesel, +120 Munition“*;
+  der Lagetisch zeigt, wie viele Posten arbeiten und wann die nächste Fahrt kommt.
+  Ist Diesel oder Munition in den Einstellungen ausgeschaltet, entfällt der Teil.
+* **Verlust:** Wird das Funkgerät zerstört, ist der Außenposten **verloren** (Meldung an alle): kein Nachschub, keine
+  Versorgung, keine Soldatenplätze. Ein neues Funkgerät (Rezept wie das Fahrzeug-Terminal, mit Blitzableiter statt
+  Redstone) an derselben Stelle nimmt ihn wieder in Betrieb.
+* Auf der **Militärkarte** steht jeder Außenposten mit Namen; ein Klick in der Liste oder ein Rechtsklick auf ihn
+  setzt das Ziel und die Leiste oben führt dich hin.
+
+  ![Außenposten von oben](docs/img/outpost_air.png) ![Kampfpanzer in der Halle](docs/img/outpost_hall.png)
+  ![Hubschrauber auf dem Landeplatz](docs/img/outpost_pad.png) ![Zufahrt mit Stacheldraht und Hallen](docs/img/outpost_air2.png)
 
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
@@ -1514,6 +1560,9 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
   und Stärke `LIGHT`, `NORMAL` (Standard), `HEAVY`, `EXTREME` – auch am Lagetisch umschaltbar
 * `noMonstersInBase`: keine Monster-Spawns auf dem Gelände der Basis (Standard an)
 * `defenseMonsters`: die festen Stellungen schießen auch ohne Alarm auf Monster vor der Basis (Standard an)
+* `outposts`: wie viele Außenposten es geben darf (Standard 4, 0 = keine), `outpostSupply`: ihre Nachschubfahrten (Standard an)
+* `mapDiscovery`: Lager, Checkpoints, Bunker und Stützpunkte kommen erst auf die Karte, wenn man in die Nähe kam (Standard an;
+  aus = Stützpunkte erscheinen, sobald ihr Gelände geladen ist, der Rest gar nicht)
 
 Die Militärstrukturen lassen sich per Datapack abschalten (eigene `worldgen/structure_set/*.json` mit
 leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).
@@ -1599,7 +1648,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 212 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 216 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1633,4 +1682,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=sights` die Ego-Sicht jedes Fahrzeugs mit eigener Turmsicht (inkl. Zoom und Turmschwenk),
   `-Pscene=defense` die festen Stellungen im Gefecht, `-Pscene=silo` das Raketensilo: Vorfeld, Leitstand, Startpult,
   der Start mit offenem Deckel, der Flug und der Einschlag 450 Blöcke weiter, `-Pscene=showroom` das Fahrzeug-Terminal
-  mit 3D-Vorschau und Konfigurator, ein Gebäude als Hologramm, die Waffenwerkbank und das Aufsatz-Schnellmenü.
+  mit 3D-Vorschau und Konfigurator, ein Gebäude als Hologramm, die Waffenwerkbank und das Aufsatz-Schnellmenü, `-Pscene=outposts` zwei
+  Außenposten (von oben, Halle, Landeplatz, Funkgerät), eine Nachschubfahrt, die Karte mit Basis, Außenposten und Lager und den Weg dorthin.

@@ -106,6 +106,10 @@ public final class ModBlocks {
             de.modernarms.fob.GeneratorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)
                     .sound(SoundType.METAL).requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(de.modernarms.fob.GeneratorBlock.LIT) ? 4 : 0));
+    /** Radio of an outpost: its state and supply runs; while it stands the outpost works. */
+    public static final DeferredBlock<de.modernarms.fob.OutpostRadioBlock> OUTPOST_RADIO = REGISTER.registerBlock("outpost_radio",
+            de.modernarms.fob.OutpostRadioBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops());
     /** Vehicle terminal of the motor pool: builds vehicles into the bays and fits upgrades. */
     public static final DeferredBlock<de.modernarms.fob.VehicleTerminalBlock> VEHICLE_TERMINAL = REGISTER.registerBlock("vehicle_terminal",
             de.modernarms.fob.VehicleTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)

@@ -80,9 +80,77 @@ public class MilitaryMapScreen extends Screen {
         MapMarker old = null;
         for (MapMarker m : MapClient.markers()) if (m.kind() == MapMarker.Kind.TARGET) old = m;
         boolean clear = old != null && Math.abs(sx(old.x() + 0.5) - mx) < 8 && Math.abs(sy(old.z() + 0.5) - my) < 8;
-        MapClient.request(clear ? 2 : 1, wx, wz);
+        // on a place with a name (the base, an outpost, a camp ...): the target goes onto it, with its name
+        MapMarker site = clear ? null : siteNear(mx, my);
+        if (site != null) MapClient.request(3, site.x(), site.z());
+        else MapClient.request(clear ? 2 : 1, wx, wz);
         Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
                 net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, clear ? 0.8f : 1.2f));
+    }
+
+    /** The place marker under the mouse (within 8 pixels), if any. */
+    protected MapMarker siteNear(double mx, double my) {
+        MapMarker best = null;
+        double bd = 8 * 8;
+        for (MapMarker m : MapClient.markers()) {
+            if (!m.kind().site()) continue;
+            double dx = sx(m.x() + 0.5) - mx, dy = sy(m.z() + 0.5) - my, d = dx * dx + dy * dy;
+            if (d < bd) {
+                bd = d;
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    /** Whether the list of own places (base, outposts) shows in the corner (not on the silo's fire control map). */
+    protected boolean showsPlaces() {
+        return true;
+    }
+
+    /** The base and the outposts, for the list in the corner. */
+    private List<MapMarker> places() {
+        List<MapMarker> out = new ArrayList<>();
+        for (MapMarker m : MapClient.markers()) {
+            MapMarker.Kind k = m.kind();
+            if (k == MapMarker.Kind.HQ || k == MapMarker.Kind.OUTPOST || k == MapMarker.Kind.OUTPOST_BUILDING || k == MapMarker.Kind.OUTPOST_LOST)
+                out.add(m);
+        }
+        return out;
+    }
+
+    private static final int PLACE_W = 150, PLACE_ROW = 12;
+
+    /** Row of the place list under the mouse, -1 none. */
+    private int placeAt(double mx, double my) {
+        if (!showsPlaces()) return -1;
+        List<MapMarker> pl = places();
+        int lx = x0 + 4, ly = y0 + 16;
+        if (mx < lx || mx >= lx + PLACE_W || my < ly) return -1;
+        int i = (int) ((my - ly) / PLACE_ROW);
+        return i < pl.size() ? i : -1;
+    }
+
+    private void drawPlaces(GuiGraphics g, int mx, int my) {
+        if (!showsPlaces()) return;
+        List<MapMarker> pl = places();
+        if (pl.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        int lx = x0 + 4, ly = y0 + 4;
+        g.fill(lx - 2, ly - 2, lx + PLACE_W + 2, ly + 14 + pl.size() * PLACE_ROW, 0xC0262B1E);
+        g.drawString(font, Component.translatable("screen.modernarms.military_map.places"), lx, ly, 0xFFE8C547, false);
+        int hover = placeAt(mx, my);
+        for (int i = 0; i < pl.size(); i++) {
+            MapMarker m = pl.get(i);
+            int y = ly + 12 + i * PLACE_ROW;
+            if (i == hover) g.fill(lx - 1, y - 1, lx + PLACE_W + 1, y + PLACE_ROW - 1, 0x60E8E2C8);
+            double d = Math.hypot(m.x() + 0.5 - mc.player.getX(), m.z() + 0.5 - mc.player.getZ());
+            int col = m.kind() == MapMarker.Kind.OUTPOST_LOST ? 0xFFB0A090 : m.kind() == MapMarker.Kind.OUTPOST_BUILDING ? 0xFFC8C090 : 0xFFE8E2C8;
+            String dist = d >= 1000 ? String.format(java.util.Locale.ROOT, "%.1f km", d / 1000) : Math.round(d) + " m";
+            String name = font.plainSubstrByWidth(MapClient.name(m).getString(), PLACE_W - font.width(dist) - 8);
+            g.drawString(font, name, lx, y, col, false);
+            g.drawString(font, dist, lx + PLACE_W - font.width(dist), y, 0xFF9C9880, false);
+        }
     }
 
     @Override
@@ -172,6 +240,7 @@ public class MilitaryMapScreen extends Screen {
         int px = (int) Math.round(sx(mc.player.getX())), py = (int) Math.round(sy(mc.player.getZ()));
         drawArrow(g, px, py, mc.player.getYRot(), 0xFFFFFFFF);
         g.disableScissor();
+        drawPlaces(g, mx, my);
 
         // title, scale bar, compass
         g.drawString(font, title, x0, 6, 0xFFE8E2C8, false);
@@ -199,9 +268,13 @@ public class MilitaryMapScreen extends Screen {
         }
         g.drawString(font, info, x0, y1 + 5, 0xFFE8E2C8, false);
         g.drawString(font, Component.translatable("screen.modernarms.military_map.help"), x0, y1 + 16, 0xFF9C9880, false);
-        if (hover != null && inside) {
+        if (hover != null && inside && placeAt(mx, my) < 0) {
             List<Component> tip = new ArrayList<>();
-            tip.add(Component.translatable("map.modernarms." + hover.kind().name().toLowerCase(java.util.Locale.ROOT)));
+            tip.add(MapClient.name(hover));
+            if (!hover.label().isEmpty() && hover.kind().site() && !hover.label().startsWith("map.modernarms."))
+                tip.add(Component.translatable("map.modernarms." + hover.kind().name().toLowerCase(java.util.Locale.ROOT))
+                        .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            if (hover.kind().site()) tip.add(Component.translatable("screen.modernarms.military_map.go").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             double dx = hover.x() + 0.5 - mc.player.getX(), dz = hover.z() + 0.5 - mc.player.getZ();
             tip.add(Component.translatable("screen.modernarms.military_map.at", hover.x(), hover.z(), Math.round(Math.sqrt(dx * dx + dz * dz)))
                     .withStyle(net.minecraft.ChatFormatting.GRAY));
@@ -254,6 +327,50 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x - 5, y - 5, x - 4, y + 6, FOE);
                 g.fill(x + 5, y - 5, x + 6, y + 6, FOE);
             }
+            case CAMP, CAMP_CLEARED -> {
+                // a tent
+                int c = m.kind() == MapMarker.Kind.CAMP ? FOE : 0xFF8A8270;
+                for (int i = 0; i <= 6; i++) {
+                    g.fill(x - i - 1, y - 6 + i, x + i + 2, y - 5 + i, INK);
+                    if (i > 0) g.fill(x - i, y - 6 + i, x + i + 1, y - 5 + i, c);
+                }
+                g.fill(x, y - 2, x + 1, y + 1, INK);
+                if (m.kind() == MapMarker.Kind.CAMP_CLEARED) cross(g, x, y);
+            }
+            case CHECKPOINT, CHECKPOINT_CLEARED -> {
+                // a barrier on two posts
+                int c = m.kind() == MapMarker.Kind.CHECKPOINT ? FOE : 0xFF8A8270;
+                g.fill(x - 7, y - 3, x + 8, y + 2, INK);
+                for (int i = -6; i <= 6; i += 2) g.fill(x + i, y - 2, x + i + 1, y + 1, i % 4 == 0 ? c : 0xFFF0F0E8);
+                g.fill(x - 7, y + 2, x - 5, y + 6, INK);
+                g.fill(x + 6, y + 2, x + 8, y + 6, INK);
+                if (m.kind() == MapMarker.Kind.CHECKPOINT_CLEARED) cross(g, x, y);
+            }
+            case BUNKER, BUNKER_CLEARED -> {
+                // a squat block with a firing slit
+                int c = m.kind() == MapMarker.Kind.BUNKER ? FOE : 0xFF8A8270;
+                g.fill(x - 6, y - 4, x + 7, y + 5, INK);
+                g.fill(x - 5, y - 3, x + 6, y + 4, c);
+                g.fill(x - 3, y - 1, x + 4, y + 1, INK);
+                if (m.kind() == MapMarker.Kind.BUNKER_CLEARED) cross(g, x, y);
+            }
+            case HQ -> {
+                // the base: a blue square with a star
+                g.fill(x - 8, y - 8, x + 9, y + 9, INK);
+                g.fill(x - 7, y - 7, x + 8, y + 8, FRIEND);
+                g.fill(x - 1, y - 5, x + 2, y + 6, 0xFFF0F0E8);
+                g.fill(x - 5, y - 1, x + 6, y + 2, 0xFFF0F0E8);
+                g.fill(x - 3, y - 3, x + 4, y + 4, 0xFFF0F0E8);
+            }
+            case OUTPOST, OUTPOST_BUILDING, OUTPOST_LOST -> {
+                // an outpost: a smaller blue square with a dot (grey while it is built, struck through when lost)
+                int c = m.kind() == MapMarker.Kind.OUTPOST ? FRIEND : 0xFF8A8270;
+                g.fill(x - 6, y - 6, x + 7, y + 7, INK);
+                g.fill(x - 5, y - 5, x + 6, y + 6, c);
+                g.fill(x - 3, y - 3, x + 4, y + 4, PAPER);
+                g.fill(x - 1, y - 1, x + 2, y + 2, c);
+                if (m.kind() == MapMarker.Kind.OUTPOST_LOST) cross(g, x, y);
+            }
             case MISSION -> {
                 // a gold diamond with an exclamation mark
                 for (int i = 0; i <= 7; i++) {
@@ -267,6 +384,14 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x, y - 3, x + 1, y + 2, INK);
                 g.fill(x, y + 3, x + 1, y + 4, INK);
             }
+        }
+    }
+
+    /** A diagonal cross over a marker: nobody holds it any more (or it is lost). */
+    private static void cross(GuiGraphics g, int x, int y) {
+        for (int i = -6; i <= 6; i++) {
+            g.fill(x + i, y + i, x + i + 1, y + i + 1, INK);
+            g.fill(x + i, y - i, x + i + 1, y - i + 1, INK);
         }
     }
 
@@ -294,6 +419,17 @@ public class MilitaryMapScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        int place = placeAt(mx, my);
+        if (place >= 0) {
+            // a place in the list: the map goes there and the way leads there
+            MapMarker m = places().get(place);
+            cx = m.x() + 0.5;
+            cz = m.z() + 0.5;
+            MapClient.request(3, m.x(), m.z());
+            Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.2f));
+            return true;
+        }
         if (mx < x0 || mx >= x1 || my < y0 || my >= y1) return super.mouseClicked(mx, my, button);
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             rightClick(mx, my, Mth.floor(wx(mx)), Mth.floor(wz(my)));

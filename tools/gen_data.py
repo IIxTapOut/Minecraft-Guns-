@@ -1696,6 +1696,10 @@ for key, de, en, tip in [
      'Pioniere im Stützpunkt bauen wieder auf, was Explosionen und Beschuss zerstört haben – mit Material aus dem Depot.'),
     ('defenseMonsters', 'Verteidigung schießt auf Monster', 'Defences shoot monsters',
      'Die festen Stellungen der Basis bekämpfen auch ohne Alarm Monster, die der Basis zu nahe kommen (bis 24 Blöcke vor dem Gelände). Benannte Monster bleiben verschont.'),
+    ('outposts', 'Außenposten', 'Outposts', 'Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.'),
+    ('outpostSupply', 'Nachschub der Außenposten', 'Outpost supply runs', 'Außenposten schicken alle 5 Minuten Diesel und Munition zur Basis.'),
+    ('mapDiscovery', 'Feindstellungen entdecken', 'Discover enemy sites',
+     'Lager, Checkpoints, Bunker und Stützpunkte kommen erst auf die Karte, wenn jemand (oder seine Drohne) in die Nähe kam.'),
     ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
     ('supplyDropDays', 'Tage zwischen Abwürfen', 'Days between drops', 'Durchschnittliche Spieltage zwischen zwei Abwürfen.'),
     ('soldierLimit', 'Soldaten pro Spieler', 'Soldiers per player', 'Wie viele angeworbene Soldaten du gleichzeitig befehligen kannst.'),
@@ -1877,7 +1881,8 @@ MANUAL = {
         '• Ballistischer Helm: hält die Hälfte von Kopftreffern ab\n• Plattenträger: schützt den Körper, etwas langsamer\n'
         '• Nachtsichtgerät (N)\n• Fernglas: 6× Zoom, Entfernungsmesser, Linksklick markiert Ziele\n'
         '• Ghillie-Anzug: Mobs bemerken dich viel später\n• Magazintaschen: schneller nachladen\n'
-        '• Rucksack: 27 Plätze\n• Militärkarte (M): Gelände, Lage, Ziele\n'
+        '• Rucksack: 27 Plätze\n• Militärkarte (M): Gelände, Lage, Ziele – entdeckte Söldnerlager, Checkpoints und Bunker, '
+        'deine Basis und Außenposten; Rechtsklick auf einen Ort führt dich hin\n'
         '• Sandsäcke, Stacheldraht und Claymores für die Verteidigung\n'
         '• Panzermine: nur Fahrzeuge lösen sie aus, Fußgänger nicht – dein eigenes Fahrzeug fährt sicher darüber\n'
         '• C4: Rechtsklick klebt die Ladung an einen Block oder ein Fahrzeug, der Funkzünder sprengt alle deine Ladungen in 256 Blöcken. '
@@ -1890,7 +1895,8 @@ MANUAL = {
         '• Ballistic helmet: stops half of a headshot\n• Plate carrier: protects the body, a little slower\n'
         '• Night vision goggles (N)\n• Binoculars: 6× zoom, rangefinder, left click marks targets\n'
         '• Ghillie suit: mobs notice you much later\n• Magazine pouches: faster reloads\n'
-        '• Backpack: 27 slots\n• Military map (M): terrain, situation, targets\n'
+        '• Backpack: 27 slots\n• Military map (M): terrain, situation, targets – mercenary camps, checkpoints and bunkers you found, '
+        'your base and outposts; right-click a place to be led there\n'
         '• Sandbags, barbed wire and claymores for defence\n'
         '• Anti-tank mine: only vehicles set it off, not people on foot – your own vehicle drives over it safely\n'
         '• C4: right-click sticks the charge to a block or a vehicle, the radio detonator fires all your charges within 256 blocks. '
@@ -2022,6 +2028,8 @@ MANUAL = {
         'Am Lagetisch im Gefechtsstand baust du alles Weitere – bezahlt aus dem Inventar, es steht sofort. '
         '„Erneuern“ baut ein Gebäude für die halben Kosten neu auf (repariert, bringt es auf den neuesten Stand). '
         '„Ansehen“ zeigt es vorher als Hologramm an seinem Platz – die Kamera fliegt hin und kreist darüber.\n'
+        'Außenposten (Außenposten-Planer, ab 300 Blöcken Abstand): zwei Fahrzeughallen (Reparatur, Diesel, Munition), Hubschrauberlandeplatz, '
+        'Unterkunft (+2 Soldaten) – jeder schickt alle 5 Minuten 150 l Diesel und 60 Munition zur Basis. Auf der Karte; verloren, wenn sein Funkgerät zerstört ist.\n'
         'Fahrzeughalle, Tankstelle, Munitionslager und Flugfeld reparieren, tanken und munitionieren stehende Fahrzeuge.\n'
         'Die Tore sind Schiebetore: Rechtsklick aufs Tor, es fährt in den Pfosten und wieder heraus. '
         'Die Schranke schwenkt hoch und runter.\n'
@@ -2055,6 +2063,8 @@ MANUAL = {
         'Everything else is built at the situation table in the command post – paid from your inventory, up at once. '
         '“Renew” puts a building up anew for half the cost (repairs it, brings it up to date). '
         '“Preview” shows it first as a hologram where it will stand – the camera flies there and circles it.\n'
+        'Outposts (outpost planner, 300+ blocks out): two vehicle halls (repair, fuel, ammunition), a helicopter pad, a barracks '
+        '(+2 soldiers) – every 5 minutes each sends 150 l of diesel and 60 ammunition to the base. On the map; lost if its radio is broken.\n'
         'The motor pool, fuel point, ammunition point and airfield repair, refuel and re-arm vehicles standing there.\n'
         'The gates are sliding gates: right-click the gate and it glides into the post and out again. '
         'The drop arm swings up and down.\n'
@@ -2272,11 +2282,15 @@ shaped('siren', ['III', 'NRN', ' I '], {'I': I, 'N': 'minecraft:note_block', 'R'
 shaped('chain_link_gate', ['IFI', 'IFI'], {'I': I, 'F': M('chain_link_fence')}, M('chain_link_gate'), 2)
 shaped('vehicle_terminal', ['IGI', 'IRI', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
                                                    'O': M('olive_metal')}, M('vehicle_terminal'))
+shaped('outpost_radio', ['IGI', 'IRI', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:lightning_rod',
+                                                'O': M('olive_metal')}, M('outpost_radio'))
+shaped('outpost_planner', ['PMP', 'PBP', 'PCP'], {'P': 'minecraft:paper', 'M': 'minecraft:map', 'B': 'minecraft:iron_block',
+                                                  'C': 'minecraft:compass'}, M('outpost_planner'))
 FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corrugated_metal', 'corrugated_metal_stairs',
               'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command',
               't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier',
               'floodlight', 'generator', 'sliding_gate', 'gate_housing', 'fuel_pump', 'range_target', 'pipe', 'warning_light',
-              'siren']
+              'siren', 'outpost_radio']
 for b in FOB_SIMPLE:
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -2300,7 +2314,7 @@ merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
     'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
     'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base',
     'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier', 'floodlight', 'generator',
-    'sliding_gate', 'gate_housing', 'gate_leaf', 'boom_arm', 'fuel_pump', 'pipe', 'warning_light', 'siren')])
+    'sliding_gate', 'gate_housing', 'gate_leaf', 'boom_arm', 'fuel_pump', 'pipe', 'warning_light', 'siren', 'outpost_radio')])
 merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
 merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command'), M('range_target')])
 merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
@@ -2721,6 +2735,71 @@ SILO = {
     'subtitles.modernarms.cruise_impact': ('Gewaltige Explosion', 'Huge explosion'),
     'subtitles.modernarms.cruise_far': ('Ferne Explosion', 'Distant explosion'),
 }
+# ---------------------------------------------------------------- outposts and the map's enemy sites
+OUTPOSTS = {
+    'item.modernarms.outpost_planner': ('Außenposten-Planer', 'Outpost Planner'),
+    'tooltip.modernarms.outpost_planner': ('Dort stehen, wo die Zufahrt hin soll, hineinschauen, Rechtsklick: vermessen; nochmal: bauen. '
+                                           'Mindestens 300 Blöcke von der Basis, 200 von anderen Außenposten. Schleichen + Rechtsklick: abbrechen',
+                                           'Stand where the entrance is to go, look in, right-click: survey; again: build. At least 300 blocks '
+                                           'from the base, 200 from other outposts. Sneak + right-click: cancel'),
+    'block.modernarms.outpost_radio': ('Funkgerät (Außenposten)', 'Outpost Radio'),
+    'outpost.modernarms.name.n': ('Außenposten Nord%s', 'Outpost North%s'),
+    'outpost.modernarms.name.ne': ('Außenposten Nordost%s', 'Outpost North-East%s'),
+    'outpost.modernarms.name.e': ('Außenposten Ost%s', 'Outpost East%s'),
+    'outpost.modernarms.name.se': ('Außenposten Südost%s', 'Outpost South-East%s'),
+    'outpost.modernarms.name.s': ('Außenposten Süd%s', 'Outpost South%s'),
+    'outpost.modernarms.name.sw': ('Außenposten Südwest%s', 'Outpost South-West%s'),
+    'outpost.modernarms.name.w': ('Außenposten West%s', 'Outpost West%s'),
+    'outpost.modernarms.name.nw': ('Außenposten Nordwest%s', 'Outpost North-West%s'),
+    'outpost.modernarms.state.levelling': ('wird planiert', 'being levelled'),
+    'outpost.modernarms.state.building': ('wird gebaut', 'being built'),
+    'outpost.modernarms.state.working': ('in Betrieb', 'working'),
+    'outpost.modernarms.state.lost': ('verloren – Funkgerät zerstört', 'lost – radio destroyed'),
+    'message.modernarms.outpost.overworld': ('Außenposten gehen nur in der Oberwelt', 'Outposts only go in the Overworld'),
+    'message.modernarms.outpost.no_base': ('Zuerst einen Stützpunkt gründen – Außenposten versorgen ihn', 'Found a base first – outposts supply it'),
+    'message.modernarms.outpost.max': ('Schon %s Außenposten – mehr gehen nicht (Einstellungen)', 'Already %s outposts – no more (settings)'),
+    'message.modernarms.outpost.busy': ('%s wird noch gebaut – einer nach dem anderen', '%s is still being built – one at a time'),
+    'message.modernarms.outpost.near_base': ('Zu nah an der Basis: %s Blöcke, mindestens %s', 'Too close to the base: %s blocks, at least %s'),
+    'message.modernarms.outpost.far': ('Zu weit von der Basis: %s Blöcke, höchstens %s', 'Too far from the base: %s blocks, at most %s'),
+    'message.modernarms.outpost.near_other': ('Zu nah an %s: %s Blöcke, mindestens %s', 'Too close to %s: %s blocks, at least %s'),
+    'message.modernarms.outpost.water': ('Zu viel Wasser auf dem Gelände (%s %%)', 'Too much water on the site (%s%%)'),
+    'message.modernarms.outpost.cancelled': ('Vermessung verworfen', 'Survey discarded'),
+    'message.modernarms.outpost.surveyed': ('Vermessen: Höhe Y=%s · Höhenunterschied %s · Wasser %s %%. Kosten: %s. Nochmal Rechtsklick an derselben Stelle: bauen',
+                                            'Surveyed: height Y=%s · difference %s · water %s%%. Cost: %s. Right-click again on the same spot to build'),
+    'message.modernarms.outpost.cost_missing': ('Es fehlt noch: %s', 'Still missing: %s'),
+    'message.modernarms.outpost.founding': ('%s wird errichtet: Gelände planieren, dann aufbauen', '%s is going up: levelling, then building'),
+    'message.modernarms.outpost.levelling': ('%s: planieren %s %%', '%s: levelling %s%%'),
+    'message.modernarms.outpost.building': ('%s: aufbauen %s %%', '%s: building %s%%'),
+    'message.modernarms.outpost.built': ('%s steht! Er schickt ab jetzt Diesel und Munition zur Basis.', '%s is up! From now on it sends diesel and ammunition to the base.'),
+    'message.modernarms.outpost.lost': ('%s ist verloren – das Funkgerät wurde zerstört', '%s is lost – its radio was destroyed'),
+    'message.modernarms.outpost.back': ('%s ist wieder in Betrieb', '%s is working again'),
+    'message.modernarms.outpost.delivery': ('Nachschub von %s Außenposten eingetroffen: +%s l Diesel, +%s Munition',
+                                            'Supplies from %s outpost(s) arrived: +%s l diesel, +%s ammunition'),
+    'message.modernarms.outpost.radio_alone': ('Kein Außenposten an diesem Funkgerät', 'This radio belongs to no outpost'),
+    'message.modernarms.outpost.status': ('%s – %s', '%s – %s'),
+    'message.modernarms.outpost.status2': ('Schickt alle 5 Minuten %s l Diesel und %s Munition zur Basis, nächste Fahrt in %s:%s · bisher %s Fahrten, %s l, %s Munition',
+                                           'Sends %s l diesel and %s ammunition to the base every 5 minutes, next run in %s:%s · so far %s runs, %s l, %s ammunition'),
+    'screen.modernarms.fob.outposts': ('Außenposten: %s von %s in Betrieb · nächster Nachschub in %s:%s', 'Outposts: %s of %s working · next supply run in %s:%s'),
+    'map.modernarms.camp': ('Söldnerlager', 'Mercenary camp'),
+    'map.modernarms.camp_cleared': ('Söldnerlager (geräumt)', 'Mercenary camp (cleared)'),
+    'map.modernarms.checkpoint': ('Checkpoint', 'Checkpoint'),
+    'map.modernarms.checkpoint_cleared': ('Checkpoint (geräumt)', 'Checkpoint (cleared)'),
+    'map.modernarms.bunker': ('Bunker', 'Bunker'),
+    'map.modernarms.bunker_cleared': ('Bunker (geräumt)', 'Bunker (cleared)'),
+    'map.modernarms.hq': ('Eigene Basis', 'Your base'),
+    'map.modernarms.outpost': ('Außenposten', 'Outpost'),
+    'map.modernarms.outpost_building': ('Außenposten (im Bau)', 'Outpost (being built)'),
+    'map.modernarms.outpost_lost': ('Außenposten (verloren)', 'Outpost (lost)'),
+    'map.modernarms.mission': ('Auftrag', 'Mission'),
+    'message.modernarms.map.found': ('Entdeckt: %s – auf der Karte eingetragen', 'Found: %s – marked on the map'),
+    'message.modernarms.map.cleared': ('%s – niemand mehr da', '%s – nobody left'),
+    'message.modernarms.map.held': ('%s – wieder besetzt', '%s – held again'),
+    'screen.modernarms.military_map.places': ('Eigene Stützpunkte', 'Your posts'),
+    'screen.modernarms.military_map.go': ('Rechtsklick: hinführen lassen', 'Right-click: lead me there'),
+    'screen.modernarms.military_map.help': ('Ziehen: verschieben · Mausrad: Zoom · Rechtsklick: Ziel setzen/löschen (auf einem Ort: dorthin) · Leertaste: zu dir',
+                                            'Drag: pan · wheel: zoom · right-click: set/clear target (on a place: go there) · space: back to you'),
+}
+
 # ---------------------------------------------------------------- menus: 3D views, configurator, gunsmith, quick menu
 SHOWROOM = {
     'screen.modernarms.workshop.drag': ('Ziehen: drehen', 'Drag to turn'),
@@ -2769,5 +2848,7 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in SILO.items():
         L[k] = de if code == 'de_de' else en
     for k, (de, en) in SHOWROOM.items():
+        L[k] = de if code == 'de_de' else en
+    for k, (de, en) in OUTPOSTS.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

@@ -184,8 +184,8 @@ Tage wechseln:
 
 ## 8. Welt und Atmosphäre
 
-* **Außenposten (COP)** ★★ (M): eine kleine zweite Basis (HESCO-Ring, Turm, Lagetisch-Light) an einem
-  Flaggenpunkt. Sie wird nur angegriffen, wenn man in der Nähe ist.
+* ~~**Außenposten (COP)**~~ – **umgesetzt** (Außenposten-Planer: Hallen, Landeplatz, Unterkunft, Nachschub zur Basis).
+  Offen: Angriffe auf Außenposten, wenn man in der Nähe ist.
 * **Freundliche Miliz in Dörfern** ★ (M): Nach einem verteidigten Dorf stehen dort ein paar bewaffnete Dorfbewohner.
   Das Dorf gibt Rabatt beim Büchsenmacher.
 * **Wetter** ★ (S): Sandsturm in der Wüste (Sicht, Drohnen landen), Nebel am Morgen.

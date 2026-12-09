@@ -95,7 +95,10 @@ public class BaseCommandBlockEntity extends BlockEntity {
     // ------------------------------------------------------------------ ticking
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, BaseCommandBlockEntity be) {
-        if (level instanceof ServerLevel s && s.getGameTime() % 100 == Math.floorMod(pos.asLong(), 100))
+        // on the map once somebody has come near (or always, with discovery off); then kept up to date
+        if (level instanceof ServerLevel s && s.getGameTime() % 100 == Math.floorMod(pos.asLong(), 100)
+                && (!de.modernarms.Config.MAP_DISCOVERY.get() || de.modernarms.map.MapIntel.known(s, pos)
+                || de.modernarms.map.MapDiscovery.seen(s, Vec3.atCenterOf(pos), de.modernarms.map.MapDiscovery.REACH)))
             de.modernarms.map.MapIntel.note(s, pos, be.captured ? de.modernarms.map.MapMarker.Kind.BASE_TAKEN : de.modernarms.map.MapMarker.Kind.BASE);
         if (!(level instanceof ServerLevel sl) || be.captured) return;
         if (sl.getGameTime() % 20 != Math.floorMod(pos.asLong(), 20) && be.tier > 0) {

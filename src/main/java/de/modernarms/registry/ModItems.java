@@ -160,9 +160,11 @@ public final class ModItems {
             REGISTER.registerSimpleBlockItem(ModBlocks.GATE_HOUSING), REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_PUMP),
             REGISTER.registerSimpleBlockItem(ModBlocks.RANGE_TARGET), REGISTER.registerSimpleBlockItem(ModBlocks.PIPE),
             REGISTER.registerSimpleBlockItem(ModBlocks.WARNING_LIGHT), REGISTER.registerSimpleBlockItem(ModBlocks.SIREN),
-            REGISTER.registerSimpleBlockItem(ModBlocks.LAUNCH_CONSOLE));
+            REGISTER.registerSimpleBlockItem(ModBlocks.LAUNCH_CONSOLE), REGISTER.registerSimpleBlockItem(ModBlocks.OUTPOST_RADIO));
     public static final DeferredItem<de.modernarms.fob.FobPlannerItem> FOB_PLANNER = REGISTER.registerItem("fob_planner",
             de.modernarms.fob.FobPlannerItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<de.modernarms.fob.OutpostPlannerItem> OUTPOST_PLANNER = REGISTER.registerItem("outpost_planner",
+            de.modernarms.fob.OutpostPlannerItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> SANDBAGS =
             REGISTER.registerSimpleBlockItem(ModBlocks.SANDBAGS);
 

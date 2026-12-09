@@ -17,7 +17,7 @@ import java.util.List;
 public final class MapPayloads {
     private MapPayloads() {}
 
-    /** action 0: just ask; 1: set the target at x/z; 2: clear the target. */
+    /** action 0: just ask; 1: set the target at x/z; 2: clear the target; 3: set the target on the place shown at x/z. */
     public record Request(int action, int x, int z) implements CustomPacketPayload {
         public static final Type<Request> TYPE = new Type<>(ModernArms.id("map_request"));
         public static final StreamCodec<ByteBuf, Request> CODEC = StreamCodec.composite(
@@ -32,6 +32,12 @@ public final class MapPayloads {
             if (!carriesMap(sp)) return;
             if (r.action() == 1 && Math.hypot(r.x() - sp.getX(), r.z() - sp.getZ()) <= MapIntel.RANGE) MapIntel.setTarget(sp, new BlockPos(r.x(), 0, r.z()));
             else if (r.action() == 2) MapIntel.setTarget(sp, null);
+            else if (r.action() == 3) {
+                // onto a base, an outpost, a camp: its name goes with it, and it may lie beyond the map's reach
+                var site = MapIntel.siteAt(sp, r.x(), r.z());
+                if (site != null) MapIntel.setTarget(sp, new BlockPos(r.x(), 0, r.z()), site.label().isEmpty()
+                        ? "map.modernarms." + site.kind().name().toLowerCase(java.util.Locale.ROOT) + "|" : site.label());
+            }
             ModNetwork.sendTo(sp, new Intel(MapIntel.markersFor(sp)));
         }
     }

@@ -50,6 +50,11 @@ public class SiloScreen extends MilitaryMapScreen {
     }
 
     @Override
+    protected boolean showsPlaces() {
+        return false;
+    }
+
+    @Override
     protected int panel() {
         return PANEL;
     }

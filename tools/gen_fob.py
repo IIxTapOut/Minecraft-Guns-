@@ -1215,6 +1215,32 @@ def terminal_front():
     return img
 
 
+def radio_front():
+    """Field radio set: an olive case with a dial, a row of knobs, a small green display and a handset hook."""
+    img = Image.new('RGBA', (16, 16), (70, 78, 52, 255))
+    px = img.load()
+    for x in range(16):
+        px[x, 0] = px[x, 15] = (48, 54, 36, 255)
+    for y in range(16):
+        px[0, y] = px[15, y] = (48, 54, 36, 255)
+    for y in range(3, 7):                     # display
+        for x in range(2, 8):
+            px[x, y] = (40, 120, 60, 255) if y in (4, 5) and x % 2 == 0 else (24, 70, 36, 255)
+    for (cx, cy) in ((11, 5), ):              # tuning dial
+        for y in range(cy - 2, cy + 3):
+            for x in range(cx - 2, cx + 3):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= 5:
+                    px[x, y] = (28, 28, 26, 255)
+        px[cx, cy - 1] = (210, 200, 160, 255)
+    for x in range(3, 14, 3):                 # knobs
+        px[x, 10] = (24, 24, 22, 255)
+        px[x, 11] = (60, 60, 56, 255)
+    for x in range(2, 14):                    # speaker grille
+        if x % 2:
+            px[x, 13] = (36, 40, 28, 255)
+    return img
+
+
 def floodlight_tex(on):
     """Floodlight face: a grid of LED cells behind glass in a dark bezel; lit they glow white-yellow."""
     img = Image.new('RGBA', (16, 16), (48, 50, 52, 255))
@@ -1894,6 +1920,13 @@ def blocks():
         for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
     gi.wjson('models/item/siren.json', {'parent': f'{MOD}:block/siren'})
     # vehicle terminal: an olive console with a screen on the front
+    gi.save_block_tex('outpost_radio_front', radio_front())
+    gi.wjson('models/block/outpost_radio.json', {'parent': 'minecraft:block/orientable', 'textures': {
+        'front': f'{MOD}:block/outpost_radio_front', 'side': f'{MOD}:block/olive_metal', 'top': f'{MOD}:block/olive_metal'}})
+    gi.wjson('blockstates/outpost_radio.json', {'variants': {
+        f'facing={f}': ({'model': f'{MOD}:block/outpost_radio', 'y': y} if y else {'model': f'{MOD}:block/outpost_radio'})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    gi.wjson('models/item/outpost_radio.json', {'parent': f'{MOD}:block/outpost_radio'})
     gi.save_block_tex('vehicle_terminal_front', terminal_front())
     gi.wjson('models/block/vehicle_terminal.json', {'parent': 'minecraft:block/orientable', 'textures': {
         'front': f'{MOD}:block/vehicle_terminal_front', 'side': f'{MOD}:block/olive_metal',
@@ -1906,6 +1939,20 @@ def blocks():
     gi.save_tex('fob_planner', planner_icon())
     gi.wjson('models/item/fob_planner.json', {'parent': 'minecraft:item/generated',
                                               'textures': {'layer0': f'{MOD}:item/fob_planner'}})
+    # the outpost planner: the same clipboard with a green sheet and a small square post on it
+    img = planner_icon()
+    px = img.load()
+    for y in range(3, 15):
+        for x in range(3, 13):
+            px[x, y] = (60, 110, 55, 255)
+    for x in range(5, 11):
+        px[x, 6] = px[x, 11] = (225, 235, 210, 255)
+    for y in range(6, 12):
+        px[5, y] = px[10, y] = (225, 235, 210, 255)
+    px[7, 8] = px[8, 8] = px[7, 9] = px[8, 9] = (225, 235, 210, 255)
+    gi.save_tex('outpost_planner', img)
+    gi.wjson('models/item/outpost_planner.json', {'parent': 'minecraft:item/generated',
+                                                  'textures': {'layer0': f'{MOD}:item/outpost_planner'}})
 
 
 # buildings offered on the situation table: what they need first and what they cost (built at once when paid)
@@ -3415,6 +3462,149 @@ def plan():
         json.dump(out, f, indent=1)
 
 
+# ---------------------------------------------------------------- outposts
+# An outpost (Außenposten) stands on its own, away from the base: its own plan, OW x OD, founded with the outpost
+# planner where its gate is to go (the player stands at (OUTPOST_GATE_X, -3) and looks in, along +z). Must match
+# de.modernarms.fob.Outposts.
+OW, OD = 64, 56
+OUTPOST_GATE_X = 32
+OUTPOST_HALLS = [(4, 11, 19, 23), (4, 27, 19, 39)]        # x0, z0, x1, z1 of each hall (walls included)
+OUTPOST_PAD = (42, 8, 56, 22)                              # the helicopter pad
+OUTPOST_BARRACKS = (40, 31, 58, 44)
+OUTPOST_RADIO = (56, 0, 42)                                # the radio in the barracks' signals corner
+
+
+def outpost():
+    """Außenposten: a small fortified post of its own - a HESCO ring with a guarded entrance and a watchtower, two
+    concrete vehicle halls (a tank fits; repairs, fuel and ammunition for what stands in them), a helicopter pad with
+    windsock and fuel drums (fuel and ammunition for the helicopter), a barracks with bunks, lockers, a mess table
+    and the signals corner with the outpost radio, a supply yard with diesel drums and ammunition crates (what goes
+    to the base), a flag in the middle, lamps on posts."""
+    p = Piece('outpost_1', 41)
+    # ground: grass inside, a gravel yard, the road from the gate up the middle
+    for x in range(0, OW):
+        for z in range(0, OD):
+            p.set(x, -1, z, p.pick([('grass_block', 6), ('coarse_dirt', 1)]))
+            for y in range(0, 8):
+                p.set(x, y, z, 'air')
+    for x in range(OUTPOST_GATE_X - 2, OUTPOST_GATE_X + 3):
+        for z in range(0, 47):
+            p.set(x, -1, z, ASPHALT)
+    for x in range(20, 40):                                # aprons of the halls and of the pad
+        for z in range(10, 41):
+            p.set(x, -1, z, ASPHALT if x < OUTPOST_GATE_X - 2 else PLATE)
+    for x in range(4, 20):
+        for z in range(43, 53):
+            p.set(x, -1, z, p.pick(GRAVEL))
+    # the ring: HESCO two high, the entrance in the middle of the front, a wire line in front of it
+    gx = OUTPOST_GATE_X
+    hesco_ring(p, 1, 1, OW - 2, OD - 2, gaps=[lambda x, z: z == 1 and gx - 3 <= x <= gx + 3])
+    for x in range(1, OW - 1):
+        if not (gx - 4 <= x <= gx + 4):
+            p.set(x, 0, 0, WIRE)
+    # entrance: concrete posts with lamps and signs, a guard hut beside the drive, sandbags
+    for x in (gx - 4, gx + 4):
+        for y in range(0, 3):
+            p.set(x, y, 1, 'smooth_stone')
+        p.set(x, 3, 1, 'lantern')
+    sign_wall(p, gx - 4, 1, 0, 'north', ['AUSSENPOSTEN', '', 'Zufahrt'], 'white')
+    sea_hut(p, gx - 10, 3, gx - 6, 7, (gx - 6, 5, 'east'), windows=[(gx - 8, 1, 3), (gx - 6, 1, 4)])
+    for z in range(3, 8):
+        p.set(gx + 5, 0, z, SANDBAGS)
+    p.set(gx + 5, 1, 3, SANDBAGS)
+    # a watchtower in the back corner, looking over the ring
+    guard_tower(p, OW - 8, OD - 8, 'west')
+    # the vehicle halls: doors towards the road, high enough for a tank, lights, a bench and a toolbox
+    for i, (x0, z0, x1, z1) in enumerate(OUTPOST_HALLS):
+        H = 7
+        win = [(x0, 5, z) for z in range(z0 + 2, z1 - 1, 3)]
+        lights = [(x, z) for x in (x0 + 4, x1 - 4) for z in (z0 + 3, z1 - 3)]
+        concrete_building(p, x0, z0, x1, z1, H, win, lights)
+        d0, d1 = z0 + 2, z1 - 2                            # the door: the whole front bar a jamb each side
+        for z in range(d0, d1 + 1):
+            for y in range(0, 5):
+                p.set(x1, y, z, 'air')
+            p.set(x1, 5, z, OLIVE_SLAB, {'type': 'top'})
+            p.set(x1 - 1, 6, z, OLIVE)
+            p.set(x1, -1, z, FLOOR)
+        for z in (d0 - 1, d1 + 1):
+            for y in range(0, 5):
+                p.set(x1, y, z, 'yellow_concrete' if y % 2 == 0 else 'black_concrete')
+        sign_wall(p, x1 + 1, 6, (z0 + z1) // 2, 'east', ['', 'HALLE %d' % (i + 1)], 'white')
+        p.set(x0 + 1, 0, z0 + 1, 'smithing_table')
+        p.set(x0 + 1, 0, z1 - 1, 'chest', {'facing': 'east'})
+        p.set(x0 + 1, 0, z0 + 2, 'barrel', {'facing': 'up'})
+        for y in range(4, H):
+            p.set(x0 + 6, y, (z0 + z1) // 2, 'chain', {'axis': 'y'})
+        p.set(x0 + 6, 3, (z0 + z1) // 2, 'lightning_rod', {'facing': 'down'})
+    # the helicopter pad, its windsock and fuel drums
+    a, b, c, d = OUTPOST_PAD
+    helipad_marking(p, a, b, c, d)
+    windsock(p, c + 3, b + 1, (0, 1))
+    for z in range(b + 4, d, 2):
+        p.set(c + 3, 0, z, OLIVE)
+        p.set(c + 3, 1, z, 'iron_trapdoor', {'facing': 'north', 'half': 'bottom'})
+    sign_wall(p, c + 2, 1, b + 4, 'west', ['TREIBSTOFF', 'JP-8'])
+    # the barracks: bunks along the back wall, lockers, a mess table; the signals corner with the radio
+    x0, z0, x1, z1 = OUTPOST_BARRACKS
+    win = [(x, 2, z0) for x in range(x0 + 3, x1 - 1, 4)] + [(x, 2, z1) for x in range(x0 + 3, x1 - 1, 4)]
+    top = concrete_building(p, x0, z0, x1, z1, 4, win, [(x, (z0 + z1) // 2) for x in range(x0 + 3, x1, 5)])
+    steel_door(p, x0, (z0 + z1) // 2, 'west')
+    for x in range(x0 + 2, x1 - 5, 2):                     # bunks: beds two by two along the back wall
+        p.set(x, 0, z1 - 1, 'green_bed', {'facing': 'south', 'part': 'head'})
+        p.set(x, 0, z1 - 2, 'green_bed', {'facing': 'south', 'part': 'foot'})
+        p.set(x + 1, 0, z1 - 1, 'barrel', {'facing': 'up'})
+    for x in range(x0 + 3, x0 + 9):                        # the mess table
+        p.set(x, 0, z0 + 3, 'spruce_slab', {'type': 'top'})
+    for x in range(x0 + 3, x0 + 9, 2):
+        p.set(x, 0, z0 + 2, 'spruce_stairs', {'facing': 'south'})
+        p.set(x, 0, z0 + 4, 'spruce_stairs', {'facing': 'north'})
+    rx, ry, rz = OUTPOST_RADIO
+    p.set(rx, ry, rz, M('outpost_radio'), {'facing': 'west'})
+    p.set(rx, 0, rz - 1, 'spruce_slab', {'type': 'top'})
+    p.set(rx, 0, rz - 2, 'spruce_slab', {'type': 'top'})
+    for y in (1, 2):
+        p.set(x1 - 1, y, z0 + 1, M('situation_board'), {'facing': 'west'})
+    p.set(rx - 1, 0, rz - 1, 'spruce_stairs', {'facing': 'east'})
+    sign_wall(p, x0 - 1, 2, (z0 + z1) // 2 + 2, 'west', ['UNTERKUNFT', '', 'Funkstelle'], 'black')
+    mx, mz = x0 + 1, z0 + 1                                 # the aerial: up from the corner by the door, through the roof
+    for y in range(0, top + 7):
+        p.set(mx, y, mz, 'iron_bars')
+    p.set(mx, top + 7, mz, 'lightning_rod', {'facing': 'up'})
+    roof_unit(p, x0 + 4, top + 1, z0 + 4)
+    # the supply yard: diesel drums and ammunition crates under a tarp roof, ready to go to the base
+    for x in range(5, 19, 2):
+        for z in (45, 47):
+            p.set(x, 0, z, OLIVE)
+            p.set(x, 1, z, 'iron_trapdoor', {'facing': 'north', 'half': 'bottom'})
+    for x in range(5, 19, 3):
+        p.set(x, 0, 50, 'barrel', {'facing': 'up'})
+        p.set(x + 1, 0, 50, 'chest', {'facing': 'north'})
+    for x in range(4, 20):
+        p.set(x, 3, 44, TIN_SLAB, {'type': 'bottom'})
+        p.set(x, 3, 51, TIN_SLAB, {'type': 'bottom'})
+    for x in (4, 19):
+        for z in (44, 51):
+            for y in range(0, 3):
+                p.set(x, y, z, POST, {'axis': 'y'})
+    sign_wall(p, 12, 2, 43, 'north', ['NACHSCHUB', 'Diesel / Munition', '', 'zur Basis'])
+    # the flag in the middle, lamps along the road
+    fx, fz = gx + 5, 26
+    p.set(fx, -1, fz, 'polished_andesite')
+    for y in range(0, 7):
+        p.set(fx, y, fz, 'iron_bars')
+    p.set(fx, 6, fz + 1, 'blue_wool')
+    p.set(fx, 5, fz + 1, 'blue_wool')
+    p.set(fx, 6, fz + 2, 'white_wool')
+    p.set(fx, 5, fz + 2, 'blue_wool')
+    for z in (10, 24, 40):
+        for x in (gx - 3, gx + 3):
+            for y in range(0, 4):
+                p.set(x, y, z, 'iron_bars')
+            p.set(x, 4, z, 'lantern')
+    return p
+
+
 if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
@@ -3422,6 +3612,6 @@ if __name__ == '__main__':
                   retrofit(), retrofit2(), power(), range_(), strip_silo_area(refinery()), factory(), retrofit3(), retrofit3('ammo'),
                   retrofit3('depot'), retrofit3('power'), retrofit3('park'),
                   defense('defense_mg_1'), defense('defense_at_1'), defense('defense_cram_1'), defense('defense_sam_1'),
-                  defense('defense_flank_1'), defense('defense_airfield_1'), silo()):
+                  defense('defense_flank_1'), defense('defense_airfield_1'), silo(), outpost()):
         print(piece.name, piece.save(), 'blocks')
     plan()

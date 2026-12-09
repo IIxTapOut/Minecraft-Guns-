@@ -36,7 +36,7 @@ public class MapIntel extends SavedData {
     /** Fixed points (flags, bases) and marked hostiles further than this are left off. */
     public static final double RANGE = 2048;
     private static final double SPOT_RANGE = 512;
-    private static final String TARGET_KEY = "modernarms_map_target";
+    private static final String TARGET_KEY = "modernarms_map_target", TARGET_NAME = "modernarms_map_target_name";
 
     private final Map<BlockPos, MapMarker.Kind> sites = new HashMap<>();
 
@@ -48,6 +48,15 @@ public class MapIntel extends SavedData {
     public static void note(ServerLevel sl, BlockPos pos, MapMarker.Kind kind) {
         MapIntel m = get(sl);
         if (m.sites.put(pos.immutable(), kind) != kind) m.setDirty();
+    }
+
+    public static boolean known(ServerLevel sl, BlockPos pos) {
+        return get(sl).sites.containsKey(pos);
+    }
+
+    @Nullable
+    public static MapMarker.Kind kindAt(ServerLevel sl, BlockPos pos) {
+        return get(sl).sites.get(pos);
     }
 
     public static void forget(ServerLevel sl, BlockPos pos) {
@@ -81,6 +90,13 @@ public class MapIntel extends SavedData {
 
     /** Sets (or with null clears) the player's map target; ground height as the server knows it. */
     public static void setTarget(ServerPlayer p, @Nullable BlockPos at) {
+        setTarget(p, at, "");
+    }
+
+    /** The same with the name of the place it is on (a base, an outpost, a camp ...): the way there shows it. */
+    public static void setTarget(ServerPlayer p, @Nullable BlockPos at, String label) {
+        if (label.isEmpty()) p.getPersistentData().remove(TARGET_NAME);
+        else p.getPersistentData().putString(TARGET_NAME, label);
         if (at == null) {
             p.getPersistentData().remove(TARGET_KEY);
             if (p.getVehicle() instanceof VehicleEntity v && v.gunner() == p && v.currentWeapon().ballistic()) v.designate(null);
@@ -106,7 +122,7 @@ public class MapIntel extends SavedData {
         while (it.hasNext()) {
             var e = it.next();
             BlockPos pos = e.getKey();
-            if (sl.isLoaded(pos)) {
+            if (sl.isLoaded(pos) && !e.getValue().discovered()) {
                 // still there? (a flag or base broken while nobody had the map open)
                 var be = sl.getBlockEntity(pos);
                 if (!(be instanceof FlagBlockEntity) && !(be instanceof BaseCommandBlockEntity)) {
@@ -141,11 +157,20 @@ public class MapIntel extends SavedData {
                 out.add(of(MapMarker.Kind.ENEMY, le));
             }
         }
+        // the base and the outposts, however far
+        if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD) out.addAll(de.modernarms.fob.Outposts.markers(sl));
         BlockPos t = target(p);
-        if (t != null) out.add(new MapMarker(MapMarker.Kind.TARGET, t.getX(), t.getZ(), 0f));
+        if (t != null) out.add(new MapMarker(MapMarker.Kind.TARGET, t.getX(), t.getZ(), 0f, p.getPersistentData().getString(TARGET_NAME)));
         BlockPos mission = de.modernarms.fob.Missions.activeTarget(sl);
         if (mission != null) out.add(new MapMarker(MapMarker.Kind.MISSION, mission.getX(), mission.getZ(), 0f));
         return out;
+    }
+
+    /** The named place at exactly x/z among what this player's map shows, if any (for a target set onto it). */
+    @Nullable
+    public static MapMarker siteAt(ServerPlayer p, int x, int z) {
+        for (MapMarker m : markersFor(p)) if (m.kind().site() && m.x() == x && m.z() == z) return m;
+        return null;
     }
 
     private static MapMarker of(MapMarker.Kind k, Entity e) {
