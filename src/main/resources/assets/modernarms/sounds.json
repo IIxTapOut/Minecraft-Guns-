@@ -1317,6 +1317,62 @@
       }
     ]
   },
+  "pa_chime": {
+    "subtitle": "subtitles.modernarms.pa_chime",
+    "sounds": [
+      {
+        "name": "modernarms:fob/pa_chime",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "base_music_1": {
+    "subtitle": "subtitles.modernarms.base_music",
+    "sounds": [
+      {
+        "name": "modernarms:fob/base_music_1",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "base_music_2": {
+    "subtitle": "subtitles.modernarms.base_music",
+    "sounds": [
+      {
+        "name": "modernarms:fob/base_music_2",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "base_music_3": {
+    "subtitle": "subtitles.modernarms.base_music",
+    "sounds": [
+      {
+        "name": "modernarms:fob/base_music_3",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "birds": {
+    "subtitle": "subtitles.modernarms.birds",
+    "sounds": [
+      {
+        "name": "modernarms:ambient/birds1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "modernarms:ambient/birds2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "modernarms:ambient/birds3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "silo_launch": {
     "subtitle": "subtitles.modernarms.silo_launch",
     "sounds": [

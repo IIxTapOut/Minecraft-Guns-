@@ -169,15 +169,15 @@ public class MissionGameTests {
             m.arrival = level.getGameTime() - 1;
             Missions.update(level);
             h.assertTrue(m.spawned && m.wave == 1 && m.members.size() == 2 && m.villagers == 4, "the first wave: " + m.members + " " + m.villagers);
-            for (var id : java.util.List.copyOf(m.members)) level.getEntity(id).discard();
+            for (var id : java.util.List.copyOf(m.members)) if (level.getEntity(id) != null) level.getEntity(id).discard();
             Missions.update(level);
             h.assertTrue(m.wave == 2 && m.members.size() == 3, "the second wave, a man more: " + m.members);
             int waves = level.getDifficulty() == net.minecraft.world.Difficulty.HARD ? 3 : 2;
             while (m.wave < waves) {
-                for (var id : java.util.List.copyOf(m.members)) level.getEntity(id).discard();
+                for (var id : java.util.List.copyOf(m.members)) if (level.getEntity(id) != null) level.getEntity(id).discard();
                 Missions.update(level);
             }
-            for (var id : java.util.List.copyOf(m.members)) level.getEntity(id).discard();
+            for (var id : java.util.List.copyOf(m.members)) if (level.getEntity(id) != null) level.getEntity(id).discard();
             Missions.update(level);
             h.assertTrue(d.active == null && p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) >= 9, "beaten off, villagers there: done");
             // nobody there when the time comes: failed

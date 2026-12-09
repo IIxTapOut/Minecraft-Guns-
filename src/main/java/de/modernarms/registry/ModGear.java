@@ -43,6 +43,17 @@ public final class ModGear {
             }), 10, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.STRING),
             List.of(new ArmorMaterial.Layer(ModernArms.id("ghillie"))), 0f, 0f));
 
+    /** Rubber, glass and a steel bottle: diving mask, oxygen tank, fins (see de.modernarms.gear.Diving). */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> DIVING = ARMOR_MATERIALS.register("diving", () -> new ArmorMaterial(
+            Util.make(new EnumMap<>(ArmorItem.Type.class), m -> {
+                m.put(ArmorItem.Type.BOOTS, 1);
+                m.put(ArmorItem.Type.LEGGINGS, 1);
+                m.put(ArmorItem.Type.CHESTPLATE, 2);
+                m.put(ArmorItem.Type.HELMET, 1);
+                m.put(ArmorItem.Type.BODY, 1);
+            }), 6, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.KELP),
+            List.of(new ArmorMaterial.Layer(ModernArms.id("diving"))), 0f, 0f));
+
     public static final DeferredHolder<MobEffect, BleedingEffect> BLEEDING = EFFECTS.register("bleeding", BleedingEffect::new);
     /** Pinned down by close fire (see de.modernarms.infantry.Infantry). */
     public static final DeferredHolder<MobEffect, de.modernarms.infantry.SuppressedEffect> SUPPRESSED =

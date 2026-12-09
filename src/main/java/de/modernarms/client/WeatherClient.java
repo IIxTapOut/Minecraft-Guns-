@@ -106,6 +106,13 @@ public final class WeatherClient {
 
     @SubscribeEvent
     public static void fog(ViewportEvent.RenderFog e) {
+        // a diving mask: clear water, the view reaches much further
+        if (e.getType() == FogType.WATER && Minecraft.getInstance().player != null && de.modernarms.gear.Diving.mask(Minecraft.getInstance().player)) {
+            e.setFarPlaneDistance(e.getFarPlaneDistance() * 2.6f);
+            e.setNearPlaneDistance(Math.min(e.getNearPlaneDistance(), -4f));
+            e.setCanceled(true);
+            return;
+        }
         if (e.getType() != FogType.NONE || (morning <= 0f && storm <= 0f)) return;
         float far = e.getFarPlaneDistance(), near = e.getNearPlaneDistance();
         float f = far, n = near;

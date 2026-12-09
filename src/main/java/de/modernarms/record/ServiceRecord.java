@@ -47,7 +47,8 @@ public final class ServiceRecord {
     /** Stats. */
     public static final String KILLS = "kills", MONSTERS = "monsters", HEADSHOTS = "headshots", LONGEST = "longest", MISSIONS = "missions",
             CAMPS = "camps", BASES = "bases", VILLAGES = "villages", ATTACKS = "attacks", COMMANDERS = "commanders", RECON = "recon",
-            FOOT = "foot", ROAD = "road", AIR = "air";
+            FOOT = "foot", ROAD = "road", AIR = "air",
+            CACHES = "caches", EVENTS = "events", WRECKS = "wrecks";
     private static final TagKey<DamageType> HEADSHOT = TagKey.create(Registries.DAMAGE_TYPE, ModernArms.id("is_headshot"));
 
     /** A decoration: earned when a stat reaches a mark. */

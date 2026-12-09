@@ -3248,6 +3248,269 @@ public final class DevAutoTest {
      * the convoy on its way and its ambush, the airdrop from a helicopter, the village waves), a new mercenary camp,
      * radio calls, and the field manual with pictures.
      */
+    /** Plan point to world, on the server. */
+    private static BlockPos planAt(ServerLevel lvl, int x, int y, int z) {
+        return de.modernarms.fob.FobManager.world(lvl, x, y, z);
+    }
+
+    private static void lookPlan(ServerPlayer sp, double[] v) {
+        ServerLevel lvl = sp.serverLevel();
+        BlockPos a = planAt(lvl, 0, 0, 0);
+        BlockPos e = planAt(lvl, (int) v[0], 0, (int) v[2]), t = planAt(lvl, (int) v[3], 0, (int) v[5]);
+        look(sp, e.getX() + 0.5 + (v[0] % 1), a.getY() + v[1], e.getZ() + 0.5 + (v[2] % 1), t.getX() + 0.5, a.getY() + v[4], t.getZ() + 0.5);
+    }
+
+    /**
+     * Out in the field and life in the base: the day of the soldiers (falling in at the flag, lunch in the day room, the
+     * range, the bunks), a loudspeaker on a mast with an announcement; out in the land a crash site, a buried cache with
+     * its note, tracks in the sand, birds flying up, a wreck under water seen through a diving mask, and the map.
+     */
+    private static void fieldScenes() {
+        BlockPos[] at = new BlockPos[6];
+        step(20, mc -> {
+            mc.options.renderDistance().set(10);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(1500);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        for (String b : new String[]{"barracks_1", "motor_pool_1", "range_1", "power_1"}) {
+            step(5, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), b)));
+            waitFob(b, 120);
+        }
+        // eight soldiers, left standing on the parade ground; the loudspeakers go up on the masts
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
+            for (int i = 0; i < 8; i++) {
+                BlockPos p = planAt(lvl, 108 + (i % 4) * 2, 0, 36 + (i / 4) * 2);
+                var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                s.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0f, 0f);
+                s.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(p), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null);
+                s.setOwner(sp);
+                s.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ModItems.GUNS.get(i % 2 == 0 ? "m4a1" : "g36").get().createFull());
+                lvl.addFreshEntity(s);
+                s.orderHold(s.position());
+            }
+            LOG.info("field: stages {}", de.modernarms.fob.FobManager.stages(lvl));
+            lookPlan(sp, new double[]{108, 6, 44, 116, 1, 29});
+        }));
+        step(260, mc -> server(mc, sp -> {
+            LOG.info("field: speakers {}", de.modernarms.fob.FobRadio.get(sp.serverLevel()).speakers);
+            sp.serverLevel().setDayTime(23950);
+        }));
+        // six o'clock: reveille, then falling in at the flag
+        step(80, mc -> server(mc, sp -> sp.serverLevel().setDayTime(300)));
+        step(400, mc -> server(mc, sp -> lookPlan(sp, new double[]{106, 4, 34, 116, 1, 29})));
+        clean(30, "field_muster");
+        // lunch: the announcement over the loudspeaker on the mast
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                sp.serverLevel().setDayTime(5500);
+                lookPlan(sp, new double[]{91.5, 7.2, 41.5, 89, 6, 39});
+            });
+        });
+        clean(50, "field_speaker");
+        step(5, mc -> mc.options.hideGui = true);
+        step(400, mc -> server(mc, sp -> lookPlan(sp, new double[]{139.5, 2.4, 25.5, 132, 0.6, 20})));
+        clean(40, "field_meal");
+        // afternoon duty: the range
+        step(5, mc -> server(mc, sp -> sp.serverLevel().setDayTime(7100)));
+        step(900, mc -> server(mc, sp -> lookPlan(sp, new double[]{162.5, 2.1, 12.5, 180, 1, 17})));
+        step(1, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var s : lvl.getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, new net.minecraft.world.phys.AABB(planAt(lvl, 95, 0, 40)).inflate(200)))
+                LOG.info("field: {} {} at {} duty {} sleeping {} nav {}", "range", s.getId(), s.blockPosition(), de.modernarms.fob.FobLife.duty(s), s.isSleeping(), s.getNavigation().isDone());
+        }));
+        clean(40, "field_range");
+        // night: the bunks
+        step(5, mc -> server(mc, sp -> sp.serverLevel().setDayTime(16100)));
+        step(600, mc -> server(mc, sp -> lookPlan(sp, new double[]{121.5, 6.8, 26.5, 109, 5, 21})));
+        step(1, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var s : lvl.getEntitiesOfClass(de.modernarms.entity.SoldierEntity.class, new net.minecraft.world.phys.AABB(planAt(lvl, 95, 0, 40)).inflate(200)))
+                LOG.info("field: {} {} at {} duty {} sleeping {} nav {}", "bunks", s.getId(), s.blockPosition(), de.modernarms.fob.FobLife.duty(s), s.isSleeping(), s.getNavigation().isDone());
+        }));
+        clean(40, "field_bunks");
+        // out in the land, west of the base: a crash site
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(4000);
+            at[0] = groundAt(lvl, planAt(lvl, -90, 0, 40));
+            var ev = new de.modernarms.world.WorldEvents.Event();
+            ev.type = de.modernarms.world.WorldEvents.Type.CRASH;
+            ev.pos = at[0];
+            ev.until = lvl.getGameTime() + 24000;
+            de.modernarms.world.WorldEvents.get(lvl).events.add(ev);
+            sp.teleportTo(lvl, at[0].getX() + 16.5, at[0].getY() + 7, at[0].getZ() + 12.5, 0f, 20f);
+        }));
+        step(200, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var ev = de.modernarms.world.WorldEvents.get(lvl).events.getLast();
+            if (!ev.placed) de.modernarms.world.WorldEvents.place(lvl, ev);
+            for (var m : lvl.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, new net.minecraft.world.phys.AABB(at[0]).inflate(60))) m.discard();
+            look(sp, at[0].getX() + 14.5, at[0].getY() + 5, at[0].getZ() + 10.5, at[0].getX() + 0.5, at[0].getY() + 1, at[0].getZ() + 0.5);
+        }));
+        clean(60, "field_crash");
+        // a cache: the note read, the cairn where it lies
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                at[1] = groundAt(lvl, planAt(lvl, -60, 0, 90));
+                var c = de.modernarms.world.Caches.create(lvl, at[1].offset(-150, 0, 80), lvl.random);
+                if (c == null) return;
+                c.x = at[1].getX();
+                c.z = at[1].getZ();
+                de.modernarms.world.Caches.bury(lvl, c);
+                de.modernarms.world.Caches.get(lvl).setDirty();
+                ItemStack note = de.modernarms.world.Caches.note(c);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, note);
+                de.modernarms.world.Caches.read(sp, note);
+                look(sp, at[1].getX() + 4.5, at[1].getY() + 2.2, at[1].getZ() + 3.5, at[1].getX() + 0.5, at[1].getY(), at[1].getZ() + 0.5);
+            });
+        });
+        step(160, mc -> server(mc, sp -> look(sp, at[1].getX() + 4.5, at[1].getY() + 2.2, at[1].getZ() + 3.5, at[1].getX() + 0.5, at[1].getY(), at[1].getZ() + 0.5)));
+        clean(20, "field_cache");
+        // tracks: a strip of sand, three soldiers walk over it, a jeep drives beside them
+        step(5, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                at[2] = groundAt(lvl, planAt(lvl, -60, 0, 130));
+                BlockPos g = at[2].below();
+                for (int x = -2; x < 40; x++)
+                    for (int z = -4; z < 8; z++) lvl.setBlockAndUpdate(g.offset(x, 0, z), net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
+                for (int i = 0; i < 3; i++) {
+                    var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                    s.moveTo(at[2].getX() + 0.5, at[2].getY(), at[2].getZ() - 2.5 + i * 1.5, -90f, 0f);
+                    s.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(at[2]), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null);
+                    s.setOwner(sp);
+                    lvl.addFreshEntity(s);
+                    s.orderHold(new net.minecraft.world.phys.Vec3(at[2].getX() + 34.5, at[2].getY(), at[2].getZ() - 2.5 + i * 1.5));
+                }
+                var v = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.JEEP).get().create(lvl);
+                v.moveTo(at[2].getX() + 0.5, at[2].getY(), at[2].getZ() + 4.5, -90f, 0f);
+                v.initNew();
+                lvl.addFreshEntity(v);
+                v.addTag("scene_jeep");
+                sp.teleportTo(lvl, at[2].getX() + 20.5, at[2].getY() + 14, at[2].getZ() + 16.5, 180f, 50f);
+            });
+        });
+        for (int k = 0; k < 90; k++) {
+            int kk = k;
+            step(2, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(at[2]).inflate(60),
+                        x -> x.getTags().contains("scene_jeep")))
+                    if (kk < 50) v.moveTo(at[2].getX() + 0.5 + kk * 0.7, at[2].getY(), at[2].getZ() + 4.5, -90f, 0f);
+            }));
+        }
+        step(5, mc -> server(mc, sp -> look(sp, at[2].getX() + 14.5, at[2].getY() + 7, at[2].getZ() + 12.5, at[2].getX() + 16.5, at[2].getY(), at[2].getZ() + 1.5)));
+        step(10, mc -> LOG.info("field: marks {}", de.modernarms.client.TracesClient.marks()));
+        clean(20, "field_tracks");
+        // birds flying up from a wood at a shot
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[3] = groundAt(lvl, planAt(lvl, -110, 0, 140));
+            var rnd = lvl.random;
+            for (int t = 0; t < 14; t++) {
+                BlockPos b = at[3].offset(rnd.nextInt(24) - 12, 0, rnd.nextInt(24) - 12);
+                int h = 5 + rnd.nextInt(3);
+                for (int y = 0; y < h; y++) lvl.setBlockAndUpdate(b.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+                for (int dx = -2; dx <= 2; dx++)
+                    for (int dz = -2; dz <= 2; dz++)
+                        for (int dy = h - 2; dy <= h + 1; dy++) {
+                            if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - h) > 3) continue;
+                            BlockPos l = b.offset(dx, dy, dz);
+                            if (lvl.getBlockState(l).isAir())
+                                lvl.setBlockAndUpdate(l, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+                                        .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+                        }
+            }
+            look(sp, at[3].getX() + 26.5, at[3].getY() + 4, at[3].getZ() + 22.5, at[3].getX() + 0.5, at[3].getY() + 9, at[3].getZ() + 0.5);
+        }));
+        step(160, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int n = 0;
+            for (int i = 0; i < 6; i++) n += de.modernarms.world.Wildlife.birds(lvl, net.minecraft.world.phys.Vec3.atCenterOf(at[3])).size();
+            LOG.info("field: flocks {}", n);
+        }));
+        step(14, mc -> LOG.info("field: birds {}", de.modernarms.client.TracesClient.birdCount()));
+        clean(1, "field_birds");
+        // a wreck under water, seen through a diving mask
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[4] = groundAt(lvl, planAt(lvl, -100, 0, 0)).above();
+            BlockPos o = at[4];
+            for (int x = -16; x <= 16; x++)
+                for (int z = -16; z <= 16; z++)
+                    for (int y = 0; y < 12; y++) {
+                        boolean wall = Math.abs(x) == 16 || Math.abs(z) == 16;
+                        lvl.setBlock(o.offset(x, y, z), wall ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+                                : net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+                    }
+            for (int x = -15; x <= 15; x++)
+                for (int z = -15; z <= 15; z++) {
+                    lvl.setBlock(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
+                    if (lvl.random.nextInt(5) == 0) lvl.setBlock(o.offset(x, 0, z), net.minecraft.world.level.block.Blocks.SEAGRASS.defaultBlockState(), 2);
+                }
+            var w = new de.modernarms.world.Wrecks.Wreck();
+            w.kind = de.modernarms.world.Wrecks.Kind.HELICOPTER;
+            w.pos = o.offset(-3, 0, 0);
+            de.modernarms.world.Wrecks.build(lvl, w, lvl.random);
+            w.seen = true;
+            de.modernarms.world.Wrecks.get(lvl).wrecks.add(w);
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.DIVING_MASK.get()));
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.OXYGEN_TANK.get()));
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.SWIM_FINS.get()));
+            look(sp, o.getX() + 9.5, o.getY() + 5, o.getZ() + 8.5, o.getX() + 0.5, o.getY() + 1, o.getZ() + 0.5);
+        }));
+        step(160, mc -> server(mc, sp -> look(sp, at[4].getX() + 9.5, at[4].getY() + 5, at[4].getZ() + 8.5, at[4].getX(), at[4].getY() + 1, at[4].getZ() + 0.5)));
+        clean(40, "field_wreck");
+        // the map: the crash site, the cache's search area (found already? no - another note), the wreck
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var c = de.modernarms.world.Caches.create(lvl, at[1].offset(0, 0, 0), lvl.random);
+            if (c != null) {
+                c.x = at[1].getX() - 40;
+                c.z = at[1].getZ() - 60;
+                c.areaX = c.x + 12;
+                c.areaZ = c.z - 8;
+                c.read = true;
+            }
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY);
+            sp.getInventory().add(new ItemStack(ModItems.MILITARY_MAP.get()));
+            BlockPos p = planAt(lvl, -40, 0, 60);
+            sp.teleportTo(lvl, p.getX() + 0.5, p.getY() + 2, p.getZ() + 0.5, 0f, 0f);
+        }));
+        step(30, mc -> de.modernarms.client.map.MapClient.open());
+        clean(40, "field_map");
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     /**
      * Depth: the guide in the corner and an allied village with its militia; the service record; a commander with his
      * guard and the map with his rough circle and the recon points; a camp at night with campfire and flashlights;
@@ -6797,6 +7060,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("depth")) {
             depthScenes();
+            return;
+        }
+        if (SCENE.equals("field")) {
+            fieldScenes();
             return;
         }
         if (SCENE.equals("flares")) {

@@ -96,13 +96,17 @@ public interface ArmedMob {
      * @param spread aim error in degrees (before the pellet spread)
      */
     static boolean fire(PathfinderMob mob, LivingEntity target, float spread, float damageFactor, boolean suppressive) {
+        return fireAt(mob, target.getEyePosition().add(0, -0.35, 0), spread, damageFactor, suppressive, true);
+    }
+
+    /** Fires one shot (all pellets) at a point; brass: the cases fall where the shooter stands. */
+    static boolean fireAt(PathfinderMob mob, Vec3 aim, float spread, float damageFactor, boolean suppressive, boolean brass) {
         GunStats st = GunHelper.stats(mob.getMainHandItem());
         if (st == null || !(mob.level() instanceof ServerLevel sl)) return false;
         ItemStack stack = mob.getMainHandItem();
         GunData d = GunHelper.data(stack);
         RandomSource rnd = mob.getRandom();
         Vec3 eye = mob.getEyePosition();
-        Vec3 aim = target.getEyePosition().add(0, -0.35, 0);
         Vec3 look = aim.subtract(eye).normalize();
         if (st.gunClass() == GunClass.SHOTGUN) spread = Math.max(spread, st.adsSpread());
         float damage = GunHelper.damage(st, d) * damageFactor;
@@ -124,7 +128,7 @@ public interface ArmedMob {
         if (!quiet) sl.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.005);
         sl.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.03, 0.03, 0.03, 0.01);
         // after a firefight the brass lies where the shooters stood
-        de.modernarms.reload.Reloading.eject(sl, mob, st.caliber(), eye.add(right.scale(0.3)).add(0, -0.3, 0),
+        if (brass) de.modernarms.reload.Reloading.eject(sl, mob, st.caliber(), eye.add(right.scale(0.3)).add(0, -0.3, 0),
                 right.scale(0.15).add(0, 0.12, 0), 0.35f);
         return true;
     }

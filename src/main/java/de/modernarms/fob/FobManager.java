@@ -1220,6 +1220,15 @@ public final class FobManager {
         return java.util.Collections.unmodifiableSet(data(level).stages);
     }
 
+    /** For tests: pretends a stage finished (or not); returns whether it was before. */
+    public static boolean pretendStage(ServerLevel level, String id, boolean done) {
+        Data d = data(level);
+        boolean was = d.stages.contains(id);
+        if (done) d.stages.add(id);
+        else d.stages.remove(id);
+        return was;
+    }
+
     /** For tests: found instantly at the player's position looking the way they do (no survey preview). */
     public static void foundNow(ServerPlayer p) {
         plannerUsed(p, false);

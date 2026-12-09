@@ -9,6 +9,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -54,6 +55,12 @@ public final class FobPlan {
 
     /** A guard post: where a soldier on guard stands (plan x, y, z), once its stage is built; kind ecp or tower. */
     public record Post(String id, String stage, String kind, int[] pos) {}
+
+    /** A place of life in the base (FobLife): a bed, a seat, a workbench, a firing point, a place in the ranks. */
+    public record LifeSpot(String stage, int[] pos, int[] look) {}
+
+    /** beds, seats, work, range, muster. */
+    public final Map<String, List<LifeSpot>> life = new HashMap<>();
 
     public final List<Post> posts = new ArrayList<>();
     /** The entry control point: the post of the drop arm and a leaf of the main gate (plan x, y, z), how far it looks. */
@@ -124,6 +131,15 @@ public final class FobPlan {
                     List<String> does = new ArrayList<>();
                     sv.getAsJsonArray("does").forEach(j -> does.add(j.getAsString()));
                     p.services.add(new Service(sv.get("stage").getAsString(), does, ints(sv.getAsJsonArray("area"))));
+                }
+                if (o.has("life")) for (var e : o.getAsJsonObject("life").entrySet()) {
+                    List<LifeSpot> l = new ArrayList<>();
+                    for (var el : e.getValue().getAsJsonArray()) {
+                        JsonObject sp = el.getAsJsonObject();
+                        int[] pos = ints(sp.getAsJsonArray("pos"));
+                        l.add(new LifeSpot(sp.get("stage").getAsString(), pos, sp.has("look") ? ints(sp.getAsJsonArray("look")) : pos));
+                    }
+                    p.life.put(e.getKey(), l);
                 }
                 if (o.has("posts")) for (var el : o.getAsJsonArray("posts")) {
                     JsonObject po = el.getAsJsonObject();

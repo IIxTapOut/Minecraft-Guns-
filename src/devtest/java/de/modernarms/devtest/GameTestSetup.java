@@ -22,5 +22,11 @@ public final class GameTestSetup {
         Config.NEW_CAMPS.set(false);
         Config.COMMANDERS.set(false);
         Config.WEATHER.set(false);
+        Config.BASE_LIFE.set(false);
+        Config.BASE_RADIO.set(false);
+        Config.CACHES.set(false);
+        Config.WORLD_EVENTS.set(false);
+        Config.WRECKS.set(false);
+        Config.TRACES.set(false);
     }
 }

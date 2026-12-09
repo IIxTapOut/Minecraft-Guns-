@@ -1467,6 +1467,889 @@
   ],
   "watch": 32
  },
+ "life": {
+  "beds": [
+   {
+    "stage": "barracks_1",
+    "pos": [
+     108,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     108,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     114,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     114,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     117,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     117,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     129,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     129,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     132,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     132,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     135,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     135,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     138,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     138,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     108,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     108,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     108,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     108,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     111,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     111,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     111,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     111,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     114,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     114,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     114,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     114,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     117,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     117,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     117,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     117,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     135,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     135,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     135,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     135,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     138,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     138,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     138,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     138,
+     10,
+     26
+    ]
+   }
+  ],
+  "seats": [
+   {
+    "stage": "barracks_1",
+    "pos": [
+     133,
+     0,
+     19
+    ],
+    "look": [
+     133,
+     0,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     133,
+     0,
+     22
+    ],
+    "look": [
+     133,
+     0,
+     21
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     134,
+     0,
+     21
+    ],
+    "look": [
+     134,
+     0,
+     22
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     134,
+     0,
+     24
+    ],
+    "look": [
+     134,
+     0,
+     25
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     137,
+     0,
+     19
+    ],
+    "look": [
+     137,
+     0,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     137,
+     0,
+     22
+    ],
+    "look": [
+     137,
+     0,
+     21
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     138,
+     0,
+     21
+    ],
+    "look": [
+     138,
+     0,
+     22
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     138,
+     0,
+     24
+    ],
+    "look": [
+     138,
+     0,
+     25
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     145,
+     0,
+     26
+    ],
+    "look": [
+     145,
+     0,
+     27
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     146,
+     0,
+     26
+    ],
+    "look": [
+     146,
+     0,
+     27
+    ]
+   }
+  ],
+  "work": [
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     42,
+     0,
+     17
+    ],
+    "look": [
+     42,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     44,
+     0,
+     17
+    ],
+    "look": [
+     44,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     46,
+     0,
+     17
+    ],
+    "look": [
+     46,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     55,
+     0,
+     17
+    ],
+    "look": [
+     55,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     57,
+     0,
+     17
+    ],
+    "look": [
+     57,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     59,
+     0,
+     17
+    ],
+    "look": [
+     59,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     65,
+     0,
+     17
+    ],
+    "look": [
+     65,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     42,
+     0,
+     17
+    ],
+    "look": [
+     42,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     44,
+     0,
+     17
+    ],
+    "look": [
+     44,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     46,
+     0,
+     17
+    ],
+    "look": [
+     46,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     55,
+     0,
+     17
+    ],
+    "look": [
+     55,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     57,
+     0,
+     17
+    ],
+    "look": [
+     57,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     59,
+     0,
+     17
+    ],
+    "look": [
+     59,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     65,
+     0,
+     17
+    ],
+    "look": [
+     65,
+     0,
+     16
+    ]
+   }
+  ],
+  "range": [
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     10
+    ],
+    "look": [
+     177,
+     1,
+     10
+    ]
+   },
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     14
+    ],
+    "look": [
+     192,
+     1,
+     14
+    ]
+   },
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     18
+    ],
+    "look": [
+     217,
+     1,
+     18
+    ]
+   },
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     22
+    ],
+    "look": [
+     242,
+     1,
+     22
+    ]
+   },
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     26
+    ],
+    "look": [
+     267,
+     1,
+     26
+    ]
+   }
+  ],
+  "muster": [
+   {
+    "stage": "barracks_1",
+    "pos": [
+     115,
+     0,
+     28
+    ],
+    "look": [
+     119,
+     1,
+     28
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     115,
+     0,
+     29
+    ],
+    "look": [
+     119,
+     1,
+     29
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     115,
+     0,
+     30
+    ],
+    "look": [
+     119,
+     1,
+     30
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     115,
+     0,
+     31
+    ],
+    "look": [
+     119,
+     1,
+     31
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     113,
+     0,
+     28
+    ],
+    "look": [
+     119,
+     1,
+     28
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     113,
+     0,
+     29
+    ],
+    "look": [
+     119,
+     1,
+     29
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     113,
+     0,
+     30
+    ],
+    "look": [
+     119,
+     1,
+     30
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     113,
+     0,
+     31
+    ],
+    "look": [
+     119,
+     1,
+     31
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     0,
+     28
+    ],
+    "look": [
+     119,
+     1,
+     28
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     0,
+     29
+    ],
+    "look": [
+     119,
+     1,
+     29
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     0,
+     30
+    ],
+    "look": [
+     119,
+     1,
+     30
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     0,
+     31
+    ],
+    "look": [
+     119,
+     1,
+     31
+    ]
+   }
+  ],
+  "doors": [
+   {
+    "stage": "barracks_1",
+    "pos": [
+     123,
+     0,
+     27
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     124,
+     0,
+     27
+    ]
+   }
+  ]
+ },
  "back_gate": [
   101,
   0,

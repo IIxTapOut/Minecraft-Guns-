@@ -415,6 +415,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         goalSelector.addGoal(2, new CrewGunGoal(this, false, (m, e) -> allied(m, e)));
         goalSelector.addGoal(2, new BoardGoal(this));
         goalSelector.addGoal(3, attackGoal = new GunAttackGoal(this));
+        goalSelector.addGoal(4, new de.modernarms.fob.FobLife.LifeGoal(this));
         goalSelector.addGoal(5, new HoldGoal(this));
         goalSelector.addGoal(6, new FollowGoal(this));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10f));

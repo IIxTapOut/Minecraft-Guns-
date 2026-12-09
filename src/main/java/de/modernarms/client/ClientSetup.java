@@ -94,6 +94,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.SUPPLY_DROP.get(), SupplyDropRenderer::new);
         e.registerEntityRenderer(ModEntities.SHELL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         e.registerEntityRenderer(ModEntities.SMOKE_SCREEN.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        e.registerEntityRenderer(ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         e.registerEntityRenderer(ModEntities.C4.get(), C4Renderer::new);
         e.registerEntityRenderer(ModEntities.ILLUM_FLARE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         e.registerBlockEntityRenderer(de.modernarms.registry.ModBlocks.SLIDING_GATE_BE.get(), GateRenderers.SlidingGate::new);

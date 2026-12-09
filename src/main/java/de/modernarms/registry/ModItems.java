@@ -119,6 +119,16 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARBED_WIRE = REGISTER.registerSimpleBlockItem(ModBlocks.BARBED_WIRE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> CLAYMORE = REGISTER.registerSimpleBlockItem(ModBlocks.CLAYMORE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> AT_MINE = REGISTER.registerSimpleBlockItem(ModBlocks.AT_MINE);
+    /** A note off a mercenary: where a weapons cache is buried. */
+    public static final DeferredItem<de.modernarms.world.CacheNoteItem> CACHE_NOTE = REGISTER.registerItem("cache_note",
+            de.modernarms.world.CacheNoteItem::new, new Item.Properties().stacksTo(1));
+    /** Diving gear: mask, oxygen tank, fins. */
+    public static final DeferredItem<net.minecraft.world.item.ArmorItem> DIVING_MASK = REGISTER.registerItem("diving_mask",
+            p -> de.modernarms.gear.Diving.mask(ModGear.DIVING, p), new Item.Properties().durability(200));
+    public static final DeferredItem<de.modernarms.gear.Diving.Tank> OXYGEN_TANK = REGISTER.registerItem("oxygen_tank",
+            p -> new de.modernarms.gear.Diving.Tank(ModGear.DIVING, p), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.ArmorItem> SWIM_FINS = REGISTER.registerItem("swim_fins",
+            p -> de.modernarms.gear.Diving.fins(ModGear.DIVING, p), new Item.Properties().durability(200));
     public static final DeferredItem<de.modernarms.supply.SupplyBundleItem> SUPPLY_BUNDLE = REGISTER.registerItem("supply_bundle",
             de.modernarms.supply.SupplyBundleItem::new, new Item.Properties().stacksTo(8));
     public static final DeferredItem<de.modernarms.gear.ParachuteItem> PARACHUTE = REGISTER.registerItem("parachute",
@@ -161,7 +171,7 @@ public final class ModItems {
             REGISTER.registerSimpleBlockItem(ModBlocks.GENERATOR), REGISTER.registerSimpleBlockItem(ModBlocks.SLIDING_GATE),
             REGISTER.registerSimpleBlockItem(ModBlocks.GATE_HOUSING), REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_PUMP),
             REGISTER.registerSimpleBlockItem(ModBlocks.RANGE_TARGET), REGISTER.registerSimpleBlockItem(ModBlocks.PIPE),
-            REGISTER.registerSimpleBlockItem(ModBlocks.WARNING_LIGHT), REGISTER.registerSimpleBlockItem(ModBlocks.SIREN),
+            REGISTER.registerSimpleBlockItem(ModBlocks.WARNING_LIGHT), REGISTER.registerSimpleBlockItem(ModBlocks.SIREN), REGISTER.registerSimpleBlockItem(ModBlocks.LOUDSPEAKER),
             REGISTER.registerSimpleBlockItem(ModBlocks.LAUNCH_CONSOLE), REGISTER.registerSimpleBlockItem(ModBlocks.OUTPOST_RADIO));
     public static final DeferredItem<de.modernarms.fob.FobPlannerItem> FOB_PLANNER = REGISTER.registerItem("fob_planner",
             de.modernarms.fob.FobPlannerItem::new, new Item.Properties().stacksTo(1));

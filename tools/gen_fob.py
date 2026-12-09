@@ -1407,6 +1407,21 @@ def siren_front():
     return img
 
 
+def speaker_front():
+    """Mouth of a horn loudspeaker: olive rim, the bell shading darker to the driver in the middle."""
+    img = Image.new('RGBA', (16, 16), (96, 104, 70, 255))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 7:
+                v = int(60 + d * 9)
+                px[x, y] = (v, v + 4, v - 8, 255)
+            if d < 2:
+                px[x, y] = (30, 30, 32, 255)
+    return img
+
+
 def gate_slot(drive):
     """Front of a sliding gate housing: olive steel with the dark slot the gate slides into, hazard stripes at the
     edge of the slot; the drive also has a warning lamp and a key switch."""
@@ -1943,6 +1958,18 @@ def blocks():
         f'facing={f}': ({'model': f'{MOD}:block/siren', 'y': y} if y else {'model': f'{MOD}:block/siren'})
         for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
     gi.wjson('models/item/siren.json', {'parent': f'{MOD}:block/siren'})
+    # loudspeaker: a horn on a bracket, the mouth to the front (on and off look the same)
+    gi.save_block_tex('loudspeaker_front', speaker_front())
+    gi.wjson('models/block/loudspeaker.json', {
+        'parent': 'minecraft:block/block',
+        'textures': {'particle': 'minecraft:block/green_concrete', 'f': f'{MOD}:block/loudspeaker_front',
+                     'm': 'minecraft:block/green_concrete', 'b': 'minecraft:block/gray_concrete'},
+        'elements': [box6([7, 0, 7], [9, 16, 9], '#b'), box6([6, 6, 9], [10, 10, 13], '#m'),
+                     box6([5, 5, 5], [11, 11, 9], '#m'), box6([3, 3, 2], [13, 13, 5], '#m', '#f')]})
+    gi.wjson('blockstates/loudspeaker.json', {'variants': {
+        f'facing={f},on={o}': ({'model': f'{MOD}:block/loudspeaker', 'y': y} if y else {'model': f'{MOD}:block/loudspeaker'})
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for o in ('false', 'true')}})
+    gi.wjson('models/item/loudspeaker.json', {'parent': f'{MOD}:block/loudspeaker'})
     # vehicle terminal: an olive console with a screen on the front
     gi.save_block_tex('outpost_radio_front', radio_front())
     gi.wjson('models/block/outpost_radio.json', {'parent': 'minecraft:block/orientable', 'textures': {
@@ -3469,6 +3496,44 @@ def plan():
     posts.append({'id': 'east1', 'stage': 'refinery_1', 'kind': 'tower', 'pos': [277 + dx, 6, 73 + dz]})
     # the entry control point: the post of the drop arm, the drive of the main gate, what the guard watches
     ecp = {'barrier': [GATE_X + 4, 1, bz0 + 1], 'gate': [GATE_X + 6, 0, FENCE['z0']], 'watch': 32}
+    # life in the base (FobLife): where soldiers off duty sleep, sit, work, practise and fall in - read from the pieces
+    life = {'beds': [], 'seats': [], 'work': [], 'range': [], 'muster': [], 'doors': []}
+    FACE = {'north': (0, -1), 'south': (0, 1), 'west': (-1, 0), 'east': (1, 0)}
+    for lv in (1, 2):
+        b = barracks(lv)
+        st = 'barracks_%d' % lv
+        for (x, y, z), (name, props) in sorted(b.blocks.items()):
+            if name.endswith('green_bed') and (props or {}).get('part') == 'head':
+                life['beds'].append({'stage': st, 'pos': [x, y, z]})
+        if lv == 1:
+            # the steel doors soldiers cannot open themselves (FobLife opens them while they come and go)
+            for (x, y, z), (name, props) in sorted(b.blocks.items()):
+                if name.endswith('iron_door') and (props or {}).get('half') == 'lower':
+                    life['doors'].append({'stage': st, 'pos': [x, y, z]})
+            X0, Z0 = PLOTS['barracks'][:2]
+            bx0, bz0, bx1, bz1 = X0 + 4, Z0 + 2, X0 + 39, Z0 + 12
+            wb = bx1 - 11
+            ex = (bx0 + bx1) // 2
+            for (x, y, z), (name, props) in sorted(b.blocks.items()):
+                if name.endswith('spruce_stairs') and y == 0 and x > wb:
+                    dx, dz = FACE[props['facing']]
+                    # one sits with the back to the high side of the step: looking the other way
+                    life['seats'].append({'stage': st, 'pos': [x, y, z], 'look': [x - dx, y, z - dz]})
+            # falling in at the flag pole by the entrance: three ranks west of it, facing the flag
+            for x in (ex - 8, ex - 10, ex - 12):
+                for z in range(bz1 + 1, bz1 + 5):
+                    life['muster'].append({'stage': st, 'pos': [x, 0, z], 'look': [ex - 4, 1, z]})
+    for lv in (1, 2):
+        m = motor_pool(lv)
+        for (x, y, z), (name, props) in sorted(m.blocks.items()):
+            if y == 0 and name.split(':')[-1] in ('crafting_table', 'smithing_table', 'anvil', 'grindstone', 'blast_furnace',
+                                                  'stonecutter') and (x, 0, z + 1) not in m.blocks:
+                life['work'].append({'stage': 'motor_pool_%d' % lv, 'pos': [x, 0, z + 1], 'look': [x, 0, z]})
+            elif y == 0 and name.split(':')[-1] in ('crafting_table', 'smithing_table', 'anvil', 'grindstone', 'blast_furnace',
+                                                    'stonecutter') and m.blocks.get((x, 0, z + 1), ('air',))[0].endswith('air'):
+                life['work'].append({'stage': 'motor_pool_%d' % lv, 'pos': [x, 0, z + 1], 'look': [x, 0, z]})
+    for zl, dist in RANGE_LANES:
+        life['range'].append({'stage': 'range_1', 'pos': [RANGE_LINE, 0, zl], 'look': [RANGE_LINE + dist, 1, zl]})
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
            'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2),
                      'park': list(PARK), 'east': list(EAST)},
@@ -3476,7 +3541,7 @@ def plan():
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots,
            # stages a base founded now has from the start (they bring older bases up to date)
            'with_found': ['retrofit_1', 'retrofit_2', 'retrofit_3'], 'services': services,
-           'posts': posts, 'ecp': ecp,
+           'posts': posts, 'ecp': ecp, 'life': life,
            'back_gate': [GATE_X + 6, 0, FENCE['z1']],
            'alarm': {'siren': [x for (x, y, z), b in hq().blocks.items() if b[0] == M('siren') for x in (x, y, z)],
                      'lights': [[GATE_X + 6, 3, FENCE['z0']], [GATE_X + 6, 3, FENCE['z1']],

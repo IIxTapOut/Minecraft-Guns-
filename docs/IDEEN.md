@@ -196,6 +196,12 @@ Tage wechseln:
   ausgeschaltet bringt er Beute und deckt mit seinen Unterlagen Feindstellungen auf.
 * ✔ **Einsteiger-Leitfaden** ★★ (S): zehn Ziele mit Belohnungen, oben links.
 * ✔ **Dienstbuch** ★★ (S–M): Statistik und 15 Auszeichnungen als Ordensspangen (Taste U).
+* ✔ **Versteckte Waffenlager** ★★ (M): Zettel von Söldnern führen zu vergrabenen Kisten mit seltenen Waffen.
+* ✔ **Ereignisse unterwegs** ★★ (M): Flugzeugabsturz, verlassener Jeep, Notsignal – per Funk und auf der Karte.
+* ✔ **Tauchen und Wracks** ★★ (M): Maske, Sauerstoffflasche, Flossen; Wracks mit Beute am Meeresgrund.
+* ✔ **Lebendige Basis** ★★ (M–L): Tagesablauf der Soldaten (Antreten, Dienst, Essen, Schlafen), Wachwechsel.
+* ✔ **Lautsprecher** ★ (S–M): Durchsagen mit Gong, Musik an den Lichtmasten.
+* ✔ **Spuren** ★ (S–M): Fußabdrücke, Reifen- und Kettenspuren; Tiere fliehen, Vögel fliegen auf.
 * ✔ **Funksprüche** ★ (S): kurze Meldungen im Chat bzw. als Ton bei Ereignissen („Kontakt Nord!“, „Tor zu!“,
   „Angriff abgewehrt“).
 

@@ -42,7 +42,9 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
         /** A village that stands by you. */
         VILLAGE_ALLY,
         /** Where a mercenary commander was last reported (roughly, a circle); where he is (seen). */
-        HVT_AREA, HVT;
+        HVT_AREA, HVT,
+        /** The search area of a weapons cache (from a note); something happening out in the land; a wreck on the sea bed. */
+        CACHE_AREA, EVENT, WRECK;
 
         /** A place one can go to (the map snaps its target onto it). */
         public boolean site() {

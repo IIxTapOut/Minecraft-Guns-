@@ -393,6 +393,42 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x - 2, y - 1, x, y + 1, INK);
                 g.fill(x + 1, y - 1, x + 3, y + 1, INK);
             }
+            case CACHE_AREA -> {
+                // where a note says a cache is buried: a dashed golden circle, a spade-like mark in it
+                float r = de.modernarms.world.Caches.AREA / scale();
+                int n = Math.max(20, (int) (r * 0.8f));
+                for (int i = 0; i < n; i += 2) {
+                    double a0 = i * Math.PI * 2 / n;
+                    int px = x + (int) Math.round(Math.cos(a0) * r), py = y + (int) Math.round(Math.sin(a0) * r);
+                    g.fill(px - 1, py - 1, px + 1, py + 1, 0xFFD9A520);
+                }
+                g.fill(x - 4, y - 4, x + 5, y + 5, INK);
+                g.fill(x - 3, y - 3, x + 4, y + 4, 0xFFE8C060);
+                g.fill(x - 1, y - 2, x + 2, y + 1, INK);
+                g.fill(x, y + 1, x + 1, y + 3, INK);
+            }
+            case EVENT -> {
+                // something happening: a yellow ring with an exclamation mark
+                for (int i = 0; i < 24; i++) {
+                    double a0 = i * Math.PI * 2 / 24;
+                    int px = x + (int) Math.round(Math.cos(a0) * 6), py = y + (int) Math.round(Math.sin(a0) * 6);
+                    g.fill(px - 1, py - 1, px + 1, py + 1, INK);
+                    g.fill(px, py, px + 1, py + 1, 0xFFFFD740);
+                }
+                g.fill(x - 4, y - 4, x + 5, y + 5, 0xFFFFD740);
+                g.fill(x, y - 3, x + 1, y + 2, INK);
+                g.fill(x, y + 3, x + 1, y + 4, INK);
+            }
+            case WRECK -> {
+                // a wreck on the sea bed: an anchor in blue
+                g.fill(x - 5, y - 6, x + 6, y + 6, INK);
+                g.fill(x - 4, y - 5, x + 5, y + 5, 0xFF2F6FA8);
+                g.fill(x, y - 4, x + 1, y + 4, 0xFFE0E8F0);
+                g.fill(x - 2, y - 3, x + 3, y - 2, 0xFFE0E8F0);
+                g.fill(x - 3, y + 2, x + 4, y + 3, 0xFFE0E8F0);
+                g.fill(x - 3, y + 1, x - 2, y + 2, 0xFFE0E8F0);
+                g.fill(x + 3, y + 1, x + 4, y + 2, 0xFFE0E8F0);
+            }
             case HVT -> {
                 // the commander himself, seen: a red diamond with a star
                 for (int i = 0; i <= 6; i++) {

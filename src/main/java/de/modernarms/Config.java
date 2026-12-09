@@ -116,6 +116,28 @@ public final class Config {
             .comment("Weather and night: sandstorms (rain over deserts and badlands) push and wear down drones; at night the",
                     "mercenary camps light campfires and their guards walk wider rounds with flashlights")
             .define("weather", true);
+    public static final ModConfigSpec.BooleanValue BASE_LIFE = BUILDER
+            .comment("Life in the base: soldiers left standing in the base keep a day - reveille, falling in, duty at the range and in the",
+                    "motor pool, meals, sleep in the barracks, the change of the watch - with announcements over the loudspeakers")
+            .define("baseLife", true);
+    public static final ModConfigSpec.BooleanValue BASE_RADIO = BUILDER
+            .comment("The loudspeakers on the floodlight masts of the base play music (switch a speaker on and off with a right-click)")
+            .define("baseRadio", true);
+    public static final ModConfigSpec.BooleanValue CACHES = BUILDER
+            .comment("Mercenaries now and then carry a note pointing to a buried weapons cache")
+            .define("caches", true);
+    public static final ModConfigSpec.BooleanValue WORLD_EVENTS = BUILDER
+            .comment("Things happen out in the land: a plane crash, an abandoned jeep, a soldier calling for help")
+            .define("worldEvents", true);
+    public static final ModConfigSpec.IntValue WORLD_EVENT_MINUTES = BUILDER
+            .comment("Average minutes (of play) between two of those")
+            .defineInRange("worldEventMinutes", 25, 5, 240);
+    public static final ModConfigSpec.BooleanValue WRECKS = BUILDER
+            .comment("Wrecks with loot on the sea bed (found by diving)")
+            .define("wrecks", true);
+    public static final ModConfigSpec.BooleanValue TRACES = BUILDER
+            .comment("Animals run from gunfire, birds fly up from the trees")
+            .define("wildlife", true);
     public static final ModConfigSpec.BooleanValue GUIDE = BUILDER
             .comment("The beginner's guide: ten short goals with small rewards, shown in a corner of the screen")
             .define("guide", true);

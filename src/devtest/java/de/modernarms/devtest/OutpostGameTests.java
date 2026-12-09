@@ -239,7 +239,7 @@ public class OutpostGameTests {
      * shorter reach, two guards of its own that are not the player's; a fallen guard is replaced and a destroyed post
      * put up again only after a while; a lost outpost's posts fall silent.
      */
-    @GameTest(template = RANGE, timeoutTicks = 200, batch = "outposts")
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "outpost_defence")
     public static void outpostDefence(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         Outposts.clear(level);
@@ -257,7 +257,12 @@ public class OutpostGameTests {
                 OutpostGarrison.tick(level, Outposts.data(level), now);
                 for (int i = 0; i < 2; i++) {
                     VehicleEntity v = OutpostGarrison.post(level, o, i);
-                    h.assertTrue(v != null, "MG post " + i + " stands");
+                    if (v == null) {
+                        int ii = i;
+                        var near = level.getEntitiesOfClass(VehicleEntity.class, new net.minecraft.world.phys.AABB(BlockPos.containing(OutpostGarrison.postAt(o, ii))).inflate(6));
+                        h.fail("MG post " + i + " stands: state " + o.state + " radio " + level.getBlockState(o.radio()) + " put " + o.postsPut + " missing " + java.util.Arrays.toString(o.postMissing) + " near " + near
+                                + " at " + OutpostGarrison.postAt(o, ii));
+                    }
                     h.assertTrue(level.noCollision(v, v.getBoundingBox().deflate(0.05)), "post " + i + " clear of blocks at " + v.position());
                     h.assertTrue(o.area().contains(v.position()), "post " + i + " inside the outpost");
                     h.assertTrue(level.getBlockState(BlockPos.containing(v.position()).below()).isSolid(), "post " + i + " stands on its platform");

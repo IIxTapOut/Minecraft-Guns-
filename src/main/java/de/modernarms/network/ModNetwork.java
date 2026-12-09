@@ -83,6 +83,8 @@ public final class ModNetwork {
         });
         r.playToClient(de.modernarms.record.RecordPayloads.View.TYPE, de.modernarms.record.RecordPayloads.View.CODEC,
                 (p, ctx) -> de.modernarms.client.RecordScreen.open(p.data()));
+        r.playToClient(de.modernarms.world.Wildlife.Birds.TYPE, de.modernarms.world.Wildlife.Birds.CODEC,
+                (p, ctx) -> de.modernarms.client.TracesClient.birds(p.from()));
         r.playToClient(de.modernarms.record.RecordPayloads.GuideSync.TYPE, de.modernarms.record.RecordPayloads.GuideSync.CODEC,
                 (p, ctx) -> de.modernarms.client.GuideHud.sync(p.data()));
         r.playToClient(de.modernarms.map.Recon.TilePayload.TYPE, de.modernarms.map.Recon.TilePayload.CODEC,

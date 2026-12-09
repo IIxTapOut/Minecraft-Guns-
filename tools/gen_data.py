@@ -1725,6 +1725,15 @@ for key, de, en, tip in [
      'Sandstürme (Regen über Wüste und Tafelberge) treiben Drohnen ab und beschädigen sie; nachts zünden Söldnerlager Lagerfeuer an und die Wachen gehen weitere Runden.'),
     ('atmosphere', 'Wetter-Darstellung', 'Weather effects',
      'Morgennebel, Sandsturm-Dunst mit Staub und Wind, Taschenlampen der Söldner bei Nacht.'),
+    ('baseLife', 'Leben in der Basis', 'Life in the base',
+     'Soldaten, die in der Basis stehen, haben einen Tagesablauf: Wecken, Antreten, Dienst am Schießstand und im Fahrzeugpark, Essen, Schlafen, Wachwechsel – mit Durchsagen.'),
+    ('baseRadio', 'Lautsprecher-Musik', 'Loudspeaker music', 'Die Lautsprecher an den Lichtmasten spielen Musik (Rechtsklick schaltet einen Lautsprecher an und aus).'),
+    ('caches', 'Versteckte Waffenlager', 'Hidden weapons caches', 'Söldner haben manchmal einen Zettel dabei, der zu einer vergrabenen Kiste führt.'),
+    ('worldEvents', 'Ereignisse unterwegs', 'Events out in the land', 'Flugzeugabsturz, verlassener Jeep, Notsignal – mit Funkspruch und Kartenmarke.'),
+    ('worldEventMinutes', 'Minuten zwischen Ereignissen', 'Minutes between events', 'Wie viele Spielminuten im Schnitt zwischen zwei Ereignissen liegen.'),
+    ('wrecks', 'Wracks am Meeresgrund', 'Wrecks on the sea bed', 'Hubschrauber, Patrouillenboote und Container mit Beute – zum Tauchen.'),
+    ('wildlife', 'Tiere und Vögel', 'Animals and birds', 'Tiere fliehen vor Schüssen, Vögel fliegen aus den Bäumen auf.'),
+    ('tracks', 'Spuren', 'Tracks', 'Fußabdrücke und Reifenspuren auf weichem Boden (Sand, Schnee, Schlamm, Erde).'),
     ('armsMode', 'Arme in der Ego-Ansicht', 'First person arms',
      'ALWAYS = beide Arme halten immer die Waffe, HIDE_WHEN_AIMING = beim Zielen nur die Waffe (im Spiel mit K umschalten).'),
 ]:
@@ -1764,6 +1773,13 @@ for code in ('de_de', 'en_us'):
 sounds['radio_call'] = {'subtitle': f'subtitles.{MOD}.radio_call', 'sounds': [{'name': f'{MOD}:soldier/radio_call', 'attenuation_distance': 24}]}
 sounds['radio_short'] = {'subtitle': f'subtitles.{MOD}.radio_call', 'sounds': [{'name': f'{MOD}:soldier/radio_short', 'attenuation_distance': 16}]}
 sounds['radio_alert'] = {'subtitle': f'subtitles.{MOD}.radio_alert', 'sounds': [{'name': f'{MOD}:soldier/radio_alert', 'attenuation_distance': 16}]}
+# the base radio (gen_base_radio.py): the chime of an announcement, the music of the loudspeakers, birds flying up
+sounds['pa_chime'] = {'subtitle': f'subtitles.{MOD}.pa_chime', 'sounds': [{'name': f'{MOD}:fob/pa_chime', 'attenuation_distance': 64}]}
+for i in (1, 2, 3):
+    sounds[f'base_music_{i}'] = {'subtitle': f'subtitles.{MOD}.base_music',
+                                 'sounds': [{'name': f'{MOD}:fob/base_music_{i}', 'stream': True, 'attenuation_distance': 48}]}
+sounds['birds'] = {'subtitle': f'subtitles.{MOD}.birds', 'sounds': [{'name': f'{MOD}:ambient/birds{i}', 'attenuation_distance': 32}
+                                                                     for i in (1, 2, 3)]}
 write(f'assets/{MOD}/sounds.json', sounds)
 ROLES2 = {
     'soldier_role.modernarms.anti_tank': ('Panzerabwehr', 'Anti-Tank'),
@@ -1798,7 +1814,7 @@ MANUAL_IMAGES = {
     'vehicles': [(1, 'leopard_puma'), (5, 'workshop_config')],
     'bases': [(1, 'base_heli')],
     'fob': [(1, 'fob_def_mg'), (6, 'outpost_air'), (10, 'missions'), (14, 'silo_liftoff')],
-    'field': [(2, 'depth_record'), (4, 'depth_commander'), (7, 'depth_night')],
+    'field': [(2, 'depth_record'), (4, 'depth_commander'), (7, 'depth_night'), (9, 'field_meal'), (11, 'field_crash'), (12, 'field_wreck')],
 }
 
 
@@ -2165,7 +2181,20 @@ MANUAL = {
         'Drohnenkamera markieren (bis 24 Blöcke daneben) oder mit der Drohne darüberfliegen. Jeder Punkt deckt die Stellungen ringsum auf.\n'
         'Wetter: An manchen Morgen liegt Nebel bis kurz nach Sonnenaufgang. Regen über Wüste und Tafelbergen ist ein Sandsturm – kaum Sicht, '
         'Drohnen werden abgetrieben und beschädigt.\n'
-        'Nacht: Söldnerlager zünden Lagerfeuer an, die Wachen gehen weitere Runden und tragen Taschenlampen – man sieht sie von weitem, sie dich aber auch.',
+        'Nacht: Söldnerlager zünden Lagerfeuer an, die Wachen gehen weitere Runden und tragen Taschenlampen – man sieht sie von weitem, sie dich aber auch.\n'
+        'Leben in der Basis: Soldaten, die du in der Basis stehen lässt (nicht auf Wache), haben einen Tagesablauf – um sechs Wecken, Antreten am Flaggenmast '
+        'der Unterkunft, vormittags und nachmittags Dienst am Schießstand, an den Werkbänken des Fahrzeugparks oder im Aufenthaltsraum, mittags Essen, ab zehn '
+        'Uhr abends Schlafen in den Stockbetten. Um sechs Uhr morgens und abends ist Wachwechsel: ein freier Soldat übernimmt jeden Posten. Ein Alarm beendet '
+        'alles sofort. Wer sitzt oder schläft, heilt langsam.\n'
+        'Lautsprecher: Steht die Stromversorgung, kommt an jeden zweiten Lichtmast ein Lautsprecher. Durchsagen (Wecken, Essen, Zapfenstreich, Wachwechsel) '
+        'kommen mit Gong und Chatzeile; dazwischen läuft Musik (Rechtsklick schaltet einen Lautsprecher ab, Lautstärke: Regler „Musikblöcke“).\n'
+        'Waffenlager: Ab und zu trägt ein Söldner einen Zettel. Rechtsklick liest ihn – Richtung, Entfernung, Landschaft – und trägt ein Suchgebiet auf der '
+        'Karte ein. Unter dem Steinhaufen neben grober Erde liegt eine Kiste mit einer seltenen Waffe, Aufsatz, Smaragden, oft einem Bauplan.\n'
+        'Ereignisse: Unterwegs meldet der Funk ab und zu einen Flugzeugabsturz (Rauchsäule, Kiste mit rotem Rauch, Plünderer), einen verlassenen Jeep oder ein '
+        'Notsignal (ein abgeschnittener Soldat – Söldner in der Nähe ausschalten, dann schließt er sich dir an). Gelbe Marke auf der Karte; nach einem Tag ist es vorbei.\n'
+        'Tauchen: Tauchmaske (klare Sicht), Sauerstoffflasche (sechs Minuten Luft, füllt sich an der Oberfläche) und Flossen (schnell im Wasser, langsam an Land). '
+        'Auf dem Meeresgrund liegen Wracks – Hubschrauber, Patrouillenboote, Container – mit einer Kiste voller Beute.\n'
+        'Spuren: Fußabdrücke in Sand, Schnee und Schlamm, Reifen- und Kettenspuren auf weichem Boden. Bei Schüssen fliehen Tiere und Vögel fliegen auf.',
         "Guide: new players see ten short goals in the top left – gunsmith table, first gun, base, soldier, vehicle, mission, outpost. "
         "Each goal brings a small reward by radio. Hide it in the service record.\n"
         "Service record (key U): counts mercenaries, headshots, your longest kill, missions, cleared camps, bases taken, villages defended, "
@@ -2179,7 +2208,19 @@ MANUAL = {
         "drone camera (up to 24 blocks off) or fly the drone over it. Each point gives away the sites round it.\n"
         "Weather: some mornings there is fog until a while after sunrise. Rain over deserts and badlands is a sandstorm – hardly any sight, "
         "drones are blown off course and damaged.\n"
-        "Night: mercenary camps light campfires, the guards walk wider rounds and carry flashlights – you see them from far off, but they see you too."),
+        "Night: mercenary camps light campfires, the guards walk wider rounds and carry flashlights – you see them from far off, but they see you too.\n"
+        "Life in the base: soldiers left standing in the base (not on guard) keep a day – reveille at six, falling in at the barracks flag pole, duty at the "
+        "range, the motor pool workbenches or in the day room in the morning and afternoon, lunch at noon, sleep in the bunks from ten at night. At six in "
+        "the morning and evening the watch changes: a free soldier takes over each post. An alarm ends it all at once. Those sitting or sleeping heal slowly.\n"
+        "Loudspeakers: once the power supply stands, every other floodlight mast gets a loudspeaker. Announcements (reveille, lunch, lights out, change of "
+        "the watch) come with a chime and a chat line; in between music plays (right-click switches a speaker off; volume: the 'Jukebox/Note Blocks' slider).\n"
+        "Weapons caches: now and then a mercenary carries a note. Right-click reads it – direction, distance, landscape – and marks a search area on the "
+        "map. Under the cairn beside coarse dirt lies a box with a rare gun, an attachment, emeralds, often a blueprint.\n"
+        "Events: out in the land the radio now and then reports a plane crash (smoke column, a crate with red smoke, scavengers), an abandoned jeep or a "
+        "distress call (a cut-off soldier – take out the mercenaries near him, then he joins you). Yellow mark on the map; after a day it is over.\n"
+        "Diving: diving mask (clear view), oxygen tank (six minutes of air, refills at the surface) and fins (fast in water, slow on land). On the sea bed "
+        "lie wrecks – helicopters, patrol boats, containers – with a box full of loot.\n"
+        "Tracks: footprints in sand, snow and mud, tyre and track marks on soft ground. At shots animals flee and birds fly up."),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -2368,6 +2409,13 @@ shaped('pipe', ['I', 'I', 'I'], {'I': I}, M('pipe'), 6)
 shaped('warning_light', [' G ', 'ODO'], {'G': 'minecraft:glowstone_dust', 'O': 'minecraft:orange_stained_glass',
                                          'D': 'minecraft:redstone'}, M('warning_light'))
 shaped('siren', ['III', 'NRN', ' I '], {'I': I, 'N': 'minecraft:note_block', 'R': 'minecraft:redstone'}, M('siren'))
+shaped('loudspeaker', [' II', 'NRI', ' II'], {'I': I, 'N': 'minecraft:note_block', 'R': 'minecraft:redstone'}, M('loudspeaker'))
+shaped('diving_mask', ['LLL', 'GIG', ' K '], {'L': 'minecraft:leather', 'G': 'minecraft:glass_pane', 'I': I, 'K': 'minecraft:dried_kelp'},
+       M('diving_mask'), group='gear')
+shaped('oxygen_tank', [' N ', 'IBI', 'IGI'], {'N': 'minecraft:iron_nugget', 'I': I, 'B': 'minecraft:bucket', 'G': 'minecraft:gold_ingot'},
+       M('oxygen_tank'), group='gear')
+shaped('swim_fins', ['K K', 'L L', 'D D'], {'K': 'minecraft:dried_kelp', 'L': 'minecraft:leather', 'D': 'minecraft:yellow_dye'},
+       M('swim_fins'), group='gear')
 shaped('chain_link_gate', ['IFI', 'IFI'], {'I': I, 'F': M('chain_link_fence')}, M('chain_link_gate'), 2)
 shaped('vehicle_terminal', ['IGI', 'IRI', 'OOO'], {'I': I, 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
                                                    'O': M('olive_metal')}, M('vehicle_terminal'))
@@ -2379,7 +2427,7 @@ FOB_SIMPLE = ['chain_link_fence', 'chain_link_fence_top', 'hesco_barrier', 'corr
               'olive_metal', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 'plywood', 'situation_board', 'fob_command',
               't_wall', 't_wall_base', 'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier',
               'floodlight', 'generator', 'sliding_gate', 'gate_housing', 'fuel_pump', 'range_target', 'pipe', 'warning_light',
-              'siren', 'outpost_radio']
+              'siren', 'outpost_radio', 'loudspeaker']
 for b in FOB_SIMPLE:
     write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -2403,7 +2451,7 @@ merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
     'chain_link_fence', 'chain_link_fence_top', 'corrugated_metal', 'corrugated_metal_slab', 'corrugated_metal_stairs',
     'olive_metal', 'olive_metal_slab', 'olive_metal_stairs', 'asphalt', 'asphalt_line', 't_wall', 't_wall_base',
     'chain_link_gate', 'vehicle_terminal', 'concrete_plate', 'paving_stones', 'boom_barrier', 'floodlight', 'generator',
-    'sliding_gate', 'gate_housing', 'gate_leaf', 'boom_arm', 'fuel_pump', 'pipe', 'warning_light', 'siren', 'outpost_radio')])
+    'sliding_gate', 'gate_housing', 'gate_leaf', 'boom_arm', 'fuel_pump', 'pipe', 'warning_light', 'siren', 'outpost_radio', 'loudspeaker')])
 merge_tag('data/minecraft/tags/block/mineable/shovel.json', [M('hesco_barrier')])
 merge_tag('data/minecraft/tags/block/mineable/axe.json', [M('plywood'), M('situation_board'), M('fob_command'), M('range_target')])
 merge_tag('data/minecraft/tags/block/slabs.json', [M('corrugated_metal_slab'), M('olive_metal_slab')])
@@ -3070,6 +3118,64 @@ DEPTH = {
                                               'Point reconnoitred (%s of %s) – %s enemy sites round it on the map.'),
     'message.modernarms.weather.drone_storm': ('Sandsturm! Die Drohne wird abgetrieben und beschädigt.', 'Sandstorm! The drone is blown off course and damaged.'),
 }
+
+FIELD2 = {
+    'block.modernarms.loudspeaker': ('Lautsprecher', 'Loudspeaker'),
+    'message.modernarms.loudspeaker.on': ('Lautsprecher an', 'Loudspeaker on'),
+    'message.modernarms.loudspeaker.off': ('Lautsprecher aus', 'Loudspeaker off'),
+    'message.modernarms.pa.prefix': ('[Lautsprecher]', '[Loudspeaker]'),
+    'message.modernarms.pa.reveille': ('Guten Morgen! Wecken – in zwanzig Minuten Antreten am Flaggenmast.', 'Good morning! Reveille – fall in at the flag pole in twenty minutes.'),
+    'message.modernarms.pa.muster': ('Antreten zum Morgenappell am Flaggenmast der Unterkunft!', 'Fall in for morning roll call at the barracks flag pole!'),
+    'message.modernarms.pa.duty': ('Dienstbeginn: Schießstand, Fahrzeugpark, Unterkunft – nach Einteilung.', 'Duty begins: range, motor pool, barracks – as detailed.'),
+    'message.modernarms.pa.meal': ('Mittagessen im Aufenthaltsraum der Unterkunft.', 'Lunch in the barracks day room.'),
+    'message.modernarms.pa.off': ('Dienstschluss. Wer frei hat: Aufenthaltsraum.', 'End of duty. Off duty: day room.'),
+    'message.modernarms.pa.taps': ('Zapfenstreich – Nachtruhe in der Unterkunft.', 'Lights out – everyone to their bunks.'),
+    'message.modernarms.pa.watch': ('Wachwechsel: %s Posten abgelöst.', 'Change of the watch: %s posts relieved.'),
+    'subtitles.modernarms.pa_chime': ('Durchsage-Gong', 'Announcement chime'),
+    'subtitles.modernarms.base_music': ('Musik aus dem Lautsprecher', 'Music from the loudspeaker'),
+    'subtitles.modernarms.birds': ('Vögel fliegen auf', 'Birds fly up'),
+    'entity.modernarms.seat': ('Sitz', 'Seat'),
+    'item.modernarms.cache_note': ('Zerknitterter Zettel', 'Crumpled Note'),
+    'tooltip.modernarms.cache_note': ('Rechtsklick: lesen – führt zu einem vergrabenen Waffenlager', 'Right-click: read – leads to a buried weapons cache'),
+    'message.modernarms.cache.hint': ('„Kiste vergraben unter dem Steinhaufen, ca. %s m %s von hier, %s.“ (gefunden bei %s / %s)',
+                                      '"Box buried under the cairn, about %s m %s of here, %s." (found at %s / %s)'),
+    'message.modernarms.cache.unreadable': ('Der Zettel ist unleserlich.', 'The note cannot be read.'),
+    'message.modernarms.cache.emptied': ('Dieses Versteck ist schon ausgeräumt.', 'This cache has been emptied already.'),
+    'message.modernarms.cache.on_map': ('Suchgebiet auf der Militärkarte eingetragen.', 'Search area marked on the military map.'),
+    'message.modernarms.cache.found': ('Waffenlager gefunden!', 'Weapons cache found!'),
+    'map.modernarms.cache_area': ('Versteck (Suchgebiet)', 'Cache (search area)'),
+    'map.modernarms.event': ('Ereignis', 'Event'),
+    'map.modernarms.wreck': ('Wrack', 'Wreck'),
+    'event.modernarms.crash': ('Flugzeugabsturz', 'Plane crash'),
+    'event.modernarms.jeep': ('Verlassenes Fahrzeug', 'Abandoned vehicle'),
+    'event.modernarms.distress': ('Notsignal', 'Distress call'),
+    'message.modernarms.event.crash': ('Kleinflugzeug abgestürzt, etwa %s m %s von dir – Rauchsäule. Fracht an Bord, Plünderer sind unterwegs.',
+                                       'Light aircraft down about %s m %s of you – smoke column. Cargo on board, scavengers on the way.'),
+    'message.modernarms.event.jeep': ('Aufklärung: verlassener Jeep etwa %s m %s von dir, halb voll getankt.',
+                                      'Recon: abandoned jeep about %s m %s of you, half a tank left.'),
+    'message.modernarms.event.distress': ('Notsignal! Abgeschnittener Soldat etwa %s m %s von dir, Söldner suchen ihn.',
+                                          'Distress call! Cut-off soldier about %s m %s of you, mercenaries searching for him.'),
+    'message.modernarms.event.distress_enemies': ('Erst die Söldner in der Nähe ausschalten!', 'Take out the mercenaries nearby first!'),
+    'message.modernarms.event.distress_saved': ('%s gerettet – er schließt sich dir an.', '%s rescued – he joins you.'),
+    'message.modernarms.event.distress_lost': ('Funkkontakt zum abgeschnittenen Soldaten verloren.', 'Radio contact with the cut-off soldier lost.'),
+    'entity.modernarms.stranded': ('Abgeschnittener Soldat', 'Cut-off Soldier'),
+    'item.modernarms.diving_mask': ('Tauchmaske', 'Diving Mask'),
+    'item.modernarms.oxygen_tank': ('Sauerstoffflasche', 'Oxygen Tank'),
+    'item.modernarms.swim_fins': ('Schwimmflossen', 'Swim Fins'),
+    'tooltip.modernarms.diving_mask': ('Klare Sicht unter Wasser', 'Clear view under water'),
+    'tooltip.modernarms.swim_fins': ('Schnell schwimmen – an Land langsamer', 'Swim fast – slower on land'),
+    'tooltip.modernarms.oxygen_tank': ('Luft: %s:%s Minuten', 'Air: %s:%s minutes'),
+    'tooltip.modernarms.oxygen_tank.use': ('Auf dem Rücken tragen (Brustplatz); füllt sich an der Oberfläche', 'Worn on the back (chest slot); refills at the surface'),
+    'message.modernarms.diving.low': ('Sauerstoff: noch 30 Sekunden!', 'Oxygen: 30 seconds left!'),
+    'message.modernarms.diving.empty': ('Sauerstoffflasche leer!', 'Oxygen tank empty!'),
+    'wreck.modernarms.helicopter': ('Hubschrauberwrack', 'Helicopter wreck'),
+    'wreck.modernarms.boat': ('Patrouillenbootwrack', 'Patrol boat wreck'),
+    'wreck.modernarms.containers': ('Versunkene Container', 'Sunken containers'),
+    'message.modernarms.wreck.found': ('Wrack entdeckt: %s – auf der Karte eingetragen.', 'Wreck found: %s – marked on the map.'),
+    'record.modernarms.stat.caches': ('Waffenlager gefunden', 'Caches found'),
+    'record.modernarms.stat.wrecks': ('Wracks geplündert', 'Wrecks looted'),
+    'record.modernarms.stat.events': ('Ereignisse erledigt', 'Events handled'),
+}
 for sid, de, en, hde, hen in GUIDE_STEPS:
     DEPTH[f'guide.modernarms.{sid}'] = (de, en)
     DEPTH[f'guide.modernarms.{sid}.hint'] = (hde, hen)
@@ -3131,5 +3237,7 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in OUTPOSTS.items():
         L[k] = de if code == 'de_de' else en
     for k, (de, en) in DEPTH.items():
+        L[k] = de if code == 'de_de' else en
+    for k, (de, en) in FIELD2.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

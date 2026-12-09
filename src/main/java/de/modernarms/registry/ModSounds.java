@@ -70,6 +70,13 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_SHORT = reg("radio_short");
     public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_ALERT = reg("radio_alert");
     public static final DeferredHolder<SoundEvent, SoundEvent> SIREN = reg("siren");
+    /** The chime before an announcement over the loudspeakers. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PA_CHIME = reg("pa_chime");
+    /** The base's music, track by track (streamed). */
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> BASE_MUSIC = java.util.List.of(
+            reg("base_music_1"), reg("base_music_2"), reg("base_music_3"));
+    /** Birds flying up from the trees at a shot. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> BIRDS = reg("birds");
     public static final DeferredHolder<SoundEvent, SoundEvent> HELI_START = reg("heli_start");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHAIN_GUN = reg("chain_gun");
     public static final DeferredHolder<SoundEvent, SoundEvent> HELI_ROCKET = reg("heli_rocket");

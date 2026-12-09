@@ -26,6 +26,7 @@ public class RecordScreen extends Screen {
             {ServiceRecord.KILLS, ""}, {ServiceRecord.MONSTERS, ""}, {ServiceRecord.HEADSHOTS, ""}, {ServiceRecord.LONGEST, "m"},
             {ServiceRecord.MISSIONS, ""}, {ServiceRecord.CAMPS, ""}, {ServiceRecord.BASES, ""}, {ServiceRecord.VILLAGES, ""},
             {ServiceRecord.ATTACKS, ""}, {ServiceRecord.COMMANDERS, ""}, {ServiceRecord.RECON, ""},
+            {ServiceRecord.CACHES, ""}, {ServiceRecord.WRECKS, ""}, {ServiceRecord.EVENTS, ""},
             {ServiceRecord.FOOT, "km"}, {ServiceRecord.ROAD, "km"}, {ServiceRecord.AIR, "km"}};
     private final CompoundTag data;
     private final Set<String> earned = new HashSet<>();

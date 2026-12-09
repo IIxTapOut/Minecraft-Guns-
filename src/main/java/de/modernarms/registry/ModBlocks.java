@@ -142,6 +142,10 @@ public final class ModBlocks {
     public static final DeferredBlock<de.modernarms.fob.SirenBlock> SIREN = REGISTER.registerBlock("siren",
             de.modernarms.fob.SirenBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)
                     .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    /** Loudspeaker: announcements and music of the base. */
+    public static final DeferredBlock<de.modernarms.fob.LoudspeakerBlock> LOUDSPEAKER = REGISTER.registerBlock("loudspeaker",
+            de.modernarms.fob.LoudspeakerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<de.modernarms.fob.FobCommandBlock> FOB_COMMAND = REGISTER.registerBlock("fob_command",
             de.modernarms.fob.FobCommandBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(2.5f)
                     .sound(SoundType.WOOD).noOcclusion());
@@ -155,6 +159,10 @@ public final class ModBlocks {
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.explosive.AtMineBlockEntity>> AT_MINE_BE =
             BLOCK_ENTITIES.register("at_mine", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.explosive.AtMineBlockEntity::new, AT_MINE.get()).build(null));
+
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.fob.LoudspeakerBlockEntity>> LOUDSPEAKER_BE =
+            BLOCK_ENTITIES.register("loudspeaker", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.fob.LoudspeakerBlockEntity::new, LOUDSPEAKER.get()).build(null));
 
     public static final DeferredBlock<de.modernarms.supply.SupplyCrateBlock> SUPPLY_CRATE = REGISTER.registerBlock("supply_crate",
             de.modernarms.supply.SupplyCrateBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)

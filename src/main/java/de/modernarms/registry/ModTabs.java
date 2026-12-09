@@ -45,6 +45,9 @@ public final class ModTabs {
                 out.accept(ModItems.FIELD_MANUAL);
                 out.accept(ModItems.GHILLIE_SUIT);
                 out.accept(ModItems.PARACHUTE);
+                out.accept(ModItems.DIVING_MASK);
+                out.accept(ModItems.OXYGEN_TANK);
+                out.accept(ModItems.SWIM_FINS);
                 out.accept(ModItems.BACKPACK);
                 out.accept(ModItems.BANDAGE);
                 out.accept(ModItems.MEDKIT);

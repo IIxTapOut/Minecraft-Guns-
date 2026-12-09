@@ -984,6 +984,62 @@ gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordina
   ![Söldnerlager bei Nacht](docs/img/depth_night.png) ![Morgennebel](docs/img/depth_fog.png)
   ![Sandsturm](docs/img/depth_sandstorm.png)
 
+## Unterwegs und in der Basis: Waffenlager, Ereignisse, Tauchen, Basisleben, Spuren
+* **Versteckte Waffenlager:** Ein Söldner, den ein Spieler ausschaltet, hat ab und zu (8 %) einen **zerknitterten
+  Zettel** dabei. Rechtsklick liest ihn: *„Kiste vergraben unter dem Steinhaufen, ca. 250 m nordöstlich von hier,
+  Savanne“* – dazu die Stelle, an der er gefunden wurde. Gelesen, steht ein **Suchgebiet** (40 Blöcke) auf der Karte.
+  Wer hinkommt, findet einen Steinhaufen neben grober Erde; darunter liegt eine Kiste mit einer **seltenen Waffe**
+  (Gewehr, Scharfschützen- oder Maschinengewehr, voll, mit Munition), einem Aufsatz, Smaragden, oft einem Bauplan und
+  Granaten. Den Zettel kann man weitergeben.
+* **Ereignisse unterwegs** (im Schnitt alle 25 Spielminuten, `worldEventMinutes`, nie in der Basis): Der Funk meldet,
+  150–300 Blöcke vom Spieler entfernt, eines von dreien – gelbe Marke mit Ausrufezeichen auf der Karte:
+  * **Flugzeugabsturz:** Wrack aus Rumpf, Flügel und Leitwerk, ein brennender Motor mit hoher **Rauchsäule**, eine
+    Kiste mit rotem Rauch (seltene Waffe, Verbände, Smaragde, Fallschirm). Oft sind schon Plünderer unterwegs.
+  * **Verlassener Jeep:** zur Hälfte getankt, etwas mitgenommen – wer einsteigt, hat ihn.
+  * **Notsignal:** Ein abgeschnittener Soldat liegt in Deckung, drei Söldner suchen ihn. Wer zu ihm kommt (und die
+    Söldner in 16 Blöcken ausgeschaltet hat), **gewinnt ihn für seinen Trupp**.
+  Wer einen Tag lang nicht hingeht, verpasst es. Jedes erledigte Ereignis zählt im Dienstbuch.
+* **Tauchen:** **Tauchmaske** (klare Sicht unter Wasser), **Sauerstoffflasche** (auf dem Rücken: sechs Minuten Luft,
+  Anzeige als Balken, füllt sich an der Oberfläche in etwa einer Minute wieder) und **Schwimmflossen** (viel schneller
+  im Wasser, an Land langsamer).
+  * **Wracks:** Wer auf dem Meer unterwegs ist, findet mit etwas Glück ein Wrack auf dem Grund – einen **abgestürzten
+    Hubschrauber**, ein **Patrouillenboot** oder **versunkene Container** – mit einer Kiste voller Beute (Waffen, Gold,
+    Smaragde, manchmal eine Sauerstoffflasche). Nie zwei im Umkreis von 400 Blöcken; gefunden, steht es als Anker auf
+    der Karte.
+* **Leben in der Basis:** Soldaten, die du in der Basis stehen lässt (nicht auf Wache, nicht verwundet), haben einen
+  **Tagesablauf**:
+
+  | Uhrzeit | Was |
+  |---|---|
+  | 6:00 | Wecken |
+  | 6:20–7:10 | Antreten in drei Reihen am Flaggenmast der Unterkunft |
+  | Vormittag, Nachmittag | Dienst nach Einteilung: an den Bahnen des **Schießstands** (Übungsschüsse auf die Scheiben, ohne Munition), an den **Werkbänken des Fahrzeugparks** oder im **Aufenthaltsraum** – täglich wechselnd |
+  | 11:30–13:00 | Mittagessen im Aufenthaltsraum (sie setzen sich an die Tische) |
+  | 17:00–22:00 | Dienstschluss: Aufenthaltsraum |
+  | ab 22:00 | Nachtruhe in den Stockbetten |
+
+  Um **6 und 18 Uhr ist Wachwechsel**: Für jeden Wachposten übernimmt ein freier Soldat desselben Kommandeurs, die
+  alte Wache hat frei. Wer sitzt oder schläft, heilt langsam. Die Stahltüren der Unterkunft öffnen sich, solange
+  Soldaten hinein- oder hinausgehen. Ein **Alarm** oder ein Gefecht beendet alles sofort. Wo kein Bett, Platz oder
+  Werkbank frei ist, wartet der Soldat an seinem Platz.
+* **Lautsprecher:** Steht die Stromversorgung, kommt an **jeden zweiten Lichtmast** ein Lautsprecher (unter die
+  Lampe). **Durchsagen** – Wecken, Antreten, Dienstbeginn, Mittagessen, Dienstschluss, Zapfenstreich, Wachwechsel –
+  kommen mit einem **Gong** vom nächsten Lautsprecher und als Zeile im Chat für alle in der Basis. Dazwischen spielen die
+  Lautsprecher **Musik** (drei Stücke: ein Marsch, ein Rockstück, ein Abendlied mit Gitarre und Mundharmonika;
+  Lautstärke über den Regler „Musikblöcke“). Rechtsklick schaltet einen Lautsprecher an und aus; man kann auch eigene
+  bauen.
+* **Spuren:** **Fußabdrücke** von Spielern, Soldaten und Söldnern in Sand, Schnee und Schlamm, **Reifen- und
+  Kettenspuren** von Fahrzeugen auf weichem Boden und Erde; sie verblassen nach ein bis zwei Minuten. Bei **Schüssen**
+  laufen Tiere in der Nähe davon, und aus den Baumkronen ringsum **fliegen Vögel auf** (mit Flügelschlagen).
+* Abschaltbar: `caches`, `worldEvents` / `worldEventMinutes`, `wrecks`, `baseLife`, `baseRadio`, `wildlife` und
+  clientseitig `tracks`.
+
+  ![Antreten am Flaggenmast](docs/img/field_muster.png) ![Mittagessen im Aufenthaltsraum](docs/img/field_meal.png)
+  ![Übungsschießen](docs/img/field_range.png) ![Lautsprecher mit Durchsage](docs/img/field_speaker.png)
+  ![Flugzeugabsturz](docs/img/field_crash.png) ![Waffenlager mit Zettel](docs/img/field_cache.png)
+  ![Spuren im Sand](docs/img/field_tracks.png) ![Vögel fliegen auf](docs/img/field_birds.png)
+  ![Wrack unter Wasser](docs/img/field_wreck.png) ![Karte: Suchgebiet, Ereignis, Wrack](docs/img/field_map.png)
+
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
 halten Abstand zu Dörfern.
@@ -1731,6 +1787,12 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
 * `commanders` / `commanderDays`: Söldner-Kommandeure und wie viele Tage im Schnitt dazwischen liegen (Standard an, 4)
 * `guide`: der Einsteiger-Leitfaden oben links (Standard an)
 * `weather`: Sandstürme behindern Drohnen, nachts Lagerfeuer und weitere Runden der Söldner (Standard an)
+* `caches`: Zettel führen zu vergrabenen Waffenlagern (Standard an)
+* `worldEvents` / `worldEventMinutes`: Ereignisse unterwegs und wie viele Minuten im Schnitt dazwischen liegen (Standard an, 25)
+* `wrecks`: Wracks mit Beute auf dem Meeresgrund (Standard an)
+* `baseLife`: Tagesablauf der Soldaten in der Basis mit Durchsagen und Wachwechsel (Standard an)
+* `baseRadio`: Lautsprecher an den Lichtmasten mit Musik (Standard an)
+* `wildlife`: Tiere fliehen vor Schüssen, Vögel fliegen auf (Standard an)
 
 Die Militärstrukturen lassen sich per Datapack abschalten (eigene `worldgen/structure_set/*.json` mit
 leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).
@@ -1738,6 +1800,7 @@ leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).
 `config/modernarms-client.toml`:
 * `armsMode`: `HIDE_WHEN_AIMING` (beim Zielen nur die Waffe, Standard) oder `ALWAYS` (Arme immer sichtbar)
 * `atmosphere`: Morgennebel, Sandsturm-Optik und die Taschenlampen der Söldner (Standard an)
+* `tracks`: Fußabdrücke und Reifenspuren (Standard an)
 
 ## Fortschritte
 Ein eigener Tab „Modern Arms“: Waffenwerkbank → erste Waffe → Bauplan → Sturmgewehr → Barrett,
@@ -1819,7 +1882,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 232 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 238 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1858,4 +1921,6 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   die neuen Aufträge (Konvoi am Tor, unterwegs, Hinterhalt; Abwurf aus dem Hubschrauber; die erste Welle am Dorf),
   ein neues Söldnerlager und das Feldhandbuch mit Bildern, `-Pscene=depth` Leitfaden und verbündetes Dorf mit Miliz,
   das Dienstbuch, einen Kommandeur mit Leibwache, die Karte mit Kommandeur-Kreis und Aufklärungspunkt, ein Söldnerlager
-  bei Nacht, Morgennebel und einen Sandsturm.
+  bei Nacht, Morgennebel und einen Sandsturm, `-Pscene=field` den Tagesablauf in der Basis (Antreten, Essen, Schießstand,
+  Stockbetten), einen Lautsprecher mit Durchsage, einen Flugzeugabsturz, ein Waffenlager, Spuren im Sand, auffliegende
+  Vögel, ein Wrack unter Wasser und die Karte.

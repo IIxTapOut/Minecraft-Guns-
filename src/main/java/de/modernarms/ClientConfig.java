@@ -23,6 +23,9 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue ATMOSPHERE = B
             .comment("Morning fog, the look of sandstorms (sandy haze, blowing dust, wind) and the mercenaries' flashlights at night")
             .define("atmosphere", true);
+    public static final ModConfigSpec.BooleanValue TRACKS = B
+            .comment("Footprints and tyre tracks on soft ground (sand, snow, mud, earth)")
+            .define("tracks", true);
     public static final ModConfigSpec SPEC = B.build();
 
     private ClientConfig() {}
@@ -38,6 +41,14 @@ public final class ClientConfig {
     public static boolean atmosphere() {
         try {
             return ATMOSPHERE.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
+    }
+
+    public static boolean tracks() {
+        try {
+            return TRACKS.get();
         } catch (IllegalStateException notLoaded) {
             return true;
         }
