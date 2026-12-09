@@ -3242,6 +3242,304 @@ public final class DevAutoTest {
         });
     }
 
+    /**
+     * The finish: the situation table's tabs (build, situation with the plan, guard, depot), the new missions (offers,
+     * the convoy on its way and its ambush, the airdrop from a helicopter, the village waves), a new mercenary camp,
+     * radio calls, and the field manual with pictures.
+     */
+    private static void polishScenes() {
+        BlockPos[] at = new BlockPos[4];
+        step(20, mc -> {
+            mc.options.renderDistance().set(10);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            sp.teleportTo(lvl, 0.5, y, 0.5, 0f, 10f);
+            de.modernarms.fob.FobManager.plannerUsed(sp, false);
+        }));
+        step(60, mc -> server(mc, sp -> de.modernarms.fob.FobManager.plannerUsed(sp, false)));
+        waitFob("founding", 60);
+        // a few buildings, so the plan has something to show
+        for (String b : new String[]{"motor_pool_1", "barracks_1", "depot_1", "medical_1"}) {
+            step(5, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                BlockPos table = de.modernarms.fob.FobManager.world(lvl, 113, 0, 49);
+                BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 110, 0, 49);
+                sp.teleportTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+                de.modernarms.fob.FobManager.buildRequested(sp, table, b);
+            }));
+            waitFob(b, 40);
+        }
+        // stock in the depot, guards posted
+        step(10, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var depot = de.modernarms.fob.FobRepair.depot(lvl);
+            LOG.info("polish: depot containers {}", depot.size());
+            net.minecraft.world.item.Item[] stock = {net.minecraft.world.item.Items.COBBLESTONE, net.minecraft.world.item.Items.IRON_INGOT,
+                    net.minecraft.world.item.Items.OAK_PLANKS, net.minecraft.world.item.Items.GLASS, net.minecraft.world.item.Items.REDSTONE,
+                    net.minecraft.world.item.Items.GREEN_WOOL, net.minecraft.world.item.Items.SAND, net.minecraft.world.item.Items.GUNPOWDER};
+            int k = 0;
+            for (var c : depot)
+                for (int i = 0; i < Math.min(6, c.getContainerSize()); i++, k++)
+                    c.setItem(i, new ItemStack(stock[k % stock.length], 64));
+            sp.setGameMode(GameType.SURVIVAL);
+        }));
+        // the table, tab by tab
+        String[] tabs = {"build", "situation", "guard", "depot"};
+        int[] idx = {0, 1, 2, 4};
+        for (int i = 0; i < tabs.length; i++) {
+            int t = idx[i];
+            String name = tabs[i];
+            step(5, mc -> {
+                mc.options.hideGui = false;
+                de.modernarms.client.FobScreen.lastTab = t;
+                server(mc, sp -> {
+                    ServerLevel lvl = sp.serverLevel();
+                    BlockPos table = de.modernarms.fob.FobManager.world(lvl, 113, 0, 49);
+                    BlockPos stand = de.modernarms.fob.FobManager.world(lvl, 110, 0, 49);
+                    look(sp, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, table.getX() + 0.5, table.getY() + 0.5, table.getZ() + 0.5);
+                    de.modernarms.fob.FobManager.openMenu(sp, table);
+                });
+            });
+            clean(30, "table_" + name);
+        }
+        // the new missions on offer
+        step(5, mc -> {
+            mc.setScreen(null);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                var d = de.modernarms.fob.Missions.data(lvl);
+                d.offers.clear();
+                d.active = null;
+                // the test world's base stands on a raised platform: the convoy sets off on the flat land in front of it
+                BlockPos gate = de.modernarms.fob.FobManager.world(lvl, 95, 0, -12).offset(0, 0, -60);
+                gate = lvl.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gate);
+                var types = new de.modernarms.fob.Missions.Type[]{de.modernarms.fob.Missions.Type.CONVOY, de.modernarms.fob.Missions.Type.AIRDROP,
+                        de.modernarms.fob.Missions.Type.VILLAGE, de.modernarms.fob.Missions.Type.CAMP};
+                BlockPos[] targets = {gate.offset(0, 0, -170), gate.offset(260, 0, -300), gate.offset(-210, 0, -120), gate.offset(150, 0, 160)};
+                for (int i = 0; i < types.length; i++) {
+                    var m = new de.modernarms.fob.Missions.Mission();
+                    m.type = types[i];
+                    m.target = targets[i];
+                    m.squad = 4 + i;
+                    m.emeralds = 16 + 4 * i;
+                    m.blueprint = i == 3;
+                    if (types[i] == de.modernarms.fob.Missions.Type.CONVOY) {
+                        m.from = gate;
+                        m.place = "village";
+                    }
+                    if (types[i] == de.modernarms.fob.Missions.Type.VILLAGE) m.place = "village";
+                    d.offers.add(m);
+                }
+                at[0] = gate;
+                at[1] = targets[0];
+                at[2] = targets[2];
+                BlockPos table = de.modernarms.fob.FobManager.world(lvl, 113, 0, 49);
+                de.modernarms.fob.FobManager.openMenu(sp, table);
+            });
+        });
+        step(10, mc -> {
+            var screen = mc.screen instanceof de.modernarms.client.FobScreen ? mc.screen : null;
+            if (screen != null) {
+                // the missions tab
+                for (var w : screen.children())
+                    if (w instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().startsWith(
+                            net.minecraft.client.resources.language.I18n.get("screen.modernarms.fob.tab.missions"))) b.onPress();
+            }
+        });
+        clean(30, "missions_new");
+        // the convoy: taken on, at the gate, on its way with an escort
+        step(5, mc -> {
+            mc.setScreen(null);
+            server(mc, sp -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                de.modernarms.fob.Missions.accept(sp, 0);
+                look(sp, at[0].getX() + 14.5, at[0].getY() + 6, at[0].getZ() - 22.5, at[0].getX() + 0.5, at[0].getY() + 1, at[0].getZ() - 4.5);
+            });
+        });
+        clean(60, "convoy_1start");
+        for (int k = 0; k < 14; k++)
+            step(25, mc -> server(mc, sp -> {
+                var m = de.modernarms.fob.Missions.data(sp.serverLevel()).active;
+                if (m == null || m.trucks.isEmpty()) return;
+                var lead = sp.serverLevel().getEntity(m.trucks.getFirst());
+                if (lead != null) look(sp, lead.getX() + 12, lead.getY() + 7, lead.getZ() + 14, lead.getX(), lead.getY() + 1, lead.getZ());
+            }));
+        clean(10, "convoy_2drive");
+        step(5, mc -> server(mc, sp -> {
+            var m = de.modernarms.fob.Missions.data(sp.serverLevel()).active;
+            if (m == null) return;
+            for (int i = 0; i < m.leg.length; i++) m.leg[i] = Math.max(m.leg[i], 5);
+            LOG.info("polish: convoy legs {}, trucks {}", java.util.Arrays.toString(m.leg), m.trucks.size());
+        }));
+        step(45, mc -> server(mc, sp -> {
+            var m = de.modernarms.fob.Missions.data(sp.serverLevel()).active;
+            LOG.info("polish: ambushed {}, mercs {}", m == null ? null : m.ambushed, m == null ? 0 : m.members.size());
+            if (m == null || m.trucks.isEmpty()) return;
+            var lead = sp.serverLevel().getEntity(m.trucks.getFirst());
+            if (lead != null) look(sp, lead.getX() - 16, lead.getY() + 9, lead.getZ() + 6, lead.getX() + 10, lead.getY(), lead.getZ() - 14);
+        }));
+        clean(40, "convoy_3ambush");
+        step(5, mc -> {
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                var d = de.modernarms.fob.Missions.data(lvl);
+                var m = d.active;
+                if (m != null) {
+                    for (var id : m.members) if (lvl.getEntity(id) != null) lvl.getEntity(id).discard();
+                    for (var id : m.trucks) if (lvl.getEntity(id) != null) lvl.getEntity(id).ejectPassengers();
+                    for (var id : m.trucks) if (lvl.getEntity(id) != null) lvl.getEntity(id).discard();
+                    for (var id : m.crew) if (lvl.getEntity(id) != null) lvl.getEntity(id).discard();
+                }
+                d.active = null;
+            });
+        });
+        // the airdrop: a helicopter over the cut-off patrol, a package on its way down
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var d = de.modernarms.fob.Missions.data(lvl);
+            BlockPos zone = at[0].offset(-120, 0, -60);
+            zone = lvl.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, zone);
+            var m = new de.modernarms.fob.Missions.Mission();
+            m.type = de.modernarms.fob.Missions.Type.AIRDROP;
+            m.target = zone;
+            m.squad = 3;
+            m.emeralds = 15;
+            m.player = sp.getUUID();
+            m.deadline = lvl.getGameTime() + 48000;
+            d.active = m;
+            at[3] = zone;
+            sp.getInventory().setItem(0, new ItemStack(de.modernarms.registry.ModItems.SUPPLY_BUNDLE.get(), 3));
+            sp.getInventory().selected = 0;
+            sp.teleportTo(zone.getX() + 30.5, zone.getY() + 6, zone.getZ() + 20.5);
+        }));
+        // a package out of a helicopter passing over (as the package item does from an aircraft)
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var e = de.modernarms.registry.ModEntities.SUPPLY_DROP.get().create(lvl);
+            e.moveTo(at[3].getX() + 3.5, at[3].getY() + 30, at[3].getZ() + 2.5, 0, 0);
+            e.setMission(true);
+            lvl.addFreshEntity(e);
+            de.modernarms.fob.Missions.packageDropped(lvl);
+            LOG.info("polish: package dropped, patrol {}",
+                    de.modernarms.fob.Missions.data(lvl).active == null ? -1 : de.modernarms.fob.Missions.data(lvl).active.crew.size());
+            look(sp, at[3].getX() + 22.5, at[3].getY() + 9, at[3].getZ() + 18.5, at[3].getX() + 2, at[3].getY() + 16, at[3].getZ() + 2);
+        }));
+        clean(30, "airdrop_1drop");
+        step(80, mc -> server(mc, sp -> look(sp, at[3].getX() + 14.5, at[3].getY() + 5, at[3].getZ() + 12.5, at[3].getX(), at[3].getY(), at[3].getZ())));
+        clean(100, "airdrop_2patrol");
+        step(5, mc -> {
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                var d = de.modernarms.fob.Missions.data(lvl);
+                var m = d.active;
+                if (m != null) {
+                    for (var id : m.members) if (lvl.getEntity(id) != null) lvl.getEntity(id).discard();
+                    for (var id : m.crew) if (lvl.getEntity(id) != null) lvl.getEntity(id).discard();
+                }
+                d.active = null;
+                for (var v : lvl.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(at[3]).inflate(60)))
+                    v.discard();
+            });
+        });
+        // the village: villagers, the time runs out, the first wave
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos v = lvl.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at[2]);
+            at[2] = v;
+            for (int i = 0; i < 6; i++) {
+                var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(lvl);
+                villager.moveTo(v.getX() + i * 2, v.getY(), v.getZ() + (i % 2) * 3, 0, 0);
+                lvl.addFreshEntity(villager);
+            }
+            var m = new de.modernarms.fob.Missions.Mission();
+            m.type = de.modernarms.fob.Missions.Type.VILLAGE;
+            m.target = v;
+            m.squad = 4;
+            m.emeralds = 18;
+            m.place = "village";
+            m.player = sp.getUUID();
+            m.deadline = lvl.getGameTime() + 48000;
+            m.arrival = lvl.getGameTime() + 60;
+            de.modernarms.fob.Missions.data(lvl).active = m;
+            look(sp, v.getX() - 14.5, v.getY() + 6, v.getZ() + 16.5, v.getX() + 4, v.getY() + 1, v.getZ());
+        }));
+        step(140, mc -> server(mc, sp -> {
+            var m = de.modernarms.fob.Missions.data(sp.serverLevel()).active;
+            LOG.info("polish: village wave {}, mercs {}", m == null ? -1 : m.wave, m == null ? 0 : m.members.size());
+            if (m != null && !m.members.isEmpty() && sp.serverLevel().getEntity(m.members.getFirst()) instanceof net.minecraft.world.entity.Entity e)
+                look(sp, e.getX() + 10, e.getY() + 5, e.getZ() + 10, e.getX(), e.getY() + 1, e.getZ());
+        }));
+        clean(30, "village_wave");
+        step(5, mc -> {
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                var d = de.modernarms.fob.Missions.data(lvl);
+                if (d.active != null) for (var id : d.active.members) if (lvl.getEntity(id) != null) lvl.getEntity(id).discard();
+                d.active = null;
+                for (var r : java.util.List.copyOf(de.modernarms.entity.MercenaryRaids.active())) r.bar.removeAllPlayers();
+            });
+        });
+        // a new mercenary camp: reported, then put up where nobody watches
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var camps = de.modernarms.entity.MercenaryCamps.get(lvl);
+            var c = de.modernarms.entity.MercenaryCamps.plan(lvl, camps);
+            LOG.info("polish: camp planned at {}", c == null ? null : c.site);
+            var near = new de.modernarms.entity.MercenaryCamps.Camp();
+            near.site = at[0].offset(160, 0, -200);
+            camps.camps.add(near);
+            sp.teleportTo(near.site.getX() + 90.5, sp.getY(), near.site.getZ() + 0.5);
+            at[3] = near.site;
+        }));
+        step(60, mc -> server(mc, sp -> {
+            var camps = de.modernarms.entity.MercenaryCamps.get(sp.serverLevel());
+            var near = camps.camps.getLast();
+            LOG.info("polish: camp built {}", de.modernarms.entity.MercenaryCamps.build(sp.serverLevel(), near));
+            BlockPos m = near.mid != null ? near.mid : near.site;
+            look(sp, m.getX() + 28.5, m.getY() + 14, m.getZ() + 26.5, m.getX(), m.getY() + 1, m.getZ());
+        }));
+        clean(60, "newcamp");
+        // the map with the reported camp
+        step(5, mc -> {
+            mc.gui.getChat().clearMessages(false);
+            mc.setScreen(new de.modernarms.client.map.MilitaryMapScreen());
+        });
+        clean(40, "newcamp_map");
+        // the field manual with pictures
+        step(5, mc -> {
+            mc.setScreen(null);
+            de.modernarms.client.ManualScreen.open();
+        });
+        for (String c : new String[]{"fob", "vehicles", "workshop"}) {
+            int ci = java.util.Arrays.asList(de.modernarms.item.FieldManualItem.CHAPTERS).indexOf(c);
+            step(8, mc -> ((de.modernarms.client.ManualScreen) mc.screen).openChapter(ci));
+            step(8, mc -> shot(mc, "manual_pic_" + c));
+        }
+        step(10, mc -> {
+            mc.setScreen(null);
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void flareScenes() {
         step(20, mc -> {
             mc.options.hideGui = true;
@@ -6276,6 +6574,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("missions")) {
             missionScenes();
+            return;
+        }
+        if (SCENE.equals("polish")) {
+            polishScenes();
             return;
         }
         if (SCENE.equals("flares")) {

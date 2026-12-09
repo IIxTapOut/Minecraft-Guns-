@@ -5,6 +5,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
+    /** Difficulty presets: they set the values marked [preset] below; CUSTOM leaves every value as it is. */
+    public enum Preset { CUSTOM, RELAXED, NORMAL, HARD }
+
+    public static final ModConfigSpec.EnumValue<Preset> PRESET = BUILDER
+            .comment("Difficulty preset: RELAXED, NORMAL or HARD set the values marked [preset] (mercenary damage, raids, base attacks,",
+                    "new camps, airdrops, soldiers); CUSTOM leaves them as they are set below")
+            .defineEnum("difficultyPreset", Preset.CUSTOM);
+
     public static final ModConfigSpec.DoubleValue DAMAGE_MULTIPLIER = BUILDER
             .comment("Global multiplier for all bullet damage (1.0 = default balance)")
             .defineInRange("damageMultiplier", 1.0, 0.0, 10.0);
@@ -30,7 +38,7 @@ public final class Config {
                     "(blocks in the tag modernarms:bulletproof and blocks with contents such as chests are never touched)")
             .defineEnum("terrainDamage", de.modernarms.world.TerrainDamage.Mode.FULL);
     public static final ModConfigSpec.DoubleValue MERCENARY_DAMAGE = BUILDER
-            .comment("Damage multiplier for guns fired by mercenaries (they aim worse than players, this keeps them fair)")
+            .comment("[preset] " + "Damage multiplier for guns fired by mercenaries (they aim worse than players, this keeps them fair)")
             .defineInRange("mercenaryDamageMultiplier", 0.6, 0.0, 5.0);
     public static final ModConfigSpec.BooleanValue MERCENARY_SPAWNS = BUILDER
             .comment("Armed mercenaries spawn naturally in the overworld")
@@ -43,24 +51,24 @@ public final class Config {
             .defineInRange("noiseRangeMultiplier", 1.0, 0.0, 4.0);
 
     public static final ModConfigSpec.BooleanValue BLEEDING = BUILDER
-            .comment("Players hit by bullets or shrapnel can start bleeding (stopped by bandages and medkits)")
+            .comment("[preset] " + "Players hit by bullets or shrapnel can start bleeding (stopped by bandages and medkits)")
             .define("bleeding", true);
 
     public static final ModConfigSpec.BooleanValue MERCENARY_RAIDS = BUILDER
             .comment("Squads of mercenaries now and then attack the village a player is staying in")
             .define("mercenaryRaids", true);
     public static final ModConfigSpec.DoubleValue RAID_CHANCE = BUILDER
-            .comment("Chance per 30 seconds spent in a village that a raid starts (at most one per player every 3 days)")
+            .comment("[preset] " + "Chance per 30 seconds spent in a village that a raid starts (at most one per player every 3 days)")
             .defineInRange("raidChance", 0.04, 0.0, 1.0);
 
     public static final ModConfigSpec.BooleanValue BASE_ATTACKS = BUILDER
             .comment("Mercenaries now and then attack your base (only while you are there)")
             .define("baseAttacks", true);
     public static final ModConfigSpec.IntValue BASE_ATTACK_DAYS = BUILDER
-            .comment("Average in-game days between two attacks on the base")
+            .comment("[preset] " + "Average in-game days between two attacks on the base")
             .defineInRange("baseAttackDays", 3, 1, 30);
     public static final ModConfigSpec.EnumValue<de.modernarms.fob.FobAttacks.Intensity> BASE_ATTACK_STRENGTH = BUILDER
-            .comment("How strong the attacks on the base are: LIGHT = fewer men, vehicles only for a big base,",
+            .comment("[preset] " + "How strong the attacks on the base are: LIGHT = fewer men, vehicles only for a big base,",
                     "NORMAL, HEAVY = more men and vehicles sooner, EXTREME = a lot of both (they still grow with the base)")
             .defineEnum("baseAttackStrength", de.modernarms.fob.FobAttacks.Intensity.NORMAL);
     public static final ModConfigSpec.BooleanValue BASE_NO_MONSTERS = BUILDER
@@ -102,7 +110,7 @@ public final class Config {
             .comment("Mercenaries slowly set up new camps out in the land, away from the base and the outposts (they do not attack from there)")
             .define("newCamps", true);
     public static final ModConfigSpec.IntValue NEW_CAMP_DAYS = BUILDER
-            .comment("Average in-game days between two new mercenary camps")
+            .comment("[preset] " + "Average in-game days between two new mercenary camps")
             .defineInRange("newCampDays", 3, 1, 30);
     public static final ModConfigSpec.BooleanValue OUTPOST_DEFENSE = BUILDER
             .comment("Outposts have two MG posts and two guards of their own")
@@ -112,14 +120,14 @@ public final class Config {
             .comment("A supply crate is airdropped near each player every few in-game days")
             .define("supplyDrops", true);
     public static final ModConfigSpec.IntValue SUPPLY_DROP_DAYS = BUILDER
-            .comment("Average in-game days between airdrops for a player")
+            .comment("[preset] " + "Average in-game days between airdrops for a player")
             .defineInRange("supplyDropDays", 2, 1, 30);
 
     public static final ModConfigSpec.IntValue SOLDIER_LIMIT = BUILDER
-            .comment("How many recruited soldiers a player can command at once")
+            .comment("[preset] " + "How many recruited soldiers a player can command at once")
             .defineInRange("soldierLimit", 8, 0, 64);
     public static final ModConfigSpec.DoubleValue SOLDIER_DAMAGE = BUILDER
-            .comment("Damage multiplier for guns fired by recruited soldiers")
+            .comment("[preset] " + "Damage multiplier for guns fired by recruited soldiers")
             .defineInRange("soldierDamageMultiplier", 0.8, 0.0, 5.0);
     public static final ModConfigSpec.BooleanValue WOUNDED_SOLDIERS = BUILDER
             .comment("Badly hit soldiers go down wounded until a comrade drags them out and patches them up")
@@ -129,6 +137,48 @@ public final class Config {
             .define("flanking", true);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
+
+    /**
+     * Puts the values of the chosen preset in (on loading and on every change of the file); saves only if something
+     * changed. Returns whether it did.
+     */
+    public static boolean applyPreset() {
+        Preset p = PRESET.get();
+        if (p == Preset.CUSTOM) return false;
+        boolean relaxed = p == Preset.RELAXED, hard = p == Preset.HARD;
+        boolean changed = false;
+        changed |= set(MERCENARY_DAMAGE, relaxed ? 0.4 : hard ? 0.9 : 0.6);
+        changed |= set(RAID_CHANCE, relaxed ? 0.02 : hard ? 0.08 : 0.04);
+        changed |= set(BASE_ATTACK_DAYS, relaxed ? 5 : hard ? 2 : 3);
+        changed |= set(BASE_ATTACK_STRENGTH, relaxed ? de.modernarms.fob.FobAttacks.Intensity.LIGHT
+                : hard ? de.modernarms.fob.FobAttacks.Intensity.HEAVY : de.modernarms.fob.FobAttacks.Intensity.NORMAL);
+        changed |= set(NEW_CAMP_DAYS, relaxed ? 5 : hard ? 2 : 3);
+        changed |= set(SUPPLY_DROP_DAYS, relaxed ? 1 : hard ? 3 : 2);
+        changed |= set(SOLDIER_LIMIT, relaxed ? 12 : hard ? 6 : 8);
+        changed |= set(SOLDIER_DAMAGE, relaxed ? 1.0 : hard ? 0.7 : 0.8);
+        changed |= set(BLEEDING, !relaxed);
+        if (changed) SPEC.save();
+        return changed;
+    }
+
+    private static <T> boolean set(ModConfigSpec.ConfigValue<T> v, T to) {
+        if (java.util.Objects.equals(v.get(), to)) return false;
+        v.set(to);
+        return true;
+    }
+
+    @net.neoforged.fml.common.EventBusSubscriber(modid = ModernArms.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
+    public static final class Events {
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void loaded(net.neoforged.fml.event.config.ModConfigEvent.Loading e) {
+            if (e.getConfig().getSpec() == SPEC) applyPreset();
+        }
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void reloaded(net.neoforged.fml.event.config.ModConfigEvent.Reloading e) {
+            if (e.getConfig().getSpec() == SPEC) applyPreset();
+        }
+    }
 
     private Config() {}
 }

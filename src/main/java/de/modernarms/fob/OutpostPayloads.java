@@ -96,6 +96,7 @@ public final class OutpostPayloads {
         t.putFloat("recon", a == null ? 0f : Recon.progress(level, a));
         t.putInt("reconRadius", Recon.OUTPOST_RADIUS);
         t.putBoolean("respawn", persisted(p).getInt(RESPAWN_KEY) == o.id);
+        t.putBoolean("mayCommand", mayCommand(p, o));
         return t;
     }
 
@@ -116,7 +117,9 @@ public final class OutpostPayloads {
         Outposts.Outpost o = Outposts.at(level, a.radio());
         if (o == null) return;
         String act = a.action();
-        if (act.startsWith("focus:")) {
+        if (act.startsWith("focus:") && !mayCommand(p, o)) {
+            p.displayClientMessage(Component.translatable("message.modernarms.outpost.not_yours").withStyle(ChatFormatting.RED), true);
+        } else if (act.startsWith("focus:")) {
             for (Outposts.Focus f : Outposts.Focus.values()) {
                 if (!f.name().equals(act.substring(6)) || o.focus == f) continue;
                 o.focus = f;
@@ -134,6 +137,11 @@ public final class OutpostPayloads {
                     o.name()).withStyle(ChatFormatting.GOLD), true);
         }
         de.modernarms.network.ModNetwork.sendTo(p, new Open(a.radio(), data(p, o)));
+    }
+
+    /** Who may set what an outpost sends: whoever founded it, an operator, the owner of a single-player world. */
+    public static boolean mayCommand(ServerPlayer p, Outposts.Outpost o) {
+        return o.owner == null || o.owner.equals(p.getUUID()) || FobManager.maySet(p);
     }
 
     /** Where one comes back in at an outpost: inside the barracks door. */

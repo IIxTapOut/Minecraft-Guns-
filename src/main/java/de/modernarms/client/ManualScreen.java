@@ -29,7 +29,16 @@ public class ManualScreen extends Screen {
     /** The spread open when the manual was last closed. */
     private static int lastSpread;
 
-    private record Line(FormattedCharSequence text, int indent) {}
+    /** A line of text; or the first line of a picture (which takes {@link #IMG_LINES} lines), or a line it covers. */
+    private record Line(FormattedCharSequence text, int indent, @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceLocation image,
+                        boolean covered) {
+        Line(FormattedCharSequence text, int indent) {
+            this(text, indent, null, false);
+        }
+    }
+
+    /** Lines a picture takes (16:9 across the page). */
+    private static final int IMG_LINES = 7;
 
     private record Page(int chapter, boolean first, List<Line> lines) {}
 
@@ -54,6 +63,13 @@ public class ManualScreen extends Screen {
             String[] paras = I18n.get("manual.modernarms.ch." + CHAPTERS[c] + ".text").split("\n");
             for (int i = 0; i < paras.length; i++) {
                 String p = paras[i];
+                if (p.startsWith("[img:") && p.endsWith("]")) {
+                    // a picture: a line of air above it, its lines, kept on one page
+                    if (i > 0) all.add(new Line(FormattedCharSequence.EMPTY, 0));
+                    all.add(new Line(FormattedCharSequence.EMPTY, 0, de.modernarms.ModernArms.id("textures/gui/manual/" + p.substring(5, p.length() - 1) + ".png"), false));
+                    for (int k = 1; k < IMG_LINES; k++) all.add(new Line(FormattedCharSequence.EMPTY, 0, null, true));
+                    continue;
+                }
                 boolean bullet = p.startsWith("•");
                 // a little air between paragraphs, none between the items of a list
                 if (i > 0 && !(bullet && paras[i - 1].startsWith("•"))) all.add(new Line(FormattedCharSequence.EMPTY, 0));
@@ -72,6 +88,12 @@ public class ManualScreen extends Screen {
             do {
                 int room = first ? LINES - 2 : LINES;
                 int end = Math.min(all.size(), at + room);
+                // a picture is not cut in two: it goes over to the next page
+                for (int k = at; k < end; k++)
+                    if (all.get(k).image() != null && k + IMG_LINES > end && k > at) {
+                        end = k;
+                        break;
+                    }
                 pages.add(new Page(c, first, new ArrayList<>(all.subList(at, end))));
                 at = end;
                 first = false;
@@ -160,7 +182,11 @@ public class ManualScreen extends Screen {
                     px, py + 4, 0xFF8A8470, false);
         }
         for (Line l : p.lines()) {
-            g.drawString(font, l.text(), px + l.indent(), ty, INK, false);
+            if (l.image() != null) {
+                int w = PAGE_W - 2, h = IMG_LINES * LINE - 2;
+                g.fill(px - 1, ty - 1, px + w + 1, ty + h + 1, 0xFF4A4636);
+                g.blit(l.image(), px, ty, w, h, 0, 0, 256, 144, 256, 144);
+            } else if (!l.covered()) g.drawString(font, l.text(), px + l.indent(), ty, INK, false);
             ty += LINE;
         }
         String num = String.valueOf(idx + 1);

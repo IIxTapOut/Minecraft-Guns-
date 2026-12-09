@@ -29,8 +29,9 @@ public class MissionScreen extends Screen {
         this.missions = data.getCompound("missions");
     }
 
+    /** The offers (none shown while a mission is under way: they cannot be taken on then). */
     private ListTag offers() {
-        return missions.getList("offers", Tag.TAG_COMPOUND);
+        return busy() ? new ListTag() : missions.getList("offers", Tag.TAG_COMPOUND);
     }
 
     private boolean busy() {
@@ -43,7 +44,7 @@ public class MissionScreen extends Screen {
 
     private int top() {
         int h = 20 + (busy() ? ACTIVE + 16 : 0) + offers().size() * ROW + 30;
-        return Math.max(24, (height - h) / 2);
+        return Math.max(50, (height - h) / 2 + 12);
     }
 
     private int offersTop() {
@@ -53,6 +54,7 @@ public class MissionScreen extends Screen {
     @Override
     protected void init() {
         int left = left();
+        FobScreen.tabs(this, this::addRenderableWidget, table, data, 3, top() - 26);
         if (busy()) {
             addRenderableWidget(Button.builder(Component.translatable("screen.modernarms.missions.abandon"),
                     b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#mission:abandon")))
@@ -67,9 +69,6 @@ public class MissionScreen extends Screen {
             b.active = !busy();
             addRenderableWidget(b);
         }
-        addRenderableWidget(Button.builder(Component.translatable("screen.modernarms.missions.back"),
-                b -> Minecraft.getInstance().setScreen(new FobScreen(table, data, 0)))
-                .bounds(width / 2 - 50, offersTop() + l.size() * ROW + 6, 100, 20).build());
     }
 
     private Component where(CompoundTag m) {
@@ -96,7 +95,7 @@ public class MissionScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         int left = left(), top = top();
-        g.drawCenteredString(font, Component.translatable("screen.modernarms.missions.title", missions.getInt("done")), width / 2, top, 0xFFFFFFFF);
+        g.drawCenteredString(font, Component.translatable("screen.modernarms.missions.title", missions.getInt("done")), width / 2, top - 40, 0xFFE8C547);
         if (busy()) {
             CompoundTag a = missions.getCompound("active");
             int y = top + 20;
@@ -115,7 +114,8 @@ public class MissionScreen extends Screen {
         ListTag l = offers();
         int oy = offersTop();
         if (l.isEmpty())
-            g.drawCenteredString(font, Component.translatable("screen.modernarms.missions.none"), width / 2, oy + 6, 0xFF999999);
+            g.drawCenteredString(font, Component.translatable(busy() ? "screen.modernarms.missions.after" : "screen.modernarms.missions.none"),
+                    width / 2, oy + 6, 0xFF999999);
         for (int i = 0; i < l.size(); i++) {
             CompoundTag m = l.getCompound(i);
             int y = oy + i * ROW;

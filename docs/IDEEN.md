@@ -34,7 +34,6 @@ großer Waffe und Probe-Aufsatz, Aufsatz-Schnellmenü mit Anbau-Animation.
 | Idee | Wert | Aufwand | Warum |
 |---|---|---|---|
 | **Söldner schießen zurück: Marschflugkörper/Raketen auf die Basis** (ab „Extrem“, große Basis) | ★★ | M | Gibt Nahbereichsabwehr und Flugabwehr eine echte Aufgabe; Abfangen wird ein Ereignis |
-| **Lagetisch mit Reitern und Lageplan** (siehe 2.6) | ★★ | M | Das Bau-Menü hat inzwischen über 20 Gebäude |
 | **Soldaten mit Rängen und Namen** (5.1) | ★★ | M | Bindung an den eigenen Trupp |
 | **Hubschrauber-Außenlast** (6) | ★★ | M | Verbindet Flugfeld, Fahrzeugpark und Außenposten |
 | **Silo Stufe 2**: zweite Röhre, Zielvorgabe direkt von der Drohne | ★ | M | Mehr aus dem teuersten Gebäude |
@@ -62,7 +61,7 @@ großer Waffe und Probe-Aufsatz, Aufsatz-Schnellmenü mit Anbau-Animation.
   Lagetisch.
 * Ergänzt das „Erneuern“ von heute: Erneuern ist sofort und teuer, die Pioniere sind langsam und billig.
 
-### 2.3 Lager als Materialquelle ★★ (S–M)
+### 2.3 Lager als Materialquelle ★★ (S–M) ✔
 * Das Bau-Menü zieht Material **auch aus dem Nachschublager**, nicht nur aus dem Inventar. Das spart das Hin- und
   Herschleppen.
 * Anzeige am Lagetisch: „Im Lager: 1.240 Bruchstein, 96 Eisen …“.
@@ -82,7 +81,7 @@ großer Waffe und Probe-Aufsatz, Aufsatz-Schnellmenü mit Anbau-Animation.
 * **Mörserstellung** in der Basis: Ein Funker am Lagetisch kann auf markierte Angreifer Feuer anfordern.
 * **Hubschrauber-Wartungshalle** neben den Landeplätzen (Reparatur für Hubschrauber wie in der Fahrzeughalle).
 
-### 2.6 Bau- und Menü-Komfort ★ (S)
+### 2.6 Bau- und Menü-Komfort ★ (S) – Reiter und Lageplan ✔
 * Lagetisch mit **Reitern** (Bauen · Wachen · Angriffe · Lager) statt einer langen Liste.
 * **Lageplan im Menü:** kleine Karte der Basis. Gebaute Gebäude sind grün, geplante grau, Wachen sind Punkte,
   Angreifer rot.
@@ -103,6 +102,8 @@ großer Waffe und Probe-Aufsatz, Aufsatz-Schnellmenü mit Anbau-Animation.
 * **Hubschrauber-Angriff** bei sehr großen Basen (Stufe „Extrem“), wie beim Söldnerstützpunkt Stufe 3.
 
 ### 3.2 Belohnung und Folgen ★★ (S) – Beute und erbeutete Fahrzeuge ✔
+* ✔ **Söldner breiten sich aus:** alle paar Tage ein neues Lager abseits der Basis (ohne von dort anzugreifen).
+* ✔ **Schwierigkeits-Voreinstellungen** (Entspannt / Normal / Hart) in den Einstellungen.
 * Abgewehrter Angriff: **Beute** liegt bei den Gefallenen (Waffen, Munition, manchmal ein Bauplan) und es gibt
   einen Fortschritt („Basis gehalten“, „10 Angriffe abgewehrt“).
 * **Erbeutete Fahrzeuge** der Angreifer gehören dir, wenn die Besatzung ausgeschaltet ist (wie beim
@@ -116,19 +117,19 @@ großer Waffe und Probe-Aufsatz, Aufsatz-Schnellmenü mit Anbau-Animation.
 
 ---
 
-## 4. Aufträge / Missionen ★★★ (L) – drei Auftragsarten ✔, die übrigen offen
+## 4. Aufträge / Missionen ★★★ (L) – sechs Auftragsarten ✔, nur „Aufklärung“ offen
 
 Der größte Hebel für Langzeitspaß. Am Lagetisch (Reiter „Aufträge“) liegen 3 bis 4 Aufträge aus, die alle paar
 Tage wechseln:
 
 | Auftrag | Ablauf | Nutzt |
 |---|---|---|
-| **Lager ausheben** | Ein Söldnerlager in 500–1500 Blöcken wird auf der Karte markiert | Waffen, Fahrzeuge, Soldaten |
-| **Konvoi eskortieren** | Zwei Versorgungs-LKW (KI-Fahrer) fahren zu einem Dorf, Hinterhalt unterwegs | Fahrer-KI, Fahrzeuge |
-| **Pilot bergen** | Ein „abgestürzter“ Hubschrauber mit verwundetem Piloten, Söldner auf dem Weg dorthin | UH-60, Abseilen, Sanitäter |
-| **Nachschub liefern** | Kisten mit dem LKW oder per Fallschirm-Abwurf zu einem Außenposten bringen | Logistik, Flugzeuge |
+| ✔ **Lager ausheben** | Ein Söldnerlager in 500–1500 Blöcken wird auf der Karte markiert | Waffen, Fahrzeuge, Soldaten |
+| ✔ **Konvoi eskortieren** | Zwei Versorgungs-LKW (KI-Fahrer) fahren zu einem Dorf, Hinterhalt unterwegs | Fahrer-KI, Fahrzeuge |
+| ✔ **Pilot bergen** | Ein „abgestürzter“ Hubschrauber mit verwundetem Piloten, Söldner auf dem Weg dorthin | UH-60, Abseilen, Sanitäter |
+| ✔ **Nachschub liefern** (als Abwurf aus der Luft) | Kisten mit dem LKW oder per Fallschirm-Abwurf zu einem Außenposten bringen | Logistik, Flugzeuge |
 | **Aufklärung** | Mit Drohne oder Fernglas drei Punkte erkunden und markieren | Drohnen, Karte |
-| **Dorf verteidigen** | Ein Dorf meldet Söldner, Ankunft in X Minuten | Soldaten, schnelle Fahrzeuge |
+| ✔ **Dorf verteidigen** | Ein Dorf meldet Söldner, Ankunft in X Minuten | Soldaten, schnelle Fahrzeuge |
 
 * Belohnung: Smaragde (für Soldaten), Baumaterial, Baupläne, Fahrzeug-Upgrades, Ruf.
 * Anzeige auf der **Militärkarte** (Marker gibt es schon).
@@ -189,7 +190,7 @@ Tage wechseln:
 * **Freundliche Miliz in Dörfern** ★ (M): Nach einem verteidigten Dorf stehen dort ein paar bewaffnete Dorfbewohner.
   Das Dorf gibt Rabatt beim Büchsenmacher.
 * **Wetter** ★ (S): Sandsturm in der Wüste (Sicht, Drohnen landen), Nebel am Morgen.
-* **Funksprüche** ★ (S): kurze Meldungen im Chat bzw. als Ton bei Ereignissen („Kontakt Nord!“, „Tor zu!“,
+* ✔ **Funksprüche** ★ (S): kurze Meldungen im Chat bzw. als Ton bei Ereignissen („Kontakt Nord!“, „Tor zu!“,
   „Angriff abgewehrt“).
 
 ---
@@ -206,8 +207,8 @@ Tage wechseln:
 * **Bestehende Monster** in der Basis aus der Zeit vor der Gründung oder vor dem Update bleiben, bis sie
   verschwinden oder erledigt sind. Neu erscheinen keine mehr.
 * **Söldner-Fahrzeuge** kreisen vor dem Tor. Durchs Tor fahren sie nie, das könnte man bei „Extrem“ erlauben.
-* **Lagetisch-Menü** wird mit jedem Gebäude länger. Reiter wären übersichtlicher (2.6).
-* **Feldhandbuch:** Das Kapitel „Eigene Basis“ ist jetzt neu dabei. Bilder der Gebäude im Handbuch wären schön.
+* ✔ **Lagetisch-Menü** hat jetzt Reiter (Bauen, Lage mit Lageplan, Wache, Aufträge, Lager).
+* ✔ **Feldhandbuch:** mit Bildern (Werkbank, Fahrzeuge, Basis, Außenposten, Aufträge, Silo).
 
 ---
 

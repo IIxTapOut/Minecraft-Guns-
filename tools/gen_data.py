@@ -1698,6 +1698,8 @@ for key, de, en, tip in [
      'Die festen Stellungen der Basis bekämpfen auch ohne Alarm Monster, die der Basis zu nahe kommen (bis 24 Blöcke vor dem Gelände). Benannte Monster bleiben verschont.'),
     ('outposts', 'Außenposten', 'Outposts', 'Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.'),
     ('outpostSupply', 'Nachschub der Außenposten', 'Outpost supply runs', 'Außenposten schicken alle 5 Minuten Diesel und Munition zur Basis.'),
+    ('difficultyPreset', 'Schwierigkeit (Voreinstellung)', 'Difficulty preset',
+     'RELAXED (entspannt), NORMAL oder HARD (hart) setzt Söldnerschaden, Dorfüberfälle, Angriffe auf die Basis, neue Lager, Versorgungsabwürfe und Soldaten auf passende Werte. CUSTOM lässt alles, wie du es einstellst.'),
     ('radioCalls', 'Funksprüche', 'Radio calls', 'Meldungen von Basis, Außenposten und Aufträgen kommen als Funkspruch mit kurzem Funkton.'),
     ('newCamps', 'Neue Söldnerlager', 'New mercenary camps', 'Söldner errichten langsam neue Lager draußen im Land, abseits von Basis und Außenposten (sie greifen von dort nicht an).'),
     ('newCampDays', 'Tage zwischen neuen Lagern', 'Days between new camps', 'Wie viele Spieltage im Schnitt zwischen zwei neuen Söldnerlagern liegen.'),
@@ -1778,6 +1780,24 @@ for code in ('de_de', 'en_us'):
 
 # ---------------------------------------------------------------- field manual (chapter titles and text)
 shapeless('field_manual', ['minecraft:book', 'minecraft:iron_nugget', 'minecraft:green_dye'], M('field_manual'))
+# pictures in the field manual: chapter -> (after paragraph n, picture); see gen_manual_images.py
+MANUAL_IMAGES = {
+    'workshop': [(1, 'gunsmith_3d'), (4, 'attach_wheel')],
+    'grenades': [(1, 'grenades_illum_fire')],
+    'gear': [(2, 'map_outposts')],
+    'vehicles': [(1, 'leopard_puma'), (5, 'workshop_config')],
+    'bases': [(1, 'base_heli')],
+    'fob': [(1, 'fob_def_mg'), (6, 'outpost_air'), (10, 'missions'), (14, 'silo_liftoff')],
+}
+
+
+def with_pictures(chapter, text):
+    paras = text.split('\n')
+    for at, pic in sorted(MANUAL_IMAGES.get(chapter, []), reverse=True):
+        paras.insert(min(at, len(paras)), '[img:%s]' % pic)
+    return '\n'.join(paras)
+
+
 MANUAL = {
     'item.modernarms.field_manual': ('Feldhandbuch', 'Field Manual'),
     'tooltip.modernarms.field_manual': ('Rechtsklick: aufschlagen', 'Right-click to open'),
@@ -2014,12 +2034,16 @@ MANUAL = {
         'schwere MG-Schützen, Sanitäter und Offiziere, die ihr Ziel an alle in der Nähe funken.\n'
         'Sie suchen Deckung, werfen Granaten und überfallen Dörfer. Schüsse locken sie und Monster an – ein Schalldämpfer hilft.\n'
         'Unter Beschuss ducken sie sich, rennen in Deckung und schießen auf den, der auf sie schießt.\n'
-        'Gefallene Söldner lassen Munition, Waffenteile und manchmal Baupläne fallen.',
+        'Gefallene Söldner lassen Munition, Waffenteile und manchmal Baupläne fallen.\n'
+        'Hast du eine Basis, breiten sie sich langsam aus: alle paar Tage ein neues Lager 450–1100 Blöcke entfernt, '
+        'gemeldet per Funk und auf der Karte. Von dort greifen sie nicht an.',
         'Mercenaries are armed and move in squads: riflemen, snipers (their scope glints before they fire), heavy gunners, '
         'medics and officers who radio their target to everyone nearby.\n'
         'They take cover, throw grenades and raid villages. Gunfire draws them and monsters in – a suppressor helps.\n'
         'Under fire they keep low, dash for cover and turn on whoever is shooting at them.\n'
-        'Fallen mercenaries drop ammunition, gun parts and sometimes blueprints.'),
+        'Fallen mercenaries drop ammunition, gun parts and sometimes blueprints.\n'
+        'Once you have a base they spread slowly: every few days a new camp 450-1100 blocks away, reported over the '
+        'radio and on the map. They do not attack from there.'),
     'manual.modernarms.ch.bases': ('Stützpunkte', 'Bases'),
     'manual.modernarms.ch.bases.text': (
         'Lager, Checkpoints, Bunker und – selten – ummauerte Söldnerstützpunkte mit MGs, Mörser, Fahrzeugen und Patrouillen.\n'
@@ -2051,9 +2075,13 @@ MANUAL = {
         'Scharfschützen oder in der Zange. Ist ein Angriff abgewehrt, steht eine Beutekiste (roter Rauch) dort, wo die '
         'Angreifer gefallen sind; ihre Gewehre bleiben oft liegen, und herrenlose Fahrzeuge kannst du übernehmen.\n'
         '„ALARM“ am Lagetisch: Sirene, Rundumleuchten, alle Soldaten auf Gefechtsstation.\n'
-        '„Aufträge“ am Lagetisch: jeden Tag drei Angebote 150–350 Blöcke draußen – Söldnertrupp ausheben, '
-        'Absturzstelle sichern, Piloten befreien und lebend zurückbringen. Einer zur Zeit, 2 Tage Zeit, '
-        'Ziel auf der Karte, Lohn in Smaragden (oft mit Bauplan).\n'
+        'Der Lagetisch hat Reiter: Bauen, Lage (Lageplan der Basis und ihr Zustand), Wache, Aufträge und Lager. '
+        'Gebaut wird aus dem Inventar und aus dem Nachschublager.\n'
+        '„Aufträge“ am Lagetisch: jeden Tag vier Angebote – Söldnertrupp ausheben, Absturzstelle sichern, Piloten '
+        'befreien, Konvoi eskortieren (zwei LKW fahren, solange du dabei bist; Hinterhalt nach der Hälfte), Nachschub '
+        'abwerfen (drei Pakete aus einem Luftfahrzeug, ab 15 Blöcken Höhe, zu einem eingeschlossenen Spähtrupp) und '
+        'Dorf verteidigen (vor den Söldnern da sein, 2–3 Wellen). Einer zur Zeit, 2 Tage Zeit, Ziel auf der Karte, '
+        'Lohn in Smaragden (oft mit Bauplan).\n'
         'Pioniere setzen zerstörte Blöcke wieder ein – mit Material aus dem Nachschublager.\n'
         'Generatoren und Tankstellen brauchen Diesel aus dem Tanklager; die Raffinerie im Ostbereich macht Nachschub '
         '(Biomasse in die Beschickungskisten = mehr). Der Schießstand zählt Ringe und Streukreis.\n'
@@ -2089,9 +2117,12 @@ MANUAL = {
         'spoils crate (red smoke) stands where the attackers fell; their rifles often lie about, and abandoned vehicles '
         'are yours to take.\n'
         '“ALARM” at the table: siren, warning lights, every soldier to his battle station.\n'
-        '“Missions” at the table: three offers a day, 150-350 blocks out – raid a mercenary squad, secure a crash '
-        'site, free a downed pilot and bring them back alive. One at a time, 2 days to do it, the target on the map, '
-        'paid in emeralds (often with a blueprint).\n'
+        'The table has tabs: Build, Situation (a plan of the base and how it stands), Guard, Missions and Depot. '
+        'Building takes from your inventory and from the depot.\n'
+        '“Missions” at the table: four offers a day – raid a mercenary squad, secure a crash site, free a downed pilot, '
+        'escort a convoy (two trucks drive while you are with them; an ambush past halfway), airdrop supplies (three '
+        'packages from an aircraft, from 15 blocks up, to a cut-off patrol) and defend a village (be there before the '
+        'mercenaries, 2-3 waves). One at a time, 2 days to do it, the target on the map, paid in emeralds (often with a blueprint).\n'
         'Engineers put blown-out blocks back – with material from the depot.\n'
         'Generators and fuel points need diesel from the tank farm; the refinery in the east annex makes more '
         '(biomass in the feed chests = more). The range counts rings and the group.\n'
@@ -2147,6 +2178,8 @@ for code in ('de_de', 'en_us'):
         L = json.load(f)
     for k, (de, en) in MANUAL.items():
         L[k] = de if code == 'de_de' else en
+        if k.startswith('manual.modernarms.ch.') and k.endswith('.text'):
+            L[k] = with_pictures(k[len('manual.modernarms.ch.'):-len('.text')], L[k])
     write(f'assets/{MOD}/lang/{code}.json', L)
 
 
@@ -2387,8 +2420,8 @@ FOB = {
     'screen.modernarms.fob': ('Lagetisch – Bauplanung', 'Situation Table – Construction'),
     'screen.modernarms.fob.none': ('Noch kein Stützpunkt gegründet', 'No base founded yet'),
     'screen.modernarms.fob.busy': ('Pioniere sind noch bei der Arbeit …', 'The engineers are still at work …'),
-    'screen.modernarms.fob.state': ('Stützpunkt auf Y=%s · bezahlt wird aus dem Inventar',
-                                    'Base at Y=%s · paid from your inventory'),
+    'screen.modernarms.fob.state': ('Stützpunkt auf Y=%s · bezahlt wird aus Inventar und Nachschublager',
+                                    'Base at Y=%s · paid from your inventory and the depot'),
     'screen.modernarms.fob.build': ('Bauen', 'Build'),
     'screen.modernarms.fob.built': ('Steht', 'Built'),
     'screen.modernarms.fob.renew': ('Erneuern', 'Renew'),
@@ -2573,6 +2606,33 @@ FOB = {
     'screen.modernarms.missions.abandon': ('Abbrechen', 'Abandon'),
     'screen.modernarms.missions.back': ('Zurück', 'Back'),
     'screen.modernarms.missions.none': ('Keine Aufträge – morgen gibt es neue.', 'No missions – there will be new ones tomorrow.'),
+    'screen.modernarms.missions.after': ('Neue Angebote gibt es, sobald dieser Auftrag erledigt ist.', 'New offers come once this mission is over.'),
+    'screen.modernarms.fob.tab.build': ('Bauen', 'Build'),
+    'screen.modernarms.fob.tab.situation': ('Lage', 'Situation'),
+    'screen.modernarms.fob.tab.guard': ('Wache', 'Guard'),
+    'screen.modernarms.fob.tab.missions': ('Aufträge', 'Missions'),
+    'screen.modernarms.fob.tab.depot': ('Lager', 'Depot'),
+    'screen.modernarms.fob.title.build': ('Lagetisch – Bauplanung', 'Situation Table – Construction'),
+    'screen.modernarms.fob.title.situation': ('Lagetisch – Lageplan', 'Situation Table – Situation'),
+    'screen.modernarms.fob.title.guard': ('Lagetisch – Wache und Alarm', 'Situation Table – Guard and Alarm'),
+    'screen.modernarms.fob.title.missions': ('Lagetisch – Aufträge', 'Situation Table – Missions'),
+    'screen.modernarms.fob.title.depot': ('Lagetisch – Nachschublager', 'Situation Table – Depot'),
+    'screen.modernarms.fob.legend.built': ('gebaut', 'built'),
+    'screen.modernarms.fob.legend.buildable': ('baubar', 'can be built'),
+    'screen.modernarms.fob.legend.planned': ('geplant', 'planned'),
+    'screen.modernarms.fob.legend.guard': ('Wache', 'guard'),
+    'screen.modernarms.fob.legend.post': ('Stellung', 'post'),
+    'screen.modernarms.fob.legend.you': ('du', 'you'),
+    'screen.modernarms.fob.alarm.state_on': ('ALARM – alle auf Gefechtsstation', 'ALARM – everyone at battle stations'),
+    'screen.modernarms.fob.alarm.state_off': ('Kein Alarm', 'No alarm'),
+    'screen.modernarms.fob.guard.help1': ('Wachen: deine Soldaten besetzen die Posten der Basis (Türme, Tor, Kampfstände).', "Guards: your soldiers man the base's posts (towers, gate, fighting positions)."),
+    'screen.modernarms.fob.guard.help2': ('Angriffe kommen nur, während du in der Basis bist; die Stärke wächst mit der Basis.', 'Attacks only come while you are in the base; their strength grows with it.'),
+    'screen.modernarms.fob.guard.help3': ('Alarm: Sirene, Rundumleuchten, alle Soldaten auf ihre Gefechtsstationen.', 'Alarm: siren, beacons, all soldiers to their battle stations.'),
+    'screen.modernarms.fob.depot.none': ('Noch kein Nachschublager gebaut – gebaut wird nur aus dem Inventar.', 'No depot built yet – building takes from your inventory only.'),
+    'screen.modernarms.fob.depot.help': ('Was hier liegt, nimmt das Bauen mit, wenn es dir im Inventar fehlt.', 'Building takes what you do not carry from here.'),
+    'screen.modernarms.fob.depot.empty': ('Die Kisten und Fässer des Lagers sind leer.', "The depot's chests and barrels are empty."),
+    'screen.modernarms.fob.depot.item': ('%s: %s im Lager', '%s: %s in the depot'),
+    'message.modernarms.fob.from_depot': ('%s Teile aus dem Nachschublager genommen.', 'Took %s items from the depot.'),
     'screen.modernarms.missions.active': ('Laufender Auftrag: %s', 'Mission under way: %s'),
     'screen.modernarms.missions.where': ('%s Blöcke %s · X %s / Z %s', '%s blocks %s · X %s / Z %s'),
     'screen.modernarms.missions.enemy': ('Feind: ~%s Söldner', 'Enemy: ~%s mercenaries'),
@@ -2836,6 +2896,7 @@ OUTPOSTS = {
     'screen.modernarms.radio.off': ('aus', 'off'),
     'screen.modernarms.radio.close': ('Schließen', 'Close'),
     'message.modernarms.radio.prefix': ('[Funk]', '[Radio]'),
+    'message.modernarms.outpost.not_yours': ('Nur wer den Außenposten gegründet hat (oder ein Operator) stellt ein, was er schickt.', 'Only whoever founded the outpost (or an operator) sets what it sends.'),
     'mission.modernarms.convoy': ('Konvoi eskortieren', 'Escort a convoy'),
     'mission.modernarms.convoy.desc': ('Zwei Versorgungs-LKW sicher ans Ziel bringen – Hinterhalt erwartet.', 'Get two supply trucks there safely – expect an ambush.'),
     'mission.modernarms.airdrop': ('Nachschub abwerfen', 'Airdrop supplies'),

@@ -98,7 +98,7 @@ public class RadioScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0 && data.getBoolean("supplyOn")) {
+        if (button == 0 && data.getBoolean("supplyOn") && data.getBoolean("mayCommand")) {
             for (int i = 0; i < FOCI.length; i++) {
                 int x = cardX(i), y = cardY();
                 if (mx >= x && mx < x + CARD_W && my >= y && my < y + CARD_H) {
@@ -271,7 +271,7 @@ public class RadioScreen extends Screen {
         int x = cardX(i), y = cardY();
         String f = FOCI[i];
         boolean on = f.equals(data.getString("focus")), hover = mx >= x && mx < x + CARD_W && my >= y && my < y + CARD_H;
-        boolean usable = data.getBoolean("supplyOn");
+        boolean usable = data.getBoolean("supplyOn") && data.getBoolean("mayCommand");
         g.fill(x - 1, y - 1, x + CARD_W + 1, y + CARD_H + 1, on ? AMBER : hover && usable ? 0xFFB8C080 : 0xFF1A1D0E);
         g.fill(x, y, x + CARD_W, y + CARD_H, on ? 0xFF33402A : hover && usable ? 0xFF2C3520 : 0xFF222914);
         g.drawCenteredString(font, Component.translatable("outpost.modernarms.focus." + f.toLowerCase(java.util.Locale.ROOT)),

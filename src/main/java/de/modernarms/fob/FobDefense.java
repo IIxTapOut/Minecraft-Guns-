@@ -408,7 +408,7 @@ public final class FobDefense {
     }
 
     @Nullable
-    private static VehicleType type(String id) {
+    public static VehicleType type(String id) {
         for (VehicleType t : VehicleType.values()) if (t.id.equals(id)) return t;
         return null;
     }

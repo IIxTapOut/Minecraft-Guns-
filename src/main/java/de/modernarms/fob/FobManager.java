@@ -873,6 +873,9 @@ public final class FobManager {
             t.putInt("outpostsWorking", Outposts.working(level));
             t.putInt("outpostRun", (int) (Outposts.untilRun(level) / 20));
             t.put("missions", Missions.menu(level));
+            t.put("layout", FobLayout.layout(p));
+            t.put("store", FobLayout.storeTag(level));
+            t.putBoolean("depot", !FobRepair.depot(level).isEmpty());
         }
         ListTag list = new ListTag();
         for (FobPlan.Building b : plan.buildings) {
@@ -952,17 +955,29 @@ public final class FobManager {
         level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);
     }
 
-    /** Takes the cost from the inventory (nothing in creative); false and a message if it is not all there. */
-    private static boolean pay(ServerPlayer p, java.util.Map<String, Integer> cost) {
+    /**
+     * Takes the cost from the inventory and, for what is not there, from the depot's chests and barrels (nothing in
+     * creative); false and a message if it is not all there.
+     */
+    static boolean pay(ServerPlayer p, java.util.Map<String, Integer> cost) {
         if (p.getAbilities().instabuild) return true;
+        ServerLevel level = p.serverLevel();
         for (var c : cost.entrySet()) {
             Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey()));
-            if (count(p, item) < c.getValue()) {
+            if (count(p, item) + FobLayout.inStore(level, item) < c.getValue()) {
                 p.displayClientMessage(Component.translatable("message.modernarms.fob.too_poor").withStyle(ChatFormatting.RED), true);
                 return false;
             }
         }
-        for (var c : cost.entrySet()) take(p, BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey())), c.getValue());
+        int fromStore = 0;
+        for (var c : cost.entrySet()) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey()));
+            int own = Math.min(count(p, item), c.getValue());
+            take(p, item, own);
+            if (c.getValue() > own) fromStore += FobLayout.takeFromStore(level, item, c.getValue() - own);
+        }
+        if (fromStore > 0)
+            p.displayClientMessage(Component.translatable("message.modernarms.fob.from_depot", fromStore).withStyle(ChatFormatting.GRAY), false);
         return true;
     }
 
@@ -1225,6 +1240,11 @@ public final class FobManager {
         d.rot = Rotation.NONE;
         d.baseY = baseY;
         return old;
+    }
+
+    /** For tests: turns the pretend base. */
+    public static void pretendRotation(ServerLevel level, Rotation r) {
+        data(level).rot = r;
     }
 
     public static void restoreBase(ServerLevel level, Object[] old) {

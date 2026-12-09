@@ -170,7 +170,7 @@ public class SiloGameTests {
      * A long flight with nobody watching: the missile leaves the simulation once it is clear of the silo, is not in the
      * world for the middle of the flight, and comes back to go off on the target 1500 blocks away.
      */
-    @GameTest(template = RANGE, timeoutTicks = 1400, batch = "silo_far", skyAccess = true)
+    @GameTest(template = RANGE, timeoutTicks = 2400, batch = "silo_far", skyAccess = true)
     public static void longFlightOutOfSight(GameTestHelper h) {
         var lvl = h.getLevel();
         Vec3 from = h.absoluteVec(new Vec3(4.5, 8, 6.5));

@@ -410,10 +410,14 @@ nicht entfernt.
 ## Feldhandbuch
 Jeder Spieler bekommt beim **ersten Betreten einer Welt** ein **Feldhandbuch** ins Inventar (nur einmal, auch
 nach dem Tod nicht erneut). Nachbauen: Buch + Eisenklumpen + grüner Farbstoff (formlos). Rechtsklick öffnet ein
-olivgrünes Buch mit zwei Seiten pro Aufschlag und **17 Kapiteln** als Reiter links: Einstieg, Steuerung, Waffen,
+olivgrünes Buch mit zwei Seiten pro Aufschlag und **18 Kapiteln** als Reiter links: Einstieg, Steuerung, Waffen,
 Werkbank, Munition, Granaten, Ausrüstung, Sanität, Soldaten, Fahrzeuge, Luftfahrzeuge, Drohnen, Artillerie,
-Feinde, Stützpunkte, Flaggenpunkte und Tipps. Blättern mit den Pfeilen, dem Mausrad oder den Pfeiltasten; das Buch
-merkt sich die zuletzt offene Seite. Alle Texte gibt es auf Deutsch und Englisch.
+Feinde, Stützpunkte, Eigene Basis, Flaggenpunkte und Tipps. **Bilder** zeigen, wie es aussieht: Waffenwerkbank,
+Aufsatz-Schnellmenü, Granaten, Militärkarte, Panzer, Fahrzeug-Konfigurator, Söldnerstützpunkt, die festen
+Stellungen, Außenposten, Aufträge und das Raketensilo. Blättern mit den Pfeilen, dem Mausrad oder den Pfeiltasten;
+das Buch merkt sich die zuletzt offene Seite. Alle Texte gibt es auf Deutsch und Englisch.
+
+![Feldhandbuch mit Bildern](docs/img/manual_pictures.png)
 
 ## Söldner und Beute
 * **Söldner** spawnen selten unter freiem Himmel in der Oberwelt, bei Tag und Nacht (Gruppen von 1–3).
@@ -505,9 +509,22 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     Stahltür (Knopf außen, Trittplatte innen) hinter einer Reihe T-Walls. Innen der **Lagetisch**, Arbeitsplätze mit
     Bildschirmen, Lagekarten an der Wand und das **Drohnen-Terminal**. Draußen Stromaggregat mit Treibstofffässern,
     Antennenmasten und Flaggenmast.
-* **Bau-Menü am Lagetisch** (Rechtsklick): alle Gebäude des Masterplans mit Beschreibung und Materialkosten –
-  was du dabeihast grün, was fehlt rot. Bezahlt wird aus dem Inventar (im Kreativmodus kostenlos), das Gebäude steht
-  **sofort** auf seinem Bauplatz. Gebaute Gebäude sind markiert.
+* **Lagetisch** (Rechtsklick) – mit **Reitern** oben:
+  * **Bauen:** alle Gebäude des Masterplans mit Beschreibung und Materialkosten – was du dabeihast **oder im
+    Nachschublager liegt** grün, was fehlt rot. Bezahlt wird zuerst aus dem Inventar, der Rest aus den Kisten und
+    Fässern des **Nachschublagers** (der Chat sagt, wie viel von dort kam; im Kreativmodus kostenlos). Das Gebäude
+    steht **sofort** auf seinem Bauplatz. Gebaute Gebäude sind markiert.
+  * **Lage:** ein **Lageplan** der Basis – gebaute Gebäude grün, baubare gelb, geplante grau, dazu die Wachen (blau),
+    die festen Stellungen (grün, zerstört rot), du selbst (blinkend) und das Haupttor; mit der Maus über einem
+    Gebäude steht sein Name. Daneben, wie die Basis steht: Diesel, Munition und Fabrik, Verteidigung, Außenposten
+    und Nachschub, Wachen, Schäden und Pioniere, Alarm.
+  * **Wache:** Wachen aufstellen und abziehen, Angriffe an/aus und ihre Stärke, Alarm und Entwarnung, wann der nächste
+    Angriff kommt.
+  * **Aufträge:** die Auftragsseite (siehe unten).
+  * **Lager:** was im Nachschublager liegt, als Raster mit Anzahl – das nimmt das Bauen mit, wenn es dir fehlt.
+
+  ![Lagetisch: Bauen](docs/img/table_build.png) ![Lagetisch: Lageplan](docs/img/table_situation.png)
+  ![Lagetisch: Wache](docs/img/table_guard.png) ![Lagetisch: Nachschublager](docs/img/table_depot.png)
   * **Ansehen:** zeigt ein Gebäude, bevor du es baust. Die Kamera fliegt hoch über den Bauplatz und kreist darüber,
     das Gebäude steht dort als leuchtendes, durchsichtiges **Hologramm** – nur was noch fehlt (bei einem stehenden
     Gebäude also die zerstörten Teile). Ziehen dreht, Mausrad zoomt, „Bauen“ baut es gleich von dort aus.
@@ -642,19 +659,39 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   Torwache, Kampfstände. **„Entwarnung“** schickt sie zurück, wo sie vorher waren. Bei einem Angriff geht der Alarm
   von selbst los und endet, wenn er abgewehrt ist. Ältere Basen bekommen Sirene und Leuchten mit
   **„Basis nachrüsten: Alarm“** (dabei kommt auch der Asphalt vors Munitionslager).
-* **Aufträge** – am Lagetisch **„Aufträge“**: Jeden Tag gibt es **drei Angebote**, 150–350 Blöcke draußen in
-  irgendeiner Richtung (nie auf dem Meer). Einer läuft zur Zeit, du hast **2 Tage**; das Ziel steht als goldene Raute
-  auf der **Karte**. Der Feind wird erst hingesetzt, wenn jemand bis auf ~100 Blöcke herankommt.
+* **Aufträge** – am Lagetisch Reiter **„Aufträge“**: Jeden Tag gibt es **vier Angebote** aus sechs Arten, meist
+  150–350 Blöcke draußen in irgendeiner Richtung (nie auf dem Meer). Einer läuft zur Zeit, du hast **2 Tage**; das
+  Ziel steht als goldene Raute auf der **Karte**. Der Feind wird erst hingesetzt, wenn jemand bis auf ~100 Blöcke
+  herankommt.
   * **Söldnertrupp ausheben** – 5–7 Söldner haben sich eingenistet; alle ausschalten.
   * **Absturzstelle sichern** – ein Versorgungshubschrauber ist abgestürzt (Wrackteile, Feuer, Kiste mit rotem Rauch);
     die Plünderer vertreiben und zur Kiste gehen. Die Kiste darfst du behalten.
   * **Piloten bergen** – Söldner halten einen abgeschossenen Piloten fest. Sind die Wachen erledigt, geh zu ihm: Er
     bekommt eine Pistole, folgt dir und muss **lebend in die Basis**. Danach bleibt er in deinem Trupp. Fällt er, ist
     der Auftrag gescheitert.
-  * **Lohn:** Smaragde (mehr für größere Trupps und weitere Wege), dazu je nach Auftrag Granaten, Eisen oder Verbände
-    und oft ein **Bauplan**. Abbrechen geht jederzeit; danach gibt es neue Angebote.
+  * **Konvoi eskortieren** – zwei **Versorgungs-LKW** (je ein Fahrer und ein MG-Schütze, Soldaten des Auftrags, nicht
+    deine) fahren vom Haupttor zu einem **Dorf** oder einem deiner **Außenposten** (200–900 Blöcke). Sie fahren nur,
+    solange jemand **in ihrer Nähe** ist (64 Blöcke) – sonst warten sie. Kurz nach der Hälfte liegen **Söldner im
+    Hinterhalt** am Straßenrand. Mindestens **ein LKW** muss ankommen; fällt ein Fahrer, kannst du den LKW selbst
+    hinfahren.
+  * **Nachschub abwerfen** – ein **Spähtrupp** (4 Soldaten hinter Sandsäcken) ist 350–700 Blöcke draußen
+    eingeschlossen, Söldner rücken an. Du bekommst **3 Abwurfpakete**: aus einem **Hubschrauber oder Flugzeug**
+    (mindestens 15 Blöcke über Grund) mit Rechtsklick abwerfen, sie schweben am Fallschirm hinunter. **Zwei** müssen
+    beim Spähtrupp landen (30 Blöcke), jedes heilt ihn. Fällt der Spähtrupp, ist der Auftrag gescheitert.
+  * **Dorf verteidigen** – ein **Dorf** meldet anrückende Söldner, mit **Ankunftszeit** (mindestens 3 Minuten, mehr
+    für weite Wege; kurz vorher kommt ein Countdown). Sei rechtzeitig dort: Die Söldner kommen in **2 Wellen**
+    (3 auf „Schwer“), jede aus einer anderen Richtung und einen Mann stärker; die nächste kommt, wenn von der letzten
+    nur noch einer steht. Ist niemand im Dorf, wenn sie kommen, oder lebt am Ende weniger als die Hälfte der
+    Dorfbewohner, ist der Auftrag gescheitert. Dörfer werden so gesucht wie beim Locate-Befehl, ohne das Land zu
+    erzeugen.
+  * **Lohn:** Smaragde (mehr für größere Trupps und weitere Wege), dazu je nach Auftrag Granaten, Eisen, Verbände, ein
+    Fallschirm oder Brot und oft ein **Bauplan**. Abbrechen geht jederzeit; danach gibt es neue Angebote. Übrig
+    gebliebene LKW, Fahrer und Spähtrupps ziehen ab, sobald niemand mehr hinsieht.
 
-  ![Aufträge am Lagetisch](docs/img/missions.png)
+  ![Aufträge am Lagetisch](docs/img/missions_new.png) ![Der Konvoi am Haupttor](docs/img/convoy_start.png)
+  ![Der Konvoi unterwegs – Hinterhalt](docs/img/convoy_ambush.png) ![Abwurfpaket am Fallschirm](docs/img/airdrop_drop.png)
+  ![Der Spähtrupp im Gefecht](docs/img/airdrop_patrol.png)
+  ![Erste Welle am Dorf](docs/img/village_wave.png)
 * **Pioniere reparieren die Basis** – was Explosionen, Panzergranaten und Beschuss aus der Basis reißen (Mauern,
   Dächer, Straßen, Glas, Zäune), merkt sich die Basis. Soldaten mit der Rolle **Pionier** gehen hin und **setzen es
   Block für Block wieder ein**, von unten nach oben – während des Alarms nicht, danach sofort. Das Material nehmen sie
@@ -903,6 +940,19 @@ gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordina
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
 halten Abstand zu Dörfern.
+
+* **Neue Söldnerlager:** Sobald du eine Basis hast, breiten sich die Söldner langsam aus: Alle paar Spieltage
+  (im Schnitt **3**, Einstellung „Tage zwischen neuen Lagern“) errichten sie ein **neues Lager** 450–1100 Blöcke von
+  der Basis entfernt – nicht auf dem Wasser, mindestens 300 Blöcke von deinen Außenposten und 250 von anderen
+  bekannten Stellungen. Die **Funkaufklärung** meldet es sofort (*„Söldner errichten ein neues Lager – etwa 700 m
+  nordöstlich der Basis“*) und trägt es auf der Karte ein. Gebaut wird es, sobald sein Gelände geladen ist und
+  niemand näher als 64 Blöcke steht (auf zu unebenem oder nassem Boden rückt es ein Stück weiter). Es ist ein
+  richtiges Söldnerlager mit 4–6 Söldnern, wird auf der Karte wie jedes andere entdeckt und als geräumt markiert.
+  Von dort **greifen sie nicht an** – sie halten nur ihr Gebiet. Es stehen höchstens **4** neue Lager, die noch
+  nicht geräumt sind. Abschaltbar („Neue Söldnerlager“).
+
+  ![Ein neues Söldnerlager](docs/img/newcamp.png)
+
 * **Söldnerlager:** Zelte mit Feldbetten, Waffenwerkbank, Lagerfeuer, Wachturm und Sandsackring,
   4 Söldner, solange das Lager steht kommen Verstärkungen nach (wie beim Plünderer-Außenposten).
 * **Passend zur Landschaft:** Lager und Stützpunkte sehen je nach Biom anders aus – in **Wüste und Tafelland**
@@ -1579,6 +1629,16 @@ genauso. Im Messgefecht fiel die Server-Zeit von etwa 8–9 auf etwa 6 ms pro Ti
 
 Empfehlung: Sodium (oder Embeddium), Lithium, FerriteCore, ModernFix und EntityCulling können bedenkenlos mitlaufen.
 
+## Mehrspieler
+* Es gibt **eine Basis pro Welt**, die allen gehört: Jeder darf am Lagetisch bauen (bezahlt selbst bzw. aus dem
+  gemeinsamen Nachschublager), Wachen aufstellen und Aufträge annehmen. Den Lohn eines Auftrags bekommt, wer ihn
+  angenommen hat; helfen dürfen alle.
+* **Angriffe** an/aus und ihre Stärke stellt nur ein **Operator** (oder der Besitzer einer Einzelspielerwelt) ein.
+* **Außenposten:** Was ein Außenposten schickt, stellt nur ein, **wer ihn gegründet hat** (oder ein Operator); den
+  Wiedereinstieg kann jeder für sich wählen. Meldungen des Postens (Wachen, Stellungen) gehen an seinen Gründer.
+* **Soldaten** hören nur auf ihren Kommandeur; die Wachen der Außenposten und die Soldaten der Aufträge auf niemanden.
+  Die festen Stellungen schießen nie auf Spieler.
+
 ## Konfiguration
 Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms → Konfiguration**
 (deutsche Namen, Erklärung beim Darüberfahren mit der Maus). Oder direkt in der Datei
@@ -1605,6 +1665,15 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
 * `defenseMonsters`: die festen Stellungen schießen auch ohne Alarm auf Monster vor der Basis (Standard an)
 * `outposts`: wie viele Außenposten es geben darf (Standard 4, 0 = keine), `outpostSupply`: ihre Nachschubfahrten (Standard an),
   `outpostDefense`: ihre MG-Stellungen und Wachen (Standard an)
+* `difficultyPreset`: **Schwierigkeit** – `RELAXED` (entspannt), `NORMAL` oder `HARD` (hart) setzt die mit
+  [preset] markierten Werte passend: Söldnerschaden (0,4 / 0,6 / 0,9), Dorfüberfälle (2 / 4 / 8 %), Tage zwischen
+  Angriffen auf die Basis (5 / 3 / 2) und ihre Stärke (leicht / normal / schwer), Tage zwischen neuen Lagern
+  (5 / 3 / 2), Tage zwischen Versorgungsabwürfen (1 / 2 / 3), Soldaten (12 / 8 / 6), Soldatenschaden
+  (1,0 / 0,8 / 0,7) und Bluten (aus / an / an). `CUSTOM` (Standard) lässt alles, wie du es einzeln einstellst.
+  Wählbar auch im Einstellungsmenü der Mod.
+* `radioCalls`: Meldungen von Basis, Außenposten und Aufträgen als **Funkspruch** – mit „[Funk]“ davor und einem
+  kurzen Funkton (dringend mit drei Pieptönen bei Angriffen und Verlusten) nur für dich (Standard an)
+* `newCamps` / `newCampDays`: neue Söldnerlager und wie viele Tage im Schnitt dazwischen liegen (Standard an, 3)
 * `recon`: Aufklärung – 500 Blöcke um die Basis, 250 um jeden Außenposten auf die Karte, Feindstellungen darin (Standard an)
 * `mapDiscovery`: Lager, Checkpoints, Bunker und Stützpunkte kommen erst auf die Karte, wenn man in die Nähe kam (Standard an;
   aus = Stützpunkte erscheinen, sobald ihr Gelände geladen ist, der Rest gar nicht)
@@ -1648,6 +1717,8 @@ python3 tools/gen_mercenary.py     # Söldner-Skin
 python3 tools/gen_items.py         # Baupläne, Sandsäcke, Schutzausrüstung, Sanität, Büchsenmacher-Kleidung
 python3 tools/gen_reloading.py     # Hülsen-Symbole, Wiederladepresse (Block, Texturen)
 python3 tools/gen_structures.py    # Söldnerlager, Checkpoint, Bunker (NBT + Worldgen-JSON)
+python3 tools/gen_radio_sound.py   # Funksprüche (lang, kurz, dringend)
+python3 tools/gen_manual_images.py # Bilder des Feldhandbuchs aus docs/img
 python3 tools/gen_data.py          # Rezepte, Sprachdateien, Loot, Spawns, Fortschritte, sounds.json
 ```
 Die Modelle sind normale Vanilla-JSON-Modelle und lassen sich in Blockbench öffnen und weiter verfeinern.
@@ -1693,7 +1764,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 219 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 226 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1728,4 +1799,6 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   `-Pscene=defense` die festen Stellungen im Gefecht, `-Pscene=silo` das Raketensilo: Vorfeld, Leitstand, Startpult,
   der Start mit offenem Deckel, der Flug und der Einschlag 450 Blöcke weiter, `-Pscene=showroom` das Fahrzeug-Terminal
   mit 3D-Vorschau und Konfigurator, ein Gebäude als Hologramm, die Waffenwerkbank und das Aufsatz-Schnellmenü, `-Pscene=outposts` zwei
-  Außenposten (von oben, Zufahrt mit MG, Wachturm, Halle, Landeplatz, Sanitätsecke, Funk-Menü), eine Nachschubfahrt, die Karte mit Basis, Außenposten und Lager und den Weg dorthin.
+  Außenposten (von oben, Zufahrt mit MG, Wachturm, Halle, Landeplatz, Sanitätsecke, Funk-Menü), eine Nachschubfahrt, die Karte mit Basis, Außenposten und Lager und den Weg dorthin, `-Pscene=polish` den Lagetisch mit allen Reitern,
+  die neuen Aufträge (Konvoi am Tor, unterwegs, Hinterhalt; Abwurf aus dem Hubschrauber; die erste Welle am Dorf),
+  ein neues Söldnerlager und das Feldhandbuch mit Bildern.
