@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/radio_desk"
+    },
+    "facing=east": {
+      "model": "modernarms:block/radio_desk",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/radio_desk",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/radio_desk",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "structures": [
+    {
+      "structure": "modernarms:ruin_radar",
+      "weight": 1
+    },
+    {
+      "structure": "modernarms:ruin_missile",
+      "weight": 1
+    },
+    {
+      "structure": "modernarms:ruin_sub_pen",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 26,
+    "salt": 771349,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

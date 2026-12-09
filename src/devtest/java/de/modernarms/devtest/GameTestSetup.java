@@ -27,6 +27,7 @@ public final class GameTestSetup {
         Config.CACHES.set(false);
         Config.WORLD_EVENTS.set(false);
         Config.WRECKS.set(false);
+        Config.DEALER.set(false);
         Config.TRACES.set(false);
     }
 }

@@ -138,6 +138,12 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue TRACES = BUILDER
             .comment("Animals run from gunfire, birds fly up from the trees")
             .define("wildlife", true);
+    public static final ModConfigSpec.BooleanValue DEALER = BUILDER
+            .comment("A travelling arms dealer comes to the gate of the base now and then")
+            .define("dealer", true);
+    public static final ModConfigSpec.IntValue DEALER_DAYS = BUILDER
+            .comment("Days between two visits of the arms dealer (about)")
+            .defineInRange("dealerDays", 4, 1, 30);
     public static final ModConfigSpec.BooleanValue GUIDE = BUILDER
             .comment("The beginner's guide: ten short goals with small rewards, shown in a corner of the screen")
             .define("guide", true);

@@ -26,7 +26,7 @@ public class RecordScreen extends Screen {
             {ServiceRecord.KILLS, ""}, {ServiceRecord.MONSTERS, ""}, {ServiceRecord.HEADSHOTS, ""}, {ServiceRecord.LONGEST, "m"},
             {ServiceRecord.MISSIONS, ""}, {ServiceRecord.CAMPS, ""}, {ServiceRecord.BASES, ""}, {ServiceRecord.VILLAGES, ""},
             {ServiceRecord.ATTACKS, ""}, {ServiceRecord.COMMANDERS, ""}, {ServiceRecord.RECON, ""},
-            {ServiceRecord.CACHES, ""}, {ServiceRecord.WRECKS, ""}, {ServiceRecord.EVENTS, ""},
+            {ServiceRecord.CACHES, ""}, {ServiceRecord.WRECKS, ""}, {ServiceRecord.EVENTS, ""}, {ServiceRecord.RUINS, ""},
             {ServiceRecord.FOOT, "km"}, {ServiceRecord.ROAD, "km"}, {ServiceRecord.AIR, "km"}};
     private final CompoundTag data;
     private final Set<String> earned = new HashSet<>();
@@ -80,13 +80,14 @@ public class RecordScreen extends Screen {
         // left page: what was done
         g.drawString(font, Component.translatable("screen.modernarms.record").withStyle(s -> s.withBold(true)), x + 12, y + 10, TITLE, false);
         g.drawString(font, name, x + 12, y + 21, 0xFF6E6650, false);
-        int ly = y + 36;
+        int ly = y + 34;
+        int step = Math.min(11, (H - 64) / STATS.length);
         for (String[] s : STATS) {
             int v = data.getInt(s[0]);
             String val = "km".equals(s[1]) ? String.format(java.util.Locale.ROOT, "%.1f km", v / 1000.0) : v + ("m".equals(s[1]) ? " m" : "");
             g.drawString(font, Component.translatable("record.modernarms.stat." + s[0]), x + 12, ly, INK, false);
             g.drawString(font, val, x + W / 2 - 14 - font.width(val), ly, TITLE, false);
-            ly += 11;
+            ly += step;
         }
         // right page: the decorations
         int rx = x + W / 2 + 12;

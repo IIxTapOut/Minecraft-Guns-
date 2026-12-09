@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/folding_chair"
+    },
+    "facing=east": {
+      "model": "modernarms:block/folding_chair",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/folding_chair",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/folding_chair",
+      "y": 270
+    }
+  }
+}

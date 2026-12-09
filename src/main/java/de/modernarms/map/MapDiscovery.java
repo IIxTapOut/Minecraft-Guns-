@@ -69,6 +69,7 @@ public final class MapDiscovery {
         if (p.startsWith("mercenary_camp")) return MapMarker.Kind.CAMP;
         if (p.startsWith("checkpoint")) return MapMarker.Kind.CHECKPOINT;
         if (p.startsWith("bunker")) return MapMarker.Kind.BUNKER;
+        if (p.startsWith("ruin_")) return MapMarker.Kind.RUIN;
         return null;
     }
 

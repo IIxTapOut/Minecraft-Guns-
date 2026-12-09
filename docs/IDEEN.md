@@ -202,6 +202,11 @@ Tage wechseln:
 * ✔ **Lebendige Basis** ★★ (M–L): Tagesablauf der Soldaten (Antreten, Dienst, Essen, Schlafen), Wachwechsel.
 * ✔ **Lautsprecher** ★ (S–M): Durchsagen mit Gong, Musik an den Lichtmasten.
 * ✔ **Spuren** ★ (S–M): Fußabdrücke, Reifen- und Kettenspuren; Tiere fliehen, Vögel fliegen auf.
+* ✔ **Verlassene Militäranlagen** ★★★ (L): Radarstation, Raketenstellung, U-Boot-Bunker – verfallen, dunkel,
+  Notstromaggregat, Schlüsselkarte, Tresor mit seltener Beute und Geheimakten.
+* ✔ **Fahrender Waffenhändler** ★★ (M): alle paar Tage am Haupttor, wechselnde Ware, die man nicht bauen kann.
+* ✔ **Einrichtung für die Basis** ★ (S–M): Tarnnetz, Antenne, Feldbett, Klappstuhl, Kartentisch, Funktisch, Spind,
+  Munitionskisten, Schilder, Ölfässer.
 * ✔ **Funksprüche** ★ (S): kurze Meldungen im Chat bzw. als Ton bei Ereignissen („Kontakt Nord!“, „Tor zu!“,
   „Angriff abgewehrt“).
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PMP",
+    "S S"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:spruce_slab"
+    },
+    "M": {
+      "item": "minecraft:map"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "modernarms:map_table",
+    "count": 1
+  },
+  "group": "deco"
+}

@@ -6,6 +6,8 @@ import de.modernarms.attachment.AttachmentType;
 import de.modernarms.gun.GunData;
 import de.modernarms.gun.GunHelper;
 import de.modernarms.item.GunItem;
+import de.modernarms.registry.ModBlocks;
+import net.minecraft.world.level.block.state.BlockState;
 import de.modernarms.registry.ModItems;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -58,7 +60,7 @@ public final class DevAutoTest {
     private static final String SCENE = System.getProperty("modernarms.autotest.scene", "");
     /** Scenes in a generated world (structures) instead of the flat test world. */
     private static final boolean NORMAL_WORLD = SCENE.equals("structures") || SCENE.equals("base") || SCENE.startsWith("fob")
-            || SCENE.equals("depth");
+            || SCENE.equals("depth") || SCENE.equals("ruins");
     private static boolean worldCreated;
     private static int inWorldTicks;
     private static final List<Step> steps = new ArrayList<>();
@@ -3520,6 +3522,282 @@ public final class DevAutoTest {
     private static BlockPos groundAt(ServerLevel lvl, BlockPos at) {
         lvl.getChunk(at.getX() >> 4, at.getZ() >> 4);
         return lvl.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+    }
+
+    /** Runs on the server and waits for it (for heavy work: the next steps count from when it is done). */
+    private static void serverNow(Minecraft mc, Consumer<ServerPlayer> a) {
+        var server = mc.getSingleplayerServer();
+        var uuid = mc.player.getUUID();
+        server.executeBlocking(() -> a.accept(server.getPlayerList().getPlayer(uuid)));
+    }
+
+    /** A dry spot near "from": no water at the corners or in the middle of a w x d patch. */
+    private static BlockPos drySpot(ServerLevel lvl, BlockPos from, int w, int d) {
+        for (int r = 0; r < 16; r++)
+            for (int k = 0; k < Math.max(1, r * 4); k++) {
+                double a = k * Math.PI * 2 / Math.max(1, r * 4);
+                BlockPos c = from.offset((int) (Math.cos(a) * r * 48), 0, (int) (Math.sin(a) * r * 48));
+                boolean dry = true;
+                int lo = 999, hi = -999;
+                for (int[] o : new int[][]{{0, 0}, {w, 0}, {0, d}, {w, d}, {w / 2, d / 2}, {w / 2, 0}, {0, d / 2}, {w, d / 2}, {w / 2, d},
+                        {-24, -24}, {w + 24, -24}, {-24, d + 24}, {w + 24, d + 24}}) {
+                    BlockPos g = groundAt(lvl, c.offset(o[0], 0, o[1]));
+                    if (!lvl.getFluidState(g.below()).isEmpty() || !lvl.getFluidState(g).isEmpty()) dry = false;
+                    lo = Math.min(lo, g.getY());
+                    hi = Math.max(hi, g.getY());
+                }
+                if (dry && hi - lo < (r < 12 ? 5 : 10)) return c;
+            }
+        return from;
+    }
+
+    /** An installation put down as it is in the template (no rotation): the land under it filled, above it cleared. Returns the template origin. */
+    private static BlockPos placeRuin(ServerLevel lvl, String name, BlockPos corner, int g) {
+        var t = lvl.getStructureManager().get(ModernArms.id(name)).orElseThrow();
+        var size = t.getSize();
+        int ground = groundAt(lvl, corner.offset(size.getX() / 2, 0, size.getZ() / 2)).getY();
+        BlockPos o = new BlockPos(corner.getX(), ground - g, corner.getZ());
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+        var grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+        for (int x = -6; x < size.getX() + 6; x++)
+            for (int z = -6; z < size.getZ() + 6; z++) {
+                boolean in = x >= 0 && z >= 0 && x < size.getX() && z < size.getZ();
+                if (!in && (x < -3 || z < -3 || x >= size.getX() + 3 || z >= size.getZ() + 3)) continue;
+                for (int y = ground - 6; y < ground + size.getY() - g + 4; y++) {
+                    BlockPos b = new BlockPos(o.getX() + x, y, o.getZ() + z);
+                    BlockState st = lvl.getBlockState(b);
+                    if (y >= ground) {
+                        if (!st.isAir()) lvl.setBlock(b, air, 2);
+                    } else if (st.isAir() || !st.getFluidState().isEmpty() || st.canBeReplaced()) lvl.setBlock(b, y == ground - 1 && !in ? grass : dirt, 2);
+                    else if (y == ground - 1 && !in) lvl.setBlock(b, grass, 2);
+                }
+            }
+        t.placeInWorld(lvl, o, o, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), lvl.random, 2);
+        LOG.info("ruins: {} at {} (ground {})", name, o, ground);
+        return o;
+    }
+
+    /** Starts the generator of an installation, the lamps come on. */
+    private static void power(ServerLevel lvl, BlockPos o, int gx, int gy, int gz) {
+        BlockPos gen = o.offset(gx, gy, gz);
+        BlockState st = lvl.getBlockState(gen);
+        if (st.hasProperty(de.modernarms.ruin.EmergencyGeneratorBlock.LIT)) lvl.setBlock(gen, st.setValue(de.modernarms.ruin.EmergencyGeneratorBlock.LIT, true), 3);
+        LOG.info("ruins: generator {} lit {} lamps", gen, de.modernarms.ruin.EmergencyGeneratorBlock.lights(lvl, gen));
+    }
+
+    private static double[] lastLook;
+
+    /** Looks from (x, y, z) at (tx, ty, tz) relative to o, flying (so the camera does not drop while the land loads). */
+    private static void lookAt(ServerPlayer sp, BlockPos o, double x, double y, double z, double tx, double ty, double tz) {
+        lastLook = new double[]{o.getX() + x, o.getY() + y, o.getZ() + z, o.getX() + tx, o.getY() + ty, o.getZ() + tz};
+        relook(sp);
+    }
+
+    private static void relook(ServerPlayer sp) {
+        sp.getAbilities().flying = true;
+        sp.onUpdateAbilities();
+        sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        double[] v = lastLook;
+        look(sp, v[0], v[1], v[2], v[3], v[4], v[5]);
+    }
+
+    /** A picture after the land has loaded: the camera put back in place just before. */
+    private static void hold(int wait, String name) {
+        step(Math.max(1, wait - 20), mc -> server(mc, DevAutoTest::relook));
+        step(17, mc -> server(mc, DevAutoTest::relook));
+        clean(3, name);
+    }
+
+    private static void ruinScenes() {
+        BlockPos[] at = new BlockPos[8];
+        step(20, mc -> {
+            mc.options.renderDistance().set(8);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.setWeatherParameters(12000, 0, false, false);
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                at[7] = sp.blockPosition();
+                at[0] = drySpot(lvl, at[7].offset(160, 0, 0), 44, 44);
+                sp.teleportTo(lvl, at[0].getX() + 22.5, 150, at[0].getZ() + 22.5, 0f, 60f);
+            });
+        });
+        // the radar station
+        step(400, mc -> serverNow(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[1] = placeRuin(lvl, "ruin_radar", at[0], 10);
+            lookAt(sp, at[1], 58, 40, 60, 22, 12, 22);
+        }));
+        hold(400, "ruin_radar");
+        step(5, mc -> server(mc, sp -> lookAt(sp, at[1], -4, 26, 30, 22, 16, 14)));
+        hold(220, "ruin_radar_tower");
+        // underground: dark, then the generator
+        step(5, mc -> server(mc, sp -> {
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
+            lookAt(sp, at[1], 15.2, 2.2, 34.6, 9.5, 1.4, 39.5);
+        }));
+        hold(120, "ruin_dark");
+        step(5, mc -> server(mc, sp -> {
+            power(sp.serverLevel(), at[1], 9, 1, 39);
+            lookAt(sp, at[1], 15.2, 2.2, 34.6, 9.5, 1.4, 39.5);
+        }));
+        hold(80, "ruin_generator");
+        step(5, mc -> server(mc, sp -> lookAt(sp, at[1], 33.5, 2.4, 27.6, 33.5, 2.0, 34.5)));
+        hold(80, "ruin_vault");
+        step(5, mc -> server(mc, sp -> {
+            de.modernarms.ruin.VaultDoorBlock.open(sp.serverLevel(), at[1].offset(33, 2, 33));
+            lookAt(sp, at[1], 33.5, 2.6, 30.2, 33.5, 1.4, 41.5);
+        }));
+        hold(80, "ruin_vault_open");
+        // the missile site
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[2] = drySpot(lvl, at[7].offset(-160, 0, 60), 42, 42);
+            sp.teleportTo(lvl, at[2].getX() + 21.5, 160, at[2].getZ() + 21.5, 0f, 60f);
+        }));
+        step(160, mc -> serverNow(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[3] = placeRuin(lvl, "ruin_missile", at[2], 26);
+            power(lvl, at[3], 28, 1, 4);
+            lookAt(sp, at[3], 46, 40, -8, 14, 27, 17);
+        }));
+        hold(320, "ruin_missile");
+        step(5, mc -> server(mc, sp -> lookAt(sp, at[3], 17.6, 17.6, 12.0, 14.5, 23, 14.5)));
+        hold(100, "ruin_silo");
+        // the submarine pen
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[4] = at[7].offset(40, 0, -150);
+            sp.teleportTo(lvl, at[4].getX() + 24.5, 150, at[4].getZ() + 28.5, 0f, 60f);
+        }));
+        step(160, mc -> serverNow(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[5] = placeRuin(lvl, "ruin_sub_pen", at[4], 7);
+            power(lvl, at[5], 41, 1, 35);
+            lookAt(sp, at[5], 41.5, 15, 7.5, 14, 6, 24);
+        }));
+        hold(420, "ruin_sub_pen");
+        step(5, mc -> server(mc, sp -> lookAt(sp, at[5], 62, 25, -16, 24, 10, 16)));
+        hold(200, "ruin_sub_pen_out");
+        // the arms dealer at the gate of a (pretend) base, his truck behind him
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[6] = groundAt(lvl, drySpot(lvl, at[7].offset(-40, 0, -60), 16, 16));
+            LOG.info("ruins: dealer spot {}", at[6]);
+            de.modernarms.fob.FobManager.pretendBase(lvl, at[6].offset(-de.modernarms.dealer.DealerVisits.PX, 0, -de.modernarms.dealer.DealerVisits.PZ), at[6].getY() - 1);
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int x = -8; x <= 8; x++)
+                for (int z = -6; z <= 10; z++)
+                    for (int y = 0; y < 12; y++) {
+                        BlockPos b = at[6].offset(x, y, z);
+                        if (!lvl.getBlockState(b).isAir()) lvl.setBlock(b, air, 2);
+                    }
+            for (int x = -8; x <= 8; x++)
+                for (int z = -6; z <= 10; z++) lvl.setBlock(at[6].offset(x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            sp.teleportTo(lvl, at[6].getX() - 6.5, at[6].getY() + 2.2, at[6].getZ() - 4.5, 0f, 10f);
+        }));
+        step(160, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var a = de.modernarms.dealer.DealerVisits.arrive(lvl);
+            LOG.info("ruins: dealer {} offers {}", a, a == null ? 0 : a.getOffers().size());
+            if (a != null) {
+                a.setNoAi(true);
+                a.moveTo(at[6].getX() - 1.5, at[6].getY(), at[6].getZ() + 0.5, 200f, 0f);
+                a.setYHeadRot(200f);
+            }
+            look(sp, at[6].getX() - 5.5, at[6].getY() + 2.0, at[6].getZ() - 3.5, at[6].getX() - 0.5, at[6].getY() + 1.2, at[6].getZ() + 2.0);
+        }));
+        clean(60, "dealer");
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                var a = de.modernarms.dealer.DealerVisits.current(sp.serverLevel());
+                if (a != null) a.mobInteract(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            });
+        });
+        clean(40, "dealer_trade");
+        // furniture: a command tent under camo netting
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                de.modernarms.dealer.DealerVisits.leave(lvl);
+                BlockPos c = groundAt(lvl, drySpot(lvl, at[6].offset(30, 0, 0), 16, 14));
+                at[6] = c;
+                for (int x = -6; x <= 20; x++)
+                    for (int z = -6; z <= 18; z++) {
+                        for (int y = 0; y < 12; y++) {
+                            BlockPos b = c.offset(x, y, z);
+                            if (!lvl.getBlockState(b).isAir()) lvl.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                        }
+                        boolean in = x >= 0 && x <= 13 && z >= 0 && z <= 11;
+                        lvl.setBlock(c.offset(x, -1, z), (in ? net.minecraft.world.level.block.Blocks.SMOOTH_STONE : net.minecraft.world.level.block.Blocks.GRASS_BLOCK).defaultBlockState(), 2);
+                    }
+                java.util.function.BiConsumer<BlockPos, BlockState> put = (b, st) -> lvl.setBlock(c.offset(b), st, 3);
+                java.util.function.BiFunction<net.minecraft.world.level.block.Block, net.minecraft.core.Direction, BlockState> f =
+                        (bl, d) -> bl.defaultBlockState().hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)
+                                ? bl.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, d) : bl.defaultBlockState();
+                var N = net.minecraft.core.Direction.NORTH; var S = net.minecraft.core.Direction.SOUTH;
+                var E = net.minecraft.core.Direction.EAST; var W = net.minecraft.core.Direction.WEST;
+                for (int[] post : new int[][]{{0, 0}, {13, 0}, {0, 11}, {13, 11}, {6, 0}, {6, 11}})
+                    for (int y = 0; y < 4; y++) put.accept(new BlockPos(post[0], y, post[1]), net.minecraft.world.level.block.Blocks.DARK_OAK_FENCE.defaultBlockState());
+                for (int x = 0; x <= 13; x++)
+                    for (int z = 0; z <= 11; z++)
+                        if (lvl.getBlockState(c.offset(x, 3, z)).isAir()) put.accept(new BlockPos(x, 3, z), f.apply(ModBlocks.CAMO_NET.get(), N));
+                put.accept(new BlockPos(6, 0, 5), f.apply(ModBlocks.MAP_TABLE.get(), S));
+                put.accept(new BlockPos(7, 0, 5), f.apply(ModBlocks.MAP_TABLE.get(), S));
+                put.accept(new BlockPos(6, 0, 4), f.apply(ModBlocks.FOLDING_CHAIR.get(), S));
+                put.accept(new BlockPos(7, 0, 6), f.apply(ModBlocks.FOLDING_CHAIR.get(), N));
+                put.accept(new BlockPos(8, 0, 5), f.apply(ModBlocks.FOLDING_CHAIR.get(), W));
+                put.accept(new BlockPos(1, 0, 9), f.apply(ModBlocks.RADIO_DESK.get(), E));
+                put.accept(new BlockPos(1, 0, 8), f.apply(ModBlocks.RADIO_DESK.get(), E));
+                put.accept(new BlockPos(2, 0, 9), f.apply(ModBlocks.FOLDING_CHAIR.get(), W));
+                for (int y = 0; y < 4; y++) put.accept(new BlockPos(-2, y, 10), f.apply(ModBlocks.ANTENNA.get(), N));
+                for (int z = 6; z <= 9; z++) put.accept(new BlockPos(12, 0, z), f.apply(ModBlocks.LOCKER.get(), W));
+                for (int z = 1; z <= 3; z++) put.accept(new BlockPos(1, 0, z), f.apply(ModBlocks.FIELD_COT.get(), N));
+                for (int z = 1; z <= 3; z++) put.accept(new BlockPos(3, 0, z), f.apply(ModBlocks.FIELD_COT.get(), N));
+                put.accept(new BlockPos(11, 0, 1), f.apply(ModBlocks.AMMO_BOXES.get(), S));
+                put.accept(new BlockPos(12, 0, 1), f.apply(ModBlocks.AMMO_BOXES.get(), S));
+                put.accept(new BlockPos(11, 1, 1), f.apply(ModBlocks.AMMO_BOXES.get(), S));
+                int k = 0;
+                for (int[] d : new int[][]{{15, 2}, {16, 2}, {15, 3}, {16, 4}}) {
+                    BlockState st = f.apply(ModBlocks.OIL_DRUM.get(), N);
+                    put.accept(new BlockPos(d[0], 0, d[1]), st.setValue(de.modernarms.deco.VariantDecoBlock.DRUM, k++ % 3));
+                }
+                put.accept(new BlockPos(15, 0, 0), f.apply(ModBlocks.PICTOGRAM_SIGN.get(), N).setValue(de.modernarms.deco.VariantDecoBlock.SIGN, 1));
+                put.accept(new BlockPos(-1, 0, 0), f.apply(ModBlocks.PICTOGRAM_SIGN.get(), N).setValue(de.modernarms.deco.VariantDecoBlock.SIGN, 6));
+                put.accept(new BlockPos(14, 0, 8), f.apply(ModBlocks.PICTOGRAM_SIGN.get(), W).setValue(de.modernarms.deco.VariantDecoBlock.SIGN, 0));
+                for (int i = 0; i < 2; i++) {
+                    var s = de.modernarms.registry.ModEntities.SOLDIER.get().create(lvl);
+                    BlockPos p = c.offset(5 + i * 4, 0, 7 - i);
+                    s.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, i == 0 ? 200f : 120f, 0f);
+                    s.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(p), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null);
+                    s.setOwner(sp);
+                    s.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ModItems.GUNS.get(i == 0 ? "m4a1" : "g36").get().createFull());
+                    lvl.addFreshEntity(s);
+                    s.orderHold(s.position());
+                }
+                sp.teleportTo(lvl, c.getX() - 4.5, c.getY() + 2.4, c.getZ() - 4.5, 0f, 10f);
+            });
+        });
+        step(160, mc -> server(mc, sp -> look(sp, at[6].getX() - 4.5, at[6].getY() + 2.6, at[6].getZ() - 4.0, at[6].getX() + 7, at[6].getY() + 0.6, at[6].getZ() + 6)));
+        clean(60, "base_deco");
+        step(5, mc -> server(mc, sp -> look(sp, at[6].getX() + 18.5, at[6].getY() + 4.5, at[6].getZ() + 16.5, at[6].getX() + 8, at[6].getY() + 0.5, at[6].getZ() + 5)));
+        clean(60, "base_deco_out");
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
     }
 
     private static void depthScenes() {
@@ -7064,6 +7342,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("field")) {
             fieldScenes();
+            return;
+        }
+        if (SCENE.equals("ruins")) {
+            ruinScenes();
             return;
         }
         if (SCENE.equals("flares")) {

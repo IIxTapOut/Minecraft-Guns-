@@ -1,0 +1,15 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "location": "modernarms:ruin_sub_pen",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "modernarms:sunken_pool_element",
+        "ground_level_delta": 8
+      }
+    }
+  ]
+}

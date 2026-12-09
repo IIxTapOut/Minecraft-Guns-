@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#modernarms:has_structure/ruin_sub_pen",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "modernarms:ruin_sub_pen/start",
+  "size": 1,
+  "start_height": {
+    "absolute": -7
+  },
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "max_distance_from_center": 80,
+  "use_expansion_hack": false,
+  "spawn_overrides": {}
+}

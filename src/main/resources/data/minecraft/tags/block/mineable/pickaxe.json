@@ -40,6 +40,13 @@
     "modernarms:loudspeaker",
     "modernarms:launch_console",
     "modernarms:silo_hatch",
-    "modernarms:silo_pad"
+    "modernarms:silo_pad",
+    "modernarms:antenna",
+    "modernarms:radio_desk",
+    "modernarms:pictogram_sign",
+    "modernarms:oil_drum",
+    "modernarms:locker",
+    "modernarms:facility_lamp",
+    "modernarms:emergency_generator"
   ]
 }

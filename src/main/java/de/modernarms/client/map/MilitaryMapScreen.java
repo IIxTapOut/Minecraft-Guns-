@@ -393,6 +393,20 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x - 2, y - 1, x, y + 1, INK);
                 g.fill(x + 1, y - 1, x + 3, y + 1, INK);
             }
+            case RUIN, RUIN_EXPLORED -> {
+                // an abandoned installation: a grey broken tower; once its vault is open, a green tick beside it
+                g.fill(x - 5, y - 6, x + 6, y + 6, INK);
+                g.fill(x - 4, y - 5, x + 5, y + 5, 0xFF8A8A80);
+                g.fill(x - 3, y - 2, x + 4, y + 5, 0xFF5E5E56);
+                g.fill(x - 1, y - 5, x + 2, y - 2, 0xFF5E5E56);
+                g.fill(x + 2, y - 4, x + 4, y - 3, 0xFF5E5E56);
+                g.fill(x - 1, y + 1, x + 2, y + 5, INK);
+                if (m.kind() == MapMarker.Kind.RUIN_EXPLORED) {
+                    g.fill(x + 4, y + 1, x + 6, y + 3, 0xFF4CAF50);
+                    g.fill(x + 6, y - 1, x + 8, y + 1, 0xFF4CAF50);
+                    g.fill(x + 8, y - 3, x + 10, y - 1, 0xFF4CAF50);
+                }
+            }
             case CACHE_AREA -> {
                 // where a note says a cache is buried: a dashed golden circle, a spade-like mark in it
                 float r = de.modernarms.world.Caches.AREA / scale();

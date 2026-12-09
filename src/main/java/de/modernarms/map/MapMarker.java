@@ -44,7 +44,9 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
         /** Where a mercenary commander was last reported (roughly, a circle); where he is (seen). */
         HVT_AREA, HVT,
         /** The search area of a weapons cache (from a note); something happening out in the land; a wreck on the sea bed. */
-        CACHE_AREA, EVENT, WRECK;
+        CACHE_AREA, EVENT, WRECK,
+        /** An abandoned military installation, and one whose vault has been opened. */
+        RUIN, RUIN_EXPLORED;
 
         /** A place one can go to (the map snaps its target onto it). */
         public boolean site() {
@@ -53,7 +55,8 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
 
         /** Found by coming near: a structure, no block that reports in. */
         public boolean discovered() {
-            return ordinal() >= CAMP.ordinal() && ordinal() <= BUNKER_CLEARED.ordinal() || this == BASE_SPOTTED || this == VILLAGE_ALLY;
+            return ordinal() >= CAMP.ordinal() && ordinal() <= BUNKER_CLEARED.ordinal() || this == BASE_SPOTTED || this == VILLAGE_ALLY
+                    || this == RUIN || this == RUIN_EXPLORED;
         }
 
         public boolean cleared() {

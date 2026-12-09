@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/camo_netting"
+    },
+    "facing=east": {
+      "model": "modernarms:block/camo_netting",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/camo_netting",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/camo_netting",
+      "y": 270
+    }
+  }
+}

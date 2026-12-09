@@ -1040,6 +1040,52 @@ gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordina
   ![Spuren im Sand](docs/img/field_tracks.png) ![Vögel fliegen auf](docs/img/field_birds.png)
   ![Wrack unter Wasser](docs/img/field_wreck.png) ![Karte: Suchgebiet, Ereignis, Wrack](docs/img/field_map.png)
 
+## Verlassene Anlagen, Waffenhändler, Einrichtung
+* **Verlassene Militäranlagen** sind selten über die Welt verteilt (etwa eine pro 1000 × 1000 Blöcke, nie neben einem
+  Dorf) – drei Arten, alle verfallen: rissiger und bemooster Beton, eingestürzte Decken, Ranken, Spinnweben, Schutt,
+  verrostetes Metall. Oben streifen **Plünderer** (Söldner) herum, unten nisten Spinnen.
+  * **Radarstation** (Wiese, Ebene, Hügel, Taiga, Savanne, Schnee): zerfetzte weiße Radarkuppel mit Antenne,
+    Gittermast mit schiefer Schüssel, zweistöckiges Betriebsgebäude (Leitstand, Büro des Kommandanten), Zaun mit
+    Lücken, ausgebranntes Fahrzeug. Darunter: Gang, Generatorraum, Archiv, ein überfluteter Raum – und der Tresor.
+  * **Raketenstellung** (Wüste, Tafelberge, Savanne, Ebene, Schnee): aufgerissener Silodeckel über einem 26 Blöcke
+    tiefen Schacht mit Laufstegen und der alten Rakete darin, eine umgestürzte, zerbrochene Rakete, Startgerüst,
+    Brandspuren, Sprengschutzmauern, Bunkerkopf. Unten: Tunnel mit Gleis, Leitstand mit Startknopf, Generatorraum,
+    Tresor.
+  * **U-Boot-Bunker** (Küste): riesige Betonhalle mit zwei Becken – in einem ein verrostetes U-Boot (begehbar, mit
+    Kiste), im anderen ein gesunkenes Boot –, Laufkran, Torpedos, Galerien mit Büro und Lager, rostige Seetore, ein
+    Loch im Dach. Unter dem Landteil: Gang, Tresor, gefluteter Lagerraum.
+* **Unten ist es dunkel.** Die Deckenlampen sind tot, bis man das **Notstromaggregat** startet (Rechtsklick) – dann
+  gehen alle Lampen der Anlage an (48 Blöcke).
+* **Schlüsselkarte und Tresor:** In einem Büro liegt die **Schlüsselkarte**. Sie öffnet die **Tresortür** (3 × 3
+  Stahl, unzerstörbar; Rechtsklick mit der Karte, die Karte ist danach weg). Im Tresor: drei Kisten mit **seltenen
+  Waffen** (AWM, Barrett, M110, G28, SCAR-H, M249, PKM …), Bauplänen, Gold, Diamanten, Smaragden, Nachtsicht,
+  Ghillie, C4 – und **Geheimakten**. Eine Akte deckt beim Lesen alle Feindstellungen und Anlagen im Umkreis von
+  **1000 Blöcken** auf der Karte auf.
+* Auf der **Karte** erscheint eine Anlage als grauer Turm, sobald man in der Nähe war; ist ihr Tresor offen, mit
+  grünem Haken. Erkundete Anlagen zählen im Dienstbuch.
+* **Fahrender Waffenhändler:** Alle paar Tage (`dealerDays`, Standard 4) fährt ein Händler im Anzug mit seinem
+  Laster vor das **Haupttor** der Basis – Durchsage über die Lautsprecher, Funkspruch an alle draußen. Er bleibt einen
+  Tag und verkauft gegen Smaragde, was man **nicht bauen** kann: fertige seltene Waffen (Scharfschützengewehre,
+  MGs, Sturmgewehre), Zielfernrohr, Schalldämpfer, ACOG, Motoren, Panzerplatten, Rotorblätter, Strahltriebwerke,
+  Baupläne, C4, Nachtsicht, Ghillie, Sauerstoffflaschen, Lenkflugkörper, Schlüsselkarten und Geheimakten – und
+  manchmal ein **ganzes Fahrzeug** (Little Bird, Fennek, Wiesel, MRAP, Patrouillenboot) gegen Smaragdblöcke. Jeder
+  Besuch bringt **andere Ware** (6–8 Angebote). Er ist unverwundbar; sein Laster hat keinen Sprit.
+* **Einrichtung für die Basis** (alle herstellbar): **Tarnnetz-Dach** (über Pfosten gespannt), **Funkantenne**,
+  **Feldbett**, **Klappstuhl** (Rechtsklick: hinsetzen), **Kartentisch** (Rechtsklick öffnet die Militärkarte – auch
+  ohne Karte in der Tasche), **Funktisch** (Funkgeräusche), **Spind** und **Munitionskisten** (je 27 Plätze),
+  **Hinweisschilder** (Rechtsklick wechselt: Munition, Treibstoff, Erste Hilfe, Gefahr, Rauchen verboten,
+  Hubschrauberlandeplatz, Sammelplatz, Parkplatz) und **Ölfässer** (oliv, rot, blau). Dazu Deckenlampe und
+  Notstromaggregat aus den Anlagen.
+* Abschaltbar: `dealer` / `dealerDays`.
+
+  ![Radarstation](docs/img/ruin_radar.png) ![Gittermast und Kuppel](docs/img/ruin_radar_tower.png)
+  ![Notstromaggregat](docs/img/ruin_generator.png) ![Tresortür](docs/img/ruin_vault.png)
+  ![Offener Tresor](docs/img/ruin_vault_open.png) ![Raketenstellung](docs/img/ruin_missile.png)
+  ![Im Raketenschacht](docs/img/ruin_silo.png) ![U-Boot-Bunker innen](docs/img/ruin_sub_pen.png)
+  ![U-Boot-Bunker an der Küste](docs/img/ruin_sub_pen_out.png)
+  ![Waffenhändler am Tor](docs/img/dealer.png) ![Angebot des Händlers](docs/img/dealer_trade.png)
+  ![Gefechtszelt](docs/img/base_deco.png)
+
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
 halten Abstand zu Dörfern.
@@ -1790,6 +1836,7 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
 * `caches`: Zettel führen zu vergrabenen Waffenlagern (Standard an)
 * `worldEvents` / `worldEventMinutes`: Ereignisse unterwegs und wie viele Minuten im Schnitt dazwischen liegen (Standard an, 25)
 * `wrecks`: Wracks mit Beute auf dem Meeresgrund (Standard an)
+* `dealer` / `dealerDays`: der fahrende Waffenhändler am Haupttor und wie viele Tage etwa zwischen zwei Besuchen liegen (Standard an, 4)
 * `baseLife`: Tagesablauf der Soldaten in der Basis mit Durchsagen und Wachwechsel (Standard an)
 * `baseRadio`: Lautsprecher an den Lichtmasten mit Musik (Standard an)
 * `wildlife`: Tiere fliehen vor Schüssen, Vögel fliegen auf (Standard an)
@@ -1882,7 +1929,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 238 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 244 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1923,4 +1970,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   das Dienstbuch, einen Kommandeur mit Leibwache, die Karte mit Kommandeur-Kreis und Aufklärungspunkt, ein Söldnerlager
   bei Nacht, Morgennebel und einen Sandsturm, `-Pscene=field` den Tagesablauf in der Basis (Antreten, Essen, Schießstand,
   Stockbetten), einen Lautsprecher mit Durchsage, einen Flugzeugabsturz, ein Waffenlager, Spuren im Sand, auffliegende
-  Vögel, ein Wrack unter Wasser und die Karte.
+  Vögel, ein Wrack unter Wasser und die Karte, `-Pscene=ruins` die drei verlassenen Anlagen (außen, Aggregat,
+  Tresor, Silo), den Waffenhändler mit seinem Angebot und eingerichtetes Gefechtszelt.

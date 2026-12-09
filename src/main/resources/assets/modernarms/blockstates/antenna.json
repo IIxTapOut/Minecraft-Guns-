@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/antenna"
+    },
+    "facing=east": {
+      "model": "modernarms:block/antenna",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/antenna",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/antenna",
+      "y": 270
+    }
+  }
+}

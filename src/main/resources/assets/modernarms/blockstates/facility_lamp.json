@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "modernarms:block/facility_lamp_off"
+    },
+    "lit=true": {
+      "model": "modernarms:block/facility_lamp_on"
+    }
+  }
+}

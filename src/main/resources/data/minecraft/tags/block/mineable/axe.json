@@ -8,6 +8,11 @@
     "modernarms:plywood",
     "modernarms:situation_board",
     "modernarms:fob_command",
-    "modernarms:range_target"
+    "modernarms:range_target",
+    "modernarms:field_cot",
+    "modernarms:folding_chair",
+    "modernarms:map_table",
+    "modernarms:ammo_boxes",
+    "modernarms:camo_netting"
   ]
 }

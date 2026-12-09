@@ -1,0 +1,266 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:intel_file",
+          "weight": 1
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:awm",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:barrett_m82",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:m110",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:g28",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:scar_h",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:m249",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:pkm",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:aug",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:svd",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:m24",
+          "weight": 1
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.7
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 9
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:night_vision_goggles",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:ghillie_suit",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:plate_carrier",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:c4",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:atgm_missile",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:jet_engine",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:ammo_338lm",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 6,
+                "max": 16
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:ammo_50bmg",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 5,
+                "max": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:variable_scope",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:suppressor",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:acog",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:extended_mag",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_smg",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_rifle",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_marksman",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_lmg",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_launcher",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "modernarms:blueprint_armor",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

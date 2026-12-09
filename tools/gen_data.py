@@ -1734,6 +1734,8 @@ for key, de, en, tip in [
     ('wrecks', 'Wracks am Meeresgrund', 'Wrecks on the sea bed', 'Hubschrauber, Patrouillenboote und Container mit Beute – zum Tauchen.'),
     ('wildlife', 'Tiere und Vögel', 'Animals and birds', 'Tiere fliehen vor Schüssen, Vögel fliegen aus den Bäumen auf.'),
     ('tracks', 'Spuren', 'Tracks', 'Fußabdrücke und Reifenspuren auf weichem Boden (Sand, Schnee, Schlamm, Erde).'),
+    ('dealer', 'Waffenhändler', 'Arms dealer', 'Ein fahrender Waffenhändler kommt ab und zu ans Haupttor der Basis – mit Ware, die man nicht bauen kann.'),
+    ('dealerDays', 'Tage zwischen Besuchen', 'Days between visits', 'Ungefähr so viele Tage liegen zwischen zwei Besuchen des Waffenhändlers.'),
     ('armsMode', 'Arme in der Ego-Ansicht', 'First person arms',
      'ALWAYS = beide Arme halten immer die Waffe, HIDE_WHEN_AIMING = beim Zielen nur die Waffe (im Spiel mit K umschalten).'),
 ]:
@@ -1814,7 +1816,7 @@ MANUAL_IMAGES = {
     'vehicles': [(1, 'leopard_puma'), (5, 'workshop_config')],
     'bases': [(1, 'base_heli')],
     'fob': [(1, 'fob_def_mg'), (6, 'outpost_air'), (10, 'missions'), (14, 'silo_liftoff')],
-    'field': [(2, 'depth_record'), (4, 'depth_commander'), (7, 'depth_night'), (9, 'field_meal'), (11, 'field_crash'), (12, 'field_wreck')],
+    'field': [(2, 'depth_record'), (4, 'depth_commander'), (7, 'depth_night'), (9, 'field_meal'), (11, 'field_crash'), (12, 'field_wreck'), (14, 'ruin_radar'), (15, 'dealer'), (16, 'base_deco')],
 }
 
 
@@ -2194,7 +2196,17 @@ MANUAL = {
         'Notsignal (ein abgeschnittener Soldat – Söldner in der Nähe ausschalten, dann schließt er sich dir an). Gelbe Marke auf der Karte; nach einem Tag ist es vorbei.\n'
         'Tauchen: Tauchmaske (klare Sicht), Sauerstoffflasche (sechs Minuten Luft, füllt sich an der Oberfläche) und Flossen (schnell im Wasser, langsam an Land). '
         'Auf dem Meeresgrund liegen Wracks – Hubschrauber, Patrouillenboote, Container – mit einer Kiste voller Beute.\n'
-        'Spuren: Fußabdrücke in Sand, Schnee und Schlamm, Reifen- und Kettenspuren auf weichem Boden. Bei Schüssen fliehen Tiere und Vögel fliegen auf.',
+        'Spuren: Fußabdrücke in Sand, Schnee und Schlamm, Reifen- und Kettenspuren auf weichem Boden. Bei Schüssen fliehen Tiere und Vögel fliegen auf.\n'
+        'Verlassene Anlagen: Selten stößt man auf eine verfallene Radarstation (Wiesen, Hügel, Taiga), eine Raketenstellung (Wüste, Steppe) oder einen '
+        'U-Boot-Bunker (Küste). Oben streifen Plünderer herum, unten ist es dunkel – erst das Notstromaggregat (Rechtsklick) schaltet die Lampen wieder ein. '
+        'In einem Büro liegt die Schlüsselkarte; sie öffnet die Tresortür (Rechtsklick mit der Karte). Im Tresor: seltene Waffen, Baupläne, Gold, Diamanten '
+        'und Geheimakten – eine Akte deckt beim Lesen alle Stellungen und Anlagen im Umkreis von 1000 Blöcken auf. Die Karte zeigt Anlagen als grauen Turm, '
+        'erkundete mit Haken.\n'
+        'Waffenhändler: Alle paar Tage steht ein Händler im Anzug mit seinem Laster vor dem Haupttor der Basis (Durchsage, Funkspruch). Er verkauft gegen '
+        'Smaragde, was man nicht bauen kann – fertige seltene Waffen, Zielfernrohre, Schalldämpfer, Triebwerke, Baupläne, C4, Schlüsselkarten, Akten, manchmal '
+        'ein ganzes Fahrzeug gegen Smaragdblöcke. Jeder Besuch bringt andere Ware; nach einem Tag fährt er wieder.\n'
+        'Einrichtung: Tarnnetz, Funkantenne, Feldbett, Klappstuhl (Rechtsklick: hinsetzen), Kartentisch (Rechtsklick: Militärkarte), Funktisch, Spind und '
+        'Munitionskisten (Lager mit 27 Plätzen), Hinweisschilder (Rechtsklick wechselt das Bild) und Ölfässer (Rechtsklick wechselt die Farbe).',
         "Guide: new players see ten short goals in the top left – gunsmith table, first gun, base, soldier, vehicle, mission, outpost. "
         "Each goal brings a small reward by radio. Hide it in the service record.\n"
         "Service record (key U): counts mercenaries, headshots, your longest kill, missions, cleared camps, bases taken, villages defended, "
@@ -2220,7 +2232,17 @@ MANUAL = {
         "distress call (a cut-off soldier – take out the mercenaries near him, then he joins you). Yellow mark on the map; after a day it is over.\n"
         "Diving: diving mask (clear view), oxygen tank (six minutes of air, refills at the surface) and fins (fast in water, slow on land). On the sea bed "
         "lie wrecks – helicopters, patrol boats, containers – with a box full of loot.\n"
-        "Tracks: footprints in sand, snow and mud, tyre and track marks on soft ground. At shots animals flee and birds fly up."),
+        "Tracks: footprints in sand, snow and mud, tyre and track marks on soft ground. At shots animals flee and birds fly up.\n"
+        "Abandoned installations: now and then you come upon a decayed radar station (meadows, hills, taiga), a missile site (desert, savanna) or a "
+        "submarine pen (coast). Scavengers roam above, below it is dark – only the emergency generator (right-click) brings the lamps back on. "
+        "An office holds the keycard; it opens the vault door (right-click with the card). In the vault: rare guns, blueprints, gold, diamonds and "
+        "secret files – reading one gives away every site and installation within 1000 blocks. The map shows installations as a grey tower, explored "
+        "ones with a tick.\n"
+        "Arms dealer: every few days a dealer in a suit parks his truck outside the main gate of the base (announcement, radio call). For emeralds he "
+        "sells what cannot be built – finished rare guns, scopes, suppressors, jet engines, blueprints, C4, keycards, files, sometimes a whole vehicle "
+        "for emerald blocks. Each visit brings other wares; after a day he drives off.\n"
+        "Furniture: camo net, radio antenna, field cot, folding chair (right-click: sit), map table (right-click: military map), radio desk, locker and "
+        "ammo boxes (storage with 27 slots), pictogram signs (right-click changes the picture) and oil drums (right-click changes the colour)."),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -3239,5 +3261,110 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in DEPTH.items():
         L[k] = de if code == 'de_de' else en
     for k, (de, en) in FIELD2.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- abandoned installations, the arms dealer, furniture for the base
+RUIN_GUNS = ['awm', 'barrett_m82', 'm110', 'g28', 'scar_h', 'm249', 'pkm', 'aug', 'svd', 'm24']
+write(f'data/{MOD}/loot_table/chests/ruin_supplies.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': {'type': 'minecraft:uniform', 'min': 2, 'max': 4}, 'entries': [
+        item_entry(M(a), 4, 6, 18) for a in ('ammo_556', 'ammo_762x51', 'ammo_762x39', 'ammo_9mm', 'ammo_12g')] + [
+        item_entry(M('bandage'), 4, 1, 4), item_entry(M('medkit'), 2), item_entry(M('frag_grenade'), 2, 1, 3),
+        item_entry(M('smoke_grenade'), 2, 1, 2), item_entry(M('jerry_can'), 2), item_entry('minecraft:emerald', 3, 1, 4),
+        item_entry('minecraft:iron_ingot', 3, 2, 6), item_entry('minecraft:redstone', 2, 2, 8), item_entry(M('engine'), 1),
+        item_entry(M('armor_plate'), 1)] + [item_entry(M(p), 2) for p in PART_IDS]}]})
+write(f'data/{MOD}/loot_table/chests/ruin_office.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': 1, 'entries': [item_entry(M('keycard'), 1)]},
+    {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 3}, 'entries': [
+        item_entry('minecraft:emerald', 4, 2, 6), item_entry('minecraft:paper', 3, 2, 6), item_entry('minecraft:map', 2),
+        item_entry(M('binoculars'), 1), item_entry(M('cache_note'), 2), item_entry(M('radio'), 1),
+        item_entry('minecraft:gold_ingot', 2, 1, 3)] + [item_entry(M('blueprint_' + b), 1) for b in BLUEPRINTS]}]})
+write(f'data/{MOD}/loot_table/chests/ruin_vault.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': 1, 'entries': [item_entry(M('intel_file'), 1)], 'conditions': [{'condition': 'minecraft:random_chance', 'chance': 0.6}]},
+    {'rolls': 1, 'entries': [item_entry(M(g), 1) for g in RUIN_GUNS],
+     'conditions': [{'condition': 'minecraft:random_chance', 'chance': 0.7}]},
+    {'rolls': {'type': 'minecraft:uniform', 'min': 3, 'max': 5}, 'entries': [
+        item_entry('minecraft:gold_ingot', 4, 3, 9), item_entry('minecraft:diamond', 3, 1, 3), item_entry('minecraft:emerald', 5, 4, 12),
+        item_entry(M('night_vision_goggles'), 1), item_entry(M('ghillie_suit'), 1), item_entry(M('plate_carrier'), 1),
+        item_entry(M('c4'), 2, 1, 3), item_entry(M('atgm_missile'), 1, 1, 2), item_entry(M('jet_engine'), 1),
+        item_entry(M('ammo_338lm'), 2, 6, 16), item_entry(M('ammo_50bmg'), 2, 5, 12)]
+        + [item_entry(M(a), 2) for a in ('variable_scope', 'suppressor', 'acog', 'extended_mag')]
+        + [item_entry(M('blueprint_' + b), 2) for b in BLUEPRINTS]}]})
+
+DECO_BLOCKS = ['camo_netting', 'antenna', 'field_cot', 'folding_chair', 'map_table', 'radio_desk', 'pictogram_sign', 'oil_drum',
+               'locker', 'ammo_boxes', 'facility_lamp', 'emergency_generator']
+for b in DECO_BLOCKS:
+    write(f'data/{MOD}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{
+        'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M(b)}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+merge_tag('data/minecraft/tags/block/mineable/pickaxe.json', [M(b) for b in (
+    'antenna', 'radio_desk', 'pictogram_sign', 'oil_drum', 'locker', 'facility_lamp', 'emergency_generator')])
+merge_tag('data/minecraft/tags/block/mineable/axe.json', [M(b) for b in ('field_cot', 'folding_chair', 'map_table', 'ammo_boxes', 'camo_netting')])
+
+SP = 'minecraft:spruce_planks'; ST = 'minecraft:stick'
+shaped('camo_netting', ['SGS', 'BSB'], {'S': 'minecraft:string', 'G': 'minecraft:green_wool', 'B': 'minecraft:brown_wool'}, M('camo_netting'), 4, group='deco')
+shaped('antenna', [' N ', ' I ', 'IRI'], {'N': N, 'I': I, 'R': 'minecraft:redstone'}, M('antenna'), group='deco')
+shaped('field_cot', ['WWW', 'S S'], {'W': 'minecraft:green_wool', 'S': ST}, M('field_cot'), group='deco')
+shaped('folding_chair', ['N  ', 'WWW', 'N N'], {'N': N, 'W': 'minecraft:green_wool'}, M('folding_chair'), 2, group='deco')
+shaped('map_table', ['PMP', 'S S'], {'P': 'minecraft:spruce_slab', 'M': 'minecraft:map', 'S': ST}, M('map_table'), group='deco')
+shaped('radio_desk', [' R ', 'PPP', 'S S'], {'R': M('radio'), 'P': 'minecraft:spruce_slab', 'S': ST}, M('radio_desk'), group='deco')
+shaped('pictogram_sign', ['NDN', ' S '], {'N': N, 'D': 'minecraft:white_dye', 'S': ST}, M('pictogram_sign'), 2, group='deco')
+shaped('oil_drum', ['IGI', 'I I', 'III'], {'I': I, 'G': 'minecraft:green_dye'}, M('oil_drum'), group='deco')
+shaped('locker', ['III', 'ICI', 'III'], {'I': I, 'C': 'minecraft:chest'}, M('locker'), group='deco')
+shaped('ammo_boxes', ['PNP', 'PCP'], {'P': SP, 'N': N, 'C': 'minecraft:chest'}, M('ammo_boxes'), group='deco')
+shaped('facility_lamp', ['NIN', 'NGN'], {'N': N, 'I': I, 'G': 'minecraft:glowstone'}, M('facility_lamp'), 2, group='deco')
+shaped('emergency_generator', ['III', 'IFI', 'IRI'], {'I': I, 'F': 'minecraft:furnace', 'R': 'minecraft:redstone_block'}, M('emergency_generator'))
+
+RUINS = {
+    'block.modernarms.camo_netting': ('Tarnnetz-Dach', 'Camo Netting'),
+    'block.modernarms.antenna': ('Funkantenne', 'Radio Antenna'),
+    'block.modernarms.field_cot': ('Feldbett', 'Field Cot'),
+    'block.modernarms.folding_chair': ('Klappstuhl', 'Folding Chair'),
+    'block.modernarms.map_table': ('Kartentisch', 'Map Table'),
+    'block.modernarms.radio_desk': ('Funktisch', 'Radio Desk'),
+    'block.modernarms.pictogram_sign': ('Hinweisschild', 'Pictogram Sign'),
+    'block.modernarms.oil_drum': ('Ölfass', 'Oil Drum'),
+    'block.modernarms.locker': ('Spind', 'Locker'),
+    'block.modernarms.ammo_boxes': ('Munitionskisten', 'Ammo Boxes'),
+    'block.modernarms.vault_door': ('Tresortür', 'Vault Door'),
+    'block.modernarms.facility_lamp': ('Deckenlampe', 'Facility Lamp'),
+    'block.modernarms.emergency_generator': ('Notstromaggregat', 'Emergency Generator'),
+    'item.modernarms.keycard': ('Schlüsselkarte', 'Keycard'),
+    'item.modernarms.intel_file': ('Geheimakte', 'Secret File'),
+    'tooltip.modernarms.intel_file': ('Rechtsklick: lesen – deckt Feindstellungen und Anlagen im Umkreis von 1000 Blöcken auf',
+                                      'Right-click: read – gives away enemy sites and installations within 1000 blocks'),
+    'deco.modernarms.sign.0': ('Munition', 'Ammunition'),
+    'deco.modernarms.sign.1': ('Treibstoff', 'Fuel'),
+    'deco.modernarms.sign.2': ('Erste Hilfe', 'First Aid'),
+    'deco.modernarms.sign.3': ('Gefahr', 'Danger'),
+    'deco.modernarms.sign.4': ('Rauchen verboten', 'No Smoking'),
+    'deco.modernarms.sign.5': ('Hubschrauberlandeplatz', 'Helipad'),
+    'deco.modernarms.sign.6': ('Sammelplatz', 'Assembly Point'),
+    'deco.modernarms.sign.7': ('Parkplatz', 'Parking'),
+    'deco.modernarms.drum.0': ('Oliv', 'Olive'),
+    'deco.modernarms.drum.1': ('Rot', 'Red'),
+    'deco.modernarms.drum.2': ('Blau', 'Blue'),
+    'message.modernarms.vault.locked': ('Verschlossen. Die Tür braucht eine Schlüsselkarte.', 'Locked. The door needs a keycard.'),
+    'message.modernarms.vault.opened': ('Tresor offen! Die Anlage ist erkundet.', 'Vault open! The installation is explored.'),
+    'message.modernarms.generator.started': ('Das Aggregat springt an – %s Lampen gehen an.', 'The generator starts – %s lamps come on.'),
+    'message.modernarms.generator.running': ('Das Aggregat läuft schon.', 'The generator is already running.'),
+    'message.modernarms.intel_file.read': ('Geheimakte gelesen: %s Stellungen und Anlagen auf der Karte eingetragen.',
+                                           'Secret file read: %s sites and installations marked on the map.'),
+    'map.modernarms.ruin': ('Verlassene Anlage', 'Abandoned installation'),
+    'map.modernarms.ruin_explored': ('Anlage erkundet', 'Installation explored'),
+    'record.modernarms.stat.ruins': ('Anlagen erkundet', 'Installations explored'),
+    'entity.modernarms.arms_dealer': ('Waffenhändler', 'Arms Dealer'),
+    'message.modernarms.dealer.arrived': ('Der Waffenhändler ist am Haupttor der Basis – nur heute.', 'The arms dealer is at the main gate of the base – today only.'),
+    'message.modernarms.pa.dealer': ('Der Waffenhändler steht mit seinem Laster vor dem Haupttor. Er bleibt bis morgen.',
+                                     'The arms dealer is parked outside the main gate. He stays until tomorrow.'),
+    'message.modernarms.pa.dealer_gone': ('Der Waffenhändler ist abgefahren.', 'The arms dealer has driven off.'),
+    'structure.modernarms.ruin_radar': ('Verlassene Radarstation', 'Abandoned Radar Station'),
+    'structure.modernarms.ruin_missile': ('Verlassene Raketenstellung', 'Abandoned Missile Site'),
+    'structure.modernarms.ruin_sub_pen': ('Verlassener U-Boot-Bunker', 'Abandoned Submarine Pen'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in RUINS.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

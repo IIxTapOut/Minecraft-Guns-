@@ -55,6 +55,6 @@ public final class MapPayloads {
     public static boolean carriesMap(net.minecraft.world.entity.player.Player p) {
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.MILITARY_MAP.get())) return true;
-        return false;
+        return de.modernarms.deco.MapTableBlock.near(p);
     }
 }

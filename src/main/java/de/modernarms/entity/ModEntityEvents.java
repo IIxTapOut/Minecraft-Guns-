@@ -19,6 +19,7 @@ public final class ModEntityEvents {
     public static void attributes(EntityAttributeCreationEvent e) {
         e.put(ModEntities.MERCENARY.get(), MercenaryEntity.createAttributes().build());
         e.put(ModEntities.SOLDIER.get(), SoldierEntity.createAttributes().build());
+        e.put(ModEntities.ARMS_DEALER.get(), de.modernarms.dealer.ArmsDealerEntity.attributes().build());
     }
 
     @SubscribeEvent

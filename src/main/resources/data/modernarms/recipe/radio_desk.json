@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "PPP",
+    "S S"
+  ],
+  "key": {
+    "R": {
+      "item": "modernarms:radio"
+    },
+    "P": {
+      "item": "minecraft:spruce_slab"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "modernarms:radio_desk",
+    "count": 1
+  },
+  "group": "deco"
+}

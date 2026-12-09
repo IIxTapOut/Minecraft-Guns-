@@ -22,6 +22,11 @@ public final class ModTabs {
                 out.accept(ModItems.FOB_PLANNER);
                 out.accept(ModItems.OUTPOST_PLANNER);
                 ModItems.FOB_BLOCKS.forEach(out::accept);
+                ModItems.DECO_ITEMS.forEach(out::accept);
+                out.accept(ModItems.FACILITY_LAMP);
+                out.accept(ModItems.EMERGENCY_GENERATOR);
+                out.accept(ModItems.KEYCARD);
+                out.accept(ModItems.INTEL_FILE);
                 out.accept(ModItems.DRONE_TERMINAL);
                 out.accept(ModItems.FPV_CONTROLLER);
                 out.accept(ModItems.BASE_COMMAND);

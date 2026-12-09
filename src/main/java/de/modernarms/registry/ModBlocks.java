@@ -142,6 +142,45 @@ public final class ModBlocks {
     public static final DeferredBlock<de.modernarms.fob.SirenBlock> SIREN = REGISTER.registerBlock("siren",
             de.modernarms.fob.SirenBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)
                     .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    // ------------------------------------------------------------------ furniture for the base (de.modernarms.deco)
+    private static BlockBehaviour.Properties deco(MapColor c, SoundType t) {
+        return BlockBehaviour.Properties.of().mapColor(c).strength(1.5f, 3.0f).sound(t).noOcclusion();
+    }
+
+    public static final DeferredBlock<de.modernarms.deco.DecoBlock> CAMO_NET = REGISTER.registerBlock("camo_netting",
+            p -> new de.modernarms.deco.DecoBlock(p, 0, 15, 0, 16, 16, 16), deco(MapColor.COLOR_GREEN, SoundType.WOOL).noCollission().strength(0.4f));
+    public static final DeferredBlock<de.modernarms.deco.DecoBlock> ANTENNA = REGISTER.registerBlock("antenna",
+            p -> new de.modernarms.deco.DecoBlock(p, 6, 0, 6, 10, 16, 10), deco(MapColor.METAL, SoundType.METAL));
+    public static final DeferredBlock<de.modernarms.deco.DecoBlock> FIELD_COT = REGISTER.registerBlock("field_cot",
+            p -> new de.modernarms.deco.DecoBlock(p, 1, 0, 0, 15, 7, 16), deco(MapColor.COLOR_GREEN, SoundType.WOOL));
+    public static final DeferredBlock<de.modernarms.deco.ChairBlock> FOLDING_CHAIR = REGISTER.registerBlock("folding_chair",
+            de.modernarms.deco.ChairBlock::new, deco(MapColor.COLOR_GREEN, SoundType.METAL));
+    public static final DeferredBlock<de.modernarms.deco.MapTableBlock> MAP_TABLE = REGISTER.registerBlock("map_table",
+            de.modernarms.deco.MapTableBlock::new, deco(MapColor.WOOD, SoundType.WOOD));
+    public static final DeferredBlock<de.modernarms.deco.RadioDeskBlock> RADIO_DESK = REGISTER.registerBlock("radio_desk",
+            de.modernarms.deco.RadioDeskBlock::new, deco(MapColor.WOOD, SoundType.WOOD));
+    public static final DeferredBlock<de.modernarms.deco.VariantDecoBlock> PICTOGRAM_SIGN = REGISTER.registerBlock("pictogram_sign",
+            de.modernarms.deco.VariantDecoBlock::sign, deco(MapColor.METAL, SoundType.METAL).noCollission());
+    public static final DeferredBlock<de.modernarms.deco.VariantDecoBlock> OIL_DRUM = REGISTER.registerBlock("oil_drum",
+            de.modernarms.deco.VariantDecoBlock::drum, deco(MapColor.METAL, SoundType.METAL));
+    public static final DeferredBlock<de.modernarms.deco.StorageDecoBlock> LOCKER = REGISTER.registerBlock("locker",
+            p -> new de.modernarms.deco.StorageDecoBlock(p, "block.modernarms.locker", 1, 0, 3, 15, 16, 16), deco(MapColor.COLOR_GREEN, SoundType.METAL));
+    public static final DeferredBlock<de.modernarms.deco.StorageDecoBlock> AMMO_BOXES = REGISTER.registerBlock("ammo_boxes",
+            p -> new de.modernarms.deco.StorageDecoBlock(p, "block.modernarms.ammo_boxes", 1, 0, 1, 15, 14, 15), deco(MapColor.COLOR_GREEN, SoundType.WOOD));
+    public static final java.util.List<DeferredBlock<? extends net.minecraft.world.level.block.Block>> DECO = java.util.List.of(
+            CAMO_NET, ANTENNA, FIELD_COT, FOLDING_CHAIR, MAP_TABLE, RADIO_DESK, PICTOGRAM_SIGN, OIL_DRUM, LOCKER, AMMO_BOXES);
+
+    // ------------------------------------------------------------------ abandoned installations (de.modernarms.ruin)
+    public static final DeferredBlock<de.modernarms.ruin.VaultDoorBlock> VAULT_DOOR = REGISTER.registerBlock("vault_door",
+            de.modernarms.ruin.VaultDoorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0f, 3600000.0f)
+                    .sound(SoundType.NETHERITE_BLOCK).noLootTable());
+    public static final DeferredBlock<de.modernarms.ruin.FacilityLampBlock> FACILITY_LAMP = REGISTER.registerBlock("facility_lamp",
+            de.modernarms.ruin.FacilityLampBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f, 3.0f)
+                    .sound(SoundType.LANTERN).noOcclusion());
+    public static final DeferredBlock<de.modernarms.ruin.EmergencyGeneratorBlock> EMERGENCY_GENERATOR = REGISTER.registerBlock("emergency_generator",
+            de.modernarms.ruin.EmergencyGeneratorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+
     /** Loudspeaker: announcements and music of the base. */
     public static final DeferredBlock<de.modernarms.fob.LoudspeakerBlock> LOUDSPEAKER = REGISTER.registerBlock("loudspeaker",
             de.modernarms.fob.LoudspeakerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)
@@ -160,6 +199,9 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("at_mine", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.explosive.AtMineBlockEntity::new, AT_MINE.get()).build(null));
 
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.deco.StorageDecoBlockEntity>> DECO_STORAGE_BE =
+            BLOCK_ENTITIES.register("deco_storage", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(de.modernarms.deco.StorageDecoBlockEntity::new, LOCKER.get(), AMMO_BOXES.get()).build(null));
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.modernarms.fob.LoudspeakerBlockEntity>> LOUDSPEAKER_BE =
             BLOCK_ENTITIES.register("loudspeaker", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.modernarms.fob.LoudspeakerBlockEntity::new, LOUDSPEAKER.get()).build(null));

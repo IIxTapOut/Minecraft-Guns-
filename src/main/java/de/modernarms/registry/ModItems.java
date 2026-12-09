@@ -119,6 +119,15 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BARBED_WIRE = REGISTER.registerSimpleBlockItem(ModBlocks.BARBED_WIRE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> CLAYMORE = REGISTER.registerSimpleBlockItem(ModBlocks.CLAYMORE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> AT_MINE = REGISTER.registerSimpleBlockItem(ModBlocks.AT_MINE);
+    /** The base furniture's items. */
+    public static final java.util.List<DeferredItem<net.minecraft.world.item.BlockItem>> DECO_ITEMS = ModBlocks.DECO.stream()
+            .map(b -> REGISTER.registerSimpleBlockItem(b)).toList();
+    /** Abandoned installations: the keycard to a vault, secret files out of it; lamps and the generator as blocks. */
+    public static final DeferredItem<Item> KEYCARD = REGISTER.registerSimpleItem("keycard", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<de.modernarms.ruin.IntelFileItem> INTEL_FILE = REGISTER.registerItem("intel_file",
+            de.modernarms.ruin.IntelFileItem::new, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> FACILITY_LAMP = REGISTER.registerSimpleBlockItem(ModBlocks.FACILITY_LAMP);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> EMERGENCY_GENERATOR = REGISTER.registerSimpleBlockItem(ModBlocks.EMERGENCY_GENERATOR);
     /** A note off a mercenary: where a weapons cache is buried. */
     public static final DeferredItem<de.modernarms.world.CacheNoteItem> CACHE_NOTE = REGISTER.registerItem("cache_note",
             de.modernarms.world.CacheNoteItem::new, new Item.Properties().stacksTo(1));

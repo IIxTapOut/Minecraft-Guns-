@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "modernarms:block/locker"
+    },
+    "facing=east": {
+      "model": "modernarms:block/locker",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "modernarms:block/locker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernarms:block/locker",
+      "y": 270
+    }
+  }
+}
