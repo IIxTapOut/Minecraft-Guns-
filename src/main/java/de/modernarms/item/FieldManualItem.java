@@ -24,7 +24,7 @@ import java.util.List;
 public class FieldManualItem extends Item {
     /** Chapters in order; title and text come from manual.modernarms.ch.<id>[.text] in the language files. */
     public static final String[] CHAPTERS = {"intro", "controls", "weapons", "workshop", "ammo", "grenades", "gear", "medical",
-            "soldiers", "vehicles", "aircraft", "drones", "artillery", "enemies", "bases", "fob", "flags", "tips"};
+            "soldiers", "vehicles", "aircraft", "drones", "artillery", "enemies", "bases", "fob", "field", "flags", "tips"};
     /** Marks a player who has had their copy (in the player's persistent data). */
     public static final String GIVEN = "modernarms_manual_given";
 

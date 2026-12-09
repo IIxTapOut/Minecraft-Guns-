@@ -38,7 +38,11 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
         /** The player's base, and the outposts (working, being built, lost). */
         HQ, OUTPOST, OUTPOST_BUILDING, OUTPOST_LOST,
         /** A mercenary base found by reconnaissance from the base or an outpost (where its ground is, not yet its post). */
-        BASE_SPOTTED;
+        BASE_SPOTTED,
+        /** A village that stands by you. */
+        VILLAGE_ALLY,
+        /** Where a mercenary commander was last reported (roughly, a circle); where he is (seen). */
+        HVT_AREA, HVT;
 
         /** A place one can go to (the map snaps its target onto it). */
         public boolean site() {
@@ -47,7 +51,7 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
 
         /** Found by coming near: a structure, no block that reports in. */
         public boolean discovered() {
-            return ordinal() >= CAMP.ordinal() && ordinal() <= BUNKER_CLEARED.ordinal() || this == BASE_SPOTTED;
+            return ordinal() >= CAMP.ordinal() && ordinal() <= BUNKER_CLEARED.ordinal() || this == BASE_SPOTTED || this == VILLAGE_ALLY;
         }
 
         public boolean cleared() {

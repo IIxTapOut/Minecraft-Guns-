@@ -75,6 +75,7 @@ public final class ClientSetup {
         e.register(ModKeys.LEAN);
         e.register(ModKeys.PRONE);
         e.register(ModKeys.MAP);
+        e.register(ModKeys.RECORD);
     }
 
     @SubscribeEvent
@@ -154,5 +155,6 @@ public final class ClientSetup {
         e.registerAboveAll(ModernArms.id("drone"), de.modernarms.client.vehicle.DroneClient::render);
         e.registerAbove(VanillaGuiLayers.CROSSHAIR, ModernArms.id("map_target"), de.modernarms.client.map.MapClient::renderHud);
         e.registerAboveAll(ModernArms.id("flash"), FlashOverlay::render);
+        e.registerAbove(VanillaGuiLayers.CHAT, ModernArms.id("guide"), GuideHud::render);
     }
 }

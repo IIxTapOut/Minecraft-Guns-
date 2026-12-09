@@ -50,6 +50,8 @@ public final class MercenaryRaids {
         public final boolean onBase;
         public int age;
         public boolean finished, won;
+        /** One wave of a village mission (the mission counts and rewards it). */
+        public boolean forMission;
         /** Where the attackers fell and what they fired (for the spoils crate). */
         public final List<BlockPos> fallen = new ArrayList<>();
         public final List<de.modernarms.gun.Caliber> calibers = new ArrayList<>();
@@ -111,6 +113,12 @@ public final class MercenaryRaids {
         void finish(boolean victory) {
             finished = true;
             won = victory;
+            // a wave of a village mission counts with the mission, not on its own
+            if (!forMission) {
+                for (ServerPlayer p : victory ? bar.getPlayers() : java.util.List.<ServerPlayer>of())
+                    de.modernarms.record.ServiceRecord.add(p, onBase ? de.modernarms.record.ServiceRecord.ATTACKS : de.modernarms.record.ServiceRecord.VILLAGES, 1);
+                if (victory && !onBase) VillageAllies.ally(level, center, bar.getPlayers().isEmpty() ? null : bar.getPlayers().iterator().next());
+            }
             if (victory && onBase) {
                 spoils = de.modernarms.fob.BattleLoot.leaveCrate(this);
                 for (ServerPlayer p : bar.getPlayers()) {

@@ -376,7 +376,7 @@ public final class Recon extends SavedData {
      * The enemy sites in an area, where the generator puts them (their starts looked up as the locate command does);
      * the ones not known yet go onto the map. Returns how many were new.
      */
-    static int sites(ServerLevel level, Area a) {
+    public static int sites(ServerLevel level, Area a) {
         var source = level.getChunkSource();
         var state = source.getGeneratorState();
         long seed = state.getLevelSeed();

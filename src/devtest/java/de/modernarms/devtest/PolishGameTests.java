@@ -58,7 +58,7 @@ public class PolishGameTests {
             Config.PRESET.set(Config.Preset.HARD);
             Config.applyPreset();
             h.assertTrue(Config.MERCENARY_DAMAGE.get() == 0.9 && Config.SOLDIER_LIMIT.get() == 6 && Config.NEW_CAMP_DAYS.get() == 2
-                    && Config.BASE_ATTACK_STRENGTH.get() == de.modernarms.fob.FobAttacks.Intensity.HEAVY, "hard");
+                    && Config.BASE_ATTACK_STRENGTH.get() == de.modernarms.fob.FobAttacks.Intensity.HEAVY && Config.COMMANDER_DAYS.get() == 3, "hard");
             h.assertFalse(Config.applyPreset(), "nothing changed the second time (no saving round and round)");
             Config.PRESET.set(Config.Preset.RELAXED);
             Config.applyPreset();
@@ -78,6 +78,7 @@ public class PolishGameTests {
             Config.BASE_ATTACK_DAYS.set(3);
             Config.SUPPLY_DROP_DAYS.set(2);
             Config.SOLDIER_DAMAGE.set(0.8);
+            Config.COMMANDER_DAYS.set(4);
             Config.SPEC.save();
         }
         h.succeed();

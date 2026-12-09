@@ -371,6 +371,41 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x - 1, y - 1, x + 2, y + 2, c);
                 if (m.kind() == MapMarker.Kind.OUTPOST_LOST) cross(g, x, y);
             }
+            case VILLAGE_ALLY -> {
+                // an allied village: a small green house
+                g.fill(x - 6, y - 1, x + 7, y + 7, INK);
+                g.fill(x - 5, y, x + 6, y + 6, 0xFF4CAF50);
+                for (int i = 0; i <= 6; i++) g.fill(x - i, y - 7 + i, x + i + 1, y - 6 + i, i == 6 ? INK : 0xFF2E7D32);
+                g.fill(x - 1, y + 2, x + 2, y + 6, INK);
+            }
+            case HVT_AREA -> {
+                // where a commander was last reported: a dashed red circle, 150 blocks round, a skull-ish mark inside
+                float r = 150 / scale();
+                int n = Math.max(24, (int) (r * 0.8f));
+                for (int i = 0; i < n; i++) {
+                    if (i % 2 == 1) continue;
+                    double a0 = i * Math.PI * 2 / n;
+                    int px = x + (int) Math.round(Math.cos(a0) * r), py = y + (int) Math.round(Math.sin(a0) * r);
+                    g.fill(px - 1, py - 1, px + 1, py + 1, FOE);
+                }
+                g.fill(x - 4, y - 4, x + 5, y + 5, INK);
+                g.fill(x - 3, y - 3, x + 4, y + 4, FOE);
+                g.fill(x - 2, y - 1, x, y + 1, INK);
+                g.fill(x + 1, y - 1, x + 3, y + 1, INK);
+            }
+            case HVT -> {
+                // the commander himself, seen: a red diamond with a star
+                for (int i = 0; i <= 6; i++) {
+                    g.fill(x - i, y - 6 + i, x + i + 1, y - 5 + i, INK);
+                    g.fill(x - i, y + 6 - i, x + i + 1, y + 7 - i, INK);
+                }
+                for (int i = 0; i <= 4; i++) {
+                    g.fill(x - i, y - 4 + i, x + i + 1, y - 3 + i, FOE);
+                    g.fill(x - i, y + 4 - i, x + i + 1, y + 5 - i, FOE);
+                }
+                g.fill(x, y - 2, x + 1, y + 3, 0xFFFFE070);
+                g.fill(x - 2, y, x + 3, y + 1, 0xFFFFE070);
+            }
             case MISSION -> {
                 // a gold diamond with an exclamation mark
                 for (int i = 0; i <= 7; i++) {

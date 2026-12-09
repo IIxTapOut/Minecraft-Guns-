@@ -38,6 +38,7 @@ Selbst bauen: `./gradlew build` (Java 21). Das Jar liegt danach in `build/libs/`
 | **F5** (im Fahrzeug) | Cockpit-/Ego-Sicht ↔ Verfolgerkamera; die Wahl wird gemerkt |
 | Linksklick (durchs Fernglas) | Ziel markieren |
 | **M** | Militärkarte öffnen (wenn eine im Inventar ist) |
+| **U** | Dienstbuch (Statistik, Auszeichnungen, Leitfaden) |
 
 Alle Tasten lassen sich unter *Optionen → Steuerung → Modern Arms* ändern.
 
@@ -410,11 +411,11 @@ nicht entfernt.
 ## Feldhandbuch
 Jeder Spieler bekommt beim **ersten Betreten einer Welt** ein **Feldhandbuch** ins Inventar (nur einmal, auch
 nach dem Tod nicht erneut). Nachbauen: Buch + Eisenklumpen + grüner Farbstoff (formlos). Rechtsklick öffnet ein
-olivgrünes Buch mit zwei Seiten pro Aufschlag und **18 Kapiteln** als Reiter links: Einstieg, Steuerung, Waffen,
+olivgrünes Buch mit zwei Seiten pro Aufschlag und **19 Kapiteln** als Reiter links: Einstieg, Steuerung, Waffen,
 Werkbank, Munition, Granaten, Ausrüstung, Sanität, Soldaten, Fahrzeuge, Luftfahrzeuge, Drohnen, Artillerie,
-Feinde, Stützpunkte, Eigene Basis, Flaggenpunkte und Tipps. **Bilder** zeigen, wie es aussieht: Waffenwerkbank,
+Feinde, Stützpunkte, Eigene Basis, Im Feld, Flaggenpunkte und Tipps. **Bilder** zeigen, wie es aussieht: Waffenwerkbank,
 Aufsatz-Schnellmenü, Granaten, Militärkarte, Panzer, Fahrzeug-Konfigurator, Söldnerstützpunkt, die festen
-Stellungen, Außenposten, Aufträge und das Raketensilo. Blättern mit den Pfeilen, dem Mausrad oder den Pfeiltasten;
+Stellungen, Außenposten, Aufträge, das Raketensilo, Dienstbuch, Kommandeur und ein Lager bei Nacht. Blättern mit den Pfeilen, dem Mausrad oder den Pfeiltasten;
 das Buch merkt sich die zuletzt offene Seite. Alle Texte gibt es auf Deutsch und Englisch.
 
 ![Feldhandbuch mit Bildern](docs/img/manual_pictures.png)
@@ -659,7 +660,7 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   Torwache, Kampfstände. **„Entwarnung“** schickt sie zurück, wo sie vorher waren. Bei einem Angriff geht der Alarm
   von selbst los und endet, wenn er abgewehrt ist. Ältere Basen bekommen Sirene und Leuchten mit
   **„Basis nachrüsten: Alarm“** (dabei kommt auch der Asphalt vors Munitionslager).
-* **Aufträge** – am Lagetisch Reiter **„Aufträge“**: Jeden Tag gibt es **vier Angebote** aus sechs Arten, meist
+* **Aufträge** – am Lagetisch Reiter **„Aufträge“**: Jeden Tag gibt es **vier Angebote** aus sieben Arten, meist
   150–350 Blöcke draußen in irgendeiner Richtung (nie auf dem Meer). Einer läuft zur Zeit, du hast **2 Tage**; das
   Ziel steht als goldene Raute auf der **Karte**. Der Feind wird erst hingesetzt, wenn jemand bis auf ~100 Blöcke
   herankommt.
@@ -683,9 +684,14 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
     (3 auf „Schwer“), jede aus einer anderen Richtung und einen Mann stärker; die nächste kommt, wenn von der letzten
     nur noch einer steht. Ist niemand im Dorf, wenn sie kommen, oder lebt am Ende weniger als die Hälfte der
     Dorfbewohner, ist der Auftrag gescheitert. Dörfer werden so gesucht wie beim Locate-Befehl, ohne das Land zu
-    erzeugen.
+    erzeugen. Ein gehaltenes Dorf wird zum [Verbündeten](#im-feld-leitfaden-dienstbuch-verbündete-kommandeure-wetter).
+  * **Aufklärung** – **drei Punkte** 250–500 Blöcke draußen, je 120–200 Blöcke auseinander, jeder von 2–3 Söldnern
+    bewacht (sie erscheinen, wenn jemand auf 160 Blöcke herankommt). Einen Punkt aufklären: mit dem **Fernglas**, der
+    **Drohnenkamera** oder vom MG eines Fahrzeugs aus **markieren** (höchstens 24 Blöcke daneben) – oder mit der Drohne
+    **darüberfliegen** (40 Blöcke). Jeder Punkt meldet sich per Funk und deckt die Feindstellungen 200 Blöcke um ihn
+    auf. Alle drei: geschafft. Die Karte zeigt nur die Punkte, die noch fehlen.
   * **Lohn:** Smaragde (mehr für größere Trupps und weitere Wege), dazu je nach Auftrag Granaten, Eisen, Verbände, ein
-    Fallschirm oder Brot und oft ein **Bauplan**. Abbrechen geht jederzeit; danach gibt es neue Angebote. Übrig
+    Fallschirm, Brot oder Nebelgranaten und oft ein **Bauplan**. Abbrechen geht jederzeit; danach gibt es neue Angebote. Übrig
     gebliebene LKW, Fahrer und Spähtrupps ziehen ab, sobald niemand mehr hinsieht.
 
   ![Aufträge am Lagetisch](docs/img/missions_new.png) ![Der Konvoi am Haupttor](docs/img/convoy_start.png)
@@ -936,6 +942,47 @@ gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordina
   ![MG auf dem Wachturm](docs/img/outpost_tower.png) ![Wache am Wachturm](docs/img/outpost_guard.png)
   ![Sanitätsecke in der Unterkunft](docs/img/outpost_medic.png)
   ![Das Funk-Menü](docs/img/outpost_radio.png)
+
+## Im Feld: Leitfaden, Dienstbuch, Verbündete, Kommandeure, Wetter
+* **Einsteiger-Leitfaden:** Oben links stehen **zehn kurze Ziele** nacheinander – Waffenbautisch, erste Waffe, ein
+  Söldner, Basis gründen, Soldat anwerben, ein Gebäude, Militärkarte, ein Fahrzeug, ein Auftrag, ein Außenposten. Jedes
+  bringt eine kleine **Belohnung** (Eisen, Munition, Verbände, Smaragde, Baumaterial, ein Fernglas …) per Funkspruch.
+  Ausblenden im Dienstbuch, abschalten in den Einstellungen (`guide`). Wer alle zehn hat, bekommt die Spange
+  *Grundausbildung*.
+* **Dienstbuch** (Taste **U**): links die Statistik – Söldner, Monster, Kopftreffer, weitester Treffer, Aufträge,
+  geräumte Lager, eroberte Stützpunkte, verteidigte Dörfer, abgewehrte Angriffe, Kommandeure, aufgeklärte Punkte und die
+  Strecke zu Fuß, gefahren und geflogen. Rechts **15 Auszeichnungen** als Ordensspangen (Maus darüber: wofür, wie weit
+  du bist): *Erster Einsatz*, *Einsatzveteran* (10 Aufträge), *Konvoi-Spange*, *Lagerbrecher* (5 Lager), *Stürmer*,
+  *Dorfschützer*, *Verteidigungsabzeichen*, *Jäger* (ein Kommandeur), *Späher*, *Scharfschützenschnur* (25 Kopftreffer),
+  *Weitschuss* (300 Blöcke), *Söldnerjäger* (100), *Kraftfahrer-* (10 km) und *Flugzeugführerabzeichen* (20 km). Jede
+  neue kommt mit Funkspruch und Ton. Das Dienstbuch bleibt über den Tod hinaus erhalten.
+* **Verbündete Dörfer:** Wird ein Überfall auf ein Dorf abgewehrt (Überfall oder Auftrag), steht es zu euch:
+  * **Miliz:** drei Mann mit Gewehr bewachen das Dorf (deine Seite, nicht in deinem Trupp); Verluste werden nach
+    **zwei Tagen** einzeln ersetzt,
+  * **Preise:** Die Dorfbewohner – auch der Büchsenmacher – handeln mit euch günstiger,
+  * **Meldungen:** Söldner im Umkreis von 96 Blöcken meldet das Dorf per Funk (Anzahl, Entfernung, Richtung),
+  * **Wissen:** Was das Dorf über die Gegend weiß (300 Blöcke), kommt auf die Karte; das Dorf selbst steht dort als
+    grünes Haus.
+* **Kommandeure (lohnende Ziele):** Alle paar Tage (`commanderDays`, Standard 4, mit der Schwierigkeit 6 / 4 / 3) zieht
+  ein **Söldner-Kommandeur** mit **vier Leibwächtern** (MG-Schütze, Scharfschütze, zwei Schützen) drei Tage lang durchs
+  Land, 500–1200 Blöcke von der Basis, von Ort zu Ort – auch zu bekannten Lagern. Ein Funkspruch kündigt ihn an. Die
+  **Karte** zeigt nur einen **roten Kreis** (150 Blöcke), alle fünf Minuten neu; wer auf 64 Blöcke heran ist, sieht ihn
+  genau. Er hält dreimal so viel aus wie ein Offizier. Fällt er: **24 Smaragde, ein Bauplan, Granaten** – und seine
+  **Unterlagen** decken die Feindstellungen im Umkreis von **900 Blöcken** auf. Ist niemand in der Nähe, zieht er nur
+  als Punkt auf der Karte weiter; nach drei Tagen verschwindet er.
+* **Wetter:** An manchen Morgen liegt **Nebel** (vom Morgengrauen bis kurz nach Sonnenaufgang, nicht bei Regen und nicht
+  über trockenem Land). **Regen über Wüste und Tafelbergen ist ein Sandsturm:** sandfarbener Dunst mit 20 Blöcken Sicht,
+  wehender Staub, Wind. **Drohnen** im Sandsturm werden vom Wind abgetrieben und nehmen jede Sekunde Schaden.
+* **Nacht:** Söldnerlager zünden **Lagerfeuer** an (es bleibt stehen), die Wachen gehen **weitere Runden** um ihr Lager
+  (bis 34 Blöcke statt 22) und tragen **Taschenlampen** – ein heller Lichtkegel, wohin sie schauen. Man sieht sie von
+  weitem kommen.
+* Abschaltbar: `villageAllies`, `commanders`, `guide`, `weather` (Sandsturm und Nacht im Spiel) und clientseitig
+  `atmosphere` (Nebel, Sandsturm-Optik, Taschenlampen).
+
+  ![Leitfaden und verbündetes Dorf mit Miliz](docs/img/depth_ally.png) ![Das Dienstbuch](docs/img/depth_record.png)
+  ![Ein Kommandeur mit Leibwache](docs/img/depth_commander.png) ![Karte: verbündetes Dorf, Kommandeur-Kreis, Aufklärungspunkt](docs/img/depth_map.png)
+  ![Söldnerlager bei Nacht](docs/img/depth_night.png) ![Morgennebel](docs/img/depth_fog.png)
+  ![Sandsturm](docs/img/depth_sandstorm.png)
 
 ## Militärstrukturen
 Sie entstehen in offenen Biomen (Ebenen, Savanne, Wüste, Schneeebenen, Wiesen, Taiga …) und
@@ -1636,7 +1683,10 @@ Empfehlung: Sodium (oder Embeddium), Lithium, FerriteCore, ModernFix und EntityC
 * **Angriffe** an/aus und ihre Stärke stellt nur ein **Operator** (oder der Besitzer einer Einzelspielerwelt) ein.
 * **Außenposten:** Was ein Außenposten schickt, stellt nur ein, **wer ihn gegründet hat** (oder ein Operator); den
   Wiedereinstieg kann jeder für sich wählen. Meldungen des Postens (Wachen, Stellungen) gehen an seinen Gründer.
-* **Soldaten** hören nur auf ihren Kommandeur; die Wachen der Außenposten und die Soldaten der Aufträge auf niemanden.
+* **Soldaten** hören nur auf ihren Kommandeur; die Wachen der Außenposten, die Soldaten der Aufträge und die Miliz der
+  verbündeten Dörfer auf niemanden.
+* **Dienstbuch und Leitfaden** führt jeder Spieler für sich. Ein Kommandeur zählt für den, der ihn ausschaltet (oder
+  alle in 64 Blöcken); die Miliz eines Dorfes gehört dem, der es gehalten hat, die besseren Preise gelten für alle.
   Die festen Stellungen schießen nie auf Spieler.
 
 ## Konfiguration
@@ -1669,7 +1719,7 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
   [preset] markierten Werte passend: Söldnerschaden (0,4 / 0,6 / 0,9), Dorfüberfälle (2 / 4 / 8 %), Tage zwischen
   Angriffen auf die Basis (5 / 3 / 2) und ihre Stärke (leicht / normal / schwer), Tage zwischen neuen Lagern
   (5 / 3 / 2), Tage zwischen Versorgungsabwürfen (1 / 2 / 3), Soldaten (12 / 8 / 6), Soldatenschaden
-  (1,0 / 0,8 / 0,7) und Bluten (aus / an / an). `CUSTOM` (Standard) lässt alles, wie du es einzeln einstellst.
+  (1,0 / 0,8 / 0,7), Tage zwischen Kommandeuren (6 / 4 / 3) und Bluten (aus / an / an). `CUSTOM` (Standard) lässt alles, wie du es einzeln einstellst.
   Wählbar auch im Einstellungsmenü der Mod.
 * `radioCalls`: Meldungen von Basis, Außenposten und Aufträgen als **Funkspruch** – mit „[Funk]“ davor und einem
   kurzen Funkton (dringend mit drei Pieptönen bei Angriffen und Verlusten) nur für dich (Standard an)
@@ -1677,12 +1727,17 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
 * `recon`: Aufklärung – 500 Blöcke um die Basis, 250 um jeden Außenposten auf die Karte, Feindstellungen darin (Standard an)
 * `mapDiscovery`: Lager, Checkpoints, Bunker und Stützpunkte kommen erst auf die Karte, wenn man in die Nähe kam (Standard an;
   aus = Stützpunkte erscheinen, sobald ihr Gelände geladen ist, der Rest gar nicht)
+* `villageAllies`: verteidigte Dörfer werden Verbündete – Miliz, Preise, Meldungen, Karte (Standard an)
+* `commanders` / `commanderDays`: Söldner-Kommandeure und wie viele Tage im Schnitt dazwischen liegen (Standard an, 4)
+* `guide`: der Einsteiger-Leitfaden oben links (Standard an)
+* `weather`: Sandstürme behindern Drohnen, nachts Lagerfeuer und weitere Runden der Söldner (Standard an)
 
 Die Militärstrukturen lassen sich per Datapack abschalten (eigene `worldgen/structure_set/*.json` mit
 leerer Biomliste in `tags/worldgen/biome/has_structure/*.json`).
 
 `config/modernarms-client.toml`:
 * `armsMode`: `HIDE_WHEN_AIMING` (beim Zielen nur die Waffe, Standard) oder `ALWAYS` (Arme immer sichtbar)
+* `atmosphere`: Morgennebel, Sandsturm-Optik und die Taschenlampen der Söldner (Standard an)
 
 ## Fortschritte
 Ein eigener Tab „Modern Arms“: Waffenwerkbank → erste Waffe → Bauplan → Sturmgewehr → Barrett,
@@ -1764,7 +1819,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 226 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 232 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -1801,4 +1856,6 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   mit 3D-Vorschau und Konfigurator, ein Gebäude als Hologramm, die Waffenwerkbank und das Aufsatz-Schnellmenü, `-Pscene=outposts` zwei
   Außenposten (von oben, Zufahrt mit MG, Wachturm, Halle, Landeplatz, Sanitätsecke, Funk-Menü), eine Nachschubfahrt, die Karte mit Basis, Außenposten und Lager und den Weg dorthin, `-Pscene=polish` den Lagetisch mit allen Reitern,
   die neuen Aufträge (Konvoi am Tor, unterwegs, Hinterhalt; Abwurf aus dem Hubschrauber; die erste Welle am Dorf),
-  ein neues Söldnerlager und das Feldhandbuch mit Bildern.
+  ein neues Söldnerlager und das Feldhandbuch mit Bildern, `-Pscene=depth` Leitfaden und verbündetes Dorf mit Miliz,
+  das Dienstbuch, einen Kommandeur mit Leibwache, die Karte mit Kommandeur-Kreis und Aufklärungspunkt, ein Söldnerlager
+  bei Nacht, Morgennebel und einen Sandsturm.

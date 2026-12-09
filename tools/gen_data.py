@@ -1715,6 +1715,16 @@ for key, de, en, tip in [
     ('woundedSoldiers', 'Verwundete Soldaten', 'Wounded soldiers',
      'Schwer getroffene Soldaten gehen verwundet zu Boden, bis ein Kamerad sie aus der Schusslinie zieht und verbindet.'),
     ('flanking', 'Flankieren', 'Flanking', 'Soldaten und Söldner gehen seitlich um Gegner herum, die sich hinter Deckung halten.'),
+    ('villageAllies', 'Verbündete Dörfer', 'Allied villages',
+     'Ein Dorf, dessen Überfall abgewehrt wurde, wird Verbündeter: Miliz, günstigere Preise, Meldungen über Söldner, sein Wissen auf der Karte.'),
+    ('commanders', 'Söldner-Kommandeure', 'Mercenary commanders',
+     'Ab und zu zieht ein Söldner-Kommandeur mit Leibwache durchs Land – ein lohnendes Ziel, nur ungefähr auf der Karte.'),
+    ('commanderDays', 'Tage zwischen Kommandeuren', 'Days between commanders', 'Wie viele Spieltage im Schnitt zwischen zwei Kommandeuren liegen.'),
+    ('guide', 'Einsteiger-Leitfaden', "Beginner's guide", 'Zehn kurze Ziele mit kleinen Belohnungen, oben links eingeblendet (im Dienstbuch ausblendbar).'),
+    ('weather', 'Wetter und Nacht', 'Weather and night',
+     'Sandstürme (Regen über Wüste und Tafelberge) treiben Drohnen ab und beschädigen sie; nachts zünden Söldnerlager Lagerfeuer an und die Wachen gehen weitere Runden.'),
+    ('atmosphere', 'Wetter-Darstellung', 'Weather effects',
+     'Morgennebel, Sandsturm-Dunst mit Staub und Wind, Taschenlampen der Söldner bei Nacht.'),
     ('armsMode', 'Arme in der Ego-Ansicht', 'First person arms',
      'ALWAYS = beide Arme halten immer die Waffe, HIDE_WHEN_AIMING = beim Zielen nur die Waffe (im Spiel mit K umschalten).'),
 ]:
@@ -1788,6 +1798,7 @@ MANUAL_IMAGES = {
     'vehicles': [(1, 'leopard_puma'), (5, 'workshop_config')],
     'bases': [(1, 'base_heli')],
     'fob': [(1, 'fob_def_mg'), (6, 'outpost_air'), (10, 'missions'), (14, 'silo_liftoff')],
+    'field': [(2, 'depth_record'), (4, 'depth_commander'), (7, 'depth_night')],
 }
 
 
@@ -2139,6 +2150,36 @@ MANUAL = {
         'with a missile in hand to load it. Right-click without one opens the map: right-click the target (200-8000 '
         'blocks), arm, LAUNCH. The door slides open, the missile climbs out of the shaft, flies low over the land and '
         'dives onto the target – the biggest blast in the arsenal. A launch takes 20 l of diesel.'),
+    'manual.modernarms.ch.field': ('Im Feld', 'In the Field'),
+    'manual.modernarms.ch.field.text': (
+        'Leitfaden: Neue Spieler sehen oben links zehn kurze Ziele – Waffenbautisch, erste Waffe, Basis, Soldat, Fahrzeug, Auftrag, '
+        'Außenposten. Jedes Ziel bringt eine kleine Belohnung per Funk. Ausblenden geht im Dienstbuch.\n'
+        'Dienstbuch (Taste U): zählt Söldner, Kopftreffer, den weitesten Treffer, Aufträge, geräumte Lager, eroberte Stützpunkte, '
+        'verteidigte Dörfer, abgewehrte Angriffe und die Strecke zu Fuß, gefahren und geflogen. Dafür gibt es 15 Auszeichnungen als Ordensspangen.\n'
+        'Verbündete Dörfer: Wird ein Überfall auf ein Dorf abgewehrt, steht es zu euch. Drei Mann Miliz bewachen es (Verluste werden nach zwei Tagen ersetzt), '
+        'die Dorfbewohner handeln günstiger, das Dorf meldet per Funk Söldner in seiner Nähe, und was es über die Gegend weiß (300 Blöcke), kommt auf die Karte.\n'
+        'Kommandeure: Alle paar Tage zieht ein Söldner-Kommandeur mit vier Leibwächtern drei Tage lang durchs Land. Die Karte zeigt nur einen '
+        'roten Kreis (150 Blöcke), alle fünf Minuten neu; erst aus der Nähe ist er genau zu sehen. Er hält viel aus. Fällt er: Smaragde, ein Bauplan, '
+        'Granaten – und seine Unterlagen decken die Feindstellungen im Umkreis von 900 Blöcken auf.\n'
+        'Aufklärungsauftrag: Drei Punkte, je 120–200 Blöcke auseinander, jeder von zwei, drei Söldnern bewacht. Einen Punkt mit dem Fernglas oder der '
+        'Drohnenkamera markieren (bis 24 Blöcke daneben) oder mit der Drohne darüberfliegen. Jeder Punkt deckt die Stellungen ringsum auf.\n'
+        'Wetter: An manchen Morgen liegt Nebel bis kurz nach Sonnenaufgang. Regen über Wüste und Tafelbergen ist ein Sandsturm – kaum Sicht, '
+        'Drohnen werden abgetrieben und beschädigt.\n'
+        'Nacht: Söldnerlager zünden Lagerfeuer an, die Wachen gehen weitere Runden und tragen Taschenlampen – man sieht sie von weitem, sie dich aber auch.',
+        "Guide: new players see ten short goals in the top left – gunsmith table, first gun, base, soldier, vehicle, mission, outpost. "
+        "Each goal brings a small reward by radio. Hide it in the service record.\n"
+        "Service record (key U): counts mercenaries, headshots, your longest kill, missions, cleared camps, bases taken, villages defended, "
+        "attacks beaten off and the distance on foot, driven and flown. There are 15 decorations to earn as ribbons.\n"
+        "Allied villages: beat off an attack on a village and it stands by you. Three militiamen guard it (losses are replaced after two days), "
+        "the villagers trade cheaper, the village radios in mercenaries near it, and what it knows of the land round it (300 blocks) goes onto the map.\n"
+        "Commanders: every few days a mercenary commander with four bodyguards moves through the land for three days. The map shows only a "
+        "red circle (150 blocks), renewed every five minutes; only close up is he marked exactly. He takes a lot. When he falls: emeralds, a blueprint, "
+        "grenades – and his papers give away the enemy sites within 900 blocks.\n"
+        "Reconnaissance mission: three points, 120–200 blocks apart, each guarded by two or three mercenaries. Mark a point with binoculars or the "
+        "drone camera (up to 24 blocks off) or fly the drone over it. Each point gives away the sites round it.\n"
+        "Weather: some mornings there is fog until a while after sunrise. Rain over deserts and badlands is a sandstorm – hardly any sight, "
+        "drones are blown off course and damaged.\n"
+        "Night: mercenary camps light campfires, the guards walk wider rounds and carry flashlights – you see them from far off, but they see you too."),
     'manual.modernarms.ch.flags': ('Flaggenpunkte', 'Flag Points'),
     'manual.modernarms.ch.flags.text': (
         'Stell einen Flaggenmast auf. Wer allein im Umkreis von 8 Blöcken steht, hisst seine Flagge – mehr Leute geht schneller, '
@@ -2945,6 +2986,99 @@ OUTPOSTS = {
                                             'Drag: pan · wheel: zoom · right-click: set/clear target (on a place: go there) · space: back to you'),
 }
 
+# ---------------------------------------------------------------- depth: guide, service record, allies, commanders, weather, recon mission
+GUIDE_STEPS = [
+    ('workbench', 'Einen Waffenbautisch bauen', 'Build a gunsmith table',
+     'Aus Eisen, Holz und einer Werkbank – an ihm entstehen Waffen und Aufsätze.', 'From iron, wood and a crafting table – guns and attachments are made at it.'),
+    ('first_gun', 'Die erste Waffe herstellen', 'Make your first gun',
+     'Am Waffenbautisch: Teile aus Eisen, dann die Waffe. Munition gibt es als Belohnung.', 'At the gunsmith table: parts from iron, then the gun. Ammunition comes as the reward.'),
+    ('mercenary', 'Einen Söldner ausschalten', 'Take out a mercenary',
+     'Söldner streifen bewaffnet durchs Land und halten Lager und Checkpoints.', 'Armed mercenaries roam the land and hold camps and checkpoints.'),
+    ('base', 'Eine Basis gründen', 'Found a base',
+     'Den Basis-Kommandoposten auf freiem, ebenem Gelände setzen.', 'Place the base command post on open, level ground.'),
+    ('soldier', 'Einen Soldaten anwerben', 'Recruit a soldier',
+     'In der Basis (Unterkunft) mit Smaragden.', 'At the base (barracks), with emeralds.'),
+    ('building', 'Ein Gebäude der Basis errichten', 'Put up a base building',
+     'Am Kommandotisch: Bauen-Reiter, Gebäude wählen, Material aus dem Depot.', 'At the command table: Build tab, pick a building, material from the depot.'),
+    ('map', 'Eine Militärkarte besorgen', 'Get a military map',
+     'Herstellen oder am Kommandotisch – zeigt Stellungen, Aufträge, Ziele.', 'Craft one or take it at the command table – shows sites, missions, targets.'),
+    ('vehicle', 'Mit einem Fahrzeug fahren', 'Drive a vehicle',
+     'Bausatz in der Fahrzeugwerkstatt bauen und einsteigen.', 'Build a kit in the vehicle workshop and get in.'),
+    ('mission', 'Einen Auftrag erledigen', 'Complete a mission',
+     'Am Kommandotisch unter Aufträge einen annehmen.', 'Take one on at the command table under Missions.'),
+    ('outpost', 'Einen Außenposten gründen', 'Found an outpost',
+     'Mit dem Außenposten-Planer abseits der Basis.', 'With the outpost planner, away from the base.'),
+]
+STATS = [
+    ('kills', 'Söldner ausgeschaltet', 'Mercenaries taken out'), ('monsters', 'Monster erlegt', 'Monsters killed'),
+    ('headshots', 'Kopftreffer', 'Headshots'), ('longest', 'Weitester Treffer', 'Longest kill'),
+    ('missions', 'Aufträge erledigt', 'Missions done'), ('camps', 'Lager geräumt', 'Camps cleared'),
+    ('bases', 'Stützpunkte erobert', 'Bases taken'), ('villages', 'Dörfer verteidigt', 'Villages defended'),
+    ('attacks', 'Angriffe abgewehrt', 'Attacks beaten off'), ('commanders', 'Kommandeure ausgeschaltet', 'Commanders taken out'),
+    ('recon', 'Punkte aufgeklärt', 'Points reconnoitred'), ('foot', 'Zu Fuß', 'On foot'),
+    ('road', 'Gefahren', 'Driven'), ('air', 'Geflogen', 'Flown'),
+]
+MEDALS = [
+    ('basic_training', 'Grundausbildung', 'Basic training', 'Den Einsteiger-Leitfaden abschließen', "Finish the beginner's guide"),
+    ('first_mission', 'Erster Einsatz', 'First deployment', 'Einen Auftrag erledigen', 'Complete a mission'),
+    ('mission_veteran', 'Einsatzveteran', 'Mission veteran', '10 Aufträge erledigen', 'Complete 10 missions'),
+    ('convoy', 'Konvoi-Spange', 'Convoy clasp', '3 Konvois sicher ans Ziel bringen', 'Bring 3 convoys through'),
+    ('camp_breaker', 'Lagerbrecher', 'Camp breaker', '5 Söldnerlager räumen', 'Clear 5 mercenary camps'),
+    ('base_taker', 'Stürmer', 'Stormer', 'Einen Söldnerstützpunkt erobern', 'Take a mercenary base'),
+    ('village_guardian', 'Dorfschützer', 'Village guardian', '3 Dörfer verteidigen', 'Defend 3 villages'),
+    ('defender', 'Verteidigungsabzeichen', 'Defence badge', '5 Angriffe auf die Basis abwehren', 'Beat off 5 attacks on the base'),
+    ('hunter', 'Jäger', 'Hunter', 'Einen Söldner-Kommandeur ausschalten', 'Take out a mercenary commander'),
+    ('scout', 'Späher', 'Scout', '9 Punkte aufklären', 'Reconnoitre 9 points'),
+    ('sharpshooter', 'Scharfschützenschnur', 'Marksman cord', '25 Kopftreffer', '25 headshots'),
+    ('long_range', 'Weitschuss', 'Long shot', 'Einen Treffer auf 300 Blöcke', 'A kill at 300 blocks'),
+    ('merc_hunter', 'Söldnerjäger', 'Mercenary hunter', '100 Söldner ausschalten', 'Take out 100 mercenaries'),
+    ('driver', 'Kraftfahrerabzeichen', 'Driver badge', '10 km fahren', 'Drive 10 km'),
+    ('pilot', 'Flugzeugführerabzeichen', 'Pilot badge', '20 km fliegen', 'Fly 20 km'),
+]
+DEPTH = {
+    'key.modernarms.record': ('Dienstbuch', 'Service record'),
+    'hud.modernarms.guide': ('Leitfaden %s/%s', 'Guide %s/%s'),
+    'message.modernarms.guide.done': ('Leitfaden %s/%s geschafft: %s – Belohnung im Gepäck.', 'Guide %s/%s done: %s – reward in your bag.'),
+    'message.modernarms.record.medal': ('Auszeichnung verliehen: %s – siehe Dienstbuch (U).', 'Decoration awarded: %s – see your service record (U).'),
+    'screen.modernarms.record': ('Dienstbuch', 'Service record'),
+    'screen.modernarms.record.medals': ('Auszeichnungen %s/%s', 'Decorations %s/%s'),
+    'screen.modernarms.record.earned': ('Verliehen (%s/%s)', 'Awarded (%s/%s)'),
+    'screen.modernarms.record.progress': ('Bisher %s von %s', 'So far %s of %s'),
+    'screen.modernarms.record.guide': ('Leitfaden %s/%s: %s', 'Guide %s/%s: %s'),
+    'screen.modernarms.record.guide_done': ('Leitfaden abgeschlossen', 'Guide finished'),
+    'screen.modernarms.record.guide_off': ('Leitfaden in den Einstellungen abgeschaltet', 'Guide switched off in the settings'),
+    'screen.modernarms.record.guide_show': ('Leitfaden zeigen', 'Show guide'),
+    'screen.modernarms.record.guide_hide': ('Leitfaden ausblenden', 'Hide guide'),
+    'entity.modernarms.militia': ('Miliz', 'Militia'),
+    'map.modernarms.village_ally': ('Verbündetes Dorf', 'Allied village'),
+    'message.modernarms.ally.new': ('Das Dorf steht jetzt zu euch: Miliz, bessere Preise, Meldungen über Söldner. Was es weiß, ist auf der Karte (%s Feindstellungen).',
+                                    'The village now stands by you: militia, better prices, reports of mercenaries. What it knows is on the map (%s enemy sites).'),
+    'message.modernarms.ally.mercs': ('Verbündetes Dorf meldet %s Söldner, etwa %s m %s des Dorfes.', 'Allied village reports %s mercenaries, about %s m %s of the village.'),
+    'entity.modernarms.commander': ('Kommandeur %s', 'Commander %s'),
+    'map.modernarms.hvt_area': ('Kommandeur (ungefähr)', 'Commander (roughly)'),
+    'map.modernarms.hvt': ('Kommandeur', 'Commander'),
+    'message.modernarms.commander.new': ('Funkaufklärung: Söldner-Kommandeur %s mit Leibwache unterwegs, etwa %s m %s der Basis – Bereich auf der Karte.',
+                                         'Signals intelligence: mercenary commander %s on the move with a bodyguard, about %s m %s of the base – area on the map.'),
+    'message.modernarms.commander.left': ('Kommandeur %s hat das Gebiet verlassen.', 'Commander %s has left the area.'),
+    'message.modernarms.commander.down': ('Kommandeur %s ausgeschaltet! Seine Unterlagen verraten %s Feindstellungen – auf der Karte.',
+                                          'Commander %s taken out! His papers give away %s enemy sites – on the map.'),
+    'mission.modernarms.recon': ('Aufklärung', 'Reconnaissance'),
+    'mission.modernarms.recon.desc': ('Drei Punkte mit Fernglas oder Drohne aufklären – bewacht.', 'Reconnoitre three points with binoculars or a drone – guarded.'),
+    'screen.modernarms.missions.phase.recon': ('Aufgeklärt: %2$s von %3$s Punkten – mit Fernglas/Drohne markieren oder mit der Drohne überfliegen.',
+                                               'Reconnoitred: %2$s of %3$s points – mark them with binoculars/drone or fly the drone over.'),
+    'message.modernarms.mission.recon_mark': ('Punkt aufgeklärt (%s von %s) – %s Feindstellungen in der Umgebung auf der Karte.',
+                                              'Point reconnoitred (%s of %s) – %s enemy sites round it on the map.'),
+    'message.modernarms.weather.drone_storm': ('Sandsturm! Die Drohne wird abgetrieben und beschädigt.', 'Sandstorm! The drone is blown off course and damaged.'),
+}
+for sid, de, en, hde, hen in GUIDE_STEPS:
+    DEPTH[f'guide.modernarms.{sid}'] = (de, en)
+    DEPTH[f'guide.modernarms.{sid}.hint'] = (hde, hen)
+for sid, de, en in STATS:
+    DEPTH[f'record.modernarms.stat.{sid}'] = (de, en)
+for mid, de, en, dde, den in MEDALS:
+    DEPTH[f'record.modernarms.medal.{mid}'] = (de, en)
+    DEPTH[f'record.modernarms.medal.{mid}.desc'] = (dde, den)
+
 # ---------------------------------------------------------------- menus: 3D views, configurator, gunsmith, quick menu
 SHOWROOM = {
     'screen.modernarms.workshop.drag': ('Ziehen: drehen', 'Drag to turn'),
@@ -2995,5 +3129,7 @@ for code in ('de_de', 'en_us'):
     for k, (de, en) in SHOWROOM.items():
         L[k] = de if code == 'de_de' else en
     for k, (de, en) in OUTPOSTS.items():
+        L[k] = de if code == 'de_de' else en
+    for k, (de, en) in DEPTH.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

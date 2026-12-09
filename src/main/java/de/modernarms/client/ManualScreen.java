@@ -22,7 +22,7 @@ import java.util.List;
 public class ManualScreen extends Screen {
     private static final String[] CHAPTERS = de.modernarms.item.FieldManualItem.CHAPTERS;
     private static final int BOOK_W = 300, BOOK_H = 190, PAGE_W = 126, LINE = 10, TOP = 14, LINES = 15;
-    private static final int TAB_H = 10, TAB_GAP = 1;
+    private static final int TAB_H = 10, TAB_GAP = CHAPTERS.length * (TAB_H + 1) - 1 > BOOK_H ? 0 : 1;
     /** Wide enough for the longest chapter title in the current language. */
     private int TAB_W = 86;
     private static final int PAPER = 0xFFEDE6D0, INK = 0xFF2C2A22, TITLE = 0xFF3E5226, COVER = 0xFF3B4628, COVER_D = 0xFF262E1A;

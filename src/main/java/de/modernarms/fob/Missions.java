@@ -78,10 +78,14 @@ public final class Missions {
     public static final int PACKAGES = 3, NEEDED = 2, DROP_ZONE = 32, DROP_HEIGHT = 15, PATROL = 4;
     /** Village: the next wave comes when the one before is down to this many or after this long. */
     public static final int WAVE_LEFT = 1, WAVE_TIME = 2400;
+    /** Recon: points, how far apart, how near a mark (binoculars, drone, gunner) or a drone flying over must come, how near the guards appear, intel radius. */
+    public static final int POINTS = 3, POINT_MIN = 120, POINT_MAX = 200, MARK_NEAR = 24, OVERFLY = 40, POINT_GUARD = 160, POINT_INTEL = 200;
 
     public enum Type {
         CAMP(5, 7, 12, MIN_RANGE, MAX_RANGE), CRASH(4, 5, 8, MIN_RANGE, MAX_RANGE), RESCUE(4, 5, 10, MIN_RANGE, MAX_RANGE),
-        CONVOY(4, 6, 14, 200, 900), AIRDROP(3, 5, 12, 350, 700), VILLAGE(4, 6, 14, 150, 900);
+        CONVOY(4, 6, 14, 200, 900), AIRDROP(3, 5, 12, 350, 700), VILLAGE(4, 6, 14, 150, 900),
+        /** Reconnaissance: squad is the mercenaries at each of the three points. */
+        RECON(2, 3, 12, 250, 500);
         public final int minSquad, maxSquad, emeralds, minRange, maxRange;
 
         Type(int minSquad, int maxSquad, int emeralds, int minRange, int maxRange) {
@@ -125,6 +129,9 @@ public final class Missions {
         public long arrival;
         public int wave, villagers = -1;
         public long waveAt;
+        /** Recon: the points; which are marked, which have their guards. */
+        public long[] points = new long[0];
+        public int marked, guarded;
 
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
@@ -160,6 +167,9 @@ public final class Missions {
             t.putInt("wave", wave);
             t.putInt("villagers", villagers);
             t.putLong("waveAt", waveAt);
+            t.putLongArray("points", points);
+            t.putInt("marked", marked);
+            t.putInt("guarded", guarded);
             return t;
         }
 
@@ -194,6 +204,9 @@ public final class Missions {
             m.wave = t.getInt("wave");
             m.villagers = t.contains("villagers") ? t.getInt("villagers") : -1;
             m.waveAt = t.getLong("waveAt");
+            m.points = t.getLongArray("points");
+            m.marked = t.getInt("marked");
+            m.guarded = t.getInt("guarded");
             return m;
         }
     }
@@ -303,6 +316,20 @@ public final class Missions {
                 m.place = "village";
                 return true;
             }
+            case RECON -> {
+                // three points round a spot, 120 to 200 blocks apart, each on land
+                m.target = site(level, origin, rnd, m.type.minRange, m.type.maxRange);
+                List<Long> pts = new ArrayList<>();
+                double a0 = rnd.nextDouble() * Math.PI * 2;
+                for (int i = 0; i < POINTS; i++) {
+                    double r = (POINT_MIN + rnd.nextDouble() * (POINT_MAX - POINT_MIN)) / Math.sqrt(3);
+                    double a = a0 + i * Math.PI * 2 / POINTS + (rnd.nextDouble() - 0.5) * 0.4;
+                    BlockPos c = new BlockPos(m.target.getX() + (int) (Math.cos(a) * r), level.getSeaLevel(), m.target.getZ() + (int) (Math.sin(a) * r));
+                    pts.add(site(level, c, rnd, 0, 24).asLong());
+                }
+                m.points = pts.stream().mapToLong(Long::longValue).toArray();
+                return true;
+            }
             default -> {
                 m.target = site(level, origin, rnd, m.type.minRange, m.type.maxRange);
                 return true;
@@ -404,6 +431,10 @@ public final class Missions {
             end(level, d, false, Component.translatable("message.modernarms.mission.timeout"));
             return;
         }
+        if (m.type == Type.RECON) {
+            recon(level, d, m);
+            return;
+        }
         if (!m.spawned) {
             if (m.type == Type.VILLAGE) {
                 village(level, d, m);
@@ -462,6 +493,73 @@ public final class Missions {
             }
             case VILLAGE -> village(level, d, m);
         }
+    }
+
+    // ------------------------------------------------------------------ reconnaissance
+
+    public static BlockPos point(Mission m, int i) {
+        return BlockPos.of(m.points[i]);
+    }
+
+    /** Recon under way: guards appear at a point when someone comes near; a drone flying over a point marks it. */
+    static void recon(ServerLevel level, Data d, Mission m) {
+        for (int i = 0; i < m.points.length; i++) {
+            BlockPos pt = point(m, i);
+            if ((m.guarded & 1 << i) == 0 && level.isLoaded(pt) && nearest(level, Vec3.atCenterOf(pt), POINT_GUARD, false) != null) {
+                BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pt);
+                m.points[i] = ground.asLong();
+                for (MercenaryEntity merc : MercenaryRaids.squad(level, ground, MercenaryRaids.roles(m.squad), ground)) {
+                    merc.setRaidCenter(null);
+                    merc.setHome(ground);
+                    m.members.add(merc.getUUID());
+                }
+                m.guarded |= 1 << i;
+                m.spawned = true;
+                d.setDirty();
+            }
+        }
+        for (ServerPlayer p : level.players()) {
+            de.modernarms.vehicle.VehicleEntity drone = de.modernarms.vehicle.VehicleEntity.droneOf(p);
+            if (drone != null) mark(level, p, drone.position(), OVERFLY);
+        }
+    }
+
+    /** Something seen and marked at "at" (binoculars, a drone's camera, a gunner): a recon point near it counts. */
+    public static void marked(ServerLevel level, ServerPlayer p, Vec3 at) {
+        mark(level, p, at, MARK_NEAR);
+    }
+
+    static void mark(ServerLevel level, ServerPlayer p, Vec3 at, double near) {
+        if (level.dimension() != Level.OVERWORLD) return;
+        Data d = data(level);
+        Mission m = d.active;
+        if (m == null || m.type != Type.RECON) return;
+        for (int i = 0; i < m.points.length; i++) {
+            if ((m.marked & 1 << i) != 0) continue;
+            BlockPos pt = point(m, i);
+            if (Math.hypot(pt.getX() + 0.5 - at.x, pt.getZ() + 0.5 - at.z) > near) continue;
+            m.marked |= 1 << i;
+            d.setDirty();
+            int n = Integer.bitCount(m.marked);
+            int found = de.modernarms.map.Recon.sites(level, new de.modernarms.map.Recon.Area("recon", pt.getX(), pt.getZ(), POINT_INTEL, Component.empty(), null));
+            de.modernarms.record.ServiceRecord.add(p, de.modernarms.record.ServiceRecord.RECON, 1);
+            RadioCalls.say(p, Component.translatable("message.modernarms.mission.recon_mark", n, m.points.length, found), RadioCalls.Kind.GOOD);
+            if (n >= m.points.length) {
+                end(level, d, true, null);
+                return;
+            }
+        }
+    }
+
+    /** Where the map shows the mission under way: its target, or the recon points still to mark. */
+    public static List<BlockPos> activeTargets(ServerLevel level) {
+        if (level.dimension() != Level.OVERWORLD) return List.of();
+        Mission m = data(level).active;
+        if (m == null) return List.of();
+        if (m.type != Type.RECON) return List.of(m.target);
+        List<BlockPos> out = new ArrayList<>();
+        for (int i = 0; i < m.points.length; i++) if ((m.marked & 1 << i) == 0) out.add(point(m, i));
+        return out;
     }
 
     // ------------------------------------------------------------------ convoy
@@ -664,7 +762,9 @@ public final class Missions {
         int size = m.squad + m.wave;
         List<MercenaryEntity> squad = MercenaryRaids.squad(level, at, MercenaryRaids.roles(size), m.target);
         for (MercenaryEntity merc : squad) m.members.add(merc.getUUID());
-        MercenaryRaids.track(new MercenaryRaids.Raid(level, m.target, squad, false));
+        MercenaryRaids.Raid raid = new MercenaryRaids.Raid(level, m.target, squad, false);
+        raid.forMission = true;
+        MercenaryRaids.track(raid);
         m.wave++;
         m.waveAt = level.getGameTime();
         d.setDirty();
@@ -801,6 +901,12 @@ public final class Missions {
             d.done++;
             if (p == null) p = (ServerPlayer) nearest(level, Vec3.atCenterOf(m.target), 256, true);
             if (p != null) {
+                de.modernarms.record.ServiceRecord.add(p, de.modernarms.record.ServiceRecord.MISSIONS, 1);
+                de.modernarms.record.ServiceRecord.add(p, "missions_" + m.type.key(), 1);
+                if (m.type == Type.VILLAGE) {
+                    de.modernarms.record.ServiceRecord.add(p, de.modernarms.record.ServiceRecord.VILLAGES, 1);
+                    de.modernarms.entity.VillageAllies.ally(level, m.target, p);
+                }
                 for (ItemStack st : reward(m, level.random))
                     if (!p.getInventory().add(st)) p.drop(st, false);
                 RadioCalls.say(p, Component.translatable("message.modernarms.mission.done",
@@ -824,6 +930,7 @@ public final class Missions {
             case CONVOY -> BattleLoot.add(out, new ItemStack(Items.IRON_INGOT, 8 + rnd.nextInt(6)));
             case AIRDROP -> BattleLoot.add(out, new ItemStack(ModItems.PARACHUTE.get(), 1));
             case VILLAGE -> BattleLoot.add(out, new ItemStack(Items.BREAD, 16));
+            case RECON -> BattleLoot.add(out, new ItemStack(ModItems.SMOKE_GRENADE.get(), 3));
         }
         if (m.blueprint) {
             var all = de.modernarms.gun.Blueprint.values();
@@ -868,6 +975,7 @@ public final class Missions {
                 case CONVOY -> !m.spawned ? "convoy_start" : "convoy";
                 case AIRDROP -> !m.spawned ? "drop_fly" : "drop";
                 case VILLAGE -> !m.spawned ? "village_wait" : "village";
+                case RECON -> "recon";
                 default -> !m.spawned ? "approach"
                         : !m.members.isEmpty() ? "fight"
                         : m.type == Type.CRASH ? "crate"
@@ -894,6 +1002,10 @@ public final class Missions {
                 case VILLAGE -> {
                     a.putInt("a1", (int) Math.max(0, (m.arrival - level.getGameTime()) / 20));
                     a.putInt("a2", m.wave);
+                }
+                case RECON -> {
+                    a.putInt("a1", Integer.bitCount(m.marked));
+                    a.putInt("a2", m.points.length);
                 }
                 default -> {}
             }

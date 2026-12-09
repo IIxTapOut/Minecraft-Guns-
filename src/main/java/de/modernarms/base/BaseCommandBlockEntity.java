@@ -236,6 +236,7 @@ public class BaseCommandBlockEntity extends BlockEntity {
         var adv = sl.getServer().getAdvancements().get(ModernArms.id("base_captured"));
         for (ServerPlayer p : sl.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(AREA * 1.5))) {
             p.displayClientMessage(Component.translatable("message.modernarms.base.captured"), false);
+            de.modernarms.record.ServiceRecord.add(p, de.modernarms.record.ServiceRecord.BASES, 1);
             if (adv != null) p.getAdvancements().award(adv, "captured");
         }
         if (bar != null) bar.removeAllPlayers();

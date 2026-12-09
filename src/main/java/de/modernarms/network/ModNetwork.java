@@ -78,6 +78,13 @@ public final class ModNetwork {
                 (p, ctx) -> de.modernarms.client.SiloScreen.open(p.console(), p.data()));
         r.playToClient(de.modernarms.fob.FobPayloads.Menu.TYPE, de.modernarms.fob.FobPayloads.Menu.CODEC,
                 (p, ctx) -> de.modernarms.client.FobScreen.open(p.table(), p.data()));
+        r.playToServer(de.modernarms.record.RecordPayloads.Request.TYPE, de.modernarms.record.RecordPayloads.Request.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) de.modernarms.record.RecordPayloads.handle(sp, p);
+        });
+        r.playToClient(de.modernarms.record.RecordPayloads.View.TYPE, de.modernarms.record.RecordPayloads.View.CODEC,
+                (p, ctx) -> de.modernarms.client.RecordScreen.open(p.data()));
+        r.playToClient(de.modernarms.record.RecordPayloads.GuideSync.TYPE, de.modernarms.record.RecordPayloads.GuideSync.CODEC,
+                (p, ctx) -> de.modernarms.client.GuideHud.sync(p.data()));
         r.playToClient(de.modernarms.map.Recon.TilePayload.TYPE, de.modernarms.map.Recon.TilePayload.CODEC,
                 (p, ctx) -> de.modernarms.client.map.MapTiles.recon(p.tx(), p.tz(), p.data()));
         r.playToServer(de.modernarms.fob.OutpostPayloads.Action.TYPE, de.modernarms.fob.OutpostPayloads.Action.CODEC, (p, ctx) -> {

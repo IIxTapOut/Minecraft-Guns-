@@ -20,6 +20,9 @@ public final class ClientConfig {
     public static final ModConfigSpec.EnumValue<ArmsMode> ARMS_MODE = B
             .comment("First person arms: ALWAYS = arms always hold the gun, HIDE_WHEN_AIMING = only the weapon is shown while aiming (toggle in game with K)")
             .defineEnum("armsMode", ArmsMode.HIDE_WHEN_AIMING);
+    public static final ModConfigSpec.BooleanValue ATMOSPHERE = B
+            .comment("Morning fog, the look of sandstorms (sandy haze, blowing dust, wind) and the mercenaries' flashlights at night")
+            .define("atmosphere", true);
     public static final ModConfigSpec SPEC = B.build();
 
     private ClientConfig() {}
@@ -29,6 +32,14 @@ public final class ClientConfig {
             return ARMS_MODE.get();
         } catch (IllegalStateException notLoaded) {
             return ArmsMode.HIDE_WHEN_AIMING;
+        }
+    }
+
+    public static boolean atmosphere() {
+        try {
+            return ATMOSPHERE.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
         }
     }
 

@@ -644,7 +644,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
 
         private boolean away() {
             return mob.home != null && !mob.isPassenger() && mob.getTarget() == null
-                    && !mob.home.closerToCenterThan(mob.position(), GARRISON_RANGE);
+                    && !mob.home.closerToCenterThan(mob.position(), de.modernarms.world.WeatherEvents.roundRange(mob.level(), GARRISON_RANGE));
         }
 
         @Override

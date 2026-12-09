@@ -57,7 +57,8 @@ public final class DevAutoTest {
     private static final boolean ARMS = Boolean.getBoolean("modernarms.autotest.arms");
     private static final String SCENE = System.getProperty("modernarms.autotest.scene", "");
     /** Scenes in a generated world (structures) instead of the flat test world. */
-    private static final boolean NORMAL_WORLD = SCENE.equals("structures") || SCENE.equals("base") || SCENE.startsWith("fob");
+    private static final boolean NORMAL_WORLD = SCENE.equals("structures") || SCENE.equals("base") || SCENE.startsWith("fob")
+            || SCENE.equals("depth");
     private static boolean worldCreated;
     private static int inWorldTicks;
     private static final List<Step> steps = new ArrayList<>();
@@ -3247,6 +3248,220 @@ public final class DevAutoTest {
      * the convoy on its way and its ambush, the airdrop from a helicopter, the village waves), a new mercenary camp,
      * radio calls, and the field manual with pictures.
      */
+    /**
+     * Depth: the guide in the corner and an allied village with its militia; the service record; a commander with his
+     * guard and the map with his rough circle and the recon points; a camp at night with campfire and flashlights;
+     * morning fog; a sandstorm in the desert.
+     */
+    /** The ground at x/z (the chunk loaded first, so the height is real). */
+    private static BlockPos groundAt(ServerLevel lvl, BlockPos at) {
+        lvl.getChunk(at.getX() >> 4, at.getZ() >> 4);
+        return lvl.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+    }
+
+    private static void depthScenes() {
+        BlockPos[] at = new BlockPos[4];
+        step(20, mc -> {
+            mc.options.renderDistance().set(6);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.setWeatherParameters(12000, 0, false, false);
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.getInventory().add(new ItemStack(ModItems.MILITARY_MAP.get()));
+                BlockPos v = lvl.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, sp.blockPosition(), 80, false);
+                LOG.info("depth: village {}", v);
+                at[0] = v != null ? v : sp.blockPosition();
+                sp.teleportTo(lvl, at[0].getX() + 0.5, 140, at[0].getZ() + 0.5, 0f, 30f);
+            });
+        });
+        step(200, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            at[0] = groundAt(lvl, at[0]);
+            look(sp, at[0].getX() + 14.5, at[0].getY() + 7, at[0].getZ() + 14.5, at[0].getX() + 0.5, at[0].getY() + 1, at[0].getZ() + 0.5);
+        }));
+        step(80, mc -> {
+            mc.options.hideGui = false;
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                de.modernarms.entity.VillageAllies.ally(lvl, at[0], sp);
+                var a = de.modernarms.entity.VillageAllies.at(lvl, at[0], 10);
+                if (a != null) de.modernarms.entity.VillageAllies.militia(lvl, a, lvl.getGameTime());
+                de.modernarms.record.Guide.sync(sp);
+                look(sp, at[0].getX() + 8.5, at[0].getY() + 3.5, at[0].getZ() + 8.5, at[0].getX() + 0.5, at[0].getY() + 1, at[0].getZ() + 0.5);
+            });
+        });
+        clean(120, "depth_ally");
+        // the service record of someone who has been about a bit
+        step(5, mc -> {
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                String[][] st = {{"kills", "37"}, {"monsters", "12"}, {"headshots", "26"}, {"longest", "214"}, {"missions", "4"}, {"missions_convoy", "1"},
+                        {"camps", "2"}, {"villages", "1"}, {"attacks", "3"}, {"recon", "3"}, {"foot", "8400"}, {"road", "12600"}, {"air", "5300"}};
+                for (String[] x : st) de.modernarms.record.ServiceRecord.of(sp).putInt(x[0], Integer.parseInt(x[1]));
+                de.modernarms.record.ServiceRecord.check(sp);
+                de.modernarms.record.RecordPayloads.handle(sp, new de.modernarms.record.RecordPayloads.Request("open"));
+            });
+        });
+        clean(40, "depth_record");
+        // a commander with his guard, away from the village
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            mc.gui.getChat().clearMessages(false);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                BlockPos c = groundAt(lvl, at[0].offset(110, 0, 40));
+                at[1] = c;
+                var d = de.modernarms.entity.Commanders.get(lvl);
+                d.active = true;
+                d.x = c.getX() + 0.5;
+                d.z = c.getZ() + 0.5;
+                d.toX = d.x;
+                d.toZ = d.z;
+                d.name = "Volkhov";
+                d.guards = de.modernarms.entity.Commanders.GUARDS;
+                d.until = lvl.getGameTime() + de.modernarms.entity.Commanders.STAY;
+                d.hintX = d.x - 50;
+                d.hintZ = d.z + 30;
+                d.hinted = lvl.getGameTime();
+                sp.teleportTo(lvl, c.getX() + 0.5, c.getY() + 30, c.getZ() + 0.5, 0f, 60f);
+            });
+        });
+        step(60, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var d = de.modernarms.entity.Commanders.get(lvl);
+            de.modernarms.entity.Commanders.spawn(lvl, d);
+            BlockPos c = at[1];
+            look(sp, c.getX() + 7.5, c.getY() + 2.6, c.getZ() + 6.5, c.getX() + 0.5, c.getY() + 1.2, c.getZ() + 0.5);
+            LOG.info("depth: commander at {}, camera {}", c, sp.position());
+        }));
+        step(40, mc -> server(mc, sp -> {
+            BlockPos c = at[1];
+            look(sp, c.getX() + 7.5, c.getY() + 2.6, c.getZ() + 6.5, c.getX() + 0.5, c.getY() + 1.2, c.getZ() + 0.5);
+            LOG.info("depth: camera {} rot {} {}", sp.position(), sp.getYRot(), sp.getXRot());
+        }));
+        clean(50, "depth_commander");
+        // the map: the ally, the commander's circle, a recon mission's three points
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var m = new de.modernarms.fob.Missions.Mission();
+            m.type = de.modernarms.fob.Missions.Type.RECON;
+            m.target = at[0].offset(-60, 0, 120);
+            m.squad = 2;
+            m.emeralds = 18;
+            m.player = sp.getUUID();
+            m.deadline = lvl.getGameTime() + de.modernarms.fob.Missions.TIME;
+            m.points = new long[]{at[0].offset(-140, 0, 90).asLong(), at[0].offset(-20, 0, 170).asLong(), at[0].offset(-120, 0, 220).asLong()};
+            m.marked = 2;
+            de.modernarms.fob.Missions.data(lvl).active = m;
+            var d = de.modernarms.entity.Commanders.get(lvl);
+            for (var id : d.guard) if (lvl.getEntity(id) != null) lvl.getEntity(id).discard();
+            if (d.commander != null && lvl.getEntity(d.commander) != null) lvl.getEntity(d.commander).discard();
+            d.commander = null;
+            d.guard.clear();
+            sp.teleportTo(lvl, at[0].getX() + 10.5, at[0].getY() + 1, at[0].getZ() + 60.5, 0f, 0f);
+        }));
+        step(30, mc -> de.modernarms.client.map.MapClient.open());
+        clean(40, "depth_map");
+        // night at a camp: campfire, guards with flashlights
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                de.modernarms.fob.Missions.data(lvl).active = null;
+                de.modernarms.entity.Commanders.get(lvl).active = false;
+                BlockPos g = groundAt(lvl, at[0].offset(-90, 0, -70));
+                at[2] = g;
+                sp.teleportTo(lvl, g.getX() + 0.5, g.getY() + 30, g.getZ() + 0.5, 0f, 60f);
+                lvl.setDayTime(13500);
+            });
+        });
+        step(160, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos g = at[2];
+            // a level patch for the camp
+            for (int dx = -12; dx <= 12; dx++)
+                for (int dz = -12; dz <= 12; dz++) {
+                    lvl.setBlockAndUpdate(g.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                    lvl.setBlockAndUpdate(g.offset(dx, -2, dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+                    for (int dy = 0; dy < 12; dy++) lvl.setBlockAndUpdate(g.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                }
+            lvl.setBlockAndUpdate(g.offset(0, 0, 0), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+            de.modernarms.world.WeatherEvents.campfire(lvl, g);
+            var roles = java.util.List.of(de.modernarms.entity.MercenaryRole.RIFLEMAN, de.modernarms.entity.MercenaryRole.RIFLEMAN,
+                    de.modernarms.entity.MercenaryRole.HEAVY, de.modernarms.entity.MercenaryRole.RIFLEMAN);
+            int i = 0;
+            for (var merc : de.modernarms.entity.MercenaryRaids.squad(lvl, g, roles, g)) {
+                merc.setRaidCenter(null);
+                merc.setHome(g);
+                double a = i++ * Math.PI / 2 + 0.4;
+                // standing round the fire, looking out
+                merc.moveTo(g.getX() + 0.5 + Math.cos(a) * 4, g.getY(), g.getZ() + 0.5 + Math.sin(a) * 4, (float) Math.toDegrees(a) - 90f, 15f);
+                merc.setYHeadRot(merc.getYRot());
+                merc.setNoAi(true);
+            }
+            look(sp, g.getX() + 11.5, g.getY() + 3.5, g.getZ() + 8.5, g.getX() + 0.5, g.getY() + 0.5, g.getZ() + 0.5);
+        }));
+        step(5, mc -> server(mc, sp -> LOG.info("depth: night camp {}, camera {}", at[2], sp.position())));
+        clean(100, "depth_night");
+        // morning fog
+        step(5, mc -> {
+            long day = 3;
+            while (!de.modernarms.client.WeatherClient.foggyDay(day * 24000)) day++;
+            long t = day * 24000 + 400;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                for (var e : lvl.getEntitiesOfClass(de.modernarms.entity.MercenaryEntity.class, new net.minecraft.world.phys.AABB(at[2]).inflate(40))) e.discard();
+                lvl.setDayTime(t);
+                BlockPos eye = groundAt(lvl, at[0].offset(-20, 0, -10));
+                BlockPos far = groundAt(lvl, at[0].offset(70, 0, 40));
+                look(sp, eye.getX() + 0.5, eye.getY() + 16, eye.getZ() + 0.5, far.getX() + 0.5, far.getY() + 2, far.getZ() + 0.5);
+            });
+        });
+        clean(260, "depth_fog");
+        // a sandstorm in the desert
+        step(5, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            lvl.setDayTime(6000);
+            var found = lvl.findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.DESERT), sp.blockPosition(), 6400, 32, 64);
+            LOG.info("depth: desert {}", found == null ? null : found.getFirst());
+            BlockPos d = found != null ? found.getFirst() : at[0].offset(300, 0, 0);
+            at[3] = d;
+            sp.teleportTo(lvl, d.getX() + 0.5, 150, d.getZ() + 0.5, 0f, 20f);
+            if (found == null) {
+                lvl.getGameRules().getRule(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT).set(2000000, lvl.getServer());
+                lvl.getServer().getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4).withSuppressedOutput(),
+                        "fillbiome ~-96 -64 ~-96 ~96 319 ~96 minecraft:desert");
+            }
+        }));
+        step(200, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            BlockPos d = groundAt(lvl, at[3]);
+            LOG.info("depth: desert ground {}", d);
+            BlockPos far = groundAt(lvl, d.offset(40, 0, 12));
+            int top = far.getY();
+            for (int dx = -4; dx <= 4; dx += 2)
+                for (int dz = -4; dz <= 4; dz += 2) top = Math.max(top, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, d.getX() + dx, d.getZ() + dz));
+            LOG.info("depth: storm camera at {} over {}, looking at {}", d, top, far);
+            look(sp, d.getX() + 0.5, top + 5, d.getZ() + 0.5, far.getX() + 0.5, far.getY() + 2, far.getZ() + 0.5);
+            lvl.setWeatherParameters(0, 12000, true, false);
+        }));
+        clean(300, "depth_sandstorm");
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void polishScenes() {
         BlockPos[] at = new BlockPos[4];
         step(20, mc -> {
@@ -6578,6 +6793,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("polish")) {
             polishScenes();
+            return;
+        }
+        if (SCENE.equals("depth")) {
+            depthScenes();
             return;
         }
         if (SCENE.equals("flares")) {

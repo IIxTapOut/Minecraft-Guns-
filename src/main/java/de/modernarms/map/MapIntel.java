@@ -175,8 +175,9 @@ public class MapIntel extends SavedData {
         if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD) out.addAll(de.modernarms.fob.Outposts.markers(sl));
         BlockPos t = target(p);
         if (t != null) out.add(new MapMarker(MapMarker.Kind.TARGET, t.getX(), t.getZ(), 0f, p.getPersistentData().getString(TARGET_NAME)));
-        BlockPos mission = de.modernarms.fob.Missions.activeTarget(sl);
-        if (mission != null) out.add(new MapMarker(MapMarker.Kind.MISSION, mission.getX(), mission.getZ(), 0f));
+        if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD) de.modernarms.entity.Commanders.markers(sl, p, out);
+        for (BlockPos mission : de.modernarms.fob.Missions.activeTargets(sl))
+            out.add(new MapMarker(MapMarker.Kind.MISSION, mission.getX(), mission.getZ(), 0f));
         return out;
     }
 

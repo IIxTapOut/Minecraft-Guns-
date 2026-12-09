@@ -63,6 +63,10 @@ public final class FobManager {
     public static final class Data extends SavedData {
         boolean founded;
         BlockPos origin = BlockPos.ZERO;
+
+        public boolean founded() {
+            return founded;
+        }
         Rotation rot = Rotation.NONE;
         int baseY;
         final Set<String> stages = new LinkedHashSet<>();
@@ -1240,6 +1244,14 @@ public final class FobManager {
         d.rot = Rotation.NONE;
         d.baseY = baseY;
         return old;
+    }
+
+    /** How many buildings of the master plan stand (besides what founding put up). */
+    public static int buildings(ServerLevel level) {
+        Data d = data(level);
+        int n = 0;
+        for (FobPlan.Building b : FobPlan.get(level.getServer()).buildings) if (d.stages.contains(b.id())) n++;
+        return n;
     }
 
     /** For tests: turns the pretend base. */

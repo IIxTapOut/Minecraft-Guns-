@@ -9,7 +9,7 @@ SRC = os.path.join(HERE, '..', 'docs', 'img')
 OUT = os.path.join(HERE, '..', 'src', 'main', 'resources', 'assets', 'modernarms', 'textures', 'gui', 'manual')
 
 PICTURES = ['gunsmith_3d', 'attach_wheel', 'grenades_illum_fire', 'map_outposts', 'leopard_puma', 'workshop_config',
-            'base_heli', 'fob_def_mg', 'outpost_air', 'missions', 'silo_liftoff']
+            'base_heli', 'fob_def_mg', 'outpost_air', 'missions', 'silo_liftoff', 'depth_record', 'depth_commander', 'depth_night']
 
 
 def main():

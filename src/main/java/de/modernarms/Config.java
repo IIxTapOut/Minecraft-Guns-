@@ -103,6 +103,22 @@ public final class Config {
             .comment("Reconnaissance: the base surveys the land 500 blocks round it, each outpost 250 - the terrain goes onto the",
                     "military map and the enemy sites in it are found")
             .define("recon", true);
+    public static final ModConfigSpec.BooleanValue VILLAGE_ALLIES = BUILDER
+            .comment("A village whose attack was beaten off becomes an ally: militia, cheaper trades, reports of mercenaries, what it knows on the map")
+            .define("villageAllies", true);
+    public static final ModConfigSpec.BooleanValue COMMANDERS = BUILDER
+            .comment("Now and then a mercenary commander with a bodyguard moves through the land - a high-value target")
+            .define("commanders", true);
+    public static final ModConfigSpec.IntValue COMMANDER_DAYS = BUILDER
+            .comment("[preset] " + "Average in-game days between two mercenary commanders")
+            .defineInRange("commanderDays", 4, 1, 30);
+    public static final ModConfigSpec.BooleanValue WEATHER = BUILDER
+            .comment("Weather and night: sandstorms (rain over deserts and badlands) push and wear down drones; at night the",
+                    "mercenary camps light campfires and their guards walk wider rounds with flashlights")
+            .define("weather", true);
+    public static final ModConfigSpec.BooleanValue GUIDE = BUILDER
+            .comment("The beginner's guide: ten short goals with small rewards, shown in a corner of the screen")
+            .define("guide", true);
     public static final ModConfigSpec.BooleanValue RADIO_CALLS = BUILDER
             .comment("Messages of the base, the outposts and the missions come in as radio calls (with a short radio sound)")
             .define("radioCalls", true);
@@ -153,6 +169,7 @@ public final class Config {
         changed |= set(BASE_ATTACK_STRENGTH, relaxed ? de.modernarms.fob.FobAttacks.Intensity.LIGHT
                 : hard ? de.modernarms.fob.FobAttacks.Intensity.HEAVY : de.modernarms.fob.FobAttacks.Intensity.NORMAL);
         changed |= set(NEW_CAMP_DAYS, relaxed ? 5 : hard ? 2 : 3);
+        changed |= set(COMMANDER_DAYS, relaxed ? 6 : hard ? 3 : 4);
         changed |= set(SUPPLY_DROP_DAYS, relaxed ? 1 : hard ? 3 : 2);
         changed |= set(SOLDIER_LIMIT, relaxed ? 12 : hard ? 6 : 8);
         changed |= set(SOLDIER_DAMAGE, relaxed ? 1.0 : hard ? 0.7 : 0.8);

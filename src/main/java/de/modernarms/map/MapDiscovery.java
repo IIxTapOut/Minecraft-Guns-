@@ -110,6 +110,8 @@ public final class MapDiscovery {
         }
         if (known == now) return;
         MapIntel.note(level, mid, now);
+        if (known != null && !known.cleared() && now.cleared())
+            de.modernarms.record.ServiceRecord.near(level, Vec3.atCenterOf(mid), 64, de.modernarms.record.ServiceRecord.CAMPS, 1);
         if (known == null || known.cleared() != now.cleared()) {
             Component msg = Component.translatable(now.cleared() ? "message.modernarms.map.cleared" : known == null
                     ? "message.modernarms.map.found" : "message.modernarms.map.held",

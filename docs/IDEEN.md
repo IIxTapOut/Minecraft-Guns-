@@ -117,7 +117,7 @@ großer Waffe und Probe-Aufsatz, Aufsatz-Schnellmenü mit Anbau-Animation.
 
 ---
 
-## 4. Aufträge / Missionen ★★★ (L) – sechs Auftragsarten ✔, nur „Aufklärung“ offen
+## 4. Aufträge / Missionen ★★★ (L) – alle sieben Auftragsarten ✔
 
 Der größte Hebel für Langzeitspaß. Am Lagetisch (Reiter „Aufträge“) liegen 3 bis 4 Aufträge aus, die alle paar
 Tage wechseln:
@@ -128,7 +128,7 @@ Tage wechseln:
 | ✔ **Konvoi eskortieren** | Zwei Versorgungs-LKW (KI-Fahrer) fahren zu einem Dorf, Hinterhalt unterwegs | Fahrer-KI, Fahrzeuge |
 | ✔ **Pilot bergen** | Ein „abgestürzter“ Hubschrauber mit verwundetem Piloten, Söldner auf dem Weg dorthin | UH-60, Abseilen, Sanitäter |
 | ✔ **Nachschub liefern** (als Abwurf aus der Luft) | Kisten mit dem LKW oder per Fallschirm-Abwurf zu einem Außenposten bringen | Logistik, Flugzeuge |
-| **Aufklärung** | Mit Drohne oder Fernglas drei Punkte erkunden und markieren | Drohnen, Karte |
+| ✔ **Aufklärung** | Mit Drohne oder Fernglas drei bewachte Punkte markieren; jeder deckt die Stellungen ringsum auf | Drohnen, Karte |
 | ✔ **Dorf verteidigen** | Ein Dorf meldet Söldner, Ankunft in X Minuten | Soldaten, schnelle Fahrzeuge |
 
 * Belohnung: Smaragde (für Soldaten), Baumaterial, Baupläne, Fahrzeug-Upgrades, Ruf.
@@ -187,9 +187,15 @@ Tage wechseln:
 
 * ~~**Außenposten (COP)**~~ – **umgesetzt** (Außenposten-Planer: Hallen, Landeplatz, Unterkunft, Nachschub zur Basis).
   Offen: Angriffe auf Außenposten, wenn man in der Nähe ist.
-* **Freundliche Miliz in Dörfern** ★ (M): Nach einem verteidigten Dorf stehen dort ein paar bewaffnete Dorfbewohner.
-  Das Dorf gibt Rabatt beim Büchsenmacher.
-* **Wetter** ★ (S): Sandsturm in der Wüste (Sicht, Drohnen landen), Nebel am Morgen.
+* ✔ **Verbündete Dörfer** ★ (M): Nach einem verteidigten Dorf bewachen drei Mann Miliz das Dorf, es handelt
+  günstiger (auch der Büchsenmacher), meldet Söldner in der Nähe und gibt sein Wissen über die Gegend auf die Karte.
+* ✔ **Wetter** ★ (S): Sandsturm in der Wüste (Sicht, Staub, Wind; Drohnen werden abgetrieben und beschädigt),
+  Nebel am Morgen.
+* ✔ **Nacht** ★ (S): Söldnerlager mit Lagerfeuer, weitere Runden der Wachen, Taschenlampen.
+* ✔ **Kommandeure** ★★ (M): Ein Söldner-Kommandeur mit Leibwache zieht durchs Land, nur ungefähr auf der Karte;
+  ausgeschaltet bringt er Beute und deckt mit seinen Unterlagen Feindstellungen auf.
+* ✔ **Einsteiger-Leitfaden** ★★ (S): zehn Ziele mit Belohnungen, oben links.
+* ✔ **Dienstbuch** ★★ (S–M): Statistik und 15 Auszeichnungen als Ordensspangen (Taste U).
 * ✔ **Funksprüche** ★ (S): kurze Meldungen im Chat bzw. als Ton bei Ereignissen („Kontakt Nord!“, „Tor zu!“,
   „Angriff abgewehrt“).
 

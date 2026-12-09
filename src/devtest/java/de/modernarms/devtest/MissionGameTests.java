@@ -188,6 +188,7 @@ public class MissionGameTests {
         } finally {
             d.active = null;
             for (var r : java.util.List.copyOf(de.modernarms.entity.MercenaryRaids.active())) r.bar.removeAllPlayers();
+            de.modernarms.entity.VillageAllies.get(level).allies.removeIf(a -> a.centre.closerThan(village, 200));
             sweep(level, village, 80);
             p.discard();
         }
