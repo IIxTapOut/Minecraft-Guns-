@@ -38,6 +38,7 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             gameDirectory = project.file('run-gametest')
+            systemProperty 'modernarms.report', project.findProperty('report') ?: 'false'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
         clientTest {

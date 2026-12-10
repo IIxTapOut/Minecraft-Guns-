@@ -185,7 +185,15 @@ public class SiloGameTests {
                 .thenExecute(() -> GroundVehicleGameTests.unforce(h, forced))
                 .thenExecute(() -> h.assertTrue(lvl.getEntitiesOfClass(CruiseMissileEntity.class,
                         new net.minecraft.world.phys.AABB(from, from).inflate(600, 400, 600)).isEmpty(), "gone from the world"))
-                .thenWaitUntil(() -> h.assertTrue(CruiseStrikes.impacts > before, "it came back and went off"))
+                .thenWaitUntil(() -> {
+                    if (CruiseStrikes.impacts > before) return;
+                    // not yet: say where things stand, so that a failure here can be told apart (still out of sight,
+                    // back in the world but not there yet, or lost)
+                    var flying = lvl.getEntitiesOfClass(CruiseMissileEntity.class, new net.minecraft.world.phys.AABB(to, to).inflate(800, 400, 800));
+                    h.fail("it came back and went off: pending " + CruiseStrikes.pending() + ", in the world " + flying.size()
+                            + (flying.isEmpty() ? "" : " at " + flying.get(0).position() + " moving " + flying.get(0).getDeltaMovement())
+                            + ", tick " + lvl.getGameTime());
+                })
                 .thenExecute(() -> {
                     Vec3 at = CruiseStrikes.lastImpact;
                     h.assertTrue(Math.hypot(at.x - to.x, at.z - to.z) < 8, "on the target: " + at + " target " + to);
