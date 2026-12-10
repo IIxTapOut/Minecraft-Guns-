@@ -1870,10 +1870,13 @@ MANUAL = {
         'Bist du in der Nähe einer Basis, deren Macht im Krieg ist, greift ihr Feind sie ab und zu an. Von weiter weg hörst du das Gefecht. '
         'Jeden Tag meldet ein Frontbericht, wer Boden gewinnt – der Verlierer baut langsamer.\n'
         'Deine Verbündeten schicken dir dann einen Trupp zur Hilfe.\n'
+        'Die Basen haben eigene Geschütze, aber weniger und schwächere als deine. Markierst du mit Fernglas oder Drohne einen Punkt '
+        'in einer Basis, meldet der Funk ihre Stärke, und sie steht auf der Karte.\n'
         'Jede Basis ist ein Endgegner: Im Krieg siehst du in ihr oben den Balken ihres Hauptquartiers. Stell dich an den '
         'Kommandoposten, den Funktisch mitten im Hauptquartier. Ist kein Soldat der Nation in der Nähe, leert sich der Balken in einer '
         'halben Minute. Dann kapituliert die Nation: Die Besatzung gibt auf, die Fahrzeuge bleiben als Beute stehen, am Posten steht eine '
         'Truhe mit Tribut, und es herrscht Frieden. Nach ein paar Tagen zieht die Nation wieder ein.\n'
+        'Ein Verbündeter gibt dir am Funktisch auch Aufträge: einen der Einsätze vom Lagetisch in seinem Namen, besser bezahlt und gut für die Beziehung.\n'
         'Mit einem Verbündeten kannst du am Funktisch handeln: Sein Quartiermeister verkauft dir seine Fahrzeuge (gegen Smaragdblöcke) '
         'und Waffen, Helme, Plattenträger und Munition (gegen Smaragde). Je besser ihr steht, desto billiger.',
         'Besides the mercenaries there are three great powers: the Western Alliance, the Eastern Bloc and the People\'s Republic. Each keeps a big base '
@@ -1904,10 +1907,13 @@ MANUAL = {
         'Near the base of a power at war, its enemy attacks it now and then. From farther off you hear the fighting. '
         'Every day a front report says who gains ground - the loser builds more slowly.\n'
         'Your allies then send a squad to help you.\n'
+        'The bases have guns of their own, but fewer and weaker ones than yours. Mark a point in a base with binoculars or a drone and '
+        'the radio reports its strength; it goes on the map.\n'
         'Every base is an end boss: in a war you see the bar of its headquarters at the top while inside. Stand by the command post, '
         'the radio desk in the middle of the headquarters. With none of its soldiers near, the bar runs down in half a minute. Then the '
         'nation surrenders: the garrison gives up, the vehicles stay as booty, a chest of tribute stands by the post, and there is peace. '
         'After a few days the nation moves back in.\n'
+        'An ally also gives you missions at the radio desk: one of the situation table\'s operations in its name, better paid and good for the relation.\n'
         'With an ally you can trade at the radio desk: its quartermaster sells you its vehicles (for emerald blocks) and guns, helmets, '
         'plate carriers and ammunition (for emeralds). The better you stand, the lower the prices.'),
     'item.modernarms.field_manual': ('Feldhandbuch', 'Field Manual'),
@@ -3652,6 +3658,19 @@ NATIONS_LANG = {
     'entity.modernarms.west_light_heli': ('Leichter Hubschrauber AH-6 (Westallianz)', 'AH-6 Light Helicopter (Western Alliance)'),
     'item.modernarms.west_heli': ('Kampfhubschrauber (Westallianz)', 'Attack Helicopter (Western Alliance)'),
     'entity.modernarms.west_heli': ('Kampfhubschrauber (Westallianz)', 'Attack Helicopter (Western Alliance)'),
+    'message.modernarms.nation.recon': ('Aufklärung (%s): Ausbaustufe %s von %s, etwa %s Soldaten, %s Fahrzeuge (%s Panzer, %s Hubschrauber), %s Geschütze. Auf der Karte vermerkt.', 'Reconnaissance (%s): stage %s of %s, about %s soldiers, %s vehicles (%s tanks, %s helicopters), %s guns. Noted on the map.'),
+    'map.modernarms.intel.none': ('Nicht aufgeklärt – mit Fernglas oder Drohne einen Punkt darin markieren', 'Not scouted – mark a point in it with binoculars or a drone'),
+    'map.modernarms.intel.today': ('Aufgeklärt heute', 'Scouted today'),
+    'map.modernarms.intel.days': ('Aufgeklärt vor %s Tagen', 'Scouted %s days ago'),
+    'map.modernarms.intel.stage': ('Ausbaustufe %s von %s · etwa %s Soldaten', 'Stage %s of %s · about %s soldiers'),
+    'map.modernarms.intel.vehicles': ('%s Fahrzeuge (%s Panzer, %s Hubschrauber) · %s Geschütze', '%s vehicles (%s tanks, %s helicopters) · %s guns'),
+    'screen.modernarms.diplomacy.mission': ('Auftrag (%s Smaragde)', 'Mission (%s emeralds)'),
+    'screen.modernarms.diplomacy.mission_tip': ('%s – zahlt %s Smaragde und verbessert die Beziehung. Ziel und Weg stehen danach auf der Karte.', '%s – pays %s emeralds and improves the relation. Target and way are then on the map.'),
+    'screen.modernarms.diplomacy.mission_active': ('Läuft: %s', 'Under way: %s'),
+    'screen.modernarms.diplomacy.mission_none': ('Heute kein Auftrag', 'No mission today'),
+    'message.modernarms.mission.patron': ('Auftrag im Namen von %s angenommen.', 'Mission taken on for %s.'),
+    'message.modernarms.mission.patron_done': ('%s dankt dir für den Auftrag – die Beziehung ist besser geworden.', '%s thanks you for the mission – the relation has improved.'),
+    'screen.modernarms.missions.patron': ('für %s', 'for %s'),
     # the great powers' vehicles
     'item.modernarms.east_tank': ('Kampfpanzer T-90 (Ostblock)', 'T-90 Main Battle Tank (Eastern Bloc)'),
     'entity.modernarms.east_tank': ('Kampfpanzer T-90 (Ostblock)', 'T-90 Main Battle Tank (Eastern Bloc)'),

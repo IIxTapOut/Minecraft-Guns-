@@ -239,7 +239,7 @@ public class OutpostGameTests {
      * shorter reach, two guards of its own that are not the player's; a fallen guard is replaced and a destroyed post
      * put up again only after a while; a lost outpost's posts fall silent.
      */
-    @GameTest(template = RANGE, timeoutTicks = 200, batch = "outpost_defence")
+    @GameTest(template = RANGE, timeoutTicks = 600, batch = "outpost_defence")
     public static void outpostDefence(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         Outposts.clear(level);
@@ -249,8 +249,9 @@ public class OutpostGameTests {
         var o = farOutpost(h, 3600);
         o.owner = p.getUUID();
         force(level, o, true);
-        // the garrison is only put up where the outpost's entities are loaded: wait for the forced chunks
-        h.runAfterDelay(40, () -> {
+        // the garrison is only put up where the outpost's entities are loaded: wait for the forced chunks (under load
+        // that can take a while, so wait until they are, rather than a fixed time)
+        whenLoaded(h, () -> OutpostGarrison.loaded(level, o), 400, () -> {
             try {
                 long now = level.getGameTime();
                 h.assertTrue(OutpostGarrison.loaded(level, o), "the outpost is loaded");
@@ -415,5 +416,14 @@ public class OutpostGameTests {
             FobManager.restoreBase(level, old);
         }
         h.succeed();
+    }
+
+    /** Runs "then" as soon as "ready" holds (checked each tick), at the latest after "max" ticks. */
+    static void whenLoaded(GameTestHelper h, java.util.function.BooleanSupplier ready, int max, Runnable then) {
+        if (max <= 0 || ready.getAsBoolean()) {
+            then.run();
+            return;
+        }
+        h.runAfterDelay(1, () -> whenLoaded(h, ready, max - 1, then));
     }
 }

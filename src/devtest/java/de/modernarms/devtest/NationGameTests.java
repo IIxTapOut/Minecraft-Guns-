@@ -362,11 +362,17 @@ public class NationGameTests {
                     v -> v.nation() == Nation.WEST).stream().findFirst().orElse(null);
             h.assertTrue(jeep != null && jeep.type == de.modernarms.vehicle.VehicleType.JEEP && jeep.getPassengers().size() == 2, "the jeep, crewed");
             h.assertTrue(de.modernarms.nation.NationRaids.active().contains(r), "tracked");
+            // armour along (battles among the powers): crewed, counted with the squad
+            var tank = de.modernarms.nation.NationRaids.escort(l, r, Nation.Kind.HEAVY_TANK);
+            h.assertTrue(tank != null && tank.type == de.modernarms.vehicle.VehicleType.TANK && tank.nation() == Nation.WEST
+                    && tank.getPassengers().size() == 2 && r.men().size() == 7 && r.alive().size() == 7, "a tank with the squad");
+            h.assertTrue(tank.getFirstPassenger() instanceof NationSoldierEntity drv && drv.patrolling(), "circling the target");
             for (var id : r.men()) {
                 var e = l.getEntity(id);
                 if (e != null) e.kill();
             }
             jeep.discard();
+            tank.discard();
             h.assertTrue(r.alive().isEmpty(), "all fallen: " + r.alive().size());
             de.modernarms.nation.NationRaids.track(l, l.getGameTime());
             h.assertFalse(de.modernarms.nation.NationRaids.active().contains(r), "wiped out: struck off");
@@ -488,6 +494,114 @@ public class NationGameTests {
             de.modernarms.nation.NationRaids.active().removeAll(List.of(raid, help));
             h.succeed();
         } finally {
+            reset(l);
+        }
+    }
+
+    /**
+     * A power's posts are weaker than the players': half the machine guns, one anti-aircraft and one anti-tank post,
+     * no close-in defence, shorter reach. In a war they fire on a player; at peace they leave him be.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "nations_posts")
+    public static void nationPostsAreWeaker(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        reset(l);
+        java.util.Map<String, Integer> all = new java.util.HashMap<>(), kept = new java.util.HashMap<>();
+        java.util.Set<String> pieces = new java.util.HashSet<>();
+        NationBases.STAGES.forEach(pieces::addAll);
+        for (var df : de.modernarms.fob.FobPlan.get(l.getServer()).defenses) {
+            int k = all.merge(df.type(), 1, Integer::sum) - 1;
+            if (pieces.contains(df.stage()) && NationBases.postKept(df.type(), k)) kept.merge(df.type(), 1, Integer::sum);
+        }
+        h.assertTrue(kept.getOrDefault("defense_cram", 0) == 0 && kept.getOrDefault("defense_sam", 0) == 1
+                && kept.getOrDefault("defense_at", 0) == 1 && kept.getOrDefault("defense_mg", 0) == 4, "fewer posts: " + kept);
+        h.assertTrue(de.modernarms.fob.FobDefense.NATION_RANGE < 1, "shorter reach");
+        var post = ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.DEFENSE_MG).get().create(l);
+        BlockPos at = h.absolutePos(new BlockPos(3, 2, 3));
+        post.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        post.initNew();
+        l.addFreshEntity(post);
+        post.setNation(Nation.EAST);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 6.5);
+        h.assertFalse(de.modernarms.nation.NationHostility.foe(l, Nation.EAST, p), "at peace: not a foe");
+        Nations.get(l).set(l, Nation.EAST, Nations.WAR - 10);
+        h.assertTrue(de.modernarms.nation.NationHostility.foe(l, Nation.EAST, p), "at war: a foe");
+        var jeep = ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.JEEP).get().create(l);
+        jeep.moveTo(at.getX() + 6.5, at.getY(), at.getZ() + 6.5);
+        l.addFreshEntity(jeep);
+        h.assertFalse(de.modernarms.nation.NationHostility.foe(l, Nation.EAST, jeep), "an empty jeep of ours is left alone");
+        jeep.discard();
+        h.succeedWhen(() -> {
+            h.assertTrue(post.sentryTarget == p, "the post fires on the player: target " + post.sentryTarget + " foe "
+                    + de.modernarms.nation.NationHostility.foe(l, Nation.EAST, p) + " nation " + post.nation() + " at " + p.position() + " post " + post.position()
+                    + " clip " + l.clip(new de.modernarms.world.SeeThroughClip(post.muzzlePos(post.currentWeapon()), p.getBoundingBox().getCenter(), post)).getType());
+            post.discard();
+            reset(l);
+        });
+    }
+
+    /** Marking a point in a power's base (binoculars, drone) notes its strength for the map; elsewhere nothing. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "nations_recon")
+    public static void scoutingABase(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        reset(l);
+        try {
+            BlockPos centre = h.absolutePos(new BlockPos(5, 1, 5)).offset(4000, 0, 0);
+            NationBases.Base b = NationBases.place(Nation.PEOPLES, centre, Rotation.NONE, centre.getY() - 1);
+            b.laid = 6;
+            NationBases.adopt(l, b);
+            ServerPlayer p = h.makeMockServerPlayerInLevel();
+            h.assertFalse(de.modernarms.nation.NationRecon.observed(l, p, Vec3.atCenterOf(centre).add(400, 0, 0)), "outside: nothing");
+            h.assertTrue(b.scoutedAt < 0 && de.modernarms.nation.NationRecon.note(l, b).isEmpty(), "not scouted yet");
+            h.assertTrue(de.modernarms.nation.NationRecon.observed(l, p, Vec3.atCenterOf(centre)), "seen");
+            int[] i = b.intel;
+            h.assertTrue(i[0] == 6 && i[1] == b.garrisonTarget() && i[2] == 4 && i[3] == 2 && i[4] == 1 && i[5] == 3,
+                    "stage 6: men, four vehicles (two tanks, a helicopter), three guns: " + java.util.Arrays.toString(i));
+            h.assertTrue(b.discovered && de.modernarms.nation.NationRecon.note(l, b).startsWith("6;"), "noted: " + de.modernarms.nation.NationRecon.note(l, b));
+            h.succeed();
+        } finally {
+            NationBases.forget(l, Nation.PEOPLES);
+            reset(l);
+        }
+    }
+
+    /**
+     * An ally asks for one of today's missions (a camp, a convoy, a village) at the radio desk: it pays half as much
+     * again, and done it raises the relation.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "nations_missions")
+    public static void missionsForAnAlly(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        reset(l);
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0));
+        Object[] old = de.modernarms.fob.FobManager.pretendBase(l, home, home.getY());
+        var d = de.modernarms.fob.Missions.data(l);
+        try {
+            d.active = null;
+            Nations.get(l).set(l, Nation.EAST, 70);
+            // a day's offers with a camp among them (it can always be placed)
+            for (int i = 0; i < 30 && d.offers.stream().noneMatch(m -> m.type == de.modernarms.fob.Missions.Type.CAMP); i++)
+                de.modernarms.fob.Missions.refresh(l, true);
+            int i = de.modernarms.fob.Missions.patronOffer(l, Nation.EAST);
+            h.assertTrue(i >= 0, "the ally has a mission");
+            var m = de.modernarms.fob.Missions.offer(l, i);
+            h.assertTrue("east".equals(m.patron) && de.modernarms.fob.Missions.PATRON_TYPES.contains(m.type), "for the ally: " + m.type);
+            h.assertTrue(de.modernarms.fob.Missions.patronOffer(l, Nation.EAST) == i, "the same one when asked again");
+            h.assertTrue(de.modernarms.fob.Missions.patronOffer(l, Nation.WEST) != i, "not the same one for another power");
+            ServerPlayer p = h.makeMockServerPlayerInLevel();
+            h.assertTrue(de.modernarms.fob.Missions.accept(p, i), "taken on");
+            h.assertTrue(de.modernarms.fob.Missions.activeFor(l, Nation.EAST) == m, "under way for the ally");
+            int before = Nations.get(l).relation(Nation.EAST);
+            de.modernarms.fob.Missions.end(l, d, true, null);
+            h.assertTrue(Nations.get(l).relation(Nation.EAST) == before + de.modernarms.fob.Missions.PATRON_THANKS, "thanked: " + Nations.get(l).relation(Nation.EAST));
+            h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) >= m.emeralds, "paid");
+            h.succeed();
+        } finally {
+            d.active = null;
+            d.offers.clear();
+            de.modernarms.fob.FobManager.restoreBase(l, old);
             reset(l);
         }
     }

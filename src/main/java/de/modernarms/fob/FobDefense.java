@@ -172,6 +172,10 @@ public final class FobDefense {
         Role role = Role.of(v.type);
         if (role == null) return;
         State s = STATES.computeIfAbsent(v, k -> new State());
+        if (v.nation() != null) {
+            nationControl(sl, v, role, s);
+            return;
+        }
         boolean drill = DRILL.contains(v), watch = WATCH.contains(v);
         boolean base = drill || watch || FobManager.data(sl).founded && FobPeace.inBase(sl, v.blockPosition());
         if (s.range == 0 || v.tickCount % CHECK == 0) {
@@ -233,6 +237,90 @@ public final class FobDefense {
         double off = Math.toDegrees(Math.acos(Mth.clamp(v.gunDirection().dot(d.normalize()), -1, 1)));
         boolean on = off < role.tolerance && v.getAmmo(w) > 0;
         v.sentryFire(on && clear(sl, v, role, muzzle, aim, t));
+    }
+
+    // ------------------------------------------------------------------ a great power's posts (nation/NationBases)
+
+    /** A nation's posts reach this much of ours. */
+    public static final double NATION_RANGE = 0.65;
+    /** They look for a new target only this often (ticks), and fire in bursts: on two parts of three, off on the third. */
+    public static final int NATION_RETARGET = 20, NATION_CYCLE = 60;
+
+    /**
+     * The fire control of a great power's post: weaker than ours on purpose - shorter reach, slower to pick a target,
+     * firing in bursts with pauses, no close-in defence against shells. It needs no diesel and is topped up by its
+     * base; it rests while its base has fallen or nobody it would fire on is about.
+     */
+    private static void nationControl(ServerLevel sl, VehicleEntity v, Role role, State s) {
+        de.modernarms.nation.Nation n = v.nation();
+        if (v.tickCount % CHECK == 0) for (VehicleWeapon w : v.type.weapons) v.setAmmo(w, w.capacity);
+        var base = de.modernarms.nation.Nations.get(sl).base(n);
+        if (v.gunner() != null || v.isVehicle() || base != null && de.modernarms.nation.NationSiege.defeated(base, sl.getGameTime())) {
+            if (v.sentryActive()) v.sentryOff();
+            return;
+        }
+        double range = role.range * NATION_RANGE;
+        if (--s.retarget <= 0 || !nationValid(sl, v, role, n, s.target, range)) {
+            s.retarget = NATION_RETARGET;
+            Entity keep = nationValid(sl, v, role, n, s.target, range) ? s.target : null;
+            if (keep == null) {
+                keep = null;
+                double best = Double.MAX_VALUE;
+                Vec3 from = v.muzzlePos(v.currentWeapon());
+                for (Entity e : sl.getEntities(v, v.getBoundingBox().inflate(range, role == Role.SAM ? range : 32, range),
+                        e -> e instanceof VehicleEntity || e instanceof LivingEntity)) {
+                    if (!nationValid(sl, v, role, n, e, range)) continue;
+                    double dd = e.position().distanceToSqr(from);
+                    if (dd < best) {
+                        best = dd;
+                        keep = e;
+                    }
+                }
+            }
+            s.target = keep;
+        }
+        Entity t = s.target;
+        if (t == null) {
+            if (v.sentryActive()) v.sentryOff();
+            return;
+        }
+        VehicleWeapon w = v.currentWeapon();
+        Vec3 muzzle = v.muzzlePos(w);
+        Vec3 aim = solution(v, w, role, t, muzzle);
+        Vec3 d = aim.subtract(muzzle);
+        v.sentryAim((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        v.sentryTarget = t;
+        double off = Math.toDegrees(Math.acos(Mth.clamp(v.gunDirection().dot(d.normalize()), -1, 1)));
+        boolean burst = (v.tickCount / (NATION_CYCLE / 3)) % 3 != 2;
+        v.sentryFire(burst && off < role.tolerance && v.getAmmo(w) > 0 && nationClear(sl, v, n, muzzle, aim));
+    }
+
+    private static boolean nationValid(ServerLevel sl, VehicleEntity v, Role role, de.modernarms.nation.Nation n, @Nullable Entity e, double range) {
+        if (e == null || e.isRemoved() || !e.isAlive() || !de.modernarms.nation.NationHostility.foe(sl, n, e)) return false;
+        Vec3 from = v.muzzlePos(v.currentWeapon());
+        Vec3 c = e.getBoundingBox().getCenter();
+        if (c.distanceToSqr(from) > range * range) return false;
+        boolean kind = switch (role) {
+            case SAM -> e instanceof VehicleEntity t && t.type.aircraft && !t.landed();
+            case AT -> e instanceof VehicleEntity t && !(t.type.aircraft && !t.landed());
+            case MG -> e instanceof LivingEntity m && !(m.getVehicle() instanceof VehicleEntity mv && mv.enclosed(m))
+                    || e instanceof VehicleEntity t && t.armorClass() < 0.5f;
+            case CRAM -> false;
+        };
+        return kind && sl.clip(new SeeThroughClip(from, c, v)).getType() == HitResult.Type.MISS;
+    }
+
+    /** None of the nation's own men on the line of fire. */
+    private static boolean nationClear(ServerLevel sl, VehicleEntity v, de.modernarms.nation.Nation n, Vec3 from, Vec3 to) {
+        Vec3 seg = to.subtract(from);
+        double len2 = seg.lengthSqr();
+        for (Entity e : sl.getEntities(v, new AABB(from, to).inflate(2.5),
+                e -> e instanceof de.modernarms.entity.NationSoldierEntity s && s.nation() == n)) {
+            Vec3 c = e.getBoundingBox().getCenter();
+            double k = len2 < 1e-6 ? 0 : Mth.clamp(c.subtract(from).dot(seg) / len2, 0, 1);
+            if (c.distanceTo(from.add(seg.scale(k))) < 2) return false;
+        }
+        return true;
     }
 
     /** Where to point the gun: ahead of a moving target by the flight time, and a little high for the drop. */

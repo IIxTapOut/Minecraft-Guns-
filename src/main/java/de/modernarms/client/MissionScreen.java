@@ -87,8 +87,11 @@ public class MissionScreen extends Screen {
     }
 
     private Component pay(CompoundTag m) {
-        return Component.translatable(m.getBoolean("blueprint") ? "screen.modernarms.missions.pay_bp" : "screen.modernarms.missions.pay",
+        Component pay = Component.translatable(m.getBoolean("blueprint") ? "screen.modernarms.missions.pay_bp" : "screen.modernarms.missions.pay",
                 m.getInt("emeralds"));
+        // an ally's mission: for whom
+        var patron = de.modernarms.nation.Nation.byId(m.getString("patron"));
+        return patron == null ? pay : pay.copy().append(" · ").append(Component.translatable("screen.modernarms.missions.patron", patron.title()));
     }
 
     @Override

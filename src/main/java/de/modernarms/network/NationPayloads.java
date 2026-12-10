@@ -16,15 +16,18 @@ public final class NationPayloads {
     /**
      * One nation as the menu shows it: relation (-100..100), standing (0 war, 1 neutral, 2 ally), the base's stage
      * (0..7), whether it was found, how far and in which direction (degrees, 0 north, clockwise) it lies, which
-     * nations it is at war with (bits by ordinal).
+     * nations it is at war with (bits by ordinal); for an ally its mission - "" none, "offer:<kind>" one to take on,
+     * "active:<kind>" one under way - and what it pays.
      */
-    public record Entry(int nation, int relation, int standing, int stage, boolean known, int dist, int bearing, int wars) {
+    public record Entry(int nation, int relation, int standing, int stage, boolean known, int dist, int bearing, int wars,
+                        String mission, int reward) {
         public static final StreamCodec<ByteBuf, Entry> CODEC = new StreamCodec<>() {
             @Override
             public Entry decode(ByteBuf b) {
                 return new Entry(ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b),
                         ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.BOOL.decode(b), ByteBufCodecs.VAR_INT.decode(b),
-                        ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b));
+                        ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.STRING_UTF8.decode(b),
+                        ByteBufCodecs.VAR_INT.decode(b));
             }
 
             @Override
@@ -37,6 +40,8 @@ public final class NationPayloads {
                 ByteBufCodecs.VAR_INT.encode(b, e.dist);
                 ByteBufCodecs.VAR_INT.encode(b, e.bearing);
                 ByteBufCodecs.VAR_INT.encode(b, e.wars);
+                ByteBufCodecs.STRING_UTF8.encode(b, e.mission);
+                ByteBufCodecs.VAR_INT.encode(b, e.reward);
             }
         };
     }

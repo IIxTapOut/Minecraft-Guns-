@@ -274,11 +274,32 @@ public class MilitaryMapScreen extends Screen {
             if (!hover.label().isEmpty() && hover.kind().site() && !hover.label().startsWith("map.modernarms."))
                 tip.add(Component.translatable("map.modernarms." + hover.kind().name().toLowerCase(java.util.Locale.ROOT))
                         .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            if (hover.kind() == de.modernarms.map.MapMarker.Kind.NATION_BASE) intelLines(hover, tip);
             if (hover.kind().site()) tip.add(Component.translatable("screen.modernarms.military_map.go").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             double dx = hover.x() + 0.5 - mc.player.getX(), dz = hover.z() + 0.5 - mc.player.getZ();
             tip.add(Component.translatable("screen.modernarms.military_map.at", hover.x(), hover.z(), Math.round(Math.sqrt(dx * dx + dz * dz)))
                     .withStyle(net.minecraft.ChatFormatting.GRAY));
             g.renderComponentTooltip(font, tip, mx, my);
+        }
+    }
+
+    /** What reconnaissance found at a power's base (or how to find it out). */
+    static void intelLines(MapMarker m, List<Component> tip) {
+        int bar = m.label().indexOf('|');
+        String note = bar < 0 ? "" : m.label().substring(bar + 1);
+        String[] p = note.split(";");
+        if (p.length < 7) {
+            tip.add(Component.translatable("map.modernarms.intel.none").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            return;
+        }
+        try {
+            int days = Integer.parseInt(p[6]);
+            tip.add(Component.translatable(days == 0 ? "map.modernarms.intel.today" : "map.modernarms.intel.days", days)
+                    .withStyle(net.minecraft.ChatFormatting.GOLD));
+            tip.add(Component.translatable("map.modernarms.intel.stage", p[0], de.modernarms.nation.NationBases.LAST + 1, p[1]));
+            tip.add(Component.translatable("map.modernarms.intel.vehicles", p[2], p[3], p[4], p[5]));
+        } catch (NumberFormatException e) {
+            tip.add(Component.translatable("map.modernarms.intel.none").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         }
     }
 
@@ -395,7 +416,8 @@ public class MilitaryMapScreen extends Screen {
             }
             case NATION_BASE -> {
                 // a great power's base: a fortress block in its colour, its flag above
-                var n = de.modernarms.nation.Nation.byId(m.label().replace("map.modernarms.nation_base_", "").replace("|", ""));
+                String lab = m.label().replace("map.modernarms.nation_base_", "");
+                var n = de.modernarms.nation.Nation.byId(lab.indexOf('|') < 0 ? lab : lab.substring(0, lab.indexOf('|')));
                 int col = n == null ? 0xFF808080 : n.colour;
                 g.fill(x - 7, y - 5, x + 8, y + 7, INK);
                 g.fill(x - 6, y - 4, x + 7, y + 6, col);

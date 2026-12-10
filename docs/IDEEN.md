@@ -214,6 +214,8 @@ Tage wechseln:
   Basen (hörbar aus der Ferne, Frontberichte), Handel mit Verbündeten (Fahrzeuge und Ausrüstung).
   ✔ Teil 4: Endgegner – Hauptquartier mit Bossbalken einnehmen, Kapitulation mit Tribut und Frieden, Wiederaufbau nach
   ein paar Tagen; Verbündete schicken Hilfe gegen Angreifer; Hubschrauber der Westallianz in Wüstentarnung.
+  ✔ Teil 5: Geschütze der Nationenbasen (schwächer als die eigenen), Panzer und Hubschrauber in den Gefechten der
+  Mächte, Aufklärung mit Fernglas/Drohne (Stärke auf der Karte), Aufträge von Verbündeten am Funktisch.
 * ✔ **Akustik** ★★ (M): Echo von Hängen und Gebäuden mit Laufzeit, Hall in Räumen, dumpf hinter Wänden,
   Überschallknall vorbeifliegender Kugeln.
 * ✔ **JEI/EMI** ★ (S–M): Aufsätze je Waffe, Wiederladepresse, Raffinerie, Baupläne bei ihren Rezepten, Beschreibungen.

@@ -66,21 +66,44 @@ public class DiplomacyScreen extends Screen {
                     warButton(e, bx, cy + 2 + row * 20, bw);
                 }
                 default -> {
-                    button(e, Diplomacy.TRADE, Component.translatable("screen.modernarms.diplomacy.trade").withStyle(ChatFormatting.GREEN), bx, cy + 2 + row++ * 20, bw, true);
-                    button(e, Diplomacy.GIFT, Component.translatable("screen.modernarms.diplomacy.gift", Diplomacy.GIFT_COST), bx, cy + 2 + row++ * 20, bw, true);
-                    button(e, Diplomacy.END_ALLIANCE, Component.translatable("screen.modernarms.diplomacy.end_alliance"), bx, cy + 2 + row * 20, bw, true);
+                    // an ally: four rows, a little narrower
+                    button(e, Diplomacy.TRADE, Component.translatable("screen.modernarms.diplomacy.trade").withStyle(ChatFormatting.GREEN), bx, cy + 1 + row++ * 15, bw, 14, true);
+                    missionButton(e, bx, cy + 1 + row++ * 15, bw);
+                    button(e, Diplomacy.GIFT, Component.translatable("screen.modernarms.diplomacy.gift", Diplomacy.GIFT_COST), bx, cy + 1 + row++ * 15, bw, 14, true);
+                    button(e, Diplomacy.END_ALLIANCE, Component.translatable("screen.modernarms.diplomacy.end_alliance"), bx, cy + 1 + row * 15, bw, 14, true);
                 }
             }
         }
     }
 
     private void button(NationPayloads.Entry e, int action, Component label, int bx, int by, int bw, boolean active) {
+        button(e, action, label, bx, by, bw, 18, active);
+    }
+
+    private Button button(NationPayloads.Entry e, int action, Component label, int bx, int by, int bw, int bh, boolean active) {
         Button b = Button.builder(label, btn -> {
             confirmWar = -1;
             PacketDistributor.sendToServer(new NationPayloads.Act(e.nation(), action));
-        }).bounds(bx, by, bw, 18).build();
+        }).bounds(bx, by, bw, bh).build();
         b.active = active;
         addRenderableWidget(b);
+        return b;
+    }
+
+    /** An ally's mission: take it on (its kind and pay in the tooltip), the one under way, or none today. */
+    private void missionButton(NationPayloads.Entry e, int bx, int by, int bw) {
+        String m = e.mission();
+        if (m.startsWith("offer:")) {
+            Component kind = Component.translatable("mission.modernarms." + m.substring(6));
+            Button b = button(e, Diplomacy.MISSION, Component.translatable("screen.modernarms.diplomacy.mission", e.reward()).withStyle(ChatFormatting.GOLD),
+                    bx, by, bw, 14, true);
+            b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.modernarms.diplomacy.mission_tip", kind, e.reward())));
+        } else if (m.startsWith("active:")) {
+            button(e, Diplomacy.MISSION, Component.translatable("screen.modernarms.diplomacy.mission_active",
+                    Component.translatable("mission.modernarms." + m.substring(7))), bx, by, bw, 14, false);
+        } else {
+            button(e, Diplomacy.MISSION, Component.translatable("screen.modernarms.diplomacy.mission_none"), bx, by, bw, 14, false);
+        }
     }
 
     private void warButton(NationPayloads.Entry e, int bx, int by, int bw) {

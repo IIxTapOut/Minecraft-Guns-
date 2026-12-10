@@ -1113,7 +1113,20 @@ von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie str
   ihr Feind sie alle paar Minuten mit einem Trupp an – von der Seite seiner eigenen Basis her. Die Besatzung wehrt sich,
   der Funk meldet Angriff und Ausgang. Von weiter weg (bis etwa 700 Blöcke) **hört** man das Gefecht: Schüsse und
   Einschläge aus der Richtung der Basis. Jeden Tag kommt ein **Frontbericht** – wer Boden verliert, baut seine Basis einen
-  halben Tag langsamer aus (die größere Basis hat die besseren Karten). Abschaltbar mit `nationBattles`.
+  halben Tag langsamer aus (die größere Basis hat die besseren Karten). Ab Ausbaustufe 6 rollt beim Angreifer ein
+  **Panzer** mit (leicht oder schwer), ab Stufe 7 manchmal auch ein **Kampfhubschrauber**, der über dem Ziel kreist.
+  Abschaltbar mit `nationBattles`.
+* **Geschütze der Basen:** Eine Nationenbasis besetzt ihre Geschützstände wie deine Basis, aber **schwächer**:
+  * nur die Hälfte der Maschinengewehre (4 statt 8), **eine** Flugabwehr- und **eine** Panzerabwehrstellung, keine C-RAM
+  * kürzere Reichweite (etwa zwei Drittel), sie suchen sich langsamer ein Ziel und feuern in Feuerstößen mit Pausen
+  * Sie schießen auf Söldner, auf Feinde der Nation und im Krieg auf dich, deine Soldaten und deine besetzten Fahrzeuge
+    (ein leer abgestellter Jeep bleibt verschont). Mit dem Hubschrauber einfach aufs Hauptquartier zu fliegen, kostet
+    jetzt also etwas.
+  * Ein zerstörtes Geschütz kommt nach etwa fünf Minuten wieder. Fällt die Basis, schweigen sie.
+* **Aufklärung:** Markiere mit dem **Fernglas** oder der Kamera einer **Drohne** einen Punkt in einer Nationenbasis. Der
+  Funk meldet ihre Stärke: Ausbaustufe, etwa wie viele Soldaten, Fahrzeuge (davon Panzer und Hubschrauber) und
+  Geschütze. Auf der Militärkarte steht das beim Zeichen der Basis, mit dem Alter der Meldung. Ein neuer Blick bringt es
+  auf den neuesten Stand.
 * **Hilfe von Verbündeten:** Schickt eine Macht einen Trupp gegen dich, kommt von jedem Verbündeten nach etwa einer halben
   Minute ein eigener Trupp (drei Mann) zur Hilfe – aus Richtung seiner Basis, angekündigt über Funk. Er kämpft gegen die
   Angreifer, auch wenn die beiden Mächte untereinander nicht im Krieg sind. Abschaltbar mit `nationAllyHelp`.
@@ -1129,6 +1142,10 @@ von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie str
     `nationRecoveryDays` (Standard 3) Tage leer, dann zieht die Nation wieder ein, und Besatzung und Fahrzeuge kommen
     nach und nach zurück. Gewachsen wird erst danach weiter.
   * Dafür gibt es den Fortschritt **Kapitulation**.
+* **Aufträge von Verbündeten:** Am Funktisch hat jeder Verbündete einen Knopf **Auftrag**. Er übernimmt einen der
+  heutigen Einsätze vom Lagetisch – einen Söldnertrupp ausheben, einen Konvoi begleiten oder ein Dorf verteidigen – im
+  Namen der Nation. Ein solcher Auftrag zahlt die Hälfte mehr. Erledigt bringt er **+10 Beziehung**, verpatzt kostet er 4.
+  Am Lagetisch steht dabei, für wen er ist. Du brauchst dafür eine eigene Basis.
 * **Handel mit Verbündeten:** Am Funktisch hat jeder Verbündete einen Knopf **Handel**. Sein Quartiermeister verkauft:
   * die fünf eigenen Fahrzeuge der Nation, gegen Smaragdblöcke (Geländewagen 3, leichter Hubschrauber 5, leichter Panzer
     6, Kampfpanzer und Kampfhubschrauber je 9)
@@ -2080,7 +2097,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 260 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 263 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,

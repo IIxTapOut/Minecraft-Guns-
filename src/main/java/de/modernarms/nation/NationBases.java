@@ -87,6 +87,9 @@ public final class NationBases {
         /** Fallen to the players until this game time (0: standing); how far its command post is taken (0-1). */
         public long defeatedUntil;
         public float capture;
+        /** When it was last scouted (-1: never) and what was seen then (see {@link NationRecon}). */
+        public long scoutedAt = -1;
+        public int[] intel;
         long nextSpawn;
         /** The vehicles of the base, by slot (see {@link #SLOTS}). */
         final java.util.Map<String, Fielded> fielded = new java.util.HashMap<>();
@@ -131,6 +134,8 @@ public final class NationBases {
             t.putBoolean("discovered", discovered);
             t.putLong("defeatedUntil", defeatedUntil);
             t.putFloat("capture", capture);
+            t.putLong("scoutedAt", scoutedAt);
+            if (intel != null) t.putIntArray("intel", intel);
             CompoundTag v = new CompoundTag();
             fielded.forEach((k, f) -> v.put(k, f.save()));
             t.put("vehicles", v);
@@ -148,6 +153,8 @@ public final class NationBases {
             b.discovered = t.getBoolean("discovered");
             b.defeatedUntil = t.getLong("defeatedUntil");
             b.capture = t.getFloat("capture");
+            b.scoutedAt = t.contains("scoutedAt") ? t.getLong("scoutedAt") : -1;
+            if (t.contains("intel")) b.intel = t.getIntArray("intel");
             CompoundTag v = t.getCompound("vehicles");
             for (String k : v.getAllKeys()) b.fielded.put(k, Fielded.load(v.getCompound(k)));
             return b;
@@ -386,6 +393,7 @@ public final class NationBases {
         if (b.laid == 0 || now < b.nextSpawn || NationSiege.defeated(b, now) || nearest(level, b.centre(), GARRISON_RANGE) == null) return;
         b.nextSpawn = now + 200;
         motorPool(level, b, now);
+        posts(level, b, now);
         if (soldiers(level, b).size() >= b.garrisonTarget()) return;
         spawnSoldier(level, b);
     }
@@ -410,6 +418,58 @@ public final class NationBases {
         return null;
     }
 
+
+    // ------------------------------------------------------------------ the posts
+
+    /**
+     * The base's defence posts, on the pads its plan has for them - but only half of them (every other machine gun,
+     * one anti-aircraft and one anti-tank post) and no close-in defence: a power's base is meant to be weaker than the
+     * players'. Their fire control is {@code FobDefense}'s, toned down for them. A destroyed one comes back after a
+     * while, like the vehicles.
+     */
+    public static void posts(ServerLevel level, Base b, long now) {
+        java.util.Set<String> laid = new java.util.HashSet<>();
+        for (int i = 0; i < b.laid && i < STAGES.size(); i++) laid.addAll(STAGES.get(i));
+        java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+        boolean spawned = false;
+        for (de.modernarms.fob.FobPlan.Defense df : de.modernarms.fob.FobPlan.get(level.getServer()).defenses) {
+            int k = seen.merge(df.type(), 1, Integer::sum) - 1;
+            if (!laid.contains(df.stage()) || !postKept(df.type(), k)) continue;
+            de.modernarms.vehicle.VehicleType type = de.modernarms.fob.FobDefense.type(df.type());
+            if (type == null) continue;
+            BlockPos at = b.world(df.pos()[0], df.pos()[1], df.pos()[2]);
+            if (!level.isLoaded(at) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at))) continue;
+            Fielded f = b.fielded.computeIfAbsent("post:" + df.id(), x -> new Fielded());
+            de.modernarms.vehicle.VehicleEntity v = de.modernarms.fob.FobDefense.standing(level, at, type);
+            if (v != null) {
+                // one left behind when the base fell: taken back, unless somebody sits at it
+                if (v.nation() != b.nation && !v.isVehicle()) v.setNation(b.nation);
+                f.id = v.getUUID();
+                f.due = 0;
+                continue;
+            }
+            if (f.id != null && f.due <= 0) f.due = now + REPLACE;
+            if (f.id != null && now < f.due || spawned) continue;
+            v = ModEntities.VEHICLES.get(type).get().create(level);
+            if (v == null) continue;
+            BlockPos o = b.world(0, 0, 0), dir = b.world(df.out()[0], 0, df.out()[1]);
+            float yaw = (float) Math.toDegrees(Math.atan2(-(dir.getX() - o.getX()), dir.getZ() - o.getZ()));
+            v.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0f);
+            v.turretYaw = v.prevTurretYaw = yaw;
+            v.initNew();
+            for (de.modernarms.vehicle.VehicleWeapon w : type.weapons) v.setAmmo(w, w.capacity);
+            v.setNation(b.nation);
+            level.addFreshEntity(v);
+            f.id = v.getUUID();
+            f.due = 0;
+            spawned = true;
+        }
+    }
+
+    /** Which of the plan's posts of a kind a power's base keeps: every other one, and no close-in defence. */
+    public static boolean postKept(String type, int index) {
+        return !type.equals("defense_cram") && index % 2 == 0;
+    }
 
     // ------------------------------------------------------------------ the vehicles
 

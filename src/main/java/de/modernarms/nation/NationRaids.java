@@ -250,6 +250,9 @@ public final class NationRaids {
         if (from == null) return null;
         NationBases.Base own = Nations.get(level).base(by);
         Raid r = launch(level, by, b.nation, b.centre(), from, 3 + level.random.nextInt(3), own != null && own.laid >= 3 && level.random.nextFloat() < 0.4f);
+        // a big base sends armour along, a bigger one now and then a gunship
+        if (own != null && own.laid >= 6) escort(level, r, level.random.nextBoolean() ? Nation.Kind.HEAVY_TANK : Nation.Kind.LIGHT_TANK);
+        if (own != null && own.laid >= 7 && level.random.nextFloat() < 0.35f) escort(level, r, Nation.Kind.HEAVY_HELI);
         Component msg = Component.translatable("message.modernarms.nation.battle", by.title(), b.nation.title());
         for (ServerPlayer p : level.players()) if (p.position().distanceTo(c) < WATCH + 60) RadioCalls.say(p, msg, RadioCalls.Kind.INFO);
         return r;
@@ -340,6 +343,37 @@ public final class NationRaids {
         Raid r = new Raid(by, against, target, from, men, new java.util.HashSet<>(men), until, relief);
         ACTIVE.add(r);
         return r;
+    }
+
+    /**
+     * A crewed vehicle along with a squad (battles among the powers): it starts beside the squad and circles the target
+     * (a helicopter higher up), and its crew withdraws with the squad.
+     */
+    @Nullable
+    public static VehicleEntity escort(ServerLevel level, Raid r, Nation.Kind kind) {
+        VehicleType t = r.by.vehicle(kind);
+        VehicleEntity v = ModEntities.VEHICLES.get(t).get().create(level);
+        if (v == null) return null;
+        BlockPos at = ground(level, r.from.offset(-8, 0, 5));
+        Vec3 to = Vec3.atCenterOf(r.target).subtract(Vec3.atCenterOf(at));
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+        v.moveTo(at.getX() + 0.5, at.getY() + (t.aircraft ? 1 : 0), at.getZ() + 0.5, yaw, 0f);
+        v.turretYaw = v.prevTurretYaw = yaw;
+        v.initNew();
+        v.setFuel(t.fuelCapacity * 0.6f);
+        for (VehicleWeapon w : v.weapons()) v.setAmmo(w, w.capacity);
+        v.setNation(r.by);
+        level.addFreshEntity(v);
+        int crew = t.gunnerSeat >= 0 ? t.gunnerSeat + 1 : 1;
+        for (int i = 0; i < crew; i++) {
+            NationSoldierEntity c = soldier(level, r.by, at, r.target, r.until);
+            if (c == null) break;
+            c.setPatrol(Vec3.atBottomCenterOf(r.target), t.aircraft ? 45 : 30, RAID_TICKS);
+            c.startRiding(v, true);
+            r.men.add(c.getUUID());
+            r.alive.add(c.getUUID());
+        }
+        return v;
     }
 
     @Nullable

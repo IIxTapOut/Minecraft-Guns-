@@ -20,7 +20,7 @@ import java.util.List;
  * end an alliance or declare war. Everything here is shared by all players of the world.
  */
 public final class Diplomacy {
-    public static final int REFRESH = 0, GIFT = 1, PEACE = 2, ALLIANCE = 3, END_ALLIANCE = 4, DECLARE_WAR = 5, TRADE = 6;
+    public static final int REFRESH = 0, GIFT = 1, PEACE = 2, ALLIANCE = 3, END_ALLIANCE = 4, DECLARE_WAR = 5, TRADE = 6, MISSION = 7;
     public static final int GIFT_COST = 16, GIFT_GAIN = 12, PEACE_COST = 40, ALLIANCE_COST = 32, ALLIANCE_NEEDS = 30;
     /** Hated more than this, they will not hear of peace. */
     public static final int PEACE_REFUSED = -85;
@@ -55,7 +55,23 @@ public final class Diplomacy {
             }
             int wars = 0;
             for (Nation o : Nation.values()) if (d.atWar(n, o)) wars |= 1 << o.ordinal();
-            out.add(new NationPayloads.Entry(n.ordinal(), d.relation(n), d.standing(n).ordinal(), stage, b != null && b.discovered, dist, bearing, wars));
+            String mission = "";
+            int reward = 0;
+            if (d.standing(n) == Nations.Standing.ALLY && de.modernarms.fob.FobManager.data(level).founded()) {
+                var active = de.modernarms.fob.Missions.activeFor(level, n);
+                if (active != null) {
+                    mission = "active:" + active.type.key();
+                    reward = active.emeralds;
+                } else {
+                    var offer = de.modernarms.fob.Missions.offer(level, de.modernarms.fob.Missions.patronOffer(level, n));
+                    if (offer != null) {
+                        mission = "offer:" + offer.type.key();
+                        reward = offer.emeralds;
+                    }
+                }
+            }
+            out.add(new NationPayloads.Entry(n.ordinal(), d.relation(n), d.standing(n).ordinal(), stage, b != null && b.discovered, dist, bearing, wars,
+                    mission, reward));
         }
         return new NationPayloads.View(out, count(p), open);
     }
@@ -65,6 +81,16 @@ public final class Diplomacy {
         // trade swaps the diplomacy screen for the quartermaster's list
         if (a.action() == TRADE) {
             NationTrade.open(p, Nation.values()[a.nation()]);
+            return;
+        }
+        if (a.action() == MISSION) {
+            Nation n = Nation.values()[a.nation()];
+            if (Nations.get(p.serverLevel()).standing(n) == Nations.Standing.ALLY) {
+                int i = de.modernarms.fob.Missions.patronOffer(p.serverLevel(), n);
+                if (i >= 0 && de.modernarms.fob.Missions.accept(p, i))
+                    de.modernarms.fob.RadioCalls.say(p, Component.translatable("message.modernarms.mission.patron", n.title()), de.modernarms.fob.RadioCalls.Kind.INFO);
+            }
+            ModNetwork.sendTo(p, view(p, false));
             return;
         }
         act(p, Nation.values()[a.nation()], a.action());

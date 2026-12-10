@@ -115,6 +115,8 @@ public final class Missions {
         @Nullable public BlockPos crate;
         /** What the place is called on the table ("village", or an outpost's label). */
         public String place = "";
+        /** A great power the mission is done for (an ally asked for it at the radio desk), or empty. */
+        public String patron = "";
         /** Convoy: where it sets off; the trucks, their last places and waypoints; the ambush sprung. */
         @Nullable public BlockPos from;
         public final List<UUID> trucks = new ArrayList<>();
@@ -154,6 +156,7 @@ public final class Missions {
             if (pilot != null) t.putUUID("pilot", pilot);
             if (crate != null) t.putLong("crate", crate.asLong());
             t.putString("place", place);
+            t.putString("patron", patron);
             if (from != null) t.putLong("from", from.asLong());
             t.put("trucks", ids(trucks));
             t.putLongArray("truckAt", truckAt);
@@ -188,6 +191,7 @@ public final class Missions {
             if (t.hasUUID("pilot")) m.pilot = t.getUUID("pilot");
             if (t.contains("crate")) m.crate = BlockPos.of(t.getLong("crate"));
             m.place = t.getString("place");
+            m.patron = t.getString("patron");
             if (t.contains("from")) m.from = BlockPos.of(t.getLong("from"));
             m.trucks.addAll(ids(t.getList("trucks", Tag.TAG_COMPOUND)));
             m.truckAt = t.getLongArray("truckAt");
@@ -357,6 +361,47 @@ public final class Missions {
             if (!biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_DEEP_OCEAN) && !biome.is(BiomeTags.IS_RIVER)) return p;
         }
         return best;
+    }
+
+    // ------------------------------------------------------------------ for an ally (at the radio desk)
+
+    /** The kinds of mission an ally asks for: clear a camp, escort a convoy, hold a village. */
+    public static final java.util.Set<Type> PATRON_TYPES = java.util.EnumSet.of(Type.CAMP, Type.CONVOY, Type.VILLAGE);
+    /** An ally's mission pays this much more; done, it raises the relation by this much; failed, lowers it. */
+    public static final float PATRON_PAY = 1.5f;
+    public static final int PATRON_THANKS = 10, PATRON_LETDOWN = 4;
+
+    /**
+     * The offer an ally has for the players (index among the offers), or -1: one of today's camp, convoy or village
+     * missions that no other power has asked for yet is given to it - it pays half as much again.
+     */
+    public static int patronOffer(ServerLevel level, de.modernarms.nation.Nation n) {
+        Data d = data(level);
+        refresh(level, false);
+        for (int i = 0; i < d.offers.size(); i++) if (n.id.equals(d.offers.get(i).patron)) return i;
+        if (d.active != null) return -1;
+        for (int i = 0; i < d.offers.size(); i++) {
+            Mission m = d.offers.get(i);
+            if (!m.patron.isEmpty() || !PATRON_TYPES.contains(m.type)) continue;
+            m.patron = n.id;
+            m.emeralds = Math.round(m.emeralds * PATRON_PAY);
+            d.setDirty();
+            return i;
+        }
+        return -1;
+    }
+
+    /** The mission under way, if it is one an ally asked for. */
+    @Nullable
+    public static Mission activeFor(ServerLevel level, de.modernarms.nation.Nation n) {
+        Mission m = data(level).active;
+        return m != null && n.id.equals(m.patron) ? m : null;
+    }
+
+    @Nullable
+    public static Mission offer(ServerLevel level, int index) {
+        Data d = data(level);
+        return index < 0 || index >= d.offers.size() ? null : d.offers.get(index);
     }
 
     // ------------------------------------------------------------------ taking one on
@@ -884,7 +929,7 @@ public final class Missions {
     }
 
     /** Done or failed: the reward to whoever took it on (or whoever is nearest), and fresh offers. */
-    static void end(ServerLevel level, Data d, boolean success, @Nullable Component why) {
+    public static void end(ServerLevel level, Data d, boolean success, @Nullable Component why) {
         Mission m = d.active;
         d.active = null;
         d.nextRefresh = 0;
@@ -911,11 +956,18 @@ public final class Missions {
                     if (!p.getInventory().add(st)) p.drop(st, false);
                 RadioCalls.say(p, Component.translatable("message.modernarms.mission.done",
                         Component.translatable("mission.modernarms." + m.type.key()), m.emeralds), RadioCalls.Kind.GOOD);
+                de.modernarms.nation.Nation patron = de.modernarms.nation.Nation.byId(m.patron);
+                if (patron != null) {
+                    de.modernarms.nation.Nations.get(level).change(level, patron, PATRON_THANKS);
+                    RadioCalls.say(p, Component.translatable("message.modernarms.mission.patron_done", patron.title()), RadioCalls.Kind.GOOD);
+                }
                 level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
             }
         } else if (p != null && why != null) {
             RadioCalls.say(p, why, RadioCalls.Kind.CONTACT);
         }
+        de.modernarms.nation.Nation patron = de.modernarms.nation.Nation.byId(m.patron);
+        if (!success && patron != null) de.modernarms.nation.Nations.get(level).change(level, patron, -PATRON_LETDOWN);
         refresh(level, true);
         d.setDirty();
     }
@@ -1017,6 +1069,7 @@ public final class Missions {
     private static CompoundTag row(Mission m, BlockPos o) {
         CompoundTag c = new CompoundTag();
         c.putString("type", m.type.key());
+        c.putString("patron", m.patron);
         c.putInt("x", m.target.getX());
         c.putInt("z", m.target.getZ());
         int dx = m.target.getX() - o.getX(), dz = m.target.getZ() - o.getZ();

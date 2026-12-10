@@ -121,6 +121,7 @@ public final class GearEvents {
         }
         sp.level().playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4f, 1.8f);
         de.modernarms.fob.Missions.marked(sp.serverLevel(), sp, point);
+        de.modernarms.nation.NationRecon.observed(sp.serverLevel(), sp, point);
         return point;
     }
 }

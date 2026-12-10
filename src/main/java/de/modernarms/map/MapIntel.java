@@ -180,7 +180,8 @@ public class MapIntel extends SavedData {
                 var b = nd.base(n);
                 if (b != null && (b.discovered || nd.standing(n) == de.modernarms.nation.Nations.Standing.ALLY)) {
                     BlockPos c = b.centre();
-                    out.add(new MapMarker(MapMarker.Kind.NATION_BASE, c.getX(), c.getZ(), 0f, "map.modernarms.nation_base_" + n.id + "|"));
+                    out.add(new MapMarker(MapMarker.Kind.NATION_BASE, c.getX(), c.getZ(), 0f,
+                            "map.modernarms.nation_base_" + n.id + "|" + de.modernarms.nation.NationRecon.note(sl, b)));
                 }
             }
         }
