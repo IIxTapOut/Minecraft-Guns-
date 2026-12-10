@@ -3014,6 +3014,7 @@ public class VehicleEntity extends Entity {
         if (level().isClientSide || isRemoved() || wrecked || kind.directDamage <= 0) return;
         float cls = armorClass();
         float f = cls <= 0.1f || kind.penetration >= cls ? 1f : 0.3f * kind.penetration / cls;
+        if (lightOnHeavy(kind)) f *= LIGHT_ON_HEAVY;
         boolean defeated = false;
         if (hasKit("era_kit") && kind.antiTank()) {
             f *= 0.55f;
@@ -3048,8 +3049,23 @@ public class VehicleEntity extends Entity {
         applyDamage(damageSources().explosion(charge, owner), damage * f);
     }
 
+    /** What a light round (autocannon, chain gun) still does to a main battle tank's armour that it cannot beat. */
+    public static final float LIGHT_ON_HEAVY = 0.3f;
+
+    /**
+     * A small high-explosive round (25/30/35 mm: a small burst, no penetrator) on armour it cannot beat, of a main
+     * battle tank's class: the burst does next to nothing to the hull (the GAU-8's penetrator, which beats it, still
+     * does).
+     */
+    public boolean lightOnHeavy(ShellEntity.Kind kind) {
+        float cls = armorClass();
+        return cls >= 1.0f && kind.blast > 0 && kind.blast < 2.0f && kind.penetration < cls;
+    }
+
     public float damageFactor(DamageSource source) {
         if (source instanceof de.modernarms.entity.BulletDamageSource b) return bulletFactor(b.armorPenetration());
+        if (source.is(DamageTypeTags.IS_EXPLOSION) && source.getDirectEntity() instanceof ShellEntity sh && lightOnHeavy(sh.kind()))
+            return explosionFactor() * LIGHT_ON_HEAVY;
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return explosionFactor();
         if (source.is(DamageTypeTags.IS_FIRE)) return type.tracked ? 0.1f : 0.3f;
         if (source.is(DamageTypeTags.IS_FALL)) return 1f;

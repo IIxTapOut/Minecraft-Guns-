@@ -1476,7 +1476,10 @@ Abrieb und Nieten bleiben dabei erhalten, nur der Lack darunter wechselt.
 * **schwer** (Kampfpanzer): keine Handwaffe richtet etwas aus, nur Kanonen, Lenkraketen und Sprengstoff.
 
 AP-Granaten und Lenkraketen durchschlagen alles, HE-Granaten und 25 mm schaffen den Kampfpanzer kaum,
-zerlegen dafür leichte Ziele und Infanterie. **Schwerter, Äxte, Krallen, Pfeile, Dreizacke und Schneebälle
+zerlegen dafür leichte Ziele und Infanterie. Kleine Sprenggeschosse (25/30/35 mm) richten an Kampfpanzern und dem
+Puma nur noch ein knappes Drittel aus: Ein Leopard 2 hält rund 200 Treffer der 30-mm-Kanone eines Kampfhubschraubers
+aus (die panzerbrechende GAU-8 der A-10 wirkt weiter voll). Wie viel jedes Fahrzeug aushält, steht in
+`docs/FAHRZEUGTEST.md`. **Schwerter, Äxte, Krallen, Pfeile, Dreizacke und Schneebälle
 richten an keinem Fahrzeug Schaden an.** Insassen unter Panzerschutz sind gegen Beschuss geschützt.
 Lebenspunkte und Panzerung stehen im Tooltip des Fahrzeugs, die Lebenspunkte auch im Fahrzeug-HUD.
 
@@ -1610,7 +1613,7 @@ Rollen; ihre Trefferzone deckt Rumpf und Mittelteil ab, nicht die ganze Spannwei
   Schützenpanzer), dazu 70-mm-Raketenbehälter und **Bomben**. Die Bomben hängen sichtbar unter den Flügeln.
 * **Eurofighter Typhoon:** Deltaflügel mit Canards vorn, der wendigste und schnellste Jet (~145 km/h, mit
   Nachbrenner gut 175 km/h, dreht am engsten). Bordkanone, Luft-Luft-Raketen sichtbar unter den Flügeln, Bomben.
-* **B-21 Raider:** Nurflügel-Bomber, langsam und träge (~100 km/h), dafür viel Treibstoff und 320 Lebenspunkte.
+* **B-21 Raider:** Nurflügel-Bomber, langsam und träge (~100 km/h), dafür viel Treibstoff und 480 Lebenspunkte.
   Einzige Waffe ist der **Bombenschacht** mit 16 Bomben, die in schneller Folge als Teppich fallen. Allein
   wirft der Pilot selbst; steigt ein Zweiter ein, übernimmt er als Bombenschütze den Schacht und bekommt
   das Bombenvisier ins HUD. Braucht eine lange Startbahn.

@@ -298,7 +298,7 @@ public enum VehicleType {
      * A-10 ground-attack jet: slow for a jet but tough (an armoured tub around the pilot), the huge GAU-8 rotary
      * cannon along the nose, rocket pods and bombs under the wings. No afterburner.
      */
-    A10(new Builder("a10").size(3.0f, 2.4f, 8.8f).health(240f).armor(0.8f, 0.7f)
+    A10(new Builder("a10").size(3.0f, 2.4f, 8.8f).health(360f).armor(0.8f, 0.7f)
             .drive(1.3, 0.010, 0.035, 2.6f, 0.6f).fuel(300f, 0.03f, 0.004f)
             .seats(new Vec3(0, 0.92, 2.3)).enclosed(1)
             .weapons(VehicleWeapon.GAU8, VehicleWeapon.HYDRA, VehicleWeapon.BOMB)
@@ -313,7 +313,7 @@ public enum VehicleType {
      * F-35 stealth multirole fighter: fast, an internal 25 mm cannon, heat-seeking missiles and bombs. The afterburner
      * (ability key) gives a quarter more speed and drinks fuel.
      */
-    F35(new Builder("f35").size(2.6f, 1.9f, 8.0f).health(160f).armor(0.4f, 0.9f)
+    F35(new Builder("f35").size(2.6f, 1.9f, 8.0f).health(240f).armor(0.4f, 0.9f)
             .drive(1.9, 0.016, 0.04, 3.4f, 0.6f).fuel(260f, 0.04f, 0.004f)
             .seats(new Vec3(0, 0.82, 1.9)).enclosed(1)
             .weapons(VehicleWeapon.JET_GUN, VehicleWeapon.AAM, VehicleWeapon.BOMB)
@@ -329,7 +329,7 @@ public enum VehicleType {
      * Eurofighter Typhoon: a canard delta built to turn - quicker and nimbler than the F-35, with a 27 mm cannon in
      * the wing root, missiles under the wings and bombs on the inner pylons. Afterburner on the ability key.
      */
-    EUROFIGHTER(new Builder("eurofighter").size(2.6f, 2.0f, 8.2f).health(150f).armor(0.35f, 0.9f)
+    EUROFIGHTER(new Builder("eurofighter").size(2.6f, 2.0f, 8.2f).health(225f).armor(0.35f, 0.9f)
             .drive(2.0, 0.018, 0.04, 3.8f, 0.6f).fuel(280f, 0.042f, 0.004f)
             .seats(new Vec3(0, 0.78, 2.15)).enclosed(1)
             .weapons(VehicleWeapon.JET_GUN, VehicleWeapon.AAM, VehicleWeapon.BOMB)
@@ -345,7 +345,7 @@ public enum VehicleType {
      * B-21 Raider: a flying-wing heavy bomber, slow and steady, with a crew of two. The pilot flies; the second seat
      * works the bomb bay and drops sticks of bombs (alone, the pilot does both).
      */
-    B21(new Builder("b21").size(4.0f, 1.6f, 5.0f).health(320f).armor(0.6f, 0.8f)
+    B21(new Builder("b21").size(4.0f, 1.6f, 5.0f).health(480f).armor(0.6f, 0.8f)
             .drive(1.4, 0.008, 0.03, 1.7f, 0.6f).fuel(520f, 0.05f, 0.005f)
             .seats(new Vec3(-0.8, 0.48, 1.25), new Vec3(0.8, 0.48, 1.25)).enclosed(2).gunner(1)
             .weapons(VehicleWeapon.BOMB_BAY)
@@ -360,7 +360,7 @@ public enum VehicleType {
      * cannon and a 105 mm howitzer. The pilot can switch on the orbit autopilot (left-hand circle, height held); the
      * gunner (or the pilot himself, flying alone) then fires at whatever he looks at on the left.
      */
-    AC130(new Builder("ac130").size(4.0f, 2.6f, 9.0f).health(380f).armor(0.4f, 0.8f)
+    AC130(new Builder("ac130").size(4.0f, 2.6f, 9.0f).health(570f).armor(0.4f, 0.8f)
             .drive(1.15, 0.008, 0.03, 1.5f, 0.6f).fuel(600f, 0.05f, 0.005f)
             .seats(new Vec3(-0.28, 0.68, 3.1), new Vec3(-0.2, 0.68, -0.6)).enclosed(2).gunner(1)
             .weapons(VehicleWeapon.GUNSHIP_25, VehicleWeapon.BOFORS_40, VehicleWeapon.HOWITZER_105)
