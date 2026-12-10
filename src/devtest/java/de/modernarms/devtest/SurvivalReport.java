@@ -202,10 +202,14 @@ public class SurvivalReport {
         Vec3 from = falls ? new Vec3(c.x, box.maxY + 6, c.z) : new Vec3(c.x, c.y, c.z - off);
         Vec3 dir = c.subtract(from).normalize();
         Entity round;
+        // the enemy's vehicles and posts fire at the mercenaries' damage factor; the RPG and the flak are only the player's
+        float enemy = th.name.equals("rpg7") || th.name.equals("flak") ? 1f : de.modernarms.Config.MERCENARY_DAMAGE.get().floatValue();
         if (th.kind != null) {
-            round = new ShellEntity(l, null, th.kind, from, dir.scale(Math.max(0.6f, th.velocity)));
+            ShellEntity sh = new ShellEntity(l, null, th.kind, from, dir.scale(Math.max(0.6f, th.velocity)));
+            sh.setDamageScale(enemy);
+            round = sh;
         } else if (th.weapon != null) {
-            BulletEntity b = new BulletEntity(l, null, th.weapon.damage, th.weapon.armorPen, 1.5f, th.weapon.range, 0.25f);
+            BulletEntity b = new BulletEntity(l, null, th.weapon.damage * enemy, th.weapon.armorPen, 1.5f, th.weapon.range, 0.25f);
             b.setDiameter(th.weapon == VehicleWeapon.COAX ? 7.62f : 12.7f);
             b.launch(from, dir, th.weapon.velocity);
             round = b;
@@ -227,5 +231,174 @@ public class SurvivalReport {
 
     static String fmt(float f) {
         return String.format(Locale.ROOT, "%.2f", f);
+    }
+
+    // ------------------------------------------------------------------ infantry: shots to bring a man down
+
+    /** A gun and who fires it: the player (full damage), the mercenaries and the powers' men (their factor). */
+    record Gun(String id, boolean enemy) {}
+
+    /** Who is shot: a mercenary of a role (with or without a plate carrier), a power's soldier, or the player in his gear. */
+    record Mark(String name, int kind, boolean carrier, boolean helmet) {}
+
+    static final class Duel {
+        Gun gun;
+        Mark mark;
+        net.minecraft.world.entity.LivingEntity target;
+        BulletEntity round;
+        BlockPos at;
+        int shots, wait;
+        long firedAt;
+    }
+
+    @GameTest(template = "range", timeoutTicks = 60000, required = false, batch = "infantry_report")
+    public static void infantryDuels(GameTestHelper h) {
+        if (!ON) {
+            h.succeed();
+            return;
+        }
+        ServerLevel l = h.getLevel();
+        List<Gun> playerGuns = List.of(new Gun("glock_17", false), new Gun("mp7", false), new Gun("p90", false), new Gun("m4a1", false),
+                new Gun("ak74", false), new Gun("g36", false), new Gun("scar_h", false), new Gun("m249", false), new Gun("remington_870", false),
+                new Gun("m110", false), new Gun("svd", false), new Gun("awm", false), new Gun("barrett_m82", false));
+        List<Gun> enemyGuns = List.of(new Gun("glock_17", true), new Gun("mp5", true), new Gun("ak74", true), new Gun("m4a1", true),
+                new Gun("pkm", true), new Gun("svd", true));
+        List<Mark> foes = List.of(new Mark("merc_rifleman", 0, false, false), new Mark("merc_mg_plates", 1, true, true),
+                new Mark("nation_soldier", 2, true, true));
+        List<Mark> me = List.of(new Mark("player_bare", 3, false, false), new Mark("player_helmet_plates", 3, true, true));
+        Deque<Object[]> jobs = new ArrayDeque<>();
+        for (Gun g : playerGuns) for (Mark m : foes) jobs.add(new Object[]{g, m});
+        for (Gun g : enemyGuns) for (Mark m : me) jobs.add(new Object[]{g, m});
+        List<String> out = new ArrayList<>();
+        out.add("gun;shooter;target;target_health;shots;damage_per_shot");
+        // the player's marks one after the other (one mock player at a time), the mobs side by side
+        List<Duel> lanes = new ArrayList<>();
+        BlockPos base = h.absolutePos(new BlockPos(0, 1, 0)).offset(0, 0, 4400);
+        for (int i = 0; i < 6; i++) {
+            Duel d = new Duel();
+            d.at = base.offset(i * SPACING, 0, 0);
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+                l.setChunkForced((d.at.getX() >> 4) + dx, (d.at.getZ() >> 4) + dz, true);
+            for (int x = -6; x <= 6; x++)
+                for (int z = -26; z <= 6; z++) {
+                    l.setBlock(d.at.offset(x, -1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    for (int y = 0; y < 6; y++) l.setBlock(d.at.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+            lanes.add(d);
+        }
+        final boolean[] playerBusy = {false};
+        h.onEachTick(() -> {
+            boolean busy = false;
+            for (Duel d : lanes) {
+                if (d.gun == null) {
+                    Object[] j = null;
+                    for (Object[] c : jobs) {
+                        if (((Mark) c[1]).kind == 3 && playerBusy[0]) continue;
+                        j = c;
+                        break;
+                    }
+                    if (j == null) continue;
+                    jobs.remove(j);
+                    d.gun = (Gun) j[0];
+                    d.mark = (Mark) j[1];
+                    if (d.mark.kind == 3) playerBusy[0] = true;
+                    d.target = spawnMark(h, l, d.mark, d.at);
+                    d.shots = 0;
+                    d.wait = 5;
+                    d.round = null;
+                }
+                busy = true;
+                if (d.round != null && !d.round.isRemoved() && l.getGameTime() - d.firedAt < 60) continue;
+                if (d.round != null) {
+                    d.round = null;
+                    d.wait = 12; // past the target's moment of invulnerability after a hit
+                }
+                if (d.wait-- > 0) continue;
+                boolean down = !d.target.isAlive() || d.target.isRemoved();
+                if (down || d.shots >= 200) {
+                    out.add(String.join(";", d.gun.id, d.gun.enemy ? "enemy" : "player", d.mark.name, fmt(d.target.getMaxHealth()),
+                            down ? String.valueOf(d.shots) : ">200", fmt(d.target.getMaxHealth() / Math.max(1, d.shots))));
+                    if (d.mark.kind == 3) playerBusy[0] = false;
+                    if (!(d.target instanceof net.minecraft.world.entity.player.Player)) d.target.discard();
+                    else d.target.discard();
+                    for (Entity e : l.getEntities((Entity) null, new net.minecraft.world.phys.AABB(d.at).inflate(30),
+                            e -> e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof BulletEntity)) e.discard();
+                    d.gun = null;
+                    continue;
+                }
+                d.round = shoot(l, d);
+                d.firedAt = l.getGameTime();
+                d.shots++;
+            }
+            if (!busy && jobs.isEmpty()) {
+                try {
+                    Path p = Path.of("infantry_report.csv");
+                    Files.write(p, out);
+                    ModernArms.LOGGER.info("infantry report written: {} ({} rows)", p.toAbsolutePath(), out.size() - 1);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                h.succeed();
+            }
+        });
+    }
+
+    static net.minecraft.world.entity.LivingEntity spawnMark(GameTestHelper h, ServerLevel l, Mark m, BlockPos at) {
+        net.minecraft.world.entity.LivingEntity t;
+        switch (m.kind) {
+            case 0, 1 -> {
+                var merc = ModEntities.MERCENARY.get().create(l);
+                merc.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180f, 0f);
+                merc.setRole(m.kind == 0 ? de.modernarms.entity.MercenaryRole.RIFLEMAN : de.modernarms.entity.MercenaryRole.HEAVY);
+                merc.finalizeSpawn(l, l.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.EVENT, null);
+                t = merc;
+            }
+            case 2 -> {
+                var s = ModEntities.NATION_SOLDIER.get().create(l);
+                s.setNation(de.modernarms.nation.Nation.EAST);
+                s.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180f, 0f);
+                s.finalizeSpawn(l, l.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.EVENT, null);
+                s.setRole(de.modernarms.entity.MercenaryRole.RIFLEMAN);
+                t = s;
+            }
+            default -> {
+                var p = h.makeMockServerPlayerInLevel();
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180f, 0f);
+                t = p;
+            }
+        }
+        if (t instanceof net.minecraft.world.entity.Mob mob) {
+            mob.setNoAi(true);
+            mob.setPersistenceRequired();
+            mob.setHealth(mob.getMaxHealth());
+        }
+        t.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, m.helmet ? new ItemStack(ModItems.BALLISTIC_HELMET.get()) : ItemStack.EMPTY);
+        t.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, m.carrier ? new ItemStack(ModItems.PLATE_CARRIER.get()) : ItemStack.EMPTY);
+        if (t.level() != l || !t.isAddedToLevel()) l.addFreshEntity(t);
+        return t;
+    }
+
+    /** One round at the target's chest from 20 blocks. */
+    static BulletEntity shoot(ServerLevel l, Duel d) {
+        var t = d.target;
+        Vec3 aim = t.position().add(0, t.getBbHeight() * 0.55, 0);
+        Vec3 from = aim.add(0, 0, -20);
+        ItemStack gun = ModItems.GUNS.get(d.gun.id).get().createFull();
+        GunStats st = GunHelper.stats(gun);
+        float dmg = GunHelper.damage(st, GunHelper.data(gun)) * (d.gun.enemy ? de.modernarms.Config.MERCENARY_DAMAGE.get().floatValue() : 1f);
+        // a shotgun's pellets all together (at 20 blocks most of them reach)
+        int pellets = Math.max(1, st.pellets());
+        BulletEntity last = null;
+        for (int i = 0; i < pellets; i++) {
+            BulletEntity b = new BulletEntity(l, null, dmg, st.armorPenetration(), st.headshotMultiplier(), st.effectiveRange(), st.knockback());
+            b.setDiameter(st.caliber().diameterMm());
+            Vec3 dir = aim.subtract(from).normalize();
+            if (i > 0) dir = dir.add((l.random.nextDouble() - 0.5) * 0.03, (l.random.nextDouble() - 0.5) * 0.03, 0).normalize();
+            b.launch(from, dir, st.muzzleVelocity());
+            l.addFreshEntity(b);
+            last = b;
+        }
+        return last;
     }
 }

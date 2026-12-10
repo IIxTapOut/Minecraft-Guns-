@@ -5,6 +5,7 @@ import csv, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'run-gametest', 'survival_report.csv')
+INF = os.path.join(HERE, '..', 'run-gametest', 'infantry_report.csv')
 OUT = os.path.join(HERE, '..', 'docs', 'FAHRZEUGTEST.md')
 # shots a second: vehicle weapons at their rate, infantry with the AI's bursts and pauses, a nation's SAM post with its pauses
 RATE = {'rifle_ak74': 3.2, 'mg_pkm': 5.2, 'sniper_svd': 2.0, 'hmg': 9.2, 'coax': 11.7, 'gl40': 1.8, 'autocannon': 3.3,
@@ -35,7 +36,8 @@ def main():
            'Jedes eigene Fahrzeug steht leer und ohne Umbausätze auf freiem Feld; jede Waffe feuert echte Geschosse aus '
            'wenigen Blöcken Entfernung auf die Mitte, bis es zerstört ist.',
            'Zahl = Treffer, in Klammern die Zeit bei Dauerfeuer einer Waffe, wenn **jeder** Schuss trifft (Infanterie mit '
-           'dem Rhythmus der KI: Feuerstöße und Pausen; Gewehre der Gegner mit Schadensfaktor 0,6).',
+           'dem Rhythmus der KI: Feuerstöße und Pausen). Alle Waffen der Gegner – Gewehre, Fahrzeuge, Geschütze – mit '
+           'ihrem Schadensfaktor 0,6; RPG und Flak gibt es nur auf deiner Seite (voller Schaden).',
            'Im echten Gefecht dauert es deutlich länger (Fehlschüsse, Bewegung, Deckung, Täuschkörper gegen Lenkraketen). '
            '„–“ = keine Wirkung (oder mehr als 400 Treffer).', '',
            '| Fahrzeug | LP | Panzerung | ' + ' | '.join(NAMES[t] for t in ORDER) + ' |',
@@ -45,6 +47,27 @@ def main():
         out.append(f"| {v} | {float(r0['health']):.0f} | {float(r0['armor_class']):.2f} | "
                    + ' | '.join(cell(m[t], t) for t in ORDER) + ' |')
     out += ['', 'Feuerraten (Schuss/s): ' + ' · '.join(f"{NAMES[t]} {str(RATE[t]).replace('.', ',')}" for t in ORDER)]
+    if os.path.exists(INF):
+        inf = list(csv.DictReader(open(INF), delimiter=';'))
+        out += ['', '## Infanterie: Körpertreffer bis zum Fall (20 Blöcke, keine Kopftreffer)', '',
+                '**Deine Waffen** gegen Söldner-Schützen (24 LP), Söldner-MG mit Plattenträger und Helm (36 LP) und '
+                'Soldaten der Großmächte (Plattenträger und Helm):', '',
+                '| Waffe | Söldner-Schütze | Söldner-MG (Platten) | Nationensoldat |', '|---|---|---|---|']
+        guns = []
+        for r in inf:
+            if r['shooter'] == 'player' and r['gun'] not in guns:
+                guns.append(r['gun'])
+        get = lambda g, t, sh: next((r['shots'] for r in inf if r['gun'] == g and r['target'] == t and r['shooter'] == sh), '?')
+        for g in guns:
+            out.append(f"| {g} | {get(g, 'merc_rifleman', 'player')} | {get(g, 'merc_mg_plates', 'player')} | {get(g, 'nation_soldier', 'player')} |")
+        out += ['', '**Waffen der Gegner** (Schadensfaktor 0,6) gegen dich (20 LP):', '',
+                '| Waffe | ohne Schutz | mit Helm und Plattenträger |', '|---|---|---|']
+        eg = []
+        for r in inf:
+            if r['shooter'] == 'enemy' and r['gun'] not in eg:
+                eg.append(r['gun'])
+        for g in eg:
+            out.append(f"| {g} | {get(g, 'player_bare', 'enemy')} | {get(g, 'player_helmet_plates', 'enemy')} |")
     open(OUT, 'w').write('\n'.join(out) + '\n')
 
 

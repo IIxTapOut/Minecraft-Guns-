@@ -348,6 +348,9 @@ Gegen Fahrzeuge helfen Gewehre kaum (ab Panzerklasse „leicht“ prallen Kugeln
 | Verband | Wolle + Faden → 3 | 1,5 s anlegen: stoppt Blutung, heilt 2 Herzen |
 | Sanitätskasten | 3 Verbände + glitzernde Melone + Honigflasche + Leder | 4 s: stoppt Blutung und Gift, heilt 6 Herzen + Regeneration |
 
+An dir selbst wirken Helm und Plattenträger stärker als an Gegnern: ein Drittel mehr (Helm 67 %, Plattenträger 54 %),
+und AP-Munition nimmt davon nur ein Viertel weg statt der Hälfte.
+
 AP-Munition kommt doppelt so oft durch die Schutzausrüstung, jeder abgefangene Treffer kostet
 zusätzlich Haltbarkeit. Spieler, die von Kugeln oder Splittern getroffen werden, können **bluten**
 (½ Herz alle 2 Sekunden, ignoriert Rüstung), bis ein Verband angelegt wird oder der Effekt ausläuft.
@@ -1967,11 +1970,12 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
 * `bulletsBreakGlass`: Kugeln zerbrechen Glas
 * `creativeInfiniteAmmo`: im Kreativmodus ohne Munition nachladen
 * `terrainDamage`: Geländeschaden `FULL` (Standard), `LIGHT` (nur Glas, Laub, Pflanzen) oder `OFF`
-* `mercenaryDamageMultiplier`: Schadensfaktor für Söldner-Waffen (Standard 0.6)
+* `mercenaryDamageMultiplier`: Schadensfaktor für die Waffen der Gegner (Söldner und Großmächte), auch ihrer Fahrzeuge und
+  Geschütze (Standard 0.6)
 * `mercenarySpawns`: Söldner spawnen natürlich (Standard an)
 * `gunshotNoise`: Schüsse locken Monster an (Standard an), `noiseRangeMultiplier`: Reichweite dafür
 * `bleeding`: Treffer können Spieler bluten lassen (Standard an)
-* `soldierLimit`: Soldaten pro Spieler (Standard 8), `soldierDamageMultiplier`: Schadensfaktor ihrer Waffen (Standard 0.8)
+* `soldierLimit`: Soldaten pro Spieler (Standard 8), `soldierDamageMultiplier`: Schadensfaktor ihrer Waffen (Standard 1.0)
 * `infiniteAmmo`: unendlich Munition auch im Überlebensmodus (Standard aus)
 * `vehicleFuel`: Fahrzeuge verbrauchen Treibstoff (Standard an; aus = Tank bleibt immer voll)
 * `woundedSoldiers`: schwer getroffene Soldaten gehen verwundet zu Boden und werden geborgen (Standard an; aus = sie fallen sofort)
@@ -1988,7 +1992,7 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
   [preset] markierten Werte passend: Söldnerschaden (0,4 / 0,6 / 0,9), Dorfüberfälle (2 / 4 / 8 %), Tage zwischen
   Angriffen auf die Basis (5 / 3 / 2) und ihre Stärke (leicht / normal / schwer), Tage zwischen neuen Lagern
   (5 / 3 / 2), Tage zwischen Versorgungsabwürfen (1 / 2 / 3), Soldaten (12 / 8 / 6), Soldatenschaden
-  (1,0 / 0,8 / 0,7), Tage zwischen Kommandeuren (6 / 4 / 3) und Bluten (aus / an / an). `CUSTOM` (Standard) lässt alles, wie du es einzeln einstellst.
+  (1,2 / 1,0 / 0,8), Tage zwischen Kommandeuren (6 / 4 / 3) und Bluten (aus / an / an). `CUSTOM` (Standard) lässt alles, wie du es einzeln einstellst.
   Wählbar auch im Einstellungsmenü der Mod.
 * `radioCalls`: Meldungen von Basis, Außenposten und Aufträgen als **Funkspruch** – mit „[Funk]“ davor und einem
   kurzen Funkton (dringend mit drei Pieptönen bei Angriffen und Verlusten) nur für dich (Standard an)

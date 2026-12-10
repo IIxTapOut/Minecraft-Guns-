@@ -853,7 +853,7 @@
   "modernarms.configuration.infiniteAmmo": "Infinite ammo",
   "modernarms.configuration.vehicleFuel": "Fuel consumption",
   "modernarms.configuration.terrainDamage": "Terrain damage",
-  "modernarms.configuration.mercenaryDamageMultiplier": "Mercenary damage",
+  "modernarms.configuration.mercenaryDamageMultiplier": "Enemy damage",
   "modernarms.configuration.mercenarySpawns": "Mercenaries spawn",
   "modernarms.configuration.gunshotNoise": "Gunshots attract mobs",
   "modernarms.configuration.noiseRangeMultiplier": "Gunshot hearing range",

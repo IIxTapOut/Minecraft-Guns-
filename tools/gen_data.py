@@ -1670,7 +1670,7 @@ for key, de, en, tip in [
     ('terrainDamage', 'Geländeschaden', 'Terrain damage',
      'Was Geschosse und Explosionen mit Blöcken machen: OFF = nichts, LIGHT = nur Glas, Laub und Pflanzen, '
      'FULL = Krater und Löcher je nach Geschoss. Truhen und Blöcke mit Inhalt bleiben immer heil.'),
-    ('mercenaryDamageMultiplier', 'Söldner-Schaden', 'Mercenary damage', 'Schadensfaktor für Waffen der Söldner (Standard 0,6).'),
+    ('mercenaryDamageMultiplier', 'Schaden der Gegner', 'Enemy damage', 'Schadensfaktor für die Waffen der Söldner und der Großmächte – auch ihrer Fahrzeuge und Geschütze (Standard 0,6).'),
     ('mercenarySpawns', 'Söldner spawnen', 'Mercenaries spawn', 'Bewaffnete Söldner tauchen in der Oberwelt auf.'),
     ('gunshotNoise', 'Schüsse locken Monster an', 'Gunshots attract mobs',
      'Schüsse und Explosionen locken feindliche Mobs an (Schalldämpfer verringern die Reichweite stark).'),
@@ -1711,7 +1711,7 @@ for key, de, en, tip in [
     ('supplyDrops', 'Versorgungsabwürfe', 'Supply drops', 'Alle paar Tage wird eine Versorgungskiste in deiner Nähe abgeworfen.'),
     ('supplyDropDays', 'Tage zwischen Abwürfen', 'Days between drops', 'Durchschnittliche Spieltage zwischen zwei Abwürfen.'),
     ('soldierLimit', 'Soldaten pro Spieler', 'Soldiers per player', 'Wie viele angeworbene Soldaten du gleichzeitig befehligen kannst.'),
-    ('soldierDamageMultiplier', 'Soldaten-Schaden', 'Soldier damage', 'Schadensfaktor für Waffen deiner Soldaten (Standard 0,8).'),
+    ('soldierDamageMultiplier', 'Soldaten-Schaden', 'Soldier damage', 'Schadensfaktor für Waffen deiner Soldaten (Standard 1,0).'),
     ('woundedSoldiers', 'Verwundete Soldaten', 'Wounded soldiers',
      'Schwer getroffene Soldaten gehen verwundet zu Boden, bis ein Kamerad sie aus der Schusslinie zieht und verbindet.'),
     ('flanking', 'Flankieren', 'Flanking', 'Soldaten und Söldner gehen seitlich um Gegner herum, die sich hinter Deckung halten.'),

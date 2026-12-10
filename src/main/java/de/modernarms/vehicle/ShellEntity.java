@@ -160,6 +160,11 @@ public class ShellEntity extends ThrowableItemProjectile {
 
     /** Guided missile lured away by decoy flares: no longer follows the gunner. */
     private boolean decoyed;
+    /**
+     * Share of its damage the round does (direct hit, blast, fragments): an enemy's vehicle or post fires at the
+     * mercenaries' damage factor, like their guns (see {@link #setDamageScale}).
+     */
+    private float damageScale = 1f;
     /** Heat seeker: what it locked onto at launch (null: flies straight on). */
     private Entity seekerTarget;
     /** Mortar bomb past the top of its arc (whistle played). */
@@ -213,6 +218,14 @@ public class ShellEntity extends ThrowableItemProjectile {
     }
 
     /** The kind travels to the client as the displayed item. */
+    public void setDamageScale(float f) {
+        damageScale = f;
+    }
+
+    public float damageScale() {
+        return damageScale;
+    }
+
     public Kind kind() {
         if (level().isClientSide) {
             Item it = getItem().getItem();
@@ -624,7 +637,7 @@ public class ShellEntity extends ThrowableItemProjectile {
         Entity owner = getOwner();
         Entity target = hit.getEntity() instanceof PartEntity<?> part ? part.getParent() : hit.getEntity();
         if (target instanceof VehicleEntity v) v.shellHit(this, kind, owner);
-        else if (kind.directDamage > 0) target.hurt(damageSources().explosion(this, owner), kind.directDamage);
+        else if (kind.directDamage > 0) target.hurt(damageSources().explosion(this, owner), kind.directDamage * damageScale);
     }
 
     @Override
@@ -755,7 +768,7 @@ public class ShellEntity extends ThrowableItemProjectile {
             double r = Math.sqrt(Math.max(0, 1 - y * y));
             double a = random.nextDouble() * Math.PI * 2;
             Vec3 dir = new Vec3(Math.cos(a) * r, y, Math.sin(a) * r);
-            BulletEntity frag = new BulletEntity(sl, shooter, 4.5f, 0.2f, 1f, 4f, 0.05f);
+            BulletEntity frag = new BulletEntity(sl, shooter, 4.5f * damageScale, 0.2f, 1f, 4f, 0.05f);
             frag.setDiameter(4f);
             frag.setFragment(14);
             frag.launch(c.add(dir.scale(0.2)), dir, 350f + random.nextFloat() * 200f);

@@ -38,7 +38,8 @@ public final class Config {
                     "(blocks in the tag modernarms:bulletproof and blocks with contents such as chests are never touched)")
             .defineEnum("terrainDamage", de.modernarms.world.TerrainDamage.Mode.FULL);
     public static final ModConfigSpec.DoubleValue MERCENARY_DAMAGE = BUILDER
-            .comment("[preset] " + "Damage multiplier for guns fired by mercenaries (they aim worse than players, this keeps them fair)")
+            .comment("[preset] " + "Damage multiplier for guns fired by mercenaries and the great powers' soldiers, and for the weapons of",
+                    "their vehicles and posts (they aim worse than players, this keeps them fair)")
             .defineInRange("mercenaryDamageMultiplier", 0.6, 0.0, 5.0);
     public static final ModConfigSpec.BooleanValue MERCENARY_SPAWNS = BUILDER
             .comment("Armed mercenaries spawn naturally in the overworld")
@@ -199,7 +200,7 @@ public final class Config {
             .defineInRange("soldierLimit", 8, 0, 64);
     public static final ModConfigSpec.DoubleValue SOLDIER_DAMAGE = BUILDER
             .comment("[preset] " + "Damage multiplier for guns fired by recruited soldiers")
-            .defineInRange("soldierDamageMultiplier", 0.8, 0.0, 5.0);
+            .defineInRange("soldierDamageMultiplier", 1.0, 0.0, 5.0);
     public static final ModConfigSpec.BooleanValue WOUNDED_SOLDIERS = BUILDER
             .comment("Badly hit soldiers go down wounded until a comrade drags them out and patches them up")
             .define("woundedSoldiers", true);
@@ -227,7 +228,7 @@ public final class Config {
         changed |= set(COMMANDER_DAYS, relaxed ? 6 : hard ? 3 : 4);
         changed |= set(SUPPLY_DROP_DAYS, relaxed ? 1 : hard ? 3 : 2);
         changed |= set(SOLDIER_LIMIT, relaxed ? 12 : hard ? 6 : 8);
-        changed |= set(SOLDIER_DAMAGE, relaxed ? 1.0 : hard ? 0.7 : 0.8);
+        changed |= set(SOLDIER_DAMAGE, relaxed ? 1.2 : hard ? 0.8 : 1.0);
         changed |= set(BLEEDING, !relaxed);
         if (changed) SPEC.save();
         return changed;

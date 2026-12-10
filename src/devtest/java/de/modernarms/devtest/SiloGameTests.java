@@ -190,7 +190,8 @@ public class SiloGameTests {
                     // not yet: say where things stand, so that a failure here can be told apart (still out of sight,
                     // back in the world but not there yet, or lost)
                     var flying = lvl.getEntitiesOfClass(CruiseMissileEntity.class, new net.minecraft.world.phys.AABB(to, to).inflate(800, 400, 800));
-                    h.fail("it came back and went off: pending " + CruiseStrikes.pending() + ", in the world " + flying.size()
+                    h.fail("it came back and went off: pending " + CruiseStrikes.pending() + ", lost on the way " + CruiseStrikes.lostOnTheWay
+                            + ", in the world " + flying.size()
                             + (flying.isEmpty() ? "" : " at " + flying.get(0).position() + " moving " + flying.get(0).getDeltaMovement())
                             + ", tick " + lvl.getGameTime());
                 })

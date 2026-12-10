@@ -22,11 +22,19 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 public final class BallisticProtection {
     public static final float HELMET_STOP = 0.5f, CARRIER_STOP = 0.4f, AP_FACTOR = 0.5f;
     public static final float BLAST_STOP_CARRIER = 0.25f, BLAST_STOP_HELMET = 0.1f;
+    /**
+     * A player's own plates and helmet do more than the same on a mercenary (the game is meant to go the player's
+     * way): a third more stopped, and armour-piercing rounds take away only a quarter of it instead of half.
+     */
+    public static final float PLAYER_BONUS = 1.35f, PLAYER_AP_FACTOR = 0.75f;
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity e = event.getEntity();
         var src = event.getSource();
+        // the blast of a round from an enemy's vehicle or post: at their damage factor
+        if (src.getDirectEntity() instanceof de.modernarms.vehicle.ShellEntity sh && sh.damageScale() != 1f && src.is(DamageTypeTags.IS_EXPLOSION))
+            event.setAmount(event.getAmount() * sh.damageScale());
         boolean ap = src instanceof BulletDamageSource b && b.armorPiercing();
         float stop = 0f;
         EquipmentSlot worn = null;
@@ -48,7 +56,8 @@ public final class BallisticProtection {
             if (wears(e, EquipmentSlot.HEAD, ModItems.BALLISTIC_HELMET.get())) stop += BLAST_STOP_HELMET;
         }
         if (stop <= 0f) return;
-        if (ap) stop *= AP_FACTOR;
+        if (ap) stop *= e instanceof net.minecraft.world.entity.player.Player ? PLAYER_AP_FACTOR : AP_FACTOR;
+        if (e instanceof net.minecraft.world.entity.player.Player) stop = Math.min(0.85f, stop * PLAYER_BONUS);
         float amount = event.getAmount();
         event.setAmount(amount * (1f - stop));
         if (worn != null) {

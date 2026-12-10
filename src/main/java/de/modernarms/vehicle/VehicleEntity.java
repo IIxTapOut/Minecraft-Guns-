@@ -774,6 +774,14 @@ public class VehicleEntity extends Entity {
     public static final String MERCENARY = "mercenary";
     private String faction = "";
 
+    /**
+     * What this vehicle's weapons do: the enemy's (mercenaries', a great power's) at the mercenaries' damage factor,
+     * like their guns; the players' in full.
+     */
+    public float enemyDamage() {
+        return foreign() ? de.modernarms.Config.MERCENARY_DAMAGE.get().floatValue() : 1f;
+    }
+
     /** Prefix of the side of a vehicle that belongs to one of the great powers ("nation:east"). */
     public static final String NATION = "nation:";
 
@@ -2795,6 +2803,7 @@ public class VehicleEntity extends Entity {
             Vec3 carry = type.aircraft ? motion : Vec3.ZERO;
             ShellEntity shell = new ShellEntity(sl, driver, w.shell, muzzle, dir.scale(w.velocity).add(carry));
             if (driver == null) shell.setOwner(this); // a base defence firing on its own
+            shell.setDamageScale(enemyDamage());
             if (lock != null) shell.lockOn(lock);
             sl.addFreshEntity(shell);
             float pitch = 0.95f + random.nextFloat() * 0.1f;
@@ -2939,7 +2948,7 @@ public class VehicleEntity extends Entity {
             return;
         }
         boolean coax = w == VehicleWeapon.COAX || w == VehicleWeapon.MINIGUN || w == VehicleWeapon.DOOR_GUN;
-        BulletEntity b = new BulletEntity(sl, driver, w.damage, w.armorPen, 1.5f, w.range, 0.25f);
+        BulletEntity b = new BulletEntity(sl, driver, w.damage * enemyDamage(), w.armorPen, 1.5f, w.range, 0.25f);
         if (driver == null) b.setOwner(this); // a base defence firing on its own
         b.setDiameter(coax ? 7.62f : 12.7f);
         if (w == VehicleWeapon.HMG) b.setSuppressive();
@@ -3036,7 +3045,7 @@ public class VehicleEntity extends Entity {
                 sl.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 12, 0.1, 0.1, 0.1, 0.4);
             }
         }
-        applyDamage(damageSources().explosion(shell, owner), kind.directDamage * f);
+        applyDamage(damageSources().explosion(shell, owner), kind.directDamage * f * shell.damageScale());
     }
 
     /**
@@ -3064,8 +3073,8 @@ public class VehicleEntity extends Entity {
 
     public float damageFactor(DamageSource source) {
         if (source instanceof de.modernarms.entity.BulletDamageSource b) return bulletFactor(b.armorPenetration());
-        if (source.is(DamageTypeTags.IS_EXPLOSION) && source.getDirectEntity() instanceof ShellEntity sh && lightOnHeavy(sh.kind()))
-            return explosionFactor() * LIGHT_ON_HEAVY;
+        if (source.is(DamageTypeTags.IS_EXPLOSION) && source.getDirectEntity() instanceof ShellEntity sh)
+            return explosionFactor() * sh.damageScale() * (lightOnHeavy(sh.kind()) ? LIGHT_ON_HEAVY : 1f);
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return explosionFactor();
         if (source.is(DamageTypeTags.IS_FIRE)) return type.tracked ? 0.1f : 0.3f;
         if (source.is(DamageTypeTags.IS_FALL)) return 1f;
