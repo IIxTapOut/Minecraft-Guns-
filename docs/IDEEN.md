@@ -240,6 +240,10 @@ Tage wechseln:
 * **Söldner-Fahrzeuge** kreisen vor dem Tor. Durchs Tor fahren sie nie, das könnte man bei „Extrem“ erlauben.
 * ✔ **Lagetisch-Menü** hat jetzt Reiter (Bauen, Lage mit Lageplan, Wache, Aufträge, Lager).
 * ✔ **Feldhandbuch:** mit Bildern (Werkbank, Fahrzeuge, Basis, Außenposten, Aufträge, Silo).
+* ✔ **Menü „Schwierigkeit & Spielregeln“** (Esc-Menü, Mods-Liste, frei belegbare Taste): Schwierigkeit oben, sechs
+  Seiten mit allen Regeln, neue Faktoren für Baukosten, Auftragslohn, Handelspreise und Spritverbrauch; im
+  Mehrspieler speichert nur ein Operator. Offen: eigene Schwierigkeiten unter einem Namen speichern, je Welt statt
+  für das ganze Spiel.
 
 ---
 

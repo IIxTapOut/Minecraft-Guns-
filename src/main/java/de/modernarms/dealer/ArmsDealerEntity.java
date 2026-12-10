@@ -98,12 +98,12 @@ public class ArmsDealerEntity extends AbstractVillager {
             VehicleType[] v = {VehicleType.LITTLE_BIRD, VehicleType.FENNEK, VehicleType.WIESEL, VehicleType.MRAP, VehicleType.PATROL_BOAT};
             VehicleType t = v[rnd.nextInt(v.length)];
             if (ModItems.VEHICLES.containsKey(t))
-                out.add(new MerchantOffer(new ItemCost(Items.EMERALD_BLOCK, 4 + rnd.nextInt(5)), new ItemStack(ModItems.VEHICLES.get(t).get()), 1, 0, 0f));
+                out.add(new MerchantOffer(new ItemCost(Items.EMERALD_BLOCK, de.modernarms.Config.price(4 + rnd.nextInt(5))), new ItemStack(ModItems.VEHICLES.get(t).get()), 1, 0, 0f));
         }
     }
 
     static MerchantOffer offer(int emeralds, ItemStack what, int uses) {
-        return new MerchantOffer(new ItemCost(Items.EMERALD, Math.min(64, emeralds)), what, uses, 0, 0.05f);
+        return new MerchantOffer(new ItemCost(Items.EMERALD, de.modernarms.Config.price(emeralds)), what, uses, 0, 0.05f);
     }
 
     static ItemStack gun(String id) {

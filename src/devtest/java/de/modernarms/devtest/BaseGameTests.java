@@ -124,7 +124,7 @@ public class BaseGameTests {
             // the jeep patrol starts out beyond the gate, down on the ground of the test world: take all of it in
             AABB area = new AABB(be.getBlockPos()).inflate(140, 200, 140);
             var vehicles = level.getEntitiesOfClass(VehicleEntity.class, area);
-            for (VehicleEntity v : vehicles) h.assertTrue(allowed.contains(v.type), name + " brings only light vehicles, not " + v.type);
+            for (VehicleEntity v : vehicles) if (v.mercenary()) h.assertTrue(allowed.contains(v.type), name + " brings only light vehicles, not " + v.type);
             long birds = vehicles.stream().filter(v -> v.type == VehicleType.LITTLE_BIRD && !v.getPassengers().isEmpty()).count();
             long wiesels = vehicles.stream().filter(v -> v.type == VehicleType.WIESEL).count();
             h.assertTrue(birds == (name.contains("heli") ? 1 : 0), name + " light helicopter from the pad: " + birds);

@@ -62,7 +62,8 @@ public class PolishGameTests {
             h.assertFalse(Config.applyPreset(), "nothing changed the second time (no saving round and round)");
             Config.PRESET.set(Config.Preset.RELAXED);
             Config.applyPreset();
-            h.assertTrue(Config.MERCENARY_DAMAGE.get() == 0.4 && Config.SOLDIER_LIMIT.get() == 12 && !Config.BLEEDING.get(), "relaxed");
+            h.assertTrue(Config.MERCENARY_DAMAGE.get() == 0.4 && Config.SOLDIER_LIMIT.get() == 12 && !Config.BLEEDING.get()
+                    && Config.BUILD_COST.get() == 0.75 && Config.MISSION_REWARD.get() == 1.25, "relaxed");
             Config.PRESET.set(Config.Preset.CUSTOM);
             Config.SOLDIER_LIMIT.set(9);
             h.assertFalse(Config.applyPreset(), "custom leaves it");
@@ -77,8 +78,10 @@ public class PolishGameTests {
             Config.RAID_CHANCE.set(0.04);
             Config.BASE_ATTACK_DAYS.set(3);
             Config.SUPPLY_DROP_DAYS.set(2);
-            Config.SOLDIER_DAMAGE.set(0.8);
+            Config.SOLDIER_DAMAGE.set(1.0);
             Config.COMMANDER_DAYS.set(4);
+            Config.BUILD_COST.set(1.0);
+            Config.MISSION_REWARD.set(1.0);
             Config.SPEC.save();
         }
         h.succeed();

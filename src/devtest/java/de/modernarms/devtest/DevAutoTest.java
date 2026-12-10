@@ -817,6 +817,51 @@ public final class DevAutoTest {
         });
     }
 
+    /** The difficulty menu: from the pause menu, its pages, a preset chosen, saved through the server. */
+    private static void settingsScenes() {
+        net.minecraft.nbt.CompoundTag[] old = new net.minecraft.nbt.CompoundTag[1];
+        step(60, mc -> {
+            old[0] = de.modernarms.settings.Settings.snapshot();
+            mc.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true));
+        });
+        step(15, mc -> shot(mc, "settings_pause"));
+        step(2, mc -> pressButton(mc, "Modern Arms"));
+        step(20, mc -> {
+            LOG.info("AUTOTEST settings: screen {}", mc.screen == null ? null : mc.screen.getClass().getSimpleName());
+            shot(mc, "settings_combat");
+        });
+        step(2, mc -> pressButton(mc, "Ressourcen"));
+        step(10, mc -> shot(mc, "settings_resources"));
+        step(2, mc -> pressButton(mc, "Gegner"));
+        step(10, mc -> shot(mc, "settings_enemies"));
+        step(2, mc -> pressButton(mc, "Entspannt"));
+        step(2, mc -> pressButton(mc, "Ressourcen"));
+        step(10, mc -> {
+            // the tooltip of the build cost slider
+            for (var c : mc.screen.children())
+                if (c instanceof net.minecraft.client.gui.components.AbstractSliderButton sl && sl.getMessage().getString().contains("0,75")) {
+                    double sx = (sl.getX() + 10) * mc.getWindow().getGuiScale(), sy = (sl.getY() + 6) * mc.getWindow().getGuiScale();
+                    org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), sx, sy);
+                    mc.mouseHandler.setIgnoreFirstMove();
+                }
+        });
+        step(15, mc -> shot(mc, "settings_relaxed"));
+        step(2, mc -> pressButton(mc, "Speichern"));
+        step(5, mc -> mc.setScreen(null));
+        step(15, mc -> {
+            var srv = mc.getSingleplayerServer();
+            LOG.info("AUTOTEST settings: saved preset={} buildCost={} mercDamage={} screen={}", de.modernarms.Config.PRESET.get(),
+                    de.modernarms.Config.BUILD_COST.get(), de.modernarms.Config.MERCENARY_DAMAGE.get(),
+                    mc.screen == null ? null : mc.screen.getClass().getSimpleName());
+            shot(mc, "settings_saved");
+            srv.execute(() -> de.modernarms.settings.Settings.apply(old[0]));
+        });
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
     private static void pressButton(net.minecraft.client.Minecraft mc, String label) {
         if (!press(mc.screen, label)) LOG.info("AUTOTEST config: no button {}", label);
     }
@@ -7901,6 +7946,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("config")) {
             configScenes();
+            return;
+        }
+        if (SCENE.equals("settings")) {
+            settingsScenes();
             return;
         }
         if (SCENE.equals("parachute")) {

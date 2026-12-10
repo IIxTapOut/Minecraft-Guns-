@@ -76,6 +76,7 @@ public final class ClientSetup {
         e.register(ModKeys.PRONE);
         e.register(ModKeys.MAP);
         e.register(ModKeys.RECORD);
+        e.register(ModKeys.SETTINGS);
     }
 
     @SubscribeEvent

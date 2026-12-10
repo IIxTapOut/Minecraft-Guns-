@@ -289,7 +289,7 @@ public final class Missions {
             if (!place(level, base.origin, m, villages, rnd)) continue;
             m.squad = type.minSquad + rnd.nextInt(type.maxSquad - type.minSquad + 1);
             double dist = Math.sqrt(m.target.distSqr(new BlockPos(base.origin.getX(), m.target.getY(), base.origin.getZ())));
-            m.emeralds = type.emeralds + m.squad + (int) (dist / 60);
+            m.emeralds = Math.max(1, (int) Math.round((type.emeralds + m.squad + (int) (dist / 60)) * de.modernarms.Config.MISSION_REWARD.get()));
             m.blueprint = type == Type.CAMP || rnd.nextFloat() < 0.35f;
             d.offers.add(m);
         }

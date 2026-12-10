@@ -44,7 +44,7 @@ public final class NationTrade implements Merchant {
     /** What a price comes to at this standing (relation 50: as listed, 100: three quarters). */
     public static int price(int listed, int relation) {
         double f = 1.25 - Mth.clamp(relation, Nations.ALLY, 100) / 200.0;
-        return Mth.clamp((int) Math.ceil(listed * f), 1, 64);
+        return Mth.clamp((int) Math.ceil(listed * f * de.modernarms.Config.TRADE_PRICES.get() - 1e-9), 1, 64);
     }
 
     /** The quartermaster's list for this nation at this standing. */

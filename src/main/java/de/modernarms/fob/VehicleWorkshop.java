@@ -155,7 +155,13 @@ public final class VehicleWorkshop {
                 Cost c = m.get(key);
                 m.put(key, new Cost(ing, c == null ? 1 : c.n() + 1));
             }
-            return new ArrayList<>(m.values());
+            List<Cost> out = new ArrayList<>();
+            double f = de.modernarms.Config.BUILD_COST.get();
+            for (Cost c : m.values()) {
+                int n = de.modernarms.Config.scaled(c.n(), f);
+                if (n > 0) out.add(new Cost(c.ingredient(), n));
+            }
+            return out;
         }
         return List.of();
     }

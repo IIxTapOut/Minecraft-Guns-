@@ -1962,9 +1962,42 @@ Empfehlung: Sodium (oder Embeddium), Lithium, FerriteCore, ModernFix und EntityC
   Die festen Stellungen schießen nie auf Spieler.
 
 ## Konfiguration
-Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms → Konfiguration**
-(deutsche Namen, Erklärung beim Darüberfahren mit der Maus). Oder direkt in der Datei
-`config/modernarms-common.toml`:
+
+### Menü „Schwierigkeit & Spielregeln“
+Im **Spielmenü (Esc)** gibt es unter den normalen Knöpfen **„Modern Arms: Schwierigkeit“** – dasselbe Menü öffnet
+**Mods → Modern Arms → Konfiguration** im Hauptmenü und, wenn du sie in der Steuerung belegst, die Taste
+„Schwierigkeit & Spielregeln“ (ab Werk ohne Taste).
+
+![Knopf im Spielmenü](docs/img/settings_pause.png) ![Seite Kampf](docs/img/settings_combat.png)
+
+* **Oben die Schwierigkeit:** *Entspannt*, *Normal*, *Schwer* oder *Eigene*. Ein Klick setzt alle Werte, die zur
+  Schwierigkeit gehören, sofort im Menü – sie stehen in **Gold**. Änderst du einen goldenen Wert von Hand, springt die
+  Schwierigkeit auf *Eigene*.
+* **Sechs Seiten** mit allen Spielregeln der Mod, je ein Schieberegler (Faktoren, Prozent, Tage, Minuten, Blöcke)
+  oder Schalter:
+  * **Kampf:** dein Schaden, Schaden der Gegner, Schaden deiner Soldaten, Kopftreffer, Blutungen, Geländeschaden, Glas,
+    Lärm und Hörweite, Flankieren
+  * **Gegner:** Söldner, Dorfüberfälle und ihre Wahrscheinlichkeit, Angriffe auf die Basis (Abstand, Stärke), neue
+    Lager, Kommandeure, Feindstellungen entdecken
+  * **Basis:** Soldaten pro Spieler, Verwundete, keine Monster, Verteidigung gegen Monster, Pioniere, Außenposten,
+    Aufklärung, Tagesablauf, Lautsprecher
+  * **Ressourcen:** **Baukosten** (Basis, Außenposten, Fahrzeugwerkstatt; 0 = kostenlos), **Lohn für Aufträge**,
+    **Handelspreise** (Waffenhändler, Quartiermeister), **Spritverbrauch** als Faktor, Sprit an/aus, unendlich
+    Munition, Diesel und Munition der Basis, Nachschub, Versorgungsabwürfe, Waffenlager, Waffenhändler
+  * **Nationen:** an/aus, Angriffe im Krieg (Abstand, Stärke), Hilfe von Verbündeten, Gefechte untereinander,
+    Wiederaufbau, Wachstum, Entfernung
+  * **Welt:** verbündete Dörfer, Ereignisse, Wetter, Wracks, Tiere, Leitfaden, Funksprüche
+* Neben jedem Wert setzt **↺** ihn auf den Standard zurück, **„Seite: Standard“** die ganze Seite; geänderte, noch
+  nicht gespeicherte Werte haben einen Punkt davor. Beim Darüberfahren erklärt ein Hinweis jeden Wert.
+* **„Anzeige …“** öffnet die vollständige Liste, auch mit den Einstellungen nur für deinen Bildschirm (Arme,
+  Wetter-Darstellung, Akustik).
+* **Speichern** schreibt alles in die Datei und gilt sofort. In einer Welt kommen die Werte vom Server: ändern darf sie
+  nur ein **Operator** oder der Besitzer der Einzelspielerwelt – alle anderen sehen sie nur.
+
+![Seite Gegner](docs/img/settings_enemies.png) ![Entspannt gewählt, Seite Ressourcen](docs/img/settings_relaxed.png)
+
+### Die Datei
+Alles im Menü steht auch in der Datei `config/modernarms-common.toml`:
 * `damageMultiplier`: globaler Schadensfaktor (Standard 1.0)
 * `headshots`: Kopftreffer an/aus
 * `bulletsBreakGlass`: Kugeln zerbrechen Glas
@@ -1992,8 +2025,13 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
   [preset] markierten Werte passend: Söldnerschaden (0,4 / 0,6 / 0,9), Dorfüberfälle (2 / 4 / 8 %), Tage zwischen
   Angriffen auf die Basis (5 / 3 / 2) und ihre Stärke (leicht / normal / schwer), Tage zwischen neuen Lagern
   (5 / 3 / 2), Tage zwischen Versorgungsabwürfen (1 / 2 / 3), Soldaten (12 / 8 / 6), Soldatenschaden
-  (1,2 / 1,0 / 0,8), Tage zwischen Kommandeuren (6 / 4 / 3) und Bluten (aus / an / an). `CUSTOM` (Standard) lässt alles, wie du es einzeln einstellst.
-  Wählbar auch im Einstellungsmenü der Mod.
+  (1,2 / 1,0 / 0,8), Tage zwischen Kommandeuren (6 / 4 / 3), Bluten (aus / an / an), Baukosten (0,75 / 1,0 / 1,25)
+  und Lohn für Aufträge (1,25 / 1,0 / 0,8). `CUSTOM` (Standard) lässt alles, wie du es einzeln einstellst.
+  Wählbar auch oben im Menü „Schwierigkeit & Spielregeln“.
+* `buildCostMultiplier`: Faktor für die Baukosten von Basis, Außenposten und Fahrzeugwerkstatt (Standard 1.0, 0 = kostenlos)
+* `missionRewardMultiplier`: Faktor für den Lohn der Aufträge (Standard 1.0)
+* `tradePriceMultiplier`: Faktor für die Preise des Waffenhändlers und der Quartiermeister der Nationen (Standard 1.0)
+* `fuelUseMultiplier`: Faktor für den Spritverbrauch der Fahrzeuge (Standard 1.0, 0 = kein Verbrauch)
 * `radioCalls`: Meldungen von Basis, Außenposten und Aufträgen als **Funkspruch** – mit „[Funk]“ davor und einem
   kurzen Funkton (dringend mit drei Pieptönen bei Angriffen und Verlusten) nur für dich (Standard an)
 * `newCamps` / `newCampDays`: neue Söldnerlager und wie viele Tage im Schnitt dazwischen liegen (Standard an, 3)

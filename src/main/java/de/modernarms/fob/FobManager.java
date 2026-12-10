@@ -893,7 +893,7 @@ public final class FobManager {
             boolean renew = st == 0 && renewable(plan, d, b);
             e.putBoolean("renew", renew);
             ListTag cost = new ListTag();
-            for (var c : (renew ? renewCost(b) : b.cost()).entrySet()) {
+            for (var c : (renew ? renewCost(b) : cost(b)).entrySet()) {
                 CompoundTag ct = new CompoundTag();
                 ct.putString("item", c.getKey());
                 ct.putInt("n", c.getValue());
@@ -940,10 +940,21 @@ public final class FobManager {
         return i < 0 ? id : id.substring(0, i);
     }
 
+    /** What a building costs now, with the build cost multiplier (empty if building is free). */
+    public static java.util.Map<String, Integer> cost(FobPlan.Building b) {
+        java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>();
+        double f = de.modernarms.Config.BUILD_COST.get();
+        for (var c : b.cost().entrySet()) {
+            int n = de.modernarms.Config.scaled(c.getValue(), f);
+            if (n > 0) m.put(c.getKey(), n);
+        }
+        return m;
+    }
+
     /** Putting a building up anew costs half of what it cost to build. */
     static java.util.Map<String, Integer> renewCost(FobPlan.Building b) {
         java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>();
-        for (var c : b.cost().entrySet()) m.put(c.getKey(), Math.max(1, (c.getValue() + 1) / 2));
+        for (var c : cost(b).entrySet()) m.put(c.getKey(), Math.max(1, (c.getValue() + 1) / 2));
         return m;
     }
 
@@ -1117,7 +1128,7 @@ public final class FobManager {
             return;
         }
         if (state(d, b) != 1) return;
-        if (!pay(p, b.cost())) return;
+        if (!pay(p, cost(b))) return;
         if (!b.level().isEmpty() && !d.levelled.contains(b.level())) startLevelling(level, p, b.id(), b.level());
         else startBuilding(level, p, b.id());
         level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);

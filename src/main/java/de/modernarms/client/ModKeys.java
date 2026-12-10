@@ -51,6 +51,10 @@ public final class ModKeys {
     public static final KeyMapping PRONE = new KeyMapping("key.modernarms.prone", Context.ON_FOOT,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
 
+    /** The difficulty and settings menu (no key by default: it is also in the pause menu). */
+    public static final KeyMapping SETTINGS = new KeyMapping("key.modernarms.settings", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
+
     /** Keys that share a key between walking about and riding in a vehicle. */
     public enum Context implements IKeyConflictContext {
         ON_FOOT {

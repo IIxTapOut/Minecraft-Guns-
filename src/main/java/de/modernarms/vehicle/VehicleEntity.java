@@ -1912,7 +1912,7 @@ public class VehicleEntity extends Entity {
             float load = (float) Mth.clamp(smoothSpeed / maxSpeed(), 0, 1.3);
             if (type.fixedWing) load = 0.25f + 0.75f * throttle;
             else if (type.aircraft) load = 0.4f + 0.6f * load; // hovering takes power too
-            setFuel(getFuel() - type.idleFuel - fuelUse() * load);
+            setFuel(getFuel() - (type.idleFuel + fuelUse() * load) * de.modernarms.Config.FUEL_USE.get().floatValue());
         }
         if (type.aircraft) tickAircraft();
         if (type.tiltrotor) {

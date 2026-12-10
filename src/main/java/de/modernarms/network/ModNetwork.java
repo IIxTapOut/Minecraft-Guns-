@@ -59,6 +59,14 @@ public final class ModNetwork {
             if (ctx.player() instanceof ServerPlayer sp) de.modernarms.nation.Diplomacy.handle(sp, p);
         });
         r.playToClient(NationPayloads.View.TYPE, NationPayloads.View.CODEC, (p, ctx) -> de.modernarms.client.DiplomacyScreen.view(p));
+        r.playToServer(de.modernarms.settings.Settings.Request.TYPE, de.modernarms.settings.Settings.Request.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) de.modernarms.settings.Settings.requested(sp);
+        });
+        r.playToServer(de.modernarms.settings.Settings.Save.TYPE, de.modernarms.settings.Settings.Save.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) de.modernarms.settings.Settings.saved(sp, p.values());
+        });
+        r.playToClient(de.modernarms.settings.Settings.View.TYPE, de.modernarms.settings.Settings.View.CODEC,
+                (p, ctx) -> de.modernarms.client.SettingsScreen.view(p));
         r.playToServer(MapPayloads.Request.TYPE, MapPayloads.Request.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) MapPayloads.Request.handle(sp, p);
         });

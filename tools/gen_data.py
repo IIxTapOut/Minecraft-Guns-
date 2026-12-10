@@ -1699,7 +1699,7 @@ for key, de, en, tip in [
     ('outposts', 'Außenposten', 'Outposts', 'Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.'),
     ('outpostSupply', 'Nachschub der Außenposten', 'Outpost supply runs', 'Außenposten schicken alle 5 Minuten Diesel und Munition zur Basis.'),
     ('difficultyPreset', 'Schwierigkeit (Voreinstellung)', 'Difficulty preset',
-     'RELAXED (entspannt), NORMAL oder HARD (hart) setzt Söldnerschaden, Dorfüberfälle, Angriffe auf die Basis, neue Lager, Versorgungsabwürfe und Soldaten auf passende Werte. CUSTOM lässt alles, wie du es einstellst.'),
+     'RELAXED (entspannt), NORMAL oder HARD (hart) setzt Söldnerschaden, Dorfüberfälle, Angriffe auf die Basis, neue Lager, Versorgungsabwürfe, Soldaten, Baukosten und Auftragslohn auf passende Werte. CUSTOM lässt alles, wie du es einstellst.'),
     ('radioCalls', 'Funksprüche', 'Radio calls', 'Meldungen von Basis, Außenposten und Aufträgen kommen als Funkspruch mit kurzem Funkton.'),
     ('newCamps', 'Neue Söldnerlager', 'New mercenary camps', 'Söldner errichten langsam neue Lager draußen im Land, abseits von Basis und Außenposten (sie greifen von dort nicht an).'),
     ('newCampDays', 'Tage zwischen neuen Lagern', 'Days between new camps', 'Wie viele Spieltage im Schnitt zwischen zwei neuen Söldnerlagern liegen.'),
@@ -1746,6 +1746,11 @@ for key, de, en, tip in [
     ('nationBattles', 'Gefechte der Mächte', 'Battles of the powers', 'Verfeindete Mächte greifen einander an, wenn ein Spieler in der Nähe ist – von weiter weg hört man es.'),
     ('dealer', 'Waffenhändler', 'Arms dealer', 'Ein fahrender Waffenhändler kommt ab und zu ans Haupttor der Basis – mit Ware, die man nicht bauen kann.'),
     ('dealerDays', 'Tage zwischen Besuchen', 'Days between visits', 'Ungefähr so viele Tage liegen zwischen zwei Besuchen des Waffenhändlers.'),
+    ('buildCostMultiplier', 'Baukosten', 'Building costs',
+     'Faktor für die Kosten der Gebäude im Stützpunkt, der Außenposten und der Fahrzeugwerkstatt (0 = kostenlos, Standard 1,0).'),
+    ('fuelUseMultiplier', 'Spritverbrauch (Faktor)', 'Fuel use', 'Faktor, wie viel Sprit Fahrzeuge verbrauchen (0 = keiner, Standard 1,0).'),
+    ('missionRewardMultiplier', 'Lohn für Aufträge', 'Mission pay', 'Faktor für die Smaragde, die Aufträge einbringen (Standard 1,0).'),
+    ('tradePriceMultiplier', 'Handelspreise', 'Trade prices', 'Faktor für die Preise des Waffenhändlers und der Quartiermeister der Nationen (Standard 1,0).'),
     ('armsMode', 'Arme in der Ego-Ansicht', 'First person arms',
      'ALWAYS = beide Arme halten immer die Waffe, HIDE_WHEN_AIMING = beim Zielen nur die Waffe (im Spiel mit K umschalten).'),
 ]:
@@ -1767,6 +1772,65 @@ for code in ('de_de', 'en_us'):
             L[k] = de
         elif en is not None:
             L[k] = en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- difficulty and settings menu (pause menu, mods list)
+SETTINGS_LANG = {
+    'screen.modernarms.settings': ('Schwierigkeit & Spielregeln', 'Difficulty & game rules'),
+    'screen.modernarms.settings.open': ('Modern Arms: Schwierigkeit', 'Modern Arms: Difficulty'),
+    'screen.modernarms.settings.open.tip': ('Schaden, Gegner, Basis, Ressourcen, Nationen und Welt einstellen',
+                                            'Set damage, enemies, base, resources, nations and the world'),
+    'screen.modernarms.settings.difficulty': ('Schwierigkeit:', 'Difficulty:'),
+    'screen.modernarms.settings.preset.relaxed': ('Entspannt', 'Relaxed'),
+    'screen.modernarms.settings.preset.normal': ('Normal', 'Normal'),
+    'screen.modernarms.settings.preset.hard': ('Schwer', 'Hard'),
+    'screen.modernarms.settings.preset.custom': ('Eigene', 'Own'),
+    'screen.modernarms.settings.preset.relaxed.tip': (
+        'Gegner treffen schwächer (×0,4), seltener Angriffe und Überfälle, mehr Soldaten, mehr Abwürfe, keine Blutungen, '
+        'Bauen 25 % billiger, Aufträge zahlen 25 % mehr.',
+        'Enemies hit softer (×0.4), fewer attacks and raids, more soldiers, more airdrops, no bleeding, '
+        'building 25 % cheaper, missions pay 25 % more.'),
+    'screen.modernarms.settings.preset.normal.tip': ('Die Standardwerte der Mod.', "The mod's default values."),
+    'screen.modernarms.settings.preset.hard.tip': (
+        'Gegner treffen härter (×0,9), häufiger und stärkere Angriffe, weniger Soldaten, seltener Abwürfe, '
+        'Bauen 25 % teurer, Aufträge zahlen 20 % weniger.',
+        'Enemies hit harder (×0.9), more frequent and heavier attacks, fewer soldiers, rarer airdrops, '
+        'building 25 % dearer, missions pay 20 % less.'),
+    'screen.modernarms.settings.preset.custom.tip': ('Alle Werte so, wie du sie unten einstellst.', 'Every value as you set it below.'),
+    'screen.modernarms.settings.tab.combat': ('Kampf', 'Combat'),
+    'screen.modernarms.settings.tab.enemies': ('Gegner', 'Enemies'),
+    'screen.modernarms.settings.tab.base': ('Basis', 'Base'),
+    'screen.modernarms.settings.tab.resources': ('Ressourcen', 'Resources'),
+    'screen.modernarms.settings.tab.nations': ('Nationen', 'Nations'),
+    'screen.modernarms.settings.tab.world': ('Welt', 'World'),
+    'screen.modernarms.settings.defaults': ('Seite: Standard', 'Page: defaults'),
+    'screen.modernarms.settings.defaults.tip': ('Setzt alle Werte dieser Seite auf den Standard zurück.', 'Puts every value on this page back to its default.'),
+    'screen.modernarms.settings.more': ('Anzeige …', 'Display …'),
+    'screen.modernarms.settings.more.tip': ('Alle Einstellungen der Mod als Liste, auch die der Anzeige (Arme, Wetter, Akustik).',
+                                            "All the mod's settings as a list, including display (arms, weather, acoustics)."),
+    'screen.modernarms.settings.save': ('Speichern', 'Save'),
+    'screen.modernarms.settings.reset_one': ('Standard: %s', 'Default: %s'),
+    'screen.modernarms.settings.from_preset': ('Wird von der Schwierigkeit gesetzt.', 'Set by the difficulty.'),
+    'screen.modernarms.settings.loading': ('Einstellungen werden vom Server geholt …', 'Fetching the settings from the server …'),
+    'screen.modernarms.settings.read_only': ('Nur Operatoren können die Einstellungen ändern.', 'Only operators can change the settings.'),
+    'screen.modernarms.settings.hint_preset': ('Gold: setzt die Schwierigkeit – änderst du es, wird sie „Eigene“.',
+                                               'Gold: set by the difficulty – change it and the difficulty becomes "Own".'),
+    'screen.modernarms.settings.hint_custom': ('Eigene Schwierigkeit: alle Werte so, wie du sie einstellst.',
+                                               'Own difficulty: every value as you set it.'),
+    'screen.modernarms.settings.days': ('%s Tage', '%s days'),
+    'screen.modernarms.settings.minutes': ('%s Min.', '%s min'),
+    'screen.modernarms.settings.blocks': ('%s Blöcke', '%s blocks'),
+    'screen.modernarms.settings.men': ('%s Mann', '%s men'),
+    'message.modernarms.settings.saved': ('Einstellungen gespeichert (%s geändert).', 'Settings saved (%s changed).'),
+    'message.modernarms.settings.no_permission': ('Nur Operatoren können die Einstellungen ändern.', 'Only operators can change the settings.'),
+    'key.modernarms.settings': ('Schwierigkeit & Spielregeln', 'Difficulty & game rules'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in SETTINGS_LANG.items():
+        L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)
 
 # ---------------------------------------------------------------- soldier AI: wounded, rescue, flanking
@@ -1827,6 +1891,7 @@ MANUAL_IMAGES = {
     'bases': [(1, 'base_heli')],
     'fob': [(1, 'fob_def_mg'), (6, 'outpost_air'), (10, 'missions'), (14, 'silo_liftoff')],
     'nations': [(1, 'nation_west'), (3, 'diplomacy'), (5, 'nation_soldiers'), (7, 'nation_vehicles_east'), (8, 'nation_motor_pool'), (10, 'nation_siege'), (12, 'nation_trade')],
+    'tips': [(11, 'settings_relaxed')],
     'field': [(2, 'depth_record'), (4, 'depth_commander'), (7, 'depth_night'), (9, 'field_meal'), (11, 'field_crash'), (12, 'field_wreck'), (14, 'ruin_radar'), (15, 'dealer'), (16, 'base_deco')],
 }
 
@@ -2356,7 +2421,10 @@ MANUAL = {
         '• Leer im Feindfahrzeug? Rein damit – du erbeutest es.\n'
         '• Ein Pionier hinter den Panzern hält sie im Gefecht.\n'
         '• Den Funker mit Abstand zum Ziel aufstellen: Er ruft nie Feuer auf die eigenen Leute.\n'
-        '• Nachts: Nachtsicht an, Waffenlicht aus.',
+        '• Nachts: Nachtsicht an, Waffenlicht aus.\n'
+        '• Zu schwer oder zu leicht? Esc → „Modern Arms: Schwierigkeit“: oben Entspannt, Normal oder Schwer, darunter sechs Seiten '
+        'mit allen Regeln – Schaden, Gegner, Basis, Ressourcen (Baukosten, Lohn, Preise, Sprit), Nationen, Welt. Goldene Werte setzt '
+        'die Schwierigkeit. Speichern gilt sofort; auf einem Server darf das nur ein Operator.',
         '• Crouching and short bursts beat spraying from the hip – lying flat is best of all.\n'
         '• Under fire (dark screen edges) your aim shakes: go prone or find cover.\n'
         '• Crossing open ground? Throw smoke first – nobody sees you through it.\n'
@@ -2366,7 +2434,10 @@ MANUAL = {
         '• Enemy vehicle empty? Get in – you capture it.\n'
         '• An engineer behind the tanks keeps them in the fight.\n'
         '• Keep the radio operator well away from the target: he never calls fire on his own side.\n'
-        '• At night: night vision on, weapon light off.'),
+        '• At night: night vision on, weapon light off.\n'
+        '• Too hard or too easy? Esc → "Modern Arms: Difficulty": Relaxed, Normal or Hard at the top, below it six pages with '
+        'every rule – damage, enemies, base, resources (building costs, pay, prices, fuel), nations, world. Gold values are set by '
+        'the difficulty. Saving takes effect at once; on a server only an operator may do it.'),
 }
 for code in ('de_de', 'en_us'):
     path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')

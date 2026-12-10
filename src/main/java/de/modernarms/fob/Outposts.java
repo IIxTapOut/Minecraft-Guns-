@@ -389,9 +389,19 @@ public final class Outposts {
         }
         PREVIEWS.put(p.getUUID(), new Preview(origin, rot, baseY, ground, water, hi - lo, level.getGameTime() + PREVIEW_TICKS));
         List<Component> cost = new ArrayList<>();
-        COST.forEach((id, n) -> cost.add(Component.literal(n + "× ").append(item(id).getDescription())));
+        cost().forEach((id, n) -> cost.add(Component.literal(n + "× ").append(item(id).getDescription())));
         p.displayClientMessage(Component.translatable("message.modernarms.outpost.surveyed", baseY, hi - lo, Math.round(water * 100),
                 joined(cost)).withStyle(water > MAX_WATER ? ChatFormatting.RED : ChatFormatting.GOLD), false);
+    }
+
+    /** The cost as it is now, with the build cost multiplier. */
+    public static Map<String, Integer> cost() {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        COST.forEach((id, n) -> {
+            int k = de.modernarms.Config.scaled(n, de.modernarms.Config.BUILD_COST.get());
+            if (k > 0) m.put(id, k);
+        });
+        return m;
     }
 
     private static Item item(String id) {
@@ -409,7 +419,7 @@ public final class Outposts {
 
     private static List<Component> missing(ServerPlayer p) {
         List<Component> out = new ArrayList<>();
-        COST.forEach((id, n) -> {
+        cost().forEach((id, n) -> {
             Item it = item(id);
             int have = p.getInventory().countItem(it);
             if (have < n) out.add(Component.literal((n - have) + "× ").append(it.getDescription()));
@@ -418,7 +428,7 @@ public final class Outposts {
     }
 
     private static void pay(ServerPlayer p) {
-        COST.forEach((id, n) -> {
+        cost().forEach((id, n) -> {
             Item it = item(id);
             int left = n;
             for (ItemStack st : p.getInventory().items) {

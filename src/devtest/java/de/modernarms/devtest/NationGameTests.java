@@ -584,8 +584,9 @@ public class NationGameTests {
             // a day's offers with a camp among them (it can always be placed)
             for (int i = 0; i < 30 && d.offers.stream().noneMatch(m -> m.type == de.modernarms.fob.Missions.Type.CAMP); i++)
                 de.modernarms.fob.Missions.refresh(l, true);
+            d.active = null;
             int i = de.modernarms.fob.Missions.patronOffer(l, Nation.EAST);
-            h.assertTrue(i >= 0, "the ally has a mission");
+            h.assertTrue(i >= 0, "the ally has a mission: " + d.offers.stream().map(m -> m.type + "/" + m.patron).toList());
             var m = de.modernarms.fob.Missions.offer(l, i);
             h.assertTrue("east".equals(m.patron) && de.modernarms.fob.Missions.PATRON_TYPES.contains(m.type), "for the ally: " + m.type);
             h.assertTrue(de.modernarms.fob.Missions.patronOffer(l, Nation.EAST) == i, "the same one when asked again");

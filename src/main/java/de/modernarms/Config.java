@@ -10,7 +10,7 @@ public final class Config {
 
     public static final ModConfigSpec.EnumValue<Preset> PRESET = BUILDER
             .comment("Difficulty preset: RELAXED, NORMAL or HARD set the values marked [preset] (mercenary damage, raids, base attacks,",
-                    "new camps, airdrops, soldiers); CUSTOM leaves them as they are set below")
+                    "new camps, airdrops, soldiers, building costs, mission pay); CUSTOM leaves them as they are set below")
             .defineEnum("difficultyPreset", Preset.CUSTOM);
 
     public static final ModConfigSpec.DoubleValue DAMAGE_MULTIPLIER = BUILDER
@@ -208,6 +208,19 @@ public final class Config {
             .comment("Soldiers and mercenaries work round the flank of an enemy that holds out behind cover")
             .define("flanking", true);
 
+    public static final ModConfigSpec.DoubleValue BUILD_COST = BUILDER
+            .comment("[preset] " + "Multiplier for what buildings of the base, outposts and the vehicle workshop cost (0 = free)")
+            .defineInRange("buildCostMultiplier", 1.0, 0.0, 4.0);
+    public static final ModConfigSpec.DoubleValue FUEL_USE = BUILDER
+            .comment("Multiplier for how much fuel vehicles burn")
+            .defineInRange("fuelUseMultiplier", 1.0, 0.0, 4.0);
+    public static final ModConfigSpec.DoubleValue MISSION_REWARD = BUILDER
+            .comment("[preset] " + "Multiplier for the emeralds missions pay")
+            .defineInRange("missionRewardMultiplier", 1.0, 0.25, 4.0);
+    public static final ModConfigSpec.DoubleValue TRADE_PRICES = BUILDER
+            .comment("Multiplier for the prices of the arms dealer and the nations' traders")
+            .defineInRange("tradePriceMultiplier", 1.0, 0.25, 4.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     /**
@@ -217,21 +230,52 @@ public final class Config {
     public static boolean applyPreset() {
         Preset p = PRESET.get();
         if (p == Preset.CUSTOM) return false;
-        boolean relaxed = p == Preset.RELAXED, hard = p == Preset.HARD;
         boolean changed = false;
-        changed |= set(MERCENARY_DAMAGE, relaxed ? 0.4 : hard ? 0.9 : 0.6);
-        changed |= set(RAID_CHANCE, relaxed ? 0.02 : hard ? 0.08 : 0.04);
-        changed |= set(BASE_ATTACK_DAYS, relaxed ? 5 : hard ? 2 : 3);
-        changed |= set(BASE_ATTACK_STRENGTH, relaxed ? de.modernarms.fob.FobAttacks.Intensity.LIGHT
-                : hard ? de.modernarms.fob.FobAttacks.Intensity.HEAVY : de.modernarms.fob.FobAttacks.Intensity.NORMAL);
-        changed |= set(NEW_CAMP_DAYS, relaxed ? 5 : hard ? 2 : 3);
-        changed |= set(COMMANDER_DAYS, relaxed ? 6 : hard ? 3 : 4);
-        changed |= set(SUPPLY_DROP_DAYS, relaxed ? 1 : hard ? 3 : 2);
-        changed |= set(SOLDIER_LIMIT, relaxed ? 12 : hard ? 6 : 8);
-        changed |= set(SOLDIER_DAMAGE, relaxed ? 1.2 : hard ? 0.8 : 1.0);
-        changed |= set(BLEEDING, !relaxed);
+        for (var e : presetValues(p).entrySet()) changed |= setRaw(e.getKey(), e.getValue());
         if (changed) SPEC.save();
         return changed;
+    }
+
+    /** What a preset sets, value by value (empty for CUSTOM); the settings menu shows it before it is saved. */
+    public static java.util.Map<ModConfigSpec.ConfigValue<?>, Object> presetValues(Preset p) {
+        java.util.Map<ModConfigSpec.ConfigValue<?>, Object> m = new java.util.LinkedHashMap<>();
+        if (p == Preset.CUSTOM) return m;
+        boolean relaxed = p == Preset.RELAXED, hard = p == Preset.HARD;
+        m.put(MERCENARY_DAMAGE, relaxed ? 0.4 : hard ? 0.9 : 0.6);
+        m.put(RAID_CHANCE, relaxed ? 0.02 : hard ? 0.08 : 0.04);
+        m.put(BASE_ATTACK_DAYS, relaxed ? 5 : hard ? 2 : 3);
+        m.put(BASE_ATTACK_STRENGTH, relaxed ? de.modernarms.fob.FobAttacks.Intensity.LIGHT
+                : hard ? de.modernarms.fob.FobAttacks.Intensity.HEAVY : de.modernarms.fob.FobAttacks.Intensity.NORMAL);
+        m.put(NEW_CAMP_DAYS, relaxed ? 5 : hard ? 2 : 3);
+        m.put(COMMANDER_DAYS, relaxed ? 6 : hard ? 3 : 4);
+        m.put(SUPPLY_DROP_DAYS, relaxed ? 1 : hard ? 3 : 2);
+        m.put(SOLDIER_LIMIT, relaxed ? 12 : hard ? 6 : 8);
+        m.put(SOLDIER_DAMAGE, relaxed ? 1.2 : hard ? 0.8 : 1.0);
+        m.put(BLEEDING, !relaxed);
+        m.put(BUILD_COST, relaxed ? 0.75 : hard ? 1.25 : 1.0);
+        m.put(MISSION_REWARD, relaxed ? 1.25 : hard ? 0.8 : 1.0);
+        return m;
+    }
+
+    /** Whether the preset sets this value. */
+    public static boolean inPreset(ModConfigSpec.ConfigValue<?> v) {
+        return presetValues(Preset.NORMAL).containsKey(v);
+    }
+
+    /** A whole number of something scaled by a multiplier: rounded up, 0 only for a multiplier of 0. */
+    public static int scaled(int n, double factor) {
+        if (factor <= 0 || n <= 0) return 0;
+        return Math.max(1, (int) Math.ceil(n * factor - 1e-9));
+    }
+
+    /** A price scaled by the trade multiplier, 1..64. */
+    public static int price(int emeralds) {
+        return Math.max(1, Math.min(64, (int) Math.round(emeralds * TRADE_PRICES.get())));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean setRaw(ModConfigSpec.ConfigValue<?> v, Object to) {
+        return set((ModConfigSpec.ConfigValue<Object>) v, to);
     }
 
     private static <T> boolean set(ModConfigSpec.ConfigValue<T> v, T to) {
