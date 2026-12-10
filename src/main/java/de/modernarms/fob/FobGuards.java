@@ -252,7 +252,7 @@ public final class FobGuards {
     static boolean hostile(Entity e) {
         if (!e.isAlive()) return false;
         if (e instanceof VehicleEntity v) return v.hostile() && (v.enemyCrewAboard() || v.getControllingPassenger() != null);
-        return e instanceof Enemy && !(e instanceof SoldierEntity);
+        return e instanceof Enemy && !(e instanceof SoldierEntity) || de.modernarms.nation.NationHostility.enemy(e);
     }
 
     private static void tell(ServerLevel level, SoldierEntity guard, String key, ChatFormatting color) {

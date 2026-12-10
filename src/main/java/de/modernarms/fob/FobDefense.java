@@ -111,6 +111,7 @@ public final class FobDefense {
     public static boolean enemy(@Nullable Entity e) {
         if (e instanceof PartEntity<?> p) e = p.getParent();
         if (e instanceof MercenaryEntity m) return m.isAlive();
+        if (de.modernarms.nation.NationHostility.enemy(e)) return true;
         if (e instanceof VehicleEntity v) return !v.type.defense && (v.hostile() || v.enemyCrewAboard());
         return false;
     }
@@ -292,7 +293,7 @@ public final class FobDefense {
                     || beast && ShellEntity.airTarget(e) && e instanceof LivingEntity le && le.getMaxHealth() >= BIG_MONSTER;
             case AT -> war && e instanceof VehicleEntity t && enemy(t) && !(t.type.aircraft && !t.landed())
                     || beast && !ShellEntity.airTarget(e) && e instanceof LivingEntity le && le.getMaxHealth() >= BIG_MONSTER;
-            case MG -> war && e instanceof MercenaryEntity m && m.isAlive()
+            case MG -> war && (e instanceof MercenaryEntity || de.modernarms.nation.NationHostility.enemy(e)) && e instanceof LivingEntity m && m.isAlive()
                     && !(m.getVehicle() instanceof VehicleEntity mv && mv.enclosed(m))
                     || war && e instanceof VehicleEntity t && enemy(t) && t.armorClass() < 0.5f
                     || beast;

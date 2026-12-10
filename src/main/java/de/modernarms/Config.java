@@ -144,6 +144,15 @@ public final class Config {
     public static final ModConfigSpec.IntValue DEALER_DAYS = BUILDER
             .comment("Days between two visits of the arms dealer (about)")
             .defineInRange("dealerDays", 4, 1, 30);
+    public static final ModConfigSpec.BooleanValue NATIONS = BUILDER
+            .comment("The three great powers (Western Alliance, Eastern Bloc, People's Republic): big bases that grow, relations, wars among themselves")
+            .define("nations", true);
+    public static final ModConfigSpec.IntValue NATION_DISTANCE = BUILDER
+            .comment("How far from the world spawn the bases of the nations stand (blocks)")
+            .defineInRange("nationDistance", 1500, 400, 6000);
+    public static final ModConfigSpec.IntValue NATION_GROWTH_DAYS = BUILDER
+            .comment("Days between two building stages of a nation's base (it has eight)")
+            .defineInRange("nationGrowthDays", 2, 1, 30);
     public static final ModConfigSpec.BooleanValue GUIDE = BUILDER
             .comment("The beginner's guide: ten short goals with small rewards, shown in a corner of the screen")
             .define("guide", true);

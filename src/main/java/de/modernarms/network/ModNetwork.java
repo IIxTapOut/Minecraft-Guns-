@@ -55,6 +55,10 @@ public final class ModNetwork {
         r.playToServer(DroneInputPayload.TYPE, DroneInputPayload.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) DroneInputPayload.handle(sp, p);
         });
+        r.playToServer(NationPayloads.Act.TYPE, NationPayloads.Act.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) de.modernarms.nation.Diplomacy.handle(sp, p);
+        });
+        r.playToClient(NationPayloads.View.TYPE, NationPayloads.View.CODEC, (p, ctx) -> de.modernarms.client.DiplomacyScreen.view(p));
         r.playToServer(MapPayloads.Request.TYPE, MapPayloads.Request.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) MapPayloads.Request.handle(sp, p);
         });

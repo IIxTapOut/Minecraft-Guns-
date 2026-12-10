@@ -46,7 +46,9 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
         /** The search area of a weapons cache (from a note); something happening out in the land; a wreck on the sea bed. */
         CACHE_AREA, EVENT, WRECK,
         /** An abandoned military installation, and one whose vault has been opened. */
-        RUIN, RUIN_EXPLORED;
+        RUIN, RUIN_EXPLORED,
+        /** The base of a great power (its nation in the label: "map.modernarms.nation_base_ID|"). */
+        NATION_BASE;
 
         /** A place one can go to (the map snaps its target onto it). */
         public boolean site() {

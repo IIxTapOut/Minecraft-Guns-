@@ -1040,6 +1040,59 @@ gezeichnet mit `cd tools && python3 draw_outpost_plan.py` aus denselben Koordina
   ![Spuren im Sand](docs/img/field_tracks.png) ![Vögel fliegen auf](docs/img/field_birds.png)
   ![Wrack unter Wasser](docs/img/field_wreck.png) ![Karte: Suchgebiet, Ereignis, Wrack](docs/img/field_map.png)
 
+## Nationen (Großmächte)
+Neben den Söldnern gibt es drei **Großmächte** – die **Westallianz**, den **Ostblock** und die **Volksrepublik**. Keine ist
+von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie streiten auch untereinander.
+
+* **Eine große Basis pro Nation:** etwa `nationDistance` (Standard 1500) Blöcke vom Weltspawn, jede in einer anderen
+  Richtung, auf dem flachsten trockenen Gelände in der Nähe, das Tor zum Spawn hin. Gebaut wird **nach demselben Plan wie
+  deine eigene Basis** (Kern und Fahrzeugpark), nur in den Farben der Nation:
+  * Westallianz: helle Betonbauten, sandfarbene Hesco-Wälle
+  * Ostblock: Plattenbauten aus Stein mit grünen Bändern, Eisengitter
+  * Volksrepublik: weißer Beton mit roten Akzenten
+  Funktionsblöcke deiner Basis (Lagetisch, Terminals, Zapfsäulen, Tore, Sirenen …) sind dort nur Attrappen.
+* **Sie wachsen:** Alle `nationGrowthDays` (Standard 2) Tage kommt eine Stufe dazu, acht gibt es:
+  1. Zaun und Hauptquartier
+  2. Kaserne
+  3. Fahrzeughalle und MG-Stellungen
+  4. Hubschrauberlandeplätze und Lazarett
+  5. Depot, Munitionslager und Strom
+  6. Mauern und Panzerabwehr
+  7. zweite Kaserne und große Fahrzeughalle
+  8. Fahrzeugpark, Luftabwehr und Flankenschutz
+  Gebaut wird nach der Uhr, auch wenn niemand hinsieht. Die Blöcke entstehen aber erst, wenn ein Spieler auf etwa 300 Blöcke
+  herankommt. Dann wird das Gelände eingeebnet und alles bisher Gebaute in ein, zwei Minuten aufgeholt. Ferne Basen kosten
+  also nichts.
+* **Besatzung:** Mit jeder Stufe kommen Soldaten dazu (4 bis 18). Sie tragen eigene **Uniformen** und eigene **Waffen**:
+  * Westallianz: Multicam, M4, SCAR, G36, M249, M110
+  * Ostblock: grünes Digitalmuster, AK-74, AK-47, PKM, SVD
+  * Volksrepublik: blaugrünes Digitalmuster, AUG, RPK, P90
+  Sie bleiben bei ihrer Basis. Söldner bekämpfen sie überall, Soldaten verfeindeter Nationen ebenso. **Dich und deine
+  Soldaten** greifen sie **nur im Krieg** an – oder wenn du zuerst schießt.
+* **Beziehung:** Jede Nation steht zwischen −100 und 100 zu euch Spielern: bis −50 **Krieg**, ab 50 **Bündnis**,
+  dazwischen **neutral**. Im Krieg zählen ihre Soldaten als Feinde für deine Soldaten, Basisgeschütze und Claymores
+  und für die Karte. Wer einen Soldaten tötet, mit dessen Nation er nicht im Krieg ist, verärgert sie stark (−20). Ihre
+  Feinde freut das (+3). Mit der Zeit kühlen die Gefühle ab. Ist eine Nation mit deinem Verbündeten im Krieg, mag sie
+  dich jeden Tag ein wenig weniger.
+* **Diplomatie am Funktisch:** Rechtsklick öffnet die Verbindung zu allen drei Mächten. Zu sehen sind Flagge, Beziehung
+  (Balken), Lage und Ausbaustufe der Basis und mit wem die Nation im Krieg ist. Möglich sind:
+  * **Geschenk** (16 Smaragde, +12)
+  * **Bündnis** anbieten (32 Smaragde, ab 30)
+  * **Frieden** anbieten (40 Smaragde, nicht wenn sie dich zu sehr hassen)
+  * Bündnis **kündigen**
+  * **Krieg erklären** (wird zweimal gefragt)
+* **Kriege untereinander:** Alle paar Tage brechen Kriege zwischen den Mächten aus oder enden. Der Funk meldet es.
+* **Karte:** Eine Basis erscheint auf der Militärkarte, sobald du sie gesichtet hast. Die Basis eines Verbündeten
+  zeigt die Karte von Anfang an.
+* Abschaltbar: `nations`; Entfernung `nationDistance`, Tempo `nationGrowthDays`.
+* **Noch in Arbeit:** eigene Fahrzeuge je Nation (leichter und schwerer Hubschrauber, leichter und schwerer Panzer,
+  Geländewagen), Angriffe im Krieg, Gefechte der Mächte untereinander, Handel mit Verbündeten.
+
+  ![Basis der Westallianz](docs/img/nation_west.png) ![Basis des Ostblocks](docs/img/nation_east.png)
+  ![Basis der Volksrepublik](docs/img/nation_peoples.png) ![Tor der Westallianz](docs/img/nation_west_gate.png)
+  ![Tor des Ostblocks](docs/img/nation_east_gate.png) ![Tor der Volksrepublik](docs/img/nation_peoples_gate.png)
+  ![Diplomatie am Funktisch](docs/img/diplomacy.png) ![Basis auf der Karte](docs/img/nation_map.png)
+
 ## Verlassene Anlagen, Waffenhändler, Einrichtung
 * **Verlassene Militäranlagen** sind selten über die Welt verteilt (etwa eine pro 1000 × 1000 Blöcke, nie neben einem
   Dorf) – drei Arten, alle verfallen: rissiger und bemooster Beton, eingestürzte Decken, Ranken, Spinnweben, Schutt,
@@ -1865,6 +1918,7 @@ Alle Einstellungen lassen sich auch im Spiel ändern: **Mods → Modern Arms →
 * `caches`: Zettel führen zu vergrabenen Waffenlagern (Standard an)
 * `worldEvents` / `worldEventMinutes`: Ereignisse unterwegs und wie viele Minuten im Schnitt dazwischen liegen (Standard an, 25)
 * `wrecks`: Wracks mit Beute auf dem Meeresgrund (Standard an)
+* `nations` / `nationDistance` / `nationGrowthDays`: die drei Großmächte, wie weit ihre Basen vom Spawn stehen, Tage pro Ausbaustufe (Standard an, 1500, 2)
 * `dealer` / `dealerDays`: der fahrende Waffenhändler am Haupttor und wie viele Tage etwa zwischen zwei Besuchen liegen (Standard an, 4)
 * `baseLife`: Tagesablauf der Soldaten in der Basis mit Durchsagen und Wachwechsel (Standard an)
 * `baseRadio`: Lautsprecher an den Lichtmasten mit Musik (Standard an)
@@ -1968,7 +2022,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 249 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 254 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -2011,4 +2065,5 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   Stockbetten), einen Lautsprecher mit Durchsage, einen Flugzeugabsturz, ein Waffenlager, Spuren im Sand, auffliegende
   Vögel, ein Wrack unter Wasser und die Karte, `-Pscene=ruins` die drei verlassenen Anlagen (außen, Aggregat,
   Tresor, Silo), den Waffenhändler mit seinem Angebot und eingerichtetes Gefechtszelt, `-Pscene=viewers -Pjei=true` (oder
-  `-Pemi=true`) die Seiten in JEI bzw. EMI und die Fortschritte.
+  `-Pemi=true`) die Seiten in JEI bzw. EMI und die Fortschritte, `-Pscene=nations` die drei Nationenbasen
+  (aus der Luft und am Tor), die Diplomatie und die Karte.

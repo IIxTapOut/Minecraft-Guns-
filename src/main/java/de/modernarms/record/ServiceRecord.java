@@ -138,7 +138,7 @@ public final class ServiceRecord {
         if (!(e.getEntity().level() instanceof ServerLevel)) return;
         ServerPlayer p = killer(e.getSource().getEntity());
         if (p == null || e.getEntity() == p) return;
-        if (e.getEntity() instanceof MercenaryEntity) add(p, KILLS, 1);
+        if (e.getEntity() instanceof MercenaryEntity || de.modernarms.nation.NationHostility.enemy(e.getEntity())) add(p, KILLS, 1);
         else if (e.getEntity() instanceof Enemy) add(p, MONSTERS, 1);
         else return;
         if (e.getSource().is(HEADSHOT)) add(p, HEADSHOTS, 1);

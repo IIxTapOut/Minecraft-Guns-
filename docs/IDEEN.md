@@ -207,6 +207,9 @@ Tage wechseln:
 * ✔ **Fahrender Waffenhändler** ★★ (M): alle paar Tage am Haupttor, wechselnde Ware, die man nicht bauen kann.
 * ✔ **Einrichtung für die Basis** ★ (S–M): Tarnnetz, Antenne, Feldbett, Klappstuhl, Kartentisch, Funktisch, Spind,
   Munitionskisten, Schilder, Ölfässer.
+* ◐ **Nationen** ★★★ (XL): Westallianz, Ostblock, Volksrepublik – große Basen nach dem eigenen Plan, die wachsen,
+  Uniformen und Waffen, Beziehungen und Diplomatie, Kriege untereinander. Teil 2: eigene Fahrzeuge je Nation.
+  Teil 3: Angriffe im Krieg (gemütlich, abschaltbar), Gefechte der Mächte, Handel mit Verbündeten.
 * ✔ **Akustik** ★★ (M): Echo von Hängen und Gebäuden mit Laufzeit, Hall in Räumen, dumpf hinter Wänden,
   Überschallknall vorbeifliegender Kugeln.
 * ✔ **JEI/EMI** ★ (S–M): Aufsätze je Waffe, Wiederladepresse, Raffinerie, Baupläne bei ihren Rezepten, Beschreibungen.

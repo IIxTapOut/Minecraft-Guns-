@@ -20,6 +20,7 @@ public final class ModEntityEvents {
         e.put(ModEntities.MERCENARY.get(), MercenaryEntity.createAttributes().build());
         e.put(ModEntities.SOLDIER.get(), SoldierEntity.createAttributes().build());
         e.put(ModEntities.ARMS_DEALER.get(), de.modernarms.dealer.ArmsDealerEntity.attributes().build());
+        e.put(ModEntities.NATION_SOLDIER.get(), NationSoldierEntity.attributes().build());
     }
 
     @SubscribeEvent

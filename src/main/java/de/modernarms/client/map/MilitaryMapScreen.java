@@ -393,6 +393,23 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x - 2, y - 1, x, y + 1, INK);
                 g.fill(x + 1, y - 1, x + 3, y + 1, INK);
             }
+            case NATION_BASE -> {
+                // a great power's base: a fortress block in its colour, its flag above
+                var n = de.modernarms.nation.Nation.byId(m.label().replace("map.modernarms.nation_base_", "").replace("|", ""));
+                int col = n == null ? 0xFF808080 : n.colour;
+                g.fill(x - 7, y - 5, x + 8, y + 7, INK);
+                g.fill(x - 6, y - 4, x + 7, y + 6, col);
+                g.fill(x - 6, y - 4, x - 3, y - 1, INK);
+                g.fill(x + 4, y - 4, x + 7, y - 1, INK);
+                g.fill(x - 1, y + 1, x + 2, y + 6, INK);
+                if (n != null) {
+                    g.pose().pushPose();
+                    g.pose().translate(x - 3, y - 14, 0);
+                    g.pose().scale(0.35f, 0.5f, 1f);
+                    de.modernarms.client.DiplomacyScreen.flag(g, n, 0, 0);
+                    g.pose().popPose();
+                }
+            }
             case RUIN, RUIN_EXPLORED -> {
                 // an abandoned installation: a grey broken tower; once its vault is open, a green tick beside it
                 g.fill(x - 5, y - 6, x + 6, y + 6, INK);

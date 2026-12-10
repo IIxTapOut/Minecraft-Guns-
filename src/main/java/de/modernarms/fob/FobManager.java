@@ -260,7 +260,7 @@ public final class FobManager {
 
     // ------------------------------------------------------------------ plan <-> world
 
-    static Rotation rotationFor(Direction facing) {
+    public static Rotation rotationFor(Direction facing) {
         return switch (facing) {
             case WEST -> Rotation.CLOCKWISE_90;
             case NORTH -> Rotation.CLOCKWISE_180;
@@ -269,7 +269,7 @@ public final class FobManager {
         };
     }
 
-    static int wx(BlockPos origin, Rotation rot, int px, int pz) {
+    public static int wx(BlockPos origin, Rotation rot, int px, int pz) {
         return origin.getX() + switch (rot) {
             case NONE -> px;
             case CLOCKWISE_90 -> -pz;
@@ -278,7 +278,7 @@ public final class FobManager {
         };
     }
 
-    static int wz(BlockPos origin, Rotation rot, int px, int pz) {
+    public static int wz(BlockPos origin, Rotation rot, int px, int pz) {
         return origin.getZ() + switch (rot) {
             case NONE -> pz;
             case CLOCKWISE_90 -> px;
@@ -501,7 +501,7 @@ public final class FobManager {
     }
 
     /** Above the ground proper: air, water, plants, trees, snow. */
-    static boolean notGround(BlockState s) {
+    public static boolean notGround(BlockState s) {
         return s.isAir() || !s.getFluidState().isEmpty() || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)
                 || s.canBeReplaced() || s.is(Blocks.BAMBOO) || s.is(Blocks.CACTUS) || s.is(Blocks.SUGAR_CANE)
                 || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM)

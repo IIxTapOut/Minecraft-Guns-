@@ -92,6 +92,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.MERCENARY.get(), MercenaryRenderer::new);
         e.registerEntityRenderer(ModEntities.SOLDIER.get(), SoldierRenderer::new);
         e.registerEntityRenderer(ModEntities.ARMS_DEALER.get(), ArmsDealerRenderer::new);
+        e.registerEntityRenderer(ModEntities.NATION_SOLDIER.get(), NationSoldierRenderer::new);
         e.registerEntityRenderer(ModEntities.SUPPLY_DROP.get(), SupplyDropRenderer::new);
         e.registerEntityRenderer(ModEntities.SHELL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         e.registerEntityRenderer(ModEntities.SMOKE_SCREEN.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

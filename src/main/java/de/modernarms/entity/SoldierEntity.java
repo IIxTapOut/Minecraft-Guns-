@@ -424,7 +424,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         targetSelector.addGoal(2, new HurtByTargetGoal(this, SoldierEntity.class));
         // looking up and down further than mobs do (4 blocks): a guard on a tower sees the ground in front of it
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
-                e -> e instanceof Enemy && !(e instanceof SoldierEntity)) {
+                e -> e instanceof Enemy && !(e instanceof SoldierEntity) || de.modernarms.nation.NationHostility.enemy(e)) {
             @Override
             protected net.minecraft.world.phys.AABB getTargetSearchArea(double r) {
                 return mob.getBoundingBox().inflate(r, SEARCH_HEIGHT, r);

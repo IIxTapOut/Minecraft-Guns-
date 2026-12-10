@@ -60,7 +60,7 @@ public final class DevAutoTest {
     private static final String SCENE = System.getProperty("modernarms.autotest.scene", "");
     /** Scenes in a generated world (structures) instead of the flat test world. */
     private static final boolean NORMAL_WORLD = SCENE.equals("structures") || SCENE.equals("base") || SCENE.startsWith("fob")
-            || SCENE.equals("depth") || SCENE.equals("ruins");
+            || SCENE.equals("depth") || SCENE.equals("ruins") || SCENE.equals("nations");
     private static boolean worldCreated;
     private static int inWorldTicks;
     private static final List<Step> steps = new ArrayList<>();
@@ -3574,6 +3574,103 @@ public final class DevAutoTest {
             if (root != null) ca.setSelectedTab(root, true);
         });
         step(60, mc -> shot(mc, "advancements_" + v));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    /**
+     * The great powers: each base fully grown where the world put it (from the air before its gate, and its soldiers at
+     * the gate), the diplomacy menu at a radio desk, the map with all three bases.
+     */
+    private static void nationScenes() {
+        de.modernarms.nation.NationBases.Base[] bases = new de.modernarms.nation.NationBases.Base[3];
+        step(20, mc -> {
+            mc.options.renderDistance().set(12);
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5200);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.setWeatherParameters(12000, 0, false, false);
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                var d = de.modernarms.nation.Nations.get(lvl);
+                d.set(lvl, de.modernarms.nation.Nation.WEST, 62);
+                d.set(lvl, de.modernarms.nation.Nation.EAST, -64);
+                d.set(lvl, de.modernarms.nation.Nation.PEOPLES, 18);
+                d.setWar(lvl, de.modernarms.nation.Nation.WEST, de.modernarms.nation.Nation.EAST, true);
+                d.setWar(lvl, de.modernarms.nation.Nation.EAST, de.modernarms.nation.Nation.PEOPLES, false);
+                d.setWar(lvl, de.modernarms.nation.Nation.WEST, de.modernarms.nation.Nation.PEOPLES, false);
+            });
+        });
+        for (var n : de.modernarms.nation.Nation.values()) {
+            int i = n.ordinal();
+            step(5, mc -> server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                var site = de.modernarms.nation.NationBases.chooseSite(lvl, n, lvl.getGameTime());
+                BlockPos c = site.centre();
+                sp.teleportTo(lvl, c.getX() + 0.5, site.baseY + 60, c.getZ() + 0.5, 0f, 60f);
+                LOG.info("nations: {} site {} rot {}", n, c, site.rot);
+            }));
+            step(120, mc -> serverNow(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                var site = de.modernarms.nation.NationBases.chooseSite(lvl, n, lvl.getGameTime());
+                BlockPos c = site.centre();
+                bases[i] = de.modernarms.nation.NationBases.buildNow(lvl, n, new BlockPos(c.getX(), site.baseY + 1, c.getZ()), site.rot,
+                        de.modernarms.nation.NationBases.LAST);
+                bases[i].discovered = true;
+                for (int k = 0; k < 14; k++) de.modernarms.nation.NationBases.spawnSoldier(lvl, bases[i]);
+                // a squad at the gate, looking out
+                for (int k = 0; k < 5; k++) {
+                    var s = de.modernarms.nation.NationBases.spawnSoldier(lvl, bases[i]);
+                    if (s == null) continue;
+                    BlockPos g = bases[i].world(91 + k * 2, 0, 6 + (k % 2) * 2);
+                    s.moveTo(g.getX() + 0.5, g.getY(), g.getZ() + 0.5, 0, 0);
+                    s.setNoAi(true);
+                }
+                LOG.info("nations: {} built, stage {}", n, bases[i].laid);
+                BlockPos eye = bases[i].world(125, 40, -18), at = bases[i].world(90, 0, 46);
+                lastLook = new double[]{eye.getX() + 0.5, eye.getY(), eye.getZ() + 0.5, at.getX() + 0.5, at.getY(), at.getZ() + 0.5};
+                relook(sp);
+            }));
+            hold(700, "nation_" + n.id);
+            step(5, mc -> server(mc, sp -> {
+                BlockPos eye = bases[i].world(95, 2, -9), at = bases[i].world(93, 1, 10);
+                lastLook = new double[]{eye.getX() + 0.5, eye.getY() + 0.2, eye.getZ() + 0.5, at.getX() + 0.5, at.getY() + 0.6, at.getZ() + 0.5};
+                relook(sp);
+                for (var s : sp.serverLevel().getEntitiesOfClass(de.modernarms.entity.NationSoldierEntity.class, bases[i].box(), x -> x.isNoAi())) {
+                    s.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, sp.getEyePosition());
+                    s.setYBodyRot(s.getYHeadRot());
+                }
+            }));
+            hold(80, "nation_" + n.id + "_gate");
+        }
+        // diplomacy at a radio desk, the map
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                BlockPos b = sp.blockPosition().offset(1, 0, 0);
+                sp.serverLevel().setBlock(b, ModBlocks.RADIO_DESK.get().defaultBlockState(), 3);
+                sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.EMERALD, 48));
+                de.modernarms.nation.Diplomacy.open(sp);
+            });
+        });
+        step(40, mc -> shot(mc, "diplomacy"));
+        step(5, mc -> {
+            mc.setScreen(null);
+            server(mc, sp -> {
+                sp.getInventory().add(new ItemStack(ModItems.MILITARY_MAP.get()));
+                BlockPos c = de.modernarms.nation.Nations.centre(sp.serverLevel(), de.modernarms.nation.Nation.PEOPLES);
+                sp.teleportTo(sp.serverLevel(), c.getX() - 140, 160, c.getZ() + 90, 0, 0);
+            });
+        });
+        step(60, mc -> de.modernarms.client.map.MapClient.open());
+        step(80, mc -> shot(mc, "nation_map"));
         step(10, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();
@@ -7399,6 +7496,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("viewers")) {
             viewerScenes();
+            return;
+        }
+        if (SCENE.equals("nations")) {
+            nationScenes();
             return;
         }
         if (SCENE.equals("flares")) {

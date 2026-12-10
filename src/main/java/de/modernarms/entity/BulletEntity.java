@@ -453,6 +453,7 @@ public class BulletEntity extends Projectile {
     protected boolean canHitEntity(Entity target) {
         if (target == getOwner() && life < 5 && !fragment) return false;
         if (getOwner() instanceof MercenaryEntity && target instanceof MercenaryEntity && !fragment) return false; // no friendly fire
+        if (getOwner() instanceof NationSoldierEntity a && target instanceof NationSoldierEntity b && a.nation() == b.nation() && !fragment) return false;
         if (!fragment && SoldierEntity.allied(getOwner(), target)) return false; // soldiers and their commander
         if (!fragment && getOwner() instanceof de.modernarms.vehicle.VehicleEntity dv && dv.type.defense) {
             // the base's own guns: only the attackers, their vehicles and monsters, never the post itself

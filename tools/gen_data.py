@@ -1735,6 +1735,9 @@ for key, de, en, tip in [
     ('wildlife', 'Tiere und Vögel', 'Animals and birds', 'Tiere fliehen vor Schüssen, Vögel fliegen aus den Bäumen auf.'),
     ('tracks', 'Spuren', 'Tracks', 'Fußabdrücke und Reifenspuren auf weichem Boden (Sand, Schnee, Schlamm, Erde).'),
     ('acoustics', 'Akustik', 'Acoustics', 'Echo von Schüssen und Explosionen an Hügeln und Gebäuden, Hall in Hallen und Bunkern, dumpfe Schüsse hinter Wänden.'),
+    ('nations', 'Nationen', 'Nations', 'Die drei Großmächte (Westallianz, Ostblock, Volksrepublik): große Basen, die wachsen, Diplomatie, Kriege untereinander.'),
+    ('nationDistance', 'Entfernung der Nationen', 'Distance of the nations', 'Wie weit die Basen der Nationen vom Weltspawn entfernt stehen (Blöcke).'),
+    ('nationGrowthDays', 'Tage pro Ausbaustufe', 'Days per building stage', 'Tage zwischen zwei Ausbaustufen einer Nationenbasis (acht Stufen).'),
     ('dealer', 'Waffenhändler', 'Arms dealer', 'Ein fahrender Waffenhändler kommt ab und zu ans Haupttor der Basis – mit Ware, die man nicht bauen kann.'),
     ('dealerDays', 'Tage zwischen Besuchen', 'Days between visits', 'Ungefähr so viele Tage liegen zwischen zwei Besuchen des Waffenhändlers.'),
     ('armsMode', 'Arme in der Ego-Ansicht', 'First person arms',
@@ -1817,6 +1820,7 @@ MANUAL_IMAGES = {
     'vehicles': [(1, 'leopard_puma'), (5, 'workshop_config')],
     'bases': [(1, 'base_heli')],
     'fob': [(1, 'fob_def_mg'), (6, 'outpost_air'), (10, 'missions'), (14, 'silo_liftoff')],
+    'nations': [(1, 'nation_west'), (3, 'diplomacy'), (5, 'nation_soldiers')],
     'field': [(2, 'depth_record'), (4, 'depth_commander'), (7, 'depth_night'), (9, 'field_meal'), (11, 'field_crash'), (12, 'field_wreck'), (14, 'ruin_radar'), (15, 'dealer'), (16, 'base_deco')],
 }
 
@@ -1829,6 +1833,38 @@ def with_pictures(chapter, text):
 
 
 MANUAL = {
+    'manual.modernarms.ch.nations': ('Nationen', 'Nations'),
+    'manual.modernarms.ch.nations.text': (
+        'Neben den Söldnern gibt es drei Großmächte: die Westallianz, den Ostblock und die Volksrepublik. Jede hat eine große Basis, '
+        'etwa 1500 Blöcke vom Weltspawn entfernt, jede in einer anderen Richtung, das Tor zum Spawn hin.\n'
+        'Die Basen werden nach demselben Plan gebaut wie deine eigene, nur in den Farben der Nation: Zaun und Hauptquartier, '
+        'dann Kaserne, Fahrzeughalle und MG-Stellungen, Hubschrauberlandeplätze, Lazarett, Depot, Mauern, Panzerabwehr, '
+        'zum Schluss Luftabwehr. Alle paar Tage (nationGrowthDays) kommt eine Stufe dazu, acht gibt es. Mit jeder Stufe wächst auch die Besatzung.\n'
+        'Diplomatie läuft über den Funktisch: Rechtsklick öffnet die Verbindung zu allen drei Mächten. Dort siehst du, wie jede zu dir steht '
+        '(Krieg – neutral – verbündet), wo ihre Basis liegt, wie weit sie ausgebaut ist und mit wem sie im Krieg ist.\n'
+        'Ein Geschenk (16 Smaragde) stimmt eine Nation freundlicher. Mag sie dich genug, kannst du ihr ein Bündnis anbieten (32 Smaragde). '
+        'Ein Krieg endet mit einem Friedensangebot (40 Smaragde), wenn sie dich nicht zu sehr hasst. Du kannst ein Bündnis kündigen oder den Krieg erklären.\n'
+        'Wer einen Soldaten einer Nation erschießt, mit der er nicht im Krieg ist, macht sie wütend. Ihre Feinde freut das. '
+        'Mit der Zeit kühlen Gefühle wieder ab. Ist eine Nation mit deinem Verbündeten im Krieg, mag sie dich jeden Tag ein wenig weniger.\n'
+        'Soldaten der Nationen tragen eigene Uniformen und Waffen: die Westallianz M4, SCAR, M249 und M110, der Ostblock AK, PKM und SVD, '
+        'die Volksrepublik AUG, RPK und P90. Sie bleiben bei ihrer Basis, bekämpfen überall Söldner und Soldaten verfeindeter Nationen. '
+        'Dich und deine Soldaten greifen sie nur im Krieg an – oder wenn du zuerst schießt.\n'
+        'Die Mächte streiten auch untereinander: Alle paar Tage brechen Kriege aus oder enden, der Funk meldet es.',
+        'Besides the mercenaries there are three great powers: the Western Alliance, the Eastern Bloc and the People\'s Republic. Each keeps a big base '
+        'about 1500 blocks from the world spawn, each in another direction, its gate towards the spawn.\n'
+        'The bases are built after the same plan as your own, in the nation\'s colours: fence and headquarters, then barracks, motor pool '
+        'and MG posts, helipads, field hospital, depot, walls, anti-tank, at last air defence. Every few days (nationGrowthDays) a stage is added, '
+        'eight in all, and the garrison grows with it.\n'
+        'Diplomacy goes over the radio desk: right-click opens the line to all three powers. You see how each stands with you '
+        '(war - neutral - allied), where its base lies, how far it has grown and whom it is at war with.\n'
+        'A gift (16 emeralds) warms a nation. Once it likes you enough, you can offer an alliance (32 emeralds). A war ends with an offer of '
+        'peace (40 emeralds), unless they hate you too much. You can end an alliance or declare war.\n'
+        'Shooting a soldier of a nation you are not at war with angers it; its enemies like that. In time feelings cool. A nation at war '
+        'with your ally likes you a little less each day.\n'
+        'Their soldiers wear their own uniforms and guns: the Western Alliance M4, SCAR, M249 and M110, the Eastern Bloc AK, PKM and SVD, '
+        'the People\'s Republic AUG, RPK and P90. They keep to their base and fight mercenaries and soldiers of hostile nations anywhere; '
+        'you and your soldiers only in a war - or when you shoot first.\n'
+        'The powers quarrel among themselves too: every few days wars break out or end, and the radio says so.'),
     'item.modernarms.field_manual': ('Feldhandbuch', 'Field Manual'),
     'tooltip.modernarms.field_manual': ('Rechtsklick: aufschlagen', 'Right-click to open'),
     'screen.modernarms.manual': ('Feldhandbuch', 'Field Manual'),
@@ -3502,5 +3538,57 @@ for code in ('de_de', 'en_us'):
         L[f'advancements.{MOD}.{aid}.title'] = tde if code == 'de_de' else ten
         L[f'advancements.{MOD}.{aid}.description'] = dde if code == 'de_de' else den
     for k, (de, en) in VIEWERS.items():
+        L[k] = de if code == 'de_de' else en
+    write(f'assets/{MOD}/lang/{code}.json', L)
+
+# ---------------------------------------------------------------- the nations (nation/*.java)
+NATIONS_LANG = {
+    'nation.modernarms.west': ('Westallianz', 'Western Alliance'),
+    'nation.modernarms.east': ('Ostblock', 'Eastern Bloc'),
+    'nation.modernarms.peoples': ('Volksrepublik', "People's Republic"),
+    'entity.modernarms.nation_soldier': ('Soldat', 'Soldier'),
+    'entity.modernarms.nation_soldier.west': ('Soldat der Westallianz', 'Western Alliance Soldier'),
+    'entity.modernarms.nation_soldier.east': ('Soldat des Ostblocks', 'Eastern Bloc Soldier'),
+    'entity.modernarms.nation_soldier.peoples': ('Soldat der Volksrepublik', "People's Republic Soldier"),
+    'map.modernarms.nation_base': ('Basis einer Großmacht', 'Base of a great power'),
+    'map.modernarms.nation_base_west': ('Basis der Westallianz', 'Western Alliance Base'),
+    'map.modernarms.nation_base_east': ('Basis des Ostblocks', 'Eastern Bloc Base'),
+    'map.modernarms.nation_base_peoples': ('Basis der Volksrepublik', "People's Republic Base"),
+    'message.modernarms.nation.standing.war': ('Krieg! %s betrachtet uns als Feind.', 'War! %s regards us as the enemy.'),
+    'message.modernarms.nation.standing.neutral': ('%s steht uns jetzt neutral gegenüber.', '%s is now neutral towards us.'),
+    'message.modernarms.nation.standing.ally': ('Bündnis! %s steht an unserer Seite.', 'Alliance! %s stands at our side.'),
+    'message.modernarms.nation.war': ('Funk: Krieg zwischen %s und %s!', 'Radio: war between %s and %s!'),
+    'message.modernarms.nation.peace': ('Funk: Waffenstillstand zwischen %s und %s.', 'Radio: ceasefire between %s and %s.'),
+    'message.modernarms.nation.grows': ('Aufklärung: %s baut ihre Basis weiter aus.', 'Recon: %s is building up its base.'),
+    'message.modernarms.nation.found': ('Basis gesichtet: %s – auf der Karte eingetragen.', 'Base sighted: %s – marked on the map.'),
+    'message.modernarms.nation.outrage': ('%s ist empört: Du hast einen ihrer Soldaten getötet.', '%s is outraged: you killed one of their soldiers.'),
+    'message.modernarms.diplomacy.gift': ('%s nimmt das Geschenk dankend an.', '%s gratefully accepts the gift.'),
+    'message.modernarms.diplomacy.gift_no': ('Kein Geschenk möglich (im Krieg oder zu wenig Smaragde).', 'No gift possible (at war or not enough emeralds).'),
+    'message.modernarms.diplomacy.peace_refused': ('%s lehnt ab – sie hassen uns zu sehr.', '%s refuses – they hate us too much.'),
+    'message.modernarms.diplomacy.alliance_refused': ('%s lehnt ab – sie trauen uns noch nicht.', '%s refuses – they do not trust us yet.'),
+    'message.modernarms.diplomacy.no_emeralds': ('Nicht genug Smaragde.', 'Not enough emeralds.'),
+    'screen.modernarms.diplomacy': ('Diplomatie', 'Diplomacy'),
+    'screen.modernarms.diplomacy.emeralds': ('Smaragde: %s', 'Emeralds: %s'),
+    'screen.modernarms.diplomacy.standing.war': ('Krieg', 'War'),
+    'screen.modernarms.diplomacy.standing.neutral': ('Neutral', 'Neutral'),
+    'screen.modernarms.diplomacy.standing.ally': ('Verbündet', 'Allied'),
+    'screen.modernarms.diplomacy.base_known': ('Basis: Stufe %s/%s · %s Blöcke %s', 'Base: stage %s/%s · %s blocks %s'),
+    'screen.modernarms.diplomacy.base_rumour': ('Basis: Stufe %s/%s · etwa %s Blöcke %s (noch nicht gesichtet)',
+                                                'Base: stage %s/%s · about %s blocks %s (not yet sighted)'),
+    'screen.modernarms.diplomacy.base_none': ('Basis: unbekannt', 'Base: unknown'),
+    'screen.modernarms.diplomacy.at_peace': ('Mit niemandem im Krieg', 'At war with nobody'),
+    'screen.modernarms.diplomacy.at_war': ('Im Krieg mit: %s', 'At war with: %s'),
+    'screen.modernarms.diplomacy.gift': ('Geschenk (%s Smaragde)', 'Gift (%s emeralds)'),
+    'screen.modernarms.diplomacy.alliance': ('Bündnis (%s Smaragde)', 'Alliance (%s emeralds)'),
+    'screen.modernarms.diplomacy.peace': ('Frieden (%s Smaragde)', 'Peace (%s emeralds)'),
+    'screen.modernarms.diplomacy.end_alliance': ('Bündnis kündigen', 'End alliance'),
+    'screen.modernarms.diplomacy.war': ('Krieg erklären', 'Declare war'),
+    'screen.modernarms.diplomacy.war_sure': ('Wirklich Krieg?', 'Really war?'),
+}
+for code in ('de_de', 'en_us'):
+    path = os.path.join(ROOT, f'assets/{MOD}/lang/{code}.json')
+    with open(path, encoding='utf-8') as f:
+        L = json.load(f)
+    for k, (de, en) in NATIONS_LANG.items():
         L[k] = de if code == 'de_de' else en
     write(f'assets/{MOD}/lang/{code}.json', L)

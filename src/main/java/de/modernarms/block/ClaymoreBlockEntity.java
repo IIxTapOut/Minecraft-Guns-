@@ -80,7 +80,7 @@ public class ClaymoreBlockEntity extends BlockEntity {
     public boolean triggeredBy(LivingEntity e) {
         if (!e.isAlive() || e.isSpectator()) return false;
         if (e instanceof Player p) return !p.isCreative() && !p.getUUID().equals(owner);
-        return e instanceof Enemy || e instanceof MercenaryEntity;
+        return e instanceof Enemy || e instanceof MercenaryEntity || de.modernarms.nation.NationHostility.enemy(e);
     }
 
     public void detonate(ServerLevel sl, @Nullable LivingEntity trigger) {

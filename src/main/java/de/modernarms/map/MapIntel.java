@@ -166,13 +166,24 @@ public class MapIntel extends SavedData {
         for (Entity e : sl.getEntities((Entity) null, new AABB(eye, eye).inflate(SPOT_RANGE, 256, SPOT_RANGE), e -> e.isAlive())) {
             if (e instanceof VehicleEntity v) {
                 if (v.isCurrentlyGlowing() && !seen.contains(v) && v.getFirstPassenger() instanceof MercenaryEntity) out.add(of(MapMarker.Kind.ENEMY_VEHICLE, v));
-            } else if (e instanceof LivingEntity le && (le instanceof Enemy || le instanceof MercenaryEntity)
+            } else if (e instanceof LivingEntity le && (le instanceof Enemy || le instanceof MercenaryEntity || de.modernarms.nation.NationHostility.enemy(le))
                     && (le.hasEffect(MobEffects.GLOWING) || le.isCurrentlyGlowing()) && !(le.getVehicle() instanceof VehicleEntity)) {
                 out.add(of(MapMarker.Kind.ENEMY, le));
             }
         }
         // the base and the outposts, however far
         if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD) out.addAll(de.modernarms.fob.Outposts.markers(sl));
+        // the great powers' bases: once found, or shown by an ally
+        if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD && de.modernarms.Config.NATIONS.get()) {
+            var nd = de.modernarms.nation.Nations.get(sl);
+            for (var n : de.modernarms.nation.Nation.values()) {
+                var b = nd.base(n);
+                if (b != null && (b.discovered || nd.standing(n) == de.modernarms.nation.Nations.Standing.ALLY)) {
+                    BlockPos c = b.centre();
+                    out.add(new MapMarker(MapMarker.Kind.NATION_BASE, c.getX(), c.getZ(), 0f, "map.modernarms.nation_base_" + n.id + "|"));
+                }
+            }
+        }
         BlockPos t = target(p);
         if (t != null) out.add(new MapMarker(MapMarker.Kind.TARGET, t.getX(), t.getZ(), 0f, p.getPersistentData().getString(TARGET_NAME)));
         if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD) de.modernarms.entity.Commanders.markers(sl, p, out);
