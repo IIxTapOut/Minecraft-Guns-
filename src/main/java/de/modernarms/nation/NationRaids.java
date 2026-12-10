@@ -55,7 +55,15 @@ public final class NationRaids {
      * A squad on its way: who sent it, whom it attacks (null: the players), where to, where from, its men, and those
      * of them still alive (struck off as they die - a man out of reach in unloaded land still counts).
      */
-    public record Raid(Nation by, @Nullable Nation against, BlockPos target, BlockPos from, List<UUID> men, java.util.Set<UUID> alive, long until) {}
+    public record Raid(Nation by, @Nullable Nation against, BlockPos target, BlockPos from, List<UUID> men, java.util.Set<UUID> alive,
+                       long until, boolean relief) {}
+
+    /** An ally's squad on its way to help against a raid, due at this game time. */
+    record Relief(Nation ally, Raid raid, long at) {}
+
+    static final List<Relief> RELIEF = new ArrayList<>();
+    /** How long an ally takes to send help (and a random part on top). */
+    public static final int RELIEF_DELAY = 300, RELIEF_RANDOM = 400;
 
     static final List<Raid> ACTIVE = new ArrayList<>();
     /** Next battle per base (game time, transient). */
@@ -73,6 +81,12 @@ public final class NationRaids {
         if (Config.NATION_BATTLES.get()) {
             battles(level, d, now);
             sounds(level, d);
+        }
+        for (var it = RELIEF.iterator(); it.hasNext(); ) {
+            Relief h = it.next();
+            if (now < h.at) continue;
+            it.remove();
+            relieve(level, h.ally, h.raid);
         }
         track(level, now);
     }
@@ -94,6 +108,9 @@ public final class NationRaids {
                 continue;
             }
             if (now < next || busy(n)) continue;
+            // a nation whose base has fallen sends nobody until it is back
+            NationBases.Base own = d.base(n);
+            if (own != null && NationSiege.defeated(own, now)) continue;
             Raid r = attackPlayers(level, n);
             d.nextAttack.put(n, r == null ? now + 1200
                     : now + Config.NATION_ATTACK_DAYS.get() * Nations.DAY + rnd.nextInt((int) Nations.DAY));
@@ -140,7 +157,38 @@ public final class NationRaids {
         Component msg = Component.translatable(atBase ? "message.modernarms.nation.attack_base" : "message.modernarms.nation.attack", n.title(), side);
         for (ServerPlayer p : level.players())
             if (p.position().distanceTo(Vec3.atCenterOf(target)) < 250) RadioCalls.say(p, msg, RadioCalls.Kind.CONTACT);
+        if (Config.NATION_ALLY_HELP.get()) {
+            Nations d = Nations.get(level);
+            long now = level.getGameTime();
+            for (Nation a : Nation.values()) {
+                NationBases.Base ab = d.base(a);
+                if (a != n && d.standing(a) == Nations.Standing.ALLY && !(ab != null && NationSiege.defeated(ab, now)))
+                    RELIEF.add(new Relief(a, r, now + RELIEF_DELAY + level.random.nextInt(RELIEF_RANDOM)));
+            }
+        }
         return r;
+    }
+
+    /**
+     * An ally's squad comes to help against a raid on the players: it starts from the side of the ally's base and
+     * fights the raiders whether or not the two powers are at war (and they fight it).
+     */
+    @Nullable
+    public static Raid relieve(ServerLevel level, Nation ally, Raid raid) {
+        if (raid.alive.isEmpty() || !ACTIVE.contains(raid)) return null;
+        BlockPos home = Nations.centre(level, ally);
+        Vec3 dir = home == null ? Vec3.atCenterOf(raid.target).subtract(Vec3.atCenterOf(raid.from)).scale(-1)
+                : Vec3.atCenterOf(home).subtract(Vec3.atCenterOf(raid.target));
+        BlockPos from = approach(level, raid.target, dir, 50);
+        if (from == null) from = approach(level, raid.target, dir, 16);
+        if (from == null) return null;
+        Raid help = launch(level, ally, raid.by, raid.target, from, 3, false, true);
+        for (UUID id : help.men) if (level.getEntity(id) instanceof NationSoldierEntity s) s.setFoe(raid.by);
+        for (UUID id : raid.men) if (level.getEntity(id) instanceof NationSoldierEntity s) s.setFoe(ally);
+        Component msg = Component.translatable("message.modernarms.nation.relief", ally.title());
+        for (ServerPlayer p : level.players())
+            if (p.position().distanceTo(Vec3.atCenterOf(raid.target)) < 250) RadioCalls.say(p, msg, RadioCalls.Kind.GOOD);
+        return help;
     }
 
     /** Out under the sky (a wood counts, a cave or a house does not). */
@@ -172,9 +220,12 @@ public final class NationRaids {
         RandomSource rnd = level.random;
         for (Nation x : Nation.values()) {
             NationBases.Base b = d.base(x);
-            if (b == null || b.laid < 2) continue;
+            if (b == null || b.laid < 2 || NationSiege.defeated(b, now)) continue;
             Nation enemy = null;
-            for (Nation o : Nation.values()) if (o != x && d.atWar(x, o) && (enemy == null || rnd.nextBoolean())) enemy = o;
+            for (Nation o : Nation.values()) {
+                NationBases.Base ob = d.base(o);
+                if (o != x && d.atWar(x, o) && !(ob != null && NationSiege.defeated(ob, now)) && (enemy == null || rnd.nextBoolean())) enemy = o;
+            }
             if (enemy == null) continue;
             Vec3 c = Vec3.atCenterOf(b.centre());
             if (nearest(level, c, WATCH) == null) continue;
@@ -248,6 +299,11 @@ public final class NationRaids {
      * jeep whose crew circles the target.
      */
     public static Raid launch(ServerLevel level, Nation by, @Nullable Nation against, BlockPos target, BlockPos from, int size, boolean jeep) {
+        return launch(level, by, against, target, from, size, jeep, false);
+    }
+
+    public static Raid launch(ServerLevel level, Nation by, @Nullable Nation against, BlockPos target, BlockPos from, int size, boolean jeep,
+                              boolean relief) {
         long until = level.getGameTime() + RAID_TICKS;
         List<UUID> men = new ArrayList<>();
         RandomSource rnd = level.random;
@@ -281,7 +337,7 @@ public final class NationRaids {
                 }
             }
         }
-        Raid r = new Raid(by, against, target, from, men, new java.util.HashSet<>(men), until);
+        Raid r = new Raid(by, against, target, from, men, new java.util.HashSet<>(men), until, relief);
         ACTIVE.add(r);
         return r;
     }
@@ -303,6 +359,7 @@ public final class NationRaids {
     /** Squads wiped out are reported; those whose time is up are forgotten (their men withdraw by themselves). */
     public static void track(ServerLevel level, long now) {
         ACTIVE.removeIf(r -> {
+            if (r.relief) return r.alive.isEmpty() || now > r.until;
             if (r.alive.isEmpty()) {
                 Component msg = r.against == null ? Component.translatable("message.modernarms.nation.attack_beaten", r.by.title())
                         : Component.translatable("message.modernarms.nation.battle_beaten", r.by.title(), r.against.title());

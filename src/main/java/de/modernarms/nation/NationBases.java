@@ -84,6 +84,9 @@ public final class NationBases {
         /** Columns levelled / blocks of the current piece laid; which piece of the stage being laid. */
         public int cursor, piece;
         public boolean discovered;
+        /** Fallen to the players until this game time (0: standing); how far its command post is taken (0-1). */
+        public long defeatedUntil;
+        public float capture;
         long nextSpawn;
         /** The vehicles of the base, by slot (see {@link #SLOTS}). */
         final java.util.Map<String, Fielded> fielded = new java.util.HashMap<>();
@@ -126,6 +129,8 @@ public final class NationBases {
             t.putInt("cursor", cursor);
             t.putInt("piece", piece);
             t.putBoolean("discovered", discovered);
+            t.putLong("defeatedUntil", defeatedUntil);
+            t.putFloat("capture", capture);
             CompoundTag v = new CompoundTag();
             fielded.forEach((k, f) -> v.put(k, f.save()));
             t.put("vehicles", v);
@@ -141,6 +146,8 @@ public final class NationBases {
             b.cursor = t.getInt("cursor");
             b.piece = t.getInt("piece");
             b.discovered = t.getBoolean("discovered");
+            b.defeatedUntil = t.getLong("defeatedUntil");
+            b.capture = t.getFloat("capture");
             CompoundTag v = t.getCompound("vehicles");
             for (String k : v.getAllKeys()) b.fielded.put(k, Fielded.load(v.getCompound(k)));
             return b;
@@ -155,7 +162,8 @@ public final class NationBases {
             d.setDirty();
         }
         for (Base b : d.bases.values()) {
-            if (b.stage < LAST && now >= b.nextStage) {
+            if (now % 20 == 11) NationSiege.tick(level, b, now);
+            if (b.stage < LAST && now >= b.nextStage && !NationSiege.defeated(b, now)) {
                 b.stage++;
                 b.nextStage = now + Config.NATION_GROWTH_DAYS.get() * Nations.DAY;
                 if (b.state == State.READY) b.state = State.BUILDING;
@@ -375,7 +383,7 @@ public final class NationBases {
     }
 
     static void garrison(ServerLevel level, Base b, long now) {
-        if (b.laid == 0 || now < b.nextSpawn || nearest(level, b.centre(), GARRISON_RANGE) == null) return;
+        if (b.laid == 0 || now < b.nextSpawn || NationSiege.defeated(b, now) || nearest(level, b.centre(), GARRISON_RANGE) == null) return;
         b.nextSpawn = now + 200;
         motorPool(level, b, now);
         if (soldiers(level, b).size() >= b.garrisonTarget()) return;

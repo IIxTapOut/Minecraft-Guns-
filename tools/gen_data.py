@@ -1735,12 +1735,14 @@ for key, de, en, tip in [
     ('wildlife', 'Tiere und Vögel', 'Animals and birds', 'Tiere fliehen vor Schüssen, Vögel fliegen aus den Bäumen auf.'),
     ('tracks', 'Spuren', 'Tracks', 'Fußabdrücke und Reifenspuren auf weichem Boden (Sand, Schnee, Schlamm, Erde).'),
     ('acoustics', 'Akustik', 'Acoustics', 'Echo von Schüssen und Explosionen an Hügeln und Gebäuden, Hall in Hallen und Bunkern, dumpfe Schüsse hinter Wänden.'),
-    ('nations', 'Nationen', 'Nations', 'Die drei Großmächte (Westallianz, Ostblock, Volksrepublik): große Basen, die wachsen, eigene Fahrzeuge, Diplomatie, Handel, Kriege untereinander und mit dir.'),
+    ('nations', 'Nationen', 'Nations', 'Die drei Großmächte (Westallianz, Ostblock, Volksrepublik): große Basen, die wachsen, eigene Fahrzeuge, Diplomatie, Handel, Kriege untereinander und mit dir, Hauptquartiere als Endgegner.'),
     ('nationDistance', 'Entfernung der Nationen', 'Distance of the nations', 'Wie weit die Basen der Nationen vom Weltspawn entfernt stehen (Blöcke).'),
     ('nationGrowthDays', 'Tage pro Ausbaustufe', 'Days per building stage', 'Tage zwischen zwei Ausbaustufen einer Nationenbasis (acht Stufen).'),
     ('nationAttacks', 'Angriffe im Krieg', 'Attacks in a war', 'Eine Nation im Krieg mit dir schickt ab und zu einen kleinen Trupp gegen deine Basis oder dich (zerstört keine Blöcke).'),
     ('nationAttackDays', 'Tage zwischen Angriffen', 'Days between attacks', 'Mindestens so viele Tage liegen zwischen zwei Angriffen derselben Nation.'),
     ('nationAttackSize', 'Stärke eines Angriffs', 'Size of an attack', 'So viele Soldaten hat ein Trupp (dazu manchmal ein Geländewagen).'),
+    ('nationRecoveryDays', 'Tage bis zum Wiederaufbau', 'Days until rebuilt', 'So lange bleibt eine Nationenbasis leer, nachdem du ihren Kommandoposten eingenommen hast.'),
+    ('nationAllyHelp', 'Hilfe von Verbündeten', 'Help from allies', 'Greift dich eine Nation an, schicken deine Verbündeten einen Trupp zur Hilfe.'),
     ('nationBattles', 'Gefechte der Mächte', 'Battles of the powers', 'Verfeindete Mächte greifen einander an, wenn ein Spieler in der Nähe ist – von weiter weg hört man es.'),
     ('dealer', 'Waffenhändler', 'Arms dealer', 'Ein fahrender Waffenhändler kommt ab und zu ans Haupttor der Basis – mit Ware, die man nicht bauen kann.'),
     ('dealerDays', 'Tage zwischen Besuchen', 'Days between visits', 'Ungefähr so viele Tage liegen zwischen zwei Besuchen des Waffenhändlers.'),
@@ -1824,7 +1826,7 @@ MANUAL_IMAGES = {
     'vehicles': [(1, 'leopard_puma'), (5, 'workshop_config')],
     'bases': [(1, 'base_heli')],
     'fob': [(1, 'fob_def_mg'), (6, 'outpost_air'), (10, 'missions'), (14, 'silo_liftoff')],
-    'nations': [(1, 'nation_west'), (3, 'diplomacy'), (5, 'nation_soldiers'), (7, 'nation_vehicles_east'), (8, 'nation_motor_pool'), (10, 'nation_trade')],
+    'nations': [(1, 'nation_west'), (3, 'diplomacy'), (5, 'nation_soldiers'), (7, 'nation_vehicles_east'), (8, 'nation_motor_pool'), (10, 'nation_siege'), (12, 'nation_trade')],
     'field': [(2, 'depth_record'), (4, 'depth_commander'), (7, 'depth_night'), (9, 'field_meal'), (11, 'field_crash'), (12, 'field_wreck'), (14, 'ruin_radar'), (15, 'dealer'), (16, 'base_deco')],
 }
 
@@ -1856,7 +1858,7 @@ MANUAL = {
         'Die Mächte streiten auch untereinander: Alle paar Tage brechen Kriege aus oder enden, der Funk meldet es.\n'
         'Jede Macht hat eigene Fahrzeuge: einen Geländewagen, einen leichten und einen schweren Panzer, einen leichten und einen '
         'schweren Hubschrauber. Der Ostblock fährt T-90, BMP-3 und Tigr und fliegt die Mi-24, die Volksrepublik fährt Typ 99, ZTD und '
-        'Mengshi und fliegt die Z-10. Die Westallianz nimmt dieselben Modelle wie du, die Bodenfahrzeuge in Wüstentarnung.\n'
+        'Mengshi und fliegt die Z-10. Die Westallianz nimmt dieselben Modelle wie du, in Wüstentarnung.\n'
         'Sobald die Fahrzeughalle steht, stellt eine Basis ihre Fahrzeuge auf, mit Besatzung: Ein Geländewagen fährt Streife um die Basis, '
         'Panzer warten auf ihren Stellplätzen, Hubschrauber auf den Landeplätzen und steigen ab und zu zu einem Rundflug auf. '
         'Verlorene Fahrzeuge werden nach einer Weile ersetzt.\n'
@@ -1867,6 +1869,11 @@ MANUAL = {
         'Wie oft und wie stark, stellst du mit nationAttackDays und nationAttackSize ein; nationAttacks schaltet es ab.\n'
         'Bist du in der Nähe einer Basis, deren Macht im Krieg ist, greift ihr Feind sie ab und zu an. Von weiter weg hörst du das Gefecht. '
         'Jeden Tag meldet ein Frontbericht, wer Boden gewinnt – der Verlierer baut langsamer.\n'
+        'Deine Verbündeten schicken dir dann einen Trupp zur Hilfe.\n'
+        'Jede Basis ist ein Endgegner: Im Krieg siehst du in ihr oben den Balken ihres Hauptquartiers. Stell dich an den '
+        'Kommandoposten, den Funktisch mitten im Hauptquartier. Ist kein Soldat der Nation in der Nähe, leert sich der Balken in einer '
+        'halben Minute. Dann kapituliert die Nation: Die Besatzung gibt auf, die Fahrzeuge bleiben als Beute stehen, am Posten steht eine '
+        'Truhe mit Tribut, und es herrscht Frieden. Nach ein paar Tagen zieht die Nation wieder ein.\n'
         'Mit einem Verbündeten kannst du am Funktisch handeln: Sein Quartiermeister verkauft dir seine Fahrzeuge (gegen Smaragdblöcke) '
         'und Waffen, Helme, Plattenträger und Munition (gegen Smaragde). Je besser ihr steht, desto billiger.',
         'Besides the mercenaries there are three great powers: the Western Alliance, the Eastern Bloc and the People\'s Republic. Each keeps a big base '
@@ -1886,7 +1893,7 @@ MANUAL = {
         'The powers quarrel among themselves too: every few days wars break out or end, and the radio says so.\n'
         'Each power has its own vehicles: a 4x4, a light and a heavy tank, a light and a heavy helicopter. The Eastern Bloc drives T-90, '
         'BMP-3 and Tigr and flies the Mi-24, the People\'s Republic drives Type 99, ZTD and Mengshi and flies the Z-10. The Western '
-        'Alliance uses the same designs as you, its ground vehicles in desert paint.\n'
+        'Alliance uses the same designs as you, in desert paint.\n'
         'Once its motor pool stands, a base puts its vehicles out, crewed: a 4x4 patrols round the base, tanks wait on their lots, '
         'helicopters on the pads and now and then take off for a round. Lost vehicles are replaced after a while.\n'
         'A crewed vehicle of a power takes no stranger aboard. An empty one you can take - in a war it is booty, at peace it is theft, '
@@ -1896,6 +1903,11 @@ MANUAL = {
         'How often and how strong is set with nationAttackDays and nationAttackSize; nationAttacks turns it off.\n'
         'Near the base of a power at war, its enemy attacks it now and then. From farther off you hear the fighting. '
         'Every day a front report says who gains ground - the loser builds more slowly.\n'
+        'Your allies then send a squad to help you.\n'
+        'Every base is an end boss: in a war you see the bar of its headquarters at the top while inside. Stand by the command post, '
+        'the radio desk in the middle of the headquarters. With none of its soldiers near, the bar runs down in half a minute. Then the '
+        'nation surrenders: the garrison gives up, the vehicles stay as booty, a chest of tribute stands by the post, and there is peace. '
+        'After a few days the nation moves back in.\n'
         'With an ally you can trade at the radio desk: its quartermaster sells you its vehicles (for emerald blocks) and guns, helmets, '
         'plate carriers and ammunition (for emeralds). The better you stand, the lower the prices.'),
     'item.modernarms.field_manual': ('Feldhandbuch', 'Field Manual'),
@@ -3496,6 +3508,8 @@ ADV2 = [
      'Kopfgeld', 'Bounty', 'Schalte einen Söldner-Kommandeur aus', 'Take out a mercenary commander', False),
     ('village_ally', 'mercenary', 'emerald', 'task', done(), None, 0,
      'Freund und Helfer', 'Good Neighbours', 'Wehre einen Überfall auf ein Dorf ab – es steht dann zu dir', 'Beat off a raid on a village - it stands by you then', False),
+    ('nation_defeated', 'mercenary', 'radio_desk', 'challenge', done(), None, 200,
+     'Kapitulation', 'Surrender', 'Nimm den Kommandoposten einer Großmacht ein', 'Take the command post of a great power', False),
     ('cache_found', 'mercenary', 'cache_note', 'task', done(), None, 0,
      'Schatzsucher', 'Treasure Hunter', 'Finde ein vergrabenes Waffenlager', 'Find a buried weapons cache', False),
     ('events', 'mercenary', 'signal_flare', 'task', done(), None, 0,
@@ -3627,6 +3641,17 @@ NATIONS_LANG = {
     'message.modernarms.nation.battle': ('Gefecht an der Basis (%2$s): %1$s greift an!', 'Fighting at the base (%2$s): %1$s attacks!'),
     'message.modernarms.nation.battle_beaten': ('Angriff abgewehrt: %2$s hält die Basis gegen %1$s.', 'Attack beaten off: %2$s holds its base against %1$s.'),
     'message.modernarms.nation.front': ('Frontbericht: %s gewinnt Boden gegen %s.', 'Front report: %s gains ground against %s.'),
+    'bossbar.modernarms.nation': ('Hauptquartier – %s', 'Headquarters – %s'),
+    'bossbar.modernarms.nation.taking': ('Hauptquartier – %s (wird eingenommen)', 'Headquarters – %s (being taken)'),
+    'bossbar.modernarms.nation.contested': ('Hauptquartier – %s (umkämpft)', 'Headquarters – %s (contested)'),
+    'message.modernarms.nation.taking': ('Du nimmst den Kommandoposten (%s) ein – halte ihn, bis der Balken leer ist!', 'You are taking the command post (%s) – hold it until the bar is empty!'),
+    'message.modernarms.nation.defeated': ('Kapitulation: %s gibt die Basis auf und bittet um Frieden. Die Besatzung hat die Waffen gestreckt, der Tribut liegt am Kommandoposten.', 'Surrender: %s gives up its base and asks for peace. The garrison has laid down its arms; the tribute is at the command post.'),
+    'message.modernarms.nation.reoccupied': ('%s hat seine Basis wieder besetzt und baut sie neu auf.', '%s has moved back into its base and is building it up again.'),
+    'message.modernarms.nation.relief': ('Verstärkung: %s schickt einen Trupp zu deiner Unterstützung.', 'Reinforcements: %s is sending a squad to help you.'),
+    'item.modernarms.west_light_heli': ('Leichter Hubschrauber AH-6 (Westallianz)', 'AH-6 Light Helicopter (Western Alliance)'),
+    'entity.modernarms.west_light_heli': ('Leichter Hubschrauber AH-6 (Westallianz)', 'AH-6 Light Helicopter (Western Alliance)'),
+    'item.modernarms.west_heli': ('Kampfhubschrauber (Westallianz)', 'Attack Helicopter (Western Alliance)'),
+    'entity.modernarms.west_heli': ('Kampfhubschrauber (Westallianz)', 'Attack Helicopter (Western Alliance)'),
     # the great powers' vehicles
     'item.modernarms.east_tank': ('Kampfpanzer T-90 (Ostblock)', 'T-90 Main Battle Tank (Eastern Bloc)'),
     'entity.modernarms.east_tank': ('Kampfpanzer T-90 (Ostblock)', 'T-90 Main Battle Tank (Eastern Bloc)'),

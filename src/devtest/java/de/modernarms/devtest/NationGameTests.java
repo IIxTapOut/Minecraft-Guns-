@@ -33,6 +33,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Set;
+import java.util.List;
 
 /** The great powers: relations and diplomacy, who fights whom, the bases (palette, building, garrison, sites, map). */
 @GameTestHolder(ModernArms.MODID)
@@ -233,7 +234,7 @@ public class NationGameTests {
                 var t = n.vehicle(k);
                 h.assertTrue(seen.add(t), n + ": " + k + " twice");
                 h.assertTrue(ModEntities.VEHICLES.containsKey(t) && de.modernarms.registry.ModItems.VEHICLES.containsKey(t), t + " registered");
-                if (n == Nation.WEST) h.assertTrue(t.nation == null, "the West drives the mod's own " + t);
+                if (n == Nation.WEST && !t.aircraft) h.assertTrue(t.nation == null, "the West drives the mod's own " + t);
                 else {
                     h.assertTrue(n.id.equals(t.nation), t + " belongs to " + n);
                     var base = t.base();
@@ -392,6 +393,101 @@ public class NationGameTests {
         } finally {
             NationBases.forget(l, Nation.WEST);
             NationBases.forget(l, Nation.PEOPLES);
+            reset(l);
+        }
+    }
+
+    /**
+     * The base as end boss: at war, a player at its command post with no defender near takes it in half a minute
+     * (a defender stops it); then the garrison surrenders, its vehicles are left as booty, the tribute stands by the
+     * post, the nation is at peace and the base is empty for a while before the nation moves back in.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "nations_siege")
+    public static void takingTheCommandPost(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        reset(l);
+        try {
+            BlockPos at = h.absolutePos(new BlockPos(5, 1, 5));
+            BlockPos centre = at.offset(NationBases.MID_X - de.modernarms.nation.NationSiege.POST_X, 0, NationBases.MID_Z - de.modernarms.nation.NationSiege.POST_Z);
+            NationBases.Base b = NationBases.place(Nation.EAST, centre, Rotation.NONE, at.getY() - 1);
+            b.laid = 3;
+            NationBases.adopt(l, b);
+            h.assertTrue(de.modernarms.nation.NationSiege.post(b).equals(at), "the post where we stand");
+            Nations d = Nations.get(l);
+            d.set(l, Nation.EAST, Nations.WAR - 10);
+            var jeep = ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.EAST_JEEP).get().create(l);
+            jeep.moveTo(at.getX() + 4.5, at.getY(), at.getZ() + 4.5);
+            l.addFreshEntity(jeep);
+            jeep.setNation(Nation.EAST);
+            ServerPlayer p = h.makeMockServerPlayerInLevel();
+            p.setGameMode(GameType.SURVIVAL);
+            p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            long now = l.getGameTime();
+            // a defender at the post: nothing moves
+            NationSoldierEntity guard = ModEntities.NATION_SOLDIER.get().create(l);
+            guard.setNation(Nation.EAST);
+            guard.setNoAi(true);
+            guard.moveTo(at.getX() + 2.5, at.getY(), at.getZ() + 0.5);
+            l.addFreshEntity(guard);
+            for (int i = 0; i < 5; i++) de.modernarms.nation.NationSiege.tick(l, b, now + i * 20);
+            h.assertTrue(b.capture == 0, "contested: " + b.capture);
+            guard.discard();
+            for (int i = 0; i < 10; i++) de.modernarms.nation.NationSiege.tick(l, b, now + i * 20);
+            h.assertTrue(b.capture > 0.2f && b.capture < 1f, "being taken: " + b.capture);
+            // he leaves: it fills again
+            p.moveTo(at.getX() + 20.5, at.getY(), at.getZ() + 0.5);
+            float was = b.capture;
+            de.modernarms.nation.NationSiege.tick(l, b, now + 220);
+            h.assertTrue(b.capture < was, "left alone it fills again");
+            p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            for (int i = 0; i < 40 && !de.modernarms.nation.NationSiege.defeated(b, now + 240 + i * 20); i++)
+                de.modernarms.nation.NationSiege.tick(l, b, now + 240 + i * 20);
+            h.assertTrue(de.modernarms.nation.NationSiege.defeated(b, now + 1100), "fallen");
+            h.assertTrue(d.standing(Nation.EAST) != Nations.Standing.WAR, "peace: " + d.relation(Nation.EAST));
+            h.assertTrue(!jeep.foreign(), "its jeep left standing, nobody's");
+            boolean tribute = false;
+            for (BlockPos q : BlockPos.betweenClosed(at.offset(-4, -1, -4), at.offset(4, 2, 4)))
+                if (l.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+                        && c.countItem(net.minecraft.world.item.Items.EMERALD_BLOCK) > 0) tribute = true;
+            h.assertTrue(tribute, "the tribute by the post");
+            // the nation moves back in after a while
+            de.modernarms.nation.NationSiege.tick(l, b, b.defeatedUntil + 1);
+            h.assertTrue(b.defeatedUntil == 0, "back again");
+            jeep.discard();
+            h.succeed();
+        } finally {
+            NationBases.forget(l, Nation.EAST);
+            reset(l);
+        }
+    }
+
+    /** An ally sends help against a raid: its men and the raiders fight each other though their powers are not at war. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "nations_relief")
+    public static void alliesSendHelp(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        reset(l);
+        try {
+            Nations d = Nations.get(l);
+            d.set(l, Nation.EAST, Nations.WAR - 10);
+            d.set(l, Nation.WEST, 70);
+            h.assertFalse(d.atWar(Nation.WEST, Nation.EAST), "the two powers are not at war");
+            BlockPos target = h.absolutePos(new BlockPos(10, 1, 10));
+            BlockPos from = de.modernarms.nation.NationRaids.approach(l, target, new Vec3(-1, 0, 0), 7);
+            var raid = de.modernarms.nation.NationRaids.launch(l, Nation.EAST, null, target, from, 2, false);
+            var help = de.modernarms.nation.NationRaids.relieve(l, Nation.WEST, raid);
+            h.assertTrue(help != null && help.relief() && help.men().size() == 3, "help comes");
+            var raider = (NationSoldierEntity) l.getEntity(raid.men().get(0));
+            var friend = (NationSoldierEntity) l.getEntity(help.men().get(0));
+            h.assertTrue(friend.nation() == Nation.WEST && friend.hostileTo(raider) && raider.hostileTo(friend), "they fight each other");
+            h.assertFalse(friend.hostileTo(h.makeMockServerPlayerInLevel()), "but not the player");
+            for (var r : List.of(raid, help))
+                for (var id : r.men()) {
+                    var e = l.getEntity(id);
+                    if (e != null) e.discard();
+                }
+            de.modernarms.nation.NationRaids.active().removeAll(List.of(raid, help));
+            h.succeed();
+        } finally {
             reset(l);
         }
     }

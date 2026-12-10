@@ -1070,7 +1070,7 @@ def main():
                 'eurofighter', 'b21', 'ac130', 'defense_mg', 'defense_cram', 'defense_sam', 'defense_at',
                 # the great powers' vehicles (tools/nation_vehicles.py)
                 'east_tank', 'peoples_tank', 'east_ifv', 'peoples_ifv', 'east_jeep', 'peoples_jeep', 'east_light_heli',
-                'peoples_light_heli', 'east_heli', 'peoples_heli'):
+                'peoples_light_heli', 'east_heli', 'peoples_heli', 'west_light_heli', 'west_heli'):
         gi.wjson(f'models/item/{vid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'modernarms:item/{vid}'}})
     gi.wjson('models/item/fpv_controller.json', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': 'modernarms:item/fpv_controller'}})
     gi.save_block_tex('refinery_brick', brick_tex())

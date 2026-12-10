@@ -1091,8 +1091,8 @@ von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie str
     leichter Hubschrauber mit geschlossener Kabine, Kampfhubschrauber **Mi-24** (zwei Kanzeln, Fünfblattrotor)
   * Volksrepublik (Digitaltarnung): Geländewagen **Mengshi**, leichter Panzer **ZTD**, Kampfpanzer **Typ 99**
     (pfeilförmiger Turm, Laserblender), leichter Hubschrauber **Z-11**, Kampfhubschrauber **Z-10**
-  * Westallianz: dieselben Modelle wie du (Jeep, Schützenpanzer, Kampfpanzer, AH-6, Kampfhubschrauber), die Bodenfahrzeuge
-    in Wüstentarnung
+  * Westallianz: dieselben Modelle wie du (Jeep, Schützenpanzer, Kampfpanzer, AH-6, Kampfhubschrauber), alle in
+    Wüstentarnung (die beiden Hubschrauber als eigene, sandfarbene Ausführung)
   Die Fahrzeuge der beiden fahren und kämpfen wie die Modelle, auf denen sie aufbauen, haben aber keine Umbausätze und
   lassen sich nicht bauen oder umlackieren.
 * **Fahrzeuge in der Basis:** Ab der Fahrzeughalle stellt eine Basis ihre Fahrzeuge auf, jedes mit Besatzung (Fahrer und
@@ -1114,6 +1114,21 @@ von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie str
   der Funk meldet Angriff und Ausgang. Von weiter weg (bis etwa 700 Blöcke) **hört** man das Gefecht: Schüsse und
   Einschläge aus der Richtung der Basis. Jeden Tag kommt ein **Frontbericht** – wer Boden verliert, baut seine Basis einen
   halben Tag langsamer aus (die größere Basis hat die besseren Karten). Abschaltbar mit `nationBattles`.
+* **Hilfe von Verbündeten:** Schickt eine Macht einen Trupp gegen dich, kommt von jedem Verbündeten nach etwa einer halben
+  Minute ein eigener Trupp (drei Mann) zur Hilfe – aus Richtung seiner Basis, angekündigt über Funk. Er kämpft gegen die
+  Angreifer, auch wenn die beiden Mächte untereinander nicht im Krieg sind. Abschaltbar mit `nationAllyHelp`.
+* **Endgegner – das Hauptquartier einnehmen:** Bist du im Krieg mit einer Macht und betrittst ihre Basis, erscheint oben
+  ein Balken wie bei einem Bossgegner: das **Hauptquartier** der Nation.
+  * Im Hauptquartier steht der **Kommandoposten** (der Funktisch in der Mitte). Stell dich daneben (bis 6 Blöcke). Ist
+    kein Soldat der Nation in der Nähe (14 Blöcke), leert sich der Balken in einer halben Minute. Ist einer da, steht er
+    still („umkämpft“). Gehst du weg, füllt er sich langsam wieder.
+  * Ist der Balken leer, **kapituliert** die Nation: Die Besatzung streckt die Waffen, die Fahrzeuge bleiben stehen und
+    gehören niemandem mehr (Beute), am Kommandoposten steht eine **Truhe mit dem Tribut** (4 Smaragdblöcke, 24 Smaragde,
+    drei Waffen der Nation, Munitionskisten, Helm und Plattenträger).
+  * Die Nation bittet um **Frieden** (Beziehung neutral) und schickt keine Trupps mehr. Die Basis bleibt
+    `nationRecoveryDays` (Standard 3) Tage leer, dann zieht die Nation wieder ein, und Besatzung und Fahrzeuge kommen
+    nach und nach zurück. Gewachsen wird erst danach weiter.
+  * Dafür gibt es den Fortschritt **Kapitulation**.
 * **Handel mit Verbündeten:** Am Funktisch hat jeder Verbündete einen Knopf **Handel**. Sein Quartiermeister verkauft:
   * die fünf eigenen Fahrzeuge der Nation, gegen Smaragdblöcke (Geländewagen 3, leichter Hubschrauber 5, leichter Panzer
     6, Kampfpanzer und Kampfhubschrauber je 9)
@@ -1122,7 +1137,7 @@ von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie str
   Die Preise gelten bei Beziehung 50, je besser ihr steht, desto billiger (bei 100 ein Viertel weniger). Ein gekauftes
   Fahrzeug gehört dir wie jedes andere.
 * Abschaltbar: `nations`; Entfernung `nationDistance`, Tempo `nationGrowthDays`, dazu `nationAttacks`,
-  `nationAttackDays`, `nationAttackSize`, `nationBattles`.
+  `nationAttackDays`, `nationAttackSize`, `nationAllyHelp`, `nationRecoveryDays`, `nationBattles`.
 
   ![Basis der Westallianz](docs/img/nation_west.png) ![Basis des Ostblocks](docs/img/nation_east.png)
   ![Basis der Volksrepublik](docs/img/nation_peoples.png) ![Tor der Westallianz](docs/img/nation_west_gate.png)
@@ -1133,6 +1148,8 @@ von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie str
   ![Fahrzeuge der Westallianz](docs/img/nation_vehicles_west.png) ![Fahrzeughalle des Ostblocks](docs/img/nation_motor_pool.png)
   ![Landeplätze des Ostblocks](docs/img/nation_helipads.png) ![Die Westallianz greift den Ostblock an](docs/img/nation_battle.png)
   ![Handel mit einem Verbündeten](docs/img/nation_trade.png) ![Ein Trupp im Anmarsch](docs/img/nation_attack.png)
+  ![Verstärkung vom Verbündeten](docs/img/nation_relief.png) ![Das Hauptquartier wird eingenommen](docs/img/nation_siege.png)
+  ![Kapitulation](docs/img/nation_defeated.png) ![Hubschrauber der Westallianz](docs/img/nation_helis_west.png)
 
 ## Verlassene Anlagen, Waffenhändler, Einrichtung
 * **Verlassene Militäranlagen** sind selten über die Welt verteilt (etwa eine pro 1000 × 1000 Blöcke, nie neben einem
@@ -2063,7 +2080,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 258 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 260 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -2107,6 +2124,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   Vögel, ein Wrack unter Wasser und die Karte, `-Pscene=ruins` die drei verlassenen Anlagen (außen, Aggregat,
   Tresor, Silo), den Waffenhändler mit seinem Angebot und eingerichtetes Gefechtszelt, `-Pscene=viewers -Pjei=true` (oder
   `-Pemi=true`) die Seiten in JEI bzw. EMI und die Fortschritte, `-Pscene=nations` die drei Nationenbasen
-  (aus der Luft und am Tor), Fahrzeughalle und Landeplätze des Ostblocks, Diplomatie, Handel und die Karte,
-  `-Pscene=nationfight` ein Gefecht zweier Mächte und einen Trupp, der auf dich anrückt,
+  (aus der Luft und am Tor), Fahrzeughalle und Landeplätze des Ostblocks, Diplomatie, Handel, die Karte und die
+  Einnahme des Hauptquartiers, `-Pscene=nationfight` einen Trupp, der auf dich anrückt, die Hilfe des Verbündeten
+  und ein Gefecht zweier Mächte,
   `-Pscene=nationvehicles` die Fahrzeuge der drei Mächte.

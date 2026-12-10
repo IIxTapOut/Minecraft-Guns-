@@ -3692,6 +3692,39 @@ public final class DevAutoTest {
         });
         step(60, mc -> de.modernarms.client.map.MapClient.open());
         step(80, mc -> shot(mc, "nation_map"));
+        // the Eastern Bloc's headquarters as end boss: its bar while the command post is taken, then the surrender
+        step(5, mc -> {
+            mc.setScreen(null);
+            mc.gui.getChat().clearMessages(false);
+            de.modernarms.client.GuideHud.guide().putBoolean("hidden", true);
+            mc.player.getInventory().selected = 8;
+            serverNow(mc, sp -> {
+                sp.getInventory().selected = 8;
+                var b = de.modernarms.nation.Nations.get(sp.serverLevel()).base(de.modernarms.nation.Nation.EAST);
+                BlockPos eye = b.world(108, 1, 51), at = b.world(117, 0, 48);
+                lastLook = new double[]{eye.getX() + 0.5, eye.getY() + 0.6, eye.getZ() + 0.5, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5};
+                relook(sp);
+            });
+        });
+        step(200, mc -> serverNow(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var b = de.modernarms.nation.Nations.get(lvl).base(de.modernarms.nation.Nation.EAST);
+            BlockPos post = de.modernarms.nation.NationSiege.post(b);
+            for (var s : lvl.getEntitiesOfClass(de.modernarms.entity.NationSoldierEntity.class, new net.minecraft.world.phys.AABB(post).inflate(30))) s.discard();
+            b.capture = 0.5f;
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.teleportTo(lvl, post.getX() + 0.5, post.getY(), post.getZ() + 2.5, sp.getYRot(), sp.getXRot());
+            de.modernarms.nation.NationSiege.tick(lvl, b, lvl.getGameTime());
+            sp.setGameMode(GameType.CREATIVE);
+            relook(sp);
+        }));
+        hold(15, "nation_siege");
+        step(5, mc -> serverNow(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var b = de.modernarms.nation.Nations.get(lvl).base(de.modernarms.nation.Nation.EAST);
+            de.modernarms.nation.NationSiege.defeat(lvl, b, lvl.getGameTime(), sp);
+        }));
+        hold(40, "nation_defeated");
         step(10, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();
@@ -3714,6 +3747,7 @@ public final class DevAutoTest {
                 sp.setGameMode(GameType.CREATIVE);
                 var d = de.modernarms.nation.Nations.get(lvl);
                 d.set(lvl, de.modernarms.nation.Nation.EAST, -64);
+                d.set(lvl, de.modernarms.nation.Nation.PEOPLES, 70);
                 d.setWar(lvl, de.modernarms.nation.Nation.WEST, de.modernarms.nation.Nation.EAST, true);
                 spot[0] = groundAt(lvl, sp.blockPosition());
                 sp.getAbilities().flying = false;
@@ -3751,6 +3785,17 @@ public final class DevAutoTest {
             });
         });
         hold(110, "nation_attack");
+        // the ally (the People's Republic) sends help
+        step(5, mc -> serverNow(mc, sp -> {
+            var help = de.modernarms.nation.NationRaids.relieve(sp.serverLevel(), de.modernarms.nation.Nation.PEOPLES, attack[0]);
+            LOG.info("nation relief: {}", help == null ? "none" : help.from());
+            if (help == null) return;
+            Vec3 f = Vec3.atCenterOf(help.from()), me = sp.position();
+            Vec3 at = me.add(f.subtract(me).scale(0.5));
+            lastLook = new double[]{me.x, me.y + 0.3, me.z, at.x, at.y + 1, at.z};
+            relook(sp);
+        }));
+        hold(120, "nation_relief");
         step(5, mc -> {
             mc.options.hideGui = true;
             server(mc, sp -> {

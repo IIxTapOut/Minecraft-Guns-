@@ -436,7 +436,25 @@ def peoples_heli():
     return scale(root), Painter('peoples_heli', 'peoples')
 
 
+# ------------------------------------------------------------------ the Western Alliance's helicopters
+
+def west_light_heli():
+    """The mod's light helicopter in the Western Alliance's desert paint (its ground vehicles take the desert camo
+    of the mod's own paint shop; helicopters have none)."""
+    root, painter = gv.little_bird()
+    strip(root)
+    return root, Painter('west_light_heli', 'tan')
+
+
+def west_heli():
+    """The mod's attack helicopter in desert paint."""
+    root, painter = gv.helicopter()
+    strip(root)
+    return root, Painter('west_heli', 'tan')
+
+
 VEHICLES = {
+    'west_light_heli': west_light_heli, 'west_heli': west_heli,
     'east_tank': east_tank, 'peoples_tank': peoples_tank, 'east_ifv': east_ifv, 'peoples_ifv': peoples_ifv,
     'east_jeep': east_jeep, 'peoples_jeep': peoples_jeep, 'east_light_heli': east_light_heli,
     'peoples_light_heli': peoples_light_heli, 'east_heli': east_heli, 'peoples_heli': peoples_heli,

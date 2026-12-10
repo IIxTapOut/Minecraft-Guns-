@@ -688,7 +688,7 @@ class Packer:
 
 
 # vehicles that can be repainted (land vehicles in a field paint; no aircraft, boats or crew-served weapons)
-NO_CAMO = ('hmg_tripod', 'mortar', 'fpv_drone', 'defense_mg', 'defense_cram', 'defense_sam', 'defense_at')
+NO_CAMO = ('hmg_tripod', 'mortar', 'fpv_drone', 'defense_mg', 'defense_cram', 'defense_sam', 'defense_at', 'west_light_heli', 'west_heli')
 CAMO = {}   # vid -> the paint it comes in, filled by bake
 
 

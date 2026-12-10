@@ -212,6 +212,8 @@ Tage wechseln:
   Modelle für Ostblock und Volksrepublik), in den Basen aufgestellt und bemannt, Streifen und Rundflüge.
   ✔ Teil 3: Angriffe im Krieg (kleine Trupps, selten, keine Blockschäden, abschaltbar), Gefechte der Mächte an ihren
   Basen (hörbar aus der Ferne, Frontberichte), Handel mit Verbündeten (Fahrzeuge und Ausrüstung).
+  ✔ Teil 4: Endgegner – Hauptquartier mit Bossbalken einnehmen, Kapitulation mit Tribut und Frieden, Wiederaufbau nach
+  ein paar Tagen; Verbündete schicken Hilfe gegen Angreifer; Hubschrauber der Westallianz in Wüstentarnung.
 * ✔ **Akustik** ★★ (M): Echo von Hängen und Gebäuden mit Laufzeit, Hall in Räumen, dumpf hinter Wänden,
   Überschallknall vorbeifliegender Kugeln.
 * ✔ **JEI/EMI** ★ (S–M): Aufsätze je Waffe, Wiederladepresse, Raffinerie, Baupläne bei ihren Rezepten, Beschreibungen.

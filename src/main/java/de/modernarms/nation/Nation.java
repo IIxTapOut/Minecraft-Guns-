@@ -73,7 +73,7 @@ public enum Nation {
 
     /**
      * This nation's vehicle of that kind: the Eastern Bloc and the People's Republic drive their own designs, the
-     * Western Alliance the mod's own (painted for the desert).
+     * Western Alliance the mod's own (painted for the desert; its helicopters come in desert paint from the factory).
      */
     public de.modernarms.vehicle.VehicleType vehicle(Kind k) {
         return switch (this) {
@@ -81,8 +81,8 @@ public enum Nation {
                 case JEEP -> de.modernarms.vehicle.VehicleType.JEEP;
                 case LIGHT_TANK -> de.modernarms.vehicle.VehicleType.IFV;
                 case HEAVY_TANK -> de.modernarms.vehicle.VehicleType.TANK;
-                case LIGHT_HELI -> de.modernarms.vehicle.VehicleType.LITTLE_BIRD;
-                case HEAVY_HELI -> de.modernarms.vehicle.VehicleType.HELICOPTER;
+                case LIGHT_HELI -> de.modernarms.vehicle.VehicleType.WEST_LIGHT_HELI;
+                case HEAVY_HELI -> de.modernarms.vehicle.VehicleType.WEST_HELI;
             };
             case EAST -> switch (k) {
                 case JEEP -> de.modernarms.vehicle.VehicleType.EAST_JEEP;

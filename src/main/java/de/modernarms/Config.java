@@ -162,6 +162,12 @@ public final class Config {
     public static final ModConfigSpec.IntValue NATION_ATTACK_SIZE = BUILDER
             .comment("Soldiers in such a squad (a jeep may come along)")
             .defineInRange("nationAttackSize", 4, 1, 10);
+    public static final ModConfigSpec.IntValue NATION_RECOVERY_DAYS = BUILDER
+            .comment("Days a nation's base stays empty after you have taken its command post")
+            .defineInRange("nationRecoveryDays", 3, 1, 30);
+    public static final ModConfigSpec.BooleanValue NATION_ALLY_HELP = BUILDER
+            .comment("Your allies send a squad to help when another nation attacks you")
+            .define("nationAllyHelp", true);
     public static final ModConfigSpec.BooleanValue NATION_BATTLES = BUILDER
             .comment("Nations at war attack each other's bases while a player is near (and can be heard from farther off)")
             .define("nationBattles", true);

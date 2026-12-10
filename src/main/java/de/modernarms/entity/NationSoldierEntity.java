@@ -60,6 +60,9 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob, de.m
     private int ammo, grenades;
     /** On a raid until this game time (0: not on one); then it withdraws once nobody sees it. */
     private long raidUntil;
+    /** A power it fights on this errand whether or not they are at war (an ally's help against raiders, and back). */
+    @Nullable
+    private de.modernarms.nation.Nation foe;
     @Nullable
     private BlockPos home;
     private int homeRadius = 64;
@@ -106,6 +109,15 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob, de.m
         return raidUntil > 0;
     }
 
+    public void setFoe(@Nullable de.modernarms.nation.Nation n) {
+        foe = n;
+    }
+
+    @Nullable
+    public de.modernarms.nation.Nation foe() {
+        return foe;
+    }
+
     public void setHome(BlockPos at, int radius) {
         home = at;
         homeRadius = radius;
@@ -127,7 +139,8 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob, de.m
     public boolean hostileTo(@Nullable Entity e) {
         Nations d = nations();
         if (e == null || d == null || !e.isAlive()) return false;
-        if (e instanceof NationSoldierEntity o) return o.nation() != nation() && d.atWar(nation(), o.nation());
+        if (e instanceof NationSoldierEntity o)
+            return o.nation() != nation() && (d.atWar(nation(), o.nation()) || o.nation() == foe || o.foe == nation());
         if (e instanceof MercenaryEntity) return true;
         if (e instanceof Player || e instanceof SoldierEntity) return d.atWarWithPlayers(nation());
         return false;
@@ -465,6 +478,7 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob, de.m
         t.putInt("ammo", ammo);
         t.putInt("grenades", grenades);
         if (raidUntil > 0) t.putLong("raidUntil", raidUntil);
+        if (foe != null) t.putString("foe", foe.id);
         if (home != null) {
             t.putLong("home", home.asLong());
             t.putInt("homeRadius", homeRadius);
@@ -492,6 +506,7 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob, de.m
         ammo = t.getInt("ammo");
         grenades = t.getInt("grenades");
         raidUntil = t.getLong("raidUntil");
+        foe = t.contains("foe") ? de.modernarms.nation.Nation.byId(t.getString("foe")) : null;
         if (t.contains("home")) setHome(BlockPos.of(t.getLong("home")), t.getInt("homeRadius"));
         if (t.contains("PatrolX")) {
             patrolCenter = new net.minecraft.world.phys.Vec3(t.getDouble("PatrolX"), t.getDouble("PatrolY"), t.getDouble("PatrolZ"));

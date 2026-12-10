@@ -446,7 +446,11 @@ public enum VehicleType {
     /** Eastern Bloc gunship (Hind style): two bubble canopies, a deep cabin, five-blade rotor, heavier armour. */
     EAST_HELI(attackHelicopter("east_heli").health(190f).armor(0.7f, 0.85f).nation("east", "attack_helicopter")),
     /** People's Republic gunship (Z-10 style): slim, faceted canopies, a sensor ball under the nose. */
-    PEOPLES_HELI(attackHelicopter("peoples_heli").nation("peoples", "attack_helicopter"));
+    PEOPLES_HELI(attackHelicopter("peoples_heli").nation("peoples", "attack_helicopter")),
+    /** Western Alliance light helicopter: the mod's own, in desert paint. */
+    WEST_LIGHT_HELI(littleBird("west_light_heli").nation("west", "little_bird")),
+    /** Western Alliance attack helicopter: the mod's own, in desert paint. */
+    WEST_HELI(attackHelicopter("west_heli").nation("west", "attack_helicopter"));
 
     public final String id;
     public final boolean tracked;
