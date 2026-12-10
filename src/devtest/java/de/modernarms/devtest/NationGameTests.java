@@ -223,4 +223,176 @@ public class NationGameTests {
             NationBases.forget(l, Nation.EAST);
         }
     }
+
+    /** Each power has its five vehicles; the Eastern Bloc and the People's Republic their own designs on the mod's chassis. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "nations_relations")
+    public static void eachNationHasItsVehicles(GameTestHelper h) {
+        for (Nation n : Nation.values()) {
+            Set<de.modernarms.vehicle.VehicleType> seen = new java.util.HashSet<>();
+            for (Nation.Kind k : Nation.Kind.values()) {
+                var t = n.vehicle(k);
+                h.assertTrue(seen.add(t), n + ": " + k + " twice");
+                h.assertTrue(ModEntities.VEHICLES.containsKey(t) && de.modernarms.registry.ModItems.VEHICLES.containsKey(t), t + " registered");
+                if (n == Nation.WEST) h.assertTrue(t.nation == null, "the West drives the mod's own " + t);
+                else {
+                    h.assertTrue(n.id.equals(t.nation), t + " belongs to " + n);
+                    var base = t.base();
+                    h.assertTrue(base != t && base.nation == null && base.aircraft == t.aircraft && base.tracked == t.tracked
+                            && base.seats.size() == t.seats.size() && base.weapons.equals(t.weapons), t + " is built on " + base);
+                    h.assertTrue(!t.paintable, t + " keeps its nation's paint");
+                    h.assertTrue(java.util.Arrays.stream(de.modernarms.vehicle.VehicleUpgrade.values()).noneMatch(u -> u.type == t), t + ": no kits");
+                }
+            }
+            h.assertTrue(n.vehicle(Nation.Kind.LIGHT_HELI).aircraft && n.vehicle(Nation.Kind.HEAVY_HELI).aircraft
+                    && n.vehicle(Nation.Kind.HEAVY_TANK).tracked && !n.vehicle(Nation.Kind.JEEP).tracked, n + ": the right kinds");
+        }
+        h.succeed();
+    }
+
+    /**
+     * A base fields its vehicles as it grows, crewed by its soldiers (the jeep on patrol); a lost one is replaced only
+     * after a while. A crewed vehicle of a power takes no stranger aboard; it is the enemy's only in a war; taking an
+     * empty one while at peace is theft.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "nations_vehicles")
+    public static void basesFieldTheirVehicles(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        reset(l);
+        BlockPos at = h.absolutePos(new BlockPos(5, 1, 5));
+        NationBases.Slot jeepSlot = NationBases.SLOTS.get(0);
+        // the base placed so that its jeep lot lies in the test area
+        int sx = (jeepSlot.x0() + jeepSlot.x1()) / 2, sz = (jeepSlot.z0() + jeepSlot.z1()) / 2;
+        BlockPos centre = at.offset(NationBases.MID_X - sx, 0, NationBases.MID_Z - sz);
+        NationBases.Base b = NationBases.place(Nation.EAST, centre, Rotation.NONE, at.getY() - 1);
+        b.laid = 2;
+        long now = l.getGameTime();
+        NationBases.motorPool(l, b, now);
+        h.assertTrue(NationBases.vehicles(l, b).isEmpty(), "no vehicles before the motor pool is up");
+        b.laid = 3;
+        NationBases.motorPool(l, b, now);
+        var vs = NationBases.vehicles(l, b);
+        h.assertTrue(vs.size() == 1, "the jeep: " + vs.size());
+        var jeep = vs.get(0);
+        h.assertTrue(jeep.type == de.modernarms.vehicle.VehicleType.EAST_JEEP && jeep.nation() == Nation.EAST, "the Eastern Bloc's own 4x4");
+        h.assertTrue(jeep.getPassengers().size() == 2 && jeep.getFirstPassenger() instanceof NationSoldierEntity d && d.nation() == Nation.EAST
+                && d.patrolling(), "driver on patrol and gunner aboard");
+        h.assertTrue(!jeep.hostile() && jeep.foreign() && jeep.enemyCrewAboard(), "not the enemy's at peace, but not ours either");
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        h.assertFalse(p.startRiding(jeep), "no stranger gets aboard a crewed vehicle");
+        Nations.get(l).set(l, Nation.EAST, Nations.WAR);
+        h.assertTrue(jeep.hostile(), "the enemy's in a war");
+        Nations.get(l).set(l, Nation.EAST, 0);
+        // gone: not replaced at once
+        jeep.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+        jeep.discard();
+        NationBases.motorPool(l, b, now + 20);
+        h.assertTrue(NationBases.vehicles(l, b).isEmpty(), "a lost vehicle is not replaced at once");
+        NationBases.motorPool(l, b, now + NationBases.REPLACE + 40);
+        vs = NationBases.vehicles(l, b);
+        h.assertTrue(vs.size() == 1, "replaced after a while: " + vs.size());
+        // an empty one taken at peace: theft
+        var again = vs.get(0);
+        again.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+        int before = Nations.get(l).relation(Nation.EAST);
+        again.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(!again.foreign() && Nations.get(l).relation(Nation.EAST) < before, "captured, and the Bloc is angry: " + Nations.get(l).relation(Nation.EAST));
+        again.discard();
+        // the West paints the mod's jeep for the desert
+        var west = ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.JEEP).get().create(l);
+        west.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 6.5);
+        l.addFreshEntity(west);
+        west.setNation(Nation.WEST);
+        h.assertTrue(west.camo() == de.modernarms.vehicle.Camo.DESERT && west.nation() == Nation.WEST, "desert paint");
+        west.discard();
+        reset(l);
+        h.succeed();
+    }
+
+    /** Only an ally trades; its quartermaster sells its own vehicles and gear, cheaper the better it likes you. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "nations_trade")
+    public static void tradeWithAllies(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        reset(l);
+        try {
+            h.assertTrue(de.modernarms.nation.NationTrade.price(10, 50) == 10 && de.modernarms.nation.NationTrade.price(10, 100) == 8,
+                    "prices: " + de.modernarms.nation.NationTrade.price(10, 50) + " " + de.modernarms.nation.NationTrade.price(10, 100));
+            var offers = de.modernarms.nation.NationTrade.offers(Nation.PEOPLES, 60);
+            var tank = de.modernarms.registry.ModItems.VEHICLES.get(de.modernarms.vehicle.VehicleType.PEOPLES_TANK).get();
+            h.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(tank)), "its own tank for sale");
+            h.assertTrue(offers.size() == 11, "five vehicles, three guns, three kinds of gear: " + offers.size());
+            var dear = de.modernarms.nation.NationTrade.offers(Nation.PEOPLES, 50).get(2).getBaseCostA().getCount();
+            var cheap = de.modernarms.nation.NationTrade.offers(Nation.PEOPLES, 100).get(2).getBaseCostA().getCount();
+            h.assertTrue(cheap < dear, "a better friend pays less: " + cheap + " < " + dear);
+            ServerPlayer p = h.makeMockServerPlayerInLevel();
+            p.setGameMode(GameType.SURVIVAL);
+            h.assertFalse(de.modernarms.nation.NationTrade.open(p, Nation.PEOPLES), "no trade with a neutral");
+            Nations.get(l).set(l, Nation.PEOPLES, 70);
+            h.assertTrue(de.modernarms.nation.NationTrade.open(p, Nation.PEOPLES), "an ally trades");
+            h.assertTrue(p.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu m && m.getOffers().size() == 11, "the list is open");
+            p.closeContainer();
+            h.succeed();
+        } finally {
+            reset(l);
+        }
+    }
+
+    /**
+     * A squad: soldiers (and a jeep) sent at a target, without grenades, on a raid that ends; wiped out, it is struck
+     * off. A war gives a day's grace before the first squad against the players; the daily front report slows the
+     * loser's base.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "nations_raids")
+    public static void squadsAndFronts(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        reset(l);
+        try {
+            BlockPos target = h.absolutePos(new BlockPos(10, 1, 10));
+            BlockPos from = de.modernarms.nation.NationRaids.approach(l, target, new Vec3(-1, 0, 0), 8);
+            h.assertTrue(from != null && Math.abs(from.getX() - target.getX()) >= 4, "a place to start from: " + from);
+            var r = de.modernarms.nation.NationRaids.launch(l, Nation.WEST, Nation.EAST, target, from, 3, true);
+            h.assertTrue(r.men().size() == 5, "three on foot and two in the jeep: " + r.men().size());
+            for (var id : r.men()) {
+                var e = l.getEntity(id);
+                h.assertTrue(e instanceof NationSoldierEntity s && s.nation() == Nation.WEST && s.raiding() && s.grenades() == 0
+                        && target.equals(s.home()), "a raider on its way, no grenades");
+            }
+            var jeep = l.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, new net.minecraft.world.phys.AABB(from).inflate(10),
+                    v -> v.nation() == Nation.WEST).stream().findFirst().orElse(null);
+            h.assertTrue(jeep != null && jeep.type == de.modernarms.vehicle.VehicleType.JEEP && jeep.getPassengers().size() == 2, "the jeep, crewed");
+            h.assertTrue(de.modernarms.nation.NationRaids.active().contains(r), "tracked");
+            for (var id : r.men()) {
+                var e = l.getEntity(id);
+                if (e != null) e.kill();
+            }
+            jeep.discard();
+            h.assertTrue(r.alive().isEmpty(), "all fallen: " + r.alive().size());
+            de.modernarms.nation.NationRaids.track(l, l.getGameTime());
+            h.assertFalse(de.modernarms.nation.NationRaids.active().contains(r), "wiped out: struck off");
+            // war with the players: a day's grace first
+            Nations d = Nations.get(l);
+            d.set(l, Nation.EAST, Nations.WAR - 10);
+            long now = l.getGameTime();
+            de.modernarms.nation.NationRaids.tick(l, d, now);
+            h.assertTrue(d.nextAttack(Nation.EAST) >= now + Nations.DAY, "first squad after a day: " + (d.nextAttack(Nation.EAST) - now));
+            d.set(l, Nation.EAST, 0);
+            de.modernarms.nation.NationRaids.tick(l, d, now + 20);
+            h.assertTrue(d.nextAttack(Nation.EAST) == 0, "peace: no squads due");
+            // the front report: the loser builds more slowly
+            var bw = NationBases.place(Nation.WEST, target.offset(5000, 0, 0), Rotation.NONE, target.getY());
+            var bp = NationBases.place(Nation.PEOPLES, target.offset(-5000, 0, 0), Rotation.NONE, target.getY());
+            bw.stage = bp.stage = 3;
+            bw.nextStage = bp.nextStage = now + 1000;
+            NationBases.adopt(l, bw);
+            NationBases.adopt(l, bp);
+            d.setWar(null, Nation.WEST, Nation.PEOPLES, true);
+            de.modernarms.nation.NationRaids.frontReport(l, d);
+            h.assertTrue(bw.nextStage + bp.nextStage == 2 * (now + 1000) + Nations.DAY / 2, "one side lost half a day");
+            h.succeed();
+        } finally {
+            NationBases.forget(l, Nation.WEST);
+            NationBases.forget(l, Nation.PEOPLES);
+            reset(l);
+        }
+    }
 }

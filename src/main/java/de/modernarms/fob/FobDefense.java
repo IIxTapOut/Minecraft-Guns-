@@ -112,7 +112,7 @@ public final class FobDefense {
         if (e instanceof PartEntity<?> p) e = p.getParent();
         if (e instanceof MercenaryEntity m) return m.isAlive();
         if (de.modernarms.nation.NationHostility.enemy(e)) return true;
-        if (e instanceof VehicleEntity v) return !v.type.defense && (v.hostile() || v.enemyCrewAboard());
+        if (e instanceof VehicleEntity v) return !v.type.defense && v.hostile();
         return false;
     }
 

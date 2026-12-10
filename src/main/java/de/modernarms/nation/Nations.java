@@ -44,6 +44,8 @@ public final class Nations extends SavedData {
     final Map<Nation, NationBases.Base> bases = new EnumMap<>(Nation.class);
     /** Last day the daily drift ran. */
     long lastDay = -1;
+    /** When each nation at war with the players sends its next squad (see {@link NationRaids}). */
+    final Map<Nation, Long> nextAttack = new EnumMap<>(Nation.class);
 
     public static Nations get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Nations::new, Nations::load, null), NAME);
@@ -117,6 +119,16 @@ public final class Nations extends SavedData {
 
     // ------------------------------------------------------------------ the bases
 
+    /** When this nation's next squad against the players is due (0: not yet set). */
+    public long nextAttack(Nation n) {
+        return nextAttack.getOrDefault(n, 0L);
+    }
+
+    public void setNextAttack(Nation n, long at) {
+        nextAttack.put(n, at);
+        setDirty();
+    }
+
     public NationBases.Base base(Nation n) {
         return bases.get(n);
     }
@@ -150,6 +162,7 @@ public final class Nations extends SavedData {
                     setDirty();
                 }
             }
+        NationRaids.tick(level, this, now);
         long day = now / DAY;
         if (day != lastDay) {
             if (lastDay >= 0) daily(level);
@@ -166,6 +179,7 @@ public final class Nations extends SavedData {
             for (Nation o : Nation.values())
                 if (o != n && standing(o) == Standing.ALLY && atWar(n, o)) change(level, n, -2);
         }
+        NationRaids.frontReport(level, this);
         setDirty();
     }
 
@@ -201,6 +215,9 @@ public final class Nations extends SavedData {
         }
         t.put("bases", l);
         t.putLong("lastDay", lastDay);
+        CompoundTag a = new CompoundTag();
+        for (var e : nextAttack.entrySet()) a.putLong(e.getKey().id, e.getValue());
+        t.put("nextAttack", a);
         return t;
     }
 
@@ -218,6 +235,8 @@ public final class Nations extends SavedData {
             if (n != null) d.bases.put(n, NationBases.Base.load(n, b));
         }
         d.lastDay = t.contains("lastDay") ? t.getLong("lastDay") : -1;
+        CompoundTag a = t.getCompound("nextAttack");
+        for (Nation n : Nation.values()) if (a.contains(n.id)) d.nextAttack.put(n, a.getLong(n.id));
         return d;
     }
 

@@ -3649,6 +3649,25 @@ public final class DevAutoTest {
                 }
             }));
             hold(80, "nation_" + n.id + "_gate");
+            if (n != de.modernarms.nation.Nation.EAST) continue;
+            // its vehicles on their lots, pads and in the halls (the patrol jeep is off on its round)
+            step(5, mc -> serverNow(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                for (int k = 0; k < de.modernarms.nation.NationBases.SLOTS.size(); k++)
+                    de.modernarms.nation.NationBases.motorPool(lvl, bases[i], lvl.getGameTime());
+                for (var v : de.modernarms.nation.NationBases.vehicles(lvl, bases[i]))
+                    for (var c : v.getPassengers()) if (c instanceof net.minecraft.world.entity.Mob m && !v.type.aircraft) m.setNoAi(true);
+                BlockPos eye = bases[i].world(51, 24, 56), at = bases[i].world(51, 0, 36);
+                lastLook = new double[]{eye.getX() + 0.5, eye.getY(), eye.getZ() + 0.5, at.getX() + 0.5, at.getY(), at.getZ() + 0.5};
+                relook(sp);
+            }));
+            hold(240, "nation_motor_pool");
+            step(5, mc -> server(mc, sp -> {
+                BlockPos eye = bases[i].world(124, 14, 34), at = bases[i].world(142, 0, 56);
+                lastLook = new double[]{eye.getX() + 0.5, eye.getY(), eye.getZ() + 0.5, at.getX() + 0.5, at.getY(), at.getZ() + 0.5};
+                relook(sp);
+            }));
+            hold(60, "nation_helipads");
         }
         // diplomacy at a radio desk, the map
         step(5, mc -> {
@@ -3661,6 +3680,8 @@ public final class DevAutoTest {
             });
         });
         step(40, mc -> shot(mc, "diplomacy"));
+        step(5, mc -> server(mc, sp -> de.modernarms.nation.NationTrade.open(sp, de.modernarms.nation.Nation.WEST)));
+        step(40, mc -> shot(mc, "nation_trade"));
         step(5, mc -> {
             mc.setScreen(null);
             server(mc, sp -> {
@@ -3671,6 +3692,116 @@ public final class DevAutoTest {
         });
         step(60, mc -> de.modernarms.client.map.MapClient.open());
         step(80, mc -> shot(mc, "nation_map"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    /** A squad sent against the player, with the radio's warning; then two powers' squads fighting in the open. */
+    private static void nationFightScenes() {
+        final BlockPos[] spot = new BlockPos[1];
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.renderDistance().set(10);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5200);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.setWeatherParameters(12000, 0, false, false);
+                sp.setGameMode(GameType.CREATIVE);
+                var d = de.modernarms.nation.Nations.get(lvl);
+                d.set(lvl, de.modernarms.nation.Nation.EAST, -64);
+                d.setWar(lvl, de.modernarms.nation.Nation.WEST, de.modernarms.nation.Nation.EAST, true);
+                spot[0] = groundAt(lvl, sp.blockPosition());
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.teleportTo(lvl, spot[0].getX() + 0.5, spot[0].getY(), spot[0].getZ() + 0.5, 0, 0);
+            });
+        });
+        step(200, mc -> {
+            de.modernarms.client.GuideHud.guide().putBoolean("hidden", true);
+            mc.player.getInventory().selected = 8;
+            server(mc, sp -> sp.getInventory().selected = 8);
+        });
+        final de.modernarms.nation.NationRaids.Raid[] attack = new de.modernarms.nation.NationRaids.Raid[1];
+        step(5, mc -> {
+            mc.gui.getChat().clearMessages(false);
+            mc.options.hideGui = false;
+            serverNow(mc, sp -> {
+                sp.setGameMode(GameType.SURVIVAL);
+                attack[0] = de.modernarms.nation.NationRaids.attackPlayers(sp.serverLevel(), de.modernarms.nation.Nation.EAST);
+                sp.setGameMode(GameType.CREATIVE);
+                LOG.info("nation attack: {}", attack[0] == null ? "none" : attack[0].from());
+                if (attack[0] == null) {
+                    // the test client loads little land around the player: the squad starts closer, the radio says the same
+                    ServerLevel lvl = sp.serverLevel();
+                    BlockPos from = groundAt(lvl, sp.blockPosition().offset(-28, 0, 6));
+                    attack[0] = de.modernarms.nation.NationRaids.launch(lvl, de.modernarms.nation.Nation.EAST, null, sp.blockPosition(), from, 4, false);
+                    de.modernarms.fob.RadioCalls.say(sp, net.minecraft.network.chat.Component.translatable("message.modernarms.nation.attack",
+                            de.modernarms.nation.Nation.EAST.title(), net.minecraft.network.chat.Component.translatable("fob.modernarms.dir.west")), de.modernarms.fob.RadioCalls.Kind.CONTACT);
+                }
+                // the squad comes from the side of the Eastern Bloc's base: look that way
+                Vec3 f = Vec3.atCenterOf(attack[0].from()), me = sp.position();
+                Vec3 at = me.add(f.subtract(me).scale(0.6));
+                lastLook = new double[]{me.x, me.y + 0.3, me.z, at.x, at.y + 1, at.z};
+                relook(sp);
+            });
+        });
+        hold(110, "nation_attack");
+        step(5, mc -> {
+            mc.options.hideGui = true;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(spot[0]).inflate(120),
+                        e -> e instanceof de.modernarms.entity.NationSoldierEntity || e instanceof de.modernarms.vehicle.VehicleEntity)) e.discard();
+                de.modernarms.nation.NationRaids.active().clear();
+                BlockPos east = groundAt(lvl, spot[0].offset(-12, 0, 22)), west = groundAt(lvl, spot[0].offset(14, 0, 24));
+                de.modernarms.nation.NationRaids.launch(lvl, de.modernarms.nation.Nation.EAST, de.modernarms.nation.Nation.WEST, east, east, 4, false);
+                de.modernarms.nation.NationRaids.launch(lvl, de.modernarms.nation.Nation.WEST, de.modernarms.nation.Nation.EAST, east, west, 4, true);
+                lookAt(sp, spot[0], 0, 4, 9, 1, 1, 23);
+            });
+        });
+        hold(70, "nation_battle");
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    /** The great powers' vehicles on the flat, nation by nation: the ground vehicles, then the helicopters. */
+    private static void nationVehicleScenes() {
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(60);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                for (var n : de.modernarms.nation.Nation.values()) {
+                    int z0 = n.ordinal() * 80;
+                    var g = new de.modernarms.nation.Nation.Kind[]{de.modernarms.nation.Nation.Kind.JEEP, de.modernarms.nation.Nation.Kind.LIGHT_TANK,
+                            de.modernarms.nation.Nation.Kind.HEAVY_TANK};
+                    for (int k = 0; k < 3; k++) spawnVehicle(lvl, n.vehicle(g[k]), -10 + k * 10, z0, 25f).setNation(n);
+                    spawnVehicle(lvl, n.vehicle(de.modernarms.nation.Nation.Kind.LIGHT_HELI), -9, z0 + 36, 25f).setNation(n);
+                    spawnVehicle(lvl, n.vehicle(de.modernarms.nation.Nation.Kind.HEAVY_HELI), 9, z0 + 36, 25f).setNation(n);
+                }
+            });
+        });
+        for (var n : de.modernarms.nation.Nation.values()) {
+            int z0 = n.ordinal() * 80;
+            step(5, mc -> server(mc, sp -> lookAt(sp, BlockPos.ZERO, 1, -54.5, z0 + 15, 0.5, -59.5, z0)));
+            hold(60, "nation_vehicles_" + n.id);
+            step(5, mc -> server(mc, sp -> lookAt(sp, BlockPos.ZERO, 6, -54.5, z0 + 51, 0, -58.5, z0 + 35)));
+            hold(40, "nation_helis_" + n.id);
+        }
         step(10, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();
@@ -7500,6 +7631,14 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("nations")) {
             nationScenes();
+            return;
+        }
+        if (SCENE.equals("nationfight")) {
+            nationFightScenes();
+            return;
+        }
+        if (SCENE.equals("nationvehicles")) {
+            nationVehicleScenes();
             return;
         }
         if (SCENE.equals("flares")) {

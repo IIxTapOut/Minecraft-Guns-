@@ -50,11 +50,16 @@ import java.util.List;
  * (rifleman, marksman, machine gunner, medic, officer). It keeps to its base. It fights the mercenaries wherever it
  * meets them, the soldiers of nations its own is at war with, and the players (and their soldiers) only while its
  * nation is at war with them - otherwise it leaves them be, unless someone shoots at it first.
+ * <p>
+ * It also crews its base's vehicles ({@link de.modernarms.nation.NationBases}): drives or flies them round a patrol
+ * ring, or keeps them where they are parked; either way the crew turns to fight what comes near and goes back after.
  */
-public class NationSoldierEntity extends PathfinderMob implements ArmedMob {
+public class NationSoldierEntity extends PathfinderMob implements ArmedMob, de.modernarms.vehicle.VehicleCrew {
     private static final EntityDataAccessor<Integer> NATION = SynchedEntityData.defineId(NationSoldierEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(NationSoldierEntity.class, EntityDataSerializers.INT);
     private int ammo, grenades;
+    /** On a raid until this game time (0: not on one); then it withdraws once nobody sees it. */
+    private long raidUntil;
     @Nullable
     private BlockPos home;
     private int homeRadius = 64;
@@ -92,6 +97,15 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob {
         entityData.set(ROLE, r.ordinal());
     }
 
+    /** Out on a raid until this game time ({@link de.modernarms.nation.NationRaids}). */
+    public void setRaid(long until) {
+        raidUntil = until;
+    }
+
+    public boolean raiding() {
+        return raidUntil > 0;
+    }
+
     public void setHome(BlockPos at, int radius) {
         home = at;
         homeRadius = radius;
@@ -125,9 +139,151 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob {
         return super.isAlliedTo(e);
     }
 
+    // ------------------------------------------------------------------ as a vehicle crew
+
+    /** How far from its patrol ring or parking place a crew chases a target. */
+    public static final double LEASH = 90;
+    private static final int RING = 8;
+    @Nullable
+    private net.minecraft.world.phys.Vec3 patrolCenter, parked;
+    private double patrolRadius;
+    private int waypoint = -1, leg;
+    private double closest = Double.MAX_VALUE;
+    /** A patrol that ends at this game time (0: for good); the crew then goes back to where it was parked. */
+    private long patrolUntil;
+
+    /** Drives (or flies) a ring of this radius round the point, for this many ticks (0: for good). */
+    public void setPatrol(@Nullable net.minecraft.world.phys.Vec3 center, double radius, int ticks) {
+        patrolCenter = center;
+        patrolRadius = radius;
+        waypoint = -1;
+        patrolUntil = center == null || ticks <= 0 ? 0 : level().getGameTime() + ticks;
+    }
+
+    public boolean patrolling() {
+        return patrolCenter != null;
+    }
+
+    /** Where it keeps the vehicle it crews when there is nothing to do. */
+    public void setParked(@Nullable net.minecraft.world.phys.Vec3 at) {
+        parked = at;
+    }
+
+    @Nullable
+    public net.minecraft.world.phys.Vec3 parked() {
+        return parked;
+    }
+
+    @Nullable
+    private LivingEntity crewTarget(de.modernarms.vehicle.VehicleEntity v) {
+        if (live(getTarget())) return getTarget();
+        for (Entity e : v.getPassengers())
+            if (e instanceof net.minecraft.world.entity.Mob m && live(m.getTarget())) return m.getTarget();
+        return null;
+    }
+
+    private static boolean live(@Nullable LivingEntity t) {
+        return t != null && t.isAlive() && !(t instanceof Player p && (p.isCreative() || p.isSpectator()));
+    }
+
+    private static double flat(net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b) {
+        return Math.hypot(a.x - b.x, a.z - b.z);
+    }
+
+    @Nullable
+    @Override
+    public DriveGoal driveGoal(de.modernarms.vehicle.VehicleEntity v) {
+        if (patrolCenter != null && patrolUntil > 0 && level().getGameTime() > patrolUntil) setPatrol(null, 0, 0);
+        net.minecraft.world.phys.Vec3 anchor = patrolCenter != null ? patrolCenter : parked;
+        LivingEntity t = crewTarget(v);
+        if (t != null && (anchor == null || flat(t.position(), anchor) < LEASH)) {
+            double standoff = v.type.aircraft ? 18 : net.minecraft.util.Mth.clamp(CrewGunGoal.range(v.currentWeapon()) * 0.25, 14, 30);
+            if (flat(v.position(), t.position()) < standoff * 1.3 && hasLineOfSight(t)) return null;
+            return new DriveGoal(t.position(), standoff, false);
+        }
+        if (patrolCenter != null) {
+            if (waypoint < 0) {
+                double a = Math.atan2(v.getZ() - patrolCenter.z, v.getX() - patrolCenter.x);
+                waypoint = Math.floorMod((int) Math.round(a / (Math.PI * 2 / RING)) + 1, RING);
+                leg = 0;
+                closest = Double.MAX_VALUE;
+            }
+            net.minecraft.world.phys.Vec3 p = ringPoint(v, waypoint);
+            if (p != null) {
+                double d = flat(v.position(), p);
+                if (d < closest - 1) {
+                    closest = d;
+                    leg = 0;
+                } else if (++leg > 120) p = null;
+            }
+            for (int i = 0; i < RING && (p == null || flat(v.position(), p) < (v.type.aircraft ? 12 : 9)); i++) {
+                waypoint = (waypoint + 1) % RING;
+                leg = 0;
+                p = ringPoint(v, waypoint);
+                closest = p == null ? Double.MAX_VALUE : flat(v.position(), p);
+            }
+            return p == null ? null : new DriveGoal(p, 3, false, true);
+        }
+        if (parked != null && flat(v.position(), parked) > 3) return new DriveGoal(parked, 2.5, v.type.aircraft);
+        return null;
+    }
+
+    /** A point of the patrol ring on dry ground about level with its middle (a helicopter takes it as it is). */
+    @Nullable
+    private net.minecraft.world.phys.Vec3 ringPoint(de.modernarms.vehicle.VehicleEntity v, int i) {
+        double a = i * Math.PI * 2 / RING;
+        if (v.type.aircraft) return patrolCenter.add(Math.cos(a) * patrolRadius, 22, Math.sin(a) * patrolRadius);
+        for (double r : new double[]{patrolRadius, patrolRadius - 6, patrolRadius + 6, patrolRadius - 12}) {
+            int x = net.minecraft.util.Mth.floor(patrolCenter.x + Math.cos(a) * r), z = net.minecraft.util.Mth.floor(patrolCenter.z + Math.sin(a) * r);
+            if (!level().hasChunkAt(new BlockPos(x, 0, z))) continue;
+            int y = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (Math.abs(y - patrolCenter.y) > 8) continue;
+            if (!level().getFluidState(new BlockPos(x, y - 1, z)).isEmpty() || !level().getFluidState(new BlockPos(x, y, z)).isEmpty()) continue;
+            return new net.minecraft.world.phys.Vec3(x + 0.5, y, z + 0.5);
+        }
+        return null;
+    }
+
+    @Override
+    public boolean friendly(Entity e) {
+        return e instanceof NationSoldierEntity o && (o.nation() == nation() || !hostileTo(o))
+                || e instanceof de.modernarms.vehicle.VehicleEntity v && !v.getPassengers().isEmpty() && friendly(v.getPassengers().get(0))
+                || (e instanceof Player || e instanceof SoldierEntity) && !hostileTo(e);
+    }
+
+    @Override
+    public void tookTheWheel(de.modernarms.vehicle.VehicleEntity v) {
+        if (parked == null && patrolCenter == null) parked = v.position();
+    }
+
+    private static final net.minecraft.resources.ResourceLocation VEHICLE_SIGHT = de.modernarms.ModernArms.id("nation_vehicle_sight");
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        // a raid that is over: the men withdraw (vanish) once no player is close enough to see it
+        if (raidUntil > 0 && level().getGameTime() > raidUntil && tickCount % 20 == 0 && level().getNearestPlayer(this, 48) == null) {
+            if (getVehicle() instanceof de.modernarms.vehicle.VehicleEntity v && v.getFirstPassenger() == this) {
+                v.getPassengers().forEach(Entity::discard);
+                v.discard();
+            }
+            discard();
+            return;
+        }
+        // a vehicle crew looks out farther (its gun reaches farther, and it can drive there)
+        var range = getAttribute(Attributes.FOLLOW_RANGE);
+        boolean riding = getVehicle() instanceof de.modernarms.vehicle.VehicleEntity;
+        if (range != null && riding != range.hasModifier(VEHICLE_SIGHT)) {
+            if (riding) range.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(VEHICLE_SIGHT, 40,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+            else range.removeModifier(VEHICLE_SIGHT);
+        }
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, new CrewGunGoal(this, false, (m, e) -> e instanceof NationSoldierEntity o && o.nation() == nation()));
         goalSelector.addGoal(2, new GunAttackGoal(this));
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.9));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6));
@@ -282,6 +438,7 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob {
 
     @Override
     public void die(DamageSource source) {
+        if (raidUntil > 0) de.modernarms.nation.NationRaids.died(getUUID());
         if (level() instanceof ServerLevel sl) {
             ServerPlayer by = source.getEntity() instanceof ServerPlayer p ? p
                     : source.getEntity() instanceof SoldierEntity s && s.getOwner() instanceof ServerPlayer o ? o : null;
@@ -307,9 +464,22 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob {
         t.putInt("role", role().ordinal());
         t.putInt("ammo", ammo);
         t.putInt("grenades", grenades);
+        if (raidUntil > 0) t.putLong("raidUntil", raidUntil);
         if (home != null) {
             t.putLong("home", home.asLong());
             t.putInt("homeRadius", homeRadius);
+        }
+        if (patrolCenter != null) {
+            t.putDouble("PatrolX", patrolCenter.x);
+            t.putDouble("PatrolY", patrolCenter.y);
+            t.putDouble("PatrolZ", patrolCenter.z);
+            t.putDouble("PatrolRadius", patrolRadius);
+            t.putLong("PatrolUntil", patrolUntil);
+        }
+        if (parked != null) {
+            t.putDouble("ParkedX", parked.x);
+            t.putDouble("ParkedY", parked.y);
+            t.putDouble("ParkedZ", parked.z);
         }
     }
 
@@ -321,6 +491,13 @@ public class NationSoldierEntity extends PathfinderMob implements ArmedMob {
         setRole(MercenaryRole.values()[Math.floorMod(t.getInt("role"), MercenaryRole.values().length)]);
         ammo = t.getInt("ammo");
         grenades = t.getInt("grenades");
+        raidUntil = t.getLong("raidUntil");
         if (t.contains("home")) setHome(BlockPos.of(t.getLong("home")), t.getInt("homeRadius"));
+        if (t.contains("PatrolX")) {
+            patrolCenter = new net.minecraft.world.phys.Vec3(t.getDouble("PatrolX"), t.getDouble("PatrolY"), t.getDouble("PatrolZ"));
+            patrolRadius = t.getDouble("PatrolRadius");
+            patrolUntil = t.getLong("PatrolUntil");
+        }
+        if (t.contains("ParkedX")) parked = new net.minecraft.world.phys.Vec3(t.getDouble("ParkedX"), t.getDouble("ParkedY"), t.getDouble("ParkedZ"));
     }
 }

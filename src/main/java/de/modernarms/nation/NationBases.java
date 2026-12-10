@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.Block;
@@ -84,6 +85,8 @@ public final class NationBases {
         public int cursor, piece;
         public boolean discovered;
         long nextSpawn;
+        /** The vehicles of the base, by slot (see {@link #SLOTS}). */
+        final java.util.Map<String, Fielded> fielded = new java.util.HashMap<>();
 
         Base(Nation nation, BlockPos origin, Rotation rot, int baseY) {
             this.nation = nation;
@@ -123,6 +126,9 @@ public final class NationBases {
             t.putInt("cursor", cursor);
             t.putInt("piece", piece);
             t.putBoolean("discovered", discovered);
+            CompoundTag v = new CompoundTag();
+            fielded.forEach((k, f) -> v.put(k, f.save()));
+            t.put("vehicles", v);
             return t;
         }
 
@@ -135,6 +141,8 @@ public final class NationBases {
             b.cursor = t.getInt("cursor");
             b.piece = t.getInt("piece");
             b.discovered = t.getBoolean("discovered");
+            CompoundTag v = t.getCompound("vehicles");
+            for (String k : v.getAllKeys()) b.fielded.put(k, Fielded.load(v.getCompound(k)));
             return b;
         }
     }
@@ -363,12 +371,13 @@ public final class NationBases {
     // ------------------------------------------------------------------ the garrison
 
     public static List<NationSoldierEntity> soldiers(ServerLevel level, Base b) {
-        return level.getEntitiesOfClass(NationSoldierEntity.class, b.box().inflate(48, 16, 48), s -> s.nation() == b.nation && s.isAlive());
+        return level.getEntitiesOfClass(NationSoldierEntity.class, b.box().inflate(48, 16, 48), s -> s.nation() == b.nation && s.isAlive() && !s.isPassenger());
     }
 
     static void garrison(ServerLevel level, Base b, long now) {
         if (b.laid == 0 || now < b.nextSpawn || nearest(level, b.centre(), GARRISON_RANGE) == null) return;
         b.nextSpawn = now + 200;
+        motorPool(level, b, now);
         if (soldiers(level, b).size() >= b.garrisonTarget()) return;
         spawnSoldier(level, b);
     }
@@ -393,6 +402,142 @@ public final class NationBases {
         return null;
     }
 
+
+    // ------------------------------------------------------------------ the vehicles
+
+    /**
+     * A place in the base where one of its vehicles stands: plan corners of the lot, bay or pad, the way the nose
+     * points, the stage (laid) from which it is there, and whether its crew drives a patrol round the base.
+     */
+    public record Slot(String name, Nation.Kind kind, int x0, int z0, int x1, int z1, int dx, int dz, int from, boolean patrol) {}
+
+    /** The base's vehicles as it grows: a jeep on patrol, then helicopters, tanks and more as their halls go up. */
+    public static final List<Slot> SLOTS = List.of(
+            new Slot("jeep", Nation.Kind.JEEP, 39, 39, 50, 45, 1, 0, 3, true),
+            new Slot("light_heli", Nation.Kind.LIGHT_HELI, 135, 40, 149, 54, 0, 1, 4, false),
+            new Slot("light_tank", Nation.Kind.LIGHT_TANK, 52, 39, 62, 45, 1, 0, 5, false),
+            new Slot("heavy_tank", Nation.Kind.HEAVY_TANK, 39, 16, 47, 27, 0, 1, 6, false),
+            new Slot("heavy_heli", Nation.Kind.HEAVY_HELI, 135, 56, 149, 70, 0, 1, 7, false),
+            new Slot("jeep_2", Nation.Kind.JEEP, 4, 6, 15, 10, 1, 0, 8, true),
+            new Slot("light_tank_2", Nation.Kind.LIGHT_TANK, 4, 12, 15, 16, 1, 0, 8, false),
+            new Slot("heavy_tank_2", Nation.Kind.HEAVY_TANK, 49, 16, 57, 27, 0, 1, 8, false));
+    /** Radius of the ring the patrol jeeps drive round the base; of the ring a helicopter flies on a sortie. */
+    public static final double PATROL_RING = 110, HELI_RING = 95;
+    /** A vehicle the base has lost is replaced after this long (ticks). */
+    public static final long REPLACE = 6000;
+    /** How long a helicopter's sortie lasts, and the chance per garrison check that one goes up. */
+    public static final int SORTIE = 1400;
+    public static final float SORTIE_CHANCE = 0.12f;
+
+    /** One slot's vehicle: who it is, where it was last seen, when a lost one is replaced (0: not yet fielded). */
+    static final class Fielded {
+        java.util.UUID id;
+        BlockPos last;
+        long due;
+
+        CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            if (id != null) t.putUUID("id", id);
+            if (last != null) t.putLong("last", last.asLong());
+            t.putLong("due", due);
+            return t;
+        }
+
+        static Fielded load(CompoundTag t) {
+            Fielded f = new Fielded();
+            if (t.hasUUID("id")) f.id = t.getUUID("id");
+            if (t.contains("last")) f.last = BlockPos.of(t.getLong("last"));
+            f.due = t.getLong("due");
+            return f;
+        }
+    }
+
+    /** Where a slot's vehicle stands (middle of the lot, at the base's ground) and the way it faces. */
+    public static Vec3 slotPos(Base b, Slot s) {
+        BlockPos a = b.world(s.x0(), 0, s.z0()), c = b.world(s.x1(), 0, s.z1());
+        return new Vec3((a.getX() + c.getX()) / 2.0 + 0.5, a.getY(), (a.getZ() + c.getZ()) / 2.0 + 0.5);
+    }
+
+    public static float slotYaw(Base b, Slot s) {
+        BlockPos o = b.world(0, 0, 0), d = b.world(s.dx(), 0, s.dz());
+        return (float) Math.toDegrees(Math.atan2(-(d.getX() - o.getX()), d.getZ() - o.getZ()));
+    }
+
+    /** The base's vehicles that are about (loaded) now. */
+    public static List<de.modernarms.vehicle.VehicleEntity> vehicles(ServerLevel level, Base b) {
+        return level.getEntitiesOfClass(de.modernarms.vehicle.VehicleEntity.class, b.box().inflate(PATROL_RING + 40, 64, PATROL_RING + 40),
+                v -> v.isAlive() && v.nation() == b.nation);
+    }
+
+    /**
+     * Keeps the slots of the base filled: a vehicle that is gone (destroyed, captured) is replaced after a while, one
+     * at a time; one somewhere out of reach (an unloaded patrol) is left alone. Now and then a helicopter flies a
+     * sortie round the base.
+     */
+    public static void motorPool(ServerLevel level, Base b, long now) {
+        boolean spawned = false;
+        for (Slot s : SLOTS) {
+            if (b.laid < s.from()) continue;
+            Fielded f = b.fielded.computeIfAbsent(s.name(), k -> new Fielded());
+            Entity e = f.id == null ? null : level.getEntity(f.id);
+            if (e instanceof de.modernarms.vehicle.VehicleEntity v && v.isAlive() && v.nation() == b.nation) {
+                f.last = v.blockPosition();
+                sortie(level, b, s, v);
+                continue;
+            }
+            // not to be found: if where it was last seen is not loaded, it is probably still there
+            if (f.id != null && f.last != null && !level.isLoaded(f.last)) continue;
+            if (f.id != null && f.due <= 0) f.due = now + REPLACE;   // lost: a new one comes in a while
+            if (f.id != null && now < f.due || spawned) continue;
+            de.modernarms.vehicle.VehicleEntity v = field(level, b, s);
+            if (v == null) continue;
+            f.id = v.getUUID();
+            f.last = v.blockPosition();
+            f.due = 0;
+            spawned = true;
+        }
+    }
+
+    private static void sortie(ServerLevel level, Base b, Slot s, de.modernarms.vehicle.VehicleEntity v) {
+        if (!v.type.aircraft || !(v.getFirstPassenger() instanceof NationSoldierEntity pilot) || pilot.patrolling() || pilot.getTarget() != null) return;
+        if (level.random.nextFloat() < SORTIE_CHANCE) pilot.setPatrol(Vec3.atBottomCenterOf(b.centre()), HELI_RING, SORTIE);
+    }
+
+    /** Puts a slot's vehicle on its place, fuelled and armed, with its crew aboard. */
+    @org.jetbrains.annotations.Nullable
+    public static de.modernarms.vehicle.VehicleEntity field(ServerLevel level, Base b, Slot s) {
+        de.modernarms.vehicle.VehicleType t = b.nation.vehicle(s.kind());
+        de.modernarms.vehicle.VehicleEntity v = ModEntities.VEHICLES.get(t).get().create(level);
+        if (v == null) return null;
+        Vec3 at = slotPos(b, s);
+        // stand on whatever the lot has (a pad, a curb)
+        BlockPos.MutableBlockPos m = BlockPos.containing(at).mutable();
+        for (int i = 0; i < 4 && !level.getBlockState(m).getCollisionShape(level, m).isEmpty(); i++) m.move(0, 1, 0);
+        float yaw = slotYaw(b, s);
+        v.moveTo(at.x, m.getY(), at.z, yaw, 0f);
+        v.turretYaw = v.prevTurretYaw = yaw;
+        v.initNew();
+        v.setFuel(t.fuelCapacity);
+        for (de.modernarms.vehicle.VehicleWeapon w : v.weapons()) v.setAmmo(w, w.capacity);
+        v.setNation(b.nation);
+        level.addFreshEntity(v);
+        Vec3 parked = v.position();
+        int crew = t.gunnerSeat >= 0 ? t.gunnerSeat + 1 : 1;
+        for (int i = 0; i < crew; i++) {
+            NationSoldierEntity c = ModEntities.NATION_SOLDIER.get().create(level);
+            if (c == null) break;
+            c.setNation(b.nation);
+            c.moveTo(v.getX(), v.getY(), v.getZ(), yaw, 0);
+            c.finalizeSpawn(level, level.getCurrentDifficultyAt(v.blockPosition()), MobSpawnType.STRUCTURE, null);
+            c.setHome(b.centre(), 70);
+            c.setParked(parked);
+            if (i == 0 && s.patrol()) c.setPatrol(Vec3.atBottomCenterOf(b.centre()), PATROL_RING, 0);
+            level.addFreshEntity(c);
+            c.startRiding(v, true);
+        }
+        return v;
+    }
+
     // ------------------------------------------------------------------ for tests and scenes
 
     /** Puts a nation's base here and builds it at once up to this stage. */
@@ -405,6 +550,11 @@ public final class NationBases {
         work(level, b, true);
         d.setDirty();
         return b;
+    }
+
+    /** Makes this the nation's base without building anything (tests). */
+    public static void adopt(ServerLevel level, Base b) {
+        Nations.get(level).bases.put(b.nation, b);
     }
 
     /** Forgets a nation's base (tests). */

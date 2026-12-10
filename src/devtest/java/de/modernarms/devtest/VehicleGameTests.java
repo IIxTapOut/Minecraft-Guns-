@@ -71,7 +71,7 @@ public class VehicleGameTests {
     @GameTest(template = RANGE)
     public static void laterVehiclesHaveTheirKitsAndTheKitsWork(GameTestHelper h) {
         for (VehicleType t : VehicleType.values()) {
-            if (t.fixedWing || t.remote || t.handheld || t.emplacement) continue;
+            if (t.fixedWing || t.remote || t.handheld || t.emplacement || t.nation != null) continue;
             long n = java.util.Arrays.stream(de.modernarms.vehicle.VehicleUpgrade.values()).filter(u -> u.type == t).count();
             h.assertTrue(n >= 4, t + " has only " + n + " kits");
             java.util.Set<Integer> idx = new java.util.HashSet<>();

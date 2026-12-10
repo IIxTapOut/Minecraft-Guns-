@@ -66,6 +66,41 @@ public enum Nation {
         return null;
     }
 
+    // ------------------------------------------------------------------ the vehicles
+
+    /** The five kinds of vehicle every great power fields. */
+    public enum Kind { JEEP, LIGHT_TANK, HEAVY_TANK, LIGHT_HELI, HEAVY_HELI }
+
+    /**
+     * This nation's vehicle of that kind: the Eastern Bloc and the People's Republic drive their own designs, the
+     * Western Alliance the mod's own (painted for the desert).
+     */
+    public de.modernarms.vehicle.VehicleType vehicle(Kind k) {
+        return switch (this) {
+            case WEST -> switch (k) {
+                case JEEP -> de.modernarms.vehicle.VehicleType.JEEP;
+                case LIGHT_TANK -> de.modernarms.vehicle.VehicleType.IFV;
+                case HEAVY_TANK -> de.modernarms.vehicle.VehicleType.TANK;
+                case LIGHT_HELI -> de.modernarms.vehicle.VehicleType.LITTLE_BIRD;
+                case HEAVY_HELI -> de.modernarms.vehicle.VehicleType.HELICOPTER;
+            };
+            case EAST -> switch (k) {
+                case JEEP -> de.modernarms.vehicle.VehicleType.EAST_JEEP;
+                case LIGHT_TANK -> de.modernarms.vehicle.VehicleType.EAST_IFV;
+                case HEAVY_TANK -> de.modernarms.vehicle.VehicleType.EAST_TANK;
+                case LIGHT_HELI -> de.modernarms.vehicle.VehicleType.EAST_LIGHT_HELI;
+                case HEAVY_HELI -> de.modernarms.vehicle.VehicleType.EAST_HELI;
+            };
+            case PEOPLES -> switch (k) {
+                case JEEP -> de.modernarms.vehicle.VehicleType.PEOPLES_JEEP;
+                case LIGHT_TANK -> de.modernarms.vehicle.VehicleType.PEOPLES_IFV;
+                case HEAVY_TANK -> de.modernarms.vehicle.VehicleType.PEOPLES_TANK;
+                case LIGHT_HELI -> de.modernarms.vehicle.VehicleType.PEOPLES_LIGHT_HELI;
+                case HEAVY_HELI -> de.modernarms.vehicle.VehicleType.PEOPLES_HELI;
+            };
+        };
+    }
+
     // ------------------------------------------------------------------ the flag
 
     /** The flag: the base colour of the banner and the patterns on it. */

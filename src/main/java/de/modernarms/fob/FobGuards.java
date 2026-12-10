@@ -240,7 +240,7 @@ public final class FobGuards {
     static boolean friendly(SoldierEntity guard, Entity e) {
         if (e == guard || !e.isAlive()) return false;
         if (e instanceof VehicleEntity v) {
-            if (v.hostile()) return false;
+            if (v.foreign()) return false;
             for (Entity r : v.getPassengers()) if (friendly(guard, r)) return true;
             return false;
         }

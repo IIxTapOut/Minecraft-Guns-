@@ -56,7 +56,7 @@ public final class FobServices {
             for (int i = 0; i + 3 < s.area().length; i += 4) {
                 AABB box = box(level, s.area()[i], s.area()[i + 1], s.area()[i + 2], s.area()[i + 3]);
                 if (s.does().contains("heal")) heal(level, box);
-                for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, box, x -> x.isAlive() && !x.hostile()))
+                for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, box, x -> x.isAlive() && !x.foreign()))
                     service(v, s.does());
             }
         }

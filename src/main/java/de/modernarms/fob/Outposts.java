@@ -670,7 +670,7 @@ public final class Outposts {
             places.add(PAD);
             FobServices.heal(level, box(o, BARRACKS_IN), 0);
             for (int[] r : places) {
-                for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, box(o, r), x -> x.isAlive() && !x.hostile()))
+                for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, box(o, r), x -> x.isAlive() && !x.foreign()))
                     FobServices.service(v, List.of("repair", "fuel", "arm"));
             }
         }

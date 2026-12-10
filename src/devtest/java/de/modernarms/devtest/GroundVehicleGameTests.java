@@ -70,7 +70,7 @@ public class GroundVehicleGameTests {
         expected.put(VehicleType.ROCKET_TRUCK, VehicleType.Sight.LAUNCHER);
         expected.put(VehicleType.M270, VehicleType.Sight.LAUNCHER);
         for (VehicleType t : VehicleType.values()) {
-            VehicleType.Sight want = expected.getOrDefault(t, VehicleType.Sight.NONE);
+            VehicleType.Sight want = expected.getOrDefault(t.base(), VehicleType.Sight.NONE);
             h.assertTrue(t.sight == want, t + ": " + t.sight + " instead of " + want);
             // rules that hold for any vehicle, whatever it is
             if (t.emplacement || t.remote || (t.fixedWing && t.gunnerSeat < 0))

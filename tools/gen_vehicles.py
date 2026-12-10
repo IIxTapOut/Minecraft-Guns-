@@ -397,6 +397,8 @@ PAL = {
     'tan': (170, 150, 108), 'heli': (66, 72, 54), 'navy': (106, 112, 116), 'drone': (158, 162, 166),
     'ghost_light': (128, 134, 138), 'ghost_dark': (96, 102, 108), 'stealth': (84, 89, 94), 'ghost': (118, 124, 128),
     'grey': (118, 122, 118),
+    'east_green': (82, 96, 58), 'east_sand': (150, 136, 94), 'east_black': (40, 41, 35),
+    'peoples_green': (86, 102, 80), 'peoples_dark': (50, 64, 56), 'peoples_light': (128, 136, 110), 'peoples_blue': (78, 94, 100),
 }
 # aircraft paint: no mud, no dust
 AIR = ('drone', 'ghost', 'stealth')
@@ -456,6 +458,24 @@ class Painter:
             col[:] = PAL['nato_green']
             col[n > 142] = PAL['nato_brown']
             col[(m > 158) & (n <= 142)] = PAL['nato_black']
+            return col
+        if self.scheme == 'east':
+            # Eastern Bloc: three-tone - green ground with big sand and black patches
+            n, m, _ = self.camo_fields(X, Y, Z)
+            col = np.empty(X.shape + (3,))
+            col[:] = PAL['east_green']
+            col[n > 150] = PAL['east_sand']
+            col[(m > 166) & (n <= 150)] = PAL['east_black']
+            return col
+        if self.scheme == 'peoples':
+            # People's Republic: digital - the pattern sampled on a coarse grid, so its patches are made of squares
+            q = lambda a: np.floor(a * 3.0) / 3.0
+            n, m, _ = self.camo_fields(q(X), q(Y), q(Z))
+            col = np.empty(X.shape + (3,))
+            col[:] = PAL['peoples_green']
+            col[n > 140] = PAL['peoples_dark']
+            col[(m > 160) & (n <= 140)] = PAL['peoples_light']
+            col[(n > 175)] = PAL['peoples_blue']
             return col
         if self.scheme == 'ghost':
             # A-10 "compass ghost": two greys in large soft-edged patches
@@ -878,7 +898,8 @@ def world_quads(root, show):
 
 def mat_rgb(m, painter):
     if m in ('paint', 'armor'):
-        return np.array(PAL['nato_green'] if painter.scheme == 'nato' else PAL[painter.scheme], float)
+        return np.array(PAL['nato_green'] if painter.scheme == 'nato' else PAL['east_green'] if painter.scheme == 'east'
+                        else PAL['peoples_green'] if painter.scheme == 'peoples' else PAL[painter.scheme], float)
     if m == 'tire':
         return np.array(MAT['rubber'], float)
     return np.array(MAT.get(m, (128, 128, 128)), float)
@@ -4762,6 +4783,8 @@ VEHICLES = {'jeep': jeep, 'tank': tank, 'ifv': ifv, 'rocket_truck': rocket_truck
             'cruise_missile': cruise_missile}
 
 if __name__ == '__main__':
+    import nation_vehicles
+    VEHICLES.update(nation_vehicles.VEHICLES)
     built = []
     ids = sys.argv[1:] or list(VEHICLES)
     for vid in VEHICLES:

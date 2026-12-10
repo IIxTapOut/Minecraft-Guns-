@@ -581,7 +581,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         VehicleEntity best = null;
         double bd = Double.MAX_VALUE;
         for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, getBoundingBox().inflate(REPAIR_RADIUS),
-                v -> v.isAlive() && !v.hostile() && v.getHealth() < v.maxHealth() * 0.85f)) {
+                v -> v.isAlive() && !v.foreign() && v.getHealth() < v.maxHealth() * 0.85f)) {
             double d = distanceToSqr(v);
             if (d < bd) {
                 bd = d;
@@ -1275,7 +1275,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
         @Override
         public boolean canContinueToUse() {
-            return v != null && v.isAlive() && !v.hostile() && v.getHealth() < v.maxHealth() && time < 600 && !s.isPassenger();
+            return v != null && v.isAlive() && !v.foreign() && v.getHealth() < v.maxHealth() && time < 600 && !s.isPassenger();
         }
 
         @Override

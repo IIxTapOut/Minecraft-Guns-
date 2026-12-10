@@ -1084,14 +1084,55 @@ von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie str
 * **Kriege untereinander:** Alle paar Tage brechen Kriege zwischen den Mächten aus oder enden. Der Funk meldet es.
 * **Karte:** Eine Basis erscheint auf der Militärkarte, sobald du sie gesichtet hast. Die Basis eines Verbündeten
   zeigt die Karte von Anfang an.
-* Abschaltbar: `nations`; Entfernung `nationDistance`, Tempo `nationGrowthDays`.
-* **Noch in Arbeit:** eigene Fahrzeuge je Nation (leichter und schwerer Hubschrauber, leichter und schwerer Panzer,
-  Geländewagen), Angriffe im Krieg, Gefechte der Mächte untereinander, Handel mit Verbündeten.
+* **Eigene Fahrzeuge:** Jede Macht hat einen Geländewagen, einen leichten und einen schweren Panzer, einen leichten und
+  einen schweren Hubschrauber:
+  * Ostblock (Dreifarb-Tarnung): Panzerwagen **Tigr**, Schützenpanzer **BMP-3** (100-mm-Kanone und 30-mm-Maschinenkanone
+    nebeneinander), Kampfpanzer **T-90** (runder Turm mit Reaktivpanzer-Stirn, Blender, Fässer und Baumstamm am Heck),
+    leichter Hubschrauber mit geschlossener Kabine, Kampfhubschrauber **Mi-24** (zwei Kanzeln, Fünfblattrotor)
+  * Volksrepublik (Digitaltarnung): Geländewagen **Mengshi**, leichter Panzer **ZTD**, Kampfpanzer **Typ 99**
+    (pfeilförmiger Turm, Laserblender), leichter Hubschrauber **Z-11**, Kampfhubschrauber **Z-10**
+  * Westallianz: dieselben Modelle wie du (Jeep, Schützenpanzer, Kampfpanzer, AH-6, Kampfhubschrauber), die Bodenfahrzeuge
+    in Wüstentarnung
+  Die Fahrzeuge der beiden fahren und kämpfen wie die Modelle, auf denen sie aufbauen, haben aber keine Umbausätze und
+  lassen sich nicht bauen oder umlackieren.
+* **Fahrzeuge in der Basis:** Ab der Fahrzeughalle stellt eine Basis ihre Fahrzeuge auf, jedes mit Besatzung (Fahrer und
+  Schütze): Stufe 3 ein Geländewagen, der um die Basis **Streife** fährt, Stufe 4 der leichte Hubschrauber, Stufe 5 der
+  leichte Panzer, Stufe 6 der schwere Panzer, Stufe 7 der schwere Hubschrauber, Stufe 8 noch je ein Geländewagen, leichter
+  und schwerer Panzer. Panzer warten auf ihren Plätzen und rücken aus, wenn Feinde nahe kommen. Hubschrauber steigen ab und
+  zu zu einem **Rundflug** um die Basis auf. Ein verlorenes Fahrzeug wird nach etwa fünf Minuten ersetzt.
+* **Fremde Fahrzeuge:** Ein besetztes Fahrzeug einer Macht nimmt keinen Fremden auf. Ein leeres kannst du übernehmen – im
+  Krieg ist es Beute, im Frieden **Diebstahl** (−15). Feindlich (für deine Soldaten und Geschütze) sind ihre Fahrzeuge nur
+  im Krieg; auftanken, reparieren oder versorgen lassen sie sich bei dir nicht.
+* **Angriffe im Krieg** (gemütlich gehalten): Eine Macht im Krieg mit euch schickt höchstens alle `nationAttackDays`
+  (Standard 3) Tage einen **kleinen Trupp** – `nationAttackSize` (Standard 4) Soldaten, manchmal mit Geländewagen.
+  Der erste kommt frühestens einen Tag nach Kriegsbeginn. Ziel ist deine Basis, wenn jemand dort ist, sonst ein Spieler
+  unter freiem Himmel (nie im Kreativmodus). Der Funk sagt vorher, aus welcher Richtung er anrückt. Die Männer haben
+  **keine Granaten** und zerstören **keine Blöcke** (auch kein Glas). Wer nach ein paar Minuten noch übrig ist, zieht ab.
+  Abschaltbar mit `nationAttacks`.
+* **Gefechte der Mächte untereinander:** Bist du in der Nähe (etwa 260 Blöcke) der Basis einer Macht im Krieg, greift
+  ihr Feind sie alle paar Minuten mit einem Trupp an – von der Seite seiner eigenen Basis her. Die Besatzung wehrt sich,
+  der Funk meldet Angriff und Ausgang. Von weiter weg (bis etwa 700 Blöcke) **hört** man das Gefecht: Schüsse und
+  Einschläge aus der Richtung der Basis. Jeden Tag kommt ein **Frontbericht** – wer Boden verliert, baut seine Basis einen
+  halben Tag langsamer aus (die größere Basis hat die besseren Karten). Abschaltbar mit `nationBattles`.
+* **Handel mit Verbündeten:** Am Funktisch hat jeder Verbündete einen Knopf **Handel**. Sein Quartiermeister verkauft:
+  * die fünf eigenen Fahrzeuge der Nation, gegen Smaragdblöcke (Geländewagen 3, leichter Hubschrauber 5, leichter Panzer
+    6, Kampfpanzer und Kampfhubschrauber je 9)
+  * je ein Sturmgewehr, Maschinengewehr und Scharfschützengewehr der Nation, Helm, Plattenträger und Munitionskisten,
+    gegen Smaragde
+  Die Preise gelten bei Beziehung 50, je besser ihr steht, desto billiger (bei 100 ein Viertel weniger). Ein gekauftes
+  Fahrzeug gehört dir wie jedes andere.
+* Abschaltbar: `nations`; Entfernung `nationDistance`, Tempo `nationGrowthDays`, dazu `nationAttacks`,
+  `nationAttackDays`, `nationAttackSize`, `nationBattles`.
 
   ![Basis der Westallianz](docs/img/nation_west.png) ![Basis des Ostblocks](docs/img/nation_east.png)
   ![Basis der Volksrepublik](docs/img/nation_peoples.png) ![Tor der Westallianz](docs/img/nation_west_gate.png)
   ![Tor des Ostblocks](docs/img/nation_east_gate.png) ![Tor der Volksrepublik](docs/img/nation_peoples_gate.png)
   ![Diplomatie am Funktisch](docs/img/diplomacy.png) ![Basis auf der Karte](docs/img/nation_map.png)
+  ![Fahrzeuge des Ostblocks](docs/img/nation_vehicles_east.png) ![Hubschrauber des Ostblocks](docs/img/nation_helis_east.png)
+  ![Fahrzeuge der Volksrepublik](docs/img/nation_vehicles_peoples.png) ![Hubschrauber der Volksrepublik](docs/img/nation_helis_peoples.png)
+  ![Fahrzeuge der Westallianz](docs/img/nation_vehicles_west.png) ![Fahrzeughalle des Ostblocks](docs/img/nation_motor_pool.png)
+  ![Landeplätze des Ostblocks](docs/img/nation_helipads.png) ![Die Westallianz greift den Ostblock an](docs/img/nation_battle.png)
+  ![Handel mit einem Verbündeten](docs/img/nation_trade.png) ![Ein Trupp im Anmarsch](docs/img/nation_attack.png)
 
 ## Verlassene Anlagen, Waffenhändler, Einrichtung
 * **Verlassene Militäranlagen** sind selten über die Welt verteilt (etwa eine pro 1000 × 1000 Blöcke, nie neben einem
@@ -2022,7 +2063,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 254 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 258 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -2066,4 +2107,6 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   Vögel, ein Wrack unter Wasser und die Karte, `-Pscene=ruins` die drei verlassenen Anlagen (außen, Aggregat,
   Tresor, Silo), den Waffenhändler mit seinem Angebot und eingerichtetes Gefechtszelt, `-Pscene=viewers -Pjei=true` (oder
   `-Pemi=true`) die Seiten in JEI bzw. EMI und die Fortschritte, `-Pscene=nations` die drei Nationenbasen
-  (aus der Luft und am Tor), die Diplomatie und die Karte.
+  (aus der Luft und am Tor), Fahrzeughalle und Landeplätze des Ostblocks, Diplomatie, Handel und die Karte,
+  `-Pscene=nationfight` ein Gefecht zweier Mächte und einen Trupp, der auf dich anrückt,
+  `-Pscene=nationvehicles` die Fahrzeuge der drei Mächte.

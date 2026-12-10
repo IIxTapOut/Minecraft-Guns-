@@ -774,8 +774,33 @@ public class VehicleEntity extends Entity {
     public static final String MERCENARY = "mercenary";
     private String faction = "";
 
+    /** Prefix of the side of a vehicle that belongs to one of the great powers ("nation:east"). */
+    public static final String NATION = "nation:";
+
+    /**
+     * The enemy's: a mercenary vehicle, or one of a great power that is at war with the players (known on the
+     * server only).
+     */
     public boolean hostile() {
+        if (mercenary()) return true;
+        de.modernarms.nation.Nation n = nation();
+        return n != null && level() instanceof ServerLevel sl && de.modernarms.nation.Nations.get(sl).atWarWithPlayers(n);
+    }
+
+    /** A vehicle of the mercenaries. */
+    public boolean mercenary() {
         return MERCENARY.equals(faction);
+    }
+
+    /** The great power this vehicle belongs to, or null. */
+    @Nullable
+    public de.modernarms.nation.Nation nation() {
+        return faction.startsWith(NATION) ? de.modernarms.nation.Nation.byId(faction.substring(NATION.length())) : null;
+    }
+
+    /** Not the players' own: the mercenaries' or a great power's, at war or not. */
+    public boolean foreign() {
+        return !faction.isEmpty();
     }
 
     public void setFaction(String f) {
@@ -785,9 +810,15 @@ public class VehicleEntity extends Entity {
             setCamo(Camo.forBiome(level(), blockPosition()));
     }
 
-    /** Someone other than a player sits aboard a hostile vehicle. */
+    /** Hands the vehicle to a great power (the Western Alliance paints the mod's own designs for the desert). */
+    public void setNation(de.modernarms.nation.Nation n) {
+        setFaction(NATION + n.id);
+        if (n == de.modernarms.nation.Nation.WEST && paintable()) setCamo(Camo.DESERT);
+    }
+
+    /** Someone other than a player sits aboard a vehicle that is not the players' own. */
     public boolean enemyCrewAboard() {
-        if (!hostile()) return false;
+        if (!foreign()) return false;
         for (Entity e : getPassengers()) if (!(e instanceof Player) && e.isAlive()) return true;
         return false;
     }
@@ -1297,7 +1328,7 @@ public class VehicleEntity extends Entity {
             if (Math.hypot(e.getX() - c.x, e.getZ() - c.z) > SCAN_RADIUS) continue;
             boolean merc = e instanceof de.modernarms.entity.MercenaryEntity;
             boolean monster = !merc && e instanceof net.minecraft.world.entity.monster.Enemy && e instanceof LivingEntity;
-            boolean enemyVehicle = e instanceof VehicleEntity v && (v.hostile() || v.enemyCrewAboard()) && !v.hidden();
+            boolean enemyVehicle = e instanceof VehicleEntity v && v.hostile() && !v.hidden();
             if (!merc && !monster && !enemyVehicle) continue;
             if (!inSight(eye, e)) continue;
             if (e instanceof VehicleEntity v) {
@@ -2309,7 +2340,7 @@ public class VehicleEntity extends Entity {
                 p.displayClientMessage(Component.translatable("message.modernarms.supply.closed", supplies(), SUPPLY_MAX), true);
             return;
         }
-        if (supplies() <= 0 || (tickCount + getId()) % SUPPLY_INTERVAL != 0 || hostile()) return;
+        if (supplies() <= 0 || (tickCount + getId()) % SUPPLY_INTERVAL != 0 || foreign()) return;
         AABB area = getBoundingBox().inflate(SUPPLY_RANGE);
         int spent = 0;
         for (Player p : level().getEntitiesOfClass(Player.class, area, e -> e.isAlive() && !e.isSpectator())) {
@@ -2322,7 +2353,7 @@ public class VehicleEntity extends Entity {
             if (supplies() <= 0) break;
             spent += de.modernarms.logistics.Supplies.soldier(s, supplyStock);
         }
-        for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, area, e -> e.isAlive() && !e.hostile() && !e.type.remote)) {
+        for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, area, e -> e.isAlive() && !e.foreign() && !e.type.remote)) {
             if (supplies() <= 0) break;
             // the truck re-arms its own gun too, but its fuel is not for itself
             spent += de.modernarms.logistics.Supplies.vehicle(v, supplyStock, SUPPLY_PER_VEHICLE, v != this);
@@ -3100,7 +3131,14 @@ public class VehicleEntity extends Entity {
             if (!client) player.displayClientMessage(Component.translatable("message.modernarms.vehicle.enemy_crew"), true);
             return InteractionResult.sidedSuccess(client);
         }
-        if (hostile() && !client) {
+        if (foreign() && !client) {
+            // a great power not at war with us takes it as theft
+            de.modernarms.nation.Nation n = nation();
+            if (n != null && !hostile() && level() instanceof ServerLevel sl) {
+                de.modernarms.nation.Nations.get(sl).change(sl, n, -15);
+                player.displayClientMessage(Component.translatable("message.modernarms.nation.theft", n.title())
+                        .withStyle(net.minecraft.ChatFormatting.RED), false);
+            }
             setFaction("");
             player.displayClientMessage(Component.translatable("message.modernarms.vehicle.captured",
                     Component.translatable("item.modernarms." + type.itemId())), true);
@@ -3375,7 +3413,12 @@ public class VehicleEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        if (enemyCrewAboard() && !(passenger instanceof de.modernarms.entity.MercenaryEntity)) return false;
+        if (enemyCrewAboard()) {
+            de.modernarms.nation.Nation n = nation();
+            boolean own = n != null ? passenger instanceof de.modernarms.entity.NationSoldierEntity s && s.nation() == n
+                    : passenger instanceof de.modernarms.entity.MercenaryEntity;
+            if (!own) return false;
+        }
         return getPassengers().size() < type.seats.size() && tower() == null;
     }
 

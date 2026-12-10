@@ -153,6 +153,18 @@ public final class Config {
     public static final ModConfigSpec.IntValue NATION_GROWTH_DAYS = BUILDER
             .comment("Days between two building stages of a nation's base (it has eight)")
             .defineInRange("nationGrowthDays", 2, 1, 30);
+    public static final ModConfigSpec.BooleanValue NATION_ATTACKS = BUILDER
+            .comment("A nation at war with you now and then sends a small squad against your base or against you (never breaks blocks)")
+            .define("nationAttacks", true);
+    public static final ModConfigSpec.IntValue NATION_ATTACK_DAYS = BUILDER
+            .comment("Days at least between two attacks of the same nation")
+            .defineInRange("nationAttackDays", 3, 1, 30);
+    public static final ModConfigSpec.IntValue NATION_ATTACK_SIZE = BUILDER
+            .comment("Soldiers in such a squad (a jeep may come along)")
+            .defineInRange("nationAttackSize", 4, 1, 10);
+    public static final ModConfigSpec.BooleanValue NATION_BATTLES = BUILDER
+            .comment("Nations at war attack each other's bases while a player is near (and can be heard from farther off)")
+            .define("nationBattles", true);
     public static final ModConfigSpec.BooleanValue GUIDE = BUILDER
             .comment("The beginner's guide: ten short goals with small rewards, shown in a corner of the screen")
             .define("guide", true);

@@ -66,8 +66,9 @@ public class DiplomacyScreen extends Screen {
                     warButton(e, bx, cy + 2 + row * 20, bw);
                 }
                 default -> {
-                    button(e, Diplomacy.GIFT, Component.translatable("screen.modernarms.diplomacy.gift", Diplomacy.GIFT_COST), bx, cy + 6 + row++ * 20, bw, true);
-                    button(e, Diplomacy.END_ALLIANCE, Component.translatable("screen.modernarms.diplomacy.end_alliance"), bx, cy + 6 + row * 20, bw, true);
+                    button(e, Diplomacy.TRADE, Component.translatable("screen.modernarms.diplomacy.trade").withStyle(ChatFormatting.GREEN), bx, cy + 2 + row++ * 20, bw, true);
+                    button(e, Diplomacy.GIFT, Component.translatable("screen.modernarms.diplomacy.gift", Diplomacy.GIFT_COST), bx, cy + 2 + row++ * 20, bw, true);
+                    button(e, Diplomacy.END_ALLIANCE, Component.translatable("screen.modernarms.diplomacy.end_alliance"), bx, cy + 2 + row * 20, bw, true);
                 }
             }
         }

@@ -709,7 +709,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, de.modernarms.
         }
 
         private static boolean free(de.modernarms.vehicle.VehicleEntity v) {
-            return v.isAlive() && v.hostile() && v.getPassengers().isEmpty() && v.getAmmo(v.currentWeapon()) > 0;
+            return v.isAlive() && v.mercenary() && v.getPassengers().isEmpty() && v.getAmmo(v.currentWeapon()) > 0;
         }
 
         @Override

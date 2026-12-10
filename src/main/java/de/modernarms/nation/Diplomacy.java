@@ -20,7 +20,7 @@ import java.util.List;
  * end an alliance or declare war. Everything here is shared by all players of the world.
  */
 public final class Diplomacy {
-    public static final int REFRESH = 0, GIFT = 1, PEACE = 2, ALLIANCE = 3, END_ALLIANCE = 4, DECLARE_WAR = 5;
+    public static final int REFRESH = 0, GIFT = 1, PEACE = 2, ALLIANCE = 3, END_ALLIANCE = 4, DECLARE_WAR = 5, TRADE = 6;
     public static final int GIFT_COST = 16, GIFT_GAIN = 12, PEACE_COST = 40, ALLIANCE_COST = 32, ALLIANCE_NEEDS = 30;
     /** Hated more than this, they will not hear of peace. */
     public static final int PEACE_REFUSED = -85;
@@ -62,6 +62,11 @@ public final class Diplomacy {
 
     public static void handle(ServerPlayer p, NationPayloads.Act a) {
         if (!atRadio(p) || a.nation() < 0 || a.nation() >= Nation.values().length) return;
+        // trade swaps the diplomacy screen for the quartermaster's list
+        if (a.action() == TRADE) {
+            NationTrade.open(p, Nation.values()[a.nation()]);
+            return;
+        }
         act(p, Nation.values()[a.nation()], a.action());
         ModNetwork.sendTo(p, view(p, false));
     }

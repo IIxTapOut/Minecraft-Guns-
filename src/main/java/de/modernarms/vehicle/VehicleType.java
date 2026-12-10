@@ -12,41 +12,11 @@ import java.util.Map;
  * model in. Points on the turret are given for the turret facing forward.
  */
 public enum VehicleType {
-    JEEP(new Builder("jeep").size(2.3f, 1.9f, 4.6f).health(80f).armor(0f, 1.0f)
-            .drive(0.62, 0.016, 0.05, 4.2f, 1.1f).fuel(60f, 0.0042f, 0.0004f)
-            // driver, the gunner standing at the MG in the back, front passenger, second rear seat
-            .seats(new Vec3(-0.45, 0.92, -0.05), new Vec3(-0.72, 1.12, -1.45), new Vec3(0.45, 0.92, -0.05), new Vec3(0.72, 1.12, -1.45))
-            .gunner(1)
-            .weapons(VehicleWeapon.HMG)
-            .turret(new Vec3(0, 2.2, -0.94), 14f, 3.5f, 22f, 12f, 1.62)
-            .lamp(new Vec3(0.65, 1.98, 1.1), false)
-            .camera(6.5f).wheels(1.45, 0.9, 0.45).ability(Ability.TOW)),
+    JEEP(jeep("jeep")),
     /** Main battle tank: thick armour, 120 mm gun with AP and HE rounds plus a coaxial MG. */
-    TANK(new Builder("tank").size(3.3f, 2.3f, 6.6f).health(400f).armor(1.2f, 0.25f)
-            .drive(0.40, 0.010, 0.04, 2.4f, 1.1f).fuel(200f, 0.012f, 0.0012f)
-            // commander and gunner inside the turret, two riders on the engine deck
-            .seats(new Vec3(0.55, 1.45, -0.75), new Vec3(-0.45, 1.45, -0.75), new Vec3(-1.05, 1.42, -2.65), new Vec3(1.05, 1.42, -2.65))
-            .enclosed(2).gunner(1)
-            .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
-            .turretRing(new Vec3(0, 1.34, -0.3))
-            .turret(new Vec3(0, 1.72, 1.55), 3.0f, 1.5f, 18f, 9f, 3.45)
-            .mount(VehicleWeapon.COAX, new Vec3(0.27, 1.63, 1.55), 0.6)
-            .mount(VehicleWeapon.HMG, new Vec3(-0.44, 2.5, -0.25), 1.15)
-            .camera(10f).wheels(2.0, 1.33, 0.3).tracked().engine(0.85f)
-            .ability(Ability.THERMAL).recoil(0.45f).exhaust(new Vec3(0.7, 1.05, -3.35))),
+    TANK(tank("tank")),
     /** Infantry fighting vehicle: carries four soldiers under armour, 25 mm autocannon, optional missiles. */
-    IFV(new Builder("ifv").size(3.0f, 2.2f, 6.0f).health(260f).armor(0.9f, 0.4f)
-            .drive(0.5, 0.013, 0.045, 3.0f, 1.1f).fuel(150f, 0.009f, 0.001f)
-            .seats(new Vec3(-0.85, 0.95, 1.2), new Vec3(-0.45, 1.27, -0.15), new Vec3(-0.5, 0.65, -1.45), new Vec3(0.5, 0.65, -1.45),
-                    new Vec3(-0.5, 0.65, -2.25), new Vec3(0.5, 0.65, -2.25)).enclosed(6).gunner(1)
-            .weapons(VehicleWeapon.AUTOCANNON, VehicleWeapon.COAX)
-            .turretRing(new Vec3(0, 1.56, 0))
-            .turret(new Vec3(0, 1.86, 0.9), 4.0f, 2.5f, 40f, 8f, 2.55)
-            .mount(VehicleWeapon.COAX, new Vec3(0.3, 1.82, 0.9), 0.45)
-            .mount(VehicleWeapon.ATGM, new Vec3(-1.1, 1.92, -0.2), 0.85)
-            .lamp(new Vec3(0.56, 2.5, 0.5), true)
-            .camera(9f).wheels(1.8, 1.21, 0.27).tracked().engine(1.05f)
-            .ability(Ability.DISMOUNT).recoil(0.14f).exhaust(new Vec3(1.45, 1.45, 1.1))),
+    IFV(ifv("ifv")),
     /**
      * 6x6 truck with a 12-tube artillery rocket pod on a turntable behind the cab. The pod elevates itself to land a
      * ripple of rockets on the point the driver looks at, up to about 250 blocks away. Soft-skinned and slow to reload.
@@ -88,28 +58,13 @@ public enum VehicleType {
      * 30 mm chain gun in a chin turret that follows the pilot's view, and unguided rockets that leave the wing pods
      * roughly along the nose. Lightly armoured against rifle fire; the rotor has to spin up before it lifts.
      */
-    HELICOPTER(new Builder("attack_helicopter").size(2.4f, 3.0f, 9.4f).health(160f).armor(0.6f, 0.9f)
-            .drive(1.5, 0.03, 0.04, 3.2f, 0.6f).fuel(240f, 0.012f, 0.005f)
-            .seats(new Vec3(0, 1.28, 0.9), new Vec3(0, 1.15, 2.05)).enclosed(2).gunner(1)
-            .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
-            .turretRing(new Vec3(0, 0.7, 1.45))
-            .turret(new Vec3(0, 0.62, 1.45), 7f, 5f, 15f, 60f, 1.35).traverseLimit(110f)
-            .scale(1.5).span(8.6).crew(new Vec3(0, 1.9, 0.9), 0).crew(new Vec3(0, 1.86, 2.05), 1)
-            .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f).ability(Ability.MARK)),
+    HELICOPTER(attackHelicopter("attack_helicopter")),
     /**
      * Light helicopter after the AH-6 Little Bird: quick and nimble, two pilots side by side in a doorless cabin and
      * four more on the benches outside. The pilot fires a pair of miniguns and 70 mm rockets along the nose (switch
      * with the weapon key). No armour to speak of.
      */
-    LITTLE_BIRD(new Builder("little_bird").size(2.0f, 2.7f, 7.0f).health(90f).armor(0f, 1.0f)
-            .drive(1.75, 0.036, 0.045, 4.2f, 0.6f).fuel(150f, 0.009f, 0.004f)
-            .seats(new Vec3(0.35, 0.82, 0.95), new Vec3(-0.35, 0.82, 0.95), new Vec3(1.05, 1.0, 0.65), new Vec3(-1.05, 1.0, 0.65),
-                    new Vec3(1.05, 1.0, -0.35), new Vec3(-1.05, 1.0, -0.35)).enclosed(2)
-            .weapons(VehicleWeapon.MINIGUN, VehicleWeapon.HYDRA)
-            .turretRing(new Vec3(0, 0.5, 1.3)).turret(new Vec3(0, 0.5, 1.3), 30f, 30f, 15f, 30f, 0.3)
-            .mount(VehicleWeapon.MINIGUN, new Vec3(1.58, 0.48, 1.3), 0.05)
-            .mount(VehicleWeapon.HYDRA, new Vec3(2.0, 0.5, 1.06), 0.1)
-            .scale(1.4).span(7.2).camera(10f).wheels(1.6, 0.9, 0.1).aircraft().engine(1.15f)),
+    LITTLE_BIRD(littleBird("little_bird")),
     /**
      * Medium transport helicopter after the UH-60 Black Hawk: two pilots, a door gunner and eight troops in the
      * cabin. The gunner works an M240 in each door, whichever side he looks to (nothing ahead or astern). With the
@@ -469,7 +424,29 @@ public enum VehicleType {
             .weapons(VehicleWeapon.ATGM)
             .turretRing(new Vec3(0, 1.55, 0))
             .turret(new Vec3(0, 1.85, 0.0), 8f, 5f, 30f, 40f, 0.85)
-            .camera(4f).defense());
+            .camera(4f).defense()),
+    // ---- the great powers' vehicles (nation/Nation.java): their own designs on the mod's chassis, not to be built
+    // ---- by players (bought from an ally at best); the Western Alliance drives the mod's own designs in desert paint
+    /** Eastern Bloc main battle tank (T-90 style): domed turret with brow armour, dazzlers, fuel drums on the back. */
+    EAST_TANK(tank("east_tank").health(420f).nation("east", "tank")),
+    /** People's Republic main battle tank (Type 99 style): tall arrowhead turret, laser dazzler on the roof. */
+    PEOPLES_TANK(tank("peoples_tank").health(410f).nation("peoples", "tank")),
+    /** Eastern Bloc light tank on the IFV (BMP-3 style): 100 mm gun and 30 mm cannon side by side. */
+    EAST_IFV(ifv("east_ifv").nation("east", "ifv")),
+    /** People's Republic light tank on the IFV (ZTD style): faceted turret, long cannon with a big muzzle brake. */
+    PEOPLES_IFV(ifv("peoples_ifv").nation("peoples", "ifv")),
+    /** Eastern Bloc armoured 4x4 (Tigr style): closed armoured cab, the MG in the roof hatch. */
+    EAST_JEEP(jeep("east_jeep", 0.18).health(115f).armor(0.5f, 0.75f).enclosed(4).openSeat(1).nation("east", "jeep")),
+    /** People's Republic 4x4 (Mengshi style): closed cab, open bed, the MG on the cab roof. */
+    PEOPLES_JEEP(jeep("peoples_jeep", 0.18).health(100f).armor(0.3f, 0.85f).enclosed(4).openSeat(1).nation("peoples", "jeep")),
+    /** Eastern Bloc light helicopter: closed cabin, conventional tail. */
+    EAST_LIGHT_HELI(littleBird("east_light_heli").health(100f).nation("east", "little_bird")),
+    /** People's Republic light helicopter: glazed bubble cabin, tall fin. */
+    PEOPLES_LIGHT_HELI(littleBird("peoples_light_heli").health(95f).nation("peoples", "little_bird")),
+    /** Eastern Bloc gunship (Hind style): two bubble canopies, a deep cabin, five-blade rotor, heavier armour. */
+    EAST_HELI(attackHelicopter("east_heli").health(190f).armor(0.7f, 0.85f).nation("east", "attack_helicopter")),
+    /** People's Republic gunship (Z-10 style): slim, faceted canopies, a sensor ball under the nose. */
+    PEOPLES_HELI(attackHelicopter("peoples_heli").nation("peoples", "attack_helicopter"));
 
     public final String id;
     public final boolean tracked;
@@ -577,6 +554,20 @@ public enum VehicleType {
     public enum Sight { NONE, GUNNER, CAMERA, LAUNCHER }
 
     public final Sight sight;
+    /**
+     * Built for one of the great powers (its id, see nation/Nation.java), null for the mod's own vehicles; such a
+     * vehicle is one of the mod's designs ({@link #base}) in that nation's shape and paint, with no upgrade kits.
+     */
+    public final String nation;
+    private final String baseId;
+
+    /** The design a nation's vehicle is built on (itself for the mod's own vehicles). */
+    public VehicleType base() {
+        if (baseId == null) return this;
+        for (VehicleType t : values()) if (t.id.equals(baseId)) return t;
+        return this;
+    }
+
     /** Where that camera sits, in design space for the turret facing forward. */
     public final Vec3 sightPoint;
 
@@ -625,7 +616,8 @@ public enum VehicleType {
         emplacement = b.emplacement;
         defense = b.defense;
         ability = b.ability; recoilLength = b.recoil; exhaust = b.exhaust; cabClearance = b.cab; podGap = b.podGap; draft = b.draft;
-        boat = b.boat; paintable = !b.aircraft && !b.boat && !b.handheld && !b.remote && !b.emplacement; bowRamp = b.bowRamp;
+        nation = b.nation; baseId = b.baseId;
+        boat = b.boat; paintable = b.nation == null && !b.aircraft && !b.boat && !b.handheld && !b.remote && !b.emplacement; bowRamp = b.bowRamp;
     }
 
     /**
@@ -649,6 +641,7 @@ public enum VehicleType {
         if (aimed.isEmpty() || b.seats == null || b.seats.isEmpty()) return Sight.NONE;
         if (b.aircraft) return b.gunner >= 0 && !b.rearGun && !b.doorGuns ? Sight.CAMERA : Sight.NONE; // open guns: aimed over the sights
         int seat = Math.max(b.gunner, 0);
+        if (seat == b.openSeat) return Sight.NONE;
         if (seat >= b.enclosed || seat >= b.seats.size()) return Sight.NONE;
         if (aimed.stream().anyMatch(VehicleWeapon::rocketArtillery)) return Sight.LAUNCHER;
         Vec3 ring = b.ring != null ? b.ring : b.gunPivot;
@@ -688,6 +681,78 @@ public enum VehicleType {
         return mounts.containsKey(w);
     }
 
+    // ---- designs shared by more than one vehicle (the nations' vehicles are built on them, see nation/Nation.java)
+
+    private static Builder jeep(String id) {
+        return jeep(id, 0);
+    }
+
+    /** The jeep's design; {@code raise} lifts the MG ring and its gunner (the nations' closed 4x4s carry it on the cab roof). */
+    private static Builder jeep(String id, double raise) {
+        return new Builder(id).size(2.3f, 1.9f, 4.6f).health(80f).armor(0f, 1.0f)
+                .drive(0.62, 0.016, 0.05, 4.2f, 1.1f).fuel(60f, 0.0042f, 0.0004f)
+                // driver, the gunner standing at the MG in the back, front passenger, second rear seat
+                .seats(new Vec3(-0.45, 0.92, -0.05), new Vec3(-0.72, 1.12 + raise, -1.45), new Vec3(0.45, 0.92, -0.05), new Vec3(0.72, 1.12, -1.45))
+                .gunner(1)
+                .weapons(VehicleWeapon.HMG)
+                .turret(new Vec3(0, 2.2 + raise, -0.94), 14f, 3.5f, 22f, 12f, 1.62)
+                .lamp(new Vec3(0.65, 1.98, 1.1), false)
+                .camera(6.5f).wheels(1.45, 0.9, 0.45).ability(Ability.TOW);
+    }
+
+    private static Builder tank(String id) {
+        return new Builder(id).size(3.3f, 2.3f, 6.6f).health(400f).armor(1.2f, 0.25f)
+                .drive(0.40, 0.010, 0.04, 2.4f, 1.1f).fuel(200f, 0.012f, 0.0012f)
+                // commander and gunner inside the turret, two riders on the engine deck
+                .seats(new Vec3(0.55, 1.45, -0.75), new Vec3(-0.45, 1.45, -0.75), new Vec3(-1.05, 1.42, -2.65), new Vec3(1.05, 1.42, -2.65))
+                .enclosed(2).gunner(1)
+                .weapons(VehicleWeapon.CANNON_AP, VehicleWeapon.CANNON_HE, VehicleWeapon.COAX)
+                .turretRing(new Vec3(0, 1.34, -0.3))
+                .turret(new Vec3(0, 1.72, 1.55), 3.0f, 1.5f, 18f, 9f, 3.45)
+                .mount(VehicleWeapon.COAX, new Vec3(0.27, 1.63, 1.55), 0.6)
+                .mount(VehicleWeapon.HMG, new Vec3(-0.44, 2.5, -0.25), 1.15)
+                .camera(10f).wheels(2.0, 1.33, 0.3).tracked().engine(0.85f)
+                .ability(Ability.THERMAL).recoil(0.45f).exhaust(new Vec3(0.7, 1.05, -3.35));
+    }
+
+    private static Builder ifv(String id) {
+        return new Builder(id).size(3.0f, 2.2f, 6.0f).health(260f).armor(0.9f, 0.4f)
+                .drive(0.5, 0.013, 0.045, 3.0f, 1.1f).fuel(150f, 0.009f, 0.001f)
+                .seats(new Vec3(-0.85, 0.95, 1.2), new Vec3(-0.45, 1.27, -0.15), new Vec3(-0.5, 0.65, -1.45), new Vec3(0.5, 0.65, -1.45),
+                new Vec3(-0.5, 0.65, -2.25), new Vec3(0.5, 0.65, -2.25)).enclosed(6).gunner(1)
+                .weapons(VehicleWeapon.AUTOCANNON, VehicleWeapon.COAX)
+                .turretRing(new Vec3(0, 1.56, 0))
+                .turret(new Vec3(0, 1.86, 0.9), 4.0f, 2.5f, 40f, 8f, 2.55)
+                .mount(VehicleWeapon.COAX, new Vec3(0.3, 1.82, 0.9), 0.45)
+                .mount(VehicleWeapon.ATGM, new Vec3(-1.1, 1.92, -0.2), 0.85)
+                .lamp(new Vec3(0.56, 2.5, 0.5), true)
+                .camera(9f).wheels(1.8, 1.21, 0.27).tracked().engine(1.05f)
+                .ability(Ability.DISMOUNT).recoil(0.14f).exhaust(new Vec3(1.45, 1.45, 1.1));
+    }
+
+    private static Builder attackHelicopter(String id) {
+        return new Builder(id).size(2.4f, 3.0f, 9.4f).health(160f).armor(0.6f, 0.9f)
+                .drive(1.5, 0.03, 0.04, 3.2f, 0.6f).fuel(240f, 0.012f, 0.005f)
+                .seats(new Vec3(0, 1.28, 0.9), new Vec3(0, 1.15, 2.05)).enclosed(2).gunner(1)
+                .weapons(VehicleWeapon.CHAIN_GUN, VehicleWeapon.HYDRA)
+                .turretRing(new Vec3(0, 0.7, 1.45))
+                .turret(new Vec3(0, 0.62, 1.45), 7f, 5f, 15f, 60f, 1.35).traverseLimit(110f)
+                .scale(1.5).span(8.6).crew(new Vec3(0, 1.9, 0.9), 0).crew(new Vec3(0, 1.86, 2.05), 1)
+                .camera(13f).wheels(1.14, 0.8, 0.24).aircraft().engine(1f).ability(Ability.MARK);
+    }
+
+    private static Builder littleBird(String id) {
+        return new Builder(id).size(2.0f, 2.7f, 7.0f).health(90f).armor(0f, 1.0f)
+                .drive(1.75, 0.036, 0.045, 4.2f, 0.6f).fuel(150f, 0.009f, 0.004f)
+                .seats(new Vec3(0.35, 0.82, 0.95), new Vec3(-0.35, 0.82, 0.95), new Vec3(1.05, 1.0, 0.65), new Vec3(-1.05, 1.0, 0.65),
+                new Vec3(1.05, 1.0, -0.35), new Vec3(-1.05, 1.0, -0.35)).enclosed(2)
+                .weapons(VehicleWeapon.MINIGUN, VehicleWeapon.HYDRA)
+                .turretRing(new Vec3(0, 0.5, 1.3)).turret(new Vec3(0, 0.5, 1.3), 30f, 30f, 15f, 30f, 0.3)
+                .mount(VehicleWeapon.MINIGUN, new Vec3(1.58, 0.48, 1.3), 0.05)
+                .mount(VehicleWeapon.HYDRA, new Vec3(2.0, 0.5, 1.06), 0.1)
+                .scale(1.4).span(7.2).camera(10f).wheels(1.6, 0.9, 0.1).aircraft().engine(1.15f);
+    }
+
     private static final class Builder {
         final String id;
         boolean defense;
@@ -714,7 +779,11 @@ public enum VehicleType {
         /** Seats that sit in a cockpit drawn at human size: they move with it instead of growing with the hull. */
         record Crew(Vec3 anchor, int[] seats) {}
 
+        String nation, baseId;
+
         Builder(String id) { this.id = id; }
+        /** A great power's version of one of the mod's designs. */
+        Builder nation(String n, String base) { nation = n; baseId = base; return this; }
         /** Builds the drawn design this much larger: size, seats, turret, mounts, wheels, exhaust and camera. */
         Builder scale(double k) { scale = k; return this; }
         /**
