@@ -164,13 +164,18 @@ public class DiplomacyScreen extends Screen {
         Component base = e.dist() == 0 ? Component.translatable("screen.modernarms.diplomacy.base_none")
                 : Component.translatable(e.known() ? "screen.modernarms.diplomacy.base_known" : "screen.modernarms.diplomacy.base_rumour",
                 e.stage() + 1, de.modernarms.nation.NationBases.LAST + 1, e.dist(), Component.translatable("screen.modernarms.dir." + dir));
-        g.drawString(font, base, x + 40, y + 30, DIM, false);
+        // wrapped to the room left of the buttons (a long line goes on to a second one)
+        int room = W - 142 - 8 - 40 - 6, line = y + 30;
+        for (var part : font.split(base, room)) {
+            g.drawString(font, part, x + 40, line, DIM, false);
+            line += 10;
+        }
         // their wars
         Component wars = Component.translatable("screen.modernarms.diplomacy.at_peace");
         StringBuilder ids = new StringBuilder();
         for (Nation o : Nation.values()) if ((e.wars() & (1 << o.ordinal())) != 0) ids.append(ids.isEmpty() ? "" : ", ").append(o.title().getString());
         if (!ids.isEmpty()) wars = Component.translatable("screen.modernarms.diplomacy.at_war", ids.toString());
-        g.drawString(font, wars, x + 40, y + 42, ids.isEmpty() ? DIM : 0xFFB03A2E, false);
+        g.drawString(font, wars, x + 40, Math.max(y + 42, line + 1), ids.isEmpty() ? DIM : 0xFFB03A2E, false);
     }
 
     /** The flag, drawn small: the same design as the banners on their bases. */

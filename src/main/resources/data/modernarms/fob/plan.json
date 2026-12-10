@@ -153,6 +153,9 @@
   "helipads_1": [
    "helipads_1"
   ],
+  "helipads_2": [
+   "helipads_2"
+  ],
   "airfield_1": [
    "airfield_1"
   ],
@@ -367,6 +370,21 @@
     "minecraft:yellow_dye": 8,
     "minecraft:glowstone_dust": 16,
     "minecraft:glass": 8
+   }
+  },
+  {
+   "id": "helipads_2",
+   "name": "helipads_2",
+   "requires": [
+    "helipads_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 32,
+    "minecraft:iron_block": 2,
+    "minecraft:scaffolding": 12,
+    "minecraft:anvil": 2,
+    "minecraft:yellow_dye": 4,
+    "minecraft:redstone": 8
    }
   },
   {
@@ -1197,6 +1215,22 @@
    "does": [
     "fuel",
     "arm"
+   ],
+   "area": [
+    135,
+    40,
+    149,
+    54,
+    135,
+    56,
+    149,
+    70
+   ]
+  },
+  {
+   "stage": "helipads_2",
+   "does": [
+    "repair"
    ],
    "area": [
     135,

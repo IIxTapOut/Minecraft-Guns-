@@ -272,6 +272,33 @@ public class FobGameTests {
     }
 
     /** The places of the base serve what stands in them: repair, fuel and arms come back step by step. */
+    /**
+     * The helipads' maintenance stand (level 2): built after the pads, it has its blocks, and its service repairs
+     * on both pads (the pads themselves only fuel and re-arm). A damaged helicopter standing on one gets mended.
+     */
+    @GameTest(template = "range", timeoutTicks = 20)
+    public static void helipadMaintenance(GameTestHelper h) {
+        var plan = de.modernarms.fob.FobPlan.get(h.getLevel().getServer());
+        var b = plan.buildings.stream().filter(x -> x.id().equals("helipads_2")).findFirst().orElse(null);
+        h.assertTrue(b != null && b.requires().contains("helipads_1"), "built after the pads");
+        h.assertTrue(plan.stages.get("helipads_2").contains("helipads_2"), "its piece");
+        h.assertTrue(de.modernarms.fob.FobPiece.get(h.getLevel().getServer(), "helipads_2") != null, "the piece is there");
+        var pads = plan.services.stream().filter(x -> x.stage().equals("helipads_1")).findFirst().orElseThrow();
+        var stand = plan.services.stream().filter(x -> x.stage().equals("helipads_2")).findFirst().orElse(null);
+        h.assertTrue(!pads.does().contains("repair"), "the pads alone do not repair");
+        h.assertTrue(stand != null && stand.does().contains("repair") && java.util.Arrays.equals(stand.area(), pads.area()), "the stand repairs on the pads");
+        var heli = de.modernarms.registry.ModEntities.VEHICLES.get(de.modernarms.vehicle.VehicleType.HELICOPTER).get().create(h.getLevel());
+        heli.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 2, 4.5)));
+        heli.initNew();
+        h.getLevel().addFreshEntity(heli);
+        heli.setHealth(heli.maxHealth() * 0.5f);
+        float before = heli.getHealth();
+        de.modernarms.fob.FobServices.service(heli, stand.does());
+        h.assertTrue(heli.getHealth() > before, "mended: " + before + " -> " + heli.getHealth());
+        heli.discard();
+        h.succeed();
+    }
+
     @GameTest(template = "range", timeoutTicks = 20)
     public static void baseServicesTopUp(GameTestHelper h) {
         de.modernarms.fob.FobFuel.set(h.getLevel(), 1000);

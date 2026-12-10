@@ -555,6 +555,11 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   * **Hubschrauberlandeplätze** (160 Bruchstein, 16 Eisen, je 8 weißer und gelber Farbstoff, 16 Glowstonestaub,
     8 Glas): zwei Landeplätze 15 × 15 mit H, Aufsetzring und eingelassener Befeuerung, eine Flugbetriebs-Hütte aus
     Beton mit Terminal, Windsack, Funkmast, Tankstelle mit Fässern und Löschposten.
+  * **Wartungsstand Hubschrauber** (32 Eisen, 2 Eisenblöcke, 12 Gerüste, 2 Ambosse, 4 gelber Farbstoff, 8 Redstone;
+    braucht die Landeplätze): an jedem Landeplatz ein Werkzeugcontainer mit Werkbank und Amboss, ein Arbeitsgerüst
+    für den Rotorkopf, dazu ein Bodenstromgerät und ein Flutlicht. Ab dann **reparieren** die Landeplätze die
+    Hubschrauber auch. Eine ganze Halle passt neben den Landeplätzen nicht in den Plan, daher ein Stand.
+    ![Wartungsstand an den Landeplätzen](docs/img/heli_stand.png)
   * **Flugfeld** (768 Bruchstein, 96 Eisen, 64 Kohle, 48 Glas, 32 Glowstonestaub, 16 Redstone, 16 weißer Farbstoff):
     Das Gelände hinter der Basis wird erst **vermessen und planiert** (wie beim Gründen, gut eine halbe Minute;
     die Basis selbst bleibt dabei unangetastet), dann entsteht alles auf einmal: **Start- und Landebahn 175 × 15**
@@ -619,7 +624,8 @@ auf einer Höhe, Straßen und Zaun passen zusammen, und spätere Gebäude bekomm
   * **Fahrzeughalle** (Hallenplätze): **Reparieren** (5 % pro Takt),
   * **Tankstelle** am Nachschublager und **Tankfässer** im Fahrzeugpark: **Tanken** (10 % pro Takt),
   * markierter Platz im **Munitionslager**: **Aufmunitionieren** (15 % pro Takt, auch Nebel- und Täuschkörper),
-  * **Landeplätze**: Tanken und Aufmunitionieren (wie ein vorgeschobener Versorgungspunkt),
+  * **Landeplätze**: Tanken und Aufmunitionieren (wie ein vorgeschobener Versorgungspunkt), mit dem
+    **Wartungsstand** auch Reparieren,
   * **Flugfeld** (Hangars und Abstellflächen): Reparieren, Tanken und Aufmunitionieren,
   * **Sanitätsstation**: wer drinnen steht oder liegt – du und deine Soldaten – bekommt Regeneration.
 
@@ -1167,6 +1173,7 @@ von vornherein „die Bösen“: Jede kann Freund oder Feind werden, und sie str
   ![Handel mit einem Verbündeten](docs/img/nation_trade.png) ![Ein Trupp im Anmarsch](docs/img/nation_attack.png)
   ![Verstärkung vom Verbündeten](docs/img/nation_relief.png) ![Das Hauptquartier wird eingenommen](docs/img/nation_siege.png)
   ![Kapitulation](docs/img/nation_defeated.png) ![Hubschrauber der Westallianz](docs/img/nation_helis_west.png)
+  ![Aufklärung einer Basis](docs/img/nation_recon.png)
 
 ## Verlassene Anlagen, Waffenhändler, Einrichtung
 * **Verlassene Militäranlagen** sind selten über die Welt verteilt (etwa eine pro 1000 × 1000 Blöcke, nie neben einem
@@ -2097,7 +2104,7 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (schwere Wägeplatte, Bauplan **Werfer**).
 
 ## Automatische Tests (Entwicklung)
-* `./gradlew runGameTestServer` – 263 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
+* `./gradlew runGameTestServer` – 264 Spieltests (Schaden, Rüstung, AP, Kopftreffer, Aufsätze, Werkbank,
   Granaten, Söldner, Soldaten, Lärm, Baupläne, Büchsenmacher, Strukturen, Schutzausrüstung, Blutung,
   Fortschritte, Datapack-Werte …).
 * `./gradlew runClientTest` startet eine Testwelt und macht Screenshots aller Waffen (Hüfte, Zielen,
@@ -2144,4 +2151,4 @@ bleibt in der Ego-Ansicht (über Kimme und Korn).
   (aus der Luft und am Tor), Fahrzeughalle und Landeplätze des Ostblocks, Diplomatie, Handel, die Karte und die
   Einnahme des Hauptquartiers, `-Pscene=nationfight` einen Trupp, der auf dich anrückt, die Hilfe des Verbündeten
   und ein Gefecht zweier Mächte,
-  `-Pscene=nationvehicles` die Fahrzeuge der drei Mächte.
+  `-Pscene=nationvehicles` die Fahrzeuge der drei Mächte, `-Pscene=helistand` den Wartungsstand an den Landeplätzen.

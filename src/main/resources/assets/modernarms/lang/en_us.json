@@ -1062,6 +1062,8 @@
   "fob.modernarms.building.depot.desc": "Warehouse with racks, fuel point with pumps, containers",
   "fob.modernarms.building.medical": "Aid Station",
   "fob.modernarms.building.medical.desc": "Ward with beds, a path to the helipads (MEDEVAC)",
+  "fob.modernarms.building.helipads_2": "Helicopter Maintenance Stand",
+  "fob.modernarms.building.helipads_2.desc": "Tool containers, work stands and a ground power unit at both pads – they now repair the helicopters too",
   "fob.modernarms.building.helipads": "Helipads",
   "fob.modernarms.building.helipads.desc": "Two pads, operations hut with a terminal: build helicopters",
   "fob.modernarms.building.ammo": "Ammunition Point",

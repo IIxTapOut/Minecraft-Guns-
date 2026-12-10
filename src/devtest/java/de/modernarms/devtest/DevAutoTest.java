@@ -3668,6 +3668,21 @@ public final class DevAutoTest {
                 relook(sp);
             }));
             hold(60, "nation_helipads");
+            // reconnaissance: a point in the base marked, the radio reports its strength
+            step(5, mc -> {
+                mc.options.hideGui = false;
+                mc.gui.getChat().clearMessages(false);
+                de.modernarms.client.GuideHud.guide().putBoolean("hidden", true);
+                server(mc, sp -> {
+                    ServerLevel lvl = sp.serverLevel();
+                    BlockPos eye = bases[i].world(60, 30, -30), at = bases[i].world(90, 0, 40);
+                    lastLook = new double[]{eye.getX() + 0.5, eye.getY(), eye.getZ() + 0.5, at.getX() + 0.5, at.getY(), at.getZ() + 0.5};
+                    relook(sp);
+                    de.modernarms.nation.NationRecon.observed(lvl, sp, Vec3.atCenterOf(at));
+                });
+            });
+            hold(60, "nation_recon");
+            step(5, mc -> mc.options.hideGui = true);
         }
         // diplomacy at a radio desk, the map
         step(5, mc -> {
@@ -3810,6 +3825,56 @@ public final class DevAutoTest {
             });
         });
         hold(70, "nation_battle");
+        // diplomacy with an ally that has a mission (a pretended base of our own nearby)
+        step(5, mc -> {
+            mc.options.hideGui = false;
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                de.modernarms.fob.FobManager.pretendBase(lvl, spot[0].offset(-200, 0, -60), spot[0].getY() - 1);
+                de.modernarms.fob.Missions.refresh(lvl, true);
+                BlockPos b = sp.blockPosition().offset(1, 0, 0);
+                lvl.setBlock(b, ModBlocks.RADIO_DESK.get().defaultBlockState(), 3);
+                sp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.EMERALD, 48));
+            });
+        });
+        step(40, mc -> server(mc, sp -> de.modernarms.nation.Diplomacy.open(sp)));
+        step(60, mc -> shot(mc, "diplomacy"));
+        step(10, mc -> {
+            LOG.info("AUTOTEST DONE");
+            mc.stop();
+        });
+    }
+
+    /** The helipads with their maintenance stand (level 2), a helicopter on each pad (flat world, a pretended base). */
+    private static void heliStandScene() {
+        step(20, mc -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(60);
+            server(mc, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                lvl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, lvl.getServer());
+                lvl.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                BlockPos o = new BlockPos(-140, -60, -40);
+                de.modernarms.fob.FobManager.pretendBase(lvl, o, -61);
+                de.modernarms.fob.FobManager.buildNow(lvl, "helipads_1");
+            });
+        });
+        step(100, mc -> server(mc, sp -> de.modernarms.fob.FobManager.buildNow(sp.serverLevel(), "helipads_2")));
+        step(100, mc -> server(mc, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var heli = de.modernarms.fob.VehicleWorkshop.facility(lvl, "heli");
+            de.modernarms.fob.VehicleWorkshop.rollOut(lvl, heli, de.modernarms.vehicle.VehicleType.HELICOPTER);
+            de.modernarms.fob.VehicleWorkshop.rollOut(lvl, heli, de.modernarms.vehicle.VehicleType.LITTLE_BIRD);
+            BlockPos eye = de.modernarms.fob.FobManager.world(lvl, 158, 9, 44), at = de.modernarms.fob.FobManager.world(lvl, 148, 0, 60);
+            lastLook = new double[]{eye.getX() + 0.5, eye.getY(), eye.getZ() + 0.5, at.getX() + 0.5, at.getY(), at.getZ() + 0.5};
+            relook(sp);
+        }));
+        hold(120, "heli_stand");
         step(10, mc -> {
             LOG.info("AUTOTEST DONE");
             mc.stop();
@@ -7680,6 +7745,10 @@ public final class DevAutoTest {
         }
         if (SCENE.equals("nationfight")) {
             nationFightScenes();
+            return;
+        }
+        if (SCENE.equals("helistand")) {
+            heliStandScene();
             return;
         }
         if (SCENE.equals("nationvehicles")) {

@@ -2084,6 +2084,53 @@ def helipads(level=1):
     return p
 
 
+def helipads_service():
+    """Wartungsstand at the helipads (level 2): in the strip east of the pads (between the fuel point, the fire point
+    and the corner lights of level 1), beside each pad a tool container with a work bench, doors towards the pad, and a
+    scaffold work stand to get at the rotor head; at the second pad a yellow ground power unit and a floodlight. The
+    pads then repair the helicopters standing on them as well."""
+    p = Piece('helipads_2', 22)
+    X0, Z0, X1, Z1 = PLOTS['helipads']
+
+    def container(z0, z1, doors):
+        for z in range(z0, z1 + 1):
+            for x in (X1 - 2, X1 - 1, X1):
+                p.set(x, -1, z, PAVE)
+                for y in range(0, 3):
+                    p.set(x, y, z, OLIVE)
+        for z in range(z0 + 1, z1):
+            for x in (X1 - 1,):
+                for y in (0, 1):
+                    p.set(x, y, z, 'air')
+        for k, z in enumerate(doors):
+            for y in (0, 1):
+                p.set(X1 - 2, y, z, 'iron_door', {'facing': 'west', 'half': 'lower' if y == 0 else 'upper',
+                                                   'hinge': 'left' if k == 0 else 'right'})
+        p.set(X1 - 1, 0, z0 + 1, 'smithing_table')
+        p.set(X1 - 1, 0, z1 - 1, 'anvil', {'facing': 'north'})
+        p.set(X1 - 1, 3, (z0 + z1) // 2, 'lantern')
+
+    def scaffold(z):
+        for y in range(0, 3):
+            p.set(X1 - 2, y, z, 'scaffolding', {'bottom': 'false', 'distance': '0', 'waterlogged': 'false'})
+
+    # first pad (the fuel point takes the strip's northern half)
+    container(50, 53, (51, 52))
+    scaffold(49)
+    # second pad (the fire point near its far end)
+    container(57, 60, (58, 59))
+    scaffold(62)
+    scaffold(63)
+    p.set(X1 - 1, 0, 64, 'yellow_concrete')
+    p.set(X1 - 1, 1, 64, 'lever', {'face': 'floor', 'facing': 'west', 'powered': 'false'})
+    p.set(X1, 0, 64, 'yellow_concrete')
+    p.set(X1, 1, 64, 'iron_trapdoor', {'facing': 'west', 'half': 'bottom'})
+    for y in range(0, 5):
+        p.set(X1, y, 62, 'iron_bars')
+    p.set(X1, 5, 62, 'sea_lantern')
+    return p
+
+
 def hangar(p, x0, z0, x1, z1, number):
     """Hardened aircraft shelter: a concrete arch over x0..x1 (open at the front, z1, towards the apron), a closed
     back wall with a personnel door and an exhaust vent, lights along the crown, a yellow lead-in line."""
@@ -3394,6 +3441,10 @@ BUILDINGS[4:4] = [
     {'id': 'helipads_1', 'name': 'helipads', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 160, 'minecraft:iron_ingot': 16, 'minecraft:white_dye': 8,
               'minecraft:yellow_dye': 8, 'minecraft:glowstone_dust': 16, 'minecraft:glass': 8}},
+    # level 2: a maintenance stand beside each pad - the pads repair the helicopters too
+    {'id': 'helipads_2', 'name': 'helipads_2', 'requires': ['helipads_1'],
+     'cost': {'minecraft:iron_ingot': 32, 'minecraft:iron_block': 2, 'minecraft:scaffolding': 12, 'minecraft:anvil': 2,
+              'minecraft:yellow_dye': 4, 'minecraft:redstone': 8}},
     # the airfield is levelled first (it takes a while), then laid
     {'id': 'airfield_1', 'name': 'airfield', 'requires': ['found'], 'level': 'airfield',
      'cost': {'minecraft:cobblestone': 768, 'minecraft:iron_ingot': 96, 'minecraft:coal': 64, 'minecraft:glass': 48,
@@ -3413,6 +3464,7 @@ def plan():
         'motor_pool_2': ['motor_pool_2'],
         'barracks_2': ['barracks_2'],
         'helipads_1': ['helipads_1'],
+        'helipads_2': ['helipads_2'],
         'airfield_1': ['airfield_1'],
         'airfield_2': ['airfield_2'],
         'vehicle_park_1': ['vehicle_park_1'],
@@ -3468,6 +3520,7 @@ def plan():
         {'stage': 'vehicle_park_1', 'does': ['fuel'], 'area': [PARK_LANE[0], 57, FENCE['x0'] - 1, 70]},
         {'stage': 'ammo_1', 'does': ['arm'], 'area': [aX0 + 2, aZ0 + 2, aX1 - 2, aZ0 + 9]},
         {'stage': 'helipads_1', 'does': ['fuel', 'arm'], 'area': flat(HELIPADS)},
+        {'stage': 'helipads_2', 'does': ['repair'], 'area': flat(HELIPADS)},
         {'stage': 'airfield_1', 'does': ['repair', 'fuel', 'arm'], 'area': flat(s[:4] for s in spots['airfield_1'])},
         {'stage': 'airfield_2', 'does': ['repair', 'fuel', 'arm'],
          'area': flat(s[:4] for s in spots['airfield_2'][len(spots['airfield_1']):])},
@@ -3728,7 +3781,7 @@ def outpost():
 if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
-                  helipads(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
+                  helipads(), helipads_service(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
                   retrofit(), retrofit2(), power(), range_(), strip_silo_area(refinery()), factory(), retrofit3(), retrofit3('ammo'),
                   retrofit3('depot'), retrofit3('power'), retrofit3('park'),
                   defense('defense_mg_1'), defense('defense_at_1'), defense('defense_cram_1'), defense('defense_sam_1'),

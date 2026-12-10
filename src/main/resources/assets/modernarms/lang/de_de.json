@@ -1126,6 +1126,8 @@
   "fob.modernarms.building.depot.desc": "Lagerhalle mit Regalen, Tankstelle mit Zapfsäulen, Container",
   "fob.modernarms.building.medical": "Sanitätsstation",
   "fob.modernarms.building.medical.desc": "Krankenstation mit Betten, Weg zu den Landeplätzen (MEDEVAC)",
+  "fob.modernarms.building.helipads_2": "Wartungsstand Hubschrauber",
+  "fob.modernarms.building.helipads_2.desc": "Werkzeugcontainer, Arbeitsgerüst und Bodenstromgerät an beiden Landeplätzen – sie reparieren die Hubschrauber jetzt auch",
   "fob.modernarms.building.helipads": "Hubschrauberlandeplätze",
   "fob.modernarms.building.helipads.desc": "Zwei Landeplätze, Flugbetrieb-Hütte mit Terminal: Hubschrauber bauen",
   "fob.modernarms.building.ammo": "Munitionslager",

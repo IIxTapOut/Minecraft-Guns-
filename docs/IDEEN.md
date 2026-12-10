@@ -79,7 +79,8 @@ großer Waffe und Probe-Aufsatz, Aufsatz-Schnellmenü mit Anbau-Animation.
 * **Beobachtungsposten (OP)** vor der Basis: kleiner Sandsackposten mit Fernglas-Stellung. Eine Wache dort meldet
   Angreifer früher und zeigt sie auf der Karte.
 * **Mörserstellung** in der Basis: Ein Funker am Lagetisch kann auf markierte Angreifer Feuer anfordern.
-* **Hubschrauber-Wartungshalle** neben den Landeplätzen (Reparatur für Hubschrauber wie in der Fahrzeughalle).
+* ✔ **Hubschrauber-Wartung** neben den Landeplätzen – als Wartungsstand (Ausbaustufe 2 der Landeplätze), denn eine
+  ganze Halle passt dort nicht in den Plan: Die Landeplätze reparieren dann auch.
 
 ### 2.6 Bau- und Menü-Komfort ★ (S) – Reiter und Lageplan ✔
 * Lagetisch mit **Reitern** (Bauen · Wachen · Angriffe · Lager) statt einer langen Liste.
